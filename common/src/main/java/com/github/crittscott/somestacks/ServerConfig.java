@@ -100,8 +100,7 @@ public final class ServerConfig {
         settings =
                 policy.with(
                                 Setting.DISABLE_MODS,
-                                prepareNamespaces(
-                                        policy.disableMods(), Setting.DISABLE_MODS.key()))
+                                prepareNamespaces(policy.disableMods(), Setting.DISABLE_MODS.key()))
                         .with(
                                 Setting.GEN_MODS,
                                 prepareNamespaces(policy.genMods(), Setting.GEN_MODS.key()));

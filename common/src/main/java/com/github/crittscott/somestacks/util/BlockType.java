@@ -19,9 +19,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 /**
- * The three stack types, as a value that can be looked up in the registry or the server config,
- * and what differs between them before a block of the type exists: admission, enablement, sounds,
- * and the shape of a new block's first deposit.
+ * The three stack types, as a value that can be looked up in the registry or the server config, and
+ * what differs between them before a block of the type exists: admission, enablement, sounds, and
+ * the shape of a new block's first deposit.
  */
 public enum BlockType {
     STORAGE_STACK,
@@ -70,8 +70,7 @@ public enum BlockType {
      * unrotated, so Singles cells are traced in their storage frame.
      */
     @Nullable
-    public VoxelShape firstDepositShape(
-            Level level, BlockPos pos, BlockState state, ViewRay ray) {
+    public VoxelShape firstDepositShape(Level level, BlockPos pos, BlockState state, ViewRay ray) {
         return switch (this) {
             case STORAGE_STACK -> state.getCollisionShape(level, pos, CollisionContext.empty());
             case SINGLES_STACK -> {

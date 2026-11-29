@@ -405,13 +405,12 @@ public final class AutomationAndPersistenceChecks {
     }
 
     /**
-     * A stack's update to nearby clients leaves out the contents of container items and book
-     * pages, which no renderer draws, while the stored stacks and the saved block keep them, and a
-     * client still accepts the update. To reproduce in-game: put a shulker box holding diamonds, a
-     * book and quill with writing, and a bundle holding sticks in a Storage Stack, walk out of
-     * range and back: all three still render. Save, reopen the world, and take them out: the box
-     * still holds its diamonds and the book its page. What the update omits is visible only in
-     * network traffic.
+     * A stack's update to nearby clients leaves out the contents of container items and book pages,
+     * which no renderer draws, while the stored stacks and the saved block keep them, and a client
+     * still accepts the update. To reproduce in-game: put a shulker box holding diamonds, a book
+     * and quill with writing, and a bundle holding sticks in a Storage Stack, walk out of range and
+     * back: all three still render. Save, reopen the world, and take them out: the box still holds
+     * its diamonds and the book its page. What the update omits is visible only in network traffic.
      */
     public static void updateTagOmitsContainerContentsAndBookPages(GameTestHelper helper) {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();

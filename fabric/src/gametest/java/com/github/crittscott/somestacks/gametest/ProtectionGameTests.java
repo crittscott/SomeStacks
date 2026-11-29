@@ -373,12 +373,10 @@ public final class ProtectionGameTests {
     //
     // A storage insertion aimed at a slot past what the run holds is the one that grows it, and it
     // checks the position above the run before promising the caller anything, so a simulation and
-    // the
-    // commit that follows agree about a position growth cannot have. The three tests below stage
-    // that
-    // with the world border. Spawn protection, the other half of the same predicate, cannot be
-    // staged
-    // here: it is implemented on DedicatedServer, and the server running these tests is not one.
+    // the commit that follows agree about a position growth cannot have. The three tests below
+    // stage that with the world border. Spawn protection, the other half of the same predicate,
+    // cannot be staged here: it is implemented on DedicatedServer, and the server running these
+    // tests is not one.
 
     /** See {@link ProtectionChecks#storageGrowthAnswersToProtectionInSimulationAndCommit}. */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)

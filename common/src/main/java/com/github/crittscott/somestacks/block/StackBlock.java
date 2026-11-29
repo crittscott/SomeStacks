@@ -255,8 +255,8 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
 
     /**
      * Records the breaking player on the block entity before vanilla removes the block, so the
-     * removal side effects can attribute the cleanup they cause (Bar collapse, Storage trimming)
-     * to that player. Explosions, commands, and other mods' removals never call this and keep the
+     * removal side effects can attribute the cleanup they cause (Bar collapse, Storage trimming) to
+     * that player. Explosions, commands, and other mods' removals never call this and keep the
      * automation actor.
      */
     @Override

@@ -496,13 +496,13 @@ public final class ProtectionChecks {
     }
 
     /**
-     * A player's break is charged to that player for the cleanup it causes, and a removal no
-     * player made keeps the automation actor. To reproduce in-game: in a claim that allows you but
-     * denies [SomeStacks], build a two-block Bar column whose upper bars rest on the lower block
-     * and break the lower block. The upper block's bars drop and the emptied block is removed; an
-     * explosion doing the same leaves the empty upper block standing. The Storage half has no
-     * in-game form, because a settled pile never has an empty top block to trim; it stages a
-     * three-block pile with an unsettled empty top, breaks the bottom, and settles the rest.
+     * A player's break is charged to that player for the cleanup it causes, and a removal no player
+     * made keeps the automation actor. To reproduce in-game: in a claim that allows you but denies
+     * [SomeStacks], build a two-block Bar column whose upper bars rest on the lower block and break
+     * the lower block. The upper block's bars drop and the emptied block is removed; an explosion
+     * doing the same leaves the empty upper block standing. The Storage half has no in-game form,
+     * because a settled pile never has an empty top block to trim; it stages a three-block pile
+     * with an unsettled empty top, breaks the bottom, and settles the rest.
      */
     public static void breakingAStackChargesItsCleanupToTheBreaker(
             GameTestHelper helper,
@@ -586,10 +586,7 @@ public final class ProtectionChecks {
         AtomicReference<Player> actor = new AtomicReference<>();
         Runnable unregister =
                 observer.install(
-                        level,
-                        scene.cleaned(),
-                        actor::set,
-                        ProtectionChecks::notAutomation);
+                        level, scene.cleaned(), actor::set, ProtectionChecks::notAutomation);
         try {
             breaker.accept(scene.broken());
             check(level.getBlockEntity(scene.broken()) == null, label + ": break did not happen");
@@ -871,10 +868,10 @@ public final class ProtectionChecks {
     /**
      * A cascade still brings down the column above an empty Bar block whose removal protection
      * refuses: support depends on the seam's occupancy, which is empty whether or not the block
-     * remains, and protection controls only the world edit. To reproduce in-game: build a
-     * supported two-block Bar column inside a claim that protects the lower block from removal by
-     * anyone, and plain-click its bottom support out. The empty lower block remains, while the
-     * unsupported upper block comes down.
+     * remains, and protection controls only the world edit. To reproduce in-game: build a supported
+     * two-block Bar column inside a claim that protects the lower block from removal by anyone, and
+     * plain-click its bottom support out. The empty lower block remains, while the unsupported
+     * upper block comes down.
      */
     public static void refusedRemovalStillLetsTheBarsAboveComeDown(
             GameTestHelper helper,

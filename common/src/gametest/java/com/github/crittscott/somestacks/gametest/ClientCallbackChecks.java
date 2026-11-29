@@ -56,9 +56,9 @@ public final class ClientCallbackChecks {
     private ClientCallbackChecks() {}
 
     /**
-     * Observable local callback outputs; none of these performs the server's world action. A
-     * loader whose callback reports separate block-use and item-use denial sets {@code
-     * denialsReported}; one that returns a single result reports only {@code consumed}.
+     * Observable local callback outputs; none of these performs the server's world action. A loader
+     * whose callback reports separate block-use and item-use denial sets {@code denialsReported};
+     * one that returns a single result reports only {@code consumed}.
      */
     public record Result(
             boolean consumed, boolean denialsReported, boolean blockDenied, boolean itemDenied) {

@@ -188,10 +188,11 @@ public final class StackInteractions {
 
     /**
      * Handles a loader-native server right-click against a non-stack block when the selected stack
-     * belongs in the adjacent position: deposits into a Singles or Bar stack there, otherwise places
-     * the selected type where vanilla would place a block for this click. {@code blockAllowed} and
-     * {@code itemAllowed} carry earlier listeners' verdicts; either false refuses. Returns true when
-     * the click is consumed, including a deposit the destination's own interaction checks refused.
+     * belongs in the adjacent position: deposits into a Singles or Bar stack there, otherwise
+     * places the selected type where vanilla would place a block for this click. {@code
+     * blockAllowed} and {@code itemAllowed} carry earlier listeners' verdicts; either false
+     * refuses. Returns true when the click is consumed, including a deposit the destination's own
+     * interaction checks refused.
      */
     public static boolean handleAdjacentClick(
             ServerPlayer player,
@@ -269,9 +270,9 @@ public final class StackInteractions {
 
     /**
      * Handles the sneaking torch gestures before vanilla bypasses the block's use methods. Loader
-     * callbacks call this only after earlier listeners have allowed both block and item use;
-     * {@code blockAllowed} and {@code itemAllowed} carry those verdicts. Returns true when a
-     * rotation gesture was recognized and the click is consumed.
+     * callbacks call this only after earlier listeners have allowed both block and item use; {@code
+     * blockAllowed} and {@code itemAllowed} carry those verdicts. Returns true when a rotation
+     * gesture was recognized and the click is consumed.
      */
     public static boolean handleSneakingRotation(
             ServerPlayer player,

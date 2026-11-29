@@ -39,9 +39,9 @@ public final class ForgeClientSetup {
     private ForgeClientSetup() {}
 
     /**
-     * Runs once from the mod constructor on the physical client: installs the gesture-state
-     * sender, subscribes the renderer, key, and reload-listener registrations to the mod bus, and
-     * hands join, disconnect, and shutdown to {@link SomeStacksClient}.
+     * Runs once from the mod constructor on the physical client: installs the gesture-state sender,
+     * subscribes the renderer, key, and reload-listener registrations to the mod bus, and hands
+     * join, disconnect, and shutdown to {@link SomeStacksClient}.
      */
     public static void init(BusGroup modBus) {
         ForgeClientEvents.init();

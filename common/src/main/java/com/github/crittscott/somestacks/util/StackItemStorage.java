@@ -216,8 +216,7 @@ public class StackItemStorage implements SlotAccess {
                 // Never publish a partial inventory when a component cannot be encoded.
                 T encoded;
                 try {
-                    encoded =
-                            ItemStack.CODEC.encodeStart(ops, view.apply(stacks[i])).getOrThrow();
+                    encoded = ItemStack.CODEC.encodeStart(ops, view.apply(stacks[i])).getOrThrow();
                 } catch (RuntimeException failure) {
                     throw new IllegalStateException(
                             "Cannot encode stored item in slot " + i, failure);

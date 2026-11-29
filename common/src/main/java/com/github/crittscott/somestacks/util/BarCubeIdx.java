@@ -89,8 +89,7 @@ public final class BarCubeIdx {
             int count = 0;
             for (int i = 0; i < LAYER_SIZE; i++) {
                 int[] belowXYZ = xyzFromIndex(belowLayerStart + i);
-                if (footprint.intersects(
-                        getBarFootprint(belowXYZ[0], belowXYZ[1], belowXYZ[2]))) {
+                if (footprint.intersects(getBarFootprint(belowXYZ[0], belowXYZ[1], belowXYZ[2]))) {
                     found[count++] = belowLayerStart + i;
                 }
             }

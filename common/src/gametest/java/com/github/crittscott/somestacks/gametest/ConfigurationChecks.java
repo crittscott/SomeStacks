@@ -49,8 +49,8 @@ public final class ConfigurationChecks {
     /**
      * Valid render-override fields round-trip in stable item-id order while malformed entries and
      * fields are skipped independently, and every entry with an unusable part is reported verbatim
-     * for a writer to keep. No in-game reproduction applies: this directly verifies the
-     * JSON codec rather than a player-visible action.
+     * for a writer to keep. No in-game reproduction applies: this directly verifies the JSON codec
+     * rather than a player-visible action.
      */
     public static void overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(
             GameTestHelper helper) {

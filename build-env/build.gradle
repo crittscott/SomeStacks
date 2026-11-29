@@ -1,8 +1,9 @@
 plugins {
-    id 'dev.architectury.loom' version '1.17.493' apply false
-    id 'architectury-plugin' version '3.5.170'
-    id 'com.gradleup.shadow' version '9.4.3' apply false
-    id 'com.diffplug.spotless' version '8.12.0'
+    id 'dev.architectury.loom' apply false
+    id 'architectury-plugin'
+    id 'com.gradleup.shadow' apply false
+    id 'com.diffplug.spotless'
+    id 'net.ltgt.errorprone' apply false
 }
 
 architectury {
@@ -90,7 +91,28 @@ allprojects {
     version = rootProject.mod_version
 }
 
+// Compiler diagnostics are opt-in for every module and source set.
+def qualityLevel = providers.gradleProperty('quality').orNull
+if (qualityLevel != null && !(qualityLevel in ['compiler', 'errorprone', 'nullaway'])) {
+    throw new GradleException("Unknown quality level '$qualityLevel'; use -Pquality=compiler, -Pquality=errorprone, -Pquality=nullaway, or omit -Pquality.")
+}
+def nullAwayEnabled = qualityLevel == 'nullaway'
+def errorProneEnabled = qualityLevel in ['errorprone', 'nullaway']
+
 subprojects {
+    if (errorProneEnabled) {
+        // Loom finalizes the compiler during configuration, so select it as soon as Java is applied.
+        pluginManager.withPlugin('java') {
+            tasks.withType(JavaCompile).configureEach {
+                javaCompiler = javaToolchains.compilerFor {
+                    languageVersion = JavaLanguageVersion.of(rootProject.errorprone_java_version as int)
+                }
+                options.release = rootProject.java_version as int
+            }
+        }
+        apply plugin: 'net.ltgt.errorprone'
+    }
+
     apply plugin: 'dev.architectury.loom'
     apply plugin: 'architectury-plugin'
 
@@ -100,6 +122,7 @@ subprojects {
     }
 
     repositories {
+        mavenCentral()
         maven { url = 'https://maven.parchmentmc.org' }
     }
 
@@ -116,7 +139,13 @@ subprojects {
 
         // common and every loader's source uses javax.annotation.Nullable. Neither Loom nor the
         // loader dependencies reliably provide it, so declare it for all modules here.
-        compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+        compileOnly "com.google.code.findbugs:jsr305:$rootProject.jsr305_version"
+        if (errorProneEnabled) {
+            errorprone "com.google.errorprone:error_prone_core:$rootProject.errorprone_version"
+        }
+        if (nullAwayEnabled) {
+            errorprone "com.uber.nullaway:nullaway:$rootProject.nullaway_version"
+        }
     }
 
     java {
@@ -125,8 +154,48 @@ subprojects {
         withSourcesJar()
 
         toolchain {
-            languageVersion = JavaLanguageVersion.of(21)
+            languageVersion = JavaLanguageVersion.of(rootProject.java_version as int)
         }
+    }
+    // Sources are UTF-8 whatever the machine's locale or the JDK's default charset.
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        if (qualityLevel != null) {
+            options.compilerArgs.add('-Xlint:all')
+        }
+        if (errorProneEnabled) {
+            // Error Prone's JDK 21 integration needs type annotations retained on compiler symbols.
+            options.compilerArgs.add('-XDaddTypeAnnotationsToSymbol=true')
+            options.compilerArgs.addAll(['-Xmaxwarns', rootProject.errorprone_max_warnings])
+            options.errorprone.allErrorsAsWarnings = true
+        }
+        if (nullAwayEnabled) {
+            options.errorprone.warn('NullAway')
+            options.errorprone.option('NullAway:AnnotatedPackages', 'com.github.crittscott.somestacks')
+            options.errorprone.option('NullAway:AcknowledgeRestrictiveAnnotations', 'true')
+            options.errorprone.option('NullAway:CheckContracts', 'true')
+        }
+    }
+    if (errorProneEnabled) {
+        sourceSets.configureEach { sourceSet ->
+            // Libraries such as Guava carry Error Prone contracts on the compile classpath.
+            dependencies.add(sourceSet.compileOnlyConfigurationName,
+                    "com.google.errorprone:error_prone_annotations:$rootProject.errorprone_version")
+            tasks.named(sourceSet.compileJavaTaskName, JavaCompile).configure {
+                options.errorprone.compilingTestOnlyCode = sourceSet.name in ['test', 'gametest']
+            }
+        }
+    }
+    tasks.withType(Javadoc).configureEach {
+        options.encoding = 'UTF-8'
+        options.charSet = 'UTF-8'
+    }
+}
+
+// Loader production archives bundle common, so their source archives contain the same implementation.
+enabled_platforms.split(',').each { platform ->
+    project(":$platform").tasks.named('sourcesJar', Jar).configure {
+        from project(':common').sourceSets.main.allSource
     }
 }
 
@@ -165,6 +234,8 @@ tasks.register('collectJars', Copy) {
     group = 'build'
     description = "Copies the loaders' already-built production jars into ../jars."
 
+    doNotTrackState("../jars is shared across version worktrees and may hold Dropbox online-only files")
+
     into rootProject.file('../jars')
 
     enabled_platforms.split(',').each { platform ->
@@ -201,3 +272,5 @@ tasks.register('cleanDev', Delete) {
         (buildDirectories.collect { it.get().asFile } + runDirectories).collectMany { (it.listFiles() ?: []) as List }
     }
 }
+
+apply from: 'gradle/code-analysis.gradle'
