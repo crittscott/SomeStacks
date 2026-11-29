@@ -72,8 +72,7 @@ public final class ClientCallbackGameTests {
                     click.isCanceled() && click.getCancellationResult() == InteractionResult.FAIL,
                     "Gesture listener replaced an earlier listener's result");
             GameTestScaffold.check(
-                    click.getUseBlock() != TriState.FALSE
-                            && click.getUseItem() != TriState.FALSE,
+                    click.getUseBlock() != TriState.FALSE && click.getUseItem() != TriState.FALSE,
                     "Gesture listener denied a click an earlier listener canceled");
             GameTestScaffold.checkEquals(1, sent.size(), "Gesture state sent for a canceled click");
         } finally {

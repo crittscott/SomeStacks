@@ -37,9 +37,9 @@ public final class RenderProfileChecks extends ItemRenderOverrides {
      * profile, reset it, and reload a changed resource pack. Each change immediately updates the
      * displayed mode, scale, and offset. A user entry containing only a mode uses scale one and
      * zero offset, rather than inheriting the pack's fields. Run /ssclienttest to check these
-     * transitions, which write no files and restore all in-memory overrides afterward. It then
-     * runs {@link #userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries()}, which
-     * writes the user file and restores it.
+     * transitions, which write no files and restore all in-memory overrides afterward. It then runs
+     * {@link #userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries()}, which writes the
+     * user file and restores it.
      */
     public static void run() {
         ItemStack stack = new ItemStack(Items.STONE);
@@ -138,7 +138,10 @@ public final class RenderProfileChecks extends ItemRenderOverrides {
             check(written.has(apple.toString()), "Session entry was not written");
             for (String key :
                     List.of(
-                            "minecraft:dirt", "minecraft:sand", "Not An Item!", "minecraft:gravel")) {
+                            "minecraft:dirt",
+                            "minecraft:sand",
+                            "Not An Item!",
+                            "minecraft:gravel")) {
                 checkEquals(fixed.get(key), written.get(key), "Malformed entry " + key);
             }
 

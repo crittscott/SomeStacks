@@ -170,8 +170,7 @@ public final class ClientGestureChecks {
                 be.getItems().setStackInSlot(0, new ItemStack(item));
                 assertModifiedClickConsumed(player, be.getBlockPos());
                 for (int slot = 0; slot < be.getItems().getSlots(); slot++) {
-                    be.getItems()
-                            .setStackInSlot(slot, new ItemStack(item, be.slotLimit()));
+                    be.getItems().setStackInSlot(slot, new ItemStack(item, be.slotLimit()));
                 }
                 assertModifiedClickConsumed(player, be.getBlockPos());
             }
@@ -226,9 +225,7 @@ public final class ClientGestureChecks {
                             boolean claimed =
                                     hand == InteractionHand.MAIN_HAND && modifier && !hittingBlock;
                             checkEquals(
-                                    claimed && occupied,
-                                    ctx.shouldCancel(),
-                                    "Air cancellation");
+                                    claimed && occupied, ctx.shouldCancel(), "Air cancellation");
                             checkEquals(
                                     claimed,
                                     before != ClientGestures.currentMode(),

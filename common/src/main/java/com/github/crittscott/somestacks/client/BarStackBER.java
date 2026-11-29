@@ -47,13 +47,11 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
 
     /** A bar's long-axis length, in layout grid units. */
     private static final float BAR_GRID_LENGTH =
-            (float) Math.max(BarCubeIdx.barWidth(0), BarCubeIdx.barDepth(0))
-                    * GRID_UNITS_PER_PIXEL;
+            (float) Math.max(BarCubeIdx.barWidth(0), BarCubeIdx.barDepth(0)) * GRID_UNITS_PER_PIXEL;
 
     /** A bar's short horizontal span, in layout grid units. */
     private static final float BAR_GRID_WIDTH =
-            (float) Math.min(BarCubeIdx.barWidth(0), BarCubeIdx.barDepth(0))
-                    * GRID_UNITS_PER_PIXEL;
+            (float) Math.min(BarCubeIdx.barWidth(0), BarCubeIdx.barDepth(0)) * GRID_UNITS_PER_PIXEL;
 
     private static final Map<TextureAtlasSprite, UvRegion[]> SPRITE_REGIONS =
             new IdentityHashMap<>();

@@ -16,9 +16,8 @@ public final class StackPlacement {
      *
      * <p>Vanilla reads the fluid at the target through {@code getStateForPlacement}, which runs off
      * a {@code BlockPlaceContext} the mod never builds: a stack block reaches the world through a
-     * player gesture or an automation-driven growth instead. This is where those routes ask
-     * the same question, so that a stack placed in water displaces it no more than a vanilla slab
-     * does.
+     * player gesture or an automation-driven growth instead. This is where those routes ask the
+     * same question, so that a stack placed in water displaces it no more than a vanilla slab does.
      */
     public static BlockState stateFor(Block block, LevelReader level, BlockPos pos) {
         boolean inWater = level.getFluidState(pos).getType() == Fluids.WATER;

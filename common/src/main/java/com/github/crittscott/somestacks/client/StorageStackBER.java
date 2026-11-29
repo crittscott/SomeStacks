@@ -11,8 +11,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 
 /**
  * Loader-neutral renderer for a Storage Stack's 27 stored stacks. {@link
- * CubeRenderHelper#renderGridItems} places each occupied slot at its cell's corner, rotated with the
- * block's layout, and applies the item's own render profile.
+ * CubeRenderHelper#renderGridItems} places each occupied slot at its cell's corner, rotated with
+ * the block's layout, and applies the item's own render profile.
  *
  * <p>A slot's item count does not affect what is drawn; one stack is one item's worth of art.
  */

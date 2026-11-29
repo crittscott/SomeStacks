@@ -146,8 +146,7 @@ public final class ProtectionGameTests implements FabricGameTest {
         ServerPlayer actor = WorldEdits.automationActor(helper.getLevel());
         check(actor.connection != null, "Automation actor lacks a packet listener");
         actor.connection.send(
-                new ClientboundBlockUpdatePacket(
-                        helper.getLevel(), helper.absolutePos(ORIGIN)));
+                new ClientboundBlockUpdatePacket(helper.getLevel(), helper.absolutePos(ORIGIN)));
         helper.succeed();
     }
 

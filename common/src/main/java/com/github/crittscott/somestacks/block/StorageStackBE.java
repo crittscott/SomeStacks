@@ -43,8 +43,7 @@ public class StorageStackBE extends StackBlockEntity {
 
     /**
      * Whether Storage accepts this item: anything nonempty from a namespace the server has not
-     * disabled. The per-item deny list applies to player deposits
-     * only.
+     * disabled. The per-item deny list applies to player deposits only.
      */
     public static boolean isValidStorageItem(ItemStack stack) {
         if (stack.isEmpty()) {

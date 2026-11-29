@@ -24,8 +24,8 @@ public final class StackSort {
     }
 
     /**
-     * Sort fields for one identity. The patch's text is computed only when two keys tie on item
-     * and damage, and at most once per key, since most piles never compare by components.
+     * Sort fields for one identity. The patch's text is computed only when two keys tie on item and
+     * damage, and at most once per key, since most piles never compare by components.
      */
     public static final class SortKey implements Comparable<SortKey> {
         private final ResourceLocation itemId;

@@ -60,8 +60,8 @@ public final class ConfigurationChecks {
     /**
      * Valid render-override fields round-trip in stable item-id order while malformed entries and
      * fields are skipped independently, and every entry with an unusable part is reported verbatim
-     * for a writer to keep. No in-game reproduction applies: this directly verifies the
-     * JSON codec rather than a player-visible action.
+     * for a writer to keep. No in-game reproduction applies: this directly verifies the JSON codec
+     * rather than a player-visible action.
      */
     public static void overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(
             GameTestHelper helper) {
@@ -223,8 +223,7 @@ public final class ConfigurationChecks {
             Files.writeString(fixture, configToml(999, -3, 0));
             loadFixture(fixture);
 
-            checkEquals(
-                    64, ServerConfig.settings().maxPileHeight(), "Maximum pile-height clamp");
+            checkEquals(64, ServerConfig.settings().maxPileHeight(), "Maximum pile-height clamp");
             checkEquals(
                     0,
                     ServerConfig.settings().galleryPermissionLevel(),
@@ -233,8 +232,7 @@ public final class ConfigurationChecks {
                     1,
                     ServerConfig.settings().renderGalleryPlacementsPerTick(),
                     "Minimum gallery placement budget");
-            check(
-                    !ServerConfig.settings().enableStorageStackBlock(), "Storage enable flag");
+            check(!ServerConfig.settings().enableStorageStackBlock(), "Storage enable flag");
             check(ServerConfig.settings().enableSinglesStackBlock(), "Singles enable flag");
             check(!ServerConfig.settings().enableBarStackBlock(), "Bar enable flag");
             check(ServerConfig.settings().galleryEnabled(), "Gallery enable flag");
@@ -250,8 +248,7 @@ public final class ConfigurationChecks {
                     "Disabled item was not baked");
             Files.writeString(fixture, configToml(-9, 99, 7));
             loadFixture(fixture);
-            checkEquals(
-                    1, ServerConfig.settings().maxPileHeight(), "Minimum pile-height clamp");
+            checkEquals(1, ServerConfig.settings().maxPileHeight(), "Minimum pile-height clamp");
             checkEquals(
                     4,
                     ServerConfig.settings().galleryPermissionLevel(),
@@ -503,9 +500,7 @@ public final class ConfigurationChecks {
             check(
                     execute(commands.getDispatcher(), operator, "ss gen mod add examplemod") > 0,
                     "Operator gallery-list command failed");
-            var written =
-                    new TomlParser()
-                            .parse(Files.readString(fixture));
+            var written = new TomlParser().parse(Files.readString(fixture));
             check(
                     written.<List<String>>get("compatibility.disable_items")
                             .contains("minecraft:stone"),
@@ -605,7 +600,9 @@ public final class ConfigurationChecks {
         return new TomlWriter().writeToString(config);
     }
 
-    /** Installs a test backend that reads and saves {@code fixture} through the TOML policy file. */
+    /**
+     * Installs a test backend that reads and saves {@code fixture} through the TOML policy file.
+     */
     private static void loadFixture(Path fixture) {
         TomlPolicyFile file = new TomlPolicyFile(fixture);
         ServerConfig.Backend backend =

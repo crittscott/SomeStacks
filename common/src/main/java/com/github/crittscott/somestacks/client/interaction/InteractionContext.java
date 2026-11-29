@@ -55,8 +55,7 @@ public final class InteractionContext {
             StackMode currentMode,
             boolean modifierDown,
             boolean hittingBlock) {
-        return new InteractionContext(
-                player, hand, null, currentMode, modifierDown, hittingBlock);
+        return new InteractionContext(player, hand, null, currentMode, modifierDown, hittingBlock);
     }
 
     /** Builds a block context from the clicked position; its hit classification is always block. */

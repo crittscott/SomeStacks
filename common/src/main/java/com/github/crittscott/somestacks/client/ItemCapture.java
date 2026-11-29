@@ -29,7 +29,8 @@ import javax.annotation.Nullable;
  * Resolves a stack through vanilla's item model pipeline and records what drawing it would emit,
  * without drawing anything. Baked quads arrive whole, with the tint vanilla resolved for their
  * layer; geometry written vertex by vertex, as a {@code BlockEntityWithoutLevelRenderer} or a
- * loader's own item renderer writes it, counts toward the bounds but cannot be reproduced quad by quad.
+ * loader's own item renderer writes it, counts toward the bounds but cannot be reproduced quad by
+ * quad.
  *
  * <p>One instance serves the render thread, and each capture replaces the previous one, so a caller
  * must finish with a result before capturing again.

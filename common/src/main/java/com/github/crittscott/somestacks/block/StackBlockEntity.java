@@ -78,9 +78,9 @@ public abstract class StackBlockEntity extends BlockEntity {
     }
 
     /**
-     * Admission for new player and automation inserts, including current namespace and type
-     * policy. Existing saved or internally relocated items bypass this check; it selects no slot
-     * and checks neither support nor growth authority.
+     * Admission for new player and automation inserts, including current namespace and type policy.
+     * Existing saved or internally relocated items bypass this check; it selects no slot and checks
+     * neither support nor growth authority.
      */
     public abstract boolean admits(ItemStack stack);
 
@@ -106,8 +106,8 @@ public abstract class StackBlockEntity extends BlockEntity {
 
     /**
      * A player's extraction from the occupied cell at {@code index} into a hand currently holding
-     * {@code hand}, taking only what that hand can hold. Structural cleanup is attributed to
-     * {@code player}.
+     * {@code hand}, taking only what that hand can hold. Structural cleanup is attributed to {@code
+     * player}.
      *
      * @return what was taken, or an empty stack
      */

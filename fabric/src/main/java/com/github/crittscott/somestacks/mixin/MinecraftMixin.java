@@ -21,8 +21,8 @@ import javax.annotation.Nullable;
 
 /**
  * Supplies Fabric's missing empty-hand, open-air right-click callback. Fabric has no event for this
- * click, and vanilla reaches {@code UseItemCallback} only for a nonempty hand. The injection sits at
- * the head of {@code startUseItem}, before vanilla's own gates, so it applies them itself: no
+ * click, and vanilla reaches {@code UseItemCallback} only for a nonempty hand. The injection sits
+ * at the head of {@code startUseItem}, before vanilla's own gates, so it applies them itself: no
  * right-click acts while a block is being mined or while the hands are busy, as when steering a
  * boat.
  */
