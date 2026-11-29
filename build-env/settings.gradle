@@ -5,6 +5,14 @@ pluginManagement {
         maven { url = 'https://maven.minecraftforge.net/' }
         gradlePluginPortal()
     }
+    plugins {
+        id 'dev.architectury.loom' version loom_version
+        id 'dev.architectury.loom-no-remap' version loom_version
+        id 'architectury-plugin' version architectury_plugin_version
+        id 'com.gradleup.shadow' version shadow_version
+        id 'com.diffplug.spotless' version spotless_version
+        id 'net.ltgt.errorprone' version errorprone_plugin_version
+    }
 }
 
 rootProject.name = 'somestacks'
