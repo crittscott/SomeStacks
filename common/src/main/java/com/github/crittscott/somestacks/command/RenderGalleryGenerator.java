@@ -95,8 +95,8 @@ public final class RenderGalleryGenerator {
         }
 
         /**
-         * The items of one namespace this kind can show, in id order. Items the server
-         * disabled by id are left out, so a gallery never hands players an item barred from stacks.
+         * The items of one namespace this kind can show, in id order. Items the server disabled by
+         * id are left out, so a gallery never hands players an item barred from stacks.
          */
         public List<Item> itemsIn(String modId) {
             return itemsByNamespace().getOrDefault(modId, List.of()).stream()

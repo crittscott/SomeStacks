@@ -92,11 +92,7 @@ public final class GameTestSupport {
 
     private static final class TestPlayer extends ServerPlayer {
         private TestPlayer(ServerLevel level) {
-            super(
-                    level.getServer(),
-                    level,
-                    FAKE_PLAYER_PROFILE,
-                    ClientInformation.createDefault());
+            super(level.getServer(), level, FAKE_PLAYER_PROFILE, ClientInformation.createDefault());
             connection =
                     new ServerGamePacketListenerImpl(
                             level.getServer(),

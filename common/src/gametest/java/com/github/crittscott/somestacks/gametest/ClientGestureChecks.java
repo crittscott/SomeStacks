@@ -227,9 +227,7 @@ public final class ClientGestureChecks {
                                             : ClientGestures.processClick(
                                                     player, hand, null, false, modifier);
                             boolean claimed =
-                                    hand == InteractionHand.MAIN_HAND
-                                            && modifier
-                                            && !hittingBlock;
+                                    hand == InteractionHand.MAIN_HAND && modifier && !hittingBlock;
                             checkEquals(
                                     claimed ? StackGesture.CYCLE_MODE : StackGesture.NONE,
                                     gesture,

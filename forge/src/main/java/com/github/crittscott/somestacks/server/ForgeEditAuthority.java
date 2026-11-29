@@ -82,6 +82,7 @@ public final class ForgeEditAuthority implements EditAuthority {
 
     /** The update depth vanilla's {@code Level.setBlock(pos, state, flags)} passes on. */
     private static final int UPDATE_RECURSION_LIMIT = 512;
+
     private boolean placing;
 
     /**

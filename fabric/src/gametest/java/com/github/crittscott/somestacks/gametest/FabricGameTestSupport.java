@@ -28,8 +28,8 @@ import java.util.function.Function;
 
 /**
  * Fabric-native scaffolding for the GameTests: the namespaced template name, Transfer API storage
- * access and the shared scenarios' automation view of it, and the small transaction helpers used
- * by adapter-specific tests. Everything loader-neutral lives in {@link GameTestScaffold}.
+ * access and the shared scenarios' automation view of it, and the small transaction helpers used by
+ * adapter-specific tests. Everything loader-neutral lives in {@link GameTestScaffold}.
  */
 public final class FabricGameTestSupport {
     public static final String TEMPLATE = "somestacks:somestacks_empty";

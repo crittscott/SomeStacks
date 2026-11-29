@@ -237,14 +237,11 @@ public final class ProtectionGameTests {
     // Growth under protection
     //
     // A capability insertion aimed at a slot past what the run holds is the one that grows it, and
-    // it
-    // checks the position above the run before promising the caller anything, so a simulation and
-    // the
-    // commit that follows agree about a position growth cannot have. The three tests below stage
-    // that
-    // with the world border. Spawn protection, the other half of the same predicate, cannot be
-    // staged
-    // here: it is implemented on DedicatedServer, and the server running these tests is not one.
+    // it checks the position above the run before promising the caller anything, so a simulation
+    // and the commit that follows agree about a position growth cannot have. The three tests below
+    // stage that with the world border. Spawn protection, the other half of the same predicate,
+    // cannot be staged here: it is implemented on DedicatedServer, and the server running these
+    // tests is not one.
 
     /** See {@link ProtectionChecks#storageGrowthAnswersToProtectionInSimulationAndCommit}. */
     public static void storageGrowthAnswersToProtectionInSimulationAndCommit(

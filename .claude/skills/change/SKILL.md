@@ -1,0 +1,37 @@
+---
+name: change
+description: Implement a code, resource, build, or instruction change in this 1.21.11 checkout through change-workflow.md and the change.ps1 staged runner, from Begin through Finish. Use for any implementation request here, such as fixing review findings or adding a feature; not for discussion or read-only review.
+---
+
+# Implement a change through the staged workflow
+
+The task: $ARGUMENTS
+
+Follow `change-workflow.md`; this skill is its checklist, not a replacement. Run every command from this checkout. The runner is authorized here; Git and GitHub are not.
+
+## Before any edit
+
+1. Read `CLAUDE.md`, `change-workflow.md`, `code-conventions.md`, and `code-review-decisions.md`, plus the `orientation-*.md` and `platform-notes.md` parts the task touches.
+2. Run `./change.ps1 Status`. If the active change is not `ready-for-manual-testing`, finish it, or ask the owner whether this task replaces it; a replacement needs `-Reason`.
+3. Identify the owning methods ("Where decisions live" in `orientation-code.md`), existing alternatives found by searching for the calls and config keys involved, consumers on both loaders, removals, and the verification intended.
+4. Run `./change.ps1 Begin -Scope '...' -Ownership '...'` with what step 3 found. Begin comes before the first edit: its baseline is what the reviewer and `Status` compare against.
+
+## Edit, format, review
+
+5. Complete the whole batch: callers, both loaders, tests, resources, docs, orientation files (within their size limits), and `build-env/` copies of covered files. Search for every renamed or removed name.
+6. If the change touches `change.ps1`, `tools/`, or `tests/`, run `./tests/validation-runner.tests.ps1` first, since Format already uses the changed runner, and update `runner-guide.md` to match. Then run `./change.ps1 Format`.
+7. Delegate one independent focused review to a subagent (Opus). Brief it with the objective, the changed paths, the ownership findings, and the before state: the patch or before-excerpts you kept while editing (`git diff HEAD` serves only when the tree was clean at Begin); tell it to follow the "Independent focused review" section of `change-workflow.md`, write `review-Change.md` with an **In plain English** line for every finding, end with a standalone verdict line, and not edit code or run Gradle. For a trivial literal change, perform and record the short check yourself instead.
+8. Fix every actionable finding, rerun Format, and send the corrections back to the same reviewer until it returns `Verdict: Ready`.
+9. Run `./change.ps1 Ready -Reviewer '...' -Report review-Change.md`.
+
+## Validate
+
+10. Run `./change.ps1 Analyze` in the background. Read the compact index and each stage's `<stage>-new.json` first; assess every new diagnostic. Assess (step 11) merges the accepted diagnostics into the next change's baseline.
+11. Write `review-Analysis.md` (a disposition and a plain-English sentence per new diagnostic, then `Verdict: Accepted`) and run `./change.ps1 Assess -Report review-Analysis.md -Reason '...'`.
+12. Run `./change.ps1 Finish` in the background.
+13. On any failure: inventory every distinct failure, fix them all, rerun Format, get the corrections re-reviewed, record Ready, and retry with `-Reason`. Never retry an unchanged failure without a new diagnostic hypothesis.
+
+## Hand off
+
+14. Run `./change.ps1 Status` and report the state, attempts and their reasons, diagnostic decisions, recalled API facts the change depends on, and the in-game checks left for the owner. Keep compilation, automated tests, and manual verification distinct.
+15. When the task fixes review findings, add Verdict and Fix lines to each finding in that review file without removing the original text.

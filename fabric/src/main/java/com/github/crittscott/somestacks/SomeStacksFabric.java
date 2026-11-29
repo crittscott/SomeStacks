@@ -24,8 +24,7 @@ public final class SomeStacksFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         PlatformServices.install(new FabricPlatformServices());
-        ServerConfig.install(
-                new FabricServerConfig(FabricLoader.getInstance().getConfigDir()));
+        ServerConfig.install(new FabricServerConfig(FabricLoader.getInstance().getConfigDir()));
         FabricRegistry.init();
         FabricStackInteractionEvents.init();
         FabricNetworking.registerPayloads();
