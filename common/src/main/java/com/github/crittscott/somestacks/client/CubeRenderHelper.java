@@ -55,8 +55,8 @@ import javax.annotation.Nullable;
 
 /**
  * Draws stored items inside their cells according to their render profiles. The Storage and Singles
- * renderers hand their whole grid to {@link #renderGridItems}, which positions each cell; everything
- * about how the item itself is presented lives in this class.
+ * renderers hand their whole grid to {@link #renderGridItems}, which positions each cell;
+ * everything about how the item itself is presented lives in this class.
  *
  * <p>The {@code 3d}, {@code gui}, and {@code block} modes hand off to Minecraft's own renderers.
  * The {@code 2d} mode is the one implemented here: flat item art projected onto the visible faces
@@ -105,8 +105,8 @@ public final class CubeRenderHelper {
     private static final float RENDER_UNIT_PIXELS = 8.0f;
 
     /**
-     * Singles' cell scale, applied by {@link #renderGridItems} at each cell's corner: an item's unit
-     * cube becomes {@link #RENDER_UNIT_PIXELS} pixels of the 16-pixel block.
+     * Singles' cell scale, applied by {@link #renderGridItems} at each cell's corner: an item's
+     * unit cube becomes {@link #RENDER_UNIT_PIXELS} pixels of the 16-pixel block.
      */
     public static final float CELL_RENDER_SCALE = RENDER_UNIT_PIXELS / 16.0f;
 

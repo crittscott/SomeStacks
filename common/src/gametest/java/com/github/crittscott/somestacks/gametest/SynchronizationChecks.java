@@ -158,9 +158,7 @@ public final class SynchronizationChecks {
                     ClientRenderToolState.genMods(),
                     "New first did not replace staging");
             rejects(
-                    () ->
-                            ClientRenderPacketSink.apply(
-                                    chunk(2, false, true, 2, "old_tail"), null),
+                    () -> ClientRenderPacketSink.apply(chunk(2, false, true, 2, "old_tail"), null),
                     "Old tail accepted");
             ClientRenderPacketSink.apply(chunk(4, true, false, 2, "first"), null);
             rejects(

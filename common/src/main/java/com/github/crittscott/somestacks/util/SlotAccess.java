@@ -21,9 +21,9 @@ public interface SlotAccess {
     /**
      * Inserts as much of {@code stack} into {@code slot} as {@link #isItemValid} and {@link
      * #getSlotLimit} allow. Returns the remainder that was not accepted — {@link ItemStack#EMPTY}
-     * if all of it was — and never mutates {@code stack} itself, though it may store that
-     * instance, so callers must not mutate it afterward. When {@code simulate} is {@code
-     * true}, the slot is left unchanged and only the would-be remainder is computed.
+     * if all of it was — and never mutates {@code stack} itself, though it may store that instance,
+     * so callers must not mutate it afterward. When {@code simulate} is {@code true}, the slot is
+     * left unchanged and only the would-be remainder is computed.
      */
     @Nonnull
     ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate);

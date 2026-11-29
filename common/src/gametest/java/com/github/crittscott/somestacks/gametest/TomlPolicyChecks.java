@@ -62,11 +62,9 @@ public final class TomlPolicyChecks {
                             Map.ofEntries(
                                     Map.entry(ServerConfig.Setting.MAX_PILE_HEIGHT, 17),
                                     Map.entry(
-                                            ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK,
-                                            false),
+                                            ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK, false),
                                     Map.entry(
-                                            ServerConfig.Setting.ENABLE_SINGLES_STACK_BLOCK,
-                                            true),
+                                            ServerConfig.Setting.ENABLE_SINGLES_STACK_BLOCK, true),
                                     Map.entry(ServerConfig.Setting.ENABLE_BAR_STACK_BLOCK, false),
                                     Map.entry(
                                             ServerConfig.Setting.DISABLE_MODS,
@@ -110,7 +108,9 @@ public final class TomlPolicyChecks {
                     List.of("minecraft:diamond"), parsed.disableItems(), "Multiline list failed");
             checkEquals(4, parsed.galleryPermissionLevel(), "High permission was not corrected");
             checkEquals(
-                    1, parsed.renderGalleryPlacementsPerTick(), "Low placements were not corrected");
+                    1,
+                    parsed.renderGalleryPlacementsPerTick(),
+                    "Low placements were not corrected");
             check(persistence.write(parsed), "Parsed policy was not written");
             checkEquals(parsed, persistence.read(defaults), "TOML round trip failed");
 
@@ -127,7 +127,9 @@ public final class TomlPolicyChecks {
             checkEquals(0, low.galleryPermissionLevel(), "Low permission was not corrected");
             Files.writeString(toml, "[piles]\nmax_pile_height = 65\n");
             checkEquals(
-                    64, persistence.read(defaults).maxPileHeight(), "High height was not corrected");
+                    64,
+                    persistence.read(defaults).maxPileHeight(),
+                    "High height was not corrected");
 
             Files.delete(toml);
             Files.writeString(
@@ -139,7 +141,8 @@ public final class TomlPolicyChecks {
             check(
                     Files.exists(archive) && !Files.exists(json),
                     "JSON migration did not retain its archive");
-            checkEquals(17, persistence.read(defaults).maxPileHeight(), "Migration lost the height");
+            checkEquals(
+                    17, persistence.read(defaults).maxPileHeight(), "Migration lost the height");
             checkEquals(
                     List.of("minecraft:stone"),
                     persistence.read(defaults).disableItems(),

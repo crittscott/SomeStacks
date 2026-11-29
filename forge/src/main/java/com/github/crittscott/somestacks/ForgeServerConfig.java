@@ -25,7 +25,8 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
     }
 
     public final ForgeConfigSpec spec;
-    private final Map<Setting, ForgeConfigSpec.ConfigValue<?>> values = new EnumMap<>(Setting.class);
+    private final Map<Setting, ForgeConfigSpec.ConfigValue<?>> values =
+            new EnumMap<>(Setting.class);
 
     private ForgeServerConfig() {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -72,8 +73,8 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
     }
 
     /**
-     * Mod-bus listener for an edit to this spec's file. Records the reloaded config and, while
-     * a server is running with this backend installed, reapplies the policy and resyncs clients on
+     * Mod-bus listener for an edit to this spec's file. Records the reloaded config and, while a
+     * server is running with this backend installed, reapplies the policy and resyncs clients on
      * the server thread.
      */
     public void onReloading(ModConfigEvent.Reloading event) {

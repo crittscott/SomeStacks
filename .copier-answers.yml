@@ -1,0 +1,8 @@
+# Written by Copier from modkit; edit with `copier update`, not by hand.
+_commit: v7
+_src_path: D:\Dropbox\Vault\code\minecraft\intellijprojects\modkit
+java_package: com.github.crittscott.somestacks
+kind: branch
+minecraft_version: 1.21.4
+mod_id: somestacks
+mod_name: Some Stacks

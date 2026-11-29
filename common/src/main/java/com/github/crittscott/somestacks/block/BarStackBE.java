@@ -83,12 +83,11 @@ public class BarStackBE extends StackBlockEntity {
         }
 
         void spawn(ServerLevel level) {
-            dropsByPosition.forEach(
-                    (pos, drops) -> {
-                        for (StackKey.Piece piece : StackKey.consolidate(drops, null)) {
-                            Block.popResource(level, pos, piece.toStack());
-                        }
-                    });
+            dropsByPosition.forEach((pos, drops) -> {
+                for (StackKey.Piece piece : StackKey.consolidate(drops, null)) {
+                    Block.popResource(level, pos, piece.toStack());
+                }
+            });
         }
     }
 

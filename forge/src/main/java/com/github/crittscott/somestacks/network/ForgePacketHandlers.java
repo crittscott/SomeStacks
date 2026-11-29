@@ -26,8 +26,8 @@ final class ForgePacketHandlers {
 
     /**
      * Passing {@code Minecraft.getInstance().player} as a {@code Player} makes the verifier load
-     * {@code LocalPlayer} to check the widening, which fails on a dedicated server. Keeping that call
-     * in this nested class means only the client ever verifies it.
+     * {@code LocalPlayer} to check the widening, which fails on a dedicated server. Keeping that
+     * call in this nested class means only the client ever verifies it.
      */
     private static final class Client {
         static void apply(ConfigSyncPkt msg) {

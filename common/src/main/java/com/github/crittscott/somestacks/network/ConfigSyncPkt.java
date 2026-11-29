@@ -38,12 +38,14 @@ public record ConfigSyncPkt(
 
     /** Largest encoded body of one chunk; the sender splits the snapshot to fit it. */
     public static final int MAX_PACKET_BYTES = 256 * 1024;
+
     private static final int PACKET_OVERHEAD_BYTES = 64;
     private static final int MAX_TOTAL_NAMESPACES = 4_096;
     private static final int MAX_NAMESPACE_LENGTH = 256;
     private static final int MAX_ENCODED_NAMESPACE_BYTES = MAX_NAMESPACE_LENGTH + 2;
     private static final int MAX_NAMESPACE_BYTES =
             2 * MAX_TOTAL_NAMESPACES * MAX_ENCODED_NAMESPACE_BYTES;
+
     /** Most chunks one snapshot can need; the client's staging refuses more. */
     public static final int MAX_GENERATION_CHUNKS =
             (MAX_NAMESPACE_BYTES
@@ -52,6 +54,7 @@ public record ConfigSyncPkt(
                             - MAX_ENCODED_NAMESPACE_BYTES
                             - 1)
                     / (MAX_PACKET_BYTES - PACKET_OVERHEAD_BYTES - MAX_ENCODED_NAMESPACE_BYTES);
+
     /** Most bytes one snapshot can need across its chunks; the client's staging refuses more. */
     public static final int MAX_GENERATION_BYTES =
             MAX_NAMESPACE_BYTES + MAX_GENERATION_CHUNKS * PACKET_OVERHEAD_BYTES;

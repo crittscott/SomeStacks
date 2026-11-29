@@ -48,8 +48,7 @@ import javax.annotation.Nullable;
 /**
  * The client's item render configuration, layered by authority. The first matching entry owns the
  * presentation, and only a mode it omits is measured: the user's override file, then bundled
- * resource overrides. Items absent from
- * every layer use measured profiles.
+ * resource overrides. Items absent from every layer use measured profiles.
  *
  * <p>A bundled resource-override file is named for the namespace whose items it covers, and covers
  * no other. The bundled data spans mods, most of which any one client cannot use, so a file naming

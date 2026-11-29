@@ -78,9 +78,7 @@ public final class PolicyParityChecks {
                 ServerConfig.install(backend);
             }
             var server = helper.getLevel().getServer();
-            check(
-                    SomeStacksServer.reloadPolicy(server) >= 0,
-                    "Valid policy reload was rejected");
+            check(SomeStacksServer.reloadPolicy(server) >= 0, "Valid policy reload was rejected");
             var packets = ConfigSyncPkt.currentPackets();
             checkEquals(
                     0,

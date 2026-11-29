@@ -89,7 +89,8 @@ public final class GameTestSupport {
     /**
      * A synthetic {@link ServerPlayer} for {@code level}, one per level for the run, standing in
      * for the {@code FakePlayerFactory} Forge does not ship. Real clicks and breaks reach vanilla
-     * code that writes to {@code player.connection}, so it has a connection that drops every packet.
+     * code that writes to {@code player.connection}, so it has a connection that drops every
+     * packet.
      */
     public static ServerPlayer fakePlayer(ServerLevel level) {
         return FAKE_PLAYERS.computeIfAbsent(level, TestPlayer::new);
@@ -97,11 +98,7 @@ public final class GameTestSupport {
 
     private static final class TestPlayer extends ServerPlayer {
         private TestPlayer(ServerLevel level) {
-            super(
-                    level.getServer(),
-                    level,
-                    FAKE_PLAYER_PROFILE,
-                    ClientInformation.createDefault());
+            super(level.getServer(), level, FAKE_PLAYER_PROFILE, ClientInformation.createDefault());
             connection =
                     new ServerGamePacketListenerImpl(
                             level.getServer(),
@@ -116,8 +113,7 @@ public final class GameTestSupport {
                         public void send(Packet<?> packet) {}
 
                         @Override
-                        public void send(
-                                Packet<?> packet, @Nullable PacketSendListener listener) {}
+                        public void send(Packet<?> packet, @Nullable PacketSendListener listener) {}
                     };
         }
 

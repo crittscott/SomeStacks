@@ -78,8 +78,9 @@ public final class WorldEdits {
     }
 
     /**
-     * Whether this thread is inside {@link #mayUseAdjacent}'s consultation of other listeners. Every
-     * gesture entry point refuses while it is set, so a consulted listener cannot start a gesture.
+     * Whether this thread is inside {@link #mayUseAdjacent}'s consultation of other listeners.
+     * Every gesture entry point refuses while it is set, so a consulted listener cannot start a
+     * gesture.
      */
     public static boolean isConsultingAdjacent() {
         return consultingAdjacent.get();
@@ -126,9 +127,10 @@ public final class WorldEdits {
     /**
      * Places {@code state} at {@code pos} after {@link #mayPlace} and an obstruction test. On Forge
      * and NeoForge, the placement event's transaction defers publication until protection accepts
-     * the edit, restoring captured state and block-entity data on denial. {@code finalCollision} is the completed
-     * placement's collision shape, since a block-entity stack can start empty and acquire its real
-     * shape only with its first deposit. A null placer uses the level's automation identity.
+     * the edit, restoring captured state and block-entity data on denial. {@code finalCollision} is
+     * the completed placement's collision shape, since a block-entity stack can start empty and
+     * acquire its real shape only with its first deposit. A null placer uses the level's automation
+     * identity.
      */
     public static boolean placeChecked(
             @Nullable ServerPlayer placer,

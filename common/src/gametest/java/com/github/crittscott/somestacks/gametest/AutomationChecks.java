@@ -318,8 +318,7 @@ public final class AutomationChecks {
         helper.runAfterDelay(
                 2,
                 () -> {
-                    checkEquals(
-                            8, storage.getItems().getStackInSlot(0).getCount(), "Settled base");
+                    checkEquals(8, storage.getItems().getStackInSlot(0).getCount(), "Settled base");
                     check(storage.getItems().getStackInSlot(20).isEmpty(), "Stack did not move");
                     checkEquals(0, count(storage.getItems(), Items.DIRT), "Refused dirt stored");
                     helper.succeed();
