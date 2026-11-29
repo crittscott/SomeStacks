@@ -4,11 +4,7 @@
 
 # Some Stacks — build orientation
 
-This document is an orientation to the repository's build environment: its entry points, module layout, version authorities, dependency baselines, and packaging flow. It describes the setup as it exists. It is not build history, a troubleshooting log, release documentation, or a conversation.
-
-`build-env/` is a reference snapshot of the repository's build environment: every checked-in Gradle build input including the wrapper, plus the agent instructions, the build-runner script, the Git settings, and outlines of the three orientation files. It preserves repository-relative paths so that files can be compared or restored without guessing where they belong. The active files at the repository root and under `common/`, `fabric/`, `neoforge/`, and `gradle/` remain authoritative; Gradle does not read the copies. Keep the snapshot and this description synchronized whenever an active file it covers changes.
-
-The snapshot holds verbatim copies of the manually maintained files that define or launch this Gradle build (Gradle scripts, Gradle properties, wrapper launchers, and wrapper files), the agent instructions, `gradlews.ps1`, which runs the standard Gradle task sequence and reports each step's result, and the Git settings. The orientation entries are outlines, not copies: each holds its file's fixed header followed by every heading in order, with no body text, so it records the files' format without duplicating content that changes with the code. It should not contain caches, generated output, IDE state, run directories, resolved dependency JARs, mod source or resources, GameTest fixtures, loader manifests, or release notes. The wrapper JAR is the sole binary because it is itself a checked-in build launcher.
+`build-env/` mirrors the active inputs listed below at their repository-relative paths. Gradle reads the active files. Keep the snapshot synchronized; orientation entries contain only fixed headers and headings. Exclude caches, output, IDE/run state, dependencies, mod sources/resources, GameTest fixtures, manifests, and release notes. The wrapper JAR is the sole binary.
 
 ## Snapshot contents
 
@@ -16,16 +12,17 @@ Each copy sits at `build-env/` followed by its active path.
 
 | Kind | Active paths |
 | --- | --- |
-| Gradle build | `settings.gradle`, `build.gradle`, `gradle.properties`, `common/build.gradle`, `fabric/build.gradle`, `fabric/gradle.properties`, `neoforge/build.gradle`, `neoforge/gradle.properties` |
+| Gradle build | `settings.gradle`, `build.gradle`, `gradle.properties`, `gradle/code-analysis.gradle`, `common/build.gradle`, `fabric/build.gradle`, `fabric/gradle.properties`, `neoforge/build.gradle`, `neoforge/gradle.properties` |
 | Gradle wrapper | `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties`, `gradle/wrapper/gradle-wrapper.jar` |
 | Agent instructions | `CLAUDE.md`, `AGENTS.md`, `code-review.md`, `code-conventions.md`, `code-review-decisions.md`, `platform-notes.md` |
-| Build runner | `gradlews.ps1` |
+| Analysis rules | `config/pmd/trial.xml` |
+| Build runner | `change.ps1`, `gradlews.ps1`, `tools/validation.ps1`, `tests/validation-runner.tests.ps1`, `.claude/skills/change/SKILL.md`, `change-workflow.md`, `runner-guide.md`, `.copier-answers.yml` |
 | Git settings | `.gitignore`, `.gitattributes` |
 | Orientation outlines | `orientation-player.md`, `orientation-code.md`, `orientation-build.md` |
 
 ## Build shape
 
-The project is a Groovy-DSL Gradle build with `common`, `fabric`, and `neoforge` subprojects; `settings.gradle` includes the loaders listed in `enabled_platforms`. The root build applies Architectury Loom's no-remap plugin (`dev.architectury.loom-no-remap`) and the Architectury plugin to each subproject and establishes the shared Minecraft dependency and Java settings. Minecraft 26.1.2 is not obfuscated, so the build declares no mappings and performs no remapping; sources compile directly against Mojang's names. The build declares no Maven publication; the modules expose no stable public API and nothing consumes them through Maven. `common` is transformed for Fabric and NeoForge; each loader module bundles its transformed common output with Shadow, and the shadow JAR (no classifier) is the production artifact, while the plain `jar` task's output carries the `dev` classifier. Each loader's sources JAR also unpacks common's sources JAR into itself, so its sources match the bundled production classes. Every artifact's base name carries the loader and Minecraft version, `somestacks-<loader>-<minecraft>`. Architectury is build-time only; no loader depends on Architectury API at runtime. Fabric declares and includes Common Protection API through Loom's native nested-library configuration for provider-based destination authorization; `loom.nestJars` also attaches those libraries to the production Shadow task.
+The project is a Groovy-DSL Gradle build with `common`, `fabric`, and `neoforge` subprojects; `settings.gradle` includes the loaders listed in `enabled_platforms`. The root build applies Architectury Loom's no-remap plugin (`dev.architectury.loom-no-remap`) and the Architectury plugin to each subproject and establishes the shared Minecraft dependency and Java settings. Minecraft 26.1.2 is not obfuscated, so the build declares no mappings and performs no remapping; sources compile directly against Mojang's names. The build declares no Maven publication; the modules expose no stable public API and nothing consumes them through Maven. `common` is transformed for Fabric and NeoForge; each loader module bundles its transformed common output with Shadow, and the shadow JAR (no classifier) is the production artifact, while the plain `jar` task's output carries the `dev` classifier. Each loader's sources JAR also includes common's main source files directly into itself, so its sources match the bundled production classes. Every artifact's base name carries the loader and Minecraft version, `somestacks-<loader>-<minecraft>`. Architectury is build-time only; no loader depends on Architectury API at runtime. Fabric declares and includes Common Protection API through Loom's native nested-library configuration for provider-based destination authorization; `loom.nestJars` also attaches those libraries to the production Shadow task.
 
 `common` has no resource expansion. Each loader expands its own metadata (`fabric.mod.json`, `META-INF/neoforge.mods.toml`) from the root `sharedModProperties` (including the homepage and derived source and issue-tracker URLs) plus its loader-specific ranges, and expands its GameTest mod's metadata separately.
 
@@ -41,11 +38,15 @@ Each subproject has the Java plugin's standard production-source `javadoc` task.
 
 The root `collectJars` task copies each enabled loader's already-built production jar (`<archivesName>-<version>.jar` in its `build/libs`, not the dev or sources jars) into `../jars`, the directory shared by all version checkouts, for installing into a local launcher. It builds nothing and skips jars that have not been built; it overwrites same-named jars and leaves other versions' jars alone.
 
-The build targets Minecraft 26.1.2 with Java 25 on Fabric and NeoForge.
-
 The root project applies Spotless to the Java sources under `common/src`, `fabric/src`, and `neoforge/src`, every source set included. It formats code and javadoc with google-java-format in AOSP style (4-space indent), reorders imports, trims trailing whitespace, ends files with a newline, and honors `// spotless:off` / `// spotless:on`. `spotlessApply` rewrites the files; `spotlessCheck` reports unformatted files but is not attached to `check`, so formatting never fails a build.
 
-`clean` empties `build/`; root `cleanDev` empties every project's `build/` and `run/`, deleting worlds, logs, and configs. Both retain the directories and Dropbox marks set by `../dropbox-ignore.ps1`. `../cleandevs.ps1` runs release checkouts and accepts `-Repos`.
+`clean` empties `build/`; root `cleanDev` empties every project's `build/` and `run/`, deleting worlds, logs, and configs. Both retain the directories and Dropbox marks set by `../dropbox-ignore.ps1`. `../cleandevs.ps1` runs the release checkouts listed in the workspace's Copier answers.
+
+Analysis covers all source sets. `-Pquality=compiler` enables javac lint; `errorprone` adds Error Prone; `nullaway` also checks `com.github.crittscott.somestacks` with non-null defaults, existing `javax.annotation.Nullable`, restrictive dependency annotations and checked JetBrains predicate contracts. Analysis compilation uses JDK 25 and `--release 25`; ordinary builds and game runs use Java 25. Findings remain warnings, rewriting is off, and checker dependencies are not bundled. Mode changes invalidate compilation; unknown modes fail configuration.
+
+Root `analysisReview` runs advisory `pmdReview` and `cpdReview` from `gradle/code-analysis.gradle`, outside `check` and `build`. PMD analyzes every source set with its classpath, shared GameTests in each loader context, seven rules in `config/pmd/trial.xml`, and default metric thresholds. It may compile dependencies but launches no game. HTML/XML and count/timing/source summaries go to `build/reports/pmd/<module>/<sourceSet>.*`. CPD scans physical production and test/GameTest sources separately, once each, in exact and identifier/literal-ignoring passes; reports go to `build/reports/cpd/`. Both use Java 25 and rerun on explicit review. Findings are advisory; tool, processing and configuration errors fail.
+
+The modkit v7 template recorded in `.copier-answers.yml` owns the runner, workflow, fixture tests and `/change` skill; change them in modkit. `change-workflow.md` governs implementation in this checkout. `change.ps1` defaults to Status; Begin records scope, ownership and initial inputs; Format runs Spotless and comment reflow; Ready binds the source review; Analyze runs `build compileGametestJava` then `analysisReview`; Assess records diagnostic decisions and merges the scoped baseline; Finish runs GameTests, docs and jar collection. Validation uses NullAway mode, stops at stage failure, and retains full logs with bounded summaries under ignored `.validation/`. Input edits invalidate receipts; retries need reasons. Runner fixtures use fake Gradle. `gradlews.ps1` is the owner's plain build; the owner play-tests in MultiMC.
 
 ## Exact build versions
 
@@ -55,6 +56,11 @@ The root project applies Spotless to the Java sources under `common/src`, `fabri
 | Architectury Loom (no-remap) | `1.17.493` | Minecraft development, runs, and platform transforms without remapping |
 | Architectury Gradle plugin | `3.5.170` | Common/Fabric/NeoForge project organization |
 | GradleUp Shadow plugin | `9.4.3` | Bundles transformed common output into loader JARs |
+| Error Prone Gradle plugin | `5.2.0` | Optional compiler integration |
+| Error Prone core and annotations | `2.53.0` | Advisory compiler checks and compile-only contracts |
+| NullAway | `0.14.4` | Optional nullability checker |
+| PMD and CPD | `7.24.0` | Advisory analysis; CPD starts at `100` tokens |
+| Analysis compiler level | `25`, `--release 25` | Compiler analysis only |
 | Java toolchain level | `25` | Compilation, Javadoc, and Java execution |
 | Minecraft | `com.mojang:minecraft:26.1.2` | Compile and runtime target; unobfuscated, no mappings |
 | NeoForge | `net.neoforged:neoforge:26.1.2.109` | Exact NeoForge compile and development-run baseline |
@@ -87,7 +93,7 @@ These values do not select build tools, but they are versioned inputs consumed b
 
 ## Resolution and version authorities
 
-`gradle.properties` is the authority for the Minecraft, loader, API, compatibility, formatter, and mod versions. The root `build.gradle` pins the four external Gradle plugins and JSR 305, and `gradle/wrapper/gradle-wrapper.properties` pins Gradle itself. The loader scripts consume the root properties for the game and loader dependencies.
+`gradle.properties` is the authority for the Minecraft, loader, API, compatibility, formatter, and mod versions. `gradle.properties` also pins the Gradle plugins, analysis tools, and JSR 305; `settings.gradle` resolves the plugins, and `gradle/wrapper/gradle-wrapper.properties` pins Gradle itself. The loader scripts consume the root properties for the game and loader dependencies.
 
 Plugin resolution uses Fabric Maven, Architectury Maven, NeoForge Maven, and the Gradle Plugin Portal. The Fabric module declares Nucleoid Maven for Common Protection API. The NeoForge module also declares NeoForge Maven for dependencies; Loom supplies its standard Minecraft and Fabric repositories. Common and Fabric also declare Maven Central for NightConfig. There is no Gradle version catalog, dependency-lock state, dependency-verification metadata, exact JDK distribution, or wrapper-distribution checksum in the repository. The versions above do not lock transitive artifacts resolved by Gradle and Loom.
 

@@ -1,6 +1,5 @@
 package com.github.crittscott.somestacks.gametest;
 
-
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;

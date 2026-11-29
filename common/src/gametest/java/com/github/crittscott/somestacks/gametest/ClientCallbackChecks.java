@@ -58,9 +58,9 @@ public final class ClientCallbackChecks {
     private ClientCallbackChecks() {}
 
     /**
-     * Observable local callback outputs; none of these performs the server's world action. A
-     * loader whose callback reports separate block-use and item-use denial sets {@code
-     * denialsReported}; one that returns a single result reports only {@code consumed}.
+     * Observable local callback outputs; none of these performs the server's world action. A loader
+     * whose callback reports separate block-use and item-use denial sets {@code denialsReported};
+     * one that returns a single result reports only {@code consumed}.
      */
     public record Result(
             boolean consumed, boolean denialsReported, boolean blockDenied, boolean itemDenied) {
@@ -90,17 +90,16 @@ public final class ClientCallbackChecks {
      * contents. A translated success/failure message reports the assertions. It then runs the
      * loader's own checks against the same hit, and also checks item capture, model measurement,
      * prepared grid submission, Bar presentation reuse and reload invalidation, and render-profile
-     * precedence and invalidation through {@link RenderProfileChecks#run()}; server GameTests cannot
-     * exercise these client-only boundaries. With default resources, view Stone, an Apple, and a
-     * Chest in 3d/gui/block/2d profiles, rotate Singles items, walk around every face, and reload
-     * resources.
-     * Models must remain fitted and correctly tinted, with special models staying on the 3-D path
-     * unless explicitly overridden. With default resources, deposit resin bricks into a Bar Stack:
-     * the bars must be orange on a fresh launch and after F3+T. Run /ssclienttest before and after
-     * reload to check the resolved resin tint. The command also feeds valid and malformed
-     * initial/subsequent updates through each loader's native client entry point on scratch
-     * entities, checking inventory and inherited components. Ordinary clients cannot reproduce
-     * malformed wire data through player actions.
+     * precedence and invalidation through {@link RenderProfileChecks#run()}; server GameTests
+     * cannot exercise these client-only boundaries. With default resources, view Stone, an Apple,
+     * and a Chest in 3d/gui/block/2d profiles, rotate Singles items, walk around every face, and
+     * reload resources. Models must remain fitted and correctly tinted, with special models staying
+     * on the 3-D path unless explicitly overridden. With default resources, deposit resin bricks
+     * into a Bar Stack: the bars must be orange on a fresh launch and after F3+T. Run /ssclienttest
+     * before and after reload to check the resolved resin tint. The command also feeds valid and
+     * malformed initial/subsequent updates through each loader's native client entry point on
+     * scratch entities, checking inventory and inherited components. Ordinary clients cannot
+     * reproduce malformed wire data through player actions.
      */
     public static int run(
             boolean modifierDown,

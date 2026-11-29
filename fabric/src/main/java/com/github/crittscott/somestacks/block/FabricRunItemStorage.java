@@ -126,8 +126,8 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
     }
 
     /**
-     * How much of {@code stack} the slot accepts given the contents this transaction has staged. The
-     * run's answer also applies admission.
+     * How much of {@code stack} the slot accepts given the contents this transaction has staged.
+     * The run's answer also applies admission.
      */
     private int acceptedAt(int slot, ItemStack stack) {
         if (blockEntity.isRemoved()) return 0;
