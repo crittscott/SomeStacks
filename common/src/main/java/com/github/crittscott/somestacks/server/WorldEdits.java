@@ -45,14 +45,14 @@ public final class WorldEdits {
      * The one gate on putting a block at {@code pos}, without side effects: build height,
      * replaceability, vanilla's item-placement check ({@link ServerPlayer#mayUseItemAt}) for the
      * actor's main-hand item against the block at {@code pos.relative(placedAgainst)}, world border
-     * and spawn protection, and the loader's protection queries. {@link #placeChecked} applies it to
-     * every placement; player placement and growth simulation ask it first, so they refuse before
-     * promising anything. A null actor uses the level's automation identity.
+     * and spawn protection, and the loader's protection queries. {@link #placeChecked} applies it
+     * to every placement; player placement and growth simulation ask it first, so they refuse
+     * before promising anything. A null actor uses the level's automation identity.
      *
      * <p>The item-placement check rather than {@code mayBuild} alone is what an Adventure mode
      * player's {@code can_place_on} item answers to, so a player who may place a stack by gesture
-     * may also grow one by depositing that item. Automation holds nothing, so only its build ability
-     * counts. Spawn protection exempts operators, so the answer depends on the actor.
+     * may also grow one by depositing that item. Automation holds nothing, so only its build
+     * ability counts. Spawn protection exempts operators, so the answer depends on the actor.
      *
      * @param placedAgainst the direction from {@code pos} to the block the new one is placed
      *     against
@@ -93,8 +93,9 @@ public final class WorldEdits {
     }
 
     /**
-     * Whether this thread is inside {@link #mayUseAdjacent}'s consultation of other listeners. Every
-     * gesture entry point refuses while it is set, so a consulted listener cannot start a gesture.
+     * Whether this thread is inside {@link #mayUseAdjacent}'s consultation of other listeners.
+     * Every gesture entry point refuses while it is set, so a consulted listener cannot start a
+     * gesture.
      */
     public static boolean isConsultingAdjacent() {
         return consultingAdjacent;

@@ -399,8 +399,8 @@ public final class InteractionChecks {
      * or a compatible stack with no room, and a compatible partial stack takes only what fits. To
      * reproduce in-game: store 8 stone, then plain-click it while holding dirt, while holding
      * renamed stone, and while holding a full stack of plain stone; the Storage contents and held
-     * stacks remain unchanged. Then plain-click it holding 60 plain stone: the hand reaches 64 and 4
-     * stone stay stored, so none were taken out only to be dropped.
+     * stacks remain unchanged. Then plain-click it holding 60 plain stone: the hand reaches 64 and
+     * 4 stone stay stored, so none were taken out only to be dropped.
      */
     public static void extractionRefusesIncompatibleOrFullHands(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -436,8 +436,7 @@ public final class InteractionChecks {
             componentHand.set(DataComponents.CUSTOM_DATA, CustomData.of(variant));
             player.setItemInHand(HAND, componentHand);
             click(player, storage.getBlockPos(), 0.5, 0.5, 0.5);
-            checkEquals(
-                    1, player.getMainHandItem().getCount(), "Component-distinct hand changed");
+            checkEquals(1, player.getMainHandItem().getCount(), "Component-distinct hand changed");
             checkEquals(
                     CustomData.of(variant),
                     player.getMainHandItem().get(DataComponents.CUSTOM_DATA),
@@ -932,9 +931,9 @@ public final class InteractionChecks {
      * headroom, while one more block of allowed height lets automation grow it. To reproduce
      * in-game: set {@code max_pile_height} to 1, run /ss reload, and fill a one-block Storage,
      * Singles, and Bar Stack. A hopper feeding each adds nothing, a modifier-click on its top adds
-     * no block above, and the action bar says the stack is at its maximum height. With 2 and a
-     * full two-block run of each, the same holds. Raising the limit by one lets the hopper grow
-     * each run by one block.
+     * no block above, and the action bar says the stack is at its maximum height. With 2 and a full
+     * two-block run of each, the same holds. Raising the limit by one lets the hopper grow each run
+     * by one block.
      */
     public static void maximumHeightRefusesGrowthAndHidesHeadroom(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {

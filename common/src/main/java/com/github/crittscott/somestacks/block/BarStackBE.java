@@ -14,8 +14,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -84,21 +84,20 @@ public class BarStackBE extends StackBlockEntity {
         }
 
         void spawn(ServerLevel level) {
-            dropsByPosition.forEach(
-                    (pos, drops) -> {
-                        for (StackKey.Piece piece :
-                                StackKey.consolidate(drops, null, ItemStack::getMaxStackSize)) {
-                            ItemEntity entity =
-                                    new ItemEntity(
-                                            level,
-                                            pos.getX() + 0.5,
-                                            pos.getY() + 0.5,
-                                            pos.getZ() + 0.5,
-                                            piece.toStack());
-                            entity.setDefaultPickUpDelay();
-                            level.addFreshEntity(entity);
-                        }
-                    });
+            dropsByPosition.forEach((pos, drops) -> {
+                for (StackKey.Piece piece :
+                        StackKey.consolidate(drops, null, ItemStack::getMaxStackSize)) {
+                    ItemEntity entity =
+                            new ItemEntity(
+                                    level,
+                                    pos.getX() + 0.5,
+                                    pos.getY() + 0.5,
+                                    pos.getZ() + 0.5,
+                                    piece.toStack());
+                    entity.setDefaultPickUpDelay();
+                    level.addFreshEntity(entity);
+                }
+            });
         }
     }
 
@@ -122,7 +121,8 @@ public class BarStackBE extends StackBlockEntity {
 
     /**
      * Collects this block and its unsupported column before the departing entity is detached. The
-     * collapse is the breaking player's doing when a player broke the block, otherwise automation's.
+     * collapse is the breaking player's doing when a player broke the block, otherwise
+     * automation's.
      */
     @Override
     protected void dropContentsOnRemoval(ServerLevel serverLevel, BlockPos pos) {

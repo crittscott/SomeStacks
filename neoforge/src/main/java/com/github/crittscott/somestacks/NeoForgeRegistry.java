@@ -118,8 +118,8 @@ public final class NeoForgeRegistry {
 
     /**
      * Exposes {@code Capabilities.Item.BLOCK} on the three block entity types. The transient
-     * attachment retains one transaction journal per block entity, and every view delegates to
-     * its run base's journal, so a machine on any block of a run sees the entire run.
+     * attachment retains one transaction journal per block entity, and every view delegates to its
+     * run base's journal, so a machine on any block of a run sees the entire run.
      */
     private static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(

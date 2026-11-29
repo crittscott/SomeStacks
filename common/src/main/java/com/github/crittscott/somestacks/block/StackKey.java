@@ -34,10 +34,10 @@ record StackKey(Item item, DataComponentPatch components) {
 
     /**
      * Totals {@code stacks} by exact identity and re-cuts each total into pieces no larger than
-     * {@code pieceLimit} of the identity's model. Identities come out in first-seen order, or in {@code order} of their
-     * first-seen stacks when one is given; each identity's full pieces precede its partial one.
-     * Nothing is copied: each piece's model is the identity's first-seen source stack, which the
-     * caller must not change while it uses the pieces.
+     * {@code pieceLimit} of the identity's model. Identities come out in first-seen order, or in
+     * {@code order} of their first-seen stacks when one is given; each identity's full pieces
+     * precede its partial one. Nothing is copied: each piece's model is the identity's first-seen
+     * source stack, which the caller must not change while it uses the pieces.
      */
     static List<Piece> consolidate(
             Iterable<ItemStack> stacks,

@@ -7,7 +7,8 @@ import java.nio.file.Path;
 
 /**
  * Fabric's server policy backend: instance defaults in the config directory with an optional world
- * override. Fabric has no native config system, so {@link TomlPolicyFile} reads and writes the file.
+ * override. Fabric has no native config system, so {@link TomlPolicyFile} reads and writes the
+ * file.
  */
 public final class FabricServerConfig implements ServerConfig.Backend {
     private final Path configDirectory;

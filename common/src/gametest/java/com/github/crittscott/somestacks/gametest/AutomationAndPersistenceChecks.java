@@ -398,13 +398,12 @@ public final class AutomationAndPersistenceChecks {
     }
 
     /**
-     * A stack's update to nearby clients leaves out the contents of container items and book
-     * pages, which no renderer draws, while the stored stacks and the saved block keep them, and a
-     * client still accepts the update. To reproduce in-game: put a shulker box holding diamonds, a
-     * book and quill with writing, and a bundle holding sticks in a Storage Stack, walk out of
-     * range and back: all three still render. Save, reopen the world, and take them out: the box
-     * still holds its diamonds and the book its page. What the update omits is visible only in
-     * network traffic.
+     * A stack's update to nearby clients leaves out the contents of container items and book pages,
+     * which no renderer draws, while the stored stacks and the saved block keep them, and a client
+     * still accepts the update. To reproduce in-game: put a shulker box holding diamonds, a book
+     * and quill with writing, and a bundle holding sticks in a Storage Stack, walk out of range and
+     * back: all three still render. Save, reopen the world, and take them out: the box still holds
+     * its diamonds and the book its page. What the update omits is visible only in network traffic.
      */
     public static void updateTagOmitsContainerContentsAndBookPages(GameTestHelper helper) {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();
@@ -719,8 +718,9 @@ public final class AutomationAndPersistenceChecks {
      * the ingot in each position. The fixture is written from string-literal keys in that release's
      * layout (a {@code DataVersion} of 4671 and {@code Items} holding an {@code Items} list of
      * {@code Slot}/{@code id}/int {@code count} entries), not from the current save code. To
-     * reproduce in-game: in a 1.21.11 world, deposit an iron ingot and a gold ingot into a Bar Stack
-     * and quit; open the world with this version. The same two positions hold the same ingots.
+     * reproduce in-game: in a 1.21.11 world, deposit an iron ingot and a gold ingot into a Bar
+     * Stack and quit; open the world with this version. The same two positions hold the same
+     * ingots.
      */
     public static void releasedBarFormatLoads(GameTestHelper helper) {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();

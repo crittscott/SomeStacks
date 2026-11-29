@@ -13,7 +13,9 @@ public final class ConfigSyncNetwork {
         PlatformServices.sendConfig(player, snapshot);
     }
 
-    /** Broadcasts the snapshot once to all connected players; returns the connected player count. */
+    /**
+     * Broadcasts the snapshot once to all connected players; returns the connected player count.
+     */
     public static int syncAllPlayers(MinecraftServer server, ConfigSyncPkt snapshot) {
         PlatformServices.broadcastConfig(server, snapshot);
         return server.getPlayerList().getPlayerCount();
