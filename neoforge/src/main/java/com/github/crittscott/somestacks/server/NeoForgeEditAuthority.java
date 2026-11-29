@@ -51,8 +51,8 @@ public final class NeoForgeEditAuthority implements EditAuthority {
      * than with the shorter snapshot, {@code setBlock}, place event, restore-on-veto pattern.
      * Outside capture, {@code setBlock} runs the new block's {@code onPlace} and notifies neighbors
      * before the event can veto, so neighbors would react to a block that is then rolled back.
-     * Under capture those side effects are held back and published only after the event allows
-     * the placement.
+     * Under capture those side effects are held back and published only after the event allows the
+     * placement.
      */
     @Override
     public boolean place(

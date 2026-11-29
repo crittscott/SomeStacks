@@ -41,17 +41,17 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
- * Storage pile behavior in a live level: deposits filling partial stacks before empty ones,
- * growth when a pile fills, and settling consolidating, packing, and sorting. Player scenarios
- * click through the loader; automation scenarios are in {@link AutomationChecks}.
+ * Storage pile behavior in a live level: deposits filling partial stacks before empty ones, growth
+ * when a pile fills, and settling consolidating, packing, and sorting. Player scenarios click
+ * through the loader; automation scenarios are in {@link AutomationChecks}.
  */
 public final class StoragePileChecks {
     private StoragePileChecks() {}
 
     /**
      * A deposit fills a compatible partial stack before using an empty slot. Internal: this calls
-     * the pile's deposit directly to pin which slot fills first, which a click cannot observe
-     * slot by slot; {@link #fullPileGrowsByOneBlock} is the nearest real-click check. To reproduce
+     * the pile's deposit directly to pin which slot fills first, which a click cannot observe slot
+     * by slot; {@link #fullPileGrowsByOneBlock} is the nearest real-click check. To reproduce
      * in-game: leave a partial stack of one item in Storage, then deposit more of that item. The
      * partial reaches its limit before any remainder appears in another cube.
      */
@@ -212,10 +212,9 @@ public final class StoragePileChecks {
 
     /**
      * A Storage Stack glows a quarter of each stored block's light per occupied slot, rounded down
-     * and independent of the stack's count, and the total caps at full light. To reproduce
-     * in-game: deposit a full stack of glowstone into a Storage Stack in a dark room and read its
-     * light level with F3 (3); deposit five more full stacks of glowstone and read it again (15,
-     * not 18).
+     * and independent of the stack's count, and the total caps at full light. To reproduce in-game:
+     * deposit a full stack of glowstone into a Storage Stack in a dark room and read its light
+     * level with F3 (3); deposit five more full stacks of glowstone and read it again (15, not 18).
      */
     public static void storedLightIsPerOccupiedSlotAndCapped(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
@@ -225,8 +224,7 @@ public final class StoragePileChecks {
                 () -> {
                     checkEquals(3, lightAt(helper, ORIGIN), "One full glowstone slot");
                     for (int slot = 1; slot < 6; slot++) {
-                        storage.getItems()
-                                .insertItem(slot, new ItemStack(Items.GLOWSTONE, 64));
+                        storage.getItems().insertItem(slot, new ItemStack(Items.GLOWSTONE, 64));
                     }
                     helper.runAfterDelay(
                             2,
