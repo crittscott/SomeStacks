@@ -3,19 +3,35 @@
 <!-- END FIXED HEADER -->
 
 # Some Stacks — player-facing behavior
+
 ## The three stack types
+
 ## Controls
+
 ## Depositing and placing
+
 ## Extracting
+
 ## Per-type behavior
+
 ### Storage
+
 ### Singles
+
 ### Bar
+
 ## Shared block behavior
+
 ## Automation
+
 ## Comparators
+
 ## Server configuration
+
 ## Commands
+
 ## Item appearance
+
 ## Extension points
+
 ## Protection and validation
