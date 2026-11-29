@@ -56,10 +56,10 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
 
     /**
      * Whether the run may grow one block taller as far as anything without side effects and
-     * independent of the new block's shape can tell: the height limit, the type's enablement,
-     * build height, replaceability, and {@link WorldEdits#mayPlace} for the space above, checked
-     * against {@code actor} or, when null, the automation identity. Player authority is always
-     * queried afresh; automation's is shared within one {@link GrowthQuery}.
+     * independent of the new block's shape can tell: the height limit, the type's enablement, build
+     * height, replaceability, and {@link WorldEdits#mayPlace} for the space above, checked against
+     * {@code actor} or, when null, the automation identity. Player authority is always queried
+     * afresh; automation's is shared within one {@link GrowthQuery}.
      */
     protected final boolean canGrowBlock(@Nullable ServerPlayer actor) {
         if (!isBelowMaximumHeight() || !type.isEnabled()) return false;

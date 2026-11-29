@@ -114,8 +114,8 @@ public final class CubeRenderHelper {
     private static final float RENDER_UNIT_PIXELS = 8.0f;
 
     /**
-     * Singles' cell scale, applied by {@link #submitGridItems} at each cell's corner: an item's unit
-     * cube becomes {@link #RENDER_UNIT_PIXELS} pixels of the 16-pixel block.
+     * Singles' cell scale, applied by {@link #submitGridItems} at each cell's corner: an item's
+     * unit cube becomes {@link #RENDER_UNIT_PIXELS} pixels of the 16-pixel block.
      */
     public static final float CELL_RENDER_SCALE = RENDER_UNIT_PIXELS / 16.0f;
 
@@ -302,8 +302,8 @@ public final class CubeRenderHelper {
      * Prepares one frame of a grid. {@code previous} is what this call returned last time for the
      * same block entity, or null; it is reused while still current. Each occupied cell is placed at
      * its corner for {@code blockRotation}, scaled by {@code renderScale}, and turned by {@code
-     * itemRotation}'s quarter turns for that slot. Every cell is drawn with the frame light
-     * already extracted into {@code state}.
+     * itemRotation}'s quarter turns for that slot. Every cell is drawn with the frame light already
+     * extracted into {@code state}.
      *
      * @return the grid cache to hand back on the next frame.
      */

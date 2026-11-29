@@ -118,8 +118,7 @@ public final class ServerConfig {
         settings =
                 policy.with(
                                 Setting.DISABLE_MODS,
-                                prepareNamespaces(
-                                        policy.disableMods(), Setting.DISABLE_MODS.key()))
+                                prepareNamespaces(policy.disableMods(), Setting.DISABLE_MODS.key()))
                         .with(
                                 Setting.GEN_MODS,
                                 prepareNamespaces(policy.genMods(), Setting.GEN_MODS.key()));
@@ -485,8 +484,7 @@ public final class ServerConfig {
 
         Set<Identifier> items = new HashSet<>();
         for (String entry : ListSetting.DISABLE_ITEMS.get()) {
-            Identifier itemId =
-                    Identifier.tryParse(entry.trim().toLowerCase(Locale.ROOT));
+            Identifier itemId = Identifier.tryParse(entry.trim().toLowerCase(Locale.ROOT));
             if (itemId == null) {
                 SomeStacksCommon.LOGGER.warn(
                         "Ignoring malformed item id \"{}\" in disable_items", entry);

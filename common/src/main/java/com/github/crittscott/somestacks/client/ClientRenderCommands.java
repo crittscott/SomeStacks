@@ -130,8 +130,7 @@ public final class ClientRenderCommands {
         String namespace = StringArgumentType.getString(ctx, ARG_MODID).toLowerCase(Locale.ROOT);
         if (ClientServerSettings.isDisabled(namespace)) {
             feedback.failure(
-                    ctx.getSource(),
-                    Component.translatable(SsCommand.MOD_DISABLED, namespace));
+                    ctx.getSource(), Component.translatable(SsCommand.MOD_DISABLED, namespace));
             return 0;
         }
         if (!ItemRenderOverrides.installedNamespaces().contains(namespace)) {
@@ -213,8 +212,8 @@ public final class ClientRenderCommands {
     }
 
     /**
-     * Saves the user override layer, failing with nothing written while the file on disk cannot
-     * be read.
+     * Saves the user override layer, failing with nothing written while the file on disk cannot be
+     * read.
      */
     private static <S> int writeChanged(CommandContext<S> ctx, Feedback<S> feedback) {
         ItemRenderOverrides.WriteResult result = ItemRenderOverrides.writeUserFile();

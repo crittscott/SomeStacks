@@ -17,8 +17,8 @@ public final class CubeGrid {
 
     /**
      * Creates an {@code edge}-cell grid along each axis, precomputing every cell's box and shape,
-     * and its index under each quarter turn. Cell width and axis starts are model pixels (16 per block);
-     * {@code starts} holds one start per cell and is used on all three axes.
+     * and its index under each quarter turn. Cell width and axis starts are model pixels (16 per
+     * block); {@code starts} holds one start per cell and is used on all three axes.
      */
     public CubeGrid(int edge, double cellPixels, int... starts) {
         this.edge = edge;
