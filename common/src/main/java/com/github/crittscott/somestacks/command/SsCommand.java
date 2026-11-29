@@ -183,9 +183,10 @@ public final class SsCommand {
     // spotless:on
 
     /**
-     * The {@code ss deny} subtree, editing the two compatibility lists. A namespace is lowercased and
-     * syntax-checked but need not be installed, since a server may bar a mod it does not have yet;
-     * an item id is checked against the registry, where a typo would otherwise sit in the list looking effective.
+     * The {@code ss deny} subtree, editing the two compatibility lists. A namespace is lowercased
+     * and syntax-checked but need not be installed, since a server may bar a mod it does not have
+     * yet; an item id is checked against the registry, where a typo would otherwise sit in the list
+     * looking effective.
      */
     // spotless:off
     private static LiteralArgumentBuilder<CommandSourceStack> denyTree(
@@ -430,8 +431,7 @@ public final class SsCommand {
         }
 
         itemIds.sort(
-                Comparator.comparing(Identifier::getNamespace)
-                        .thenComparing(Identifier::getPath));
+                Comparator.comparing(Identifier::getNamespace).thenComparing(Identifier::getPath));
 
         return new ItemSelection(
                 itemIds.stream().map(BuiltInRegistries.ITEM::getValue).toList(),
@@ -565,9 +565,7 @@ public final class SsCommand {
      * nothing or showing nothing.
      */
     private static int addItemEntry(
-            CommandContext<CommandSourceStack> ctx,
-            ServerConfig.ListSetting list,
-            String listKey)
+            CommandContext<CommandSourceStack> ctx, ServerConfig.ListSetting list, String listKey)
             throws CommandSyntaxException {
         Identifier itemId = resourceItemId(ctx);
         return addEntry(ctx, list, listKey, itemId.toString());
@@ -597,14 +595,11 @@ public final class SsCommand {
             return 0;
         }
         if (!added) {
-            ctx.getSource()
-                    .sendFailure(Component.translatable(listKey + ".contains", entry));
+            ctx.getSource().sendFailure(Component.translatable(listKey + ".contains", entry));
             return 0;
         }
 
-        ctx.getSource()
-                .sendSuccess(
-                        () -> Component.translatable(listKey + ".added", entry), true);
+        ctx.getSource().sendSuccess(() -> Component.translatable(listKey + ".added", entry), true);
         // Keeps client-local `ss write list` inputs current.
         SomeStacksServer.publishPolicy(ctx.getSource().getServer());
         return 1;
@@ -616,14 +611,12 @@ public final class SsCommand {
             String listKey,
             String entry) {
         if (!ServerConfig.removeListEntry(list, entry)) {
-            ctx.getSource()
-                    .sendFailure(Component.translatable(listKey + ".missing", entry));
+            ctx.getSource().sendFailure(Component.translatable(listKey + ".missing", entry));
             return 0;
         }
 
         ctx.getSource()
-                .sendSuccess(
-                        () -> Component.translatable(listKey + ".removed", entry), true);
+                .sendSuccess(() -> Component.translatable(listKey + ".removed", entry), true);
         // Keeps client-local `ss write list` inputs current.
         SomeStacksServer.publishPolicy(ctx.getSource().getServer());
         return 1;
@@ -631,9 +624,7 @@ public final class SsCommand {
 
     /** Reports one of the server's text lists, sorted, since no list's order means anything. */
     private static int listEntries(
-            CommandContext<CommandSourceStack> ctx,
-            ServerConfig.ListSetting list,
-            String listKey) {
+            CommandContext<CommandSourceStack> ctx, ServerConfig.ListSetting list, String listKey) {
         List<String> entries = new ArrayList<>(list.get());
         if (entries.isEmpty()) {
             ctx.getSource().sendSuccess(() -> Component.translatable(listKey + ".empty"), false);
