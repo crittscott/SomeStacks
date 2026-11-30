@@ -1,0 +1,9 @@
+rootProject.configureSomeStacksLoader(project)
+
+repositories {
+    maven { url = 'https://maven.ftb.dev/releases' }
+}
+
+dependencies {
+    modCompileOnly "dev.ftb.mods:ftb-chunks-neoforge:$rootProject.ftb_chunks_version"
+}

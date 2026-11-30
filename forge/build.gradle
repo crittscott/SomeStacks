@@ -10,10 +10,25 @@ architectury {
 rootProject.configureGameTests(project)
 
 loom {
+    if (project(':common').loom.accessWidenerPath.isPresent()) {
+        accessWidenerPath = project(':common').loom.accessWidenerPath
+    }
+
+    forge {
+        // Forge reads access transformers, not wideners: remapping converts common's widener into the
+        // production JAR's accesstransformer.cfg. Development runs apply the widener directly.
+        if (loom.accessWidenerPath.isPresent()) {
+            convertAccessWideners = true
+            extraAccessWideners.add loom.accessWidenerPath.get().asFile.name
+        }
+        if (project(':common').file('src/main/resources/somestacks-common.mixins.json').exists()) {
+            mixinConfig 'somestacks-common.mixins.json'
+        }
+    }
+
     mods {
         main {
             sourceSet sourceSets.main
-            sourceSet project(':common').sourceSets.main
         }
         somestacks_gametest {
             sourceSet sourceSets.gametest
@@ -21,10 +36,10 @@ loom {
     }
 
     runs {
-        clientGameTests {
-            client()
-            name 'Client Game Tests'
-            source sourceSets.gametest
+        // Dev runs load common's refmap, which maps to Fabric's intermediary names; this loader runs on the
+        // Mojang names the common Mixins are written against, so they must resolve without it.
+        configureEach {
+            property 'mixin.env.disableRefMap', 'true'
         }
         gameTestServer {
             server()
@@ -35,11 +50,6 @@ loom {
             source sourceSets.gametest
         }
     }
-
-    forge {
-        // Register the server-policy migration before Forge selects the world's config.
-        mixinConfig 'somestacks-migration.mixins.json'
-    }
 }
 
 configurations {
@@ -47,9 +57,11 @@ configurations {
         canBeResolved = true
         canBeConsumed = false
     }
-    // Runs receive common through loom.mods; adding it to the runtime classpath as well puts its
-    // packages in two modules, which the module system rejects.
+    // Runs receive common only through developmentForge, which Architectury's runtime transformer rewrites
+    // (@ExpectPlatform); listing it in loom.mods as well would load it untransformed and put its
+    // packages in two modules.
     compileClasspath.extendsFrom common
+    developmentForge.extendsFrom common
 
     // Files in this configuration will be bundled into your mod using the Shadow plugin.
     // Don't use the `shadow` configuration from the plugin itself as it's meant for excluding files.
@@ -60,14 +72,16 @@ configurations {
 }
 
 dependencies {
-    forge "net.minecraftforge:forge:$rootProject.forge_compile_version"
+    forge "net.minecraftforge:forge:$rootProject.minecraft_version-$rootProject.forge_version"
 
     common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
     shadowBundle project(path: ':common', configuration: 'transformProductionForge')
 }
 
-// Expands ${...} placeholders in mods.toml (this module's own resource).
+// Expands ${...} placeholders in mods.toml, common's pack.mcmeta, and this module's Mixin configs.
 tasks.named('processResources', ProcessResources).configure {
+    // This loader's resource root must be a data pack in development as well as in the bundled jar.
+    from project(':common').file('src/main/resources/pack.mcmeta')
     var replaceProperties = rootProject.sharedModProperties + [
             minecraft_version_range: minecraft_version_range,
             forge_version_range: forge_version_range,
@@ -75,33 +89,46 @@ tasks.named('processResources', ProcessResources).configure {
     ]
     inputs.properties replaceProperties
 
-    filesMatching('META-INF/mods.toml') {
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta', '*.mixins.json']) {
         expand replaceProperties
     }
 }
 
-// Expands ${...} placeholders in the gametest mods.toml (this module's own resource).
+// Expands ${...} placeholders in the gametest mods.toml and the shared fixtures' pack.mcmeta.
 tasks.named('processGametestResources', ProcessResources).configure {
     var replaceProperties = [
             mod_license               : mod_license,
             mod_version               : mod_version,
+            forge_version_range       : forge_version_range,
             forge_loader_version_range: forge_loader_version_range,
-    ]
+            minecraft_version_range   : minecraft_version_range,
+    ] + rootProject.packFormatProperties
     inputs.properties replaceProperties
+    inputs.property('modGameTestProperties', providers.provider {
+        project.findProperty('modGameTestProperties') ?: [:]
+    })
 
-    filesMatching('META-INF/mods.toml') {
-        expand replaceProperties
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + (project.findProperty('modGameTestProperties') ?: [:])
     }
 }
 
 shadowJar {
     configurations = [project.configurations.shadowBundle]
     archiveClassifier = 'dev-shadow'
+    // The common refmap maps to Fabric's intermediary names; this loader runs on Mojang names, which the
+    // common Mixins already use, so they must apply without it.
+    exclude 'somestacks-common.refmap.json'
+    filesMatching('pack.mcmeta') {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
 }
 
 remapJar {
     inputFile.set shadowJar.archiveFile
 }
 
-// Declares the same server-policy migration Mixin config (see loom.forge above) in the jar manifest.
-jar { manifest { attributes 'MixinConfigs': 'somestacks-migration.mixins.json' } }
+// The mod's own additions to this module: dependencies, repositories, Mixin configs, and resource handling.
+if (file('mod.gradle').exists()) {
+    apply from: 'mod.gradle'
+}

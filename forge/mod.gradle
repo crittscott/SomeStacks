@@ -1,0 +1,6 @@
+rootProject.configureSomeStacksLoader(project)
+
+loom {
+    forge { mixinConfig 'somestacks-migration.mixins.json' }
+}
+jar { manifest { attributes 'MixinConfigs': 'somestacks-migration.mixins.json' } }

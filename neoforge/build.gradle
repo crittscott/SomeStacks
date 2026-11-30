@@ -9,17 +9,18 @@ architectury {
 
 repositories {
     maven { url = 'https://maven.neoforged.net/releases/' }
-    // Hosts FTB's mods, including the optional FTB Chunks compile-time dependency below.
-    maven { url = 'https://maven.ftb.dev/releases' }
 }
 
 rootProject.configureGameTests(project)
 
 loom {
+    if (project(':common').loom.accessWidenerPath.isPresent()) {
+        accessWidenerPath = project(':common').loom.accessWidenerPath
+    }
+
     mods {
         main {
             sourceSet sourceSets.main
-            sourceSet project(':common').sourceSets.main
         }
         somestacks_gametest {
             sourceSet sourceSets.gametest
@@ -27,10 +28,10 @@ loom {
     }
 
     runs {
-        clientGameTests {
-            client()
-            name 'Client Game Tests'
-            source sourceSets.gametest
+        // Dev runs load common's refmap, which maps to Fabric's intermediary names; this loader runs on the
+        // Mojang names the common Mixins are written against, so they must resolve without it.
+        configureEach {
+            property 'mixin.env.disableRefMap', 'true'
         }
         gameTestServer {
             server()
@@ -48,9 +49,11 @@ configurations {
         canBeResolved = true
         canBeConsumed = false
     }
-    // Runs receive common through loom.mods; adding it to the runtime classpath as well puts its
-    // packages in two modules, which the module system rejects.
+    // Runs receive common only through developmentNeoForge, which Architectury's runtime transformer rewrites
+    // (@ExpectPlatform); listing it in loom.mods as well would load it untransformed and put its
+    // packages in two modules.
     compileClasspath.extendsFrom common
+    developmentNeoForge.extendsFrom common
 
     // Files in this configuration will be bundled into your mod using the Shadow plugin.
     // Don't use the `shadow` configuration from the plugin itself as it's meant for excluding files.
@@ -61,18 +64,16 @@ configurations {
 }
 
 dependencies {
-    neoForge "net.neoforged:neoforge:$rootProject.neoforge_compile_version"
+    neoForge "net.neoforged:neoforge:$rootProject.neoforge_version"
 
     common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
     shadowBundle project(path: ':common', configuration: 'transformProductionNeoForge')
-
-    // Optional: lets FtbChunksProtection compile against FTB Chunks' claim API. Never bundled and
-    // not required at runtime; consulted only when the mod is actually installed.
-    modCompileOnly "dev.ftb.mods:ftb-chunks-neoforge:$rootProject.ftb_chunks_version"
 }
 
-// Expands ${...} placeholders in neoforge.mods.toml (this module's own resource).
+// Expands ${...} placeholders in neoforge.mods.toml, common's pack.mcmeta, and this module's Mixin configs.
 tasks.named('processResources', ProcessResources).configure {
+    // This loader's resource root must be a data pack in development as well as in the bundled jar.
+    from project(':common').file('src/main/resources/pack.mcmeta')
     var replaceProperties = rootProject.sharedModProperties + [
             minecraft_version_range: minecraft_version_range,
             neoforge_version_range: neoforge_version_range,
@@ -80,30 +81,50 @@ tasks.named('processResources', ProcessResources).configure {
     ]
     inputs.properties replaceProperties
 
-    filesMatching('META-INF/neoforge.mods.toml') {
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta', '*.mixins.json']) {
         expand replaceProperties
     }
 }
 
-// Expands ${...} placeholders in the gametest neoforge.mods.toml (this module's own resource).
+// Expands ${...} placeholders in the gametest neoforge.mods.toml and the shared fixtures' pack.mcmeta.
 tasks.named('processGametestResources', ProcessResources).configure {
     var replaceProperties = [
             mod_license                  : mod_license,
             mod_version                  : mod_version,
+            neoforge_version_range       : neoforge_version_range,
             neoforge_loader_version_range: neoforge_loader_version_range,
-    ]
+            minecraft_version_range      : minecraft_version_range,
+    ] + rootProject.packFormatProperties
     inputs.properties replaceProperties
+    inputs.property('modGameTestProperties', providers.provider {
+        project.findProperty('modGameTestProperties') ?: [:]
+    })
 
-    filesMatching('META-INF/neoforge.mods.toml') {
-        expand replaceProperties
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + (project.findProperty('modGameTestProperties') ?: [:])
     }
 }
 
 shadowJar {
     configurations = [project.configurations.shadowBundle]
     archiveClassifier = 'dev-shadow'
+    // The common refmap maps to Fabric's intermediary names; this loader runs on Mojang names, which the
+    // common Mixins already use, so they must apply without it.
+    exclude 'somestacks-common.refmap.json'
+    filesMatching('pack.mcmeta') {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
 }
 
 remapJar {
     inputFile.set shadowJar.archiveFile
+    // NeoForge reads access transformers, not wideners; dev runs apply the widener directly.
+    if (loom.accessWidenerPath.isPresent()) {
+        atAccessWideners.add loom.accessWidenerPath.get().asFile.name
+    }
+}
+
+// The mod's own additions to this module: dependencies, repositories, Mixin configs, and resource handling.
+if (file('mod.gradle').exists()) {
+    apply from: 'mod.gradle'
 }
