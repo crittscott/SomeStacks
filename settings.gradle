@@ -1,21 +1,32 @@
 pluginManagement {
+    // Plugin versions come from the platform versions modkit renders for this Minecraft version.
+    def platform = new Properties()
+    new File(settingsDir, 'gradle/platform.properties').withInputStream { platform.load(it) }
+
     repositories {
         maven { url = 'https://maven.fabricmc.net/' }
         maven { url = 'https://maven.architectury.dev/' }
-        maven { url = 'https://maven.neoforged.net/releases/' }
+        maven { url = 'https://maven.minecraftforge.net/' }
         gradlePluginPortal()
     }
     plugins {
-        id 'dev.architectury.loom' version loom_version
-        id 'dev.architectury.loom-no-remap' version loom_version
-        id 'architectury-plugin' version architectury_plugin_version
-        id 'com.gradleup.shadow' version shadow_version
-        id 'com.diffplug.spotless' version spotless_version
-        id 'net.ltgt.errorprone' version errorprone_plugin_version
+        id 'dev.architectury.loom' version platform.loom_version
+        id 'dev.architectury.loom-no-remap' version platform.loom_version
+        id 'architectury-plugin' version platform.architectury_plugin_version
+        id 'com.gradleup.shadow' version platform.shadow_version
+        id 'com.diffplug.spotless' version platform.spotless_version
+        id 'net.ltgt.errorprone' version platform.errorprone_plugin_version
     }
+}
+
+// Every project sees the platform versions as properties, beside the mod's own in gradle.properties.
+def platform = new Properties()
+file('gradle/platform.properties').withInputStream { platform.load(it) }
+gradle.beforeProject { project ->
+    platform.each { key, value -> project.ext.set(key, value) }
 }
 
 rootProject.name = 'somestacks'
 
 include 'common'
-enabled_platforms.split(',').each { include it }
+platform.enabled_platforms.split(',').each { include it.trim() }
