@@ -7,11 +7,9 @@ import com.github.crittscott.somestacks.util.BarCubeIdx;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.ItemOps;
 import com.github.crittscott.somestacks.util.StackItemStorage;
-import com.github.crittscott.somestacks.util.ViewRay;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,9 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.shapes.BooleanOp;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -39,7 +34,7 @@ import javax.annotation.Nullable;
  *
  * <p>A slot index is a position, not a place in a bag, and every bar must rest on the layer beneath
  * it or on the seam with the Bar Stack below. A vertical run of these is a {@link BarColumn}, which
- * is what automation addresses; this class owns one block's slots, its shape, and the player-facing
+ * is what automation addresses; this class owns one block's support rule and the player-facing
  * cascade that drops whatever an extracted bar was holding up.
  *
  * <p>Local slots are available through {@link #getItems()}; loader automation adapters expose the
@@ -48,8 +43,6 @@ import javax.annotation.Nullable;
 public class BarStackBE extends StackBlockEntity {
     /** Positions in one block. The column's flat range is this times its height. */
     public static final int SLOTS = BarCubeIdx.CELLS;
-
-    private VoxelShape cachedShape = null;
 
     /**
      * Set when a cascade is removing this block, so {@link BarStackBlock#onRemove} knows the column
@@ -88,10 +81,6 @@ public class BarStackBE extends StackBlockEntity {
         }
 
         void spawn(Level level) {
-            if (level.isClientSide) {
-                return;
-            }
-
             for (Map.Entry<BlockPos, List<ItemStack>> position : dropsByPosition.entrySet()) {
                 BlockPos pos = position.getKey();
                 for (ItemOps.Piece piece : ItemOps.consolidate(position.getValue())) {
@@ -112,48 +101,11 @@ public class BarStackBE extends StackBlockEntity {
         return (BarColumn) itemRun();
     }
 
-    /** Builds the union of the occupied bars' boxes. */
-    public VoxelShape computeShape() {
-        VoxelShape shape = Shapes.empty();
-
-        for (int i = 0; i < items.getSlots(); i++) {
-            ItemStack stack = items.getStackInSlot(i);
-            if (!stack.isEmpty()) {
-                shape = Shapes.joinUnoptimized(shape, BarCubeIdx.shapeFor(i), BooleanOp.OR);
-            }
-        }
-
-        return shape.optimize();
-    }
-
-    /**
-     * Returns the occupied-bar shape, rebuilding it only after contents invalidate the cache. Shape
-     * queries occur frequently enough that they must not rebuild it unconditionally.
-     */
-    public VoxelShape getCachedShape() {
-        if (cachedShape == null) {
-            cachedShape = computeShape();
-        }
-        return cachedShape;
-    }
-
     /** Whether position {@code index} is empty and overlapping a bar or the seam beneath it. */
+    @Override
     public boolean canDepositAt(int index) {
-        return items.getStackInSlot(index).isEmpty()
-                && BarCubeIdx.isGrounded(index, items, seamBeneath());
-    }
-
-    @Override
-    public boolean acceptsDepositAlong(ViewRay ray) {
-        int index = depositTarget(ray);
-        return index >= 0 && canDepositAt(index);
-    }
-
-    /** Puts one bar into the position the ray targets; see {@link #depositAt}. */
-    @Override
-    public int depositFromHand(ViewRay ray, ItemStack fromHand, ServerPlayer player) {
-        int index = depositTarget(ray);
-        return index >= 0 && depositAt(index, fromHand) ? 1 : 0;
+        return super.canDepositAt(index)
+                && BarCubeIdx.isGrounded(index, this::isOccupied, seamBeneath());
     }
 
     /** Takes the one bar only when the hand can hold it; see {@link #extractAt}. */
@@ -165,31 +117,9 @@ public class BarStackBE extends StackBlockEntity {
     }
 
     /**
-     * Puts one bar from the given stack into the named position, if that position is empty and
-     * overlapping a bar below and the item is admitted. Refuses rather than redirecting the item
-     * elsewhere, so a caller walking positions from the bottom fills the supported ones in order.
-     *
-     * @return whether the bar moved; the hand shrinks by one only then
-     */
-    public boolean depositAt(int index, ItemStack fromHand) {
-        if (fromHand.isEmpty() || !canDepositAt(index)) {
-            return false;
-        }
-
-        ItemStack toInsert = fromHand.copyWithCount(1);
-        ItemStack remainder = items.insertItem(index, toInsert, false);
-
-        if (remainder.isEmpty()) {
-            fromHand.shrink(1);
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
-     * Takes one bar and cascades unsupported bars, preserving the actor through cleanup. Automation
-     * uses {@link BarColumn#extract}, which backfills instead.
+     * Takes the bar at the occupied position {@code index} and cascades unsupported bars,
+     * preserving the actor through cleanup. Automation uses {@link BarColumn#extract}, which
+     * backfills instead.
      *
      * @param actor the player responsible for any block the cascade empties away, or null for
      *     automation
@@ -202,26 +132,13 @@ public class BarStackBE extends StackBlockEntity {
         beginBatch();
         try {
             extracted = items.extractItem(index, 1, false);
-
-            if (!extracted.isEmpty()) {
-                cascadeFrom((ServerLevel) level, this, seamBeneath(), topBefore, drops, actor);
-            }
+            cascadeFrom((ServerLevel) level, this, seamBeneath(), topBefore, drops, actor);
         } finally {
             endBatch();
         }
 
         drops.spawn(level);
         return extracted;
-    }
-
-    /**
-     * Writes a bar the column already holds into an empty position, without the validity test an
-     * insertion runs. The caller owns the bar and the position it goes to; see {@link
-     * BarColumn#extract}, the one place a bar changes position in place, for why validity has no
-     * say in it.
-     */
-    void relocateInto(int index, ItemStack bar) {
-        items.setStackInSlot(index, bar);
     }
 
     /** This block's own seam; see {@link #seamBeneath(Level, BlockPos)}. */
@@ -307,22 +224,15 @@ public class BarStackBE extends StackBlockEntity {
      * it stood on. Carries an empty seam upward, which is the same thing a cascade hands on when it
      * empties a block: nothing overlaps it, so the column comes down.
      *
-     * <p>Server only, as the extraction route into the cascade is. A client reaches this while
-     * applying the server's own removal, and would go on to empty block entities and set blocks to
-     * air on its own authority — deciding a collapse the server has already decided and is sending.
-     * The re-entrancy flag a cascade sets is runtime state that is never synced, so a client could
-     * not even tell it was inside one.
+     * <p>Reached only from {@link BarStackBlock#onRemove}, which runs only on the server.
      *
      * @param actor the player whose break removed the block, or null for any other removal
      */
     static void collapseAbove(
-            Level level, BlockPos removed, DropBatch drops, @Nullable ServerPlayer actor) {
-        if (level.isClientSide) {
-            return;
-        }
+            ServerLevel level, BlockPos removed, DropBatch drops, @Nullable ServerPlayer actor) {
         if (level.getBlockEntity(removed.above()) instanceof BarStackBE above) {
             cascadeFrom(
-                    (ServerLevel) level,
+                    level,
                     above,
                     BarCubeIdx.emptySeam(),
                     BarCubeIdx.topLayerOccupancy(above.items),
@@ -345,21 +255,13 @@ public class BarStackBE extends StackBlockEntity {
         boolean[] occupancy = BarCubeIdx.occupancyOf(items);
 
         for (int i = 0; i < SLOTS; i++) {
-            if (!occupancy[i] || BarCubeIdx.isGroundedIn(occupancy, i, seamBelow)) {
+            if (!occupancy[i] || BarCubeIdx.isGrounded(i, cell -> occupancy[cell], seamBelow)) {
                 continue;
             }
 
-            ItemStack removed = items.extractItem(i, 1, false);
-            if (!removed.isEmpty()) {
-                occupancy[i] = false;
-                drops.add(getBlockPos(), removed);
-            }
+            occupancy[i] = false;
+            drops.add(getBlockPos(), items.extractItem(i, 1, false));
         }
-    }
-
-    @Override
-    protected void loadStackData(CompoundTag tag) {
-        cachedShape = null;
     }
 
     @Override
@@ -381,10 +283,5 @@ public class BarStackBE extends StackBlockEntity {
     @Override
     public int slotLimit() {
         return 1;
-    }
-
-    @Override
-    protected void onLocalContentsChanged(int slot) {
-        cachedShape = null;
     }
 }

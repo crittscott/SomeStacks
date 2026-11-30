@@ -79,7 +79,8 @@ loadScripts(document, 'script');</script>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Applies the gestures vanilla does not route to a stack block's own use method (sneaking torch
  rotations and clicks on a neighboring block) after Forge's ordinary right-click protection
- listeners, and keeps a Stack Modifier item use from reaching the held item.</div>
+ listeners, keeps a held item's Forge use-first hook from acting before a stack gesture, and keeps
+ a Stack Modifier item use from reaching the held item.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -129,8 +130,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onRightClickBlock</span><wbr><span class="parameters">(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock&nbsp;event)</span></div>
 <div class="block">Server side: performs a sneaking rotation or neighboring-block gesture, passing on whether
  earlier listeners denied the block or item use, and cancels the click with <code>SUCCESS</code>
- when a gesture ran. Runs at <code>LOWEST</code> so protection and other mods' listeners decide
- first; an already-canceled click never reaches it.</div>
+ when a gesture ran. Otherwise, a main-hand click on a stack block that the client's block
+ rules claim (see <code>StackGestures.claimsBlockClick(boolean, com.github.crittscott.somestacks.util.StackMode, boolean, net.minecraft.world.item.ItemStack, com.github.crittscott.somestacks.util.BlockType)</code>) has its item use denied, so Forge
+ still calls the block's use method, which applies the gesture, but skips the held item's
+ <code>onItemUseFirst</code>, which would otherwise run first and could end the click. Neither
+ applies to the destination probe <code>WorldEdits.mayUseAdjacent(net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos)</code> posts, which must report
+ only other listeners' verdicts. Runs at <code>LOWEST</code> so protection and other mods'
+ listeners decide first; an already-canceled click never reaches it.</div>
 </section>
 </li>
 <li>

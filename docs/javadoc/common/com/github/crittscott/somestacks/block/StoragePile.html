@@ -43,7 +43,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Summary:&nbsp;</li>
-<li><a href="#nested-class-summary">Nested</a>&nbsp;|&nbsp;</li>
+<li>Nested&nbsp;|&nbsp;</li>
 <li><a href="#field-summary">Field</a>&nbsp;|&nbsp;</li>
 <li>Constr&nbsp;|&nbsp;</li>
 <li><a href="#method-summary">Method</a></li>
@@ -92,15 +92,6 @@ loadScripts(document, 'script');</script>
 </section>
 <section class="summary">
 <ul class="summary-list">
-<!-- ======== NESTED CLASS SUMMARY ======== -->
-<li>
-<section class="nested-class-summary" id="nested-class-summary">
-<h2>Nested Class Summary</h2>
-<div class="inherited-list">
-<h2 id="nested-classes-inherited-from-class-com.github.crittscott.somestacks.block.StackRun">Nested classes/interfaces inherited from class&nbsp;com.github.crittscott.somestacks.block.<a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a></h2>
-<code><a href="StackRun.InsertionTest.html" title="interface in com.github.crittscott.somestacks.block">StackRun.InsertionTest</a></code></div>
-</section>
-</li>
 <!-- =========== FIELD SUMMARY =========== -->
 <li>
 <section class="field-summary" id="field-summary">
@@ -126,41 +117,42 @@ loadScripts(document, 'script');</script>
  net.minecraft.core.BlockPos&nbsp;pos)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Resolves the pile containing <code>pos</code>, or <code>null</code> when that position holds no Storage
- Stack.</div>
+ Stack or no server run resolves; see <a href="StackBlockEntity.html#itemRun()"><code>StackBlockEntity.itemRun()</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#deposit(net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)" class="member-name-link">deposit</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;fromHand,
- net.minecraft.server.level.ServerPlayer&nbsp;placer)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#automationGrowthVerdict()" class="member-name-link">automationGrowthVerdict</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block"><a href="StackRun.html#canGrowSpace(net.minecraft.server.level.ServerPlayer)"><code>StackRun.canGrowSpace(net.minecraft.server.level.ServerPlayer)</code></a> plus obstruction of the whole block, since a grown Storage block's
+ collision is the full block whatever slot it is grown for.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#deposit(net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)" class="member-name-link">deposit</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;fromHand,
+ net.minecraft.server.level.ServerPlayer&nbsp;placer)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Fills the pile from the base upward, ignoring where the deposit was aimed, and grows the
  column while items remain and the configured height allows it.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.item.ItemStack</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extract(int,int,boolean)" class="member-name-link">extract</a><wbr>(int&nbsp;flatSlot,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.item.ItemStack</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extract(int,int,boolean)" class="member-name-link">extract</a><wbr>(int&nbsp;flatSlot,
  int&nbsp;amount,
  boolean&nbsp;simulate)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Extracts from one pile slot and schedules the settle that packs the rest down over it.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#inheritNeighbourPermanence(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.block.StorageStackBE)" class="member-name-link">inheritNeighbourPermanence</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#inheritNeighbourPermanence(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.block.StorageStackBE)" class="member-name-link">inheritNeighbourPermanence</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  <a href="StorageStackBE.html" title="class in com.github.crittscott.somestacks.block">StorageStackBE</a>&nbsp;placed)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Gives a Storage Stack that has just been placed the mode of the pile it joins, taking it from
  the block below when there is one and otherwise from the block above.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#insertAt(int,net.minecraft.world.item.ItemStack,boolean)" class="member-name-link">insertAt</a><wbr>(int&nbsp;flatSlot,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#insertAt(int,net.minecraft.world.item.ItemStack,boolean)" class="member-name-link">insertAt</a><wbr>(int&nbsp;flatSlot,
  net.minecraft.world.item.ItemStack&nbsp;stack,
  boolean&nbsp;simulate)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Inserts into only the named flat slot, leaving the caller's stack unchanged.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="StackRun.InsertionTest.html" title="interface in com.github.crittscott.somestacks.block">StackRun.InsertionTest</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#insertionTest()" class="member-name-link">insertionTest</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">One read-only insertion sweep.</div>
+<div class="block">Inserts into only the named flat slot, leaving the caller's stack unchanged.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isPermanent()" class="member-name-link">isPermanent</a>()</code></div>
@@ -191,7 +183,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-com.github.crittscott.somestacks.block.StackRun">Methods inherited from class&nbsp;com.github.crittscott.somestacks.block.<a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a></h3>
-<code><a href="StackRun.html#advertisedSlots()">advertisedSlots</a>, <a href="StackRun.html#basePos()">basePos</a>, <a href="StackRun.html#blockOf(int)">blockOf</a>, <a href="StackRun.html#cacheOnBlocks()">cacheOnBlocks</a>, <a href="StackRun.html#canGrowSpace(net.minecraft.server.level.ServerPlayer)">canGrowSpace</a>, <a href="StackRun.html#columnHasRoomFor(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.BlockType)">columnHasRoomFor</a>, <a href="StackRun.html#comparatorSignal()">comparatorSignal</a>, <a href="StackRun.html#fillLevel()">fillLevel</a>, <a href="StackRun.html#getSlot(int)">getSlot</a>, <a href="StackRun.html#handlerOf(int)">handlerOf</a>, <a href="StackRun.html#height()">height</a>, <a href="StackRun.html#invalidateAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.lang.Class)">invalidateAround</a>, <a href="StackRun.html#localSlot(int)">localSlot</a>, <a href="StackRun.html#markDirty()">markDirty</a>, <a href="StackRun.html#markDirtyAt(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)">markDirtyAt</a>, <a href="StackRun.html#oncePerSweep(java.util.function.BooleanSupplier)">oncePerSweep</a>, <a href="StackRun.html#placeOnTop(net.minecraft.server.level.ServerPlayer,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.phys.shapes.VoxelShape)">placeOnTop</a>, <a href="StackRun.html#publishAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)">publishAround</a>, <a href="StackRun.html#publishPending()">publishPending</a>, <a href="StackRun.html#publishPendingBlocks()">publishPendingBlocks</a>, <a href="StackRun.html#resolveBlocks(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,java.lang.Class)">resolveBlocks</a>, <a href="StackRun.html#topPos()">topPos</a>, <a href="StackRun.html#totalSlots()">totalSlots</a></code></div>
+<code><a href="StackRun.html#advertisedSlots()">advertisedSlots</a>, <a href="StackRun.html#automationMayGrow()">automationMayGrow</a>, <a href="StackRun.html#basePos()">basePos</a>, <a href="StackRun.html#beginAutomationEdit()">beginAutomationEdit</a>, <a href="StackRun.html#block()">block</a>, <a href="StackRun.html#blockOf(int)">blockOf</a>, <a href="StackRun.html#cacheOnBlocks()">cacheOnBlocks</a>, <a href="StackRun.html#canGrowSpace(net.minecraft.server.level.ServerPlayer)">canGrowSpace</a>, <a href="StackRun.html#columnHasRoomFor(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.BlockType)">columnHasRoomFor</a>, <a href="StackRun.html#comparatorSignal()">comparatorSignal</a>, <a href="StackRun.html#endAutomationEdit()">endAutomationEdit</a>, <a href="StackRun.html#fillLevel()">fillLevel</a>, <a href="StackRun.html#getSlot(int)">getSlot</a>, <a href="StackRun.html#growOnTop(net.minecraft.server.level.ServerPlayer,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.phys.shapes.VoxelShape)">growOnTop</a>, <a href="StackRun.html#handlerOf(int)">handlerOf</a>, <a href="StackRun.html#height()">height</a>, <a href="StackRun.html#invalidateAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.lang.Class)">invalidateAround</a>, <a href="StackRun.html#isAutomationEditInProgress()">isAutomationEditInProgress</a>, <a href="StackRun.html#localSlot(int)">localSlot</a>, <a href="StackRun.html#markDirty()">markDirty</a>, <a href="StackRun.html#markDirtyAt(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)">markDirtyAt</a>, <a href="StackRun.html#publishAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)">publishAround</a>, <a href="StackRun.html#publishPending()">publishPending</a>, <a href="StackRun.html#publishPendingBlocks()">publishPendingBlocks</a>, <a href="StackRun.html#resolveBlocks(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,java.lang.Class)">resolveBlocks</a>, <a href="StackRun.html#topPos()">topPos</a>, <a href="StackRun.html#totalSlots()">totalSlots</a></code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-java.lang.Object">Methods inherited from class&nbsp;java.lang.<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></h3>
 <code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#clone()" title="class or interface in java.lang" class="external-link">clone</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" title="class or interface in java.lang" class="external-link">equals</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#finalize()" title="class or interface in java.lang" class="external-link">finalize</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#getClass()" title="class or interface in java.lang" class="external-link">getClass</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#hashCode()" title="class or interface in java.lang" class="external-link">hashCode</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#notify()" title="class or interface in java.lang" class="external-link">notify</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#notifyAll()" title="class or interface in java.lang" class="external-link">notifyAll</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#wait()" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#wait(long)" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#wait(long,int)" title="class or interface in java.lang" class="external-link">wait</a></code></div>
@@ -213,8 +205,7 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="StoragePile.html" title="class in com.github.crittscott.somestacks.block">StoragePile</a></span>&nbsp;<span class="element-name">at</span><wbr><span class="parameters">(net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Resolves the pile containing <code>pos</code>, or <code>null</code> when that position holds no Storage
- Stack. Client-side levels never resolve a pile: the pile is server state, and reading its
- bounds would consult the server config.</div>
+ Stack or no server run resolves; see <a href="StackBlockEntity.html#itemRun()"><code>StackBlockEntity.itemRun()</code></a>.</div>
 </section>
 </li>
 <li>
@@ -294,9 +285,9 @@ loadScripts(document, 'script');</script>
  insertion schedules settlement to pack and sort the pile on the next block tick.
 
  <p>A slot in advertised headroom can grow the pile only when height, enablement, space,
- obstruction, and the loader's automation edit authority permit it.</div>
+ obstruction, and the loader's automation edit authority permit it; see <a href="StackRun.html#automationMayGrow()"><code>StackRun.automationMayGrow()</code></a>.</div>
 <dl class="notes">
-<dt>Specified by:</dt>
+<dt>Overrides:</dt>
 <dd><code><a href="StackRun.html#insertAt(int,net.minecraft.world.item.ItemStack,boolean)">insertAt</a></code>&nbsp;in class&nbsp;<code><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="StorageStackBE.html" title="class in com.github.crittscott.somestacks.block">StorageStackBE</a>&gt;</code></dd>
 <dt>Parameters:</dt>
 <dd><code>simulate</code> - when true, evaluates current capacity and growth checks without storing or
@@ -308,15 +299,14 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="insertionTest()">
-<h3>insertionTest</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="StackRun.InsertionTest.html" title="interface in com.github.crittscott.somestacks.block">StackRun.InsertionTest</a></span>&nbsp;<span class="element-name">insertionTest</span>()</div>
-<div class="block"><span class="descfrm-type-label">Description copied from class:&nbsp;<code><a href="StackRun.html#insertionTest()">StackRun</a></code></span></div>
-<div class="block">One read-only insertion sweep. Discard before world, inventory, policy, or permission
- changes; committed insertions always perform fresh validation.</div>
+<section class="detail" id="automationGrowthVerdict()">
+<h3>automationGrowthVerdict</h3>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">automationGrowthVerdict</span>()</div>
+<div class="block"><a href="StackRun.html#canGrowSpace(net.minecraft.server.level.ServerPlayer)"><code>StackRun.canGrowSpace(net.minecraft.server.level.ServerPlayer)</code></a> plus obstruction of the whole block, since a grown Storage block's
+ collision is the full block whatever slot it is grown for.</div>
 <dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="StackRun.html#insertionTest()">insertionTest</a></code>&nbsp;in class&nbsp;<code><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="StorageStackBE.html" title="class in com.github.crittscott.somestacks.block">StorageStackBE</a>&gt;</code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="StackRun.html#automationGrowthVerdict()">automationGrowthVerdict</a></code>&nbsp;in class&nbsp;<code><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="StorageStackBE.html" title="class in com.github.crittscott.somestacks.block">StorageStackBE</a>&gt;</code></dd>
 </dl>
 </section>
 </li>

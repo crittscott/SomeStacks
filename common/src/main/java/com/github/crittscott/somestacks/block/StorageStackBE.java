@@ -61,7 +61,7 @@ public class StorageStackBE extends StackBlockEntity {
     void inheritPermanent(boolean value) {
         if (permanent != value) {
             permanent = value;
-            setChanged();
+            markDataChanged();
         }
     }
 
@@ -133,10 +133,6 @@ public class StorageStackBE extends StackBlockEntity {
     public ItemStack extractAt(
             int index, int maxCount, ItemStack playerHand, @Nullable ServerPlayer actor) {
         ItemStack inSlot = items.getStackInSlot(index);
-        if (inSlot.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-
         if (!ItemOps.canTakeIntoHand(playerHand, inSlot)) {
             return ItemStack.EMPTY;
         }

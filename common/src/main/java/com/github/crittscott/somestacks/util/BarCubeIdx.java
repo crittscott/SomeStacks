@@ -7,6 +7,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.Arrays;
+import java.util.function.IntPredicate;
 
 import javax.annotation.Nullable;
 
@@ -107,15 +108,6 @@ public final class BarCubeIdx {
         return supports;
     }
 
-    /**
-     * Whether a prospective Bar Stack could support a bar at {@code index}. Since all of its slots
-     * are still empty, only the bottom layer can be supported. It is grounded when there is no Bar
-     * Stack below; otherwise its footprint must overlap {@code seamBelow}.
-     */
-    public static boolean freshBlockSupports(int index, @Nullable boolean[] seamBelow) {
-        return index < LAYER_SIZE && (seamBelow == null || seamSupports(index, seamBelow));
-    }
-
     /** Cached block-local bounds shared by rendering, targeting, and collision. */
     public static AABB localBox(int index) {
         return LOCAL_BOXES[index];
@@ -134,42 +126,21 @@ public final class BarCubeIdx {
     }
 
     /**
-     * Whether a bar has support. Layers above the bottom consult the layer beneath them in the same
-     * block. The bottom layer consults {@code seamBelow}, the top-layer occupancy of the Bar Stack
-     * underneath. A null seam means there is no Bar Stack below, so the bottom layer is grounded.
+     * Whether a bar at {@code index} has support, the one Bar support rule. A bar above the bottom
+     * layer needs an overlapping bar in the layer beneath it, read through {@code occupied}. A
+     * bottom-layer bar needs an overlapping bar in {@code seamBelow}, the top-layer occupancy of
+     * the Bar Stack underneath, or stands on the world when that is null.
      */
     public static boolean isGrounded(
-            int index, StackItemStorage handler, @Nullable boolean[] seamBelow) {
+            int index, IntPredicate occupied, @Nullable boolean[] seamBelow) {
         if (index < LAYER_SIZE) {
             return seamBelow == null || seamSupports(index, seamBelow);
         }
-        return supportedBy(index, handler);
-    }
-
-    /** Reads overlapping positions in the preceding layer, using a lower block for bottom cells. */
-    public static boolean supportedBy(int index, StackItemStorage supportingBlock) {
         for (int belowIndex : SUPPORTING_SLOTS[index]) {
-            if (!supportingBlock.getStackInSlot(belowIndex).isEmpty()) {
+            if (occupied.test(belowIndex)) {
                 return true;
             }
         }
-        return false;
-    }
-
-    /**
-     * Applies {@link #isGrounded} to an occupancy snapshot rather than live slots. Settling and
-     * placement simulation use snapshots to evaluate a proposed state without mutating inventory.
-     */
-    public static boolean isGroundedIn(
-            boolean[] occupancy, int index, @Nullable boolean[] seamBelow) {
-        if (index < LAYER_SIZE) return seamBelow == null || seamSupports(index, seamBelow);
-
-        for (int belowIndex : SUPPORTING_SLOTS[index]) {
-            if (occupancy[belowIndex]) {
-                return true;
-            }
-        }
-
         return false;
     }
 
@@ -179,10 +150,6 @@ public final class BarCubeIdx {
      * boundary and uses the same footprint test as support within a block.
      */
     public static boolean seamSupports(int index, boolean[] seamBelow) {
-        if (seamBelow == null) {
-            return false;
-        }
-
         for (int belowIndex : SUPPORTING_SLOTS[index]) {
             if (seamBelow[belowIndex % LAYER_SIZE]) {
                 return true;

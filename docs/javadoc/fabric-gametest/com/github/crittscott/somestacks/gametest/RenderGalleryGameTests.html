@@ -84,7 +84,8 @@ loadScripts(document, 'script');</script>
 implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">The render-gallery world builder: that a queued gallery lays out its floor and rows as described
  and reports the totals it finished with, spread across ticks by the configured placement limit.
- Also the render tools' client file: the user override file that <code>/ss write changed</code> saves.</div>
+ Also the render tools' client data: the user override file that <code>/ss write changed</code> saves,
+ override layer precedence, and Bar texture mapping files.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -122,31 +123,41 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#commandsEnforcePolicyAndGalleryPermissions(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">commandsEnforcePolicyAndGalleryPermissions</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#barMappingFilesParseTintsAndKeepGoodEntries(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">barMappingFilesParseTintsAndKeepGoodEntries</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">See <a href="RenderOverrideChecks.html#barMappingFilesParseTintsAndKeepGoodEntries(net.minecraft.gametest.framework.GameTestHelper)"><code>RenderOverrideChecks.barMappingFilesParseTintsAndKeepGoodEntries(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#commandsEnforcePolicyAndGalleryPermissions(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">commandsEnforcePolicyAndGalleryPermissions</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="RenderGalleryChecks.html#commandsEnforcePolicyAndGalleryPermissions(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)"><code>RenderGalleryChecks.commandsEnforcePolicyAndGalleryPermissions(net.minecraft.gametest.framework.GameTestHelper, net.minecraft.server.level.ServerPlayer)</code></a> for permissions
  and manual checks.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#galleryItemsAreInIdOrderWithoutDeniedItems(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">galleryItemsAreInIdOrderWithoutDeniedItems</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#galleryItemsAreInIdOrderWithoutDeniedItems(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">galleryItemsAreInIdOrderWithoutDeniedItems</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="RenderGalleryChecks.html#galleryItemsAreInIdOrderWithoutDeniedItems(net.minecraft.gametest.framework.GameTestHelper)"><code>RenderGalleryChecks.galleryItemsAreInIdOrderWithoutDeniedItems(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#malformedFieldsKeepTheEntrysValidFields(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">malformedFieldsKeepTheEntrysValidFields</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#malformedFieldsKeepTheEntrysValidFields(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">malformedFieldsKeepTheEntrysValidFields</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="RenderOverrideChecks.html#malformedFieldsKeepTheEntrysValidFields(net.minecraft.gametest.framework.GameTestHelper)"><code>RenderOverrideChecks.malformedFieldsKeepTheEntrysValidFields(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">queuedStorageGalleryBuildsFloorRowsAndCompletionTotals</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">queuedStorageGalleryBuildsFloorRowsAndCompletionTotals</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Loader entry point for <a href="RenderGalleryChecks.html#queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)"><code>RenderGalleryChecks.queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(net.minecraft.gametest.framework.GameTestHelper, net.minecraft.server.level.ServerPlayer)</code></a>; see that method
  for the scenario, manual check, and any internal-only assertions.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="RenderOverrideChecks.html#userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries(net.minecraft.gametest.framework.GameTestHelper)"><code>RenderOverrideChecks.userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#userOverrideBeatsPackOverrideUntilReset(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">userOverrideBeatsPackOverrideUntilReset</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">See <a href="RenderOverrideChecks.html#userOverrideBeatsPackOverrideUntilReset(net.minecraft.gametest.framework.GameTestHelper)"><code>RenderOverrideChecks.userOverrideBeatsPackOverrideUntilReset(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
 </div>
 </div>
@@ -206,6 +217,13 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 </section>
 </li>
 <li>
+<section class="detail" id="barMappingFilesParseTintsAndKeepGoodEntries(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>barMappingFilesParseTintsAndKeepGoodEntries</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">barMappingFilesParseTintsAndKeepGoodEntries</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">See <a href="RenderOverrideChecks.html#barMappingFilesParseTintsAndKeepGoodEntries(net.minecraft.gametest.framework.GameTestHelper)"><code>RenderOverrideChecks.barMappingFilesParseTintsAndKeepGoodEntries(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+</section>
+</li>
+<li>
 <section class="detail" id="malformedFieldsKeepTheEntrysValidFields(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>malformedFieldsKeepTheEntrysValidFields</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">malformedFieldsKeepTheEntrysValidFields</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
@@ -217,6 +235,13 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <h3>userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="RenderOverrideChecks.html#userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries(net.minecraft.gametest.framework.GameTestHelper)"><code>RenderOverrideChecks.userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="userOverrideBeatsPackOverrideUntilReset(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>userOverrideBeatsPackOverrideUntilReset</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">userOverrideBeatsPackOverrideUntilReset</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">See <a href="RenderOverrideChecks.html#userOverrideBeatsPackOverrideUntilReset(net.minecraft.gametest.framework.GameTestHelper)"><code>RenderOverrideChecks.userOverrideBeatsPackOverrideUntilReset(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </section>
 </li>
 </ul>

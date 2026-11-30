@@ -113,8 +113,7 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#capabilityWalkFillsTheColumnFromTheBottom(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">capabilityWalkFillsTheColumnFromTheBottom</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity,<wbr><a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce: offer three sticks to an empty Singles fixture through a machine that visits
- slots in ascending order.</div>
+<div class="block">To reproduce: put three sticks in a hopper above an empty Singles Stack.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#comparatorFollowsAColumnLosingABlock(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">comparatorFollowsAColumnLosingABlock</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -406,10 +405,10 @@ loadScripts(document, 'script');</script>
 <h3>capabilityWalkFillsTheColumnFromTheBottom</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">capabilityWalkFillsTheColumnFromTheBottom</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity,<wbr><a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</span></div>
-<div class="block">To reproduce: offer three sticks to an empty Singles fixture through a machine that visits
- slots in ascending order. The first three bottom-layer cells receive one stick each and
- nothing remains uninserted. The test also asserts that the automation view does not mutate
- its caller-owned offer.</div>
+<div class="block">To reproduce: put three sticks in a hopper above an empty Singles Stack. The first three
+ bottom-layer cells receive one stick each and nothing stays in the hopper. The test inserts
+ all three at once through the loader's own hopper-style insertion, and also asserts that the
+ automation view does not mutate its caller-owned offer.</div>
 </section>
 </li>
 <li>

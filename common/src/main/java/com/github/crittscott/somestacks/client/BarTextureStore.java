@@ -10,8 +10,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
@@ -49,8 +49,6 @@ public class BarTextureStore extends SimpleJsonResourceReloadListener {
 
     private static final ResourceLocation DEFAULT_TEXTURE =
             new ResourceLocation(SomeStacksCommon.MODID, "block/minecraft/base_ingot");
-    private static final BarTextureData FALLBACK =
-            BarTextureData.tinted(DEFAULT_TEXTURE, BarTextureData.WHITE);
 
     /** Mapping files: {@code assets/<namespace>/textures/bars/**.json}. */
     private static final String DIRECTORY = "textures/bars";
@@ -101,8 +99,13 @@ public class BarTextureStore extends SimpleJsonResourceReloadListener {
         super(new Gson(), DIRECTORY);
     }
 
-    /** Parses files in id order so duplicate item mappings resolve consistently. */
-    private static Map<ResourceLocation, BarTextureData> parseMappings(
+    /**
+     * Parses mapping files, keyed by file id, into item mappings. Files are read in id order, so
+     * when two files map one item the later id wins on every reload. A file that is not an object,
+     * and an entry that is malformed, is logged and skipped without affecting the rest. Public so
+     * headless GameTests can check the parsing rules without a client.
+     */
+    public static Map<ResourceLocation, BarTextureData> parseMappings(
             Map<ResourceLocation, JsonElement> prepared) {
         Map<ResourceLocation, BarTextureData> configMap = new HashMap<>();
         prepared.entrySet().stream()
@@ -182,60 +185,76 @@ public class BarTextureStore extends SimpleJsonResourceReloadListener {
         textureMap.clear();
         resolvedTextures.clear();
         int autoTinted = 0;
+        int notInstalled = 0;
 
         for (Map.Entry<ResourceLocation, BarTextureData> entry :
                 parseMappings(prepared).entrySet()) {
             ResourceLocation itemLoc = entry.getKey();
             BarTextureData data = entry.getValue();
 
+            // The bundled mappings cover many mods a client does not have, so absent items are
+            // counted, not warned about one by one.
+            if (!BuiltInRegistries.ITEM.containsKey(itemLoc)) {
+                notInstalled++;
+                continue;
+            }
             if (data.autoTint()) {
+                Integer tint = derivedTint(BuiltInRegistries.ITEM.get(itemLoc), resourceManager);
+                if (tint != null) {
+                    autoTinted++;
+                }
                 data =
                         BarTextureData.tinted(
-                                data.texture(),
-                                calculateTintFromItemTexture(itemLoc, resourceManager));
-                autoTinted++;
+                                data.texture(), tint == null ? BarTextureData.WHITE : tint);
             }
 
             textureMap.put(itemLoc, data);
         }
 
         SomeStacksCommon.LOGGER.info(
-                "Applied {} bar texture mappings ({} auto-tinted)", textureMap.size(), autoTinted);
+                "Applied {} bar texture mapping(s) ({} auto-tinted); skipped {} for items not"
+                        + " installed",
+                textureMap.size(),
+                autoTinted,
+                notInstalled);
     }
 
-    private static int calculateTintFromItemTexture(
-            ResourceLocation itemLoc, ResourceManager resourceManager) {
+    /**
+     * The bar tint derived from the sprite and layer tint {@code item} draws with, or null when
+     * none can be derived: the item draws no model quad, its sprite is missing or has no readable
+     * source texture, or its model threw.
+     */
+    @Nullable
+    private static Integer derivedTint(Item item, ResourceManager resourceManager) {
         try {
-            if (!BuiltInRegistries.ITEM.containsKey(itemLoc)) {
-                return BarTextureData.WHITE;
-            }
-            Item item = BuiltInRegistries.ITEM.get(itemLoc);
-
             ItemStack stack = new ItemStack(item);
 
             // Rendering multiplies a quad's sprite by its layer's tint, so the derived bar tint
             // must include both. The first quad drawn stands for the item.
             BakedQuad first = firstGuiQuad(stack);
             if (first == null) {
-                return BarTextureData.WHITE;
+                return null;
+            }
+            Integer spriteColor = averageSpriteColor(first.getSprite(), resourceManager);
+            if (spriteColor == null) {
+                return null;
             }
             int layerTint =
                     first.isTinted()
                             ? ClientRenderPlatform.itemColor(stack, first.getTintIndex())
                                     | 0xFF000000
                             : BarTextureData.WHITE;
-            return multiplyColors(
-                    averageSpriteColor(first.getSprite(), resourceManager), layerTint);
+            return multiplyColors(spriteColor, layerTint);
         } catch (Exception e) {
-            SomeStacksCommon.LOGGER.warn("Could not auto-calculate tint for {}", itemLoc, e);
-            return BarTextureData.WHITE;
+            SomeStacksCommon.LOGGER.warn(
+                    "Could not auto-calculate tint for {}", BuiltInRegistries.ITEM.getKey(item), e);
+            return null;
         }
     }
 
     /**
-     * The first quad the item draws in the GUI context, walking its render passes as {@code
-     * ItemRenderer} does: each culled direction group, then the unculled group, reseeding per
-     * group. Null for an item whose art comes from a custom renderer rather than its model.
+     * The first quad the item draws in the GUI context, in {@link ClientRenderPlatform#quadGroups}
+     * order. Null for an item whose art comes from a custom renderer rather than its model.
      */
     @Nullable
     private static BakedQuad firstGuiQuad(ItemStack stack) {
@@ -243,37 +262,31 @@ public class BarTextureStore extends SimpleJsonResourceReloadListener {
         RandomSource random = RandomSource.create();
         for (BakedModel pass :
                 ClientRenderPlatform.renderPasses(model, stack, ItemDisplayContext.GUI)) {
-            for (Direction direction : Direction.values()) {
-                random.setSeed(ClientRenderPlatform.ITEM_MODEL_SEED);
-                List<BakedQuad> quads = pass.getQuads(null, direction, random);
-                if (!quads.isEmpty()) {
-                    return quads.get(0);
+            for (List<BakedQuad> group : ClientRenderPlatform.quadGroups(pass, random)) {
+                if (!group.isEmpty()) {
+                    return group.get(0);
                 }
-            }
-            random.setSeed(ClientRenderPlatform.ITEM_MODEL_SEED);
-            List<BakedQuad> quads = pass.getQuads(null, null, random);
-            if (!quads.isEmpty()) {
-                return quads.get(0);
             }
         }
         return null;
     }
 
     /**
-     * The average color of {@code sprite}'s source texture, or white when there is none to read.
+     * The average color of {@code sprite}'s source texture, or null when the sprite is missing or
+     * its source texture cannot be found.
      */
-    private static int averageSpriteColor(
+    @Nullable
+    private static Integer averageSpriteColor(
             TextureAtlasSprite sprite, ResourceManager resourceManager) throws IOException {
         ResourceLocation spriteName = sprite.contents().name();
         if (spriteName.equals(MissingTextureAtlasSprite.getLocation())) {
-            return BarTextureData.WHITE;
+            return null;
         }
 
-        ResourceLocation texturePath = getTextureResourceLocation(spriteName);
-
+        ResourceLocation texturePath = SpriteSource.TEXTURE_ID_CONVERTER.idToFile(spriteName);
         NativeImage image = loadTextureImage(texturePath, resourceManager);
         if (image == null) {
-            return BarTextureData.WHITE;
+            return null;
         }
 
         try {
@@ -285,12 +298,6 @@ public class BarTextureStore extends SimpleJsonResourceReloadListener {
 
     private static int multiplyColors(int left, int right) {
         return FastColor.ARGB32.multiply(left, right) | 0xFF000000;
-    }
-
-    private static ResourceLocation getTextureResourceLocation(ResourceLocation spriteName) {
-        String namespace = spriteName.getNamespace();
-        String path = spriteName.getPath();
-        return new ResourceLocation(namespace, "textures/" + path + ".png");
     }
 
     @Nullable
@@ -367,12 +374,10 @@ public class BarTextureStore extends SimpleJsonResourceReloadListener {
 
     /**
      * The bar texture for {@code stack}'s item: its mapping when one exists, otherwise the default
-     * bar tinted from the item's own texture, resolved once per item until the next reload. An
-     * empty stack gets the fallback texture.
+     * bar tinted from the item's own texture, resolved once per item until the next reload. The Bar
+     * renderer asks only for nonempty stacks.
      */
     public static BarTextureData getTexture(ItemStack stack) {
-        if (stack.isEmpty()) return FALLBACK;
-
         return resolvedTextures.computeIfAbsent(stack.getItem(), BarTextureStore::resolveTexture);
     }
 
@@ -381,9 +386,7 @@ public class BarTextureStore extends SimpleJsonResourceReloadListener {
         BarTextureData mapped = textureMap.get(itemLoc);
         if (mapped != null) return mapped;
 
-        return BarTextureData.tinted(
-                DEFAULT_TEXTURE,
-                calculateTintFromItemTexture(
-                        itemLoc, Minecraft.getInstance().getResourceManager()));
+        Integer tint = derivedTint(item, Minecraft.getInstance().getResourceManager());
+        return BarTextureData.tinted(DEFAULT_TEXTURE, tint == null ? BarTextureData.WHITE : tint);
     }
 }

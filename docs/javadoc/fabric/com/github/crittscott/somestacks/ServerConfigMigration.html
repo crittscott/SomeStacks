@@ -92,12 +92,12 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#convertJson(java.nio.file.Path,java.nio.file.Path,com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">convertJson</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;json,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;toml,
  com.github.crittscott.somestacks.ServerConfig.Settings&nbsp;defaults)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Keeps the JSON as an archive; an existing TOML file is authoritative.</div>
+<div class="block">Migrates <code>json</code> to <code>toml</code> and keeps the JSON as an archive.</div>
 </div>
 </div>
 </div>
@@ -119,10 +119,16 @@ loadScripts(document, 'script');</script>
 <li>
 <section class="detail" id="convertJson(java.nio.file.Path,java.nio.file.Path,com.github.crittscott.somestacks.ServerConfig.Settings)">
 <h3>convertJson</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">convertJson</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;json,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">convertJson</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;json,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;toml,
  com.github.crittscott.somestacks.ServerConfig.Settings&nbsp;defaults)</span></div>
-<div class="block">Keeps the JSON as an archive; an existing TOML file is authoritative.</div>
+<div class="block">Migrates <code>json</code> to <code>toml</code> and keeps the JSON as an archive. Nothing is migrated
+ when there is no JSON, or when a TOML file exists, which is authoritative.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>false when the JSON remains unmigrated because it could not be read or the TOML could
+     not be written; a warning naming the file has been logged</dd>
+</dl>
 </section>
 </li>
 </ul>

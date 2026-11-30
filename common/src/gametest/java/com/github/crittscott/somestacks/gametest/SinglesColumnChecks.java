@@ -237,7 +237,7 @@ public final class SinglesColumnChecks {
         int lowerTop = SinglesCubeIdx.indexFromColumn(lowerStorage, 3);
         int upperBottom = SinglesCubeIdx.indexFromColumn(upperStorage, 0);
 
-        lower.getItems().insertItem(lowerTop, new ItemStack(Items.STICK), false);
+        lower.getItems().insertItem(lowerTop, new ItemStack(Items.STICK));
         ItemStack offered = new ItemStack(Items.PAPER);
 
         check(upper.depositAt(upperBottom, offered), "Visual seam did not support the upper block");
@@ -260,9 +260,9 @@ public final class SinglesColumnChecks {
         int bottom = SinglesCubeIdx.indexFromColumn(column, 0);
         int middle = SinglesCubeIdx.indexFromColumn(column, 1);
         int top = SinglesCubeIdx.indexFromColumn(column, 2);
-        singles.getItems().insertItem(bottom, new ItemStack(Items.STICK), false);
-        singles.getItems().insertItem(middle, new ItemStack(Items.PAPER), false);
-        singles.getItems().insertItem(top, new ItemStack(Items.APPLE), false);
+        singles.getItems().insertItem(bottom, new ItemStack(Items.STICK));
+        singles.getItems().insertItem(middle, new ItemStack(Items.PAPER));
+        singles.getItems().insertItem(top, new ItemStack(Items.APPLE));
         singles.setCubeRotation(middle, 1);
         singles.setCubeRotation(top, 3);
 
@@ -308,7 +308,7 @@ public final class SinglesColumnChecks {
                 "Test needs an item a Singles Stack refuses");
         int bottom = SinglesCubeIdx.indexFromColumn(0, 0);
         int second = SinglesCubeIdx.indexFromColumn(0, 1);
-        singles.getItems().insertItem(bottom, new ItemStack(Items.APPLE), false);
+        singles.getItems().insertItem(bottom, new ItemStack(Items.APPLE));
         seedSlot(singles.getItems(), second, new ItemStack(legacy));
 
         ItemStack extracted = extractByHand(factory, click, pos, 0, 0);
@@ -343,7 +343,7 @@ public final class SinglesColumnChecks {
                 !BlockType.SINGLES_STACK.admits(new ItemStack(legacy), null),
                 "Test needs an item a Singles Stack refuses");
         int bottom = SinglesCubeIdx.indexFromColumn(0, 0);
-        lower.getItems().insertItem(bottom, new ItemStack(Items.APPLE), false);
+        lower.getItems().insertItem(bottom, new ItemStack(Items.APPLE));
         seedSlot(upper.getItems(), bottom, new ItemStack(legacy));
 
         ItemStack extracted = extractByHand(factory, click, lowerPos, 0, 0);
@@ -377,8 +377,8 @@ public final class SinglesColumnChecks {
         int bottom = SinglesCubeIdx.indexFromColumn(column, 0);
         int second = SinglesCubeIdx.indexFromColumn(column, 1);
         int third = SinglesCubeIdx.indexFromColumn(column, 2);
-        singles.getItems().insertItem(bottom, new ItemStack(Items.STICK), false);
-        singles.getItems().insertItem(third, new ItemStack(Items.PAPER), false);
+        singles.getItems().insertItem(bottom, new ItemStack(Items.STICK));
+        singles.getItems().insertItem(third, new ItemStack(Items.PAPER));
 
         ItemStack extracted = extractByHand(factory, click, singles.getBlockPos(), column, 0);
 
@@ -415,8 +415,8 @@ public final class SinglesColumnChecks {
         int upperColumn = SinglesCubeIdx.storageColumnFromVisual(visualColumn, upper.getRotation());
         int lowerTop = SinglesCubeIdx.indexFromColumn(lowerColumn, 3);
         int upperBottom = SinglesCubeIdx.indexFromColumn(upperColumn, 0);
-        lower.getItems().insertItem(lowerTop, new ItemStack(Items.STICK), false);
-        upper.getItems().insertItem(upperBottom, new ItemStack(Items.PAPER), false);
+        lower.getItems().insertItem(lowerTop, new ItemStack(Items.STICK));
+        upper.getItems().insertItem(upperBottom, new ItemStack(Items.PAPER));
         upper.setCubeRotation(upperBottom, 3);
 
         ItemStack extracted = extractByHand(factory, click, lower.getBlockPos(), visualColumn, 3);
@@ -467,7 +467,7 @@ public final class SinglesColumnChecks {
      */
     public static void depositTraceStopsAtLastEmptyBeforeOccupiedCell(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
-        singles.getItems().insertItem(8, new ItemStack(Items.STICK), false);
+        singles.getItems().insertItem(8, new ItemStack(Items.STICK));
         BlockPos blockPos = singles.getBlockPos();
 
         int result = singles.depositTarget(traceThroughBlock(blockPos));
@@ -517,7 +517,7 @@ public final class SinglesColumnChecks {
         SinglesStackBE lower = placeSingles(helper, ORIGIN);
         placeSingles(helper, ORIGIN.above());
         for (int slot = 0; slot < SinglesStackBE.SLOTS; slot++) {
-            lower.getItems().insertItem(slot, new ItemStack(Items.STONE, 1), false);
+            lower.getItems().insertItem(slot, new ItemStack(Items.STONE, 1));
         }
 
         // Half the column's cells are occupied, and both blocks report that rather than their own.
@@ -538,7 +538,7 @@ public final class SinglesColumnChecks {
         SinglesStackBE lower = placeSingles(helper, ORIGIN);
         placeSingles(helper, ORIGIN.above());
         for (int slot = 0; slot < SinglesStackBE.SLOTS; slot++) {
-            lower.getItems().insertItem(slot, new ItemStack(Items.STONE, 1), false);
+            lower.getItems().insertItem(slot, new ItemStack(Items.STONE, 1));
         }
         checkEquals(8, signalAt(helper, ORIGIN), "Signal before the block was lost");
 
@@ -597,21 +597,20 @@ public final class SinglesColumnChecks {
     }
 
     /**
-     * To reproduce: offer three sticks to an empty Singles fixture through a machine that visits
-     * slots in ascending order. The first three bottom-layer cells receive one stick each and
-     * nothing remains uninserted. The test also asserts that the automation view does not mutate
-     * its caller-owned offer.
+     * To reproduce: put three sticks in a hopper above an empty Singles Stack. The first three
+     * bottom-layer cells receive one stick each and nothing stays in the hopper. The test inserts
+     * all three at once through the loader's own hopper-style insertion, and also asserts that the
+     * automation view does not mutate its caller-owned offer.
      */
     public static void capabilityWalkFillsTheColumnFromTheBottom(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         ItemStack offered = new ItemStack(Items.STICK, 3);
 
-        // A caller walking the advertised cells in order still fills the column, because each
-        // placement stands before the next cell is offered.
+        // Bottom-layer cells stand on the world, and the insertion offers the lowest cells first.
         ItemStack remainder = automation.apply(singles).insertStacked(offered, false);
 
-        check(remainder.isEmpty(), "A walk of the cells left a remainder");
+        check(remainder.isEmpty(), "Bottom-layer insertion left a remainder");
         checkEquals(3, offered.getCount(), "Capability mutated caller input");
         for (int cell = 0; cell < 3; cell++) {
             checkEquals(
@@ -634,8 +633,8 @@ public final class SinglesColumnChecks {
         int column = 0;
         int bottom = SinglesCubeIdx.indexFromColumn(column, 0);
         int above = SinglesCubeIdx.indexFromColumn(column, 1);
-        singles.getItems().insertItem(bottom, new ItemStack(Items.STICK), false);
-        singles.getItems().insertItem(above, new ItemStack(Items.PAPER), false);
+        singles.getItems().insertItem(bottom, new ItemStack(Items.STICK));
+        singles.getItems().insertItem(above, new ItemStack(Items.PAPER));
         Automation capability = automation.apply(singles);
 
         ItemStack simulated = capability.extract(bottom, 64, true);

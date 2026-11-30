@@ -3,33 +3,73 @@ package com.github.crittscott.somestacks.gametest;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.check;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEquals;
 
+import com.github.crittscott.somestacks.client.BarTextureStore;
+import com.github.crittscott.somestacks.client.BarTextureStore.BarTextureData;
+import com.github.crittscott.somestacks.client.ClientRenderPlatform;
 import com.github.crittscott.somestacks.client.ItemRenderOverrides;
+import com.github.crittscott.somestacks.client.measure.ModelMeasurement;
 import com.github.crittscott.somestacks.client.renderconfig.ItemRenderConfig;
 import com.github.crittscott.somestacks.client.renderconfig.OverrideJsonCodec;
 import com.github.crittscott.somestacks.client.renderconfig.RenderMode;
 import com.github.crittscott.somestacks.client.renderconfig.RenderOffset;
+import com.github.crittscott.somestacks.client.renderconfig.RenderProfile;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.vertex.PoseStack;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
+
+import org.joml.Vector3f;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
+import javax.annotation.Nullable;
+
 /**
- * The client's own render-override file, {@code config/somestacks/item_overrides.json}, driven
- * through the handlers {@code /ss item} and {@code /ss write changed} call. They need no client
- * singleton, so they run headlessly against the real file, which each check backs up and restores.
+ * Client render data rules. The user's render-override file, {@code
+ * config/somestacks/item_overrides.json}, is driven through the handlers {@code /ss item} and
+ * {@code /ss write changed} call, against the real file, which each check backs up and restores.
+ * Override layer precedence and Bar texture mapping files are checked through their resource-reload
+ * entry points. None of these needs a client singleton, so they run headlessly. {@link
+ * #measurementDrawsThroughTheItemRenderer} is the exception: it needs a running client.
  */
 public final class RenderOverrideChecks {
     private static final ResourceLocation APPLE = new ResourceLocation("minecraft", "apple");
+
+    /** The Bar texture an object mapping without a texture uses, written out independently. */
+    private static final ResourceLocation BASE_INGOT =
+            new ResourceLocation("somestacks", "block/minecraft/base_ingot");
+
+    /** Tolerance for comparing measured bounds, which pass through float matrices. */
+    private static final double BOUNDS_TOLERANCE = 1.0e-4;
+
+    private static final ResourceLocation COPPER =
+            new ResourceLocation("minecraft", "copper_ingot");
     private static final ResourceLocation DIRT = new ResourceLocation("minecraft", "dirt");
+    private static final ResourceLocation GOLD = new ResourceLocation("minecraft", "gold_ingot");
+    private static final ResourceLocation IRON = new ResourceLocation("minecraft", "iron_ingot");
+    private static final ResourceLocation NETHERITE =
+            new ResourceLocation("minecraft", "netherite_ingot");
     private static final ResourceLocation SAND = new ResourceLocation("minecraft", "sand");
 
     private RenderOverrideChecks() {}
@@ -149,6 +189,168 @@ public final class RenderOverrideChecks {
         helper.succeed();
     }
 
+    /**
+     * To reproduce in-game: in a resource pack, add {@code assets/somestacks/textures/bars/a.json}
+     * mapping {@code minecraft:iron_ingot} to {@code "minecraft:block/iron_block"}, {@code
+     * minecraft:gold_ingot} to {@code {"tint": "#FF0000"}}, {@code minecraft:copper_ingot} to
+     * {@code {"tint": "80FF0000"}}, {@code minecraft:netherite_ingot} to {@code {"tint":
+     * "FFFFFF"}}, and {@code minecraft:brick} to {@code {"tint": "nope"}}; and {@code b.json}
+     * mapping {@code minecraft:iron_ingot} to {@code {"texture": "minecraft:block/gold_block"}}.
+     * Reload resources and fill a Bar Stack with each ingot. The log warns about the brick entry
+     * and nothing else; the iron bars show the gold block texture tinted from the iron ingot, the
+     * gold bars are red, the copper bars translucent red, and the netherite bars untinted. A file
+     * {@code c.json} whose content is a list is skipped with a warning.
+     */
+    public static void barMappingFilesParseTintsAndKeepGoodEntries(GameTestHelper helper) {
+        Map<ResourceLocation, JsonElement> files = new HashMap<>();
+        files.put(
+                new ResourceLocation("somestacks", "b"),
+                JsonParser.parseString(
+                        """
+                        {"minecraft:iron_ingot": {"texture": "minecraft:block/gold_block"}}
+                        """));
+        files.put(
+                new ResourceLocation("somestacks", "a"),
+                JsonParser.parseString(
+                        """
+                        {
+                          "_comment": "not a mapping",
+                          "minecraft:iron_ingot": "minecraft:block/iron_block",
+                          "minecraft:gold_ingot": {"tint": "#FF0000"},
+                          "minecraft:copper_ingot": {"tint": "80FF0000"},
+                          "minecraft:netherite_ingot": {"tint": "FFFFFF"},
+                          "minecraft:brick": {"tint": "nope"}
+                        }
+                        """));
+        files.put(new ResourceLocation("somestacks", "c"), JsonParser.parseString("[1, 2]"));
+
+        // The later file's iron mapping, without a tint, asks for one derived from the item.
+        ResourceLocation goldBlock = new ResourceLocation("minecraft", "block/gold_block");
+        Map<ResourceLocation, BarTextureData> expected =
+                Map.of(
+                        IRON, new BarTextureData(goldBlock, 0xFFFFFFFF, true),
+                        GOLD, new BarTextureData(BASE_INGOT, 0xFFFF0000, false),
+                        COPPER, new BarTextureData(BASE_INGOT, 0x80FF0000, false),
+                        NETHERITE, new BarTextureData(BASE_INGOT, 0xFFFFFFFF, false));
+        checkEquals(expected, BarTextureStore.parseMappings(files), "Bar texture mappings");
+        helper.succeed();
+    }
+
+    /**
+     * To reproduce in-game: in a resource pack's {@code
+     * assets/minecraft/item_render_overrides/minecraft.json}, give {@code minecraft:apple} {@code
+     * {"mode": "gui", "scale": 1.5}} and reload resources: a stored apple draws in gui mode at one
+     * and a half times its size. Run {@code /ss item minecraft:apple 3d 0.5}: it draws in 3d at
+     * half size. Run {@code /ss item minecraft:apple reset}: it is back to gui at 1.5.
+     */
+    public static void userOverrideBeatsPackOverrideUntilReset(GameTestHelper helper) {
+        try (UserFileScope scope = new UserFileScope()) {
+            Files.deleteIfExists(scope.file);
+            scope.resetUserLayer();
+            ItemStack apple = new ItemStack(Items.APPLE);
+            RenderProfile pack = new RenderProfile(RenderMode.GUI, 1.5f, RenderOffset.ZERO);
+            RenderProfile user = new RenderProfile(RenderMode.THREE_D, 0.5f, RenderOffset.ZERO);
+
+            PackLayer.install(
+                    Map.of(APPLE, new ItemRenderConfig(RenderMode.GUI, 1.5f, RenderOffset.ZERO)));
+            checkEquals(pack, ItemRenderOverrides.resolve(apple), "Pack entry");
+            ItemRenderOverrides.putUser(
+                    APPLE, new ItemRenderConfig(RenderMode.THREE_D, 0.5f, RenderOffset.ZERO));
+            checkEquals(user, ItemRenderOverrides.resolve(apple), "User entry over the pack's");
+            ItemRenderOverrides.removeUser(APPLE);
+            checkEquals(pack, ItemRenderOverrides.resolve(apple), "Pack entry after reset");
+        } catch (IOException | ReflectiveOperationException exception) {
+            throw new AssertionError("Override precedence scenario failed", exception);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Needs a running client, so it is not a server GameTest; a development-client command runs it.
+     * No in-game form: it guards that measurement draws each item through the item renderer, so a
+     * custom-drawn item is measured from what it draws. A stone block's measured bounds match its
+     * model's quads under its FIXED transform, an apple measures as a flat sprite, and a shield and
+     * a chest, which draw through a custom renderer and expose no quads, measure real geometry
+     * rather than nothing or a placeholder unit cube.
+     */
+    public static void measurementDrawsThroughTheItemRenderer() {
+        ModelMeasurement.Result stone = ModelMeasurement.measure(new ItemStack(Items.STONE));
+        check(stone.gui3d() && stone.flatProjectionAvailable(), "Stone is a 3-D quad model");
+        checkBounds(fixedQuadBounds(new ItemStack(Items.STONE)), stone.bounds(), "Stone bounds");
+
+        ModelMeasurement.Result apple = ModelMeasurement.measure(new ItemStack(Items.APPLE));
+        check(!apple.gui3d() && apple.flatProjectionAvailable(), "Apple is a flat quad model");
+        checkBounds(fixedQuadBounds(new ItemStack(Items.APPLE)), apple.bounds(), "Apple bounds");
+
+        AABB placeholder = new AABB(-0.5, -0.5, -0.5, 0.5, 0.5, 0.5);
+        for (ItemStack custom : List.of(new ItemStack(Items.SHIELD), new ItemStack(Items.CHEST))) {
+            ModelMeasurement.Result result = ModelMeasurement.measure(custom);
+            String name = custom.getItem().toString();
+            check(!result.flatProjectionAvailable(), name + " exposed quads to the 2d path");
+            AABB bounds = Objects.requireNonNull(result.bounds(), name + " measured nothing");
+            double extent =
+                    Math.max(bounds.getXsize(), Math.max(bounds.getYsize(), bounds.getZsize()));
+            check(
+                    extent > BOUNDS_TOLERANCE && !sameBounds(placeholder, bounds),
+                    name + " measured " + bounds + " instead of its drawn geometry");
+        }
+    }
+
+    private static void checkBounds(AABB expected, @Nullable AABB actual, String message) {
+        check(
+                actual != null && sameBounds(expected, actual),
+                message + ": expected " + expected + ", measured " + actual);
+    }
+
+    /**
+     * The bounds of an ordinary single-pass model's quads under vanilla's FIXED display transform
+     * and the item renderer's -0.5 shift, read straight from the model.
+     */
+    private static AABB fixedQuadBounds(ItemStack stack) {
+        BakedModel model = Minecraft.getInstance().getItemRenderer().getModel(stack, null, null, 0);
+        PoseStack pose = new PoseStack();
+        model.getTransforms().getTransform(ItemDisplayContext.FIXED).apply(false, pose);
+        pose.translate(-0.5f, -0.5f, -0.5f);
+        List<BakedQuad> quads = new ArrayList<>();
+        for (Direction direction : Direction.values()) {
+            quads.addAll(model.getQuads(null, direction, RandomSource.create()));
+        }
+        quads.addAll(model.getQuads(null, null, RandomSource.create()));
+        check(!quads.isEmpty(), stack.getItem() + " has no quads to compare");
+
+        double minX = Double.MAX_VALUE, minY = Double.MAX_VALUE, minZ = Double.MAX_VALUE;
+        double maxX = -Double.MAX_VALUE, maxY = -Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;
+        for (BakedQuad quad : quads) {
+            int[] data = quad.getVertices();
+            for (int base = 0; base < data.length; base += ClientRenderPlatform.VERTEX_STRIDE) {
+                Vector3f point =
+                        pose.last()
+                                .pose()
+                                .transformPosition(
+                                        new Vector3f(
+                                                Float.intBitsToFloat(data[base]),
+                                                Float.intBitsToFloat(data[base + 1]),
+                                                Float.intBitsToFloat(data[base + 2])));
+                minX = Math.min(minX, point.x());
+                minY = Math.min(minY, point.y());
+                minZ = Math.min(minZ, point.z());
+                maxX = Math.max(maxX, point.x());
+                maxY = Math.max(maxY, point.y());
+                maxZ = Math.max(maxZ, point.z());
+            }
+        }
+        return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
+    }
+
+    private static boolean sameBounds(AABB expected, AABB actual) {
+        return Math.abs(expected.minX - actual.minX) < BOUNDS_TOLERANCE
+                && Math.abs(expected.minY - actual.minY) < BOUNDS_TOLERANCE
+                && Math.abs(expected.minZ - actual.minZ) < BOUNDS_TOLERANCE
+                && Math.abs(expected.maxX - actual.maxX) < BOUNDS_TOLERANCE
+                && Math.abs(expected.maxY - actual.maxY) < BOUNDS_TOLERANCE
+                && Math.abs(expected.maxZ - actual.maxZ) < BOUNDS_TOLERANCE;
+    }
+
     private static ItemRenderConfig gui() {
         return new ItemRenderConfig(RenderMode.GUI, 1.0f, RenderOffset.ZERO);
     }
@@ -159,16 +361,33 @@ public final class RenderOverrideChecks {
     }
 
     /**
-     * Backs up the user file and restores it on close, leaving the handlers' user layer unread and
-     * empty so a later read sees the restored file.
+     * Installs a resource-pack layer through the override listener's own reload step, which reads
+     * neither the resource manager nor the profiler.
+     */
+    private static final class PackLayer extends ItemRenderOverrides {
+        @SuppressWarnings("NullAway") // apply reads neither the resource manager nor the profiler.
+        static void install(Map<ResourceLocation, ItemRenderConfig> entries) {
+            new PackLayer().apply(entries, null, null);
+        }
+    }
+
+    /**
+     * Backs up the user file and the resource-pack layer and restores them on close, leaving the
+     * handlers' user layer unread and empty so a later read sees the restored file.
      */
     private static final class UserFileScope implements AutoCloseable {
         private final Path file;
         private final byte[] backup;
+        private final Map<ResourceLocation, ItemRenderConfig> packBackup;
 
+        @SuppressWarnings("unchecked") // CONFIG_MAP's declared type.
         private UserFileScope() throws IOException, ReflectiveOperationException {
             file = (Path) field("USER_FILE").get(null);
             backup = Files.exists(file) ? Files.readAllBytes(file) : null;
+            packBackup =
+                    new HashMap<>(
+                            (Map<ResourceLocation, ItemRenderConfig>)
+                                    field("CONFIG_MAP").get(null));
             Files.createDirectories(file.getParent());
         }
 
@@ -196,6 +415,7 @@ public final class RenderOverrideChecks {
                     Files.write(file, backup);
                 }
             } finally {
+                PackLayer.install(packBackup);
                 resetUserLayer();
             }
         }

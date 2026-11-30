@@ -1,9 +1,7 @@
 package com.github.crittscott.somestacks.mixin;
 
 import com.github.crittscott.somestacks.client.ClientGestures;
-import com.github.crittscott.somestacks.client.FabricClientRendering;
-import com.github.crittscott.somestacks.client.interaction.InteractionContext;
-import com.github.crittscott.somestacks.client.interaction.InteractionRuleRegistry;
+import com.github.crittscott.somestacks.client.FabricClientSetup;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -26,8 +24,10 @@ import javax.annotation.Nullable;
  * vanilla tries either hand, so an off-hand item does not keep the gesture from acting.
  *
  * <p>The injection sits at the head of {@code startUseItem}, before vanilla's own gates, so it
- * applies them itself: no right-click acts while the player is breaking a block or has busy hands
- * (steering a boat, for example), as on the item path and on Forge.
+ * reapplies the two that stop a right-click there: it does nothing while the player is breaking a
+ * block ({@code isDestroying}) or has busy hands ({@code isHandsBusy}, steering a boat, for
+ * example). It acts only when the crosshair is at a miss, so it tells {@link
+ * ClientGestures#airClick} that no block is targeted.
  */
 @Mixin(Minecraft.class)
 abstract class MinecraftMixin {
@@ -47,13 +47,10 @@ abstract class MinecraftMixin {
             return;
         }
 
-        InteractionContext context =
-                InteractionContext.forAirClick(
-                        player,
-                        InteractionHand.MAIN_HAND,
-                        ClientGestures.currentMode(),
-                        FabricClientRendering.STACK_MODE_KEY.isDown());
-        InteractionRuleRegistry.processAirRules(context);
-        ClientGestures.syncState(FabricClientRendering.STACK_MODE_KEY.isDown());
+        ClientGestures.airClick(
+                player,
+                InteractionHand.MAIN_HAND,
+                FabricClientSetup.STACK_MODE_KEY.isDown(),
+                false);
     }
 }

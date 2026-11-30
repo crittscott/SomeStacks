@@ -16,7 +16,7 @@ import javax.annotation.Nullable;
 
 /**
  * The three stack types: their registered blocks, server enablement settings, item admission, and
- * the sounds player deposits and extractions play.
+ * the sounds player deposits, extractions, and block rotations play.
  */
 public enum BlockType {
     STORAGE_STACK,
@@ -60,12 +60,28 @@ public enum BlockType {
         };
     }
 
+    /**
+     * Whether the server's published policy enables placing new blocks of this type. Server side
+     * only: a client reads {@code ClientServerSettings.isBlockTypeEnabled} instead.
+     */
     public boolean isEnabled() {
         ServerConfig.Settings settings = ServerConfig.settings();
         return switch (this) {
             case STORAGE_STACK -> settings.enableStorageStackBlock();
             case SINGLES_STACK -> settings.enableSinglesStackBlock();
             case BAR_STACK -> settings.enableBarStackBlock();
+        };
+    }
+
+    /**
+     * The sound a player's block rotation of this type plays. Bar Stacks do not rotate, so asking
+     * for theirs is a routing defect.
+     */
+    public SoundEvent rotateSound() {
+        return switch (this) {
+            case STORAGE_STACK -> CommonRegistry.Sound.STORAGE_ROTATE.get();
+            case SINGLES_STACK -> CommonRegistry.Sound.SINGLES_ROTATE.get();
+            case BAR_STACK -> throw new IllegalStateException("Bar Stacks do not rotate");
         };
     }
 

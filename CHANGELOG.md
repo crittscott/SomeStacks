@@ -28,6 +28,14 @@ For Fabric and Forge.
 - On Fabric, the Stack Modifier no longer cycles the mode while breaking a block or steering a boat. On Forge, another mod that handles a right-click on a block first keeps it on the client as it already did on the server.
 - Stacks no longer send nearby players the contents of stored shulker boxes and other filled containers, or the pages of stored books, which they never drew.
 - In Adventure mode, a Storage deposit that grows the pile follows the same rule as placing a stack: the held item's `CanPlaceOn` list.
+- In Adventure mode, stacks follow vanilla's build rule: torch rotations and the permanence toggle do nothing, and an emptied stack stays standing unless the held item's `CanDestroy` list allows breaking it. Deposits and extraction still work.
+- On Fabric, `/ss reload` of a policy file that cannot be read keeps the current policy and reports the failure instead of switching to defaults. Startup still falls back to defaults, and the log names the file and the cause.
+- On Fabric, a client with a different Some Stacks version is told the versions differ instead of being told to install the mod.
+- On Fabric, items drawn by special renderers (shields, chests, banners, beds, heads) are sized in stacks from what they draw, as on Forge. Measured item sizes are rebuilt once.
+- On Fabric, another client mod that takes a right-click on a stack no longer leaves the server reading an old placement mode.
+- `/ss gallery` accepts a mod name in any letter case, as `/ss write` does.
+- On Forge, a tool that acts on blocks before they are used (such as a modded wrench) no longer acts first on a stack click Some Stacks handles; the stack gesture applies, as on Fabric.
+- Server logs list the disabled mods and items by name, name the items set aside from a stack, and count only the Bar textures and render overrides that took effect.
 - Expanded loader GameTest coverage for interactions, protection, automation, persistence, and migration.
 
 ### Protection integrations

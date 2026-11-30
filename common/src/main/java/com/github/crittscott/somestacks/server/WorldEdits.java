@@ -65,9 +65,12 @@ public final class WorldEdits {
         return PlatformServices.editAuthority().automationActor(level);
     }
 
-    /** Consults destination protection without allowing the consultation to run a gesture. */
+    /**
+     * Consults destination protection without allowing the consultation to run a gesture. Its one
+     * caller is a gesture, which never runs during a consultation, so it is never reentered.
+     */
     public static boolean mayUseAdjacent(ServerPlayer player, BlockPos pos) {
-        if (isConsultingAdjacent() || isProtected(player, pos)) return false;
+        if (isProtected(player, pos)) return false;
         consultingAdjacent.set(true);
         try {
             return PlatformServices.editAuthority().mayUseAdjacent(player, pos);
@@ -135,11 +138,18 @@ public final class WorldEdits {
      * Removes a stack block on behalf of {@code actor}, preserving that identity through vanilla
      * protection, loader-native removal events, and the emitted game event. A waterlogged block
      * leaves its water behind. A null actor uses the level's automation identity.
+     *
+     * <p>Vanilla's game-mode break restriction ({@link Player#blockActionRestricted}) applies as it
+     * does to breaking by hand, so an Adventure mode player whose main-hand item may not break the
+     * block leaves an emptied stack standing; this is the removal counterpart of the {@code
+     * CanPlaceOn} rule {@link #mayPlace} applies. Automation acts in Survival mode.
      */
     public static boolean removeChecked(
             @Nullable ServerPlayer actor, ServerLevel level, BlockPos pos) {
         ServerPlayer editor = actor != null ? actor : automationActor(level);
-        if (isProtected(editor, pos)) {
+        if (isProtected(editor, pos)
+                || editor.blockActionRestricted(
+                        level, pos, editor.gameMode.getGameModeForPlayer())) {
             return false;
         }
         BlockState state = level.getBlockState(pos);

@@ -70,7 +70,7 @@ Only Storage has permanence: permanent piles retain empty blocks; temporary pile
 
 ### Singles
 
-64 items, one per cell in a 4 x 4 x 4 grid. An item currently valid for Bar is invalid here. Every item needs support: the lowest block's bottom layer rests on the world, every other cell rests on the cell directly below, and support follows the same visible column across block seams even when the blocks have different rotations.
+64 items, one per cell in a 4 x 4 x 4 grid. An item valid for Bar is invalid here. Every item needs support: the lowest block's bottom layer rests on the world, every other cell rests on the cell directly below, and support follows the same visible column across block seams even when the blocks have different rotations.
 
 A deposit goes only into the cell selected by the view; it does not search the column when that cell is occupied or unsupported. Removing an item shifts every occupied cell above it in that visible column down one layer, across seams, preserving each item's own rotation. It does not compact other columns or erase preexisting gaps. Empty top blocks remove themselves.
 
@@ -160,7 +160,7 @@ Disabled types keep existing blocks and extraction; placing one is refused with 
 
 Galleries build east over sandstone across ticks, in id order without disabled items, replacing floor and stacks without placement protection.
 
-Command edits save immediately. Mod lists normalize case/spacing and duplicates; mods need not be installed. Each allows 256 namespaces of at most 256 characters. Malformed config names are logged and omitted. Over-limit configs retain the previous policy (defaults at startup); rejected additions/reloads report failure. Reload reports players online and succeeds with none; help uses translated usage forms.
+Command edits save immediately. Mod lists normalize case/spacing and duplicates; mods need not be installed. Each allows 256 namespaces of at most 256 characters. Malformed config names are logged and omitted. Unreadable or over-limit configs retain the previous policy (defaults at startup); rejected additions/reloads report failure. Reload reports players online and succeeds with none; help uses translated usage forms.
 
 ## Item appearance
 
@@ -181,7 +181,7 @@ Bar appearance is separate: resource packs map item ids to textures and optional
 
 ## Protection and validation
 
-Player gestures honor build limits, obstruction, border, and spawn protection; placement and growth also apply Adventure `CanPlaceOn`. Forge uses interaction/place/break events; Fabric, `UseBlockCallback`/`PlayerBlockBreakEvents`. Adjacent deposits validate the clicked block and destination. Automatic growth/removal acts as `[SomeStacks]`; cleanup from one player's extraction, toggle, or break acts as that player. Fabric placement and growth also consult Common Protection API, FTB Chunks, and Open Parties and Claims when installed, before offering space to automation; adjacent deposits also ask Common Protection API.
+Player gestures honor build limits, obstruction, border, and spawn protection; placement and growth also apply Adventure `CanPlaceOn`; Adventure players cannot rotate or toggle permanence, and their cleanup removals need `CanDestroy`. Forge uses interaction/place/break events; Fabric, `UseBlockCallback`/`PlayerBlockBreakEvents`. Adjacent deposits check both blocks. Automatic growth/removal acts as `[SomeStacks]`; player-caused cleanup acts as that player. Fabric placement and growth also consult Common Protection API, FTB Chunks, and Open Parties and Claims when installed; adjacent deposits also ask Common Protection API.
 
 Fabric removal asks Common Protection API and reports cancellation/completion with the original actor, state, and entity.
 

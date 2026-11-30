@@ -1,6 +1,8 @@
 package com.github.crittscott.somestacks.server;
 
 import com.github.crittscott.somestacks.PlatformServices;
+import com.github.crittscott.somestacks.SomeStacksCommon;
+import com.mojang.authlib.GameProfile;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -8,6 +10,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 
 import javax.annotation.Nullable;
 
@@ -20,6 +25,17 @@ import javax.annotation.Nullable;
  * before any world logic can run.
  */
 public interface EditAuthority {
+    /**
+     * The loader-independent identity of Some Stacks automation: each loader's {@link
+     * #automationActor} is a native fake player with this profile.
+     */
+    GameProfile AUTOMATION_PROFILE =
+            new GameProfile(
+                    UUID.nameUUIDFromBytes(
+                            (SomeStacksCommon.MODID + ":automation")
+                                    .getBytes(StandardCharsets.UTF_8)),
+                    "[SomeStacks]");
+
     /** The actor automation-driven growth and removal are attributed to. */
     ServerPlayer automationActor(ServerLevel level);
 

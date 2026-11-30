@@ -1,6 +1,7 @@
 package com.github.crittscott.somestacks.gametest;
 
 import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
@@ -20,9 +21,10 @@ import java.util.function.Function;
 
 /**
  * Fabric-native scaffolding for the GameTests: the namespaced template name, the shared fake
- * player, the real block-use click, and Transfer API storage access, including the insert/extract
- * shims that mirror Forge's {@code IItemHandler} call surface. Everything loader-neutral lives in
- * {@link GameTestScaffold}.
+ * player, the real block-use click, the real disconnect event, and Transfer API storage access:
+ * per-slot insert/extract shims with Forge's {@code IItemHandler} call surface, and the
+ * whole-storage insertion a Fabric hopper or pipe makes. Everything loader-neutral lives in {@link
+ * GameTestScaffold}.
  */
 public final class FabricGameTestSupport {
     public static final String TEMPLATE = "somestacks:somestacks_empty";
@@ -48,7 +50,7 @@ public final class FabricGameTestSupport {
 
             @Override
             public ItemStack insertStacked(ItemStack stack, boolean simulate) {
-                return insertWalkingSlots(storage, stack, simulate);
+                return insertWhole(storage, stack, simulate);
             }
 
             @Override
@@ -75,6 +77,16 @@ public final class FabricGameTestSupport {
         return player.gameMode
                 .useItemOn(player, player.serverLevel(), player.getItemInHand(hand), hand, hit)
                 .consumesAction();
+    }
+
+    /**
+     * Invokes Fabric's play-disconnect event for {@code player}'s connection, as the server does
+     * when a player leaves, so the mod's own disconnect listener runs.
+     */
+    public static void logout(ServerPlayer player) {
+        ServerPlayConnectionEvents.DISCONNECT
+                .invoker()
+                .onPlayDisconnect(player.connection, player.serverLevel().getServer());
     }
 
     /** Hands out Fabric's shared fake player for the level, holding the given main-hand stack. */
@@ -127,17 +139,22 @@ public final class FabricGameTestSupport {
     }
 
     /**
-     * Walks every advertised slot from 0 upward inserting as much of {@code stack} as each slot
-     * will take, mirroring Forge's {@code ItemHandlerHelper.insertItemStacked}. Returns the
-     * remainder left over once the stack is exhausted or every slot has been offered it.
+     * Inserts {@code stack} into the whole storage in one outer transaction, as a Fabric hopper or
+     * pipe does through {@code StorageUtil.move}, committing unless {@code simulate}. Returns the
+     * remainder left over.
      */
-    public static ItemStack insertWalkingSlots(
+    public static ItemStack insertWhole(
             SlottedStorage<ItemVariant> storage, ItemStack stack, boolean simulate) {
-        ItemStack remaining = stack.copy();
-        for (int slot = 0; slot < storage.getSlotCount() && !remaining.isEmpty(); slot++) {
-            remaining = insertAt(storage, slot, remaining, simulate);
+        long inserted;
+        try (Transaction transaction = Transaction.openOuter()) {
+            inserted = storage.insert(ItemVariant.of(stack), stack.getCount(), transaction);
+            if (!simulate) {
+                transaction.commit();
+            }
         }
-        return remaining;
+        ItemStack remainder = stack.copy();
+        remainder.shrink((int) inserted);
+        return remainder;
     }
 
     /**

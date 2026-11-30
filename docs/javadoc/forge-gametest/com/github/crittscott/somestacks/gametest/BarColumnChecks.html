@@ -99,8 +99,7 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#automationBackfillsWithoutDropping(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">automationBackfillsWithoutDropping</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity,<wbr><a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce: allow the chosen ingot for Bar, then use a machine that walks positions
- bottom-up to insert ten identical ingots.</div>
+<div class="block">To reproduce: place an empty Bar Stack with a hopper above it and one below it.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#backfillKeepsABarItWouldNoLongerAccept(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">backfillKeepsABarItWouldNoLongerAccept</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
@@ -403,10 +402,14 @@ loadScripts(document, 'script');</script>
 <h3>automationBackfillsWithoutDropping</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">automationBackfillsWithoutDropping</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity,<wbr><a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</span></div>
-<div class="block">To reproduce: allow the chosen ingot for Bar, then use a machine that walks positions
- bottom-up to insert ten identical ingots. Extract one from bottom position 0 through
- automation. Nine remain, position 0 is backfilled from the topmost bar, and no ingot item
- entity is dropped.</div>
+<div class="block">To reproduce: place an empty Bar Stack with a hopper above it and one below it. Put eight
+ identical ingots (any item in the <code>somestacks:ingots</code> tag) in the upper hopper; they
+ fill the bottom layer. Then let the lower hopper pull from the stack. Each pull takes one bar
+ and moves the stack's topmost bar into the hole, so the bars left stand without gaps, and no
+ ingot drops as an item.
+
+ <p>The fixture inserts all eight through the loader's own hopper-style insertion, then
+ extracts bottom position 0 once and checks that position 0 holds a bar again.</div>
 </section>
 </li>
 <li>

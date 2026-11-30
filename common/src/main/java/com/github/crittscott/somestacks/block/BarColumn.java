@@ -1,19 +1,14 @@
 package com.github.crittscott.somestacks.block;
 
-import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.server.WorldEdits;
-import com.github.crittscott.somestacks.util.BarCubeIdx;
 import com.github.crittscott.somestacks.util.BlockType;
-import com.github.crittscott.somestacks.util.StackPlacement;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
-import java.util.function.BooleanSupplier;
 
 import javax.annotation.Nullable;
 
@@ -28,8 +23,7 @@ import javax.annotation.Nullable;
  * <ul>
  *   <li>Insertion places one bar at the position named, and only where that position is empty and
  *       supported; where the position lies in the block above the column, it grows the column
- *       first. A caller walking the positions in order therefore fills the column layer by layer
- *       from the bottom, because each placement stands before the next position is offered.
+ *       first. This is {@link StackRun#insertAt}.
  *   <li>Extraction takes the requested bar and moves the column's topmost bar into the hole. The
  *       topmost bar holds nothing up, and a slot vacated by extraction keeps the support it had, so
  *       the result always stands. When the hole is in a top layer the backfill restores that
@@ -50,13 +44,10 @@ public final class BarColumn extends StackRun<BarStackBE> {
 
     /**
      * Resolves the column containing {@code pos}, or {@code null} when that position holds no Bar
-     * Stack. Client-side levels never resolve a column: its bounds come from the server config.
+     * Stack or no server run resolves; see {@link StackBlockEntity#itemRun()}.
      */
     @Nullable
     public static BarColumn at(Level level, BlockPos pos) {
-        if (level.isClientSide) {
-            return null;
-        }
         if (!(level.getBlockEntity(pos) instanceof BarStackBE be)) {
             return null;
         }
@@ -111,107 +102,6 @@ public final class BarColumn extends StackRun<BarStackBE> {
         return -1;
     }
 
-    // Insertion
-
-    /**
-     * Inserts one bar into only the named empty position with footprint support, leaving the
-     * caller's stack unchanged. Admission and support are checked before insertion.
-     *
-     * <p>A slot in advertised headroom can grow the column only when height, enablement, space,
-     * obstruction, and the loader's automation edit authority permit it.
-     *
-     * @param simulate when true, evaluates current capacity and growth checks without storing or
-     *     growing
-     * @return the accepted item count, or the count currently acceptable when simulating; zero on
-     *     refusal
-     */
-    @Override
-    public int insertAt(int flatSlot, ItemStack stack, boolean simulate) {
-        if (stack.isEmpty() || !BlockType.BAR_STACK.admits(stack, null)) {
-            return 0;
-        }
-        if (flatSlot < 0 || flatSlot >= advertisedSlots() || !positionAccepts(flatSlot, null)) {
-            return 0;
-        }
-        if (simulate) {
-            return 1;
-        }
-        if (flatSlot >= totalSlots() && !grow(localSlot(flatSlot))) {
-            return 0;
-        }
-
-        ItemStack one = stack.copyWithCount(1);
-        return handlerOf(flatSlot).insertItem(localSlot(flatSlot), one, false).isEmpty() ? 1 : 0;
-    }
-
-    @Override
-    public InsertionTest insertionTest() {
-        BooleanSupplier growth = oncePerSweep(() -> canGrowSpace(null));
-        return (slot, stack) -> {
-            if (stack.isEmpty()
-                    || !BlockType.BAR_STACK.admits(stack, null)
-                    || slot < 0
-                    || slot >= advertisedSlots()) return 0;
-            return positionAccepts(slot, growth) ? 1 : 0;
-        };
-    }
-
-    /**
-     * Whether {@code flatSlot} could take a bar as the column stands: the position must be empty
-     * and its footprint must overlap an occupied bar in the layer beneath it, which for a bottom
-     * layer means the seam with the Bar Stack below, and for the bottom block of all means the
-     * world.
-     *
-     * <p>A position in the block above the column is checked against the block growth would put
-     * there — empty and standing on the column's current top layer — and against {@link
-     * #canGrowSpace} for automation and obstruction by the bar's shape. A simulation therefore
-     * cannot promise a position the commit would refuse.
-     */
-    private boolean positionAccepts(int flatSlot, @Nullable BooleanSupplier growth) {
-        int blockIndex = flatSlot / BarStackBE.SLOTS;
-        int slot = localSlot(flatSlot);
-
-        if (blockIndex < blocks.size()) {
-            BarStackBE be = blocks.get(blockIndex);
-            if (!be.getItems().getStackInSlot(slot).isEmpty()) {
-                return false;
-            }
-            if (slot >= BarCubeIdx.LAYER_SIZE) {
-                return BarCubeIdx.supportedBy(slot, be.getItems());
-            }
-            return seamSupports(blockIndex, slot);
-        }
-
-        return slot < BarCubeIdx.LAYER_SIZE
-                && seamSupports(blockIndex, slot)
-                && (growth == null ? canGrowSpace(null) : growth.getAsBoolean())
-                && WorldEdits.isUnobstructed(level, topPos().above(), BarCubeIdx.shapeFor(slot));
-    }
-
-    /** Reads only overlapping bars in the top layer below. The bottom block stands on the world. */
-    private boolean seamSupports(int blockIndex, int slot) {
-        if (blockIndex == 0) {
-            return true;
-        }
-        return BarCubeIdx.supportedBy(slot, blocks.get(blockIndex - 1).getItems());
-    }
-
-    /**
-     * Adds one block on top, attributing the automated placement to the level's automation actor.
-     */
-    private boolean grow(int slot) {
-        BlockPos above = topPos().above();
-        BlockState newStack =
-                StackPlacement.stateFor(CommonRegistry.BAR_STACK_BLOCK.get(), level, above);
-        if (!placeOnTop(null, newStack, BarCubeIdx.shapeFor(slot))) {
-            return false;
-        }
-        BarStackBE grown = (BarStackBE) level.getBlockEntity(above);
-
-        blocks.add(grown);
-        return true;
-    }
-
     // Extraction
 
     /**
@@ -247,7 +137,7 @@ public final class BarColumn extends StackRun<BarStackBE> {
             int top = topmostOccupied();
             if (top > flatSlot) {
                 ItemStack moved = handlerOf(top).extractItem(localSlot(top), 1, false);
-                blockOf(flatSlot).relocateInto(localSlot(flatSlot), moved);
+                handlerOf(flatSlot).setStackInSlot(localSlot(flatSlot), moved);
             }
         } finally {
             for (BarStackBE be : blocks) {

@@ -10,11 +10,16 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** State used to interpret the next ordinary block-use packet. */
 public record GestureStatePkt(StackMode mode, boolean modifierDown) {
+    /** Writes the mode's stable wire id as one byte, then the modifier flag. */
     public static void encode(GestureStatePkt packet, FriendlyByteBuf buf) {
         buf.writeByte(packet.mode.id());
         buf.writeBoolean(packet.modifierDown);
     }
 
+    /**
+     * Reads a packet on the network thread, rejecting an unknown mode id; this is the server's one
+     * trust boundary for client gesture input.
+     */
     public static GestureStatePkt decode(FriendlyByteBuf buf) {
         int id = buf.readUnsignedByte();
         StackMode mode = StackMode.byId(id);

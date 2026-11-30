@@ -91,11 +91,17 @@ loadScripts(document, 'script');</script>
 <span class="extends-implements">extends net.minecraft.world.level.block.Block
 implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.level.block.SimpleWaterloggedBlock</span></div>
 <div class="block">The block half every stack type shares with its <a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block"><code>StackBlockEntity</code></a>: emitted light,
- waterlogging, entity rendering, mining and piston settings, the gesture click, the breaker record
- that removal cleanup is charged to, and the run-wide comparator reading.
+ waterlogging, entity rendering, mining, piston, and drop settings, placement state, the layout
+ facing for types that have one, the gesture click, the breaker record that removal cleanup is
+ charged to, and the run-wide comparator reading.
 
- <p>Each subclass owns its block entity, shapes, placement and removal hooks, and the publication
- tick its edits schedule.</div>
+ <p>A type declared with a dynamic shape (Singles and Bar) has outline and collision that follow
+ its occupied cells, so an empty block shows no highlight box while remaining clickable through a
+ full-block interaction shape. Pathfinding always treats such a block as obstructed, while its
+ empty internal space causes no suffocation or camera fog.
+
+ <p>Each subclass owns its block entity, first-deposit planning, placement and removal hooks, and
+ the publication tick its edits schedule.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -120,15 +126,21 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static final net.minecraft.world.level.block.state.properties.IntegerProperty</code></div>
-<div class="col-second even-row-color"><code><a href="#LIGHT_LEVEL" class="member-name-link">LIGHT_LEVEL</a></code></div>
+<div class="col-first even-row-color"><code>static final net.minecraft.world.level.block.state.properties.DirectionProperty</code></div>
+<div class="col-second even-row-color"><code><a href="#HORIZONTAL_FACING" class="member-name-link">HORIZONTAL_FACING</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">The layout rotation of the types that have one, so structure rotation and mirroring turn the
+ layout with the block.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final net.minecraft.world.level.block.state.properties.IntegerProperty</code></div>
+<div class="col-second odd-row-color"><code><a href="#LIGHT_LEVEL" class="member-name-link">LIGHT_LEVEL</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Light this block emits, derived from the <code>BlockItem</code>s stored in it and kept in the
  block state so lighting updates travel by the ordinary block-state path.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final net.minecraft.world.level.block.state.properties.BooleanProperty</code></div>
-<div class="col-second odd-row-color"><code><a href="#WATERLOGGED" class="member-name-link">WATERLOGGED</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><code>static final net.minecraft.world.level.block.state.properties.BooleanProperty</code></div>
+<div class="col-second even-row-color"><code><a href="#WATERLOGGED" class="member-name-link">WATERLOGGED</a></code></div>
+<div class="col-last even-row-color">&nbsp;</div>
 </div>
 <div class="inherited-list">
 <h3 id="fields-inherited-from-class-net.minecraft.world.level.block.Block">Fields inherited from class&nbsp;net.minecraft.world.level.block.Block</h3>
@@ -185,22 +197,79 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
  <code>state</code>: the collision shape the block will have once it holds that deposit, or null
  when a deposit along <code>ray</code> would find no supported cell in it.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getAnalogOutputSignal(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.Level,net.minecraft.core.BlockPos)" class="member-name-link">getAnalogOutputSignal</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.phys.shapes.VoxelShape</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#freshCellShape(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,int)" class="member-name-link">freshCellShape</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ int&nbsp;index)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The collision shape a fresh, empty, unrotated block of this type at <code>pos</code> has once it
+ holds one item in cell <code>index</code>, or null when that cell would have no support there.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getAnalogOutputSignal(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.Level,net.minecraft.core.BlockPos)" class="member-name-link">getAnalogOutputSignal</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
  net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Reports the whole run's fill, so a comparator reads the same value anywhere along it.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.phys.shapes.VoxelShape</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getCollisionShape(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.BlockGetter,net.minecraft.core.BlockPos,net.minecraft.world.phys.shapes.CollisionContext)" class="member-name-link">getCollisionShape</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.BlockGetter&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ net.minecraft.world.phys.shapes.CollisionContext&nbsp;ctx)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.material.FluidState</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getFluidState(net.minecraft.world.level.block.state.BlockState)" class="member-name-link">getFluidState</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.block.RenderShape</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRenderShape(net.minecraft.world.level.block.state.BlockState)" class="member-name-link">getRenderShape</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.phys.shapes.VoxelShape</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getInteractionShape(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.BlockGetter,net.minecraft.core.BlockPos)" class="member-name-link">getInteractionShape</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.BlockGetter&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">A dynamic-shape type uses the full cube so gaps and empty blocks remain clickable.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.block.RenderShape</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRenderShape(net.minecraft.world.level.block.state.BlockState)" class="member-name-link">getRenderShape</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.phys.shapes.VoxelShape</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getShape(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.BlockGetter,net.minecraft.core.BlockPos,net.minecraft.world.phys.shapes.CollisionContext)" class="member-name-link">getShape</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.BlockGetter&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ net.minecraft.world.phys.shapes.CollisionContext&nbsp;ctx)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">A dynamic-shape type's outline follows its occupied cells.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.phys.shapes.VoxelShape</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getVisualShape(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.BlockGetter,net.minecraft.core.BlockPos,net.minecraft.world.phys.shapes.CollisionContext)" class="member-name-link">getVisualShape</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.BlockGetter&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ net.minecraft.world.phys.shapes.CollisionContext&nbsp;ctx)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">A dynamic-shape type returns no visual occlusion, so empty space inside a partly filled block
+ neither suffocates a player nor fogs the camera.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hasAnalogOutputSignal(net.minecraft.world.level.block.state.BlockState)" class="member-name-link">hasAnalogOutputSignal</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hasAnalogOutputSignal(net.minecraft.world.level.block.state.BlockState)" class="member-name-link">hasAnalogOutputSignal</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isPathfindable(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.BlockGetter,net.minecraft.core.BlockPos,net.minecraft.world.level.pathfinder.PathComputationType)" class="member-name-link">isPathfindable</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.BlockGetter&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ net.minecraft.world.level.pathfinder.PathComputationType&nbsp;type)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Prevents pathfinding through a dynamic-shape type.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.block.state.BlockState</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#mirror(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.block.Mirror)" class="member-name-link">mirror</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.block.Mirror&nbsp;mirror)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.block.state.BlockState</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#placementState(net.minecraft.world.level.LevelReader,net.minecraft.core.BlockPos)" class="member-name-link">placementState</a><wbr>(net.minecraft.world.level.LevelReader&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The state a block of this type takes when it is put into the world at <code>pos</code>,
+ waterlogged when it is going into water, with the default facing.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#playerWillDestroy(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.entity.player.Player)" class="member-name-link">playerWillDestroy</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
@@ -213,24 +282,28 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>protected static net.minecraft.world.level.block.state.BlockBehaviour.Properties</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#properties(net.minecraft.world.level.material.MapColor)" class="member-name-link">properties</a><wbr>(net.minecraft.world.level.material.MapColor&nbsp;color)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Shared mining, lighting, collision, and piston settings, with this type's map color.</div>
+<div class="block">Shared mining, lighting, collision, piston, and drop settings, with this type's map color.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.block.state.BlockState</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#updateShape(net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.LevelAccessor,net.minecraft.core.BlockPos,net.minecraft.core.BlockPos)" class="member-name-link">updateShape</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#rotate(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.block.Rotation)" class="member-name-link">rotate</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.block.Rotation&nbsp;rotation)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.block.state.BlockState</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#updateShape(net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.LevelAccessor,net.minecraft.core.BlockPos,net.minecraft.core.BlockPos)" class="member-name-link">updateShape</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
  net.minecraft.core.Direction&nbsp;direction,
  net.minecraft.world.level.block.state.BlockState&nbsp;neighborState,
  net.minecraft.world.level.LevelAccessor&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.core.BlockPos&nbsp;neighborPos)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.InteractionResult</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#use(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult)" class="member-name-link">use</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.InteractionResult</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#use(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult)" class="member-name-link">use</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
  net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.entity.player.Player&nbsp;player,
  net.minecraft.world.InteractionHand&nbsp;hand,
  net.minecraft.world.phys.BlockHitResult&nbsp;hit)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -239,7 +312,7 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <code>animateTick, appendHoverText, asBlock, asItem, box, builtInRegistryHolder, byItem, canSupportCenter, canSupportRigidBlock, defaultBlockState, destroy, dropFromExplosion, dropResources, dropResources, dropResources, fallOn, getCloneItemStack, getDescriptionId, getDrops, getDrops, getExplosionResistance, getFriction, getId, getJumpFactor, getName, getShapeForEachState, getSoundType, getSpeedFactor, getStateDefinition, getStateForPlacement, handlePrecipitation, hasDynamicShape, isExceptionForConnection, isFaceFull, isPossibleToRespawnInThis, isRandomlyTicking, isShapeFullBlock, playerDestroy, popExperience, popResource, popResourceFromFace, propagatesSkylightDown, pushEntitiesUp, registerDefaultState, setPlacedBy, shouldRenderFace, spawnDestroyParticles, stateById, stepOn, toString, tryDropExperience, updateEntityAfterFallOn, updateFromNeighbourShapes, updateOrDestroy, updateOrDestroy, wasExploded, withPropertiesOf</code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-net.minecraft.world.level.block.state.BlockBehaviour">Methods inherited from class&nbsp;net.minecraft.world.level.block.state.BlockBehaviour</h3>
-<code>attack, canBeReplaced, canBeReplaced, canSurvive, defaultDestroyTime, defaultMapColor, entityInside, getBlockSupportShape, getCollisionShape, getDestroyProgress, getDirectSignal, getDrops, getInteractionShape, getLightBlock, getLootTable, getMaxHorizontalOffset, getMaxVerticalOffset, getMenuProvider, getOcclusionShape, getSeed, getShadeBrightness, getShape, getSignal, getVisualShape, isCollisionShapeFullBlock, isOcclusionShapeFullBlock, isPathfindable, isSignalSource, mirror, neighborChanged, onPlace, onProjectileHit, onRemove, randomTick, requiredFeatures, rotate, skipRendering, spawnAfterBreak, tick, triggerEvent, updateIndirectNeighbourShapes, useShapeForLightOcclusion</code></div>
+<code>attack, canBeReplaced, canBeReplaced, canSurvive, defaultDestroyTime, defaultMapColor, entityInside, getBlockSupportShape, getDestroyProgress, getDirectSignal, getDrops, getLightBlock, getLootTable, getMaxHorizontalOffset, getMaxVerticalOffset, getMenuProvider, getOcclusionShape, getSeed, getShadeBrightness, getSignal, isCollisionShapeFullBlock, isOcclusionShapeFullBlock, isSignalSource, neighborChanged, onPlace, onProjectileHit, onRemove, randomTick, requiredFeatures, skipRendering, spawnAfterBreak, tick, triggerEvent, updateIndirectNeighbourShapes, useShapeForLightOcclusion</code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-java.lang.Object">Methods inherited from class&nbsp;java.lang.<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></h3>
 <code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#clone()" title="class or interface in java.lang" class="external-link">clone</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" title="class or interface in java.lang" class="external-link">equals</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#finalize()" title="class or interface in java.lang" class="external-link">finalize</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#getClass()" title="class or interface in java.lang" class="external-link">getClass</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#hashCode()" title="class or interface in java.lang" class="external-link">hashCode</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#notify()" title="class or interface in java.lang" class="external-link">notify</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#notifyAll()" title="class or interface in java.lang" class="external-link">notifyAll</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#wait()" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#wait(long)" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#wait(long,int)" title="class or interface in java.lang" class="external-link">wait</a></code></div>
@@ -269,6 +342,14 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.properties.IntegerProperty</span>&nbsp;<span class="element-name">LIGHT_LEVEL</span></div>
 <div class="block">Light this block emits, derived from the <code>BlockItem</code>s stored in it and kept in the
  block state so lighting updates travel by the ordinary block-state path.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="HORIZONTAL_FACING">
+<h3>HORIZONTAL_FACING</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.properties.DirectionProperty</span>&nbsp;<span class="element-name">HORIZONTAL_FACING</span></div>
+<div class="block">The layout rotation of the types that have one, so structure rotation and mirroring turn the
+ layout with the block. A subclass that has it adds it to its state definition.</div>
 </section>
 </li>
 <li>
@@ -305,7 +386,8 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <section class="detail" id="properties(net.minecraft.world.level.material.MapColor)">
 <h3>properties</h3>
 <div class="member-signature"><span class="modifiers">protected static</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockBehaviour.Properties</span>&nbsp;<span class="element-name">properties</span><wbr><span class="parameters">(net.minecraft.world.level.material.MapColor&nbsp;color)</span></div>
-<div class="block">Shared mining, lighting, collision, and piston settings, with this type's map color.</div>
+<div class="block">Shared mining, lighting, collision, piston, and drop settings, with this type's map color. A
+ stack block itself drops nothing; its contents drop from its removal hook.</div>
 </section>
 </li>
 <li>
@@ -335,6 +417,19 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 </section>
 </li>
 <li>
+<section class="detail" id="freshCellShape(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,int)">
+<h3>freshCellShape</h3>
+<div class="member-signature"><span class="annotations">@Nullable
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">freshCellShape</span><wbr><span class="parameters">(net.minecraft.world.level.Level&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ int&nbsp;index)</span></div>
+<div class="block">The collision shape a fresh, empty, unrotated block of this type at <code>pos</code> has once it
+ holds one item in cell <code>index</code>, or null when that cell would have no support there.
+ Changes nothing. A type whose cells need no support and whose collision is the full block
+ whatever it holds keeps this default.</div>
+</section>
+</li>
+<li>
 <section class="detail" id="getAnalogOutputSignal(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.Level,net.minecraft.core.BlockPos)">
 <h3>getAnalogOutputSignal</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getAnalogOutputSignal</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockState&nbsp;state,
@@ -344,6 +439,19 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code>getAnalogOutputSignal</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.state.BlockBehaviour</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getCollisionShape(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.BlockGetter,net.minecraft.core.BlockPos,net.minecraft.world.phys.shapes.CollisionContext)">
+<h3>getCollisionShape</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">getCollisionShape</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.BlockGetter&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ net.minecraft.world.phys.shapes.CollisionContext&nbsp;ctx)</span></div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code>getCollisionShape</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.state.BlockBehaviour</code></dd>
 </dl>
 </section>
 </li>
@@ -358,12 +466,57 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 </section>
 </li>
 <li>
+<section class="detail" id="getInteractionShape(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.BlockGetter,net.minecraft.core.BlockPos)">
+<h3>getInteractionShape</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">getInteractionShape</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.BlockGetter&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos)</span></div>
+<div class="block">A dynamic-shape type uses the full cube so gaps and empty blocks remain clickable. The
+ separate outline shape may still be empty, allowing an empty block to omit the highlight box
+ without becoming unselectable.</div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code>getInteractionShape</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.state.BlockBehaviour</code></dd>
+</dl>
+</section>
+</li>
+<li>
 <section class="detail" id="getRenderShape(net.minecraft.world.level.block.state.BlockState)">
 <h3>getRenderShape</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.RenderShape</span>&nbsp;<span class="element-name">getRenderShape</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockState&nbsp;state)</span></div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code>getRenderShape</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.state.BlockBehaviour</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getShape(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.BlockGetter,net.minecraft.core.BlockPos,net.minecraft.world.phys.shapes.CollisionContext)">
+<h3>getShape</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">getShape</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.BlockGetter&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ net.minecraft.world.phys.shapes.CollisionContext&nbsp;ctx)</span></div>
+<div class="block">A dynamic-shape type's outline follows its occupied cells.</div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code>getShape</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.state.BlockBehaviour</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getVisualShape(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.BlockGetter,net.minecraft.core.BlockPos,net.minecraft.world.phys.shapes.CollisionContext)">
+<h3>getVisualShape</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">getVisualShape</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.BlockGetter&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ net.minecraft.world.phys.shapes.CollisionContext&nbsp;ctx)</span></div>
+<div class="block">A dynamic-shape type returns no visual occlusion, so empty space inside a partly filled block
+ neither suffocates a player nor fogs the camera. The occupied cells remain solid through the
+ collision shape.</div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code>getVisualShape</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.state.BlockBehaviour</code></dd>
 </dl>
 </section>
 </li>
@@ -378,6 +531,47 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 </section>
 </li>
 <li>
+<section class="detail" id="isPathfindable(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.BlockGetter,net.minecraft.core.BlockPos,net.minecraft.world.level.pathfinder.PathComputationType)">
+<h3>isPathfindable</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isPathfindable</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.BlockGetter&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ net.minecraft.world.level.pathfinder.PathComputationType&nbsp;type)</span></div>
+<div class="block">Prevents pathfinding through a dynamic-shape type. Its collision shape never fills the cube,
+ so the inherited result would route mobs through occupied cells. This deliberately treats an
+ empty block as blocked as well.</div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code>isPathfindable</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.state.BlockBehaviour</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="mirror(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.block.Mirror)">
+<h3>mirror</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockState</span>&nbsp;<span class="element-name">mirror</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.block.Mirror&nbsp;mirror)</span></div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code>mirror</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.state.BlockBehaviour</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="placementState(net.minecraft.world.level.LevelReader,net.minecraft.core.BlockPos)">
+<h3>placementState</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockState</span>&nbsp;<span class="element-name">placementState</span><wbr><span class="parameters">(net.minecraft.world.level.LevelReader&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos)</span></div>
+<div class="block">The state a block of this type takes when it is put into the world at <code>pos</code>,
+ waterlogged when it is going into water, with the default facing.
+
+ <p>Vanilla reads the fluid at the target through <code>getStateForPlacement</code>, which runs off
+ a <code>BlockPlaceContext</code> the mod never builds: every stack block reaches the world through
+ a block-use gesture or automation-driven growth instead. This is where those routes ask the
+ same question, so that a stack placed in water displaces it no more than a vanilla slab does.</div>
+</section>
+</li>
+<li>
 <section class="detail" id="playerWillDestroy(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.entity.player.Player)">
 <h3>playerWillDestroy</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">playerWillDestroy</span><wbr><span class="parameters">(net.minecraft.world.level.Level&nbsp;level,
@@ -389,6 +583,17 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code>playerWillDestroy</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.Block</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="rotate(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.block.Rotation)">
+<h3>rotate</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockState</span>&nbsp;<span class="element-name">rotate</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.block.Rotation&nbsp;rotation)</span></div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code>rotate</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.state.BlockBehaviour</code></dd>
 </dl>
 </section>
 </li>

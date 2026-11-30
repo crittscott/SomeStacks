@@ -33,14 +33,22 @@ public final class ServerConfigMigration {
         }
     }
 
-    /** Keeps the JSON as an archive; an existing TOML file is authoritative. */
-    public static void convertJson(Path json, Path toml, ServerConfig.Settings defaults) {
-        if (Files.exists(toml) || !Files.exists(json)) return;
+    /**
+     * Migrates {@code json} to {@code toml} and keeps the JSON as an archive. Nothing is migrated
+     * when there is no JSON, or when a TOML file exists, which is authoritative.
+     *
+     * @return false when the JSON remains unmigrated because it could not be read or the TOML could
+     *     not be written; a warning naming the file has been logged
+     */
+    public static boolean convertJson(Path json, Path toml, ServerConfig.Settings defaults) {
+        if (Files.exists(toml) || !Files.exists(json)) return true;
         ServerConfig.Settings migrated = readJson(json, defaults);
-        if (migrated != null && new TomlPolicyFile(toml).write(migrated)) archive(json);
+        if (migrated == null || !new FabricServerConfig(toml).write(migrated)) return false;
+        archive(json);
+        return true;
     }
 
-    private static Object jsonValue(JsonElement value) {
+    private static Object jsonValue(JsonElement value, Path file) {
         if (value.isJsonArray()) {
             List<String> result = new ArrayList<>();
             for (JsonElement entry : value.getAsJsonArray()) {
@@ -48,7 +56,7 @@ public final class ServerConfigMigration {
                     result.add(entry.getAsString());
                 else
                     SomeStacksCommon.LOGGER.warn(
-                            "Ignoring non-string JSON policy list entry {}", entry);
+                            "Ignoring non-string JSON policy list entry {} in {}", entry, file);
             }
             return result;
         }
@@ -85,14 +93,14 @@ public final class ServerConfigMigration {
                         reportIngots(file, entry.getValue());
                         continue;
                     }
-                    Object value = jsonValue(entry.getValue());
+                    Object value = jsonValue(entry.getValue(), file);
                     if (value != null) converted.set(key, value);
                     else
                         SomeStacksCommon.LOGGER.warn(
                                 "Ignoring invalid JSON policy field {} in {}", key, file);
                 }
             }
-            return TomlPolicyFile.decode(converted, defaults, file);
+            return FabricServerConfig.decode(converted, defaults, file);
         } catch (IOException | RuntimeException exception) {
             SomeStacksCommon.LOGGER.warn(
                     "Cannot migrate server policy {}; leaving it intact for repair",

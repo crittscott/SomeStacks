@@ -10,6 +10,7 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.withPol
 
 import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.ServerConfig;
+import com.github.crittscott.somestacks.block.StackBlock;
 import com.github.crittscott.somestacks.block.StoragePile;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.block.StorageStackBlock;
@@ -17,7 +18,6 @@ import com.github.crittscott.somestacks.gametest.GameTestScaffold.Automation;
 import com.github.crittscott.somestacks.server.ServerGestureState;
 import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.StackMode;
-import com.github.crittscott.somestacks.util.StackPlacement;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -48,17 +48,22 @@ public final class StoragePileChecks {
     private StoragePileChecks() {}
 
     /**
-     * To reproduce: create a permanent three-block Storage pile and use /data merge block to seed
-     * sparse glowstone contents in its end blocks and diamonds in its middle block. Place
-     * comparators beside both ends and break the middle before another inventory mutation. Seed two
-     * full glowstone stacks below, seven diamonds in the middle, and two single glowstone items
-     * above. Only seven diamonds drop. The lower pile packs to two slots (signal 2, light 6); the
-     * upper pile merges to one slot (signal 1, light 3). The fixture first drains placement ticks,
-     * then seeds sparse local slots and makes a pending upper edit in the removal tick, so it
-     * specifically checks rescheduling at the new upper base. That same-tick pending-publication
-     * assertion is internal; ordinary deposits pack from the base and cannot create this sparse
-     * starting layout. Fixture contents carry a per-run tag so drops from other tests or earlier
-     * runs are excluded.
+     * To reproduce: stack three Storage Stacks into one pile and make it permanent (Toggle
+     * Permanent mode, hold V, right-click it with an empty hand; the hotbar message says it is
+     * permanent). Put a comparator beside the bottom and the top block, each facing away from the
+     * pile. Seed the pile with one command per block: {@code /data merge block <bottom>
+     * {Items:{Items:[{Slot:17,
+     * id:"minecraft:glowstone",Count:64b},{Slot:25,id:"minecraft:glowstone",Count:64b}]}}}, {@code
+     * /data merge block <middle> {Items:{Items:[{Slot:7,id:"minecraft:diamond",Count:7b}]}}}, and
+     * {@code /data merge block <top> {Items:{Items:[{Slot:12,id:"minecraft:glowstone",Count:1b},
+     * {Slot:24,id:"minecraft:glowstone",Count:1b}]}}}. Then break the middle block. Seven diamonds
+     * drop and nothing else. The bottom pile packs its glowstone into its first two slots: its
+     * comparator reads 2 and the block emits light 6. The top block merges its two glowstone into
+     * one slot: its comparator reads 1 and it emits light 3.
+     *
+     * <p>The fixture seeds the slots directly in the removal tick, so it also checks that an edit
+     * still pending at the removal is published at the upper pile's new base. Its contents carry a
+     * per-run tag so drops from other tests are excluded.
      */
     public static void middleRemovalSettlesAndPublishesBothSurvivingPiles(GameTestHelper helper) {
         String marker = UUID.randomUUID().toString();
@@ -218,7 +223,7 @@ public final class StoragePileChecks {
      */
     public static void depositFillsCompatiblePartialBeforeEmptySlot(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
-        storage.getItems().insertItem(5, new ItemStack(Items.STONE, 60), false);
+        storage.getItems().insertItem(5, new ItemStack(Items.STONE, 60));
         ItemStack offered = new ItemStack(Items.STONE, 8);
 
         int moved = storage.deposit(offered, null);
@@ -242,7 +247,7 @@ public final class StoragePileChecks {
             InteractionChecks.LoaderClick click) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
-            storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64), false);
+            storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
         }
         withPolicy(
                 Map.of(ServerConfig.Setting.MAX_PILE_HEIGHT, 2),
@@ -293,7 +298,7 @@ public final class StoragePileChecks {
         upper.setRotation(3);
         for (StorageStackBE block : new StorageStackBE[] {lower, upper}) {
             for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
-                block.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64), false);
+                block.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
             }
         }
         withPolicy(
@@ -377,13 +382,13 @@ public final class StoragePileChecks {
      */
     public static void placementChoosesFacingBeforeJoining(GameTestHelper helper) {
         var level = helper.getLevel();
-        var block = CommonRegistry.STORAGE_STACK_BLOCK.get();
+        var block = (StackBlock) CommonRegistry.STORAGE_STACK_BLOCK.get();
         StorageStackBE below = placeStorage(helper, ORIGIN);
         below.setRotation(1);
         below.pile().setPermanent(true, null);
         BlockPos target = below.getBlockPos().above();
         level.setBlock(target, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
-        var joinedState = StackPlacement.stateFor(block, level, target);
+        var joinedState = block.placementState(level, target);
         checkEquals(
                 Direction.WEST,
                 joinedState.getValue(StorageStackBlock.HORIZONTAL_FACING),
@@ -401,7 +406,7 @@ public final class StoragePileChecks {
         StorageStackBE upper = placeStorage(helper, ORIGIN.east(3).above(2));
         upper.setRotation(3);
         upper.pile().setPermanent(true, null);
-        var beneathState = StackPlacement.stateFor(block, level, gap);
+        var beneathState = block.placementState(level, gap);
         checkEquals(
                 Direction.EAST,
                 beneathState.getValue(StorageStackBlock.HORIZONTAL_FACING),
@@ -418,8 +423,7 @@ public final class StoragePileChecks {
         lower.setRotation(1);
         checkEquals(
                 Direction.WEST,
-                StackPlacement.stateFor(block, level, gap)
-                        .getValue(StorageStackBlock.HORIZONTAL_FACING),
+                block.placementState(level, gap).getValue(StorageStackBlock.HORIZONTAL_FACING),
                 "Gap did not prefer lower facing");
         var explicitState =
                 block.defaultBlockState()
@@ -459,20 +463,20 @@ public final class StoragePileChecks {
         compatible.setTag(firstTag.copy());
         ItemStack distinct = new ItemStack(Items.STONE, 5);
         distinct.setTag(secondTag);
-        storage.getItems().insertItem(0, distinct.copy(), false);
-        storage.getItems().insertItem(10, first, false);
-        storage.getItems().insertItem(20, compatible, false);
-        storage.getItems().insertItem(25, distinct, false);
+        storage.getItems().insertItem(0, distinct.copy());
+        storage.getItems().insertItem(10, first);
+        storage.getItems().insertItem(20, compatible);
+        storage.getItems().insertItem(25, distinct);
         ItemStack undamaged = new ItemStack(Items.WOODEN_PICKAXE);
         ItemStack damaged = new ItemStack(Items.WOODEN_PICKAXE);
         damaged.setDamageValue(1);
-        storage.getItems().insertItem(1, damaged, false);
-        storage.getItems().insertItem(2, new ItemStack(Items.STONE), false);
-        storage.getItems().insertItem(3, undamaged, false);
-        storage.getItems().insertItem(4, new ItemStack(Items.DIRT), false);
+        storage.getItems().insertItem(1, damaged);
+        storage.getItems().insertItem(2, new ItemStack(Items.STONE));
+        storage.getItems().insertItem(3, undamaged);
+        storage.getItems().insertItem(4, new ItemStack(Items.DIRT));
         ItemStack emptyTag = new ItemStack(Items.STONE);
         emptyTag.setTag(new CompoundTag());
-        storage.getItems().insertItem(5, emptyTag, false);
+        storage.getItems().insertItem(5, emptyTag);
 
         StoragePile pile = storage.pile();
         check(pile != null, "Pile did not resolve");
@@ -556,8 +560,8 @@ public final class StoragePileChecks {
             Function<ItemStack, ServerPlayer> factory,
             InteractionChecks.LoaderClick click) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
-        storage.getItems().insertItem(0, new ItemStack(Items.STONE, 64), false);
-        storage.getItems().insertItem(1, new ItemStack(Items.DIRT, 1), false);
+        storage.getItems().insertItem(0, new ItemStack(Items.STONE, 64));
+        storage.getItems().insertItem(1, new ItemStack(Items.DIRT, 1));
 
         try (InteractionChecks.PlayerScope scope =
                 new InteractionChecks.PlayerScope(factory.apply(ItemStack.EMPTY))) {
@@ -631,7 +635,7 @@ public final class StoragePileChecks {
         StorageStackBE lower = placeStorage(helper, ORIGIN);
         StorageStackBE upper = placeStorage(helper, ORIGIN.above());
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
-            lower.getItems().insertItem(slot, new ItemStack(Items.STONE, 64), false);
+            lower.getItems().insertItem(slot, new ItemStack(Items.STONE, 64));
         }
         check(lower.pile() != null, "Pile did not resolve");
 
@@ -660,7 +664,7 @@ public final class StoragePileChecks {
 
         StorageStackBE upper = placeStorage(helper, ORIGIN.above());
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
-            upper.getItems().insertItem(slot, new ItemStack(Items.STONE, 64), false);
+            upper.getItems().insertItem(slot, new ItemStack(Items.STONE, 64));
         }
         StoragePile originalPile = upper.pile();
         check(originalPile != null, "Original pile did not resolve");
@@ -798,7 +802,7 @@ public final class StoragePileChecks {
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
-            storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64), false);
+            storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
         }
         BlockPos above = helper.absolutePos(ORIGIN.above());
         helper.getLevel().setBlock(above, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
@@ -837,7 +841,7 @@ public final class StoragePileChecks {
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
         StorageStackBE lower = placeStorage(helper, ORIGIN);
         StorageStackBE upper = placeStorage(helper, ORIGIN.above());
-        lower.getItems().insertItem(0, new ItemStack(Items.STONE, 12), false);
+        lower.getItems().insertItem(0, new ItemStack(Items.STONE, 12));
 
         Automation lowerCapability = automation.apply(lower);
         Automation upperCapability = automation.apply(upper);

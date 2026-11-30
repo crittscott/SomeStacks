@@ -85,7 +85,7 @@ loadScripts(document, 'script');</script>
 
  <p>A slot index is a position, not a place in a bag, and every bar must rest on the layer beneath
  it or on the seam with the Bar Stack below. A vertical run of these is a <a href="BarColumn.html" title="class in com.github.crittscott.somestacks.block"><code>BarColumn</code></a>, which
- is what automation addresses; this class owns one block's slots, its shape, and the player-facing
+ is what automation addresses; this class owns one block's support rule and the player-facing
  cascade that drops whatever an extracted bar was holding up.
 
  <p>Local slots are available through <a href="StackBlockEntity.html#getItems()"><code>StackBlockEntity.getItems()</code></a>; loader automation adapters expose the
@@ -147,55 +147,32 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#acceptsDepositAlong(com.github.crittscott.somestacks.util.ViewRay)" class="member-name-link">acceptsDepositAlong</a><wbr>(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#admits(net.minecraft.world.item.ItemStack)" class="member-name-link">admits</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Whether a player's deposit along <code>ray</code> has somewhere to go in this block.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#admits(net.minecraft.world.item.ItemStack)" class="member-name-link">admits</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">New-item admission for players' and automation's insertions alike, excluding support and
  growth feasibility; saved contents and internal moves bypass this check.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#canDepositAt(int)" class="member-name-link">canDepositAt</a><wbr>(int&nbsp;index)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#canDepositAt(int)" class="member-name-link">canDepositAt</a><wbr>(int&nbsp;index)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Whether position <code>index</code> is empty and overlapping a bar or the seam beneath it.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected net.minecraft.world.phys.AABB</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#cellBox(int)" class="member-name-link">cellBox</a><wbr>(int&nbsp;index)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected net.minecraft.world.phys.AABB</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#cellBox(int)" class="member-name-link">cellBox</a><wbr>(int&nbsp;index)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Bars keep their layer's orientation however the block turns.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="BarColumn.html" title="class in com.github.crittscott.somestacks.block">BarColumn</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#column()" class="member-name-link">column</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="BarColumn.html" title="class in com.github.crittscott.somestacks.block">BarColumn</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#column()" class="member-name-link">column</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the server column containing this block, or null on the client or when removed.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.phys.shapes.VoxelShape</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#computeShape()" class="member-name-link">computeShape</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Builds the union of the occupied bars' boxes.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#depositAt(int,net.minecraft.world.item.ItemStack)" class="member-name-link">depositAt</a><wbr>(int&nbsp;index,
- net.minecraft.world.item.ItemStack&nbsp;fromHand)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Puts one bar from the given stack into the named position, if that position is empty and
- overlapping a bar below and the item is admitted.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#depositFromHand(com.github.crittscott.somestacks.util.ViewRay,net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)" class="member-name-link">depositFromHand</a><wbr>(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray,
- net.minecraft.world.item.ItemStack&nbsp;fromHand,
- net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Puts one bar into the position the ray targets; see <a href="#depositAt(int,net.minecraft.world.item.ItemStack)"><code>depositAt(int, net.minecraft.world.item.ItemStack)</code></a>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.item.ItemStack</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extractAt(int,net.minecraft.server.level.ServerPlayer)" class="member-name-link">extractAt</a><wbr>(int&nbsp;index,
  net.minecraft.server.level.ServerPlayer&nbsp;actor)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Takes one bar and cascades unsupported bars, preserving the actor through cleanup.</div>
+<div class="block">Takes the bar at the occupied position <code>index</code> and cascades unsupported bars,
+ preserving the actor through cleanup.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.item.ItemStack</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extractIntoHand(int,net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)" class="member-name-link">extractIntoHand</a><wbr>(int&nbsp;index,
@@ -204,29 +181,14 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Takes the one bar only when the hand can hold it; see <a href="#extractAt(int,net.minecraft.server.level.ServerPlayer)"><code>extractAt(int, net.minecraft.server.level.ServerPlayer)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.phys.shapes.VoxelShape</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getCachedShape()" class="member-name-link">getCachedShape</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected <a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;?&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resolveRun(net.minecraft.server.level.ServerLevel)" class="member-name-link">resolveRun</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;serverLevel)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the occupied-bar shape, rebuilding it only after contents invalidate the cache.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#loadStackData(net.minecraft.nbt.CompoundTag)" class="member-name-link">loadStackData</a><wbr>(net.minecraft.nbt.CompoundTag&nbsp;tag)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Loads subtype metadata and derived state after inventory replacement, without publication.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#onLocalContentsChanged(int)" class="member-name-link">onLocalContentsChanged</a><wbr>(int&nbsp;slot)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Refreshes subtype-derived state after a local slot changes, including inside a batch.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected <a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;?&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resolveRun(net.minecraft.server.level.ServerLevel)" class="member-name-link">resolveRun</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;serverLevel)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Resolves the server run without consulting this entity's per-tick cache.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#slotLimit()" class="member-name-link">slotLimit</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#slotLimit()" class="member-name-link">slotLimit</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Per-position capacity before the item's own stack limit.</div>
 </div>
 </div>
@@ -234,7 +196,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-com.github.crittscott.somestacks.block.StackBlockEntity">Methods inherited from class&nbsp;com.github.crittscott.somestacks.block.<a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></h3>
-<code><a href="StackBlockEntity.html#advertisedItemSlots()">advertisedItemSlots</a>, <a href="StackBlockEntity.html#advertisedStack(int)">advertisedStack</a>, <a href="StackBlockEntity.html#depositTarget(com.github.crittscott.somestacks.util.ViewRay)">depositTarget</a>, <a href="StackBlockEntity.html#extractionTarget(com.github.crittscott.somestacks.util.ViewRay)">extractionTarget</a>, <a href="StackBlockEntity.html#getItems()">getItems</a>, <a href="StackBlockEntity.html#getRotation()">getRotation</a>, <a href="StackBlockEntity.html#getUpdatePacket()">getUpdatePacket</a>, <a href="StackBlockEntity.html#getUpdateTag()">getUpdateTag</a>, <a href="StackBlockEntity.html#isBatching()">isBatching</a>, <a href="StackBlockEntity.html#isEmpty()">isEmpty</a>, <a href="StackBlockEntity.html#isValidClientStackData(net.minecraft.nbt.CompoundTag)">isValidClientStackData</a>, <a href="StackBlockEntity.html#itemRun()">itemRun</a>, <a href="StackBlockEntity.html#load(net.minecraft.nbt.CompoundTag)">load</a>, <a href="StackBlockEntity.html#loadClientUpdate(net.minecraft.nbt.CompoundTag)">loadClientUpdate</a>, <a href="StackBlockEntity.html#saveAdditional(net.minecraft.nbt.CompoundTag)">saveAdditional</a>, <a href="StackBlockEntity.html#saveStackData(net.minecraft.nbt.CompoundTag)">saveStackData</a>, <a href="StackBlockEntity.html#schedulePublish()">schedulePublish</a>, <a href="StackBlockEntity.html#setLevel(net.minecraft.world.level.Level)">setLevel</a>, <a href="StackBlockEntity.html#setRotation(int)">setRotation</a>, <a href="StackBlockEntity.html#stripServerOnlyUpdateData(net.minecraft.nbt.CompoundTag)">stripServerOnlyUpdateData</a>, <a href="StackBlockEntity.html#syncToClients()">syncToClients</a></code></div>
+<code><a href="StackBlockEntity.html#acceptsDepositAlong(com.github.crittscott.somestacks.util.ViewRay)">acceptsDepositAlong</a>, <a href="StackBlockEntity.html#advertisedItemSlots()">advertisedItemSlots</a>, <a href="StackBlockEntity.html#advertisedStack(int)">advertisedStack</a>, <a href="StackBlockEntity.html#depositAt(int,net.minecraft.world.item.ItemStack)">depositAt</a>, <a href="StackBlockEntity.html#depositFromHand(com.github.crittscott.somestacks.util.ViewRay,net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)">depositFromHand</a>, <a href="StackBlockEntity.html#depositTarget(com.github.crittscott.somestacks.util.ViewRay)">depositTarget</a>, <a href="StackBlockEntity.html#extractionTarget(com.github.crittscott.somestacks.util.ViewRay)">extractionTarget</a>, <a href="StackBlockEntity.html#getCachedShape()">getCachedShape</a>, <a href="StackBlockEntity.html#getItems()">getItems</a>, <a href="StackBlockEntity.html#getRotation()">getRotation</a>, <a href="StackBlockEntity.html#getUpdatePacket()">getUpdatePacket</a>, <a href="StackBlockEntity.html#getUpdateTag()">getUpdateTag</a>, <a href="StackBlockEntity.html#isBatching()">isBatching</a>, <a href="StackBlockEntity.html#isEmpty()">isEmpty</a>, <a href="StackBlockEntity.html#isOccupied(int)">isOccupied</a>, <a href="StackBlockEntity.html#isValidClientStackData(net.minecraft.nbt.CompoundTag)">isValidClientStackData</a>, <a href="StackBlockEntity.html#itemRun()">itemRun</a>, <a href="StackBlockEntity.html#load(net.minecraft.nbt.CompoundTag)">load</a>, <a href="StackBlockEntity.html#loadClientUpdate(net.minecraft.nbt.CompoundTag)">loadClientUpdate</a>, <a href="StackBlockEntity.html#loadStackData(net.minecraft.nbt.CompoundTag)">loadStackData</a>, <a href="StackBlockEntity.html#markDataChanged()">markDataChanged</a>, <a href="StackBlockEntity.html#saveAdditional(net.minecraft.nbt.CompoundTag)">saveAdditional</a>, <a href="StackBlockEntity.html#saveStackData(net.minecraft.nbt.CompoundTag)">saveStackData</a>, <a href="StackBlockEntity.html#schedulePublish()">schedulePublish</a>, <a href="StackBlockEntity.html#setLevel(net.minecraft.world.level.Level)">setLevel</a>, <a href="StackBlockEntity.html#setRotation(int)">setRotation</a>, <a href="StackBlockEntity.html#stripServerOnlyUpdateData(net.minecraft.nbt.CompoundTag)">stripServerOnlyUpdateData</a>, <a href="StackBlockEntity.html#syncToClients()">syncToClients</a></code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-net.minecraft.world.level.block.entity.BlockEntity">Methods inherited from class&nbsp;net.minecraft.world.level.block.entity.BlockEntity</h3>
 <code>addEntityType, clearRemoved, fillCrashReportCategory, getBlockPos, getBlockState, getLevel, getPosFromTag, getType, hasLevel, isRemoved, loadStatic, onlyOpCanSetNbt, saveToItem, saveWithFullMetadata, saveWithId, saveWithoutMetadata, setBlockState, setChanged, setChanged, setRemoved, triggerEvent</code></div>
@@ -300,52 +262,13 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="computeShape()">
-<h3>computeShape</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">computeShape</span>()</div>
-<div class="block">Builds the union of the occupied bars' boxes.</div>
-</section>
-</li>
-<li>
-<section class="detail" id="getCachedShape()">
-<h3>getCachedShape</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">getCachedShape</span>()</div>
-<div class="block">Returns the occupied-bar shape, rebuilding it only after contents invalidate the cache. Shape
- queries occur frequently enough that they must not rebuild it unconditionally.</div>
-</section>
-</li>
-<li>
 <section class="detail" id="canDepositAt(int)">
 <h3>canDepositAt</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">canDepositAt</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
 <div class="block">Whether position <code>index</code> is empty and overlapping a bar or the seam beneath it.</div>
-</section>
-</li>
-<li>
-<section class="detail" id="acceptsDepositAlong(com.github.crittscott.somestacks.util.ViewRay)">
-<h3>acceptsDepositAlong</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">acceptsDepositAlong</span><wbr><span class="parameters">(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</span></div>
-<div class="block"><span class="descfrm-type-label">Description copied from class:&nbsp;<code><a href="StackBlockEntity.html#acceptsDepositAlong(com.github.crittscott.somestacks.util.ViewRay)">StackBlockEntity</a></code></span></div>
-<div class="block">Whether a player's deposit along <code>ray</code> has somewhere to go in this block. A top-face
- click that has none places a new block above instead.</div>
 <dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="StackBlockEntity.html#acceptsDepositAlong(com.github.crittscott.somestacks.util.ViewRay)">acceptsDepositAlong</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="depositFromHand(com.github.crittscott.somestacks.util.ViewRay,net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)">
-<h3>depositFromHand</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">depositFromHand</span><wbr><span class="parameters">(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray,
- net.minecraft.world.item.ItemStack&nbsp;fromHand,
- net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
-<div class="block">Puts one bar into the position the ray targets; see <a href="#depositAt(int,net.minecraft.world.item.ItemStack)"><code>depositAt(int, net.minecraft.world.item.ItemStack)</code></a>.</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="StackBlockEntity.html#depositFromHand(com.github.crittscott.somestacks.util.ViewRay,net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)">depositFromHand</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
-<dt>Returns:</dt>
-<dd>how many items moved; <code>fromHand</code> shrinks by that many</dd>
+<dt>Overrides:</dt>
+<dd><code><a href="StackBlockEntity.html#canDepositAt(int)">canDepositAt</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
 </dl>
 </section>
 </li>
@@ -365,44 +288,18 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="depositAt(int,net.minecraft.world.item.ItemStack)">
-<h3>depositAt</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">depositAt</span><wbr><span class="parameters">(int&nbsp;index,
- net.minecraft.world.item.ItemStack&nbsp;fromHand)</span></div>
-<div class="block">Puts one bar from the given stack into the named position, if that position is empty and
- overlapping a bar below and the item is admitted. Refuses rather than redirecting the item
- elsewhere, so a caller walking positions from the bottom fills the supported ones in order.</div>
-<dl class="notes">
-<dt>Returns:</dt>
-<dd>whether the bar moved; the hand shrinks by one only then</dd>
-</dl>
-</section>
-</li>
-<li>
 <section class="detail" id="extractAt(int,net.minecraft.server.level.ServerPlayer)">
 <h3>extractAt</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">extractAt</span><wbr><span class="parameters">(int&nbsp;index,
  @Nullable
  net.minecraft.server.level.ServerPlayer&nbsp;actor)</span></div>
-<div class="block">Takes one bar and cascades unsupported bars, preserving the actor through cleanup. Automation
- uses <a href="BarColumn.html#extract(int,int,boolean)"><code>BarColumn.extract(int, int, boolean)</code></a>, which backfills instead.</div>
+<div class="block">Takes the bar at the occupied position <code>index</code> and cascades unsupported bars,
+ preserving the actor through cleanup. Automation uses <a href="BarColumn.html#extract(int,int,boolean)"><code>BarColumn.extract(int, int, boolean)</code></a>, which
+ backfills instead.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>actor</code> - the player responsible for any block the cascade empties away, or null for
      automation</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="loadStackData(net.minecraft.nbt.CompoundTag)">
-<h3>loadStackData</h3>
-<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">loadStackData</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;tag)</span></div>
-<div class="block"><span class="descfrm-type-label">Description copied from class:&nbsp;<code><a href="StackBlockEntity.html#loadStackData(net.minecraft.nbt.CompoundTag)">StackBlockEntity</a></code></span></div>
-<div class="block">Loads subtype metadata and derived state after inventory replacement, without publication.
- Client data has already passed <a href="StackBlockEntity.html#isValidClientStackData(net.minecraft.nbt.CompoundTag)"><code>StackBlockEntity.isValidClientStackData(CompoundTag)</code></a>.</div>
-<dl class="notes">
-<dt>Overrides:</dt>
-<dd><code><a href="StackBlockEntity.html#loadStackData(net.minecraft.nbt.CompoundTag)">loadStackData</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
 </dl>
 </section>
 </li>
@@ -452,18 +349,6 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="StackBlockEntity.html#slotLimit()">slotLimit</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="onLocalContentsChanged(int)">
-<h3>onLocalContentsChanged</h3>
-<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onLocalContentsChanged</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
-<div class="block"><span class="descfrm-type-label">Description copied from class:&nbsp;<code><a href="StackBlockEntity.html#onLocalContentsChanged(int)">StackBlockEntity</a></code></span></div>
-<div class="block">Refreshes subtype-derived state after a local slot changes, including inside a batch.</div>
-<dl class="notes">
-<dt>Overrides:</dt>
-<dd><code><a href="StackBlockEntity.html#onLocalContentsChanged(int)">onLocalContentsChanged</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
 </dl>
 </section>
 </li>

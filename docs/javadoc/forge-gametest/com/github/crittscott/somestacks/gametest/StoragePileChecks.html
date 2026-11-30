@@ -167,8 +167,9 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#middleRemovalSettlesAndPublishesBothSurvivingPiles(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">middleRemovalSettlesAndPublishesBothSurvivingPiles</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce: create a permanent three-block Storage pile and use /data merge block to seed
- sparse glowstone contents in its end blocks and diamonds in its middle block.</div>
+<div class="block">To reproduce: stack three Storage Stacks into one pile and make it permanent (Toggle
+ Permanent mode, hold V, right-click it with an empty hand; the hotbar message says it is
+ permanent).</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#obstructionPreventsGrowthAndSimulationReportsNoRoom(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">obstructionPreventsGrowthAndSimulationReportsNoRoom</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
@@ -222,17 +223,22 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="middleRemovalSettlesAndPublishesBothSurvivingPiles(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>middleRemovalSettlesAndPublishesBothSurvivingPiles</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">middleRemovalSettlesAndPublishesBothSurvivingPiles</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce: create a permanent three-block Storage pile and use /data merge block to seed
- sparse glowstone contents in its end blocks and diamonds in its middle block. Place
- comparators beside both ends and break the middle before another inventory mutation. Seed two
- full glowstone stacks below, seven diamonds in the middle, and two single glowstone items
- above. Only seven diamonds drop. The lower pile packs to two slots (signal 2, light 6); the
- upper pile merges to one slot (signal 1, light 3). The fixture first drains placement ticks,
- then seeds sparse local slots and makes a pending upper edit in the removal tick, so it
- specifically checks rescheduling at the new upper base. That same-tick pending-publication
- assertion is internal; ordinary deposits pack from the base and cannot create this sparse
- starting layout. Fixture contents carry a per-run tag so drops from other tests or earlier
- runs are excluded.</div>
+<div class="block">To reproduce: stack three Storage Stacks into one pile and make it permanent (Toggle
+ Permanent mode, hold V, right-click it with an empty hand; the hotbar message says it is
+ permanent). Put a comparator beside the bottom and the top block, each facing away from the
+ pile. Seed the pile with one command per block: <code>/data merge block &lt;bottom&gt;
+ {Items:{Items:[{Slot:17,
+ id:"minecraft:glowstone",Count:64b},{Slot:25,id:"minecraft:glowstone",Count:64b}]}}</code>, <code>
+ /data merge block &lt;middle&gt; {Items:{Items:[{Slot:7,id:"minecraft:diamond",Count:7b}]}}</code>, and
+ <code>/data merge block &lt;top&gt; {Items:{Items:[{Slot:12,id:"minecraft:glowstone",Count:1b},
+ {Slot:24,id:"minecraft:glowstone",Count:1b}]}}</code>. Then break the middle block. Seven diamonds
+ drop and nothing else. The bottom pile packs its glowstone into its first two slots: its
+ comparator reads 2 and the block emits light 6. The top block merges its two glowstone into
+ one slot: its comparator reads 1 and it emits light 3.
+
+ <p>The fixture seeds the slots directly in the removal tick, so it also checks that an edit
+ still pending at the removal is published at the upper pile's new base. Its contents carry a
+ per-run tag so drops from other tests are excluded.</div>
 </section>
 </li>
 <li>

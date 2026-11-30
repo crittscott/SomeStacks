@@ -15,11 +15,7 @@
 <script type="text/javascript" src="../../../../../script-dir/jquery-ui.min.js"></script>
 </head>
 <body class="package-declaration-page">
-<script type="text/javascript">var evenRowColor = "even-row-color";
-var oddRowColor = "odd-row-color";
-var tableTab = "table-tab";
-var activeTableTab = "active-table-tab";
-var pathtoroot = "../../../../../";
+<script type="text/javascript">var pathtoroot = "../../../../../";
 loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
@@ -88,8 +84,7 @@ loadScripts(document, 'script');</script>
 </li>
 <li>
 <div id="class-summary">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="class-summary-tab0" role="tab" aria-selected="true" aria-controls="class-summary.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary', 2)" class="active-table-tab">All Classes and Interfaces</button><button id="class-summary-tab1" role="tab" aria-selected="false" aria-controls="class-summary.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary-tab1', 2)" class="table-tab">Interfaces</button><button id="class-summary-tab2" role="tab" aria-selected="false" aria-controls="class-summary.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary-tab2', 2)" class="table-tab">Classes</button></div>
-<div id="class-summary.tabpanel" role="tabpanel" aria-labelledby="class-summary-tab0">
+<div class="caption"><span>Classes</span></div>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Class</div>
 <div class="table-header col-last">Description</div>
@@ -103,46 +98,38 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="BarStackBlock.html" title="class in com.github.crittscott.somestacks.block">BarStackBlock</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">The Bar Stack block: the world-facing half of <a href="BarStackBE.html" title="class in com.github.crittscott.somestacks.block"><code>BarStackBE</code></a>, holding the block state, the
- shapes, and the breaking behavior.</div>
+<div class="block">The Bar Stack block: the world-facing half of <a href="BarStackBE.html" title="class in com.github.crittscott.somestacks.block"><code>BarStackBE</code></a>, holding the block state and the
+ breaking behavior.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="RunEdit.html" title="class in com.github.crittscott.somestacks.block">RunEdit</a></div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SinglesColumn.html" title="class in com.github.crittscott.somestacks.block">SinglesColumn</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">Holds off an automation edit that arrives while another one is still running.</div>
-</div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SinglesColumn.html" title="class in com.github.crittscott.somestacks.block">SinglesColumn</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">A maximal contiguous vertical run of Singles Stacks, addressed as one inventory by automation.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SinglesStackBE.html" title="class in com.github.crittscott.somestacks.block">SinglesStackBE</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SinglesStackBE.html" title="class in com.github.crittscott.somestacks.block">SinglesStackBE</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">One Singles Stack: 64 single items drawn as a rotatable 4 x 4 x 4 grid.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SinglesStackBlock.html" title="class in com.github.crittscott.somestacks.block">SinglesStackBlock</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">The Singles Stack block: the world-facing half of <a href="SinglesStackBE.html" title="class in com.github.crittscott.somestacks.block"><code>SinglesStackBE</code></a>, holding the block
- state, the shapes, and the breaking behavior.</div>
-</div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="StackBlock.html" title="class in com.github.crittscott.somestacks.block">StackBlock</a></div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SinglesStackBlock.html" title="class in com.github.crittscott.somestacks.block">SinglesStackBlock</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">The block half every stack type shares with its <a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block"><code>StackBlockEntity</code></a>: emitted light,
- waterlogging, entity rendering, mining and piston settings, the gesture click, the breaker record
- that removal cleanup is charged to, and the run-wide comparator reading.</div>
+<div class="block">The Singles Stack block: the world-facing half of <a href="SinglesStackBE.html" title="class in com.github.crittscott.somestacks.block"><code>SinglesStackBE</code></a>, holding the block
+ state, the layout facing, and the breaking behavior.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="StackBlock.html" title="class in com.github.crittscott.somestacks.block">StackBlock</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">The block half every stack type shares with its <a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block"><code>StackBlockEntity</code></a>: emitted light,
+ waterlogging, entity rendering, mining, piston, and drop settings, placement state, the layout
+ facing for types that have one, the gesture click, the breaker record that removal cleanup is
+ charged to, and the run-wide comparator reading.</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Local inventory, persistence, synchronization, lighting, batching, and run caching for stacks.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;BE extends <a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a>&gt;</div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;BE extends <a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a>&gt;</div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Mechanics shared by every maximal vertical run of one stack type, including the gate on growing
- one block taller.</div>
-</div>
-<div class="col-first even-row-color class-summary class-summary-tab1"><a href="StackRun.InsertionTest.html" title="interface in com.github.crittscott.somestacks.block">StackRun.InsertionTest</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab1">
-<div class="block">How many of <code>stack</code> the run would accept at flat position <code>slot</code>, without
- changing anything: 0 when the item or the position is refused, never more than the stack's
- count.</div>
+ one block taller, the automation edit guard, and the one-item-per-position insertion Singles and
+ Bar columns use.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="StoragePile.html" title="class in com.github.crittscott.somestacks.block">StoragePile</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
@@ -155,8 +142,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="StorageStackBlock.html" title="class in com.github.crittscott.somestacks.block">StorageStackBlock</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">The Storage Stack block: the world-facing half of <a href="StorageStackBE.html" title="class in com.github.crittscott.somestacks.block"><code>StorageStackBE</code></a>, holding the block
- state, shapes, and breaking behavior.</div>
-</div>
+ state, the layout facing, and breaking behavior.</div>
 </div>
 </div>
 </div>

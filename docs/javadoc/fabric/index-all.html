@@ -49,7 +49,7 @@ loadScripts(document, 'script');</script>
 <div class="header">
 <h1>Index</h1>
 </div>
-<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a>
+<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a>
 <h2 class="title" id="I:A">A</h2>
 <dl class="index">
 <dt><a href="com/github/crittscott/somestacks/server/FabricEditAuthority.html#afterRemoval(net.minecraft.server.level.ServerLevel,net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.block.entity.BlockEntity)" class="member-name-link">afterRemoval(ServerLevel, ServerPlayer, BlockPos, BlockState, BlockEntity)</a> - Method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/FabricEditAuthority.html" title="class in com.github.crittscott.somestacks.server">FabricEditAuthority</a></dt>
@@ -66,10 +66,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/github/crittscott/somestacks/FabricPlatformServices.html#blockReach(net.minecraft.world.entity.player.Player)" class="member-name-link">blockReach(Player)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricPlatformServices.html" title="class in com.github.crittscott.somestacks">FabricPlatformServices</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricPlatformServices.html#broadcastConfig(net.minecraft.server.MinecraftServer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">broadcastConfig(MinecraftServer, ConfigSyncPkt)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricPlatformServices.html" title="class in com.github.crittscott.somestacks">FabricPlatformServices</a></dt>
-<dd>&nbsp;</dd>
-<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.html#broadcastConfig(net.minecraft.server.MinecraftServer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">broadcastConfig(MinecraftServer, ConfigSyncPkt)</a> - Static method in class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking</a></dt>
 <dd>
-<div class="block">Encodes the snapshot once and sends that one packet to every connected player.</div>
+<div class="block">Encodes the snapshot once into a raw buffer on the <a href="com/github/crittscott/somestacks/network/FabricNetworking.ConfigSync.html" title="class in com.github.crittscott.somestacks.network"><code>FabricNetworking.ConfigSync</code></a>
+ channel, because 1.20.1's <code>createS2CPacket</code> takes an id and buffer rather than a Fabric
+ packet, and sends that one packet to every connected player.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:C">C</h2>
@@ -88,13 +88,15 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/server/package-summary.html">com.github.crittscott.somestacks.server</a> - package com.github.crittscott.somestacks.server</dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.html#CONFIG_SYNC" class="member-name-link">CONFIG_SYNC</a> - Static variable in class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking</a></dt>
-<dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricPlatformServices.html#configFolder()" class="member-name-link">configFolder()</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricPlatformServices.html" title="class in com.github.crittscott.somestacks">FabricPlatformServices</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.ConfigSync.html#%3Cinit%3E(com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">ConfigSync(ConfigSyncPkt)</a> - Constructor for record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.ConfigSync.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking.ConfigSync</a></dt>
+<dd>
+<div class="block">Creates an instance of a <code>ConfigSync</code> record class.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/ServerConfigMigration.html#convertJson(java.nio.file.Path,java.nio.file.Path,com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">convertJson(Path, Path, ServerConfig.Settings)</a> - Static method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ServerConfigMigration.html" title="class in com.github.crittscott.somestacks">ServerConfigMigration</a></dt>
 <dd>
-<div class="block">Keeps the JSON as an archive; an existing TOML file is authoritative.</div>
+<div class="block">Migrates <code>json</code> to <code>toml</code> and keeps the JSON as an archive.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/block/FabricRunItemStorage.html#createSnapshot()" class="member-name-link">createSnapshot()</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/FabricRunItemStorage.html" title="class in com.github.crittscott.somestacks.block">FabricRunItemStorage</a></dt>
 <dd>&nbsp;</dd>
@@ -110,6 +112,14 @@ loadScripts(document, 'script');</script>
 <dl class="index">
 <dt><a href="com/github/crittscott/somestacks/FabricPlatformServices.html#editAuthority()" class="member-name-link">editAuthority()</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricPlatformServices.html" title="class in com.github.crittscott.somestacks">FabricPlatformServices</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.ConfigSync.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.ConfigSync.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking.ConfigSync</a></dt>
+<dd>
+<div class="block">Indicates whether some other object is "equal to" this one.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.GestureState.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.GestureState.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking.GestureState</a></dt>
+<dd>
+<div class="block">Indicates whether some other object is "equal to" this one.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/block/FabricRunItemStorage.html#extract(net.fabricmc.fabric.api.transfer.v1.item.ItemVariant,long,net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext)" class="member-name-link">extract(ItemVariant, long, TransactionContext)</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/FabricRunItemStorage.html" title="class in com.github.crittscott.somestacks.block">FabricRunItemStorage</a></dt>
 <dd>&nbsp;</dd>
 </dl>
@@ -117,34 +127,47 @@ loadScripts(document, 'script');</script>
 <dl class="index">
 <dt><a href="com/github/crittscott/somestacks/client/FabricClientEvents.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client">FabricClientEvents</a> - Class in <a href="com/github/crittscott/somestacks/client/package-summary.html">com.github.crittscott.somestacks.client</a></dt>
 <dd>
-<div class="block">Feeds Fabric interaction callbacks into the shared ordered gesture rules.</div>
+<div class="block">Fabric client event callbacks: local gestures and the state sync before ordinary block-use
+ packets, client command registration, gesture-sync reset on joining and leaving, and
+ measured-cache saving on leaving and client stop.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/FabricClientNetworking.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client">FabricClientNetworking</a> - Class in <a href="com/github/crittscott/somestacks/client/package-summary.html">com.github.crittscott.somestacks.client</a></dt>
 <dd>
-<div class="block">Fabric client receivers and the packet sender used by the shared gesture rules.</div>
+<div class="block">Fabric client receivers and the packet sender <code>ClientGestures</code> uses to send gesture state.</div>
 </dd>
-<dt><a href="com/github/crittscott/somestacks/client/FabricClientRendering.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client">FabricClientRendering</a> - Class in <a href="com/github/crittscott/somestacks/client/package-summary.html">com.github.crittscott.somestacks.client</a></dt>
+<dt><a href="com/github/crittscott/somestacks/client/FabricClientSetup.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client">FabricClientSetup</a> - Class in <a href="com/github/crittscott/somestacks/client/package-summary.html">com.github.crittscott.somestacks.client</a></dt>
 <dd>
-<div class="block">Fabric client registration: the three block entity renderers, the key binding, the resource
- reload listeners behind render overrides, bar textures, and render caches, and measured-cache
- saving.</div>
+<div class="block">Fabric's client entry point and client setup: the render and measurement backends, the three
+ block entity renderers, the key binding, and the resource reload listeners behind render
+ overrides, bar textures, and render caches; then the client events (<a href="com/github/crittscott/somestacks/client/FabricClientEvents.html" title="class in com.github.crittscott.somestacks.client"><code>FabricClientEvents</code></a>)
+ and client networking (<a href="com/github/crittscott/somestacks/client/FabricClientNetworking.html" title="class in com.github.crittscott.somestacks.client"><code>FabricClientNetworking</code></a>).</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/client/FabricClientSetup.html#%3Cinit%3E()" class="member-name-link">FabricClientSetup()</a> - Constructor for class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/FabricClientSetup.html" title="class in com.github.crittscott.somestacks.client">FabricClientSetup</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/server/FabricEditAuthority.html" class="type-name-link" title="class in com.github.crittscott.somestacks.server">FabricEditAuthority</a> - Class in <a href="com/github/crittscott/somestacks/server/package-summary.html">com.github.crittscott.somestacks.server</a></dt>
 <dd>
 <div class="block">Fabric's <code>EditAuthority</code>: the automation actor is Fabric API's native <code>FakePlayer</code>
- with the shared <code>AutomationActor</code> profile.</div>
+ with the shared <code>EditAuthority.AUTOMATION_PROFILE</code>.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/server/FabricEditAuthority.html#%3Cinit%3E()" class="member-name-link">FabricEditAuthority()</a> - Constructor for class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/FabricEditAuthority.html" title="class in com.github.crittscott.somestacks.server">FabricEditAuthority</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/client/measure/FabricModelMeasurer.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client.measure">FabricModelMeasurer</a> - Class in <a href="com/github/crittscott/somestacks/client/measure/package-summary.html">com.github.crittscott.somestacks.client.measure</a></dt>
 <dd>
-<div class="block">Measures ordinary quads exposed by Fabric item models after their display transform.</div>
+<div class="block">Fabric's part of <code>ModelMeasurement</code>.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/measure/FabricModelMeasurer.html#%3Cinit%3E()" class="member-name-link">FabricModelMeasurer()</a> - Constructor for class com.github.crittscott.somestacks.client.measure.<a href="com/github/crittscott/somestacks/client/measure/FabricModelMeasurer.html" title="class in com.github.crittscott.somestacks.client.measure">FabricModelMeasurer</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.html" class="type-name-link" title="class in com.github.crittscott.somestacks.network">FabricNetworking</a> - Class in <a href="com/github/crittscott/somestacks/network/package-summary.html">com.github.crittscott.somestacks.network</a></dt>
 <dd>
-<div class="block">Fabric channels around the shared packet codecs and server handlers.</div>
+<div class="block">Fabric's login handshake and the Fabric packet types around the shared packet codecs.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.ConfigSync.html" class="type-name-link" title="class in com.github.crittscott.somestacks.network">FabricNetworking.ConfigSync</a> - Record Class in <a href="com/github/crittscott/somestacks/network/package-summary.html">com.github.crittscott.somestacks.network</a></dt>
+<dd>
+<div class="block"><code>ConfigSyncPkt</code> as a Fabric packet, decoded on the network thread.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.GestureState.html" class="type-name-link" title="class in com.github.crittscott.somestacks.network">FabricNetworking.GestureState</a> - Record Class in <a href="com/github/crittscott/somestacks/network/package-summary.html">com.github.crittscott.somestacks.network</a></dt>
+<dd>
+<div class="block"><code>GestureStatePkt</code> as a Fabric packet, decoded on the network thread.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/FabricPlatformServices.html" class="type-name-link" title="class in com.github.crittscott.somestacks">FabricPlatformServices</a> - Class in <a href="com/github/crittscott/somestacks/package-summary.html">com.github.crittscott.somestacks</a></dt>
 <dd>
@@ -171,7 +194,12 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricServerConfig.html" class="type-name-link" title="class in com.github.crittscott.somestacks">FabricServerConfig</a> - Class in <a href="com/github/crittscott/somestacks/package-summary.html">com.github.crittscott.somestacks</a></dt>
 <dd>
-<div class="block">Fabric's documented TOML policy with instance defaults and an optional world override.</div>
+<div class="block">Fabric's documented TOML world policy: one policy file, built from the shared <code>ServerConfig.Setting</code>
+ declaration, with instance defaults and an optional world override.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/FabricServerConfig.html#%3Cinit%3E(java.nio.file.Path)" class="member-name-link">FabricServerConfig(Path)</a> - Constructor for class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricServerConfig.html" title="class in com.github.crittscott.somestacks">FabricServerConfig</a></dt>
+<dd>
+<div class="block">The policy file at <code>file</code>, which need not exist yet.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/server/FabricStackInteractionEvents.html" class="type-name-link" title="class in com.github.crittscott.somestacks.server">FabricStackInteractionEvents</a> - Class in <a href="com/github/crittscott/somestacks/server/package-summary.html">com.github.crittscott.somestacks.server</a></dt>
 <dd>
@@ -186,32 +214,53 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:G">G</h2>
 <dl class="index">
-<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.html#GESTURE_STATE" class="member-name-link">GESTURE_STATE</a> - Static variable in class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking</a></dt>
-<dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/client/FabricClientEvents.html#GESTURE_SYNC_PHASE" class="member-name-link">GESTURE_SYNC_PHASE</a> - Static variable in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/FabricClientEvents.html" title="class in com.github.crittscott.somestacks.client">FabricClientEvents</a></dt>
+<dd>
+<div class="block">Block-use phase ahead of the default one, where the gesture state is sent for every block
+ click.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.GestureState.html#%3Cinit%3E(com.github.crittscott.somestacks.network.GestureStatePkt)" class="member-name-link">GestureState(GestureStatePkt)</a> - Constructor for record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.GestureState.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking.GestureState</a></dt>
+<dd>
+<div class="block">Creates an instance of a <code>GestureState</code> record class.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/block/FabricRunItemStorage.html#getSlot(int)" class="member-name-link">getSlot(int)</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/FabricRunItemStorage.html" title="class in com.github.crittscott.somestacks.block">FabricRunItemStorage</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/block/FabricRunItemStorage.html#getSlotCount()" class="member-name-link">getSlotCount()</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/FabricRunItemStorage.html" title="class in com.github.crittscott.somestacks.block">FabricRunItemStorage</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.ConfigSync.html#getType()" class="member-name-link">getType()</a> - Method in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.ConfigSync.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking.ConfigSync</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.GestureState.html#getType()" class="member-name-link">getType()</a> - Method in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.GestureState.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking.GestureState</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/client/measure/FabricModelMeasurer.html#gui3d(net.minecraft.client.resources.model.BakedModel,net.minecraft.world.item.ItemDisplayContext)" class="member-name-link">gui3d(BakedModel, ItemDisplayContext)</a> - Method in class com.github.crittscott.somestacks.client.measure.<a href="com/github/crittscott/somestacks/client/measure/FabricModelMeasurer.html" title="class in com.github.crittscott.somestacks.client.measure">FabricModelMeasurer</a></dt>
+<dd>
+<div class="block">Fabric's item renderer draws the model it resolved, whatever the display context.</div>
+</dd>
 </dl>
 <h2 class="title" id="I:H">H</h2>
 <dl class="index">
 <dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.html#HANDSHAKE" class="member-name-link">HANDSHAKE</a> - Static variable in class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.ConfigSync.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.ConfigSync.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking.ConfigSync</a></dt>
+<dd>
+<div class="block">Returns a hash code value for this object.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.GestureState.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.GestureState.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking.GestureState</a></dt>
+<dd>
+<div class="block">Returns a hash code value for this object.</div>
+</dd>
 </dl>
 <h2 class="title" id="I:I">I</h2>
 <dl class="index">
 <dt><a href="com/github/crittscott/somestacks/client/FabricClientEvents.html#init()" class="member-name-link">init()</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/FabricClientEvents.html" title="class in com.github.crittscott.somestacks.client">FabricClientEvents</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">Registers the client gesture callbacks, the client commands, and the connection and
+ client-stop callbacks.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/client/FabricClientNetworking.html#init()" class="member-name-link">init()</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/FabricClientNetworking.html" title="class in com.github.crittscott.somestacks.client">FabricClientNetworking</a></dt>
 <dd>
 <div class="block">Installs the gesture-state sender and the client receivers: the login handshake records
  whether the server's protocol version matched, policy snapshots apply on the client thread,
  and joining a server whose handshake did not match disconnects.</div>
-</dd>
-<dt><a href="com/github/crittscott/somestacks/client/FabricClientRendering.html#init()" class="member-name-link">init()</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/FabricClientRendering.html" title="class in com.github.crittscott.somestacks.client">FabricClientRendering</a></dt>
-<dd>
-<div class="block">Installs the client render and measurement backends and registers the renderers, the key
- binding, the reload listeners, and measured-cache saving on disconnect and client stop.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/FabricRegistry.html#init()" class="member-name-link">init()</a> - Static method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricRegistry.html" title="class in com.github.crittscott.somestacks">FabricRegistry</a></dt>
 <dd>
@@ -224,8 +273,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Registers the server half of the protocol: every login is queried with the protocol version
  and disconnected, with an English fallback message, when the client does not understand the
- query or answers a different version; the gesture-state receiver decodes on the network
- thread and runs its handler on the server thread.</div>
+ query (the mod is missing) or answers a different version (the message names the server's
+ protocol); the gesture-state receiver runs its handler on the server thread.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/block/FabricRunItemStorage.html#insert(net.fabricmc.fabric.api.transfer.v1.item.ItemVariant,long,net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext)" class="member-name-link">insert(ItemVariant, long, TransactionContext)</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/FabricRunItemStorage.html" title="class in com.github.crittscott.somestacks.block">FabricRunItemStorage</a></dt>
 <dd>&nbsp;</dd>
@@ -245,10 +294,10 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/server/FabricEditAuthority.html#mayUseAdjacent(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)" class="member-name-link">mayUseAdjacent(ServerPlayer, BlockPos)</a> - Method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/FabricEditAuthority.html" title="class in com.github.crittscott.somestacks.server">FabricEditAuthority</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/github/crittscott/somestacks/client/measure/FabricModelMeasurer.html#measure(net.minecraft.world.item.ItemStack)" class="member-name-link">measure(ItemStack)</a> - Method in class com.github.crittscott.somestacks.client.measure.<a href="com/github/crittscott/somestacks/client/measure/FabricModelMeasurer.html" title="class in com.github.crittscott.somestacks.client.measure">FabricModelMeasurer</a></dt>
-<dd>&nbsp;</dd>
-<dt><a href="com/github/crittscott/somestacks/client/measure/FabricModelMeasurer.html#measureGui(net.minecraft.world.item.ItemStack)" class="member-name-link">measureGui(ItemStack)</a> - Method in class com.github.crittscott.somestacks.client.measure.<a href="com/github/crittscott/somestacks/client/measure/FabricModelMeasurer.html" title="class in com.github.crittscott.somestacks.client.measure">FabricModelMeasurer</a></dt>
-<dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.html#MISSING_MOD_KEY" class="member-name-link">MISSING_MOD_KEY</a> - Static variable in class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking</a></dt>
+<dd>
+<div class="block">Lang key of the disconnect message for a peer without the mod.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricPlatformServices.html#modVersion(java.lang.String)" class="member-name-link">modVersion(String)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricPlatformServices.html" title="class in com.github.crittscott.somestacks">FabricPlatformServices</a></dt>
 <dd>&nbsp;</dd>
 </dl>
@@ -261,15 +310,26 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/SomeStacksFabric.html#onInitialize()" class="member-name-link">onInitialize()</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/SomeStacksFabric.html" title="class in com.github.crittscott.somestacks">SomeStacksFabric</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/github/crittscott/somestacks/client/SomeStacksFabricClient.html#onInitializeClient()" class="member-name-link">onInitializeClient()</a> - Method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/SomeStacksFabricClient.html" title="class in com.github.crittscott.somestacks.client">SomeStacksFabricClient</a></dt>
-<dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/client/FabricClientSetup.html#onInitializeClient()" class="member-name-link">onInitializeClient()</a> - Method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/FabricClientSetup.html" title="class in com.github.crittscott.somestacks.client">FabricClientSetup</a></dt>
+<dd>
+<div class="block">Installs the client render and measurement backends, registers the renderers, the key
+ binding, and the reload listeners, then the client events and client networking.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/client/FabricClientEvents.html#onUseBlock(net.minecraft.world.entity.player.Player,net.minecraft.world.level.Level,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult)" class="member-name-link">onUseBlock(Player, Level, InteractionHand, BlockHitResult)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/FabricClientEvents.html" title="class in com.github.crittscott.somestacks.client">FabricClientEvents</a></dt>
 <dd>
-<div class="block">SUCCESS suppresses local block/item use while retaining the ordinary Fabric use packet.</div>
+<div class="block">Client side: hands a block click to <code>ClientGestures.blockClick(net.minecraft.world.entity.player.Player, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, boolean)</code>.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:P">P</h2>
 <dl class="index">
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.ConfigSync.html#packet()" class="member-name-link">packet()</a> - Method in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.ConfigSync.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking.ConfigSync</a></dt>
+<dd>
+<div class="block">Returns the value of the <code>packet</code> record component.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.GestureState.html#packet()" class="member-name-link">packet()</a> - Method in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.GestureState.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking.GestureState</a></dt>
+<dd>
+<div class="block">Returns the value of the <code>packet</code> record component.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/server/FabricEditAuthority.html#place(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction)" class="member-name-link">place(ServerPlayer, ServerLevel, BlockPos, BlockState, Direction)</a> - Method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/FabricEditAuthority.html" title="class in com.github.crittscott.somestacks.server">FabricEditAuthority</a></dt>
 <dd>
 <div class="block">Fabric has no placement event; the providers were asked through <a href="com/github/crittscott/somestacks/server/FabricEditAuthority.html#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)"><code>FabricEditAuthority.mayPlace(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos)</code></a>.</div>
@@ -281,9 +341,9 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:R">R</h2>
 <dl class="index">
-<dt><a href="com/github/crittscott/somestacks/TomlPolicyFile.html#read(com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">read(ServerConfig.Settings)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/TomlPolicyFile.html" title="class in com.github.crittscott.somestacks">TomlPolicyFile</a></dt>
+<dt><a href="com/github/crittscott/somestacks/FabricServerConfig.html#read(com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">read(ServerConfig.Settings)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricServerConfig.html" title="class in com.github.crittscott.somestacks">FabricServerConfig</a></dt>
 <dd>
-<div class="block">A missing file is created with defaults; a syntax error uses the complete default policy.</div>
+<div class="block">Reads the policy; a missing file is created with defaults.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/block/FabricRunItemStorage.html#readSnapshot(com.github.crittscott.somestacks.block.FabricRunItemStorage.State)" class="member-name-link">readSnapshot(FabricRunItemStorage.State)</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/FabricRunItemStorage.html" title="class in com.github.crittscott.somestacks.block">FabricRunItemStorage</a></dt>
 <dd>&nbsp;</dd>
@@ -293,10 +353,8 @@ loadScripts(document, 'script');</script>
 <h2 class="title" id="I:S">S</h2>
 <dl class="index">
 <dt><a href="com/github/crittscott/somestacks/FabricPlatformServices.html#sendConfig(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">sendConfig(ServerPlayer, ConfigSyncPkt)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricPlatformServices.html" title="class in com.github.crittscott.somestacks">FabricPlatformServices</a></dt>
-<dd>&nbsp;</dd>
-<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.html#sendConfig(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">sendConfig(ServerPlayer, ConfigSyncPkt)</a> - Static method in class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking</a></dt>
 <dd>
-<div class="block">Sends one player a policy snapshot; requires the player's play connection.</div>
+<div class="block">Requires the player's play connection.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/ServerConfigMigration.html" class="type-name-link" title="class in com.github.crittscott.somestacks">ServerConfigMigration</a> - Class in <a href="com/github/crittscott/somestacks/package-summary.html">com.github.crittscott.somestacks</a></dt>
 <dd>
@@ -312,19 +370,13 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/SomeStacksFabric.html#%3Cinit%3E()" class="member-name-link">SomeStacksFabric()</a> - Constructor for class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/SomeStacksFabric.html" title="class in com.github.crittscott.somestacks">SomeStacksFabric</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/github/crittscott/somestacks/client/SomeStacksFabricClient.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client">SomeStacksFabricClient</a> - Class in <a href="com/github/crittscott/somestacks/client/package-summary.html">com.github.crittscott.somestacks.client</a></dt>
-<dd>
-<div class="block">Fabric's client entry point.</div>
-</dd>
-<dt><a href="com/github/crittscott/somestacks/client/SomeStacksFabricClient.html#%3Cinit%3E()" class="member-name-link">SomeStacksFabricClient()</a> - Constructor for class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/SomeStacksFabricClient.html" title="class in com.github.crittscott.somestacks.client">SomeStacksFabricClient</a></dt>
-<dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/block/FabricStorageOwner.html#someStacksStorage()" class="member-name-link">someStacksStorage()</a> - Method in interface com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/FabricStorageOwner.html" title="interface in com.github.crittscott.somestacks.block">FabricStorageOwner</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/mixin/StackBlockEntityMixin.html#someStacksStorage()" class="member-name-link">someStacksStorage()</a> - Method in class com.github.crittscott.somestacks.mixin.<a href="com/github/crittscott/somestacks/mixin/StackBlockEntityMixin.html" title="class in com.github.crittscott.somestacks.mixin">StackBlockEntityMixin</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/server/FabricStackInteractionEvents.html#STACK_GESTURES_PHASE" class="member-name-link">STACK_GESTURES_PHASE</a> - Static variable in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/FabricStackInteractionEvents.html" title="class in com.github.crittscott.somestacks.server">FabricStackInteractionEvents</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/github/crittscott/somestacks/client/FabricClientRendering.html#STACK_MODE_KEY" class="member-name-link">STACK_MODE_KEY</a> - Static variable in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/FabricClientRendering.html" title="class in com.github.crittscott.somestacks.client">FabricClientRendering</a></dt>
+<dt><a href="com/github/crittscott/somestacks/client/FabricClientSetup.html#STACK_MODE_KEY" class="member-name-link">STACK_MODE_KEY</a> - Static variable in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/FabricClientSetup.html" title="class in com.github.crittscott.somestacks.client">FabricClientSetup</a></dt>
 <dd>
 <div class="block">The stack modifier, <code>V</code> by default and rebindable.</div>
 </dd>
@@ -339,7 +391,9 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/github/crittscott/somestacks/mixin/StackBlockEntityMixin.html#%3Cinit%3E()" class="member-name-link">StackBlockEntityMixin()</a> - Constructor for class com.github.crittscott.somestacks.mixin.<a href="com/github/crittscott/somestacks/mixin/StackBlockEntityMixin.html" title="class in com.github.crittscott.somestacks.mixin">StackBlockEntityMixin</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricServerConfig.html#start(net.minecraft.server.MinecraftServer)" class="member-name-link">start(MinecraftServer)</a> - Static method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricServerConfig.html" title="class in com.github.crittscott.somestacks">FabricServerConfig</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">Selects and starts the world's policy file.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricRegistry.html#STORAGE_STACK_BE" class="member-name-link">STORAGE_STACK_BE</a> - Static variable in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricRegistry.html" title="class in com.github.crittscott.somestacks">FabricRegistry</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricRegistry.html#STORAGE_STACK_BLOCK" class="member-name-link">STORAGE_STACK_BLOCK</a> - Static variable in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricRegistry.html" title="class in com.github.crittscott.somestacks">FabricRegistry</a></dt>
@@ -347,11 +401,17 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:T">T</h2>
 <dl class="index">
-<dt><a href="com/github/crittscott/somestacks/TomlPolicyFile.html" class="type-name-link" title="class in com.github.crittscott.somestacks">TomlPolicyFile</a> - Class in <a href="com/github/crittscott/somestacks/package-summary.html">com.github.crittscott.somestacks</a></dt>
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.ConfigSync.html#toString()" class="member-name-link">toString()</a> - Method in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.ConfigSync.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking.ConfigSync</a></dt>
 <dd>
-<div class="block">Fabric's documented TOML policy file, built from the shared <code>ServerConfig.Setting</code> declaration.</div>
+<div class="block">Returns a string representation of this record class.</div>
 </dd>
-<dt><a href="com/github/crittscott/somestacks/TomlPolicyFile.html#%3Cinit%3E(java.nio.file.Path)" class="member-name-link">TomlPolicyFile(Path)</a> - Constructor for class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/TomlPolicyFile.html" title="class in com.github.crittscott.somestacks">TomlPolicyFile</a></dt>
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.GestureState.html#toString()" class="member-name-link">toString()</a> - Method in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.GestureState.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking.GestureState</a></dt>
+<dd>
+<div class="block">Returns a string representation of this record class.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.ConfigSync.html#TYPE" class="member-name-link">TYPE</a> - Static variable in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.ConfigSync.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking.ConfigSync</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.GestureState.html#TYPE" class="member-name-link">TYPE</a> - Static variable in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.GestureState.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking.GestureState</a></dt>
 <dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:V">V</h2>
@@ -361,12 +421,16 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:W">W</h2>
 <dl class="index">
-<dt><a href="com/github/crittscott/somestacks/TomlPolicyFile.html#write(com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">write(ServerConfig.Settings)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/TomlPolicyFile.html" title="class in com.github.crittscott.somestacks">TomlPolicyFile</a></dt>
+<dt><a href="com/github/crittscott/somestacks/FabricServerConfig.html#write(com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">write(ServerConfig.Settings)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricServerConfig.html" title="class in com.github.crittscott.somestacks">FabricServerConfig</a></dt>
 <dd>
 <div class="block">Writes every field with its explanation and, for bounded numbers, its range.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.ConfigSync.html#write(net.minecraft.network.FriendlyByteBuf)" class="member-name-link">write(FriendlyByteBuf)</a> - Method in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.ConfigSync.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking.ConfigSync</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.GestureState.html#write(net.minecraft.network.FriendlyByteBuf)" class="member-name-link">write(FriendlyByteBuf)</a> - Method in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/FabricNetworking.GestureState.html" title="class in com.github.crittscott.somestacks.network">FabricNetworking.GestureState</a></dt>
+<dd>&nbsp;</dd>
 </dl>
-<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a></main>
+<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a></main>
 </div>
 </div>
 </body>

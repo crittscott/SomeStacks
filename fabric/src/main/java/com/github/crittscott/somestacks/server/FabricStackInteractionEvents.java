@@ -45,10 +45,8 @@ public final class FabricStackInteractionEvents {
                 (player, level, hand, hit) -> {
                     if (level.isClientSide || !(player instanceof ServerPlayer serverPlayer))
                         return InteractionResult.PASS;
-                    return StackInteractions.handleSneakingRotation(
-                                            serverPlayer, hand, hit, true, true)
-                                    || StackInteractions.handleAdjacentClick(
-                                            serverPlayer, hand, hit, true, true)
+                    return StackInteractions.handleUnroutedClick(
+                                    serverPlayer, hand, hit, true, true)
                             ? InteractionResult.SUCCESS
                             : InteractionResult.PASS;
                 });

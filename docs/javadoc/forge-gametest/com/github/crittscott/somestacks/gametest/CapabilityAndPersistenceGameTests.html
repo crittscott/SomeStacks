@@ -76,9 +76,9 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">CapabilityAndPersistenceGameTests</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">The automation surface and the saved state behind it: the item handler exposed on every side, a
- run advertising its reachable headroom, and each type's update tag round-tripping the contents
- and presentation state it is responsible for.</div>
+<div class="block">The automation surface and the saved state behind it: the item handler exposed on every side,
+ each type's update tag round-tripping the contents and presentation state it is responsible for,
+ and the world policy that native Forge config persists and reloads.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -115,36 +115,35 @@ loadScripts(document, 'script');</script>
  the scenario, manual check, and any internal-only assertions.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#capabilitySimulationDoesNotMutateAnyStack(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">capabilitySimulationDoesNotMutateAnyStack</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#clientSinglesUpdatesValidateRotationBeforeInventory(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">clientSinglesUpdatesValidateRotationBeforeInventory</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Internal Forge simulation check, exercising Singles only: simulate inserting five apples into
- grounded slot 0.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#clientSinglesUpdatesValidateRotationBeforeInventory(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">clientSinglesUpdatesValidateRotationBeforeInventory</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">See <a href="CapabilityAndPersistenceChecks.html#clientSinglesUpdatesValidateRotationBeforeInventory(net.minecraft.gametest.framework.GameTestHelper)"><code>CapabilityAndPersistenceChecks.clientSinglesUpdatesValidateRotationBeforeInventory(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#clientUpdatesRejectMalformedDataAtomically(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">clientUpdatesRejectMalformedDataAtomically</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#clientUpdatesRejectMalformedDataAtomically(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">clientUpdatesRejectMalformedDataAtomically</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">See <a href="CapabilityAndPersistenceChecks.html#clientUpdatesRejectMalformedDataAtomically(net.minecraft.gametest.framework.GameTestHelper)"><code>CapabilityAndPersistenceChecks.clientUpdatesRejectMalformedDataAtomically(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#commandHelpAnswersEveryTopic(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">commandHelpAnswersEveryTopic</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#commandHelpAnswersEveryTopic(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">commandHelpAnswersEveryTopic</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">See <a href="ServiceAndConfigChecks.html#commandHelpAnswersEveryTopic(net.minecraft.gametest.framework.GameTestHelper)"><code>ServiceAndConfigChecks.commandHelpAnswersEveryTopic(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#commandPolicyEditsPersistToNativeForgeConfig(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">commandPolicyEditsPersistToNativeForgeConfig</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">To reproduce: as an operator, run /ss deny mod add examplemod, then open the world's
+ serverconfig/somestacks-server.toml; compatibility.disable_mods lists examplemod.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#commandPolicyEditsPersistToNativeForgeConfig(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">commandPolicyEditsPersistToNativeForgeConfig</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#contentChangeReachesTheComparator(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">contentChangeReachesTheComparator</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce: use /ss deny mod add, inspect somestacks-server.toml, then remove the entry;
- command edits persist through Forge's native config.</div>
+<div class="block">See <a href="StackFoundationChecks.html#contentChangeReachesTheComparator(net.minecraft.gametest.framework.GameTestHelper)"><code>StackFoundationChecks.contentChangeReachesTheComparator(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#installedServicesAndLogoutResetPacing(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">installedServicesAndLogoutResetPacing</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Loader entry point for <a href="ServiceAndConfigChecks.html#installedServicesAndLogoutResetPacing(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)"><code>ServiceAndConfigChecks.installedServicesAndLogoutResetPacing(net.minecraft.gametest.framework.GameTestHelper, net.minecraft.server.level.ServerPlayer)</code></a>;
+<div class="block">Loader entry point for <a href="ServiceAndConfigChecks.html#installedServicesAndLogoutResetPacing(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer,java.util.function.Consumer)"><code>ServiceAndConfigChecks.installedServicesAndLogoutResetPacing(net.minecraft.gametest.framework.GameTestHelper, net.minecraft.server.level.ServerPlayer, java.util.function.Consumer&lt;net.minecraft.server.level.ServerPlayer&gt;)</code></a>;
  see that method for the scenario, manual check, and any internal-only assertions.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
@@ -229,15 +228,14 @@ loadScripts(document, 'script');</script>
 <div class="block">See <a href="CapabilityAndPersistenceChecks.html#setAsideItemsRecoverIntoFreeSlots(net.minecraft.gametest.framework.GameTestHelper)"><code>CapabilityAndPersistenceChecks.setAsideItemsRecoverIntoFreeSlots(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#singleBlockCapabilitiesAdvertiseConfiguredHeadroom(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">singleBlockCapabilitiesAdvertiseConfiguredHeadroom</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#singlesDiskSaveRoundTripsItemsAndBothRotations(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">singlesDiskSaveRoundTripsItemsAndBothRotations</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Internal Forge slot-count check: with max_pile_height pinned to 2, single Storage, Singles,
- and Bar blocks advertise two blocks of slots; pinned to 1, they advertise one.</div>
+<div class="block">See <a href="CapabilityAndPersistenceChecks.html#singlesDiskSaveRoundTripsItemsAndBothRotations(net.minecraft.gametest.framework.GameTestHelper)"><code>CapabilityAndPersistenceChecks.singlesDiskSaveRoundTripsItemsAndBothRotations(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#singlesDiskSaveRoundTripsItemsAndBothRotations(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">singlesDiskSaveRoundTripsItemsAndBothRotations</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#stacksRefusePistonsAndPathfinding(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">stacksRefusePistonsAndPathfinding</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">See <a href="CapabilityAndPersistenceChecks.html#singlesDiskSaveRoundTripsItemsAndBothRotations(net.minecraft.gametest.framework.GameTestHelper)"><code>CapabilityAndPersistenceChecks.singlesDiskSaveRoundTripsItemsAndBothRotations(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<div class="block">See <a href="StackFoundationChecks.html#stacksRefusePistonsAndPathfinding(net.minecraft.gametest.framework.GameTestHelper)"><code>StackFoundationChecks.stacksRefusePistonsAndPathfinding(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storageDiskSaveRoundTripsItemsRotationAndPermanence(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageDiskSaveRoundTripsItemsRotationAndPermanence</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -297,19 +295,6 @@ loadScripts(document, 'script');</script>
  <p>To check the sided behavior manually, place each type with one admissible item and attach
  a compatible transfer machine to each face in turn. Each attachment can access contents. The
  unsided lookup has no direct player gesture.</div>
-</section>
-</li>
-<li>
-<section class="detail" id="singleBlockCapabilitiesAdvertiseConfiguredHeadroom(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>singleBlockCapabilitiesAdvertiseConfiguredHeadroom</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">singleBlockCapabilitiesAdvertiseConfiguredHeadroom</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">Internal Forge slot-count check: with max_pile_height pinned to 2, single Storage, Singles,
- and Bar blocks advertise two blocks of slots; pinned to 1, they advertise one. This does not
- insert or grow.
-
- <p>Nearest manual check: configure max_pile_height above one, place one block of each type,
- and use slot-addressing automation to inspect advertised capacity. Repeat with height one.
- Actual growth is covered by the growth tests.</div>
 </section>
 </li>
 <li>
@@ -405,18 +390,6 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="capabilitySimulationDoesNotMutateAnyStack(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>capabilitySimulationDoesNotMutateAnyStack</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">capabilitySimulationDoesNotMutateAnyStack</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">Internal Forge simulation check, exercising Singles only: simulate inserting five apples into
- grounded slot 0. The remainder is four, the offer stays five, and storage stays empty.
-
- <p>No ordinary player gesture performs a capability simulation. Use a slot-addressing machine
- or test probe that can simulate without committing; the nearest visible behavior is that a
- dry-run transfer stores nothing.</div>
-</section>
-</li>
-<li>
 <section class="detail" id="nestedBatchesPublishOnlyAfterTheOuterBatch(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>nestedBatchesPublishOnlyAfterTheOuterBatch</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">nestedBatchesPublishOnlyAfterTheOuterBatch</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
@@ -463,10 +436,24 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
+<section class="detail" id="contentChangeReachesTheComparator(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>contentChangeReachesTheComparator</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">contentChangeReachesTheComparator</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">See <a href="StackFoundationChecks.html#contentChangeReachesTheComparator(net.minecraft.gametest.framework.GameTestHelper)"><code>StackFoundationChecks.contentChangeReachesTheComparator(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="stacksRefusePistonsAndPathfinding(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>stacksRefusePistonsAndPathfinding</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">stacksRefusePistonsAndPathfinding</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">See <a href="StackFoundationChecks.html#stacksRefusePistonsAndPathfinding(net.minecraft.gametest.framework.GameTestHelper)"><code>StackFoundationChecks.stacksRefusePistonsAndPathfinding(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+</section>
+</li>
+<li>
 <section class="detail" id="installedServicesAndLogoutResetPacing(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>installedServicesAndLogoutResetPacing</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">installedServicesAndLogoutResetPacing</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">Loader entry point for <a href="ServiceAndConfigChecks.html#installedServicesAndLogoutResetPacing(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)"><code>ServiceAndConfigChecks.installedServicesAndLogoutResetPacing(net.minecraft.gametest.framework.GameTestHelper, net.minecraft.server.level.ServerPlayer)</code></a>;
+<div class="block">Loader entry point for <a href="ServiceAndConfigChecks.html#installedServicesAndLogoutResetPacing(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer,java.util.function.Consumer)"><code>ServiceAndConfigChecks.installedServicesAndLogoutResetPacing(net.minecraft.gametest.framework.GameTestHelper, net.minecraft.server.level.ServerPlayer, java.util.function.Consumer&lt;net.minecraft.server.level.ServerPlayer&gt;)</code></a>;
  see that method for the scenario, manual check, and any internal-only assertions.</div>
 </section>
 </li>
@@ -537,8 +524,10 @@ loadScripts(document, 'script');</script>
 <h3>commandPolicyEditsPersistToNativeForgeConfig</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">commandPolicyEditsPersistToNativeForgeConfig</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span>
                                                          throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
-<div class="block">To reproduce: use /ss deny mod add, inspect somestacks-server.toml, then remove the entry;
- command edits persist through Forge's native config.</div>
+<div class="block">To reproduce: as an operator, run /ss deny mod add examplemod, then open the world's
+ serverconfig/somestacks-server.toml; compatibility.disable_mods lists examplemod. Run /ss
+ deny mod remove examplemod and the entry is gone from the file. Forge's own config value
+ holds the edit as well, which no player can see.</div>
 <dl class="notes">
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>

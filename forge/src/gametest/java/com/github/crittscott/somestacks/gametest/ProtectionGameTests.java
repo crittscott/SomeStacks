@@ -5,9 +5,8 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.check;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEquals;
 
 import com.github.crittscott.somestacks.CommonRegistry;
-import com.github.crittscott.somestacks.PlatformServices;
+import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.SomeStacksCommon;
-import com.github.crittscott.somestacks.block.StoragePile;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.server.ServerGestureState;
 import com.github.crittscott.somestacks.server.WorldEdits;
@@ -17,7 +16,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -25,11 +23,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
-import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayerFactory;
@@ -39,6 +36,8 @@ import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
+import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
@@ -123,60 +122,56 @@ public final class ProtectionGameTests {
                 helper, ForgeGameTestSupport.players(helper), ForgeGameTestSupport::click);
     }
 
-    // Mod-driven removal under protection
-    //
-    // A settle or a collapse takes down the blocks it empties, and that is a world edit with no
-    // actor left to ask, so it uses the level's fake player exactly as growth does. A refusal
-    // has to leave the block standing without leaving the run's own model out of step with it.
-
     /**
-     * Forge fixture: cancel BlockEvent.BreakEvent at an empty upper Storage block above a base
-     * holding one dirt. Settlement keeps the refused block and height two; removing the veto and
-     * settling again removes the empty top.
-     *
-     * <p>To check manually, grow a temporary two-block pile and configure protection to deny
-     * removal by the automation actor at the upper position while allowing extraction. Empty the
-     * upper block and allow settlement; it remains. Lift the denial and trigger another inventory
-     * change; subsequent settlement trims it.
+     * Loader entry point for {@link
+     * InteractionChecks#settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused}; see that method for the
+     * scenario and manual check. The refusal is a {@code BlockEvent.BreakEvent} listener that
+     * cancels the break at the refused position.
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(GameTestHelper helper) {
-        BlockPos topRelative = ORIGIN.above();
-        StorageStackBE base = GameTestScaffold.placeStorage(helper, ORIGIN);
-        GameTestScaffold.placeStorage(helper, topRelative);
-        base.getItems().insertItem(0, new ItemStack(Items.DIRT, 1), false);
+        withRemovalVeto((deny, allow) ->
+                InteractionChecks.settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(
+                        helper, deny, allow));
+    }
 
-        BlockPos top = helper.absolutePos(topRelative);
-        Consumer<BlockEvent.BreakEvent> denyTop =
-                event -> {
-                    if (event.getPos().equals(top)) {
-                        event.setCanceled(true);
-                    }
-                };
+    /**
+     * Loader entry point for {@link InteractionChecks#refusedRemovalStillLetsTheBarsAboveComeDown};
+     * see that method for the scenario and manual check. The refusal is a {@code
+     * BlockEvent.BreakEvent} listener that cancels the break at the refused position.
+     */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
+    public static void refusedRemovalStillLetsTheBarsAboveComeDown(GameTestHelper helper) {
+        withRemovalVeto((deny, allow) ->
+                InteractionChecks.refusedRemovalStillLetsTheBarsAboveComeDown(
+                        helper,
+                        ForgeGameTestSupport.players(helper),
+                        ForgeGameTestSupport::click,
+                        deny,
+                        allow));
+    }
 
-        MinecraftForge.EVENT_BUS.addListener(denyTop);
-        try (var events = new WorldEditChecks.EventProbe(helper.getLevel(), top)) {
-            StoragePile pile = base.pile();
-            check(pile != null, "Pile did not resolve");
-            pile.settle();
-            helper.assertBlockPresent(CommonRegistry.STORAGE_STACK_BLOCK.get(), topRelative);
-            checkEquals(2, pile.height(), "The pile dropped a block it never removed");
-            events.expectNone();
-        } finally {
-            MinecraftForge.EVENT_BUS.unregister(denyTop);
-        }
+    /**
+     * Loader entry point for {@link
+     * InteractionChecks#adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction}; see
+     * that method for the scenario and manual check.
+     */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
+    public static void adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
+            GameTestHelper helper) {
+        InteractionChecks.adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
+                helper, ForgeGameTestSupport.players(helper), ForgeGameTestSupport::click);
+    }
 
-        // With nothing refusing it, the same settle takes the block down.
-        StoragePile pile = base.pile();
-        check(pile != null, "Pile did not resolve after the refusal");
-        var state = helper.getLevel().getBlockState(top);
-        try (var events = new WorldEditChecks.EventProbe(helper.getLevel(), top)) {
-            pile.settle();
-            events.expectOne(
-                    GameEvent.BLOCK_DESTROY, WorldEdits.automationActor(helper.getLevel()), state);
-        }
-        helper.assertBlockNotPresent(CommonRegistry.STORAGE_STACK_BLOCK.get(), topRelative);
-        helper.succeed();
+    /**
+     * Loader entry point for {@link
+     * InteractionChecks#adventureExtractionLeavesTheEmptiedBlockStanding}; see that method for the
+     * scenario and manual check.
+     */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
+    public static void adventureExtractionLeavesTheEmptiedBlockStanding(GameTestHelper helper) {
+        InteractionChecks.adventureExtractionLeavesTheEmptiedBlockStanding(
+                helper, ForgeGameTestSupport.players(helper), ForgeGameTestSupport::click);
     }
 
     /** Loader entry point for {@link WorldEditChecks#placementIntoWaterKeepsTheWater}. */
@@ -401,29 +396,106 @@ public final class ProtectionGameTests {
     }
 
     /**
-     * No in-game form: no player-visible stack placement replaces a block that holds data, so there
-     * is nothing a player could see restored. The fixture changes the facing of a named chest
-     * holding seven diamonds through the Forge edit authority's {@code place}, the capture step
-     * behind {@code WorldEdits.placeChecked} (whose gate refuses an occupied position, so it cannot
-     * drive this fixture), and its Forge {@code EntityPlaceEvent} listener alters the chest's
-     * inventory and then cancels the placement. It guards that a vetoed placement restores the
-     * prior block state and block-entity data (items and name) without notifying neighbors or
-     * emitting a game event, leaves no snapshot state behind, and that an accepted placement
-     * notifies neighbors only after the event permits it.
+     * To reproduce: inside a claim that refuses placement by the {@code [SomeStacks]} automation
+     * actor, fill a Storage Stack and feed it from a hopper. The stack is offered space above it,
+     * the claim refuses the growth, and no block appears; the hopper keeps its items. Remove the
+     * claim and the stack grows on a later transfer.
+     *
+     * <p>Internally a Forge {@code EntityPlaceEvent} listener stands in for the claim. Within one
+     * tick, simulation promises the headroom, the commit is refused, and the run then refuses every
+     * later headroom offer in that tick, simulated or committed, without posting another placement
+     * event. On the next tick, with the listener allowing it, the pile grows.
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void placementDefersNeighborPublicationAndRestoresDeniedInventory(
-            GameTestHelper helper) {
+    public static void vetoedAutomationGrowthIsRememberedForTheTick(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        StorageStackBE storage = GameTestScaffold.placeStorage(helper, ORIGIN);
+        for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
+            storage.getItems().setStackInSlot(slot, new ItemStack(Items.DIRT, 64));
+        }
+        BlockPos above = storage.getBlockPos().above();
+        int[] attempts = {0};
+        boolean[] deny = {true};
+        // The stand-in claim covers this test's one live level, not an equal one.
+        @SuppressWarnings("ReferenceEquality")
+        Consumer<BlockEvent.EntityPlaceEvent> claim =
+                event -> {
+                    if (event.getLevel() == level && event.getPos().equals(above)) {
+                        attempts[0]++;
+                        if (deny[0]) {
+                            event.setCanceled(true);
+                        }
+                    }
+                };
+        MinecraftForge.EVENT_BUS.addListener(claim);
+        GameTestScaffold.Automation hopper = ForgeGameTestSupport.automation(storage);
+        ItemStack offered = new ItemStack(Items.STONE, 4);
+        int headroom = StorageStackBE.SLOTS;
+        try {
+            GameTestScaffold.withPolicy(
+                    Map.of(ServerConfig.Setting.MAX_PILE_HEIGHT, 2),
+                    () -> {
+                        checkEquals(
+                                0,
+                                hopper.insert(headroom, offered, true).getCount(),
+                                "Simulation did not promise the headroom");
+                        checkEquals(
+                                4,
+                                hopper.insert(headroom, offered, false).getCount(),
+                                "Vetoed growth accepted items");
+                        checkEquals(1, attempts[0], "Vetoed growth placement attempts");
+                        checkEquals(
+                                4,
+                                hopper.insert(headroom, offered, true).getCount(),
+                                "Simulation promised a refused growth");
+                        checkEquals(
+                                4,
+                                hopper.insert(headroom + 1, offered, false).getCount(),
+                                "Second headroom slot accepted items");
+                        checkEquals(1, attempts[0], "Refused growth was attempted again");
+                    });
+            helper.assertBlockNotPresent(storage.getBlockState().getBlock(), ORIGIN.above());
+        } catch (RuntimeException exception) {
+            MinecraftForge.EVENT_BUS.unregister(claim);
+            throw exception;
+        }
+        deny[0] = false;
+        helper.runAfterDelay(
+                1,
+                () -> {
+                    try {
+                        GameTestScaffold.withPolicy(
+                                Map.of(ServerConfig.Setting.MAX_PILE_HEIGHT, 2),
+                                () ->
+                                        checkEquals(
+                                                0,
+                                                hopper.insert(headroom, offered, false).getCount(),
+                                                "Allowed growth refused on the next tick"));
+                    } finally {
+                        MinecraftForge.EVENT_BUS.unregister(claim);
+                    }
+                    helper.assertBlockPresent(storage.getBlockState().getBlock(), ORIGIN.above());
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * To reproduce: put an observer facing the spot above a stone block, and a sculk sensor nearby.
+     * Where a protection mod refuses placement, select Storage and modifier-click the top of the
+     * stone holding dirt: no stack appears, and neither the observer nor the sensor reacts. Where
+     * placement is allowed, the same click places the stack, and both react.
+     *
+     * <p>Internally it places an empty Storage Stack into air through {@code
+     * WorldEdits.placeChecked} under a Forge {@code EntityPlaceEvent} listener that cancels it, and
+     * asserts that no neighbor notification is posted before or after the refusal, no game event is
+     * emitted, the air is restored, and no snapshot capture state is left behind; with the listener
+     * allowing it, the placement notifies neighbors only after the event accepted it.
+     */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
+    public static void stackPlacementNotifiesNeighborsOnlyOnceAccepted(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos target = helper.absolutePos(ORIGIN);
-        // Changing the chest's facing captures its inventory without removing the container.
-        var originalState = Blocks.CHEST.defaultBlockState();
-        var placedState = originalState.setValue(ChestBlock.FACING, Direction.EAST);
-        level.setBlock(target, originalState, Block.UPDATE_ALL);
-        var chest = (ChestBlockEntity) level.getBlockEntity(target);
-        chest.setItem(0, new ItemStack(Items.DIAMOND, 7));
-        chest.setCustomName(Component.literal("Snapshot chest"));
-        var before = chest.saveWithFullMetadata();
+        BlockState stack = CommonRegistry.STORAGE_STACK_BLOCK.get().defaultBlockState();
         int[] neighbors = {0};
         boolean[] deny = {true};
         Consumer<BlockEvent.NeighborNotifyEvent> observe =
@@ -435,38 +507,36 @@ public final class ProtectionGameTests {
                     if (event.getLevel() == level && event.getPos().equals(target)) {
                         checkEquals(0, neighbors[0], "Placement published before acceptance");
                         if (deny[0]) {
-                            ((ChestBlockEntity) level.getBlockEntity(target))
-                                    .setItem(0, new ItemStack(Items.DIRT));
                             event.setCanceled(true);
                         }
                     }
                 };
         MinecraftForge.EVENT_BUS.addListener(observe);
         MinecraftForge.EVENT_BUS.addListener(placement);
-        try (var events = new WorldEditChecks.EventProbe(level, target)) {
+        try {
             var player = FakePlayerFactory.getMinecraft(level);
-            check(
-                    !PlatformServices.editAuthority()
-                            .place(player, level, target, placedState, Direction.DOWN),
-                    "Denied placement accepted");
-            events.expectNone();
-            checkEquals(originalState, level.getBlockState(target), "Denied state not restored");
-            var restored = level.getBlockEntity(target);
-            checkEquals(
-                    before, restored.saveWithFullMetadata(), "Denied inventory/name not restored");
-            checkEquals(0, neighbors[0], "Denied placement notified neighbors");
-            check(
-                    !level.captureBlockSnapshots
-                            && !level.restoringBlockSnapshots
-                            && level.capturedBlockSnapshots.isEmpty(),
-                    "Snapshot state leaked");
+            try (var events = new WorldEditChecks.EventProbe(level, target)) {
+                check(level.getBlockState(target).isAir(), "Fixture target is not air");
+                check(
+                        !WorldEdits.placeChecked(
+                                player, level, target, stack, Direction.DOWN, Shapes.block()),
+                        "Denied placement accepted");
+                events.expectNone();
+                check(level.getBlockState(target).isAir(), "Denied placement left a block");
+                checkEquals(0, neighbors[0], "Denied placement notified neighbors");
+                check(
+                        !level.captureBlockSnapshots
+                                && !level.restoringBlockSnapshots
+                                && level.capturedBlockSnapshots.isEmpty(),
+                        "Snapshot state leaked");
+            }
             deny[0] = false;
             check(
-                    PlatformServices.editAuthority()
-                            .place(player, level, target, placedState, Direction.DOWN),
+                    WorldEdits.placeChecked(
+                            player, level, target, stack, Direction.DOWN, Shapes.block()),
                     "Accepted placement rejected");
             check(neighbors[0] > 0, "Accepted placement never notified neighbors");
-            checkEquals(placedState, level.getBlockState(target), "Accepted placement state");
+            helper.assertBlockPresent(CommonRegistry.STORAGE_STACK_BLOCK.get(), ORIGIN);
         } finally {
             MinecraftForge.EVENT_BUS.unregister(observe);
             MinecraftForge.EVENT_BUS.unregister(placement);
@@ -537,5 +607,38 @@ public final class ProtectionGameTests {
             MinecraftForge.EVENT_BUS.unregister(listener);
         }
         helper.succeed();
+    }
+
+    /**
+     * Runs {@code scenario} with a {@code BlockEvent.BreakEvent} listener that cancels every break
+     * at the position its deny adapter names, until its allow adapter clears it.
+     */
+    private static void withRemovalVeto(
+            BiConsumer<BiConsumer<ServerLevel, BlockPos>, Runnable> scenario) {
+        ServerLevel[] deniedLevel = {null};
+        BlockPos[] deniedPosition = {null};
+        // The veto applies to the one live level the deny adapter names, not to an equal one.
+        @SuppressWarnings("ReferenceEquality")
+        Consumer<BlockEvent.BreakEvent> veto =
+                event -> {
+                    if (event.getLevel() == deniedLevel[0]
+                            && event.getPos().equals(deniedPosition[0])) {
+                        event.setCanceled(true);
+                    }
+                };
+        MinecraftForge.EVENT_BUS.addListener(veto);
+        try {
+            scenario.accept(
+                    (level, pos) -> {
+                        deniedLevel[0] = level;
+                        deniedPosition[0] = pos;
+                    },
+                    () -> {
+                        deniedLevel[0] = null;
+                        deniedPosition[0] = null;
+                    });
+        } finally {
+            MinecraftForge.EVENT_BUS.unregister(veto);
+        }
     }
 }

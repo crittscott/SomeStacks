@@ -4,34 +4,73 @@ import com.github.crittscott.somestacks.SomeStacksCommon;
 
 import io.netty.handler.codec.DecoderException;
 
+import net.fabricmc.fabric.api.networking.v1.FabricPacket;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.PacketType;
 import net.fabricmc.fabric.api.networking.v1.ServerLoginConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerLoginNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
 
-import java.util.function.BiConsumer;
-import java.util.function.Function;
-
-/** Fabric channels around the shared packet codecs and server handlers. */
+/** Fabric's login handshake and the Fabric packet types around the shared packet codecs. */
 public final class FabricNetworking {
-    private FabricNetworking() {}
-
     public static final ResourceLocation HANDSHAKE = id("handshake");
     private static final int MAX_PROTOCOL_LENGTH = 16;
+
+    /** Lang key of the disconnect message for a peer without the mod. */
+    public static final String MISSING_MOD_KEY = "somestacks.disconnect.protocol";
+
     private static final String PROTOCOL = String.valueOf(SomeStacksCommon.PROTOCOL_VERSION);
-    public static final ResourceLocation GESTURE_STATE = id("gesture_state");
-    public static final ResourceLocation CONFIG_SYNC = id("config_sync");
+    private static final String VERSION_MISMATCH_KEY = "somestacks.disconnect.version";
+
+    private FabricNetworking() {}
+
+    /** {@link ConfigSyncPkt} as a Fabric packet, decoded on the network thread. */
+    public record ConfigSync(ConfigSyncPkt packet) implements FabricPacket {
+        public static final PacketType<ConfigSync> TYPE =
+                PacketType.create(
+                        id("config_sync"), buf -> new ConfigSync(ConfigSyncPkt.decode(buf)));
+
+        @Override
+        public PacketType<?> getType() {
+            return TYPE;
+        }
+
+        @Override
+        public void write(FriendlyByteBuf buf) {
+            ConfigSyncPkt.encode(packet, buf);
+        }
+    }
+
+    /** {@link GestureStatePkt} as a Fabric packet, decoded on the network thread. */
+    public record GestureState(GestureStatePkt packet) implements FabricPacket {
+        public static final PacketType<GestureState> TYPE =
+                PacketType.create(
+                        id("gesture_state"), buf -> new GestureState(GestureStatePkt.decode(buf)));
+
+        @Override
+        public PacketType<?> getType() {
+            return TYPE;
+        }
+
+        @Override
+        public void write(FriendlyByteBuf buf) {
+            GestureStatePkt.encode(packet, buf);
+        }
+    }
+
+    private static ResourceLocation id(String path) {
+        return new ResourceLocation(SomeStacksCommon.MODID, path);
+    }
 
     /**
      * Registers the server half of the protocol: every login is queried with the protocol version
      * and disconnected, with an English fallback message, when the client does not understand the
-     * query or answers a different version; the gesture-state receiver decodes on the network
-     * thread and runs its handler on the server thread. Runs once from the common entry point.
+     * query (the mod is missing) or answers a different version (the message names the server's
+     * protocol); the gesture-state receiver runs its handler on the server thread. Runs once from
+     * the common entry point.
      */
     public static void initServer() {
         ServerLoginConnectionEvents.QUERY_START.register((handler, server, sender, synchronizer) ->
@@ -39,21 +78,23 @@ public final class FabricNetworking {
         ServerLoginNetworking.registerGlobalReceiver(
                 HANDSHAKE,
                 (server, handler, understood, buf, synchronizer, responseSender) -> {
-                    if (!understood || !matchesProtocol(buf)) {
+                    if (!understood) {
                         handler.disconnect(
                                 Component.translatableWithFallback(
-                                        "somestacks.disconnect.protocol",
+                                        MISSING_MOD_KEY,
                                         "Some Stacks protocol mismatch: the mod is required on both client and server"));
+                    } else if (!matchesProtocol(buf)) {
+                        handler.disconnect(
+                                Component.translatableWithFallback(
+                                        VERSION_MISMATCH_KEY,
+                                        "Some Stacks version mismatch: server uses network protocol %s; update Some Stacks to match the server",
+                                        PROTOCOL));
                     }
                 });
-        registerServer(GESTURE_STATE, GestureStatePkt::decode, GestureStatePkt::handleServer);
-    }
-
-    /** A fresh handshake payload holding this side's protocol version, for either direction. */
-    public static FriendlyByteBuf protocolPayload() {
-        FriendlyByteBuf buf = PacketByteBufs.create();
-        buf.writeUtf(PROTOCOL, MAX_PROTOCOL_LENGTH);
-        return buf;
+        ServerPlayNetworking.registerGlobalReceiver(
+                GestureState.TYPE,
+                (packet, player, responseSender) ->
+                        GestureStatePkt.handleServer(packet.packet(), player));
     }
 
     /**
@@ -68,37 +109,10 @@ public final class FabricNetworking {
         }
     }
 
-    /** Encodes the snapshot once and sends that one packet to every connected player. */
-    public static void broadcastConfig(MinecraftServer server, ConfigSyncPkt packet) {
-        server.getPlayerList()
-                .broadcastAll(
-                        ServerPlayNetworking.createS2CPacket(CONFIG_SYNC, configPayload(packet)));
-    }
-
-    private static FriendlyByteBuf configPayload(ConfigSyncPkt packet) {
+    /** A fresh handshake payload holding this side's protocol version, for either direction. */
+    public static FriendlyByteBuf protocolPayload() {
         FriendlyByteBuf buf = PacketByteBufs.create();
-        ConfigSyncPkt.encode(packet, buf);
+        buf.writeUtf(PROTOCOL, MAX_PROTOCOL_LENGTH);
         return buf;
-    }
-
-    /** Sends one player a policy snapshot; requires the player's play connection. */
-    public static void sendConfig(ServerPlayer player, ConfigSyncPkt packet) {
-        ServerPlayNetworking.send(player, CONFIG_SYNC, configPayload(packet));
-    }
-
-    private static <T> void registerServer(
-            ResourceLocation channel,
-            Function<FriendlyByteBuf, T> decoder,
-            BiConsumer<T, ServerPlayer> handler) {
-        ServerPlayNetworking.registerGlobalReceiver(
-                channel,
-                (server, player, networkHandler, buf, responseSender) -> {
-                    T packet = decoder.apply(buf);
-                    server.execute(() -> handler.accept(packet, player));
-                });
-    }
-
-    private static ResourceLocation id(String path) {
-        return new ResourceLocation(SomeStacksCommon.MODID, path);
     }
 }

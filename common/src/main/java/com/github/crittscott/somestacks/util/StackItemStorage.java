@@ -5,17 +5,20 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.WrittenBookItem;
 
 import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 /**
- * Fixed-size block-local storage with simulated insertion/extraction and NBT persistence.
+ * Fixed-size block-local storage with insertion, simulated extraction, and NBT persistence.
  * Automation addresses complete runs through the loader adapters, rather than exposing this
  * inventory.
  *
@@ -37,8 +40,8 @@ public class StackItemStorage {
     /** Where {@link ItemStack#save} writes a stack's data. */
     private static final String TAG_ITEM_DATA = "tag";
 
-    /** Default per-slot capacity before the item's own maximum applies. */
-    public static final int DEFAULT_SLOT_LIMIT = 64;
+    /** Default per-slot capacity before the item's own maximum applies: a vanilla container's. */
+    public static final int DEFAULT_SLOT_LIMIT = Container.LARGE_MAX_STACK_SIZE;
 
     private final ItemStack[] stacks;
     private final ListTag setAside = new ListTag();
@@ -82,14 +85,13 @@ public class StackItemStorage {
 
     /**
      * Inserts into one slot and returns the unaccepted remainder without mutating the offer.
-     * Simulation computes the remainder without changing contents.
      *
      * <p>A full insertion into an empty slot can retain the supplied stack reference. Callers must
-     * relinquish an accepted offer or supply a copy before further mutation. Successful committed
-     * insertions notify {@link #onContentsChanged(int)}; simulations do not.
+     * relinquish an accepted offer or supply a copy before further mutation. A successful insertion
+     * notifies {@link #onContentsChanged(int)}.
      */
     @Nonnull
-    public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
+    public ItemStack insertItem(int slot, @Nonnull ItemStack stack) {
         if (stack.isEmpty()) {
             return ItemStack.EMPTY;
         }
@@ -113,14 +115,12 @@ public class StackItemStorage {
 
         boolean reachedLimit = stack.getCount() > limit;
 
-        if (!simulate) {
-            if (existing.isEmpty()) {
-                stacks[slot] = reachedLimit ? stack.copyWithCount(limit) : stack;
-            } else {
-                existing.grow(reachedLimit ? limit : stack.getCount());
-            }
-            onContentsChanged(slot);
+        if (existing.isEmpty()) {
+            stacks[slot] = reachedLimit ? stack.copyWithCount(limit) : stack;
+        } else {
+            existing.grow(reachedLimit ? limit : stack.getCount());
         }
+        onContentsChanged(slot);
 
         return reachedLimit ? stack.copyWithCount(stack.getCount() - limit) : ItemStack.EMPTY;
     }
@@ -259,6 +259,19 @@ public class StackItemStorage {
         System.arraycopy(decoded, 0, stacks, 0, stacks.length);
         setAside.clear();
         return true;
+    }
+
+    /**
+     * The distinct item ids the retained entries name, in the order they are kept, so a report can
+     * say which items, and so which missing mod, they belong to. An entry without an id reads as an
+     * empty string.
+     */
+    public Set<String> setAsideIds() {
+        Set<String> ids = new LinkedHashSet<>();
+        for (int i = 0; i < setAside.size(); i++) {
+            ids.add(setAside.getCompound(i).getString(TAG_ID));
+        }
+        return ids;
     }
 
     /** Removes the set-aside tags from serialized storage, which clients have no use for. */

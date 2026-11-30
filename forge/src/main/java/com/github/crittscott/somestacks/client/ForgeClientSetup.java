@@ -13,10 +13,12 @@ import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.eventbus.api.IEventBus;
 
 /**
- * Client-side registration: the three block entity renderers, the key binding, and the resource
- * reload listeners behind render overrides, bar textures, and measured profiles.
+ * Forge client setup: the render and measurement backends, the client networking, and the mod-bus
+ * registration of the three block entity renderers, the key binding, and the resource reload
+ * listeners behind render overrides, bar textures, and render caches. Client game-bus listeners
+ * live in {@link ForgeClientEvents}.
  */
-public final class ForgeClientRendering {
+public final class ForgeClientSetup {
     /**
      * The stack modifier, {@code V} by default and rebindable. Held rather than pressed: every
      * gesture asks whether it is down at the moment of the click.
@@ -29,20 +31,20 @@ public final class ForgeClientRendering {
                     ClientGestures.DEFAULT_STACK_MODIFIER_KEY,
                     ClientGestures.KEY_CATEGORY);
 
-    private ForgeClientRendering() {}
+    private ForgeClientSetup() {}
 
     /**
-     * Installs the client render and measurement backends and the gesture packet sender, then
+     * Installs the client render and measurement backends and the client networking, then
      * subscribes the client registration listeners to the mod bus. Runs once, on the physical
      * client only, from the mod constructor.
      */
     public static void init(IEventBus modBus) {
         ClientRenderPlatform.setBackend(new ForgeRenderPlatform());
         ModelMeasurement.setBackend(new ForgeModelMeasurer());
-        ForgeClientEvents.init();
-        modBus.addListener(ForgeClientRendering::onRegisterRenderers);
-        modBus.addListener(ForgeClientRendering::onRegisterKeys);
-        modBus.addListener(ForgeClientRendering::onRegisterReloadListeners);
+        ForgeClientNetworking.init();
+        modBus.addListener(ForgeClientSetup::onRegisterRenderers);
+        modBus.addListener(ForgeClientSetup::onRegisterKeys);
+        modBus.addListener(ForgeClientSetup::onRegisterReloadListeners);
     }
 
     private static void onRegisterKeys(RegisterKeyMappingsEvent evt) {

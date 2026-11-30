@@ -77,8 +77,8 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ForgeGameTestSupport</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Forge-native scaffolding for the GameTests: the unprefixed template name, the shared fake player,
- the real block-use click, and <code>IItemHandler</code> capability access. Everything loader-neutral
- lives in <a href="GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold</code></a>.</div>
+ the real block-use click, the real logout event, and <code>IItemHandler</code> capability access.
+ Everything loader-neutral lives in <a href="GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold</code></a>.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -130,9 +130,15 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block"><a href="GameTestScaffold.html#count(com.github.crittscott.somestacks.util.StackItemStorage,net.minecraft.world.item.Item)"><code>GameTestScaffold.count(com.github.crittscott.somestacks.util.StackItemStorage, net.minecraft.world.item.Item)</code></a> for a real Forge capability, as <a href="#capability(net.minecraft.world.level.block.entity.BlockEntity)"><code>capability(net.minecraft.world.level.block.entity.BlockEntity)</code></a> returns.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#players(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">players</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#logout(net.minecraft.server.level.ServerPlayer)" class="member-name-link">logout</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Posts Forge's player-logout event for <code>player</code> on the game bus, as the server does when
+ a player leaves, so the mod's own logout listener runs.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#players(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">players</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Hands out Forge's shared fake player for the level, holding the given main-hand stack.</div>
 </div>
 </div>
@@ -203,6 +209,14 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">count</span><wbr><span class="parameters">(net.minecraftforge.items.IItemHandler&nbsp;handler,
  net.minecraft.world.item.Item&nbsp;item)</span></div>
 <div class="block"><a href="GameTestScaffold.html#count(com.github.crittscott.somestacks.util.StackItemStorage,net.minecraft.world.item.Item)"><code>GameTestScaffold.count(com.github.crittscott.somestacks.util.StackItemStorage, net.minecraft.world.item.Item)</code></a> for a real Forge capability, as <a href="#capability(net.minecraft.world.level.block.entity.BlockEntity)"><code>capability(net.minecraft.world.level.block.entity.BlockEntity)</code></a> returns.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="logout(net.minecraft.server.level.ServerPlayer)">
+<h3>logout</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">logout</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
+<div class="block">Posts Forge's player-logout event for <code>player</code> on the game bus, as the server does when
+ a player leaves, so the mod's own logout listener runs.</div>
 </section>
 </li>
 <li>

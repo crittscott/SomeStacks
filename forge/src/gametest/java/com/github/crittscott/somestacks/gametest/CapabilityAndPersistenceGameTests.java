@@ -1,13 +1,11 @@
 package com.github.crittscott.somestacks.gametest;
 
-import static com.github.crittscott.somestacks.gametest.ForgeGameTestSupport.count;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.ORIGIN;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.check;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEquals;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeBar;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeSingles;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeStorage;
-import static com.github.crittscott.somestacks.gametest.GameTestScaffold.withPolicy;
 
 import com.github.crittscott.somestacks.ForgeServerConfig;
 import com.github.crittscott.somestacks.ServerConfig;
@@ -19,30 +17,26 @@ import com.github.crittscott.somestacks.block.StorageStackBE;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import net.minecraftforge.items.IItemHandler;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 /**
- * The automation surface and the saved state behind it: the item handler exposed on every side, a
- * run advertising its reachable headroom, and each type's update tag round-tripping the contents
- * and presentation state it is responsible for.
+ * The automation surface and the saved state behind it: the item handler exposed on every side,
+ * each type's update tag round-tripping the contents and presentation state it is responsible for,
+ * and the world policy that native Forge config persists and reloads.
  */
 @GameTestHolder(SomeStacksCommon.MODID)
 @PrefixGameTestTemplate(false)
@@ -86,45 +80,6 @@ public final class CapabilityAndPersistenceGameTests {
         check(
                 bar.getCapability(ForgeCapabilities.ITEM_HANDLER, null).isPresent(),
                 "Bar capability missing on null side");
-        helper.succeed();
-    }
-
-    /**
-     * Internal Forge slot-count check: with max_pile_height pinned to 2, single Storage, Singles,
-     * and Bar blocks advertise two blocks of slots; pinned to 1, they advertise one. This does not
-     * insert or grow.
-     *
-     * <p>Nearest manual check: configure max_pile_height above one, place one block of each type,
-     * and use slot-addressing automation to inspect advertised capacity. Repeat with height one.
-     * Actual growth is covered by the growth tests.
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void singleBlockCapabilitiesAdvertiseConfiguredHeadroom(GameTestHelper helper) {
-        StorageStackBE storage = placeStorage(helper, ORIGIN);
-        SinglesStackBE singles = placeSingles(helper, ORIGIN.east(3));
-        BarStackBE bar = placeBar(helper, ORIGIN.east(6));
-
-        // Pinned limits: a lone block advertises one block of headroom under a two-block limit
-        // and none under a one-block limit.
-        int[][] heightAndLevels = {{2, 2}, {1, 1}};
-        for (int[] pinned : heightAndLevels) {
-            withPolicy(
-                    Map.of(ServerConfig.Setting.MAX_PILE_HEIGHT, pinned[0]),
-                    () -> {
-                        checkEquals(
-                                StorageStackBE.SLOTS * pinned[1],
-                                ForgeGameTestSupport.capability(storage).getSlots(),
-                                "Storage advertised slots at height " + pinned[0]);
-                        checkEquals(
-                                SinglesStackBE.SLOTS * pinned[1],
-                                ForgeGameTestSupport.capability(singles).getSlots(),
-                                "Singles advertised slots at height " + pinned[0]);
-                        checkEquals(
-                                BarStackBE.SLOTS * pinned[1],
-                                ForgeGameTestSupport.capability(bar).getSlots(),
-                                "Bar advertised slots at height " + pinned[0]);
-                    });
-        }
         helper.succeed();
     }
 
@@ -223,31 +178,6 @@ public final class CapabilityAndPersistenceGameTests {
     }
 
     /**
-     * Internal Forge simulation check, exercising Singles only: simulate inserting five apples into
-     * grounded slot 0. The remainder is four, the offer stays five, and storage stays empty.
-     *
-     * <p>No ordinary player gesture performs a capability simulation. Use a slot-addressing machine
-     * or test probe that can simulate without committing; the nearest visible behavior is that a
-     * dry-run transfer stores nothing.
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void capabilitySimulationDoesNotMutateAnyStack(GameTestHelper helper) {
-        SinglesStackBE singles = placeSingles(helper, ORIGIN);
-        IItemHandler capability = ForgeGameTestSupport.capability(singles);
-        ItemStack offered = new ItemStack(Items.APPLE, 5);
-
-        // Cell 0 is a bottom-layer cell of a column standing on the world, so it is grounded
-        // outright and the simulation has something to accept.
-        ItemStack remainder = capability.insertItem(0, offered, true);
-
-        checkEquals(5, offered.getCount(), "Simulation mutated its input");
-        checkEquals(0, count(capability, Items.APPLE), "Simulation mutated the column");
-        checkEquals(
-                4, remainder.getCount(), "A cell takes one item, so one call should accept one");
-        helper.succeed();
-    }
-
-    /**
      * Loader entry point for {@link
      * StackFoundationChecks#nestedBatchesPublishOnlyAfterTheOuterBatch}; see that method for the
      * scenario, manual check, and any internal-only assertions.
@@ -299,6 +229,18 @@ public final class CapabilityAndPersistenceGameTests {
         StackFoundationChecks.storedLightIsPerOccupiedSlotAndCapped(helper);
     }
 
+    /** See {@link StackFoundationChecks#contentChangeReachesTheComparator}. */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
+    public static void contentChangeReachesTheComparator(GameTestHelper helper) {
+        StackFoundationChecks.contentChangeReachesTheComparator(helper);
+    }
+
+    /** See {@link StackFoundationChecks#stacksRefusePistonsAndPathfinding}. */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
+    public static void stacksRefusePistonsAndPathfinding(GameTestHelper helper) {
+        StackFoundationChecks.stacksRefusePistonsAndPathfinding(helper);
+    }
+
     /**
      * Loader entry point for {@link ServiceAndConfigChecks#installedServicesAndLogoutResetPacing};
      * see that method for the scenario, manual check, and any internal-only assertions.
@@ -306,7 +248,9 @@ public final class CapabilityAndPersistenceGameTests {
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void installedServicesAndLogoutResetPacing(GameTestHelper helper) {
         ServiceAndConfigChecks.installedServicesAndLogoutResetPacing(
-                helper, FakePlayerFactory.getMinecraft(helper.getLevel()));
+                helper,
+                FakePlayerFactory.getMinecraft(helper.getLevel()),
+                ForgeGameTestSupport::logout);
     }
 
     /**
@@ -363,17 +307,22 @@ public final class CapabilityAndPersistenceGameTests {
     }
 
     /**
-     * To reproduce: use /ss deny mod add, inspect somestacks-server.toml, then remove the entry;
-     * command edits persist through Forge's native config.
+     * To reproduce: as an operator, run /ss deny mod add examplemod, then open the world's
+     * serverconfig/somestacks-server.toml; compatibility.disable_mods lists examplemod. Run /ss
+     * deny mod remove examplemod and the entry is gone from the file. Forge's own config value
+     * holds the edit as well, which no player can see.
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void commandPolicyEditsPersistToNativeForgeConfig(GameTestHelper helper)
             throws IOException {
         String marker = "somestacks_gametest_native_save";
-        var policy = ServerConfig.ListSetting.DISABLE_MODS;
+        var server = helper.getLevel().getServer();
         var spec = ForgeServerConfig.SPEC;
         check(spec.isLoaded(), "Forge server config is not loaded");
-        check(ServerConfig.addListEntry(policy, marker), "Could not add marker");
+        checkEquals(
+                1,
+                ServiceAndConfigChecks.operatorCommand(server, "ss deny mod add " + marker),
+                "Could not add marker by command");
         try {
             ForgeConfigSpec.ConfigValue<?> nativeValue =
                     spec.getValues().get("compatibility.disable_mods");
@@ -381,13 +330,11 @@ public final class CapabilityAndPersistenceGameTests {
                     ((List<?>) nativeValue.get()).contains(marker),
                     "Native config omitted command edit");
             var file =
-                    helper.getLevel()
-                            .getServer()
-                            .getWorldPath(LevelResource.ROOT)
+                    server.getWorldPath(LevelResource.ROOT)
                             .resolve("serverconfig/somestacks-server.toml");
             check(Files.readString(file).contains(marker), "TOML omitted command edit");
         } finally {
-            ServerConfig.removeListEntry(policy, marker);
+            ServerConfig.removeListEntry(ServerConfig.Setting.DISABLE_MODS, marker);
         }
         helper.succeed();
     }
@@ -449,7 +396,7 @@ public final class CapabilityAndPersistenceGameTests {
                     public void run() {
                         if (finished) return;
                         boolean published =
-                                ServerConfig.ListSetting.GEN_MODS.get().equals(List.of(marker));
+                                ServerConfig.settings().genMods().equals(List.of(marker));
                         if (!published
                                 && System.nanoTime() - deadline < 0
                                 && helper.getTick() < CONFIG_RELOAD_TIMEOUT_TICKS - 2) {

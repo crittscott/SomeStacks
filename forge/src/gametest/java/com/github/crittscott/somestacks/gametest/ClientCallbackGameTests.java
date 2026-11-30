@@ -2,7 +2,7 @@ package com.github.crittscott.somestacks.gametest;
 
 import com.github.crittscott.somestacks.client.ClientGestures;
 import com.github.crittscott.somestacks.client.ForgeClientEvents;
-import com.github.crittscott.somestacks.client.ForgeClientRendering;
+import com.github.crittscott.somestacks.client.ForgeClientSetup;
 import com.github.crittscott.somestacks.network.GestureStatePkt;
 
 import net.minecraft.client.Minecraft;
@@ -40,7 +40,7 @@ public final class ClientCallbackGameTests {
     // spotless:off
     public static void register(RegisterClientCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("ssclienttest").executes(ctx ->
-                ClientCallbackChecks.run(ForgeClientRendering.STACK_MODE_KEY.isDown(), (hand, hit) -> {
+                ClientCallbackChecks.run(ForgeClientSetup.STACK_MODE_KEY.isDown(), (hand, hit) -> {
                     var click = new PlayerInteractEvent.RightClickBlock(
                             Minecraft.getInstance().player, hand, hit.getBlockPos(), hit);
                     ForgeClientEvents.onRightClick(click);

@@ -37,8 +37,6 @@ public class SinglesStackBER implements BlockEntityRenderer<SinglesStackBE> {
             int overlay) {
         StackItemStorage handler = be.getItems();
 
-        if (be.getLevel() == null) return;
-
         int blockRotation = be.getRotation();
 
         for (int storageIndex = 0; storageIndex < SinglesStackBE.SLOTS; storageIndex++) {

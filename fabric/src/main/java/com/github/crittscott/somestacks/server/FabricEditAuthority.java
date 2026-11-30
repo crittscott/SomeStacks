@@ -20,10 +20,10 @@ import javax.annotation.Nullable;
 
 /**
  * Fabric's {@link EditAuthority}: the automation actor is Fabric API's native {@link FakePlayer}
- * with the shared {@link AutomationActor} profile. Removal answers to Common Protection API and
- * Fabric API's block-break event, so claim and protection mods can veto cleanup. Vetoed removals
- * report cancellation; successful removals report completion with the original actor, block state,
- * and block entity.
+ * with the shared {@link EditAuthority#AUTOMATION_PROFILE}. Removal answers to Common Protection
+ * API and Fabric API's block-break event, so claim and protection mods can veto cleanup. Vetoed
+ * removals report cancellation; successful removals report completion with the original actor,
+ * block state, and block entity.
  *
  * <p>Placement has no comparable vanilla click to consult: automated growth has no player gesture
  * for the mod's placement-protection hook (the native block-use callback) to fire, and Fabric API
@@ -37,7 +37,7 @@ import javax.annotation.Nullable;
 public final class FabricEditAuthority implements EditAuthority {
     @Override
     public ServerPlayer automationActor(ServerLevel level) {
-        return FakePlayer.get(level, AutomationActor.PROFILE);
+        return FakePlayer.get(level, AUTOMATION_PROFILE);
     }
 
     /**

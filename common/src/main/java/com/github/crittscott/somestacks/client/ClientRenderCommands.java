@@ -20,12 +20,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -53,6 +48,11 @@ public final class ClientRenderCommands {
         void failure(S source, Component message);
     }
 
+    /**
+     * Registers the client-local {@code ss item} and {@code ss write} forms on a client command
+     * dispatcher; each loader calls it from its client command registration event, delivering
+     * feedback through {@code feedback}.
+     */
     // spotless:off
     public static <S> void register(CommandDispatcher<S> dispatcher, Feedback<S> feedback) {
         dispatcher.register(LiteralArgumentBuilder.<S>literal(SsCommand.ROOT)
@@ -61,90 +61,37 @@ public final class ClientRenderCommands {
     }
     // spotless:on
 
-    /** Reports the namespaces being dumped and those skipped, then writes the dump files. */
+    /**
+     * Runs one namespace form of {@code ss write}: chooses through the server gallery's own rule,
+     * against the namespaces this client has items in and the server's synchronized lists, reports
+     * what is dumped and skipped, then writes the dump files.
+     */
     private static <S> int dump(
             CommandContext<S> ctx,
             Feedback<S> feedback,
-            List<String> namespaces,
-            List<String> disabled,
-            List<String> unusable) {
+            SsCommand.NamespaceForm form,
+            String named) {
+        RenderGalleryGenerator.Kind kind = RenderGalleryGenerator.Kind.STORAGE;
+        SsCommand.NamespaceSelection selection =
+                SsCommand.selectNamespaces(
+                        form,
+                        named,
+                        kind,
+                        ItemRenderOverrides.installedNamespaces(),
+                        ClientServerSettings.genMods(),
+                        ClientServerSettings::isDisabled);
+        Component failure = selection.failure();
+        if (failure != null) {
+            feedback.failure(ctx.getSource(), failure);
+            return 0;
+        }
         feedback.success(
                 ctx.getSource(),
-                Component.translatable("somestacks.command.dumping", namespaces.size()));
+                Component.translatable("somestacks.command.dumping", selection.chosen().size()));
         SsCommand.Skips.report(
-                List.of(
-                        new SsCommand.Skips(SsCommand.SKIPPED_DISABLED_MODS, disabled),
-                        new SsCommand.Skips(
-                                RenderGalleryGenerator.Kind.STORAGE.skippedUnusableModsKey(),
-                                unusable)),
-                line -> feedback.success(ctx.getSource(), line));
-        ItemRenderOverrides.handleDumpRequest(namespaces);
+                selection.skips(kind), line -> feedback.success(ctx.getSource(), line));
+        ItemRenderOverrides.handleDumpRequest(selection.chosen());
         return 1;
-    }
-
-    private static <S> int dumpAll(CommandContext<S> ctx, Feedback<S> feedback) {
-        List<String> namespaces = new ArrayList<>(ItemRenderOverrides.installedNamespaces());
-        List<String> disabled = new ArrayList<>();
-        namespaces.removeIf(namespace -> {
-            if (ClientServerSettings.isDisabled(namespace)) {
-                disabled.add(namespace);
-                return true;
-            }
-            return false;
-        });
-        if (namespaces.isEmpty()) {
-            feedback.failure(ctx.getSource(), Component.translatable(SsCommand.ALL_MODS_DISABLED));
-            return 0;
-        }
-        return dump(ctx, feedback, namespaces, disabled, List.of());
-    }
-
-    private static <S> int dumpList(CommandContext<S> ctx, Feedback<S> feedback) {
-        List<String> namespaces = new ArrayList<>();
-        List<String> disabled = new ArrayList<>();
-        List<String> unusable = new ArrayList<>();
-        Set<String> installed = ItemRenderOverrides.installedNamespaces();
-
-        for (String namespace : ClientServerSettings.genMods()) {
-            if (ClientServerSettings.isDisabled(namespace)) {
-                disabled.add(namespace);
-            } else if (!installed.contains(namespace)) {
-                unusable.add(namespace);
-            } else {
-                namespaces.add(namespace);
-            }
-        }
-        if (namespaces.isEmpty()) {
-            feedback.failure(
-                    ctx.getSource(),
-                    ClientServerSettings.genMods().isEmpty()
-                            ? Component.translatable(SsCommand.GEN_MODS_EMPTY)
-                            : Component.translatable(
-                                    RenderGalleryGenerator.Kind.STORAGE.genModsUnusableKey(),
-                                    disabled.size(),
-                                    unusable.size()));
-            return 0;
-        }
-        Collections.sort(namespaces);
-        return dump(ctx, feedback, namespaces, disabled, unusable);
-    }
-
-    private static <S> int dumpSingle(CommandContext<S> ctx, Feedback<S> feedback) {
-        String namespace =
-                StringArgumentType.getString(ctx, SsCommand.ARG_MODID).toLowerCase(Locale.ROOT);
-        if (ClientServerSettings.isDisabled(namespace)) {
-            feedback.failure(
-                    ctx.getSource(), Component.translatable(SsCommand.MOD_DISABLED, namespace));
-            return 0;
-        }
-        if (!ItemRenderOverrides.installedNamespaces().contains(namespace)) {
-            feedback.failure(
-                    ctx.getSource(),
-                    Component.translatable(
-                            RenderGalleryGenerator.Kind.STORAGE.unusableModKey(), namespace));
-            return 0;
-        }
-        return dump(ctx, feedback, List.of(namespace), List.of(), List.of());
     }
 
     /**
@@ -271,14 +218,15 @@ public final class ClientRenderCommands {
         };
         return LiteralArgumentBuilder.<S>literal(SsCommand.WRITE_COMMAND)
                 .then(LiteralArgumentBuilder.<S>literal("changed").executes(changed))
-                .then(LiteralArgumentBuilder.<S>literal("all")
-                        .executes(ctx -> dumpAll(ctx, feedback)))
-                .then(LiteralArgumentBuilder.<S>literal("list")
-                        .executes(ctx -> dumpList(ctx, feedback)))
+                .then(LiteralArgumentBuilder.<S>literal(SsCommand.ALL)
+                        .executes(ctx -> dump(ctx, feedback, SsCommand.NamespaceForm.ALL, "")))
+                .then(LiteralArgumentBuilder.<S>literal(SsCommand.LIST)
+                        .executes(ctx -> dump(ctx, feedback, SsCommand.NamespaceForm.LIST, "")))
                 .then(RequiredArgumentBuilder.<S, String>argument(SsCommand.ARG_MODID, StringArgumentType.word())
                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
                                 ItemRenderOverrides.installedNamespaces(), builder))
-                        .executes(ctx -> dumpSingle(ctx, feedback)));
+                        .executes(ctx -> dump(ctx, feedback, SsCommand.NamespaceForm.NAMED,
+                                StringArgumentType.getString(ctx, SsCommand.ARG_MODID))));
     }
     // spotless:on
 }

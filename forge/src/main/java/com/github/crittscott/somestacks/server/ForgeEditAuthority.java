@@ -22,9 +22,9 @@ import java.util.ArrayList;
 import javax.annotation.Nullable;
 
 /**
- * Forge's {@link EditAuthority}: a fake player with the shared {@link AutomationActor} profile
- * stands in for automation, and claim, protection, and logging mods are given the chance to veto
- * through the ordinary Forge placement and break events.
+ * Forge's {@link EditAuthority}: a fake player with the shared {@link
+ * EditAuthority#AUTOMATION_PROFILE} stands in for automation, and claim, protection, and logging
+ * mods are given the chance to veto through the ordinary Forge placement and break events.
  */
 public final class ForgeEditAuthority implements EditAuthority {
     @Override
@@ -45,11 +45,8 @@ public final class ForgeEditAuthority implements EditAuthority {
 
     @Override
     public ServerPlayer automationActor(ServerLevel level) {
-        return FakePlayerFactory.get(level, AutomationActor.PROFILE);
+        return FakePlayerFactory.get(level, AUTOMATION_PROFILE);
     }
-
-    /** The update depth vanilla's {@code Level.setBlock(pos, state, flags)} passes on. */
-    private static final int UPDATE_RECURSION_LIMIT = 512;
 
     private boolean placing;
 
@@ -124,7 +121,7 @@ public final class ForgeEditAuthority implements EditAuthority {
                         previous,
                         current,
                         snapshot.getFlag(),
-                        UPDATE_RECURSION_LIMIT);
+                        Block.UPDATE_LIMIT);
             }
             return true;
         } finally {

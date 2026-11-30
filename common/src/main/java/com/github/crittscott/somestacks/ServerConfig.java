@@ -11,14 +11,19 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 /**
  * Per-world immutable policy, its file declaration ({@link Section}, {@link Setting}), and resolved
@@ -26,27 +31,6 @@ import java.util.function.Supplier;
  */
 public final class ServerConfig {
     private ServerConfig() {}
-
-    /** Section and field names shared by the loader config formats. */
-    public static final class Keys {
-        private Keys() {}
-
-        public static final String PILES = "piles";
-        public static final String MAX_PILE_HEIGHT = "max_pile_height";
-        public static final String STACKS = "stacks";
-        public static final String ENABLE_STORAGE_STACK_BLOCK = "enable_storage_stack_block";
-        public static final String ENABLE_SINGLES_STACK_BLOCK = "enable_singles_stack_block";
-        public static final String ENABLE_BAR_STACK_BLOCK = "enable_bar_stack_block";
-        public static final String COMPATIBILITY = "compatibility";
-        public static final String DISABLE_MODS = "disable_mods";
-        public static final String DISABLE_ITEMS = "disable_items";
-        public static final String RENDER_GALLERY = "render_gallery";
-        public static final String PLACEMENTS_PER_TICK = "placements_per_tick";
-        public static final String ENABLED = "enabled";
-        public static final String REQUIRED_PERMISSION_LEVEL = "required_permission_level";
-        public static final String GEN_MODS = "gen_mods";
-        public static final String GEN_ITEMS = "gen_items";
-    }
 
     public static final int MIN_PILE_HEIGHT = 1;
     public static final int MIN_PLACEMENTS_PER_TICK = 1;
@@ -66,7 +50,7 @@ public final class ServerConfig {
     public static final List<String> DEFAULT_DISABLE_ITEMS = List.of("evilcraft:broom_part");
 
     private static volatile Settings settings = Settings.defaults();
-    private static Supplier<Settings> reader;
+    private static Supplier<Optional<Settings>> reader;
     private static Consumer<Settings> saver;
     private static Runnable syncClients;
     private static volatile Set<String> disabledMods = Set.of();
@@ -120,6 +104,7 @@ public final class ServerConfig {
                     (List<String>) value.apply(Setting.GEN_ITEMS));
         }
 
+        /** The policy a world runs with when its file sets nothing: every field's default. */
         public static Settings defaults() {
             return new Settings(
                     DEFAULT_MAX_PILE_HEIGHT,
@@ -135,52 +120,24 @@ public final class ServerConfig {
                     List.of());
         }
 
-        private Settings withList(ListSetting list, List<String> value) {
-            return new Settings(
-                    maxPileHeight,
-                    enableStorageStackBlock,
-                    enableSinglesStackBlock,
-                    enableBarStackBlock,
-                    list == ListSetting.DISABLE_MODS ? value : disableMods,
-                    list == ListSetting.DISABLE_ITEMS ? value : disableItems,
-                    renderGalleryPlacementsPerTick,
-                    galleryEnabled,
-                    galleryPermissionLevel,
-                    list == ListSetting.GEN_MODS ? value : genMods,
-                    list == ListSetting.GEN_ITEMS ? value : genItems);
-        }
-    }
-
-    /** The named lists edited by /ss; each edit replaces the complete policy snapshot. */
-    public enum ListSetting {
-        DISABLE_MODS,
-        DISABLE_ITEMS,
-        GEN_MODS,
-        GEN_ITEMS;
-
-        public List<String> get() {
-            Settings current = settings;
-            return switch (this) {
-                case DISABLE_MODS -> current.disableMods();
-                case DISABLE_ITEMS -> current.disableItems();
-                case GEN_MODS -> current.genMods();
-                case GEN_ITEMS -> current.genItems();
-            };
+        /** This policy with {@code setting} replaced by {@code value}, of its kind's type. */
+        public Settings with(Setting setting, Object value) {
+            return from(s -> s == setting ? value : s.get(this));
         }
     }
 
     /** A table of the server policy file; its declaration order is the order in the file. */
     public enum Section {
-        PILES(Keys.PILES, "Stack piles: vertical runs of one stack type that share one inventory."),
+        PILES("piles", "Stack piles: vertical runs of one stack type that share one inventory."),
         STACKS(
-                Keys.STACKS,
+                "stacks",
                 "Which stack types players and automation may create.",
                 "Turning a type off blocks new placement and growth only; existing stacks keep working and their contents stay extractable."),
         COMPATIBILITY(
-                Keys.COMPATIBILITY,
+                "compatibility",
                 "Items refused by stacks. Disabling never removes or ejects existing contents."),
         RENDER_GALLERY(
-                Keys.RENDER_GALLERY,
+                "render_gallery",
                 "Render galleries: /ss gallery and /ss ingotgallery build rows of stacks showing every item of chosen mods,",
                 "for checking how items render. Galleries bypass placement protection, so they are off by default.");
 
@@ -215,21 +172,21 @@ public final class ServerConfig {
     public enum Setting {
         MAX_PILE_HEIGHT(
                 Section.PILES,
-                Keys.MAX_PILE_HEIGHT,
+                "max_pile_height",
                 Settings::maxPileHeight,
                 MIN_PILE_HEIGHT,
                 MAX_PILE_HEIGHT_LIMIT,
                 "Tallest a run of one stack type may grow, in blocks. Player deposits and automation stop growing a run at this height."),
         ENABLE_STORAGE_STACK_BLOCK(
                 Section.STACKS,
-                Keys.ENABLE_STORAGE_STACK_BLOCK,
+                "enable_storage_stack_block",
                 Kind.BOOLEAN,
                 Settings::enableStorageStackBlock,
                 "Storage Stack: %d item stacks per block that merge, sort, and pack down."
                         .formatted(StorageCubeIdx.CELLS)),
         ENABLE_SINGLES_STACK_BLOCK(
                 Section.STACKS,
-                Keys.ENABLE_SINGLES_STACK_BLOCK,
+                "enable_singles_stack_block",
                 Kind.BOOLEAN,
                 Settings::enableSinglesStackBlock,
                 "Singles Stack: a %d x %d x %d display grid holding one item per cell."
@@ -239,7 +196,7 @@ public final class ServerConfig {
                                 SinglesCubeIdx.GRID_EDGE)),
         ENABLE_BAR_STACK_BLOCK(
                 Section.STACKS,
-                Keys.ENABLE_BAR_STACK_BLOCK,
+                "enable_bar_stack_block",
                 Kind.BOOLEAN,
                 Settings::enableBarStackBlock,
                 "Bar Stack: %d ingots per block in %d alternating layers; ingots are the %s item tag."
@@ -249,27 +206,27 @@ public final class ServerConfig {
                                 BarStackBE.INGOTS.location())),
         DISABLE_MODS(
                 Section.COMPATIBILITY,
-                Keys.DISABLE_MODS,
+                "disable_mods",
                 Kind.STRINGS,
                 Settings::disableMods,
                 "Mod ids (item namespaces) whose items players and automation may not put into stacks, e.g. [\"examplemod\"].",
                 "Galleries skip these mods. Edit in game with /ss deny."),
         DISABLE_ITEMS(
                 Section.COMPATIBILITY,
-                Keys.DISABLE_ITEMS,
+                "disable_items",
                 Kind.STRINGS,
                 Settings::disableItems,
                 "Item ids players may not deposit into stacks, e.g. [\"minecraft:stone\"]. Automation is not affected.",
                 "Galleries skip these items. The default lists items known to crash clients when drawn. Edit in game with /ss deny."),
         GALLERY_ENABLED(
                 Section.RENDER_GALLERY,
-                Keys.ENABLED,
+                "enabled",
                 Kind.BOOLEAN,
                 Settings::galleryEnabled,
                 "Whether /ss gallery and /ss ingotgallery are available."),
         REQUIRED_PERMISSION_LEVEL(
                 Section.RENDER_GALLERY,
-                Keys.REQUIRED_PERMISSION_LEVEL,
+                "required_permission_level",
                 Settings::galleryPermissionLevel,
                 MIN_GALLERY_PERMISSION_LEVEL,
                 GALLERY_PERMISSION_LEVEL_MAX,
@@ -277,20 +234,20 @@ public final class ServerConfig {
                         .formatted(MIN_GALLERY_PERMISSION_LEVEL, GALLERY_PERMISSION_LEVEL_MAX)),
         PLACEMENTS_PER_TICK(
                 Section.RENDER_GALLERY,
-                Keys.PLACEMENTS_PER_TICK,
+                "placements_per_tick",
                 Settings::renderGalleryPlacementsPerTick,
                 MIN_PLACEMENTS_PER_TICK,
                 Integer.MAX_VALUE,
                 "Stacks a gallery places per server tick; lower values spread the work over more ticks."),
         GEN_MODS(
                 Section.RENDER_GALLERY,
-                Keys.GEN_MODS,
+                "gen_mods",
                 Kind.STRINGS,
                 Settings::genMods,
                 "Mod ids the gallery 'list' form builds, one column per mod. Edit in game with /ss gen."),
         GEN_ITEMS(
                 Section.RENDER_GALLERY,
-                Keys.GEN_ITEMS,
+                "gen_items",
                 Kind.STRINGS,
                 Settings::genItems,
                 "Item ids the gallery 'items' form builds as a single column. Edit in game with /ss gen.");
@@ -358,6 +315,15 @@ public final class ServerConfig {
             return component.apply(settings);
         }
 
+        /**
+         * Whether this {@link Kind#STRINGS} setting lists item namespaces, which publication
+         * normalizes and bounds by {@link ServerConfig#MAX_NAMESPACE_ENTRIES} and {@link
+         * ServerConfig#MAX_NAMESPACE_LENGTH}.
+         */
+        public boolean holdsNamespaces() {
+            return this == DISABLE_MODS || this == GEN_MODS;
+        }
+
         /** The field name within its table. */
         public String key() {
             return key;
@@ -385,69 +351,122 @@ public final class ServerConfig {
         public Section section() {
             return section;
         }
+
+        /** The value of a {@link Kind#STRINGS} setting in {@code settings}, unmodifiable. */
+        @SuppressWarnings("unchecked")
+        public List<String> strings(Settings settings) {
+            return (List<String>) component.apply(settings);
+        }
     }
 
+    /** The currently published policy, which every server-side reader of a setting consults. */
     public static Settings settings() {
         return settings;
     }
 
     /**
      * Starts a world with its loader's policy reader and command-save boundary, and publishes the
-     * policy read now.
+     * policy read now. A file that cannot be read, or whose namespace lists exceed their limits,
+     * starts the world on the default policy.
+     *
+     * @param readPolicy reads the world's stored policy, or is empty when the file could not be
+     *     read; the loader has already logged why
      */
     public static void start(
-            Supplier<Settings> readPolicy,
+            Supplier<Optional<Settings>> readPolicy,
             Consumer<Settings> savePolicy,
             Runnable synchronizeClients) {
         reader = readPolicy;
         saver = savePolicy;
         syncClients = synchronizeClients;
-        publish(reader.get());
+        try {
+            install(readPrepared());
+        } catch (IllegalArgumentException rejected) {
+            SomeStacksCommon.LOGGER.warn(
+                    "Using the default server policy: {}", rejected.getMessage());
+            install(Settings.defaults());
+        }
         logActivePolicy();
     }
 
     /**
      * Rereads the world's policy through its loader and publishes it.
      *
-     * @return false when no world is running or the replacement policy exceeds namespace limits
+     * @return false, with the current policy left in effect and the reason logged, when the policy
+     *     could not be read or its namespace lists exceed their limits
      */
     public static boolean reload() {
-        if (reader == null) {
-            return false;
-        }
-        return publish(reader.get());
-    }
-
-    /** Publishes prepared policy; an over-limit replacement leaves the current policy intact. */
-    public static boolean publish(Settings replacement) {
         try {
-            replacement =
-                    replacement.withList(
-                            ListSetting.DISABLE_MODS,
-                            prepareNamespaces(replacement.disableMods(), Keys.DISABLE_MODS));
-            replacement =
-                    replacement.withList(
-                            ListSetting.GEN_MODS,
-                            prepareNamespaces(replacement.genMods(), Keys.GEN_MODS));
+            install(readPrepared());
+            return true;
         } catch (IllegalArgumentException rejected) {
             SomeStacksCommon.LOGGER.warn(
-                    "Keeping previous server policy: {}", rejected.getMessage());
+                    "Keeping the previous server policy: {}", rejected.getMessage());
             return false;
         }
+    }
+
+    /**
+     * Publishes a policy; a replacement whose namespace lists exceed their limits leaves the
+     * current policy intact.
+     *
+     * @return whether the replacement was published
+     */
+    public static boolean publish(Settings replacement) {
+        try {
+            install(prepare(replacement));
+            return true;
+        } catch (IllegalArgumentException rejected) {
+            return false;
+        }
+    }
+
+    /**
+     * The stored policy, prepared for publication.
+     *
+     * @throws IllegalArgumentException naming the reason when the file could not be read or a
+     *     namespace list exceeds its limits
+     */
+    private static Settings readPrepared() {
+        return prepare(
+                reader.get()
+                        .orElseThrow(() ->
+                                new IllegalArgumentException("the policy file could not be read")));
+    }
+
+    /**
+     * Normalizes every namespace list, omitting malformed entries with a warning.
+     *
+     * @throws IllegalArgumentException naming the list when one exceeds its limits
+     */
+    private static Settings prepare(Settings replacement) {
+        Settings prepared = replacement;
+        for (Setting setting : Setting.values()) {
+            if (setting.holdsNamespaces()) {
+                prepared =
+                        prepared.with(
+                                setting,
+                                prepareNamespaces(setting.strings(replacement), setting.path()));
+            }
+        }
+        return prepared;
+    }
+
+    /** Makes a prepared policy current and synchronizes clients when their fields changed. */
+    private static void install(Settings prepared) {
         boolean syncedFieldsChanged =
-                !ConfigSyncPkt.snapshot(settings).equals(ConfigSyncPkt.snapshot(replacement));
-        settings = replacement;
+                !ConfigSyncPkt.snapshot(settings).equals(ConfigSyncPkt.snapshot(prepared));
+        settings = prepared;
         bakeServerLists();
         if (syncedFieldsChanged) {
             syncClients.run();
         }
-        return true;
     }
 
     private static List<String> prepareNamespaces(List<String> entries, String label) {
         Set<String> result = new LinkedHashSet<>();
         for (String entry : entries) {
-            String namespace = entry.trim().toLowerCase(Locale.ROOT);
+            String namespace = normalizeNamespace(entry);
             if (namespace.isEmpty()) continue;
             if (!isValidNamespace(namespace)) {
                 SomeStacksCommon.LOGGER.warn(
@@ -468,6 +487,23 @@ public final class ServerConfig {
             }
         }
         return List.copyOf(result);
+    }
+
+    /**
+     * The form a hand-typed namespace entry is stored and compared in: trimmed and lowercased. It
+     * may still be malformed; {@link #isValidNamespace} decides that.
+     */
+    public static String normalizeNamespace(String entry) {
+        return entry.trim().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * The item id a hand-typed item list entry names, trimmed and lowercased, or null when it is
+     * malformed. The item need not be registered.
+     */
+    @Nullable
+    public static ResourceLocation parseItemEntry(String entry) {
+        return ResourceLocation.tryParse(entry.trim().toLowerCase(Locale.ROOT));
     }
 
     /** Validates namespace syntax through the public identifier parser with a fixed valid path. */
@@ -496,14 +532,15 @@ public final class ServerConfig {
      * Builds admission sets from prepared namespaces and free-form item ids. Malformed item ids are
      * reported here rather than reparsed on every deposit.
      */
-    public static void bakeServerLists() {
+    private static void bakeServerLists() {
         Set<ResourceLocation> items = new HashSet<>();
-        for (String entry : ListSetting.DISABLE_ITEMS.get()) {
-            ResourceLocation itemId =
-                    ResourceLocation.tryParse(entry.trim().toLowerCase(Locale.ROOT));
+        for (String entry : settings.disableItems()) {
+            ResourceLocation itemId = parseItemEntry(entry);
             if (itemId == null) {
                 SomeStacksCommon.LOGGER.warn(
-                        "Ignoring malformed item id \"{}\" in disable_items", entry);
+                        "Ignoring malformed item id \"{}\" in {}",
+                        entry,
+                        Setting.DISABLE_ITEMS.path());
                 continue;
             }
             items.add(itemId);
@@ -513,17 +550,20 @@ public final class ServerConfig {
         disabledItems = Set.copyOf(items);
     }
 
-    /** Reports active policy at startup, explicit reload, or a changed loader file reload. */
+    /**
+     * Reports active policy at startup, explicit reload, or a changed loader file reload. The deny
+     * lists are named in full, since they are what makes an item refuse to stack.
+     */
     public static void logActivePolicy() {
         Settings current = settings;
         SomeStacksCommon.LOGGER.info(
-                "Server policy active: Storage={}, Singles={}, Bar={}; maximum pile height={}; disabled mods={}, disabled items={}; gallery enabled={}, gallery permission level={}, gallery placements per tick={}, gallery mods={}, gallery items={}",
+                "Server policy active: Storage={}, Singles={}, Bar={}; maximum pile height={}; disabled mods: {}; disabled items: {}; gallery enabled={}, gallery permission level={}, gallery placements per tick={}, gallery mods={}, gallery items={}",
                 current.enableStorageStackBlock(),
                 current.enableSinglesStackBlock(),
                 current.enableBarStackBlock(),
                 current.maxPileHeight(),
-                disabledMods.size(),
-                disabledItems.size(),
+                describe(disabledMods),
+                describe(disabledItems),
                 current.galleryEnabled(),
                 current.galleryPermissionLevel(),
                 current.renderGalleryPlacementsPerTick(),
@@ -531,20 +571,28 @@ public final class ServerConfig {
                 current.genItems().size());
     }
 
+    /** A set's entries sorted and comma-separated, or "none". */
+    private static String describe(Collection<?> entries) {
+        return entries.isEmpty()
+                ? "none"
+                : entries.stream().map(Object::toString).sorted().collect(Collectors.joining(", "));
+    }
+
     /**
      * Adds an entry to one of the server's text lists, re-bakes the lookup sets, and saves.
      *
+     * @param list a {@link Setting.Kind#STRINGS} setting
      * @return whether the entry was added; false when the list already contains it
      * @throws IllegalArgumentException if a namespace is malformed or exceeds policy limits
      */
-    public static boolean addListEntry(ListSetting list, String entry) {
-        if (list == ListSetting.DISABLE_MODS || list == ListSetting.GEN_MODS) {
-            entry = entry.trim().toLowerCase(Locale.ROOT);
-            if (entry.length() > MAX_NAMESPACE_LENGTH || !isValidNamespace(entry)) {
+    public static boolean addListEntry(Setting list, String entry) {
+        if (list.holdsNamespaces()) {
+            entry = normalizeNamespace(entry);
+            if (!isValidNamespace(entry)) {
                 throw new IllegalArgumentException("Invalid namespace");
             }
         }
-        List<String> updated = new ArrayList<>(list.get());
+        List<String> updated = new ArrayList<>(list.strings(settings));
         for (String existing : updated) {
             if (existing.equalsIgnoreCase(entry)) {
                 return false;
@@ -552,7 +600,7 @@ public final class ServerConfig {
         }
 
         updated.add(entry);
-        if (!publish(settings.withList(list, updated))) {
+        if (!publish(settings.with(list, updated))) {
             throw new IllegalArgumentException("Namespace list exceeds policy limits");
         }
         save();
@@ -562,22 +610,23 @@ public final class ServerConfig {
     /**
      * Removes an entry from one of the server's text lists, re-bakes the lookup sets, and saves.
      *
+     * @param list a {@link Setting.Kind#STRINGS} setting
      * @return whether an entry was removed; false when the list does not contain it
      */
-    public static boolean removeListEntry(ListSetting list, String entry) {
-        List<String> updated = new ArrayList<>(list.get());
+    public static boolean removeListEntry(Setting list, String entry) {
+        List<String> updated = new ArrayList<>(list.strings(settings));
         if (!updated.removeIf(existing -> existing.equalsIgnoreCase(entry))) {
             return false;
         }
 
-        publish(settings.withList(list, updated));
+        publish(settings.with(list, updated));
         save();
         return true;
     }
 
     /** Whether items from {@code namespace}, in any case, are barred from stacks. */
     public static boolean isModDisabled(String namespace) {
-        return disabledMods.contains(namespace.toLowerCase(Locale.ROOT));
+        return disabledMods.contains(normalizeNamespace(namespace));
     }
 
     /** Whether the item registered as {@code itemId} is barred from stacks. */

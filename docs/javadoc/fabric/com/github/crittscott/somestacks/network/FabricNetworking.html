@@ -43,7 +43,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Summary:&nbsp;</li>
-<li>Nested&nbsp;|&nbsp;</li>
+<li><a href="#nested-class-summary">Nested</a>&nbsp;|&nbsp;</li>
 <li><a href="#field-summary">Field</a>&nbsp;|&nbsp;</li>
 <li>Constr&nbsp;|&nbsp;</li>
 <li><a href="#method-summary">Method</a></li>
@@ -77,10 +77,32 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">FabricNetworking</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Fabric channels around the shared packet codecs and server handlers.</div>
+<div class="block">Fabric's login handshake and the Fabric packet types around the shared packet codecs.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
+<!-- ======== NESTED CLASS SUMMARY ======== -->
+<li>
+<section class="nested-class-summary" id="nested-class-summary">
+<h2>Nested Class Summary</h2>
+<div class="caption"><span>Nested Classes</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Class</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="FabricNetworking.ConfigSync.html" class="type-name-link" title="class in com.github.crittscott.somestacks.network">FabricNetworking.ConfigSync</a></code></div>
+<div class="col-last even-row-color">
+<div class="block"><code>ConfigSyncPkt</code> as a Fabric packet, decoded on the network thread.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final record&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="FabricNetworking.GestureState.html" class="type-name-link" title="class in com.github.crittscott.somestacks.network">FabricNetworking.GestureState</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block"><code>GestureStatePkt</code> as a Fabric packet, decoded on the network thread.</div>
+</div>
+</div>
+</section>
+</li>
 <!-- =========== FIELD SUMMARY =========== -->
 <li>
 <section class="field-summary" id="field-summary">
@@ -91,14 +113,13 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.resources.ResourceLocation</code></div>
-<div class="col-second even-row-color"><code><a href="#CONFIG_SYNC" class="member-name-link">CONFIG_SYNC</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>static final net.minecraft.resources.ResourceLocation</code></div>
-<div class="col-second odd-row-color"><code><a href="#GESTURE_STATE" class="member-name-link">GESTURE_STATE</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
-<div class="col-first even-row-color"><code>static final net.minecraft.resources.ResourceLocation</code></div>
 <div class="col-second even-row-color"><code><a href="#HANDSHAKE" class="member-name-link">HANDSHAKE</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#MISSING_MOD_KEY" class="member-name-link">MISSING_MOD_KEY</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Lang key of the disconnect message for a peer without the mod.</div>
+</div>
 </div>
 </section>
 </li>
@@ -114,35 +135,23 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#broadcastConfig(net.minecraft.server.MinecraftServer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">broadcastConfig</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server,
- com.github.crittscott.somestacks.network.ConfigSyncPkt&nbsp;packet)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#initServer()" class="member-name-link">initServer</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Encodes the snapshot once and sends that one packet to every connected player.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#initServer()" class="member-name-link">initServer</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Registers the server half of the protocol: every login is queried with the protocol version
  and disconnected, with an English fallback message, when the client does not understand the
- query or answers a different version; the gesture-state receiver decodes on the network
- thread and runs its handler on the server thread.</div>
+ query (the mod is missing) or answers a different version (the message names the server's
+ protocol); the gesture-state receiver runs its handler on the server thread.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#matchesProtocol(net.minecraft.network.FriendlyByteBuf)" class="member-name-link">matchesProtocol</a><wbr>(net.minecraft.network.FriendlyByteBuf&nbsp;buf)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#matchesProtocol(net.minecraft.network.FriendlyByteBuf)" class="member-name-link">matchesProtocol</a><wbr>(net.minecraft.network.FriendlyByteBuf&nbsp;buf)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Whether a received handshake payload is exactly this side's protocol version with nothing
  after it; a malformed payload is a mismatch, not an error.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.network.FriendlyByteBuf</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#protocolPayload()" class="member-name-link">protocolPayload</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">A fresh handshake payload holding this side's protocol version, for either direction.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#sendConfig(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">sendConfig</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
- com.github.crittscott.somestacks.network.ConfigSyncPkt&nbsp;packet)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.network.FriendlyByteBuf</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#protocolPayload()" class="member-name-link">protocolPayload</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Sends one player a policy snapshot; requires the player's play connection.</div>
+<div class="block">A fresh handshake payload holding this side's protocol version, for either direction.</div>
 </div>
 </div>
 </div>
@@ -168,15 +177,18 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="GESTURE_STATE">
-<h3>GESTURE_STATE</h3>
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.ResourceLocation</span>&nbsp;<span class="element-name">GESTURE_STATE</span></div>
-</section>
-</li>
-<li>
-<section class="detail" id="CONFIG_SYNC">
-<h3>CONFIG_SYNC</h3>
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.ResourceLocation</span>&nbsp;<span class="element-name">CONFIG_SYNC</span></div>
+<section class="detail" id="MISSING_MOD_KEY">
+<h3>MISSING_MOD_KEY</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">MISSING_MOD_KEY</span></div>
+<div class="block">Lang key of the disconnect message for a peer without the mod.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="see-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.network.FabricNetworking.MISSING_MOD_KEY">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -193,15 +205,9 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">initServer</span>()</div>
 <div class="block">Registers the server half of the protocol: every login is queried with the protocol version
  and disconnected, with an English fallback message, when the client does not understand the
- query or answers a different version; the gesture-state receiver decodes on the network
- thread and runs its handler on the server thread. Runs once from the common entry point.</div>
-</section>
-</li>
-<li>
-<section class="detail" id="protocolPayload()">
-<h3>protocolPayload</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.network.FriendlyByteBuf</span>&nbsp;<span class="element-name">protocolPayload</span>()</div>
-<div class="block">A fresh handshake payload holding this side's protocol version, for either direction.</div>
+ query (the mod is missing) or answers a different version (the message names the server's
+ protocol); the gesture-state receiver runs its handler on the server thread. Runs once from
+ the common entry point.</div>
 </section>
 </li>
 <li>
@@ -213,19 +219,10 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="broadcastConfig(net.minecraft.server.MinecraftServer,com.github.crittscott.somestacks.network.ConfigSyncPkt)">
-<h3>broadcastConfig</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">broadcastConfig</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server,
- com.github.crittscott.somestacks.network.ConfigSyncPkt&nbsp;packet)</span></div>
-<div class="block">Encodes the snapshot once and sends that one packet to every connected player.</div>
-</section>
-</li>
-<li>
-<section class="detail" id="sendConfig(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.network.ConfigSyncPkt)">
-<h3>sendConfig</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">sendConfig</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
- com.github.crittscott.somestacks.network.ConfigSyncPkt&nbsp;packet)</span></div>
-<div class="block">Sends one player a policy snapshot; requires the player's play connection.</div>
+<section class="detail" id="protocolPayload()">
+<h3>protocolPayload</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.network.FriendlyByteBuf</span>&nbsp;<span class="element-name">protocolPayload</span>()</div>
+<div class="block">A fresh handshake payload holding this side's protocol version, for either direction.</div>
 </section>
 </li>
 </ul>

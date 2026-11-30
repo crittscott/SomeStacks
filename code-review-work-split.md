@@ -1,163 +1,103 @@
 # Code review work split
 
-This file divides the verified findings from the `review-*.md` files into lanes that can run at the same time. Each lane owns a set of files. Lanes in the same wave do not edit each other's files except where a row below says so. A later wave starts once the lanes it depends on are done. The per-finding detail lives in each review file's verdict and `## Plan` section, and a lane's brief should point at those.
+This file divides the findings in the `review-*.md` files into lanes that can run at the same time. Each lane owns a set of files, and lanes in the same wave do not edit each other's files except where a row below says so. A later wave starts once the lanes it depends on are done. The detail for each finding lives in its review file; a lane's brief points there. The Build-environment review is out of scope for now.
 
-Finding IDs: Build, Corr (Correctness), Dead (Dead-code), Eff (Efficiency), Exp (Expected-way), Guard (Guarding), Jdoc (Javadocs), Leg (Legacy), LD (Loader-divergence), Log (Logging), Mag (Magic-numbers), MLO (Multiloader-organization), Net (Networking), Org (Organization), Prot (Protection), Rein (Reinvention), Test (Test-completeness). "Mag TOML" is the extra TOML-range item in the Magic-numbers plan.
+Finding IDs: Corr (Correctness), Dead (Dead-code), Eff (Efficiency), Exp (Expected-way), Guard (Guarding), Jdoc (Javadocs), Leg (Legacy), LD (Loader-divergence), Log (Logging), Mag (Magic-numbers), MLO (Multiloader-organization), Net (Networking), Org (Organization), Prot (Protection), Rein (Reinvention), Test (Test-completeness). A finding split across lanes names the part each lane takes.
 
 ## Shared files
 
-Several lanes touch these files. Each lane edits only its own entries, and re-reads the current text immediately before editing.
+- `en_us.json`: lane 4 owns it. Lane 5 adds one key (Net #1), and lane 2 adds any keys Prot #1 needs. Each re-reads the file immediately before editing.
+- `orientation-code.md`, `orientation-player.md`, `docs/*`: each lane updates only what describes the code it changed.
+- New regression tests go in the test classes the lane owns.
 
-- `en_us.json`: lane 5 owns the file. Lane 1 adds one new key (`type_disabled`).
-- `orientation-code.md`, `orientation-player.md`, `docs/*`, `CHANGELOG.md`: each lane updates only the rows and paragraphs that describe the code it changed.
-- Mod-owned build files and companions: lane 7 owns them. Changes to managed build files go through a tagged modkit release and Copier.
+## Wave 1: six lanes in parallel
 
-## Wave 1: six code lanes and the build lane, all parallel
+### Lane 1: Client gestures
+Owns `client/interaction/*` (to be deleted), `ClientGestures`, `StackGestures`, Forge `ForgeClientEvents`, Fabric `FabricClientEvents`, `mixin/MinecraftMixin`. Tests: `ClientGestureChecks`.
 
-### Lane 1: Gestures and gesture state (client and server)
-Owns: `server/StackInteractions`, `server/StackSounds`, `client/interaction/*` (rules, `InteractionRuleRegistry`, context), `client/ClientGestures`, `client/ClientServerSettings`, `StackMode`, `GestureStatePkt`, `ConfigSyncPkt`, Forge `ClientEvents`, `StackInteractionEvents`, `ModNetworking`, Fabric `FabricClientEvents`, `FabricStackInteractionEvents`, `mixin/MinecraftMixin`. Tests: `ClientGestureChecks`, `NetworkPolicyChecks`, `InteractionChecks`, Forge `ClientCallbackGameTests`.
+1. Org #1, client half: `StackGestures.claimsBlockClick`, `ClientGestures.airClick`/`blockClick`, and the loader call sites. Delete the rule package.
+2. LD #1: settle from Fabric API's own source, which may be read, whether a non-`PASS` client `UseBlockCallback` result still sends the use packet. Then add the sync-only listener, or record the fact in `mod-platform-notes.md`.
+3. The Jdoc #3 entries for `ForgeClientEvents.onRightClick` and `MinecraftMixin`. The Jdoc #4 entries for `ClientGestures.currentMode`/`displayModeMessage`. The Jdoc #1 entry for `ClientGestureChecks.gestureSyncSendsChangesAndResets`.
 
-Order:
-1. Net #4: stable wire ids and an explicit cycle order (protocol bump).
-2. Corr #2, #5: keep the selected mode valid, and explain silent refusals.
-3. Corr #1: one modifier item-use rule shared by client and server (needs owner OK).
-4. Leg #1, #3: trim the client classifier and share each gesture condition.
-5. Guard #3, Guard #6 (the `cycleMode` half only), Corr #4.
-6. Net #5, Test #10.
-7. Corr #3 (owner decision).
+### Lane 2: Server gestures and edit gates
+Owns `StackInteractions`, `WorldEdits`, `BlockType`, `ServerGestureState`, `AutomationActor`, `EditAuthority`, Forge `ForgeEditAuthority`, `ForgeStackInteractionEvents`, Fabric `FabricEditAuthority`, `FabricStackInteractionEvents`. Tests: `InteractionChecks`, both loaders' `ProtectionGameTests`, Forge `BarColumnGameTests`.
 
-### Lane 2: Server config
-Owns: `ServerConfig`, `TomlPolicyFile`, `ServerConfigMigration`, Forge `ForgeServerConfig`, Fabric `FabricServerConfig`, the config sections of `docs/server-admin.md` and `CHANGELOG.md`. Tests: `TomlPolicyChecks`, `PolicyParityChecks`, `ServiceAndConfigChecks` (config cases).
+1. Org #1, server half: `StackInteractions.handleUnroutedClick`, called from both loaders' server listeners.
+2. Prot #1: the Adventure build rule on `WorldEdits.removeChecked`. The rotate and permanence gestures follow vanilla and are refused when `!player.mayBuild()`. Add gametests both ways.
+3. Guard #1, Dead #7 (`BlockType.rotateSound()`), and the `StackInteractions` half of Dead #6 (`handleExistingStack`/`applyExistingStack` become `void`; `StackBlock.use` already ignores the result, so its file needs no edit).
+4. Guard #4, `WorldEdits.mayUseAdjacent` part. Mag #3, `UPDATE_RECURSION_LIMIT` part. Org #6, `AutomationActor` part: becomes a constant on `EditAuthority`.
+5. Test #2: move both "protection refused the removal" scenarios into common, with a per-loader veto adapter. Test #7: rebuild the Forge placement test around a real stack placement.
+6. Jdoc #1 entries in `InteractionChecks`. Jdoc #4 entries for `BlockType.isEnabled` and `ServerGestureState.clear`/`clearAll`.
+7. Rein answer 2: remove the spectator/`mayInteract` guard from `applyExistingStack`, since vanilla refuses both before `Block.use`. Adjust any GameTest that relied on it through a direct `useItemOn` call.
 
-Order:
-1. MLO #1, #2 with Leg #2: one settings declaration, then the Fabric-only TOML and migration move to Fabric.
-2. Mag TOML: share the range constants.
-3. Log #4, Log #5.
-4. Test #8.
-5. Mag #10 (`ServerConfigMigration` import only).
+### Lane 3: Blocks, runs, and automation storage
+Owns `block/*` (`StackBlock`, the three blocks and block entities, `StackBlockEntity`, `StackRun`, `StoragePile`, `SinglesColumn`, `BarColumn`, `RunEdit`, `DropBatch`), `util/*` except `StackGestures` and `BlockType` (`SinglesCubeIdx`, `BarCubeIdx`, `CubeGrid`, `StackItemStorage`, `StackSort`, `StackPlacement`, `ItemOps`), Forge `ForgeRunItemStorage`, `ForgeCapabilityAttachment`, Fabric `FabricRunItemStorage`, and the automation sentence in `docs/server-admin.md`. Tests: `StoragePileChecks`, `SinglesColumnChecks`, `BarColumnChecks`, `StackFoundationChecks`, `GameTestScaffold`, `FabricGameTestSupport`.
 
-Removing night-config's `compileOnly` from `common/mod.gradle` goes to lane 7, after lane 2 finishes moving the code.
+1. Org #2: one support predicate per type.
+2. Org #3: one Singles/Bar insertion implementation in `StackRun`. Then Eff #1: the per-tick automation growth verdict on `StackRun`, replacing `oncePerSweep`. Prot #2: correct the planning comments and the admin-doc sentence.
+3. Dead #1: fold the Singles/Bar block and block-entity copies into `StackBlock`/`StackBlockEntity`.
+4. Org #6, `StackSort`/`StackPlacement`/`RunEdit` parts. Moving `StackPlacement.stateFor` onto `StackBlock` changes one call in `StackInteractions:299`. Make that edit after lane 2 finishes, or hand it to lane 2.
+5. Leg #2: the `extractAt(int)` and `relocateInto` parts, which also removes the Jdoc #3 `relocateInto` entry. Guard #2. Guard #4: the `at()` and `StackBlockEntity` parts. Dead #5. Dead #6: the `StackItemStorage` and `computeShape` parts. Mag #3: the `DEFAULT_SLOT_LIMIT` part.
+6. Rein #1 (`noLootTable`). Dead #10 and Jdoc #2 (`ItemOps`). Jdoc #3: the `GameTestScaffold.seedSlot` entry.
+7. Log #3: name the set-aside items. This lane may edit the set-aside warning in `ServerLifecycle`; lane 4 owns the rest of that file.
+8. Tests: Test #8 (piston refusal, mob pathfinding), LD #3 (whole-storage Fabric insert), and the Jdoc #1 entries in this lane's `*Checks` classes.
+9. Guard answer 1: `onPlace`/`onRemove` never run on a client level, so remove the client checks in `BarStackBE.collapseAbove`, `DropBatch.spawn` (after confirming its `BarStackBE.java:213` caller is server-only) and `StorageStackBlock.onPlace`, and fix `collapseAbove`'s javadoc.
+10. Rein answer 1: `setChanged()` already notifies comparators, so the content-change paths call `level.blockEntityChanged` instead, leaving `StackRun.publishComparatorSignal` as the only notifier. Keep a comparator gametest.
 
-### Lane 3: Blocks, block entities, storage, and automation adapters
-Owns: `block/*StackBlock`, `blockentity/*` (`StackBlockEntity`, `StorageStackBE`, `SinglesStackBE`, `BarStackBE`, `StoragePile`, `StackRun`, `BarDropBatch`, `StackKey`, `StackItemStorage`), `ItemOps`, `StackPlacement`, Forge `RunItemHandler`, Fabric `FabricRunItemStorage`, `AutomationActor`. Tests: `StoragePileChecks`, `BarColumnChecks`, `SinglesColumnChecks`, `StackFoundationChecks`, `WorldEditChecks`, and the Fabric Transfer tests.
+### Lane 4: Server config and `/ss` commands
+Owns `ServerConfig`, `ServerLifecycle` (except the lane 3 warning), `SsCommand`, `RenderGalleryGenerator`, `ClientRenderCommands`, `en_us.json`, Forge `ForgeServerConfig`, Fabric `FabricServerConfig`, `TomlPolicyFile`, `ServerConfigMigration`. Tests: `ServiceAndConfigChecks`, `TomlPolicyChecks`, both loaders' `CapabilityAndPersistenceGameTests`.
 
-Order:
-1. Prot #2: attribute break-driven cleanup to the breaking player (bug, with a failing test).
-2. Dead #1 with Eff #1: one group-and-re-cut helper, without needless copies.
-3. Leg #5 with LD #2, then Eff #2 and LD #3.
-4. Exp #3, Guard #2, Mag #8, Org #7.
-5. Org #1: the `StackBlock` base class.
+1. Leg #1: drop `Keys`, and make `ListSetting` a `Setting`. Then Dead #4: one entry normalizer.
+2. LD #2 (`ServerLifecycle.reloadPolicy`), Guard #5, Log #1, Log #6, and the `ServerLifecycle.starting` part of Leg #2.
+3. Org #4: fold `TomlPolicyFile` into `FabricServerConfig`. Then Log #5.
+4. Log #4.
+5. Dead #2, Mag #1, and the server and command parts of Eff #3.
+6. Test #4 (delete the four duplicate loader tests) and Test #6.
+7. Jdoc #4 entries: `FabricServerConfig.start`, `ServerConfig.settings`/`Settings.defaults`, `SsCommand.register`, `ClientRenderCommands.register`. Jdoc #1 entry in `ServiceAndConfigChecks`.
+8. Guard answer 2: remove the type/spec filter in `ForgeServerConfig.queuePublication`, because Forge posts config events only for configs the mod registered, and it registers only `SPEC`.
 
-Leg #5 renames methods that `ClientGestureChecks` calls. Edit those call sites after lane 1 has finished rewriting that file, or hand them to lane 1.
+### Lane 5: Networking and platform services
+Owns Forge `ForgeNetworking`, `ForgePacketHandlers`, `ForgePlatformServices`, Fabric `FabricNetworking`, `FabricClientNetworking`, `FabricPlatformServices`, common `PlatformServices`, `GestureStatePkt`, `ConfigSyncPkt`.
 
-`StackRun`'s growth gate (Org #2) is wave 2 work, not this lane's.
+1. Exp #3 (final Forge channel), then Org #5 (fold `ForgePacketHandlers` into `ForgeNetworking`).
+2. Exp #2: Fabric typed packets, with the config broadcast left on the raw buffer.
+3. Net #1, together with the disconnect-key half of Mag #2. Then the `"unknown"` half of Mag #2, which also edits one line in `ServiceAndConfigChecks`; coordinate with lane 4.
+4. The Fabric broadcast forwarder part of Leg #2. Guard #6.
+5. Jdoc #4 entries for `GestureStatePkt` and `ConfigSyncPkt`.
 
-### Lane 4: Client rendering and measurement
-Owns: `CubeRenderHelper`, the block entity renderers (`BarStackBER` and others), `ModelMeasurement`, `ClientRenderPlatform`, `CubeGrid`, `*CubeIdx` (constants and `footprintsOverlap`), Forge `ModelMeasurer`, `ForgeRenderPlatform`, Fabric `FabricModelMeasurer`, `FabricClientRendering`.
+### Lane 6: Client rendering and measurement
+Owns `CubeRenderHelper`, `StorageStackBER`, `SinglesStackBER`, `BarStackBER`, `BarTextureStore`, `ItemRenderOverrides`, `OverrideJsonCodec`, `AutoRenderProfiles`, `ModelMeasurement`, `ClientRenderPlatform`, Forge `ForgeModelMeasurer`, Fabric `FabricModelMeasurer`. Tests: `RenderOverrideChecks`, plus a new headless check class for Test #3.
 
-Order:
-1. Mag #2, #3.
-2. Exp #2, Exp #4.
-3. MLO #3.
-4. Mag #1.
-5. Guard #6 (`ModelMeasurer` half), Rein #3.
+1. Exp #1: one common measurement through vanilla's item renderer. Run its confirmation check before replacing the Forge probe.
+2. Dead #3, Dead #8, Dead #9.
+3. Guard #3, Mag #4, Log #2.
+4. Eff #3, the `ItemRenderOverrides.installedNamespaces` part.
+5. Test #3.
 
-There are no gametests. The owner checks the result visually in MultiMC.
+There are no gametests for drawing. The owner checks the result visually in MultiMC.
 
-### Lane 5: Render overrides, commands, and player text
-Owns: `ItemRenderOverrides`, `OverrideJsonCodec`, `BarTextureStore`, `AutoRenderProfiles`, `ClientRenderCommands`, `SsCommand`, `SsHelp`, `RenderGalleryGenerator`, `en_us.json`.
+## Wave 2
 
-Order:
-1. Log #1: never overwrite an unreadable override file. This is the data-loss bug, and the owner decides whether malformed entries are preserved.
-2. Rein #2.
-3. Mag #4, #6 with Guard #5.
-4. Mag #5, #7.
-5. Org #5, Exp #5.
-6. Mag #9.
-7. Jdoc #2 (owner decision on list order).
+### Lane 7: Forge use-first denial
+Depends on lanes 1 and 2. Owns `ForgeStackInteractionEvents`.
 
-### Lane 6: Platform services, networking transport, lifecycle, protection adapters
-Owns: `PlatformServices`, Forge `ForgePlatformServices` and Forge `SomeStacks`, Fabric `FabricPlatformServices`, `FabricNetworking`, `SomeStacksFabric`, `SomeStacksFabricClient`, `ServerLifecycle`, `PlayerReach`, `ViewRay`, `ForgeEditAuthority`, `FabricEditAuthority`, `FtbChunksProtection`.
+1. Corr #2: deny item use on the server for the stack clicks the client claims, using lane 1's `StackGestures.claimsBlockClick`.
 
-Order:
-1. Net #3: encode the policy broadcast once.
-2. Exp #1: player reach through the platform backend.
-3. Log #2, #3.
-4. Prot #3.
-5. Net #2 (owner decision).
-6. LD #1: after the owner's in-game check on Fabric. It adds one client mixin.
+### Lane 8: Loader wiring and names
+Depends on lanes 1, 4, and 5. Owns the loader entry points and client setup classes (`SomeStacks`, `SomeStacksFabric`, `SomeStacksFabricClient`, Forge and Fabric `*ClientRendering`), `ForgeRegistry`, and, for the moves only, `ForgeClientEvents`, `FabricClientEvents`, `FabricClientNetworking`.
 
-### Lane 7: Build
-Owns: each `mod.gradle`, `gradle.properties`, loader metadata, and `orientation-build.md`. The managed Gradle files and shared build instructions belong to modkit.
+1. MLO #1: matching file names and placement of the loader jobs on both loaders.
+2. Jdoc #5 (Forge entry summary) and Jdoc #4 (`ForgeRegistry.init`).
+3. Test #5: logout tests through each loader's real logout event. This edits `InteractionChecks.stateAndLogout` (lane 2's file) and `ServiceAndConfigChecks` (lane 4's file), now that both are done.
 
-Order:
-1. Keep mod-owned build companions consistent with the managed environment; shared-tooling findings belong in modkit.
-2. Build #5, #6.
-3. Build #3.
-4. Build #7 (the owner deletes the files).
-5. Build #1, #2, #4 (owner decisions).
-6. Lane 2's night-config line, once lane 2 has moved the code.
+### Lane 9: Bar Stacks as a chunk-baked model
+Depends on lanes 3, 6, and 8. Owns `BarStackBER`, `BarStackBlock`'s render shape, the Bar block model files, and the renderer registration in the loader client setup classes.
+
+1. Eff #2. The loader API names in it are recalled, so confirm them against this checkout's Forge and Fabric versions first. Measure the frame rate before and after.
+
+## Not in a lane
+
+- Test #1 is a modkit change: `tools/validation.ps1` is managed. Add the second Fabric GameTest run with `-PwithCommonProtectionApi=true` in `../modkit`. Until that arrives, the owner does not run `ProtectionApiGameTests` by hand.
+- Log open question 1 (whether a Forge dedicated server's console shows `/ss` feedback as raw lang keys) is still unanswered. Check it on a dedicated server before acting.
 
 Every item follows this checkout's staged change workflow; the owner retains manual play-testing.
-
-## Wave 2: core refactor and test scaffolding, parallel
-
-### Lane 8: One growth gate and one deposit/extract path
-Depends on lanes 1, 2, 3, and 6. Owns: `StackInteractions`, `StackSounds`, `StackRun`, `WorldEdits`, `BlockType`, `CommonRegistry`, the sound registration in Forge `ModRegistry` and Fabric `FabricRegistry`, `ViewRay`, the `*CubeIdx` box functions, and the block entity deposit and extract methods.
-
-Order:
-1. Org #2 with Leg #4, then Prot #1: one growth and placement gate. The owner decides the player build-ability rule.
-2. Guard #1: one owner per precondition.
-3. Org #4: shared targeting.
-4. MLO #5: the sound enum.
-5. Org #3 with Org #6: one deposit and one extract path, with `StackSounds` folded in. The owner decides whether the sound volume moves to `sounds.json`.
-
-Every click must keep its current outcome, per `code-review-decisions.md`.
-
-### Lane 9: Test scaffolding and standalone tests
-Depends on lanes 2 and 3. Owns test source only, outside the files lane 8 edits: `GameTestScaffold`, `CapabilityAndPersistenceChecks` and both loaders' `CapabilityAndPersistenceGameTests`, `ItemOpsChecks`, `StackSortChecks`, the comparator checks, `PolicyParityChecks`, and the Fabric GameTest metadata plus the dynamic holder list in `fabric/mod.gradle` (coordinate with lane 7).
-
-Order:
-1. Test #9: the settings helper, plus replacing the adaptive `maxHeight() > 1 ? 2 : 1` expectations. Lane 8's Org #2 deletes `maxHeight()` after this.
-2. Test #3.
-3. Test #7.
-4. Test #6 (owner decision).
-5. Jdoc #1.
-6. Mag #10 (the gametest imports).
-
-## Wave 3: after lane 8, parallel
-
-### Lane 10: Loader renames and folds
-Owns the Forge and Fabric wiring files being renamed or folded, `somestacks.mixins.json`, and `StackBlockEntityMixin`.
-
-Order:
-1. MLO #4 with Org #8. The owner decides whether this happens in this checkout only or in every release checkout.
-2. MLO #6.
-3. Rein #4 (owner decision).
-4. The Jdoc #5 entries for the Forge handlers and the Fabric entry points it touches.
-
-Lane 11 switches the Forge gametest holders off `SomeStacks.MODID` first, then lane 10 deletes `SomeStacks.MODID`.
-
-### Lane 11: Real-trigger tests
-Owns gametest source.
-
-Order:
-1. Test #1, which builds on lane 9's helper.
-2. Test #2.
-3. Test #4.
-4. Test #5 (move the duplicated loader scenarios into common).
-
-This lane also writes the regression tests that lanes 1, 3, and 8 did not already write.
-
-### Lane 12: Javadoc and forwarder sweep
-Owns the common production files that lane 10 does not.
-
-Order:
-1. Jdoc #3, #4, and the remaining Jdoc #5 entries.
-2. Leg #6.
-3. Guard #4 (optional).
-4. Net #1 (owner decision on the update tag).
-
-## Not scheduled
-- Rein #1 was rejected.
-- Build #1's mixin `compatibilityLevel` and JSR 305 parts are accepted decisions.

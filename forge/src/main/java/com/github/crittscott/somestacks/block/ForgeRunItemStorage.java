@@ -43,13 +43,13 @@ public final class ForgeRunItemStorage implements IItemHandler {
         if (simulate) {
             accepted = run.insertAt(slot, stack, true);
         } else {
-            if (!RunEdit.begin()) {
+            if (!StackRun.beginAutomationEdit()) {
                 return stack;
             }
             try {
                 accepted = run.insertAt(slot, stack, false);
             } finally {
-                RunEdit.end();
+                StackRun.endAutomationEdit();
             }
         }
         if (accepted == 0) {
@@ -71,13 +71,13 @@ public final class ForgeRunItemStorage implements IItemHandler {
         if (simulate) {
             return run.extract(slot, amount, true);
         }
-        if (!RunEdit.begin()) {
+        if (!StackRun.beginAutomationEdit()) {
             return ItemStack.EMPTY;
         }
         try {
             return run.extract(slot, amount, false);
         } finally {
-            RunEdit.end();
+            StackRun.endAutomationEdit();
         }
     }
 

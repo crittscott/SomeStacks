@@ -1,39 +1,69 @@
 package com.github.crittscott.somestacks.network;
 
 import com.github.crittscott.somestacks.SomeStacksCommon;
+import com.github.crittscott.somestacks.client.ForgeClientNetworking;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 import java.util.Optional;
+import java.util.function.Supplier;
 
 /**
- * The mod's single channel and the packet registrations on it. Client and server must agree on the
- * protocol version exactly, so both accept only their own, and the mod is required on both sides.
+ * The mod's single channel, the packet registrations on it, and their thread and side adapters.
+ * Client and server must agree on the protocol version exactly, so both accept only their own, and
+ * the mod is required on both sides.
  */
 public final class ForgeNetworking {
-    private ForgeNetworking() {}
-
     private static final int CONFIG_SYNC_ID = 1;
     private static final int GESTURE_STATE_ID = 0;
     private static final String PROTOCOL = String.valueOf(SomeStacksCommon.PROTOCOL_VERSION);
-    public static SimpleChannel CHANNEL;
+
+    /** The mod's channel. Declared after {@link #PROTOCOL}, which its builder reads. */
+    public static final SimpleChannel CHANNEL =
+            NetworkRegistry.ChannelBuilder.named(
+                            new ResourceLocation(SomeStacksCommon.MODID, "main"))
+                    .networkProtocolVersion(() -> PROTOCOL)
+                    .clientAcceptedVersions(PROTOCOL::equals)
+                    .serverAcceptedVersions(PROTOCOL::equals)
+                    .simpleChannel();
+
+    private ForgeNetworking() {}
 
     /**
-     * Creates the channel and registers both messages; runs once from the mod constructor, before
-     * any connection exists, and must precede every {@link #CHANNEL} use.
+     * Applies a policy snapshot on the client thread; the client-only settings class is reached
+     * only on a client.
      */
-    public static void init() {
-        CHANNEL =
-                NetworkRegistry.ChannelBuilder.named(
-                                new ResourceLocation(SomeStacksCommon.MODID, "main"))
-                        .networkProtocolVersion(() -> PROTOCOL)
-                        .clientAcceptedVersions(PROTOCOL::equals)
-                        .serverAcceptedVersions(PROTOCOL::equals)
-                        .simpleChannel();
+    private static void handleConfigSync(
+            ConfigSyncPkt msg, Supplier<NetworkEvent.Context> context) {
+        NetworkEvent.Context ctx = context.get();
+        ctx.enqueueWork(() ->
+                DistExecutor.unsafeRunWhenOn(
+                        Dist.CLIENT, () -> () -> ForgeClientNetworking.applyServerSettings(msg)));
+        ctx.setPacketHandled(true);
+    }
 
+    /** Records the sender's gesture state on the server thread. */
+    private static void handleGestureState(
+            GestureStatePkt msg, Supplier<NetworkEvent.Context> context) {
+        NetworkEvent.Context ctx = context.get();
+        ctx.enqueueWork(() -> {
+            ServerPlayer sender = ctx.getSender();
+            if (sender != null) {
+                GestureStatePkt.handleServer(msg, sender);
+            }
+        });
+        ctx.setPacketHandled(true);
+    }
+
+    /** Registers both messages on {@link #CHANNEL}; runs once from the mod constructor. */
+    public static void init() {
         Optional<NetworkDirection> toServer = Optional.of(NetworkDirection.PLAY_TO_SERVER);
         Optional<NetworkDirection> toClient = Optional.of(NetworkDirection.PLAY_TO_CLIENT);
 
@@ -42,14 +72,14 @@ public final class ForgeNetworking {
                 GestureStatePkt.class,
                 GestureStatePkt::encode,
                 GestureStatePkt::decode,
-                ForgePacketHandlers::handleGestureState,
+                ForgeNetworking::handleGestureState,
                 toServer);
         CHANNEL.registerMessage(
                 CONFIG_SYNC_ID,
                 ConfigSyncPkt.class,
                 ConfigSyncPkt::encode,
                 ConfigSyncPkt::decode,
-                ForgePacketHandlers::handleConfigSync,
+                ForgeNetworking::handleConfigSync,
                 toClient);
     }
 }

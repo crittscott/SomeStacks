@@ -10,10 +10,32 @@ import javax.annotation.Nullable;
  * Which stack gesture a right-click makes, from the inputs both sides know: the Stack Modifier,
  * sneaking, the selected mode, the main-hand item, and the clicked block's stack type. The server
  * actions and the client's local claim both ask these, so the client consumes exactly the clicks
- * the server acts on. Targeting inside a stack is the server's alone.
+ * the server acts on. Targeting inside a stack is the server's alone. {@link #claimsBlockClick}
+ * combines the block-click gestures into the one verdict a click handler asks.
  */
 public final class StackGestures {
     private StackGestures() {}
+
+    /**
+     * Whether a right-click on a block makes a stack gesture, so the clicking side takes it from
+     * the block's and the held item's own use: a permanence toggle, a torch rotation, a modified
+     * item click (on any block, since the server may deposit into a neighbor or place), or an
+     * extraction from a stack.
+     *
+     * @param clicked the clicked block's stack type, or null for any other block
+     */
+    public static boolean claimsBlockClick(
+            boolean modifierDown,
+            StackMode mode,
+            boolean sneaking,
+            ItemStack held,
+            @Nullable BlockType clicked) {
+        return togglesPermanence(modifierDown, mode, held, clicked)
+                || rotatesBlock(sneaking, held, clicked)
+                || rotatesItem(sneaking, held, clicked)
+                || modifiedItemClick(modifierDown, mode, sneaking, held)
+                || (clicked != null && extracts(modifierDown, sneaking));
+    }
 
     /** An unmodified, nonsneaking click on a stack extracts the targeted contents. */
     public static boolean extracts(boolean modifierDown, boolean sneaking) {

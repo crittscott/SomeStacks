@@ -151,54 +151,25 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The storage column of a slot, the identity a vertical shift works along.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#freshBlockSupports(int,boolean%5B%5D)" class="member-name-link">freshBlockSupports</a><wbr>(int&nbsp;index,
- boolean[]&nbsp;seamBelow)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Whether a prospective Singles Stack could support an item at <code>index</code>.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#indexFromColumn(int,int)" class="member-name-link">indexFromColumn</a><wbr>(int&nbsp;storageColumn,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#indexFromColumn(int,int)" class="member-name-link">indexFromColumn</a><wbr>(int&nbsp;storageColumn,
  int&nbsp;y)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The slot holding the cell at <code>y</code> in a storage column.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isGrounded(int,com.github.crittscott.somestacks.util.StackItemStorage,int,boolean%5B%5D)" class="member-name-link">isGrounded</a><wbr>(int&nbsp;index,
- <a href="StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a>&nbsp;handler,
- int&nbsp;blockRotation,
- boolean[]&nbsp;seamBelow)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Whether a cell has support.</div>
-</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isGroundedIn(boolean%5B%5D,int,int,boolean%5B%5D)" class="member-name-link">isGroundedIn</a><wbr>(boolean[]&nbsp;occupancy,
- int&nbsp;index,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isGrounded(int,java.util.function.IntPredicate,int,boolean%5B%5D)" class="member-name-link">isGrounded</a><wbr>(int&nbsp;index,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a>&nbsp;occupied,
  int&nbsp;blockRotation,
  boolean[]&nbsp;seamBelow)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Applies <a href="#isGrounded(int,com.github.crittscott.somestacks.util.StackItemStorage,int,boolean%5B%5D)"><code>isGrounded(int, com.github.crittscott.somestacks.util.StackItemStorage, int, boolean[])</code></a> to an occupancy snapshot rather than live slots.</div>
+<div class="block">Whether cell <code>index</code> has support, the one Singles support rule.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#seamSupports(int,int,boolean%5B%5D)" class="member-name-link">seamSupports</a><wbr>(int&nbsp;index,
- int&nbsp;blockRotation,
- boolean[]&nbsp;seamBelow)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Whether the top layer beneath a block occupies the visual column containing <code>index</code>.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storageColumnFromVisual(int,int)" class="member-name-link">storageColumnFromVisual</a><wbr>(int&nbsp;visualColumn,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storageColumnFromVisual(int,int)" class="member-name-link">storageColumnFromVisual</a><wbr>(int&nbsp;visualColumn,
  int&nbsp;blockRotation)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The storage column a visual column occupies under a block rotation, the inverse of <a href="#visualColumnFromStorage(int,int)"><code>visualColumnFromStorage(int, int)</code></a>.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#supportedBy(int,int,com.github.crittscott.somestacks.util.StackItemStorage,int)" class="member-name-link">supportedBy</a><wbr>(int&nbsp;index,
- int&nbsp;blockRotation,
- <a href="StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a>&nbsp;below,
- int&nbsp;belowRotation)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Reads the top cell beneath a bottom-layer cell in the same visual column.</div>
+<div class="block">The storage column a visual column occupies under a block rotation, the inverse of <a href="#visualColumnFromStorage(int,int)"><code>visualColumnFromStorage(int, int)</code></a>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean[]</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#topLayerOccupancy(com.github.crittscott.somestacks.util.StackItemStorage,int)" class="member-name-link">topLayerOccupancy</a><wbr>(<a href="StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a>&nbsp;handler,
@@ -336,47 +307,17 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="freshBlockSupports(int,boolean[])">
-<h3>freshBlockSupports</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">freshBlockSupports</span><wbr><span class="parameters">(int&nbsp;index,
- boolean[]&nbsp;seamBelow)</span></div>
-<div class="block">Whether a prospective Singles Stack could support an item at <code>index</code>. Since all of its
- slots are still empty, only the bottom layer can be supported. It is grounded when there is
- no Singles Stack below; otherwise its visual column must be occupied in <code>seamBelow</code>.
- New blocks are unrotated, so <code>index</code> is already in the visual frame.</div>
-</section>
-</li>
-<li>
-<section class="detail" id="isGrounded(int,com.github.crittscott.somestacks.util.StackItemStorage,int,boolean[])">
+<section class="detail" id="isGrounded(int,java.util.function.IntPredicate,int,boolean[])">
 <h3>isGrounded</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isGrounded</span><wbr><span class="parameters">(int&nbsp;index,
- <a href="StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a>&nbsp;handler,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a>&nbsp;occupied,
  int&nbsp;blockRotation,
+ @Nullable
  boolean[]&nbsp;seamBelow)</span></div>
-<div class="block">Whether a cell has support. Cells above the bottom consult the cell beneath them in the same
- storage column. The bottom layer consults <code>seamBelow</code>, the top-layer occupancy of the
- Singles Stack underneath. A null seam means there is no Singles Stack below, so the bottom
- layer is grounded.</div>
-</section>
-</li>
-<li>
-<section class="detail" id="isGroundedIn(boolean[],int,int,boolean[])">
-<h3>isGroundedIn</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isGroundedIn</span><wbr><span class="parameters">(boolean[]&nbsp;occupancy,
- int&nbsp;index,
- int&nbsp;blockRotation,
- boolean[]&nbsp;seamBelow)</span></div>
-<div class="block">Applies <a href="#isGrounded(int,com.github.crittscott.somestacks.util.StackItemStorage,int,boolean%5B%5D)"><code>isGrounded(int, com.github.crittscott.somestacks.util.StackItemStorage, int, boolean[])</code></a> to an occupancy snapshot rather than live slots. Column insertion
- uses this to validate a proposed placement without mutating inventory.</div>
-</section>
-</li>
-<li>
-<section class="detail" id="seamSupports(int,int,boolean[])">
-<h3>seamSupports</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">seamSupports</span><wbr><span class="parameters">(int&nbsp;index,
- int&nbsp;blockRotation,
- boolean[]&nbsp;seamBelow)</span></div>
-<div class="block">Whether the top layer beneath a block occupies the visual column containing <code>index</code>.</div>
+<div class="block">Whether cell <code>index</code> has support, the one Singles support rule. A cell above the bottom
+ layer rests on the cell beneath it in the same storage column, read through <code>occupied</code>.
+ A bottom-layer cell rests on <code>seamBelow</code>, the top-layer occupancy in visual columns of
+ the Singles Stack underneath, or on the world when that is null.</div>
 </section>
 </li>
 <li>
@@ -386,16 +327,6 @@ loadScripts(document, 'script');</script>
  int&nbsp;blockRotation)</span></div>
 <div class="block">The storage column a visual column occupies under a block rotation, the inverse of <a href="#visualColumnFromStorage(int,int)"><code>visualColumnFromStorage(int, int)</code></a>. The four rotations form a cycle, so the inverse of <code>r</code> is
  <code>(4 - r) % 4</code>.</div>
-</section>
-</li>
-<li>
-<section class="detail" id="supportedBy(int,int,com.github.crittscott.somestacks.util.StackItemStorage,int)">
-<h3>supportedBy</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">supportedBy</span><wbr><span class="parameters">(int&nbsp;index,
- int&nbsp;blockRotation,
- <a href="StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a>&nbsp;below,
- int&nbsp;belowRotation)</span></div>
-<div class="block">Reads the top cell beneath a bottom-layer cell in the same visual column.</div>
 </section>
 </li>
 <li>

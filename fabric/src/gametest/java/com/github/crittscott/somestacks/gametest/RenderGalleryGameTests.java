@@ -9,7 +9,8 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * The render-gallery world builder: that a queued gallery lays out its floor and rows as described
  * and reports the totals it finished with, spread across ticks by the configured placement limit.
- * Also the render tools' client file: the user override file that {@code /ss write changed} saves.
+ * Also the render tools' client data: the user override file that {@code /ss write changed} saves,
+ * override layer precedence, and Bar texture mapping files.
  */
 public final class RenderGalleryGameTests implements FabricGameTest {
     /**
@@ -39,6 +40,12 @@ public final class RenderGalleryGameTests implements FabricGameTest {
         RenderGalleryChecks.galleryItemsAreInIdOrderWithoutDeniedItems(helper);
     }
 
+    /** See {@link RenderOverrideChecks#barMappingFilesParseTintsAndKeepGoodEntries}. */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void barMappingFilesParseTintsAndKeepGoodEntries(GameTestHelper helper) {
+        RenderOverrideChecks.barMappingFilesParseTintsAndKeepGoodEntries(helper);
+    }
+
     /** See {@link RenderOverrideChecks#malformedFieldsKeepTheEntrysValidFields}. */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void malformedFieldsKeepTheEntrysValidFields(GameTestHelper helper) {
@@ -54,5 +61,11 @@ public final class RenderGalleryGameTests implements FabricGameTest {
             GameTestHelper helper) {
         RenderOverrideChecks.userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries(
                 helper);
+    }
+
+    /** See {@link RenderOverrideChecks#userOverrideBeatsPackOverrideUntilReset}. */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void userOverrideBeatsPackOverrideUntilReset(GameTestHelper helper) {
+        RenderOverrideChecks.userOverrideBeatsPackOverrideUntilReset(helper);
     }
 }

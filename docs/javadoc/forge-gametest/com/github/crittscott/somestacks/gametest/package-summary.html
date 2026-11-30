@@ -91,9 +91,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="CapabilityAndPersistenceGameTests.html" title="class in com.github.crittscott.somestacks.gametest">CapabilityAndPersistenceGameTests</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">The automation surface and the saved state behind it: the item handler exposed on every side, a
- run advertising its reachable headroom, and each type's update tag round-tripping the contents
- and presentation state it is responsible for.</div>
+<div class="block">The automation surface and the saved state behind it: the item handler exposed on every side,
+ each type's update tag round-tripping the contents and presentation state it is responsible for,
+ and the world policy that native Forge config persists and reloads.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="ClientCallbackChecks.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
@@ -109,8 +109,8 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ClientGestureChecks.html" title="class in com.github.crittscott.somestacks.gametest">ClientGestureChecks</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">Client decision and state checks with explicit hit classification, runnable without a client
- singleton.</div>
+<div class="block">Checks of the click decisions and state sync in <code>ClientGestures</code>, runnable without a client
+ singleton: air clicks state whether the crosshair is on a block instead of reading it.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="ClientUpdateChecks.html" title="class in com.github.crittscott.somestacks.gametest">ClientUpdateChecks</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
@@ -124,7 +124,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="ForgeGameTestSupport.html" title="class in com.github.crittscott.somestacks.gametest">ForgeGameTestSupport</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Forge-native scaffolding for the GameTests: the unprefixed template name, the shared fake player,
- the real block-use click, and <code>IItemHandler</code> capability access.</div>
+ the real block-use click, the real logout event, and <code>IItemHandler</code> capability access.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest">GameTestScaffold</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
@@ -172,8 +172,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="RenderOverrideChecks.html" title="class in com.github.crittscott.somestacks.gametest">RenderOverrideChecks</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">The client's own render-override file, <code>config/somestacks/item_overrides.json</code>, driven
- through the handlers <code>/ss item</code> and <code>/ss write changed</code> call.</div>
+<div class="block">Client render data rules.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="ServiceAndConfigChecks.html" title="class in com.github.crittscott.somestacks.gametest">ServiceAndConfigChecks</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
@@ -212,14 +211,18 @@ loadScripts(document, 'script');</script>
  when a pile fills, capability insertion addressing the specified slot, obstruction refusing
  growth, and settling consolidating, packing, and sorting.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="WorldEditChecks.html" title="class in com.github.crittscott.somestacks.gametest">WorldEditChecks</a></div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="UseFirstGameTests.html" title="class in com.github.crittscott.somestacks.gametest">UseFirstGameTests</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">Forge's <code>onItemUseFirst</code> hook against stack gestures.</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="WorldEditChecks.html" title="class in com.github.crittscott.somestacks.gametest">WorldEditChecks</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">World edits and their notifications, observed through the world's native game-event dispatcher,
  and the rules that keep a gesture or automation from writing where it should not: build height,
  entity obstruction, the world border, and waterlogging.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="WorldEditChecks.EventProbe.html" title="class in com.github.crittscott.somestacks.gametest">WorldEditChecks.EventProbe</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="WorldEditChecks.EventProbe.html" title="class in com.github.crittscott.somestacks.gametest">WorldEditChecks.EventProbe</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Records placement, destruction, and change events at one position and unregisters at the end
  of the check.</div>
 </div>

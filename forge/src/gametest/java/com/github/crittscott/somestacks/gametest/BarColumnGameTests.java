@@ -1,26 +1,11 @@
 package com.github.crittscott.somestacks.gametest;
 
-import static com.github.crittscott.somestacks.gametest.GameTestScaffold.ORIGIN;
-import static com.github.crittscott.somestacks.gametest.GameTestScaffold.check;
-import static com.github.crittscott.somestacks.gametest.GameTestScaffold.firstBarItem;
-import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeBar;
-import static com.github.crittscott.somestacks.gametest.GameTestScaffold.seedSlot;
-
-import com.github.crittscott.somestacks.ForgeRegistry;
 import com.github.crittscott.somestacks.SomeStacksCommon;
-import com.github.crittscott.somestacks.block.BarStackBE;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
-
-import java.util.function.Consumer;
 
 /**
  * Bar support and collapse in a live level: item validity, grounding at the bottom of a column,
@@ -201,58 +186,5 @@ public final class BarColumnGameTests {
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
         BarColumnChecks.comparatorFollowsAColumnLosingABlock(helper);
-    }
-
-    /**
-     * Forge event fixture: cancel BlockEvent.BreakEvent only at the lower Bar block, seed a chain
-     * of eight supported bars below one dependent upper bar, then extract the bottom support. The
-     * lower block remains empty while the dependent upper block disappears.
-     *
-     * <p>To check manually, configure a protection mod to deny the automation actor's removal at
-     * the lower position while allowing the player's extraction and upper removal. Build the same
-     * one-bar-per-layer support chain and plain-extract its bottom bar. Exact native veto setup
-     * requires an event listener when the protection mod cannot express those permissions.
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void refusedRemovalStillLetsTheBarsAboveComeDown(GameTestHelper helper) {
-        BarStackBE lower = placeBar(helper, ORIGIN);
-        BarStackBE upper = placeBar(helper, ORIGIN.above());
-        Item barItem = firstBarItem();
-        BlockPos lowerPos = lower.getBlockPos();
-        BlockPos upperPos = upper.getBlockPos();
-
-        // One bar per layer, each resting on the one below, so slot 0 carries the whole column and
-        // the seam the upper block stands on is the top of that chain.
-        int slot = 0;
-        seedSlot(lower.getItems(), slot, new ItemStack(barItem));
-        for (int layer = 1; layer < 8; layer++) {
-            slot = BarColumnChecks.firstSupportedBy(slot, layer * 8, (layer + 1) * 8);
-            seedSlot(lower.getItems(), slot, new ItemStack(barItem));
-        }
-        seedSlot(
-                upper.getItems(),
-                BarColumnChecks.firstSeamSupportedBy(slot - 56),
-                new ItemStack(barItem));
-
-        Consumer<BlockEvent.BreakEvent> denyLower =
-                event -> {
-                    if (event.getPos().equals(lowerPos)) {
-                        event.setCanceled(true);
-                    }
-                };
-
-        MinecraftForge.EVENT_BUS.addListener(denyLower);
-        try {
-            lower.extractAt(0, null);
-        } finally {
-            MinecraftForge.EVENT_BUS.unregister(denyLower);
-        }
-
-        helper.assertBlockPresent(ForgeRegistry.BAR_STACK_BLOCK.get(), ORIGIN);
-        check(lower.isEmpty(), "The kept block held on to its bars");
-        check(
-                helper.getLevel().getBlockEntity(upperPos) == null,
-                "The block above a kept block was not brought down");
-        helper.succeed();
     }
 }

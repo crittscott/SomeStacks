@@ -12,7 +12,8 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 /**
  * The render-gallery world builder: that a queued gallery lays out its floor and rows as described
  * and reports the totals it finished with, spread across ticks by the configured placement limit.
- * Also the render tools' client file: the user override file that {@code /ss write changed} saves.
+ * Also the render tools' client data: the user override file that {@code /ss write changed} saves,
+ * override layer precedence, and Bar texture mapping files.
  */
 @GameTestHolder(SomeStacksCommon.MODID)
 @PrefixGameTestTemplate(false)
@@ -47,6 +48,12 @@ public final class RenderGalleryGameTests {
         RenderGalleryChecks.galleryItemsAreInIdOrderWithoutDeniedItems(helper);
     }
 
+    /** See {@link RenderOverrideChecks#barMappingFilesParseTintsAndKeepGoodEntries}. */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
+    public static void barMappingFilesParseTintsAndKeepGoodEntries(GameTestHelper helper) {
+        RenderOverrideChecks.barMappingFilesParseTintsAndKeepGoodEntries(helper);
+    }
+
     /** See {@link RenderOverrideChecks#malformedFieldsKeepTheEntrysValidFields}. */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void malformedFieldsKeepTheEntrysValidFields(GameTestHelper helper) {
@@ -62,5 +69,11 @@ public final class RenderGalleryGameTests {
             GameTestHelper helper) {
         RenderOverrideChecks.userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries(
                 helper);
+    }
+
+    /** See {@link RenderOverrideChecks#userOverrideBeatsPackOverrideUntilReset}. */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
+    public static void userOverrideBeatsPackOverrideUntilReset(GameTestHelper helper) {
+        RenderOverrideChecks.userOverrideBeatsPackOverrideUntilReset(helper);
     }
 }

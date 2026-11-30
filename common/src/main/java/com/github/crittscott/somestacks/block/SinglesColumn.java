@@ -1,19 +1,13 @@
 package com.github.crittscott.somestacks.block;
 
-import com.github.crittscott.somestacks.CommonRegistry;
-import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BlockType;
-import com.github.crittscott.somestacks.util.SinglesCubeIdx;
-import com.github.crittscott.somestacks.util.StackPlacement;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
-import java.util.function.BooleanSupplier;
 
 import javax.annotation.Nullable;
 
@@ -21,10 +15,8 @@ import javax.annotation.Nullable;
  * A maximal contiguous vertical run of Singles Stacks, addressed as one inventory by automation.
  *
  * <p>Cells are a structure, not a bag: a slot index is a position and every item must rest on the
- * cell beneath it or on the seam with the Singles Stack below. So insertion places one item at the
- * cell it is given, and only where that cell is empty and supported, growing the column when the
- * cell lies in the block above it. Refusing an unsupported cell rather than choosing another is
- * what keeps a slot index meaning one place, and no placement can leave an item hanging in the air.
+ * cell beneath it or on the seam with the Singles Stack below. Insertion is {@link
+ * StackRun#insertAt}'s one item per named position.
  *
  * <p>Automation uses the same extraction behavior as the player: the target cell is emptied and its
  * visual column shifts down without drops or horizontal movement. Singles cannot use the Bar
@@ -40,14 +32,10 @@ public final class SinglesColumn extends StackRun<SinglesStackBE> {
 
     /**
      * Resolves the column containing {@code pos}, or {@code null} when that position holds no
-     * Singles Stack. Client-side levels never resolve a column: its bounds come from the server
-     * config.
+     * Singles Stack or no server run resolves; see {@link StackBlockEntity#itemRun()}.
      */
     @Nullable
     public static SinglesColumn at(Level level, BlockPos pos) {
-        if (level.isClientSide) {
-            return null;
-        }
         if (!(level.getBlockEntity(pos) instanceof SinglesStackBE be)) {
             return null;
         }
@@ -92,111 +80,6 @@ public final class SinglesColumn extends StackRun<SinglesStackBE> {
         markDirtyAt(level, pos, SinglesColumn::at);
     }
 
-    // Insertion
-
-    /**
-     * Inserts one item into only the named empty, supported cell, leaving the caller's stack
-     * unchanged. Admission and support are checked before insertion.
-     *
-     * <p>A slot in advertised headroom can grow the column only when height, enablement, space,
-     * obstruction, and the loader's automation edit authority permit it.
-     *
-     * @param simulate when true, evaluates current capacity and growth checks without storing or
-     *     growing
-     * @return the accepted item count, or the count currently acceptable when simulating; zero on
-     *     refusal
-     */
-    @Override
-    public int insertAt(int flatSlot, ItemStack stack, boolean simulate) {
-        if (stack.isEmpty() || !BlockType.SINGLES_STACK.admits(stack, null)) {
-            return 0;
-        }
-        if (flatSlot < 0 || flatSlot >= advertisedSlots() || !cellAccepts(flatSlot, null)) {
-            return 0;
-        }
-        if (simulate) {
-            return 1;
-        }
-        if (flatSlot >= totalSlots() && !grow(localSlot(flatSlot))) {
-            return 0;
-        }
-
-        ItemStack one = stack.copyWithCount(1);
-        return handlerOf(flatSlot).insertItem(localSlot(flatSlot), one, false).isEmpty() ? 1 : 0;
-    }
-
-    @Override
-    public InsertionTest insertionTest() {
-        BooleanSupplier growth = oncePerSweep(() -> canGrowSpace(null));
-        return (slot, stack) -> {
-            if (stack.isEmpty()
-                    || !BlockType.SINGLES_STACK.admits(stack, null)
-                    || slot < 0
-                    || slot >= advertisedSlots()) return 0;
-            return cellAccepts(slot, growth) ? 1 : 0;
-        };
-    }
-
-    /**
-     * Whether {@code flatSlot} could take an item as the column stands: the cell must be empty and
-     * the cell beneath it occupied, which for a bottom layer means the seam with the Singles Stack
-     * below, and for the bottom block of all means the world.
-     *
-     * <p>A cell in the block above the column is checked against the block growth would put there —
-     * empty, unrotated as a player's own placement is, standing on the column's current top layer —
-     * and against {@link #canGrowSpace} for automation and obstruction by the cell's shape. A
-     * simulation therefore cannot promise a cell the commit would refuse.
-     */
-    private boolean cellAccepts(int flatSlot, @Nullable BooleanSupplier growth) {
-        int blockIndex = flatSlot / SinglesStackBE.SLOTS;
-        int slot = localSlot(flatSlot);
-
-        if (blockIndex < blocks.size()) {
-            SinglesStackBE be = blocks.get(blockIndex);
-            if (!be.getItems().getStackInSlot(slot).isEmpty()) {
-                return false;
-            }
-            if (slot >= SinglesCubeIdx.LAYER_SIZE) {
-                return !be.getItems().getStackInSlot(slot - SinglesCubeIdx.LAYER_SIZE).isEmpty();
-            }
-            return seamSupports(blockIndex, slot, be.getRotation());
-        }
-
-        return slot < SinglesCubeIdx.LAYER_SIZE
-                && seamSupports(blockIndex, slot, 0)
-                && (growth == null ? canGrowSpace(null) : growth.getAsBoolean())
-                && WorldEdits.isUnobstructed(
-                        level, topPos().above(), SinglesCubeIdx.GRID.localShape(slot, 0));
-    }
-
-    /**
-     * Reads only the supporting top cell, matching visual columns across differently rotated
-     * blocks. The bottom block of the column stands on the world.
-     */
-    private boolean seamSupports(int blockIndex, int slot, int rotation) {
-        if (blockIndex == 0) {
-            return true;
-        }
-        SinglesStackBE below = blocks.get(blockIndex - 1);
-        return SinglesCubeIdx.supportedBy(slot, rotation, below.getItems(), below.getRotation());
-    }
-
-    /**
-     * Adds one block on top, attributing the automated placement to the level's automation actor.
-     */
-    private boolean grow(int slot) {
-        BlockPos above = topPos().above();
-        BlockState newStack =
-                StackPlacement.stateFor(CommonRegistry.SINGLES_STACK_BLOCK.get(), level, above);
-        if (!placeOnTop(null, newStack, SinglesCubeIdx.GRID.localShape(slot, 0))) {
-            return false;
-        }
-        SinglesStackBE grown = (SinglesStackBE) level.getBlockEntity(above);
-
-        blocks.add(grown);
-        return true;
-    }
-
     // Extraction
 
     /**
@@ -216,10 +99,9 @@ public final class SinglesColumn extends StackRun<SinglesStackBE> {
         }
 
         if (simulate) {
-            ItemStack taken = inSlot.copyWithCount(1);
-            return taken;
+            return inSlot.copyWithCount(1);
         }
 
-        return blocks.get(flatSlot / SinglesStackBE.SLOTS).extractAt(localSlot(flatSlot));
+        return blockOf(flatSlot).extractAt(localSlot(flatSlot), null);
     }
 }

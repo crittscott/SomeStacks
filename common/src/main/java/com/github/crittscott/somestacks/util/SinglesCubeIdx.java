@@ -2,6 +2,10 @@ package com.github.crittscott.somestacks.util;
 
 import com.github.crittscott.somestacks.block.SinglesStackBE;
 
+import java.util.function.IntPredicate;
+
+import javax.annotation.Nullable;
+
 /**
  * Geometry and slot indexing shared by Singles Stack rendering, collision, ray targeting, and
  * support.
@@ -37,53 +41,24 @@ public final class SinglesCubeIdx {
     public static final CubeGrid GRID = new CubeGrid(GRID_EDGE, CELL_PIXELS, 0, 4, 8, 12);
 
     /**
-     * Whether a prospective Singles Stack could support an item at {@code index}. Since all of its
-     * slots are still empty, only the bottom layer can be supported. It is grounded when there is
-     * no Singles Stack below; otherwise its visual column must be occupied in {@code seamBelow}.
-     * New blocks are unrotated, so {@code index} is already in the visual frame.
-     */
-    public static boolean freshBlockSupports(int index, boolean[] seamBelow) {
-        return index < LAYER_SIZE && (seamBelow == null || seamSupports(index, 0, seamBelow));
-    }
-
-    /**
-     * Whether a cell has support. Cells above the bottom consult the cell beneath them in the same
-     * storage column. The bottom layer consults {@code seamBelow}, the top-layer occupancy of the
-     * Singles Stack underneath. A null seam means there is no Singles Stack below, so the bottom
-     * layer is grounded.
+     * Whether cell {@code index} has support, the one Singles support rule. A cell above the bottom
+     * layer rests on the cell beneath it in the same storage column, read through {@code occupied}.
+     * A bottom-layer cell rests on {@code seamBelow}, the top-layer occupancy in visual columns of
+     * the Singles Stack underneath, or on the world when that is null.
      */
     public static boolean isGrounded(
-            int index, StackItemStorage handler, int blockRotation, boolean[] seamBelow) {
-        int[] xyz = GRID.xyzFromIndex(index);
-        int y = xyz[1];
-
-        if (y == 0) return seamBelow == null || seamSupports(index, blockRotation, seamBelow);
-
-        int belowIndex = indexFromColumn(columnFromIndex(index), y - 1);
-
-        return !handler.getStackInSlot(belowIndex).isEmpty();
-    }
-
-    /**
-     * Applies {@link #isGrounded} to an occupancy snapshot rather than live slots. Column insertion
-     * uses this to validate a proposed placement without mutating inventory.
-     */
-    public static boolean isGroundedIn(
-            boolean[] occupancy, int index, int blockRotation, boolean[] seamBelow) {
-        int y = GRID.xyzFromIndex(index)[1];
-
-        if (y == 0) return seamBelow == null || seamSupports(index, blockRotation, seamBelow);
-
-        return occupancy[indexFromColumn(columnFromIndex(index), y - 1)];
+            int index, IntPredicate occupied, int blockRotation, @Nullable boolean[] seamBelow) {
+        int y = index / LAYER_SIZE;
+        if (y == 0) {
+            return seamBelow == null || seamSupports(index, blockRotation, seamBelow);
+        }
+        return occupied.test(indexFromColumn(columnFromIndex(index), y - 1));
     }
 
     /**
      * Whether the top layer beneath a block occupies the visual column containing {@code index}.
      */
-    public static boolean seamSupports(int index, int blockRotation, boolean[] seamBelow) {
-        if (seamBelow == null) {
-            return false;
-        }
+    private static boolean seamSupports(int index, int blockRotation, boolean[] seamBelow) {
         return seamBelow[visualColumnFromStorage(columnFromIndex(index), blockRotation)];
     }
 
@@ -97,14 +72,6 @@ public final class SinglesCubeIdx {
                 visualColumn,
                 (CubeGrid.ROTATIONS - Math.floorMod(blockRotation, CubeGrid.ROTATIONS))
                         % CubeGrid.ROTATIONS);
-    }
-
-    /** Reads the top cell beneath a bottom-layer cell in the same visual column. */
-    public static boolean supportedBy(
-            int index, int blockRotation, StackItemStorage below, int belowRotation) {
-        int visualColumn = visualColumnFromStorage(columnFromIndex(index), blockRotation);
-        int belowColumn = storageColumnFromVisual(visualColumn, belowRotation);
-        return !below.getStackInSlot(indexFromColumn(belowColumn, TOP_LAYER_Y)).isEmpty();
     }
 
     /**

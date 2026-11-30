@@ -145,29 +145,16 @@ loadScripts(document, 'script');</script>
 <div class="block">Returns an empty seam used to continue a support cascade after a Bar Stack is removed.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#freshBlockSupports(int,boolean%5B%5D)" class="member-name-link">freshBlockSupports</a><wbr>(int&nbsp;index,
- boolean[]&nbsp;seamBelow)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isEWLayer(int)" class="member-name-link">isEWLayer</a><wbr>(int&nbsp;y)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Whether a prospective Bar Stack could support a bar at <code>index</code>.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isEWLayer(int)" class="member-name-link">isEWLayer</a><wbr>(int&nbsp;y)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Whether layer <code>y</code> lays its bars' long axes east-west, along X.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isGrounded(int,com.github.crittscott.somestacks.util.StackItemStorage,boolean%5B%5D)" class="member-name-link">isGrounded</a><wbr>(int&nbsp;index,
- <a href="StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a>&nbsp;handler,
- boolean[]&nbsp;seamBelow)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Whether a bar has support.</div>
-</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isGroundedIn(boolean%5B%5D,int,boolean%5B%5D)" class="member-name-link">isGroundedIn</a><wbr>(boolean[]&nbsp;occupancy,
- int&nbsp;index,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isGrounded(int,java.util.function.IntPredicate,boolean%5B%5D)" class="member-name-link">isGrounded</a><wbr>(int&nbsp;index,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a>&nbsp;occupied,
  boolean[]&nbsp;seamBelow)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Applies <a href="#isGrounded(int,com.github.crittscott.somestacks.util.StackItemStorage,boolean%5B%5D)"><code>isGrounded(int, com.github.crittscott.somestacks.util.StackItemStorage, boolean[])</code></a> to an occupancy snapshot rather than live slots.</div>
+<div class="block">Whether a bar at <code>index</code> has support, the one Bar support rule.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.phys.AABB</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#localBox(int)" class="member-name-link">localBox</a><wbr>(int&nbsp;index)</code></div>
@@ -207,20 +194,14 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns a bar's Z origin in model pixels from its within-layer Z index and layer.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#supportedBy(int,com.github.crittscott.somestacks.util.StackItemStorage)" class="member-name-link">supportedBy</a><wbr>(int&nbsp;index,
- <a href="StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a>&nbsp;supportingBlock)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean[]</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#topLayerOccupancy(com.github.crittscott.somestacks.util.StackItemStorage)" class="member-name-link">topLayerOccupancy</a><wbr>(<a href="StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a>&nbsp;handler)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Reads overlapping positions in the preceding layer, using a lower block for bottom cells.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean[]</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#topLayerOccupancy(com.github.crittscott.somestacks.util.StackItemStorage)" class="member-name-link">topLayerOccupancy</a><wbr>(<a href="StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a>&nbsp;handler)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns the top layer's occupancy, which is the supporting seam for the Bar Stack above.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int[]</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#xyzFromIndex(int)" class="member-name-link">xyzFromIndex</a><wbr>(int&nbsp;idx)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int[]</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#xyzFromIndex(int)" class="member-name-link">xyzFromIndex</a><wbr>(int&nbsp;idx)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Converts a slot index to its within-layer X and Z indexes and its bottom-based layer index.</div>
 </div>
 </div>
@@ -263,17 +244,6 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="freshBlockSupports(int,boolean[])">
-<h3>freshBlockSupports</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">freshBlockSupports</span><wbr><span class="parameters">(int&nbsp;index,
- @Nullable
- boolean[]&nbsp;seamBelow)</span></div>
-<div class="block">Whether a prospective Bar Stack could support a bar at <code>index</code>. Since all of its slots
- are still empty, only the bottom layer can be supported. It is grounded when there is no Bar
- Stack below; otherwise its footprint must overlap <code>seamBelow</code>.</div>
-</section>
-</li>
-<li>
 <section class="detail" id="localBox(int)">
 <h3>localBox</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.phys.AABB</span>&nbsp;<span class="element-name">localBox</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
@@ -281,34 +251,16 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="isGrounded(int,com.github.crittscott.somestacks.util.StackItemStorage,boolean[])">
+<section class="detail" id="isGrounded(int,java.util.function.IntPredicate,boolean[])">
 <h3>isGrounded</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isGrounded</span><wbr><span class="parameters">(int&nbsp;index,
- <a href="StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a>&nbsp;handler,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a>&nbsp;occupied,
  @Nullable
  boolean[]&nbsp;seamBelow)</span></div>
-<div class="block">Whether a bar has support. Layers above the bottom consult the layer beneath them in the same
- block. The bottom layer consults <code>seamBelow</code>, the top-layer occupancy of the Bar Stack
- underneath. A null seam means there is no Bar Stack below, so the bottom layer is grounded.</div>
-</section>
-</li>
-<li>
-<section class="detail" id="supportedBy(int,com.github.crittscott.somestacks.util.StackItemStorage)">
-<h3>supportedBy</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">supportedBy</span><wbr><span class="parameters">(int&nbsp;index,
- <a href="StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a>&nbsp;supportingBlock)</span></div>
-<div class="block">Reads overlapping positions in the preceding layer, using a lower block for bottom cells.</div>
-</section>
-</li>
-<li>
-<section class="detail" id="isGroundedIn(boolean[],int,boolean[])">
-<h3>isGroundedIn</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isGroundedIn</span><wbr><span class="parameters">(boolean[]&nbsp;occupancy,
- int&nbsp;index,
- @Nullable
- boolean[]&nbsp;seamBelow)</span></div>
-<div class="block">Applies <a href="#isGrounded(int,com.github.crittscott.somestacks.util.StackItemStorage,boolean%5B%5D)"><code>isGrounded(int, com.github.crittscott.somestacks.util.StackItemStorage, boolean[])</code></a> to an occupancy snapshot rather than live slots. Settling and
- placement simulation use snapshots to evaluate a proposed state without mutating inventory.</div>
+<div class="block">Whether a bar at <code>index</code> has support, the one Bar support rule. A bar above the bottom
+ layer needs an overlapping bar in the layer beneath it, read through <code>occupied</code>. A
+ bottom-layer bar needs an overlapping bar in <code>seamBelow</code>, the top-layer occupancy of
+ the Bar Stack underneath, or stands on the world when that is null.</div>
 </section>
 </li>
 <li>

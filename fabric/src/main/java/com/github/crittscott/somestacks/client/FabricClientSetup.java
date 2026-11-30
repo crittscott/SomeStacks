@@ -2,14 +2,12 @@ package com.github.crittscott.somestacks.client;
 
 import com.github.crittscott.somestacks.FabricRegistry;
 import com.github.crittscott.somestacks.SomeStacksCommon;
-import com.github.crittscott.somestacks.client.measure.AutoRenderProfiles;
 import com.github.crittscott.somestacks.client.measure.FabricModelMeasurer;
 import com.github.crittscott.somestacks.client.measure.ModelMeasurement;
 import com.mojang.blaze3d.platform.InputConstants;
 
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.client.KeyMapping;
@@ -18,11 +16,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 
 /**
- * Fabric client registration: the three block entity renderers, the key binding, the resource
- * reload listeners behind render overrides, bar textures, and render caches, and measured-cache
- * saving.
+ * Fabric's client entry point and client setup: the render and measurement backends, the three
+ * block entity renderers, the key binding, and the resource reload listeners behind render
+ * overrides, bar textures, and render caches; then the client events ({@link FabricClientEvents})
+ * and client networking ({@link FabricClientNetworking}).
  */
-public final class FabricClientRendering {
+public final class FabricClientSetup implements ClientModInitializer {
     /**
      * The stack modifier, {@code V} by default and rebindable. Held rather than pressed: every
      * gesture asks whether it is down at the moment of the click.
@@ -33,8 +32,6 @@ public final class FabricClientRendering {
                     InputConstants.Type.KEYSYM,
                     ClientGestures.DEFAULT_STACK_MODIFIER_KEY,
                     ClientGestures.KEY_CATEGORY);
-
-    private FabricClientRendering() {}
 
     /** Fabric identity for the shared bar-texture reload listener. */
     private static final class BarTextureListener extends BarTextureStore
@@ -64,11 +61,12 @@ public final class FabricClientRendering {
     }
 
     /**
-     * Installs the client render and measurement backends and registers the renderers, the key
-     * binding, the reload listeners, and measured-cache saving on disconnect and client stop. Runs
-     * once from the client entry point.
+     * Installs the client render and measurement backends, registers the renderers, the key
+     * binding, and the reload listeners, then the client events and client networking. Fabric runs
+     * this once, on the physical client only.
      */
-    public static void init() {
+    @Override
+    public void onInitializeClient() {
         ClientRenderPlatform.setBackend(new FabricRenderPlatform());
         ModelMeasurement.setBackend(new FabricModelMeasurer());
 
@@ -84,8 +82,7 @@ public final class FabricClientRendering {
         clientResources.registerReloadListener(new BarTextureListener());
         clientResources.registerReloadListener(new RenderCacheListener());
 
-        ClientPlayConnectionEvents.DISCONNECT.register(
-                (handler, client) -> AutoRenderProfiles.saveCache());
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> AutoRenderProfiles.saveCache());
+        FabricClientEvents.init();
+        FabricClientNetworking.init();
     }
 }

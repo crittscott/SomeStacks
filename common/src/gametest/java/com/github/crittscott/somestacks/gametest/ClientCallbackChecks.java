@@ -39,8 +39,10 @@ public final class ClientCallbackChecks {
      * stack, release Shift and the Stack Modifier, and run /ssclienttest. It invokes the actual
      * loader callback for main/off hand and checks that it consumes the click and, where the loader
      * reports them separately, that it denies both block use and item use. It does not send a
-     * vanilla use packet or extract contents. A translated success/failure message reports the
-     * assertions; server GameTests cannot exercise this client-only boundary.
+     * vanilla use packet or extract contents. It also runs {@link
+     * RenderOverrideChecks#measurementDrawsThroughTheItemRenderer}, which needs the client's item
+     * renderer. A translated success/failure message reports the assertions; server GameTests
+     * cannot exercise this client-only boundary.
      */
     public static int run(
             boolean modifierDown, BiFunction<InteractionHand, BlockHitResult, Result> callback) {
@@ -66,6 +68,7 @@ public final class ClientCallbackChecks {
             GameTestScaffold.check(
                     ItemStack.matches(off, client.player.getOffhandItem()),
                     "Local callback changed off-hand contents");
+            RenderOverrideChecks.measurementDrawsThroughTheItemRenderer();
             client.player.displayClientMessage(
                     Component.translatable("somestacks_gametest.message.client_callback_passed"),
                     false);

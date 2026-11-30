@@ -32,6 +32,8 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -64,7 +66,10 @@ public final class RenderGalleryChecks {
         try (InteractionChecks.PlayerScope playerScope = new InteractionChecks.PlayerScope(player);
                 CommandScope scope = new CommandScope()) {
             check(scope.jobs.isEmpty(), "Command batch started with unrelated gallery work");
-            ServerConfig.start(() -> commandSettings(false, List.of()), scope.saved::add, () -> {});
+            ServerConfig.start(
+                    () -> Optional.of(commandSettings(false, List.of())),
+                    scope.saved::add,
+                    () -> {});
             check(
                     BlockType.BAR_STACK.admits(new ItemStack(Items.IRON_INGOT), null),
                     "Iron ingot is not Bar-valid");
@@ -220,7 +225,12 @@ public final class RenderGalleryChecks {
         try {
             ServerConfig.publish(commandSettings(true, List.of("minecraft:stone")));
             List<ResourceLocation> ids =
-                    RenderGalleryGenerator.Kind.STORAGE.itemsIn("minecraft").stream()
+                    Objects.requireNonNull(
+                                    RenderGalleryGenerator.Kind.STORAGE
+                                            .showableItems()
+                                            .get("minecraft"),
+                                    "Gallery has no minecraft namespace")
+                            .stream()
                             .map(BuiltInRegistries.ITEM::getKey)
                             .toList();
             check(

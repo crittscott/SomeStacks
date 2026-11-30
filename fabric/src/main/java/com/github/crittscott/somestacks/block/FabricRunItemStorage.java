@@ -80,14 +80,13 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
     @Override
     public long insert(ItemVariant resource, long maxAmount, TransactionContext transaction) {
         StoragePreconditions.notBlankNotNegative(resource, maxAmount);
-        if (maxAmount == 0 || RunEdit.isInProgress()) return 0;
+        if (maxAmount == 0 || StackRun.isAutomationEditInProgress()) return 0;
         Access access = access();
         if (access.run == null) return 0;
         // Admission does not depend on the position, so a refused resource stops here rather
         // than being offered to every slot of the run.
         if (!blockEntity.admits(resource.toStack())) return 0;
         FabricRunItemStorage ledger = access.ledger;
-        StackRun.InsertionTest insertion = access.run.insertionTest();
         long inserted = 0;
         int slotCount = access.run.advertisedSlots();
         // Match Transfer API stacking order: occupied slots first, then all positions bottom-up.
@@ -96,12 +95,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
                 if (pass == 0 && ledger.currentStack(slot).isEmpty()) continue;
                 inserted +=
                         ledger.insertSlot(
-                                slot,
-                                resource,
-                                maxAmount - inserted,
-                                transaction,
-                                access.run,
-                                insertion);
+                                slot, resource, maxAmount - inserted, transaction, access.run);
             }
         }
         return inserted;
@@ -110,7 +104,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
     @Override
     public long extract(ItemVariant resource, long maxAmount, TransactionContext transaction) {
         StoragePreconditions.notBlankNotNegative(resource, maxAmount);
-        if (maxAmount == 0 || RunEdit.isInProgress()) return 0;
+        if (maxAmount == 0 || StackRun.isAutomationEditInProgress()) return 0;
         Access access = access();
         if (access.run == null) return 0;
         long extracted = 0;
@@ -203,7 +197,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
         staged = new HashMap<>();
         structuralExtractionSlot = -1;
 
-        if (!RunEdit.begin()) {
+        if (!StackRun.beginAutomationEdit()) {
             return;
         }
         try {
@@ -229,7 +223,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
                 }
             }
         } finally {
-            RunEdit.end();
+            StackRun.endAutomationEdit();
         }
     }
 
@@ -250,13 +244,12 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
             ItemVariant resource,
             long maxAmount,
             TransactionContext transaction,
-            StackRun<?> run,
-            StackRun.InsertionTest insertion) {
+            StackRun<?> run) {
         if (run == null
                 || slot < 0
                 || slot >= run.advertisedSlots()
                 || maxAmount == 0
-                || RunEdit.isInProgress()
+                || StackRun.isAutomationEditInProgress()
                 || isStructural()
                         && structuralExtractionSlot >= 0
                         && structuralExtractionSlot != slot) {
@@ -269,10 +262,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
         ItemStack offered = resource.toStack(amount);
         // The run decides how much this position takes; staging only that keeps the transaction
         // from reporting more than the commit will insert.
-        int accepted =
-                insertion != null
-                        ? insertion.test(slot, offered)
-                        : run.insertAt(slot, offered, true);
+        int accepted = run.insertAt(slot, offered, true);
         if (accepted <= 0) return 0;
 
         ItemStack result =
@@ -293,7 +283,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
                 || slot < 0
                 || slot >= run.advertisedSlots()
                 || maxAmount == 0
-                || RunEdit.isInProgress()
+                || StackRun.isAutomationEditInProgress()
                 || isStructural()
                         && structuralExtractionSlot >= 0
                         && structuralExtractionSlot != slot) {
@@ -321,8 +311,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
             StoragePreconditions.notBlankNotNegative(resource, maxAmount);
             Access access = access();
             if (access.run == null || !blockEntity.admits(resource.toStack())) return 0;
-            return access.ledger.insertSlot(
-                    slot, resource, maxAmount, transaction, access.run, null);
+            return access.ledger.insertSlot(slot, resource, maxAmount, transaction, access.run);
         }
 
         @Override

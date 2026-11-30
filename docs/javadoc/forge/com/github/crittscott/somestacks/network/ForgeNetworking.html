@@ -77,8 +77,9 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ForgeNetworking</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">The mod's single channel and the packet registrations on it. Client and server must agree on the
- protocol version exactly, so both accept only their own, and the mod is required on both sides.</div>
+<div class="block">The mod's single channel, the packet registrations on it, and their thread and side adapters.
+ Client and server must agree on the protocol version exactly, so both accept only their own, and
+ the mod is required on both sides.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -91,9 +92,11 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static net.minecraftforge.network.simple.SimpleChannel</code></div>
+<div class="col-first even-row-color"><code>static final net.minecraftforge.network.simple.SimpleChannel</code></div>
 <div class="col-second even-row-color"><code><a href="#CHANNEL" class="member-name-link">CHANNEL</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The mod's channel.</div>
+</div>
 </div>
 </section>
 </li>
@@ -111,8 +114,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#init()" class="member-name-link">init</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Creates the channel and registers both messages; runs once from the mod constructor, before
- any connection exists, and must precede every <a href="#CHANNEL"><code>CHANNEL</code></a> use.</div>
+<div class="block">Registers both messages on <a href="#CHANNEL"><code>CHANNEL</code></a>; runs once from the mod constructor.</div>
 </div>
 </div>
 </div>
@@ -134,7 +136,8 @@ loadScripts(document, 'script');</script>
 <li>
 <section class="detail" id="CHANNEL">
 <h3>CHANNEL</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraftforge.network.simple.SimpleChannel</span>&nbsp;<span class="element-name">CHANNEL</span></div>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraftforge.network.simple.SimpleChannel</span>&nbsp;<span class="element-name">CHANNEL</span></div>
+<div class="block">The mod's channel. Declared after <code>PROTOCOL</code>, which its builder reads.</div>
 </section>
 </li>
 </ul>
@@ -149,8 +152,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="init()">
 <h3>init</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">init</span>()</div>
-<div class="block">Creates the channel and registers both messages; runs once from the mod constructor, before
- any connection exists, and must precede every <a href="#CHANNEL"><code>CHANNEL</code></a> use.</div>
+<div class="block">Registers both messages on <a href="#CHANNEL"><code>CHANNEL</code></a>; runs once from the mod constructor.</div>
 </section>
 </li>
 </ul>

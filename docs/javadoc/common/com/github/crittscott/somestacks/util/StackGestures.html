@@ -80,7 +80,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Which stack gesture a right-click makes, from the inputs both sides know: the Stack Modifier,
  sneaking, the selected mode, the main-hand item, and the clicked block's stack type. The server
  actions and the client's local claim both ask these, so the client consumes exactly the clicks
- the server acts on. Targeting inside a stack is the server's alone.</div>
+ the server acts on. Targeting inside a stack is the server's alone. <a href="#claimsBlockClick(boolean,com.github.crittscott.somestacks.util.StackMode,boolean,net.minecraft.world.item.ItemStack,com.github.crittscott.somestacks.util.BlockType)"><code>claimsBlockClick(boolean, com.github.crittscott.somestacks.util.StackMode, boolean, net.minecraft.world.item.ItemStack, com.github.crittscott.somestacks.util.BlockType)</code></a>
+ combines the block-click gestures into the one verdict a click handler asks.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -96,46 +97,58 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#extracts(boolean,boolean)" class="member-name-link">extracts</a><wbr>(boolean&nbsp;modifierDown,
- boolean&nbsp;sneaking)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#claimsBlockClick(boolean,com.github.crittscott.somestacks.util.StackMode,boolean,net.minecraft.world.item.ItemStack,com.github.crittscott.somestacks.util.BlockType)" class="member-name-link">claimsBlockClick</a><wbr>(boolean&nbsp;modifierDown,
+ <a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>&nbsp;mode,
+ boolean&nbsp;sneaking,
+ net.minecraft.world.item.ItemStack&nbsp;held,
+ <a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;clicked)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">An unmodified, nonsneaking click on a stack extracts the targeted contents.</div>
+<div class="block">Whether a right-click on a block makes a stack gesture, so the clicking side takes it from
+ the block's and the held item's own use: a permanence toggle, a torch rotation, a modified
+ item click (on any block, since the server may deposit into a neighbor or place), or an
+ extraction from a stack.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#modifiedItemClick(boolean,com.github.crittscott.somestacks.util.StackMode,boolean,net.minecraft.world.item.ItemStack)" class="member-name-link">modifiedItemClick</a><wbr>(boolean&nbsp;modifierDown,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#extracts(boolean,boolean)" class="member-name-link">extracts</a><wbr>(boolean&nbsp;modifierDown,
+ boolean&nbsp;sneaking)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">An unmodified, nonsneaking click on a stack extracts the targeted contents.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#modifiedItemClick(boolean,com.github.crittscott.somestacks.util.StackMode,boolean,net.minecraft.world.item.ItemStack)" class="member-name-link">modifiedItemClick</a><wbr>(boolean&nbsp;modifierDown,
  <a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>&nbsp;mode,
  boolean&nbsp;sneaking,
  net.minecraft.world.item.ItemStack&nbsp;held)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">A nonsneaking modifier click holding an item, in a placement mode, deposits into the clicked
  stack or places the selected type against the clicked face.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#modifierClaimsItemUse(net.minecraft.world.InteractionHand,boolean)" class="member-name-link">modifierClaimsItemUse</a><wbr>(net.minecraft.world.InteractionHand&nbsp;hand,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#modifierClaimsItemUse(net.minecraft.world.InteractionHand,boolean)" class="member-name-link">modifierClaimsItemUse</a><wbr>(net.minecraft.world.InteractionHand&nbsp;hand,
  boolean&nbsp;modifierDown)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Whether the Stack Modifier claims a main-hand item use.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#rotatesBlock(boolean,net.minecraft.world.item.ItemStack,com.github.crittscott.somestacks.util.BlockType)" class="member-name-link">rotatesBlock</a><wbr>(boolean&nbsp;sneaking,
+ net.minecraft.world.item.ItemStack&nbsp;held,
+ <a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;clicked)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A sneaking redstone-torch click rotates a Storage or Singles layout; Bar has none.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#rotatesBlock(boolean,net.minecraft.world.item.ItemStack,com.github.crittscott.somestacks.util.BlockType)" class="member-name-link">rotatesBlock</a><wbr>(boolean&nbsp;sneaking,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#rotatesItem(boolean,net.minecraft.world.item.ItemStack,com.github.crittscott.somestacks.util.BlockType)" class="member-name-link">rotatesItem</a><wbr>(boolean&nbsp;sneaking,
  net.minecraft.world.item.ItemStack&nbsp;held,
  <a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;clicked)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">A sneaking redstone-torch click rotates a Storage or Singles layout; Bar has none.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#rotatesItem(boolean,net.minecraft.world.item.ItemStack,com.github.crittscott.somestacks.util.BlockType)" class="member-name-link">rotatesItem</a><wbr>(boolean&nbsp;sneaking,
- net.minecraft.world.item.ItemStack&nbsp;held,
- <a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;clicked)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">A sneaking soul-torch click rotates one Singles item.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#togglesPermanence(boolean,com.github.crittscott.somestacks.util.StackMode,net.minecraft.world.item.ItemStack,com.github.crittscott.somestacks.util.BlockType)" class="member-name-link">togglesPermanence</a><wbr>(boolean&nbsp;modifierDown,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#togglesPermanence(boolean,com.github.crittscott.somestacks.util.StackMode,net.minecraft.world.item.ItemStack,com.github.crittscott.somestacks.util.BlockType)" class="member-name-link">togglesPermanence</a><wbr>(boolean&nbsp;modifierDown,
  <a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>&nbsp;mode,
  net.minecraft.world.item.ItemStack&nbsp;held,
  <a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;clicked)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">An empty-handed modifier click on Storage in Toggle Permanent mode toggles the pile's
  permanence, sneaking or not.</div>
 </div>
@@ -156,6 +169,25 @@ loadScripts(document, 'script');</script>
 <section class="method-details" id="method-detail">
 <h2>Method Details</h2>
 <ul class="member-list">
+<li>
+<section class="detail" id="claimsBlockClick(boolean,com.github.crittscott.somestacks.util.StackMode,boolean,net.minecraft.world.item.ItemStack,com.github.crittscott.somestacks.util.BlockType)">
+<h3>claimsBlockClick</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">claimsBlockClick</span><wbr><span class="parameters">(boolean&nbsp;modifierDown,
+ <a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>&nbsp;mode,
+ boolean&nbsp;sneaking,
+ net.minecraft.world.item.ItemStack&nbsp;held,
+ @Nullable
+ <a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;clicked)</span></div>
+<div class="block">Whether a right-click on a block makes a stack gesture, so the clicking side takes it from
+ the block's and the held item's own use: a permanence toggle, a torch rotation, a modified
+ item click (on any block, since the server may deposit into a neighbor or place), or an
+ extraction from a stack.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>clicked</code> - the clicked block's stack type, or null for any other block</dd>
+</dl>
+</section>
+</li>
 <li>
 <section class="detail" id="extracts(boolean,boolean)">
 <h3>extracts</h3>

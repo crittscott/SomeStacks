@@ -35,6 +35,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -81,6 +82,10 @@ public class ItemRenderOverrides
     private static final Map<String, JsonElement> USER_SET_ASIDE = new TreeMap<>();
 
     private static final Map<Item, RenderProfile> RESOLVED_PROFILES = new HashMap<>();
+
+    /** Built on first use; the item registry does not change while the client runs. */
+    @Nullable private static Set<String> cachedNamespaces;
+
     private static UserFileState userFileState = UserFileState.UNREAD;
 
     /**
@@ -103,6 +108,8 @@ public class ItemRenderOverrides
 
         Map<ResourceLocation, Resource> resources = FILES.listMatchingResources(resourceManager);
         Set<String> present = installedNamespaces();
+        int read = 0;
+        int failed = 0;
         int skipped = 0;
 
         // Read in file order so that two files covering one item resolve the same way every reload.
@@ -122,16 +129,20 @@ public class ItemRenderOverrides
                     configMap.putAll(
                             OverrideJsonCodec.parse(json, fileLocation.toString()).entries());
                 }
+                read++;
             } catch (IOException | JsonParseException e) {
+                failed++;
                 SomeStacksCommon.LOGGER.warn(
                         "Failed to process file {}: {}", fileLocation, e.getMessage());
             }
         }
 
         SomeStacksCommon.LOGGER.info(
-                "Loaded {} render override(s) from {} file(s); skipped {} for absent namespaces",
+                "Loaded {} render override(s) from {} file(s); {} file(s) failed; skipped {} for"
+                        + " absent namespaces",
                 configMap.size(),
-                resources.size() - skipped,
+                read,
+                failed,
                 skipped);
         return configMap;
     }
@@ -146,14 +157,21 @@ public class ItemRenderOverrides
     }
 
     /**
-     * The namespaces represented in the item registry, in id order. Client resource reloads run
-     * after item registration, so a corpus file outside this set covers nothing the client can
-     * render, and a dump of a namespace outside it has nothing to write.
+     * The namespaces represented in the item registry, in id order, unmodifiable. Client resource
+     * reloads run after item registration, so a corpus file outside this set covers nothing the
+     * client can render, and a dump of a namespace outside it has nothing to write. Built on the
+     * first call, which comes after registration for the same reason, and kept: command suggestions
+     * read it on every keystroke.
      */
     public static Set<String> installedNamespaces() {
-        Set<String> namespaces = new TreeSet<>();
-        for (ResourceLocation itemId : BuiltInRegistries.ITEM.keySet()) {
-            namespaces.add(itemId.getNamespace());
+        Set<String> namespaces = cachedNamespaces;
+        if (namespaces == null) {
+            Set<String> built = new TreeSet<>();
+            for (ResourceLocation itemId : BuiltInRegistries.ITEM.keySet()) {
+                built.add(itemId.getNamespace());
+            }
+            namespaces = Collections.unmodifiableSet(built);
+            cachedNamespaces = namespaces;
         }
         return namespaces;
     }
@@ -199,14 +217,11 @@ public class ItemRenderOverrides
      * Resolves the item's presentation through the override layers. The first layer with an entry
      * owns the presentation: only a missing mode is measured, because scale and offset mean
      * different things from one mode to the next; missing scale and offset take plain defaults.
+     * Callers pass nonempty stacks.
      *
-     * @return the complete profile, or null for an empty stack.
+     * @return the complete profile
      */
-    @Nullable
     public static RenderProfile resolve(ItemStack stack) {
-        if (stack.isEmpty()) {
-            return null;
-        }
         ensureUserFileLoaded();
 
         return RESOLVED_PROFILES.computeIfAbsent(
@@ -304,12 +319,15 @@ public class ItemRenderOverrides
                 continue;
             }
 
-            RenderProfile profile = resolve(new ItemStack(entry.getValue()));
-            if (profile != null) {
-                namespaceEntries.put(
-                        itemId,
-                        new ItemRenderConfig(profile.mode(), profile.scale(), profile.offset()));
+            // Air's stack is empty; it has no presentation to write.
+            ItemStack stack = new ItemStack(entry.getValue());
+            if (stack.isEmpty()) {
+                continue;
             }
+            RenderProfile profile = resolve(stack);
+            namespaceEntries.put(
+                    itemId,
+                    new ItemRenderConfig(profile.mode(), profile.scale(), profile.offset()));
         }
 
         AutoRenderProfiles.saveCache();

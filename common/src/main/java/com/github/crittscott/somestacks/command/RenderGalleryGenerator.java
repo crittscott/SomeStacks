@@ -102,18 +102,28 @@ public final class RenderGalleryGenerator {
         }
 
         /**
-         * The items of one namespace this kind can show, in id order. Items the server disabled by
-         * id are left out, so a gallery never hands players an item barred from stacks.
+         * Every namespace's items this kind can show, in id order, holding only namespaces left
+         * with at least one. Items the server disabled by id are left out, so a gallery never hands
+         * players an item barred from stacks. A command builds this once and reads both its
+         * selection and its gallery's columns from it, since a Bar index is rebuilt from the ingot
+         * tag on each call.
          */
-        public List<Item> itemsIn(String modId) {
-            return index().getOrDefault(modId, List.of()).stream()
-                    .filter(item ->
-                            !ServerConfig.isItemDisabled(BuiltInRegistries.ITEM.getKey(item)))
-                    .toList();
+        public Map<String, List<Item>> showableItems() {
+            Map<String, List<Item>> showable = new TreeMap<>();
+            index().forEach((modId, items) -> {
+                List<Item> shown = items.stream().filter(Kind::isShown).toList();
+                if (!shown.isEmpty()) showable.put(modId, shown);
+            });
+            return showable;
         }
 
         private Map<String, List<Item>> index() {
             return this == BAR ? barItemsByNamespace() : itemsByNamespace();
+        }
+
+        /** Whether the server leaves an item in galleries, which skip items disabled by id. */
+        private static boolean isShown(Item item) {
+            return !ServerConfig.isItemDisabled(BuiltInRegistries.ITEM.getKey(item));
         }
 
         /** Rows this kind's items occupy, one stack per row running north. */

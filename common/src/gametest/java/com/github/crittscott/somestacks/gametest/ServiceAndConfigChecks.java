@@ -6,11 +6,11 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.policy;
 
 import com.github.crittscott.somestacks.PlatformServices;
 import com.github.crittscott.somestacks.ServerConfig;
-import com.github.crittscott.somestacks.ServerLifecycle;
 import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.github.crittscott.somestacks.server.StackInteractions;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
+import net.minecraft.commands.Commands;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /** Shared lifecycle and policy checks using the installed loader services. */
 public final class ServiceAndConfigChecks {
@@ -59,23 +60,25 @@ public final class ServiceAndConfigChecks {
      * far longer, so a player cannot see whether logout cleared the pacing. It guards that a
      * repeated rotation sound within the pacing window is refused and that logout clears the
      * player's pacing. It also asserts that the loader installed {@code PlatformServices}: a config
-     * folder, the mod's version (not "unknown"), and an edit authority.
+     * folder, the mod's version (not {@link PlatformServices#UNKNOWN_VERSION}), and an edit
+     * authority. {@code logout} fires the loader's own player-logout event.
      */
     public static void installedServicesAndLogoutResetPacing(
-            GameTestHelper helper, ServerPlayer player) {
+            GameTestHelper helper, ServerPlayer player, Consumer<ServerPlayer> logout) {
         check(PlatformServices.configFolder() != null, "Missing loader config path");
         check(
-                !PlatformServices.modVersion(SomeStacksCommon.MODID).equals("unknown"),
+                !PlatformServices.modVersion(SomeStacksCommon.MODID)
+                        .equals(PlatformServices.UNKNOWN_VERSION),
                 "Missing loader mod version");
         check(PlatformServices.editAuthority() != null, "Missing edit authority");
-        ServerLifecycle.logout(player.getUUID());
+        logout.accept(player);
         try {
             check(StackInteractions.claimRotationSound(player), "Initial rotation sound refused");
             check(!StackInteractions.claimRotationSound(player), "Repeated sound accepted");
-            ServerLifecycle.logout(player.getUUID());
+            logout.accept(player);
             check(StackInteractions.claimRotationSound(player), "Logout retained sound pacing");
         } finally {
-            ServerLifecycle.logout(player.getUUID());
+            logout.accept(player);
         }
         helper.succeed();
     }
@@ -112,16 +115,24 @@ public final class ServiceAndConfigChecks {
     }
 
     /**
-     * To reproduce in-game: add then remove a namespace through /ss deny mod; policy and admission
-     * change immediately while other settings remain unchanged.
+     * To reproduce in-game: as an operator, run /ss deny mod add examplemod for a mod you have
+     * installed. Chat confirms that it was added to the disabled mod list, and depositing one of
+     * that mod's items into a stack is refused with "Items from mod 'examplemod' are disabled in
+     * server config". Running the same add again reports that the list already contains it. Run /ss
+     * deny mod remove examplemod; chat confirms the removal and the deposit is accepted again.
+     *
+     * <p>Beyond what a player sees, it asserts that each edit publishes a new immutable policy
+     * snapshot, that admission ignores case, and that adding then removing leaves every other
+     * setting unchanged.
      */
     public static void listEditsPublishImmutablePolicy(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
         ServerConfig.Settings before = ServerConfig.settings();
         String marker = "somestacks_gametest_policy";
         check(!ServerConfig.isModDisabled(marker), "Test marker already disabled");
-        boolean added = ServerConfig.addListEntry(ServerConfig.ListSetting.DISABLE_MODS, marker);
+        int added = operatorCommand(server, "ss deny mod add " + marker);
         try {
-            check(added, "Policy list edit failed");
+            checkEquals(1, added, "Deny add did not return command success");
             ServerConfig.Settings after = ServerConfig.settings();
             check(after != before, "Policy list edit reused mutable settings");
             check(!before.disableMods().contains(marker), "Previous policy snapshot changed");
@@ -129,19 +140,44 @@ public final class ServiceAndConfigChecks {
             check(
                     ServerConfig.isModDisabled(marker.toUpperCase(Locale.ROOT)),
                     "Admission cache did not follow edit");
+            checkEquals(
+                    0,
+                    operatorCommand(server, "ss deny mod add " + marker),
+                    "Repeated deny add did not fail");
             try {
-                ServerConfig.ListSetting.DISABLE_MODS.get().add("unexpected");
+                ServerConfig.Setting.DISABLE_MODS.strings(after).add("unexpected");
                 check(false, "Policy list is mutable");
             } catch (UnsupportedOperationException expected) {
                 // Readers cannot edit published policy.
             }
+            checkEquals(
+                    1,
+                    operatorCommand(server, "ss deny mod remove " + marker),
+                    "Deny remove did not return command success");
         } finally {
-            if (added) {
-                ServerConfig.removeListEntry(ServerConfig.ListSetting.DISABLE_MODS, marker);
-            }
+            ServerConfig.removeListEntry(ServerConfig.Setting.DISABLE_MODS, marker);
         }
+        check(!ServerConfig.isModDisabled(marker), "Deny remove left the mod disabled");
         checkEquals(before, ServerConfig.settings(), "List edit/remove changed other policy");
         helper.succeed();
+    }
+
+    /**
+     * Runs {@code command} through the server dispatcher as an operator at vanilla's gamerule
+     * level, the one the list editors require, and returns its result.
+     */
+    public static int operatorCommand(MinecraftServer server, String command) {
+        try {
+            return server.getCommands()
+                    .getDispatcher()
+                    .execute(
+                            command,
+                            server.createCommandSourceStack()
+                                    .withPermission(Commands.LEVEL_GAMEMASTERS)
+                                    .withSuppressedOutput());
+        } catch (CommandSyntaxException exception) {
+            throw new AssertionError("Command failed to parse: " + command, exception);
+        }
     }
 
     /**
@@ -162,7 +198,7 @@ public final class ServiceAndConfigChecks {
             ServerConfig.save();
             ServerConfig.publish(before);
             check(
-                    !ServerConfig.ListSetting.GEN_MODS.get().contains(marker),
+                    !ServerConfig.settings().genMods().contains(marker),
                     "Fixture published the stored policy");
 
             int result =
@@ -174,7 +210,7 @@ public final class ServiceAndConfigChecks {
 
             checkEquals(
                     List.of(marker),
-                    ServerConfig.ListSetting.GEN_MODS.get(),
+                    ServerConfig.settings().genMods(),
                     "Reload did not publish stored policy");
             checkEquals(1, result, "Successful reload did not return command success");
         } catch (CommandSyntaxException exception) {

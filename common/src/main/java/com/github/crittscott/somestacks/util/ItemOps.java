@@ -28,7 +28,10 @@ public final class ItemOps {
     /** The brightest a block can be, and so the top of each stack block's light property. */
     public static final int MAX_LIGHT_LEVEL = LightEngine.MAX_LEVEL;
 
-    /** Share of a stored block's own emission that a cell holding it contributes. */
+    /**
+     * Divisor applied to a stored block's own emission to get the light one slot holding it
+     * contributes.
+     */
     private static final int LIGHT_SHARE_DIVISOR = 4;
 
     /**
@@ -55,15 +58,6 @@ public final class ItemOps {
     }
 
     /**
-     * Totals stacks by exact identity, keeping first-seen order, and re-cuts each total into whole
-     * stacks of the item's maximum size plus at most one remainder. Grouping by identity rather
-     * than by adjacency means two compatible stacks always merge, wherever they sat.
-     *
-     * <p>Identity is vanilla's item-and-tags test, the same one insertion uses to decide whether
-     * two stacks merge. No stack is copied: each piece refers to the first input stack of its
-     * identity, so the caller must not mutate the inputs while it holds the pieces.
-     */
-    /**
      * Hashes and compares stacks by item and tags, ignoring count: vanilla's merge identity.
      * Vanilla's own strategy for this, {@code ItemStackLinkedSet.TYPE_AND_TAG}, is private.
      */
@@ -80,6 +74,15 @@ public final class ItemOps {
                 }
             };
 
+    /**
+     * Totals stacks by exact identity, keeping first-seen order, and re-cuts each total into whole
+     * stacks of the item's maximum size plus at most one remainder. Grouping by identity rather
+     * than by adjacency means two compatible stacks always merge, wherever they sat.
+     *
+     * <p>Identity is vanilla's item-and-tags test, the same one insertion uses to decide whether
+     * two stacks merge. No stack is copied: each piece refers to the first input stack of its
+     * identity, so the caller must not mutate the inputs while it holds the pieces.
+     */
     public static List<Piece> consolidate(Iterable<ItemStack> stacks) {
         Object2IntLinkedOpenCustomHashMap<ItemStack> totals =
                 new Object2IntLinkedOpenCustomHashMap<>(SAME_ITEM_SAME_TAGS);
@@ -155,7 +158,10 @@ public final class ItemOps {
         return true;
     }
 
-    /** Adds each stored BlockItem's fractional emission, capped at the vanilla maximum of 15. */
+    /**
+     * Adds a quarter of each stored BlockItem's light emission, rounded down per occupied slot,
+     * capped at the vanilla maximum of 15.
+     */
     public static int calculateLightLevelFromItems(StackItemStorage handler) {
         int totalLight = 0;
         for (int i = 0; i < handler.getSlots(); i++) {

@@ -219,7 +219,8 @@ loadScripts(document, 'script');</script>
 <h3>mayUseAdjacent</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">mayUseAdjacent</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
-<div class="block">Consults destination protection without allowing the consultation to run a gesture.</div>
+<div class="block">Consults destination protection without allowing the consultation to run a gesture. Its one
+ caller is a gesture, which never runs during a consultation, so it is never reentered.</div>
 </section>
 </li>
 <li>
@@ -274,7 +275,12 @@ loadScripts(document, 'script');</script>
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Removes a stack block on behalf of <code>actor</code>, preserving that identity through vanilla
  protection, loader-native removal events, and the emitted game event. A waterlogged block
- leaves its water behind. A null actor uses the level's automation identity.</div>
+ leaves its water behind. A null actor uses the level's automation identity.
+
+ <p>Vanilla's game-mode break restriction (<code>Player.blockActionRestricted(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.GameType)</code>) applies as it
+ does to breaking by hand, so an Adventure mode player whose main-hand item may not break the
+ block leaves an emptied stack standing; this is the removal counterpart of the <code>
+ CanPlaceOn</code> rule <a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)"><code>mayPlace(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.core.Direction)</code></a> applies. Automation acts in Survival mode.</div>
 </section>
 </li>
 </ul>

@@ -76,9 +76,11 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">RenderOverrideChecks</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">The client's own render-override file, <code>config/somestacks/item_overrides.json</code>, driven
- through the handlers <code>/ss item</code> and <code>/ss write changed</code> call. They need no client
- singleton, so they run headlessly against the real file, which each check backs up and restores.</div>
+<div class="block">Client render data rules. The user's render-override file, <code>
+ config/somestacks/item_overrides.json</code>, is driven through the handlers <code>/ss item</code> and
+ <code>/ss write changed</code> call, against the real file, which each check backs up and restores.
+ Override layer precedence and Bar texture mapping files are checked through their resource-reload
+ entry points. None of these needs a client singleton, so they run headlessly. <a href="#measurementDrawsThroughTheItemRenderer()"><code>measurementDrawsThroughTheItemRenderer()</code></a> is the exception: it needs a running client.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -94,12 +96,27 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#malformedFieldsKeepTheEntrysValidFields(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">malformedFieldsKeepTheEntrysValidFields</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#barMappingFilesParseTintsAndKeepGoodEntries(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">barMappingFilesParseTintsAndKeepGoodEntries</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">To reproduce in-game: in a resource pack, add <code>assets/somestacks/textures/bars/a.json</code>
+ mapping <code>minecraft:iron_ingot</code> to <code>"minecraft:block/iron_block"</code>, <code>
+ minecraft:gold_ingot</code> to <code>{"tint": "#FF0000"}</code>, <code>minecraft:copper_ingot</code> to
+ <code>{"tint": "80FF0000"}</code>, <code>minecraft:netherite_ingot</code> to <code>{"tint":
+ "FFFFFF"}</code>, and <code>minecraft:brick</code> to <code>{"tint": "nope"}</code>; and <code>b.json</code>
+ mapping <code>minecraft:iron_ingot</code> to <code>{"texture": "minecraft:block/gold_block"}</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#malformedFieldsKeepTheEntrysValidFields(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">malformedFieldsKeepTheEntrysValidFields</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">To reproduce in-game: in a resource pack's <code>
  assets/minecraft/item_render_overrides/minecraft.json</code>, give <code>minecraft:apple</code> <code>
  {"mode": "gui", "scale": "big"}</code> and <code>minecraft:stick</code> <code>{"mode": "nope", "scale":
  2}</code>, then reload resources.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#measurementDrawsThroughTheItemRenderer()" class="member-name-link">measurementDrawsThroughTheItemRenderer</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Needs a running client, so it is not a server GameTest; a development-client command runs it.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -107,6 +124,14 @@ loadScripts(document, 'script');</script>
 <div class="block">To reproduce in-game: quit, put a syntax error in <code>
  config/somestacks/item_overrides.json</code> (delete its last closing brace), start the game, and
  run <code>/ss item minecraft:apple gui</code> and then <code>/ss write changed</code>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#userOverrideBeatsPackOverrideUntilReset(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">userOverrideBeatsPackOverrideUntilReset</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">To reproduce in-game: in a resource pack's <code>
+ assets/minecraft/item_render_overrides/minecraft.json</code>, give <code>minecraft:apple</code> <code>
+ {"mode": "gui", "scale": 1.5}</code> and reload resources: a stored apple draws in gui mode at one
+ and a half times its size.</div>
 </div>
 </div>
 </div>
@@ -151,6 +176,45 @@ loadScripts(document, 'script');</script>
  {"mode": "gui", "scale": "big"}</code> and <code>minecraft:stick</code> <code>{"mode": "nope", "scale":
  2}</code>, then reload resources. The log warns about each bad field, the apple renders in gui mode
  at normal size, and the stick renders at double size with its measured mode.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="barMappingFilesParseTintsAndKeepGoodEntries(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>barMappingFilesParseTintsAndKeepGoodEntries</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">barMappingFilesParseTintsAndKeepGoodEntries</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">To reproduce in-game: in a resource pack, add <code>assets/somestacks/textures/bars/a.json</code>
+ mapping <code>minecraft:iron_ingot</code> to <code>"minecraft:block/iron_block"</code>, <code>
+ minecraft:gold_ingot</code> to <code>{"tint": "#FF0000"}</code>, <code>minecraft:copper_ingot</code> to
+ <code>{"tint": "80FF0000"}</code>, <code>minecraft:netherite_ingot</code> to <code>{"tint":
+ "FFFFFF"}</code>, and <code>minecraft:brick</code> to <code>{"tint": "nope"}</code>; and <code>b.json</code>
+ mapping <code>minecraft:iron_ingot</code> to <code>{"texture": "minecraft:block/gold_block"}</code>.
+ Reload resources and fill a Bar Stack with each ingot. The log warns about the brick entry
+ and nothing else; the iron bars show the gold block texture tinted from the iron ingot, the
+ gold bars are red, the copper bars translucent red, and the netherite bars untinted. A file
+ <code>c.json</code> whose content is a list is skipped with a warning.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="userOverrideBeatsPackOverrideUntilReset(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>userOverrideBeatsPackOverrideUntilReset</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">userOverrideBeatsPackOverrideUntilReset</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">To reproduce in-game: in a resource pack's <code>
+ assets/minecraft/item_render_overrides/minecraft.json</code>, give <code>minecraft:apple</code> <code>
+ {"mode": "gui", "scale": 1.5}</code> and reload resources: a stored apple draws in gui mode at one
+ and a half times its size. Run <code>/ss item minecraft:apple 3d 0.5</code>: it draws in 3d at
+ half size. Run <code>/ss item minecraft:apple reset</code>: it is back to gui at 1.5.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="measurementDrawsThroughTheItemRenderer()">
+<h3>measurementDrawsThroughTheItemRenderer</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">measurementDrawsThroughTheItemRenderer</span>()</div>
+<div class="block">Needs a running client, so it is not a server GameTest; a development-client command runs it.
+ No in-game form: it guards that measurement draws each item through the item renderer, so a
+ custom-drawn item is measured from what it draws. A stone block's measured bounds match its
+ model's quads under its FIXED transform, an apple measures as a flat sprite, and a shield and
+ a chest, which draw through a custom renderer and expose no quads, measure real geometry
+ rather than nothing or a placeholder unit cube.</div>
 </section>
 </li>
 </ul>

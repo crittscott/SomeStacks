@@ -43,7 +43,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Summary:&nbsp;</li>
-<li><a href="#nested-class-summary">Nested</a>&nbsp;|&nbsp;</li>
+<li>Nested&nbsp;|&nbsp;</li>
 <li><a href="#field-summary">Field</a>&nbsp;|&nbsp;</li>
 <li><a href="#constructor-summary">Constr</a>&nbsp;|&nbsp;</li>
 <li><a href="#method-summary">Method</a></li>
@@ -82,30 +82,16 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public abstract class </span><span class="element-name type-name-label">StackRun&lt;BE extends <a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a>&gt;</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Mechanics shared by every maximal vertical run of one stack type, including the gate on growing
- one block taller. Concrete runs retain their distinct insertion, extraction, settlement, and
- collapse rules and the shape and state a grown block takes.</div>
+ one block taller, the automation edit guard, and the one-item-per-position insertion Singles and
+ Bar columns use. Concrete runs retain their distinct extraction, settlement, and collapse rules;
+ a Storage pile also has its own insertion.
+
+ <p>A run lives at most one tick: block entities cache it for the current tick, and every
+ structural edit replaces it. A growth placement refused to automation is remembered for the tick
+ on the run's base block entity.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
-<!-- ======== NESTED CLASS SUMMARY ======== -->
-<li>
-<section class="nested-class-summary" id="nested-class-summary">
-<h2>Nested Class Summary</h2>
-<div class="caption"><span>Nested Classes</span></div>
-<div class="summary-table three-column-summary">
-<div class="table-header col-first">Modifier and Type</div>
-<div class="table-header col-second">Class</div>
-<div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static interface&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="StackRun.InsertionTest.html" class="type-name-link" title="interface in com.github.crittscott.somestacks.block">StackRun.InsertionTest</a></code></div>
-<div class="col-last even-row-color">
-<div class="block">How many of <code>stack</code> the run would accept at flat position <code>slot</code>, without
- changing anything: 0 when the item or the position is refused, never more than the stack's
- count.</div>
-</div>
-</div>
-</section>
-</li>
 <!-- =========== FIELD SUMMARY =========== -->
 <li>
 <section class="field-summary" id="field-summary">
@@ -160,10 +146,33 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Positions visible to automation, including one block of headroom below the height limit.</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#automationGrowthVerdict()" class="member-name-link">automationGrowthVerdict</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The side-effect-free automation growth check: <a href="#canGrowSpace(net.minecraft.server.level.ServerPlayer)"><code>canGrowSpace(net.minecraft.server.level.ServerPlayer)</code></a> for the automation
+ identity.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#automationMayGrow()" class="member-name-link">automationMayGrow</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether automation may grow this run, shared by simulation and commit: <a href="#automationGrowthVerdict()"><code>automationGrowthVerdict()</code></a> asked afresh, unless a growth placement was already refused to
+ automation above this run in the current tick, after every side-effect-free check passed,
+ which on Forge is how a claim's place-event veto shows itself.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.core.BlockPos</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#basePos()" class="member-name-link">basePos</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Bottom block position of this resolved run.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#beginAutomationEdit()" class="member-name-link">beginAutomationEdit</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Claims the server-wide automation edit guard on the server thread.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final <a href="StackBlock.html" title="class in com.github.crittscott.somestacks.block">StackBlock</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#block()" class="member-name-link">block</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The block this run's type places.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final <a href="StackRun.html" title="type parameter in StackRun">BE</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#blockOf(int)" class="member-name-link">blockOf</a><wbr>(int&nbsp;flatSlot)</code></div>
@@ -195,22 +204,36 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Vanilla-style run-wide comparator strength: zero when empty, otherwise floor(fill * 14) + 1.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract net.minecraft.world.item.ItemStack</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#extract(int,int,boolean)" class="member-name-link">extract</a><wbr>(int&nbsp;slot,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#endAutomationEdit()" class="member-name-link">endAutomationEdit</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Releases the guard after this caller's successful <a href="#beginAutomationEdit()"><code>beginAutomationEdit()</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract net.minecraft.world.item.ItemStack</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#extract(int,int,boolean)" class="member-name-link">extract</a><wbr>(int&nbsp;slot,
  int&nbsp;amount,
  boolean&nbsp;simulate)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Extracts from a position, applying structural gravity/backfill only when not simulated.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final double</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fillLevel()" class="member-name-link">fillLevel</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final double</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fillLevel()" class="member-name-link">fillLevel</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Whole-run fill computed from each block's maintained local contribution.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.world.item.ItemStack</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSlot(int)" class="member-name-link">getSlot</a><wbr>(int&nbsp;flatSlot)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.world.item.ItemStack</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSlot(int)" class="member-name-link">getSlot</a><wbr>(int&nbsp;flatSlot)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Current contents, or empty for headroom and invalid positions.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final <a href="StackRun.html" title="type parameter in StackRun">BE</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#growOnTop(net.minecraft.server.level.ServerPlayer,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.phys.shapes.VoxelShape)" class="member-name-link">growOnTop</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;actor,
+ net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.phys.shapes.VoxelShape&nbsp;finalCollision)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Places <code>state</code> on top of the run through <a href="../server/WorldEdits.html#placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction,net.minecraft.world.phys.shapes.VoxelShape)"><code>WorldEdits.placeChecked(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.Direction, net.minecraft.world.phys.shapes.VoxelShape)</code></a>, which applies
+ the placement gate and obstruction by <code>finalCollision</code>, and adds the new block entity
+ to the run.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final <a href="../util/StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#handlerOf(int)" class="member-name-link">handlerOf</a><wbr>(int&nbsp;flatSlot)</code></div>
@@ -222,25 +245,25 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Number of existing blocks in this resolved run.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#insertAt(int,net.minecraft.world.item.ItemStack,boolean)" class="member-name-link">insertAt</a><wbr>(int&nbsp;slot,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#insertAt(int,net.minecraft.world.item.ItemStack,boolean)" class="member-name-link">insertAt</a><wbr>(int&nbsp;flatSlot,
  net.minecraft.world.item.ItemStack&nbsp;stack,
  boolean&nbsp;simulate)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Inserts into a named position, or reports the accepted amount without mutation when
- simulated.</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Inserts one item into only the named position, leaving the caller's stack unchanged, or
+ reports without mutation whether it would when simulated.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract <a href="StackRun.InsertionTest.html" title="interface in com.github.crittscott.somestacks.block">StackRun.InsertionTest</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#insertionTest()" class="member-name-link">insertionTest</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">One read-only insertion sweep.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>protected static &lt;BE extends <a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a>&gt;<br>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#invalidateAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.lang.Class)" class="member-name-link">invalidateAround</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>protected static &lt;BE extends <a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a>&gt;<br>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#invalidateAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.lang.Class)" class="member-name-link">invalidateAround</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;BE&gt;&nbsp;blockEntityClass)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Invalidates every cached run a structural change at <code>pos</code> could have altered.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isAutomationEditInProgress()" class="member-name-link">isAutomationEditInProgress</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Reports whether an automation edit owns the server-wide guard.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#localSlot(int)" class="member-name-link">localSlot</a><wbr>(int&nbsp;flatSlot)</code></div>
@@ -260,19 +283,6 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Resolves and schedules a run's deferred pass; a null resolution, including client use, does
  nothing.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>protected static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/BooleanSupplier.html" title="class or interface in java.util.function" class="external-link">BooleanSupplier</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#oncePerSweep(java.util.function.BooleanSupplier)" class="member-name-link">oncePerSweep</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/BooleanSupplier.html" title="class or interface in java.util.function" class="external-link">BooleanSupplier</a>&nbsp;check)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Lazily shares a predicate result only within the caller's read-only insertion sweep.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#placeOnTop(net.minecraft.server.level.ServerPlayer,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.phys.shapes.VoxelShape)" class="member-name-link">placeOnTop</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;actor,
- net.minecraft.world.level.block.state.BlockState&nbsp;state,
- net.minecraft.world.phys.shapes.VoxelShape&nbsp;finalCollision)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Places <code>state</code> on top of the run through <a href="../server/WorldEdits.html#placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction,net.minecraft.world.phys.shapes.VoxelShape)"><code>WorldEdits.placeChecked(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.Direction, net.minecraft.world.phys.shapes.VoxelShape)</code></a>, which applies
- the placement gate and obstruction by <code>finalCollision</code>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>protected static &lt;R extends <a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;?&gt;&gt;<br>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#publishAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)" class="member-name-link">publishAround</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
@@ -366,21 +376,44 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="insertAt(int,net.minecraft.world.item.ItemStack,boolean)">
-<h3>insertAt</h3>
-<div class="member-signature"><span class="modifiers">public abstract</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">insertAt</span><wbr><span class="parameters">(int&nbsp;slot,
- net.minecraft.world.item.ItemStack&nbsp;stack,
- boolean&nbsp;simulate)</span></div>
-<div class="block">Inserts into a named position, or reports the accepted amount without mutation when
- simulated.</div>
+<section class="detail" id="beginAutomationEdit()">
+<h3>beginAutomationEdit</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">beginAutomationEdit</span>()</div>
+<div class="block">Claims the server-wide automation edit guard on the server thread.
+
+ <p>A run's item handler is not only a bag: an insertion can place a block on top of the run
+ and an extraction can take blocks off it. Those world edits notify neighbors, and a neighbor
+ woken in the middle of the call can reach straight back into the same run's handler — while a
+ batch is open, while the run's block list is being appended to, and while a block whose
+ capability the outer caller is holding is being invalidated. No ordinary inventory does this,
+ so no caller is written to survive it.
+
+ <p>The inner call is refused instead: an insertion keeps its stack and an extraction yields
+ nothing, both standard failure results for automation. The run remains in the state the outer
+ call is building. Forge's explicit simulations remain available because they do not touch the
+ world; Fabric offers are refused because their transaction does not reveal whether it will
+ commit. One flag serves the whole server: every path through it is a world mutation and
+ therefore runs on the server thread.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>false if another edit owns the guard; on true, the caller must call <a href="#endAutomationEdit()"><code>endAutomationEdit()</code></a> in a finally block after its edit</dd>
+</dl>
 </section>
 </li>
 <li>
-<section class="detail" id="insertionTest()">
-<h3>insertionTest</h3>
-<div class="member-signature"><span class="modifiers">public abstract</span>&nbsp;<span class="return-type"><a href="StackRun.InsertionTest.html" title="interface in com.github.crittscott.somestacks.block">StackRun.InsertionTest</a></span>&nbsp;<span class="element-name">insertionTest</span>()</div>
-<div class="block">One read-only insertion sweep. Discard before world, inventory, policy, or permission
- changes; committed insertions always perform fresh validation.</div>
+<section class="detail" id="endAutomationEdit()">
+<h3>endAutomationEdit</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">endAutomationEdit</span>()</div>
+<div class="block">Releases the guard after this caller's successful <a href="#beginAutomationEdit()"><code>beginAutomationEdit()</code></a>. Call on the
+ server thread in a finally block; a caller whose begin failed must not release another
+ caller's guard.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isAutomationEditInProgress()">
+<h3>isAutomationEditInProgress</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isAutomationEditInProgress</span>()</div>
+<div class="block">Reports whether an automation edit owns the server-wide guard. Use only on the server thread.</div>
 </section>
 </li>
 <li>
@@ -393,10 +426,26 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="oncePerSweep(java.util.function.BooleanSupplier)">
-<h3>oncePerSweep</h3>
-<div class="member-signature"><span class="modifiers">protected static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/BooleanSupplier.html" title="class or interface in java.util.function" class="external-link">BooleanSupplier</a></span>&nbsp;<span class="element-name">oncePerSweep</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/BooleanSupplier.html" title="class or interface in java.util.function" class="external-link">BooleanSupplier</a>&nbsp;check)</span></div>
-<div class="block">Lazily shares a predicate result only within the caller's read-only insertion sweep.</div>
+<section class="detail" id="insertAt(int,net.minecraft.world.item.ItemStack,boolean)">
+<h3>insertAt</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">insertAt</span><wbr><span class="parameters">(int&nbsp;flatSlot,
+ net.minecraft.world.item.ItemStack&nbsp;stack,
+ boolean&nbsp;simulate)</span></div>
+<div class="block">Inserts one item into only the named position, leaving the caller's stack unchanged, or
+ reports without mutation whether it would when simulated. The position must be empty and
+ supported (<a href="StackBlockEntity.html#canDepositAt(int)"><code>StackBlockEntity.canDepositAt(int)</code></a>); a position in the advertised headroom must
+ also be supported in the block growth would put there (<a href="StackBlock.html#freshCellShape(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,int)"><code>StackBlock.freshCellShape(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, int)</code></a>),
+ which automation must be allowed to grow (<a href="#automationMayGrow()"><code>automationMayGrow()</code></a>) with that cell's
+ shape unobstructed. Refusing rather than choosing another position is what keeps a slot index
+ meaning one place, and no insertion can leave an item hanging in the air.
+
+ <p>A commit that grows the run places the block through <a href="../server/WorldEdits.html#placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction,net.minecraft.world.phys.shapes.VoxelShape)"><code>WorldEdits.placeChecked(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.Direction, net.minecraft.world.phys.shapes.VoxelShape)</code></a>,
+ which validates the placement afresh. A Storage pile overrides this with its own insertion.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the accepted item count, or the count currently acceptable when simulating; zero on
+     refusal</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -500,25 +549,60 @@ loadScripts(document, 'script');</script>
  net.minecraft.server.level.ServerPlayer&nbsp;actor)</span></div>
 <div class="block">Whether the run may grow one block taller as far as anything without side effects can tell:
  the height limit, the type's enablement, and <a href="../server/WorldEdits.html#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)"><code>WorldEdits.mayPlace(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.core.Direction)</code></a> for the space above,
- checked against <code>actor</code> or, when null, the automation identity. Planning and committing
- share this predicate, so a simulated insertion cannot promise a block the insertion itself
- would refuse. Spawn protection exempts operators, so the answer depends on who grows the run.</div>
+ checked against <code>actor</code> or, when null, the automation identity. Spawn protection
+ exempts operators, so the answer depends on who grows the run.
+
+ <p>This covers every growth check except a loader place-event veto. On Forge, where no
+ side-effect-free placement query exists, a claim refuses only when the placement itself fires
+ the event, so a simulation can promise growth the commit is then refused.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="placeOnTop(net.minecraft.server.level.ServerPlayer,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.phys.shapes.VoxelShape)">
-<h3>placeOnTop</h3>
-<div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">placeOnTop</span><wbr><span class="parameters">(@Nullable
+<section class="detail" id="automationMayGrow()">
+<h3>automationMayGrow</h3>
+<div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">automationMayGrow</span>()</div>
+<div class="block">Whether automation may grow this run, shared by simulation and commit: <a href="#automationGrowthVerdict()"><code>automationGrowthVerdict()</code></a> asked afresh, unless a growth placement was already refused to
+ automation above this run in the current tick, after every side-effect-free check passed,
+ which on Forge is how a claim's place-event veto shows itself. That refusal holds for the
+ rest of the tick, so the headroom positions offered after it do not each place and roll back
+ a block again; growth resumes on a later tick at most one tick late. Asking afresh otherwise
+ keeps a policy, border, or protection change within the tick from leaving a stale answer.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="automationGrowthVerdict()">
+<h3>automationGrowthVerdict</h3>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">automationGrowthVerdict</span>()</div>
+<div class="block">The side-effect-free automation growth check: <a href="#canGrowSpace(net.minecraft.server.level.ServerPlayer)"><code>canGrowSpace(net.minecraft.server.level.ServerPlayer)</code></a> for the automation
+ identity. A type whose grown block's collision does not depend on the position it is grown
+ for adds its obstruction test.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="growOnTop(net.minecraft.server.level.ServerPlayer,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.phys.shapes.VoxelShape)">
+<h3>growOnTop</h3>
+<div class="member-signature"><span class="annotations">@Nullable
+</span><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="StackRun.html" title="type parameter in StackRun">BE</a></span>&nbsp;<span class="element-name">growOnTop</span><wbr><span class="parameters">(@Nullable
  net.minecraft.server.level.ServerPlayer&nbsp;actor,
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
  net.minecraft.world.phys.shapes.VoxelShape&nbsp;finalCollision)</span></div>
 <div class="block">Places <code>state</code> on top of the run through <a href="../server/WorldEdits.html#placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction,net.minecraft.world.phys.shapes.VoxelShape)"><code>WorldEdits.placeChecked(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.Direction, net.minecraft.world.phys.shapes.VoxelShape)</code></a>, which applies
- the placement gate and obstruction by <code>finalCollision</code>. The caller adds the new block
- entity to the run.</div>
+ the placement gate and obstruction by <code>finalCollision</code>, and adds the new block entity
+ to the run.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>actor</code> - the player responsible for the new block, or null for automation</dd>
+<dd><code>actor</code> - the player responsible for the new block, or null for automation, whose refused
+     placement <a href="#automationMayGrow()"><code>automationMayGrow()</code></a> then remembers</dd>
+<dt>Returns:</dt>
+<dd>the new top block entity, or null when the placement was refused</dd>
 </dl>
+</section>
+</li>
+<li>
+<section class="detail" id="block()">
+<h3>block</h3>
+<div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="StackBlock.html" title="class in com.github.crittscott.somestacks.block">StackBlock</a></span>&nbsp;<span class="element-name">block</span>()</div>
+<div class="block">The block this run's type places.</div>
 </section>
 </li>
 <li>

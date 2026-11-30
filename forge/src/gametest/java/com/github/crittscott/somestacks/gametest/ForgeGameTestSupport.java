@@ -7,8 +7,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.FakePlayerFactory;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 
@@ -16,8 +18,8 @@ import java.util.function.Function;
 
 /**
  * Forge-native scaffolding for the GameTests: the unprefixed template name, the shared fake player,
- * the real block-use click, and {@code IItemHandler} capability access. Everything loader-neutral
- * lives in {@link GameTestScaffold}.
+ * the real block-use click, the real logout event, and {@code IItemHandler} capability access.
+ * Everything loader-neutral lives in {@link GameTestScaffold}.
  */
 public final class ForgeGameTestSupport {
     public static final String TEMPLATE = "somestacks_empty";
@@ -90,6 +92,14 @@ public final class ForgeGameTestSupport {
             }
         }
         return total;
+    }
+
+    /**
+     * Posts Forge's player-logout event for {@code player} on the game bus, as the server does when
+     * a player leaves, so the mod's own logout listener runs.
+     */
+    public static void logout(ServerPlayer player) {
+        MinecraftForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(player));
     }
 
     /** Hands out Forge's shared fake player for the level, holding the given main-hand stack. */

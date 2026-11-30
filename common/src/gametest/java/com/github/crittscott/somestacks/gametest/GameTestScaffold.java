@@ -57,8 +57,8 @@ public final class GameTestScaffold {
         ItemStack insert(int slot, ItemStack stack, boolean simulate);
 
         /**
-         * Offers {@code stack} to every advertised slot from 0 upward, as a machine that walks the
-         * slots does, returning the remainder left over.
+         * Offers {@code stack} to the whole storage as the loader's own hopper inserts, returning
+         * the remainder left over.
          */
         ItemStack insertStacked(ItemStack stack, boolean simulate);
 
@@ -161,9 +161,7 @@ public final class GameTestScaffold {
      * <p>This is how a test reaches the state an {@code ss deny mod} edit or a data pack reload
      * that changes the ingot tag leaves behind: contents a block holds and must keep handing back,
      * which that same block would refuse from a deposit today. Validity gates insertion only, so
-     * the stored side of that rule has to be set up without going through insertion. {@link
-     * com.github.crittscott.somestacks.block.StorageStackBE#setSlotIfChanged} takes the same route
-     * for the same reason.
+     * the stored side of that rule has to be set up without going through insertion.
      */
     public static void seedSlot(StackItemStorage handler, int slot, ItemStack stack) {
         handler.setStackInSlot(slot, stack);

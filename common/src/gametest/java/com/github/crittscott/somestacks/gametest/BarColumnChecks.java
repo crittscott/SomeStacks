@@ -190,7 +190,7 @@ public final class BarColumnChecks {
         Item barItem = firstBarItem();
         int lowerTop = 56;
         int upperBottom = firstSeamSupportedBy(0);
-        lower.getItems().insertItem(lowerTop, new ItemStack(barItem), false);
+        lower.getItems().insertItem(lowerTop, new ItemStack(barItem));
 
         check(
                 upper.depositAt(upperBottom, new ItemStack(barItem)),
@@ -210,7 +210,7 @@ public final class BarColumnChecks {
         BarStackBE upper = placeBar(helper, ORIGIN.above());
         Item barItem = firstBarItem();
         int upperBottom = firstSeamSupportedBy(0);
-        lower.getItems().insertItem(56, new ItemStack(barItem), false);
+        lower.getItems().insertItem(56, new ItemStack(barItem));
         upper.depositAt(upperBottom, new ItemStack(barItem));
 
         helper.getLevel()
@@ -441,7 +441,7 @@ public final class BarColumnChecks {
         placeBar(helper, ORIGIN.above());
         Item barItem = firstBarItem();
         for (int slot = 0; slot < BarStackBE.SLOTS; slot++) {
-            lower.getItems().insertItem(slot, new ItemStack(barItem, 1), false);
+            lower.getItems().insertItem(slot, new ItemStack(barItem, 1));
         }
 
         // Half the column's positions are occupied, and both blocks report that rather than their
@@ -464,7 +464,7 @@ public final class BarColumnChecks {
         placeBar(helper, ORIGIN.above());
         Item barItem = firstBarItem();
         for (int slot = 0; slot < BarStackBE.SLOTS; slot++) {
-            lower.getItems().insertItem(slot, new ItemStack(barItem, 1), false);
+            lower.getItems().insertItem(slot, new ItemStack(barItem, 1));
         }
         checkEquals(8, signalAt(helper, ORIGIN), "Signal before the block was lost");
 
@@ -475,28 +475,32 @@ public final class BarColumnChecks {
     }
 
     /**
-     * To reproduce: allow the chosen ingot for Bar, then use a machine that walks positions
-     * bottom-up to insert ten identical ingots. Extract one from bottom position 0 through
-     * automation. Nine remain, position 0 is backfilled from the topmost bar, and no ingot item
-     * entity is dropped.
+     * To reproduce: place an empty Bar Stack with a hopper above it and one below it. Put eight
+     * identical ingots (any item in the {@code somestacks:ingots} tag) in the upper hopper; they
+     * fill the bottom layer. Then let the lower hopper pull from the stack. Each pull takes one bar
+     * and moves the stack's topmost bar into the hole, so the bars left stand without gaps, and no
+     * ingot drops as an item.
+     *
+     * <p>The fixture inserts all eight through the loader's own hopper-style insertion, then
+     * extracts bottom position 0 once and checks that position 0 holds a bar again.
      */
     public static void automationBackfillsWithoutDropping(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
         BarStackBE bars = placeBar(helper, ORIGIN);
         Item barItem = firstBarItem();
         Automation capability = automation.apply(bars);
-        ItemStack offered = new ItemStack(barItem, 10);
+        ItemStack offered = new ItemStack(barItem, BarCubeIdx.LAYER_SIZE);
 
-        // A walk of the advertised positions fills the block from the bottom, because each bar
-        // placed supports the layer above it before the walk reaches it.
+        // The bottom layer stands on the world, so every one of its positions takes a bar whatever
+        // order the loader offers them in.
         ItemStack remainder = capability.insertStacked(offered, false);
-        check(remainder.isEmpty(), "A walk of the positions left a remainder");
-        checkEquals(10, count(bars.getItems(), barItem), "Inserted bar count");
+        check(remainder.isEmpty(), "Bottom-layer insertion left a remainder");
+        checkEquals(8, count(bars.getItems(), barItem), "Inserted bar count");
 
         ItemStack extracted = capability.extract(0, 64, false);
 
         checkEquals(1, extracted.getCount(), "Automated extracted count");
-        checkEquals(9, count(bars.getItems(), barItem), "Count after automated extraction");
+        checkEquals(7, count(bars.getItems(), barItem), "Count after automated extraction");
         checkEquals(
                 barItem, bars.getItems().getStackInSlot(0).getItem(), "Hole was not backfilled");
         checkEquals(
@@ -571,7 +575,7 @@ public final class BarColumnChecks {
         check(
                 !BlockType.BAR_STACK.admits(new ItemStack(Items.STICK), null),
                 "Test needs an item a Bar Stack refuses");
-        bars.getItems().insertItem(0, new ItemStack(barItem), false);
+        bars.getItems().insertItem(0, new ItemStack(barItem));
         String marker = UUID.randomUUID().toString();
         ItemStack refused = GameTestScaffold.markedStack(Items.STICK, 1, marker);
         seedSlot(bars.getItems(), 1, refused.copy());
@@ -654,7 +658,7 @@ public final class BarColumnChecks {
         int[] supported = new int[to - from];
         int count = 0;
         for (int index = from; index < to; index++) {
-            if (BarCubeIdx.isGroundedIn(occupancy, index, null)) {
+            if (BarCubeIdx.isGrounded(index, cell -> occupancy[cell], null)) {
                 supported[count++] = index;
             }
         }

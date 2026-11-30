@@ -142,8 +142,9 @@ loadScripts(document, 'script');</script>
  stack, release Shift and the Stack Modifier, and run /ssclienttest. It invokes the actual
  loader callback for main/off hand and checks that it consumes the click and, where the loader
  reports them separately, that it denies both block use and item use. It does not send a
- vanilla use packet or extract contents. A translated success/failure message reports the
- assertions; server GameTests cannot exercise this client-only boundary.</div>
+ vanilla use packet or extract contents. It also runs <a href="RenderOverrideChecks.html#measurementDrawsThroughTheItemRenderer()"><code>RenderOverrideChecks.measurementDrawsThroughTheItemRenderer()</code></a>, which needs the client's item
+ renderer. A translated success/failure message reports the assertions; server GameTests
+ cannot exercise this client-only boundary.</div>
 </section>
 </li>
 </ul>

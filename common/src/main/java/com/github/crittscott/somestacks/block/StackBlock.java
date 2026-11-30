@@ -11,33 +11,47 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 
 /**
  * The block half every stack type shares with its {@link StackBlockEntity}: emitted light,
- * waterlogging, entity rendering, mining and piston settings, the gesture click, the breaker record
- * that removal cleanup is charged to, and the run-wide comparator reading.
+ * waterlogging, entity rendering, mining, piston, and drop settings, placement state, the layout
+ * facing for types that have one, the gesture click, the breaker record that removal cleanup is
+ * charged to, and the run-wide comparator reading.
  *
- * <p>Each subclass owns its block entity, shapes, placement and removal hooks, and the publication
- * tick its edits schedule.
+ * <p>A type declared with a dynamic shape (Singles and Bar) has outline and collision that follow
+ * its occupied cells, so an empty block shows no highlight box while remaining clickable through a
+ * full-block interaction shape. Pathfinding always treats such a block as obstructed, while its
+ * empty internal space causes no suffocation or camera fog.
+ *
+ * <p>Each subclass owns its block entity, first-deposit planning, placement and removal hooks, and
+ * the publication tick its edits schedule.
  */
 public abstract class StackBlock extends Block implements EntityBlock, SimpleWaterloggedBlock {
     /**
@@ -46,6 +60,13 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
      */
     public static final IntegerProperty LIGHT_LEVEL =
             IntegerProperty.create("light", 0, ItemOps.MAX_LIGHT_LEVEL);
+
+    /**
+     * The layout rotation of the types that have one, so structure rotation and mirroring turn the
+     * layout with the block. A subclass that has it adds it to its state definition.
+     */
+    public static final DirectionProperty HORIZONTAL_FACING =
+            BlockStateProperties.HORIZONTAL_FACING;
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
@@ -61,15 +82,23 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
     protected StackBlock(Properties props, BlockType type) {
         super(props);
         this.type = type;
+        BlockState state =
+                defaultBlockState().setValue(LIGHT_LEVEL, 0).setValue(WATERLOGGED, false);
         registerDefaultState(
-                defaultBlockState().setValue(LIGHT_LEVEL, 0).setValue(WATERLOGGED, false));
+                state.hasProperty(HORIZONTAL_FACING)
+                        ? state.setValue(HORIZONTAL_FACING, Direction.NORTH)
+                        : state);
     }
 
-    /** Shared mining, lighting, collision, and piston settings, with this type's map color. */
+    /**
+     * Shared mining, lighting, collision, piston, and drop settings, with this type's map color. A
+     * stack block itself drops nothing; its contents drop from its removal hook.
+     */
     protected static Properties properties(MapColor color) {
         return Properties.of()
                 .mapColor(color)
                 .noOcclusion()
+                .noLootTable()
                 .pushReaction(PushReaction.BLOCK)
                 .strength(DESTROY_TIME, EXPLOSION_RESISTANCE)
                 .lightLevel(state -> state.getValue(LIGHT_LEVEL));
@@ -92,6 +121,17 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
     public abstract VoxelShape firstDepositShape(
             Level level, BlockPos pos, BlockState state, ViewRay ray);
 
+    /**
+     * The collision shape a fresh, empty, unrotated block of this type at {@code pos} has once it
+     * holds one item in cell {@code index}, or null when that cell would have no support there.
+     * Changes nothing. A type whose cells need no support and whose collision is the full block
+     * whatever it holds keeps this default.
+     */
+    @Nullable
+    public VoxelShape freshCellShape(Level level, BlockPos pos, int index) {
+        return Shapes.block();
+    }
+
     /** Reports the whole run's fill, so a comparator reads the same value anywhere along it. */
     @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
@@ -103,10 +143,28 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
     }
 
     @Override
+    public VoxelShape getCollisionShape(
+            BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return hasDynamicShape()
+                ? getShape(state, level, pos, ctx)
+                : super.getCollisionShape(state, level, pos, ctx);
+    }
+
+    @Override
     public FluidState getFluidState(BlockState state) {
         return state.getValue(WATERLOGGED)
                 ? Fluids.WATER.getSource(false)
                 : super.getFluidState(state);
+    }
+
+    /**
+     * A dynamic-shape type uses the full cube so gaps and empty blocks remain clickable. The
+     * separate outline shape may still be empty, allowing an empty block to omit the highlight box
+     * without becoming unselectable.
+     */
+    @Override
+    public VoxelShape getInteractionShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return hasDynamicShape() ? Shapes.block() : super.getInteractionShape(state, level, pos);
     }
 
     @Override
@@ -114,9 +172,66 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
         return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 
+    /** A dynamic-shape type's outline follows its occupied cells. */
+    @Override
+    public VoxelShape getShape(
+            BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        if (!hasDynamicShape()) {
+            return super.getShape(state, level, pos, ctx);
+        }
+        return level.getBlockEntity(pos) instanceof StackBlockEntity stack
+                ? stack.getCachedShape()
+                : Shapes.empty();
+    }
+
+    /**
+     * A dynamic-shape type returns no visual occlusion, so empty space inside a partly filled block
+     * neither suffocates a player nor fogs the camera. The occupied cells remain solid through the
+     * collision shape.
+     */
+    @Override
+    public VoxelShape getVisualShape(
+            BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return hasDynamicShape() ? Shapes.empty() : super.getVisualShape(state, level, pos, ctx);
+    }
+
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {
         return true;
+    }
+
+    /**
+     * Prevents pathfinding through a dynamic-shape type. Its collision shape never fills the cube,
+     * so the inherited result would route mobs through occupied cells. This deliberately treats an
+     * empty block as blocked as well.
+     */
+    @Override
+    public boolean isPathfindable(
+            BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
+        return !hasDynamicShape() && super.isPathfindable(state, level, pos, type);
+    }
+
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return state.hasProperty(HORIZONTAL_FACING)
+                ? rotate(state, mirror.getRotation(state.getValue(HORIZONTAL_FACING)))
+                : state;
+    }
+
+    /**
+     * The state a block of this type takes when it is put into the world at {@code pos},
+     * waterlogged when it is going into water, with the default facing.
+     *
+     * <p>Vanilla reads the fluid at the target through {@code getStateForPlacement}, which runs off
+     * a {@code BlockPlaceContext} the mod never builds: every stack block reaches the world through
+     * a block-use gesture or automation-driven growth instead. This is where those routes ask the
+     * same question, so that a stack placed in water displaces it no more than a vanilla slab does.
+     */
+    // Fluids are registered singletons, so identity names the registered water fluid.
+    @SuppressWarnings("ReferenceEquality")
+    public BlockState placementState(LevelReader level, BlockPos pos) {
+        return defaultBlockState()
+                .setValue(WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER);
     }
 
     /**
@@ -130,6 +245,14 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
             stack.noteBreakingPlayer(breaker);
         }
         super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return state.hasProperty(HORIZONTAL_FACING)
+                ? state.setValue(
+                        HORIZONTAL_FACING, rotation.rotate(state.getValue(HORIZONTAL_FACING)))
+                : state;
     }
 
     @Override

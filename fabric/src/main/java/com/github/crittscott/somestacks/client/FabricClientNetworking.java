@@ -1,25 +1,18 @@
 package com.github.crittscott.somestacks.client;
 
-import com.github.crittscott.somestacks.network.ConfigSyncPkt;
 import com.github.crittscott.somestacks.network.FabricNetworking;
-import com.github.crittscott.somestacks.network.GestureStatePkt;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientLoginConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientLoginNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.minecraft.client.Minecraft;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
 import java.util.concurrent.CompletableFuture;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
-import java.util.function.Function;
 
-/** Fabric client receivers and the packet sender used by the shared gesture rules. */
+/**
+ * Fabric client receivers and the packet sender {@link ClientGestures} uses to send gesture state.
+ */
 public final class FabricClientNetworking {
     private static volatile boolean handshakeAccepted;
 
@@ -28,12 +21,12 @@ public final class FabricClientNetworking {
     /**
      * Installs the gesture-state sender and the client receivers: the login handshake records
      * whether the server's protocol version matched, policy snapshots apply on the client thread,
-     * and joining a server whose handshake did not match disconnects. Gesture sync resets on every
-     * join and disconnect. Runs once from the client entry point.
+     * and joining a server whose handshake did not match disconnects. Runs once from {@link
+     * FabricClientSetup#onInitializeClient}.
      */
     public static void init() {
         ClientGestures.setSender(
-                packet -> send(FabricNetworking.GESTURE_STATE, packet, GestureStatePkt::encode));
+                packet -> ClientPlayNetworking.send(new FabricNetworking.GestureState(packet)));
 
         ClientLoginConnectionEvents.INIT.register((handler, client) -> handshakeAccepted = false);
         ClientLoginConnectionEvents.DISCONNECT.register(
@@ -44,38 +37,19 @@ public final class FabricClientNetworking {
                     handshakeAccepted = FabricNetworking.matchesProtocol(buf);
                     return CompletableFuture.completedFuture(FabricNetworking.protocolPayload());
                 });
-        registerClient(
-                FabricNetworking.CONFIG_SYNC,
-                ConfigSyncPkt::decode,
-                packet -> ClientServerSettings.apply(packet, Minecraft.getInstance().player));
+        // Fabric passes the client's current player, which the login-time snapshot can precede.
+        ClientPlayNetworking.registerGlobalReceiver(
+                FabricNetworking.ConfigSync.TYPE,
+                (packet, player, responseSender) ->
+                        ClientServerSettings.apply(packet.packet(), player));
 
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-            ClientGestures.resetSync();
-            handshakeAccepted = false;
-        });
+        ClientPlayConnectionEvents.DISCONNECT.register(
+                (handler, client) -> handshakeAccepted = false);
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
-            ClientGestures.resetSync();
             if (!handshakeAccepted) {
                 handler.getConnection()
-                        .disconnect(Component.translatable("somestacks.disconnect.protocol"));
+                        .disconnect(Component.translatable(FabricNetworking.MISSING_MOD_KEY));
             }
         });
-    }
-
-    private static <T> void registerClient(
-            ResourceLocation channel, Function<FriendlyByteBuf, T> decoder, Consumer<T> handler) {
-        ClientPlayNetworking.registerGlobalReceiver(
-                channel,
-                (client, networkHandler, buf, responseSender) -> {
-                    T packet = decoder.apply(buf);
-                    client.execute(() -> handler.accept(packet));
-                });
-    }
-
-    private static <T> void send(
-            ResourceLocation channel, T packet, BiConsumer<T, FriendlyByteBuf> encoder) {
-        FriendlyByteBuf buf = PacketByteBufs.create();
-        encoder.accept(packet, buf);
-        ClientPlayNetworking.send(channel, buf);
     }
 }

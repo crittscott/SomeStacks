@@ -132,7 +132,8 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#calculateLightLevelFromItems(com.github.crittscott.somestacks.util.StackItemStorage)" class="member-name-link">calculateLightLevelFromItems</a><wbr>(<a href="StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a>&nbsp;handler)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Adds each stored BlockItem's fractional emission, capped at the vanilla maximum of 15.</div>
+<div class="block">Adds a quarter of each stored BlockItem's light emission, rounded down per occupied slot,
+ capped at the vanilla maximum of 15.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#canTakeIntoHand(net.minecraft.world.item.ItemStack,net.minecraft.world.item.ItemStack)" class="member-name-link">canTakeIntoHand</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;hand,
@@ -143,7 +144,10 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ItemOps.Piece.html" title="class in com.github.crittscott.somestacks.util">ItemOps.Piece</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#consolidate(java.lang.Iterable)" class="member-name-link">consolidate</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Iterable.html" title="class or interface in java.lang" class="external-link">Iterable</a>&lt;net.minecraft.world.item.ItemStack&gt;&nbsp;stacks)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Totals stacks by exact identity, keeping first-seen order, and re-cuts each total into whole
+ stacks of the item's maximum size plus at most one remainder.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#dropAllItems(com.github.crittscott.somestacks.util.StackItemStorage,net.minecraft.world.level.Level,net.minecraft.core.BlockPos)" class="member-name-link">dropAllItems</a><wbr>(<a href="StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a>&nbsp;handler,
  net.minecraft.world.level.Level&nbsp;level,
@@ -225,6 +229,13 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="consolidate(java.lang.Iterable)">
 <h3>consolidate</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ItemOps.Piece.html" title="class in com.github.crittscott.somestacks.util">ItemOps.Piece</a>&gt;</span>&nbsp;<span class="element-name">consolidate</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Iterable.html" title="class or interface in java.lang" class="external-link">Iterable</a>&lt;net.minecraft.world.item.ItemStack&gt;&nbsp;stacks)</span></div>
+<div class="block">Totals stacks by exact identity, keeping first-seen order, and re-cuts each total into whole
+ stacks of the item's maximum size plus at most one remainder. Grouping by identity rather
+ than by adjacency means two compatible stacks always merge, wherever they sat.
+
+ <p>Identity is vanilla's item-and-tags test, the same one insertion uses to decide whether
+ two stacks merge. No stack is copied: each piece refers to the first input stack of its
+ identity, so the caller must not mutate the inputs while it holds the pieces.</div>
 </section>
 </li>
 <li>
@@ -270,7 +281,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="calculateLightLevelFromItems(com.github.crittscott.somestacks.util.StackItemStorage)">
 <h3>calculateLightLevelFromItems</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">calculateLightLevelFromItems</span><wbr><span class="parameters">(<a href="StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a>&nbsp;handler)</span></div>
-<div class="block">Adds each stored BlockItem's fractional emission, capped at the vanilla maximum of 15.</div>
+<div class="block">Adds a quarter of each stored BlockItem's light emission, rounded down per occupied slot,
+ capped at the vanilla maximum of 15.</div>
 </section>
 </li>
 </ul>

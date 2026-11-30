@@ -88,15 +88,23 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">Recognizes local gestures and synchronizes state before ordinary block-use packets.</div>
+<div class="block">Forge client game-bus listeners: local gestures and the state sync before ordinary block-use
+ packets, client command registration, gesture-sync reset on joining and leaving, and
+ measured-cache saving on leaving and shutdown.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ForgeClientRendering.html" title="class in com.github.crittscott.somestacks.client">ForgeClientRendering</a></div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ForgeClientNetworking.html" title="class in com.github.crittscott.somestacks.client">ForgeClientNetworking</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">Client-side registration: the three block entity renderers, the key binding, and the resource
- reload listeners behind render overrides, bar textures, and measured profiles.</div>
+<div class="block">The client half of Forge networking: the packet sender <code>ClientGestures</code> uses to send
+ gesture state, and installation of received server policy.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="ForgeRenderPlatform.html" title="class in com.github.crittscott.somestacks.client">ForgeRenderPlatform</a></div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="ForgeClientSetup.html" title="class in com.github.crittscott.somestacks.client">ForgeClientSetup</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">Forge client setup: the render and measurement backends, the client networking, and the mod-bus
+ registration of the three block entity renderers, the key binding, and the resource reload
+ listeners behind render overrides, bar textures, and render caches.</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ForgeRenderPlatform.html" title="class in com.github.crittscott.somestacks.client">ForgeRenderPlatform</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Forge services used by shared client rendering.</div>
 </div>
 </div>

@@ -3,10 +3,16 @@ package com.github.crittscott.somestacks.client.measure;
 import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.github.crittscott.somestacks.client.ClientRenderPlatform;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
@@ -14,20 +20,21 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
-import org.joml.Matrix4f;
-import org.joml.Vector4f;
-
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 /**
- * Loader-neutral access to model geometry measurement, and the quad walk and bounds collection both
- * loaders' measurers share. Each loader keeps its own orchestration: how the display transform is
- * applied, when the model's dimensionality is read, and what a custom-renderer item measures as.
+ * Measures the geometry an item draws, by letting vanilla's item renderer draw it once into a
+ * buffer that only records vertex positions. The same {@code renderStatic} call the {@code 3d} and
+ * {@code gui} render paths make performs override resolution, the display transform (and any model
+ * the loader substitutes for it), the -0.5 origin shift, every render pass, and the dispatch to a
+ * custom item renderer, so a custom-drawn item such as a shield or chest is measured from what it
+ * actually draws on both loaders.
  */
 public final class ModelMeasurement {
     private static final Set<Item> REPORTED_FAILURES =
@@ -39,22 +46,23 @@ public final class ModelMeasurement {
 
     /**
      * @param gui3d the resolved baked model's own dimensionality signal
-     * @param flatProjectionAvailable whether the shared 2-D renderer can draw the geometry that
-     *     produced these bounds
+     * @param flatProjectionAvailable whether the shared 2-D renderer can draw the item, which it
+     *     can only when the item's model exposes quads directly
      */
     public record Result(boolean gui3d, boolean flatProjectionAvailable, @Nullable AABB bounds) {}
 
-    /** The loader's measurer, installed once by its client initializer. */
+    /** The loader's part of measurement, installed once by its client initializer. */
     public interface Backend {
-        /** Measures {@code stack} as the {@code 3d} path draws it. */
-        Result measure(ItemStack stack);
-
-        /** Measures {@code stack} as the {@code gui} path draws it, counter-rotation included. */
-        Result measureGui(ItemStack stack);
+        /**
+         * Whether the model the item renderer draws for {@code model} in {@code context} reports
+         * itself 3-D. A loader seam because Forge's renderer may substitute another model for the
+         * display context, and the substitute is the one drawn.
+         */
+        boolean gui3d(BakedModel model, ItemDisplayContext context);
     }
 
     /** Accumulates the axis-aligned bounds of the points it is given. */
-    public static final class BoundsCollector {
+    private static final class BoundsCollector {
         private boolean any;
         private float maxX = Float.NEGATIVE_INFINITY;
         private float maxY = Float.NEGATIVE_INFINITY;
@@ -63,7 +71,7 @@ public final class ModelMeasurement {
         private float minY = Float.POSITIVE_INFINITY;
         private float minZ = Float.POSITIVE_INFINITY;
 
-        public void accept(float x, float y, float z) {
+        void accept(float x, float y, float z) {
             minX = Math.min(minX, x);
             minY = Math.min(minY, y);
             minZ = Math.min(minZ, z);
@@ -75,37 +83,135 @@ public final class ModelMeasurement {
 
         /** The bounds of every point accepted, or null when there were none. */
         @Nullable
-        public AABB bounds() {
+        AABB bounds() {
             return any ? new AABB(minX, minY, minZ, maxX, maxY, maxZ) : null;
         }
     }
 
-    private static void collectQuads(
-            List<BakedQuad> quads, Matrix4f matrix, BoundsCollector collector) {
-        Vector4f vertex = new Vector4f();
-        for (BakedQuad quad : quads) {
-            int[] data = quad.getVertices();
-            for (int i = 0; i < ClientRenderPlatform.QUAD_VERTICES; i++) {
-                int base = i * ClientRenderPlatform.VERTEX_STRIDE;
-                vertex.set(
-                        Float.intBitsToFloat(data[base]),
-                        Float.intBitsToFloat(data[base + 1]),
-                        Float.intBitsToFloat(data[base + 2]),
-                        1.0f);
-                matrix.transform(vertex);
-                collector.accept(vertex.x(), vertex.y(), vertex.z());
-            }
+    /** Hands every render type the same position-recording consumer. */
+    private static final class CapturingBufferSource implements MultiBufferSource {
+        private final CapturingConsumer consumer;
+
+        CapturingBufferSource(BoundsCollector collector) {
+            this.consumer = new CapturingConsumer(collector);
+        }
+
+        @Nonnull
+        @Override
+        public VertexConsumer getBuffer(@Nonnull RenderType type) {
+            return consumer;
         }
     }
 
-    /** Measures {@code stack} as the {@code 3d} path draws it, through the installed backend. */
-    public static Result measure(ItemStack stack) {
-        return backend.measure(stack);
+    /**
+     * Records each vertex position and ignores every other attribute. Positions arrive here already
+     * transformed by the pose the renderer was given: vanilla's quad and model-part writers apply
+     * the pose before calling {@link #vertex(double, double, double)}.
+     */
+    private static final class CapturingConsumer implements VertexConsumer {
+        private final BoundsCollector collector;
+
+        CapturingConsumer(BoundsCollector collector) {
+            this.collector = collector;
+        }
+
+        @Override
+        public VertexConsumer vertex(double x, double y, double z) {
+            collector.accept((float) x, (float) y, (float) z);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer color(int r, int g, int b, int a) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer uv(float u, float v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer overlayCoords(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer uv2(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer normal(float x, float y, float z) {
+            return this;
+        }
+
+        @Override
+        public void endVertex() {}
+
+        @Override
+        public void defaultColor(int r, int g, int b, int a) {}
+
+        @Override
+        public void unsetDefaultColor() {}
     }
 
-    /** Like {@link #measure}, as the {@code gui} path draws {@code stack}. */
+    /** Whether any render pass of {@code model} exposes quads the 2-D renderer can lay flat. */
+    private static boolean exposesQuads(
+            ItemStack stack, BakedModel model, ItemDisplayContext context) {
+        RandomSource random = RandomSource.create();
+        for (BakedModel pass : ClientRenderPlatform.renderPasses(model, stack, context)) {
+            for (List<BakedQuad> group : ClientRenderPlatform.quadGroups(pass, random)) {
+                if (!group.isEmpty()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Measures {@code stack} as the {@code 3d} path draws it: the FIXED display context. */
+    public static Result measure(ItemStack stack) {
+        return measure(stack, ItemDisplayContext.FIXED, false);
+    }
+
+    private static Result measure(
+            ItemStack stack, ItemDisplayContext context, boolean counterRotate) {
+        boolean gui3d = true;
+        try {
+            ItemRenderer renderer = Minecraft.getInstance().getItemRenderer();
+            BakedModel model = renderer.getModel(stack, null, null, 0);
+            gui3d = backend.gui3d(model, context);
+            boolean flat = exposesQuads(stack, model, context);
+
+            PoseStack pose = new PoseStack();
+            if (counterRotate) {
+                ClientRenderPlatform.applyGuiCounterRotation(pose);
+            }
+            BoundsCollector collector = new BoundsCollector();
+            renderer.renderStatic(
+                    stack,
+                    context,
+                    LightTexture.FULL_BRIGHT,
+                    OverlayTexture.NO_OVERLAY,
+                    pose,
+                    new CapturingBufferSource(collector),
+                    null,
+                    0);
+            return new Result(gui3d, flat, collector.bounds());
+        } catch (Exception e) {
+            reportFailure(stack, context, e);
+            return new Result(gui3d, false, null);
+        }
+    }
+
+    /**
+     * Measures {@code stack} as the {@code gui} path draws it: the GUI display context behind
+     * {@link ClientRenderPlatform#applyGuiCounterRotation}, so the fit accounts for the
+     * presentation.
+     */
     public static Result measureGui(ItemStack stack) {
-        return backend.measureGui(stack);
+        return measure(stack, ItemDisplayContext.GUI, true);
     }
 
     /** New models may fail differently after a resource reload. */
@@ -113,31 +219,8 @@ public final class ModelMeasurement {
         REPORTED_FAILURES.clear();
     }
 
-    /**
-     * The bounds, under {@code pose}, of the quads {@code model} exposes across the loader's render
-     * passes for {@code stack} in {@code context}, or null when it exposes none. Each direction
-     * group and then the unculled group is read with the seed reset, as ItemRenderer draws them.
-     */
-    @Nullable
-    public static AABB quadBounds(
-            ItemStack stack, BakedModel model, ItemDisplayContext context, PoseStack pose) {
-        BoundsCollector collector = new BoundsCollector();
-        Matrix4f matrix = pose.last().pose();
-        RandomSource random = RandomSource.create();
-
-        for (BakedModel pass : ClientRenderPlatform.renderPasses(model, stack, context)) {
-            for (Direction direction : Direction.values()) {
-                random.setSeed(ClientRenderPlatform.ITEM_MODEL_SEED);
-                collectQuads(pass.getQuads(null, direction, random), matrix, collector);
-            }
-            random.setSeed(ClientRenderPlatform.ITEM_MODEL_SEED);
-            collectQuads(pass.getQuads(null, null, random), matrix, collector);
-        }
-        return collector.bounds();
-    }
-
     /** Reports exceptional model failures once per item until resources are reloaded. */
-    public static void reportFailure(
+    private static void reportFailure(
             ItemStack stack, ItemDisplayContext context, Exception exception) {
         if (REPORTED_FAILURES.add(stack.getItem())) {
             SomeStacksCommon.LOGGER.warn(
@@ -148,7 +231,7 @@ public final class ModelMeasurement {
         }
     }
 
-    /** Installs the loader's measurer; each loader's client initializer calls this once. */
+    /** Installs the loader's part; each loader's client initializer calls this once. */
     public static void setBackend(Backend backend) {
         ModelMeasurement.backend = backend;
     }

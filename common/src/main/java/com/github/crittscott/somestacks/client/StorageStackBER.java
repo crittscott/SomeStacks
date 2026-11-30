@@ -35,8 +35,6 @@ public class StorageStackBER implements BlockEntityRenderer<StorageStackBE> {
             int overlay) {
         StackItemStorage handler = be.getItems();
 
-        if (be.getLevel() == null) return;
-
         int rotation = be.getRotation();
 
         for (int idx = 0; idx < StorageStackBE.SLOTS; idx++) {

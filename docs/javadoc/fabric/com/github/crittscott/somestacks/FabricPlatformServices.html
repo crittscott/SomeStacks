@@ -116,7 +116,11 @@ implements com.github.crittscott.somestacks.PlatformServices.Backend</span></div
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#broadcastConfig(net.minecraft.server.MinecraftServer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">broadcastConfig</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server,
  com.github.crittscott.somestacks.network.ConfigSyncPkt&nbsp;packet)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Encodes the snapshot once into a raw buffer on the <a href="network/FabricNetworking.ConfigSync.html" title="class in com.github.crittscott.somestacks.network"><code>FabricNetworking.ConfigSync</code></a>
+ channel, because 1.20.1's <code>createS2CPacket</code> takes an id and buffer rather than a Fabric
+ packet, and sends that one packet to every connected player.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#configFolder()" class="member-name-link">configFolder</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
@@ -129,7 +133,9 @@ implements com.github.crittscott.somestacks.PlatformServices.Backend</span></div
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#sendConfig(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">sendConfig</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
  com.github.crittscott.somestacks.network.ConfigSyncPkt&nbsp;packet)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Requires the player's play connection.</div>
+</div>
 </div>
 </div>
 </div>
@@ -176,6 +182,9 @@ implements com.github.crittscott.somestacks.PlatformServices.Backend</span></div
 <h3>broadcastConfig</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">broadcastConfig</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server,
  com.github.crittscott.somestacks.network.ConfigSyncPkt&nbsp;packet)</span></div>
+<div class="block">Encodes the snapshot once into a raw buffer on the <a href="network/FabricNetworking.ConfigSync.html" title="class in com.github.crittscott.somestacks.network"><code>FabricNetworking.ConfigSync</code></a>
+ channel, because 1.20.1's <code>createS2CPacket</code> takes an id and buffer rather than a Fabric
+ packet, and sends that one packet to every connected player.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code>broadcastConfig</code>&nbsp;in interface&nbsp;<code>com.github.crittscott.somestacks.PlatformServices.Backend</code></dd>
@@ -217,6 +226,7 @@ implements com.github.crittscott.somestacks.PlatformServices.Backend</span></div
 <h3>sendConfig</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">sendConfig</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  com.github.crittscott.somestacks.network.ConfigSyncPkt&nbsp;packet)</span></div>
+<div class="block">Requires the player's play connection.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code>sendConfig</code>&nbsp;in interface&nbsp;<code>com.github.crittscott.somestacks.PlatformServices.Backend</code></dd>

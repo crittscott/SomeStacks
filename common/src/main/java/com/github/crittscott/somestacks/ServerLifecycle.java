@@ -32,7 +32,10 @@ public final class ServerLifecycle {
      * before players log in.
      */
     public static void starting() {
-        resetSession();
+        RenderGalleryGenerator.clear();
+        StackInteractions.clearRotationSoundPacing();
+        ServerGestureState.clearAll();
+        reportedSavedItems.clear();
     }
 
     /**
@@ -41,23 +44,20 @@ public final class ServerLifecycle {
      * loader's responsibility.
      */
     public static void stopped() {
-        resetSession();
+        starting();
         ServerConfig.clear();
     }
 
-    private static void resetSession() {
-        RenderGalleryGenerator.clear();
-        StackInteractions.clearRotationSoundPacing();
-        ServerGestureState.clearAll();
-        reportedSavedItems.clear();
-    }
-
     /**
-     * Logs saved item stacks a block kept aside because they could not be read. A location is
-     * reported the first time in a session, and again whenever a load sets new entries aside.
+     * Logs saved item stacks a block kept aside because they could not be read, naming the item ids
+     * the kept entries carry. A location is reported the first time in a session, and again
+     * whenever a load sets new entries aside.
      */
     public static void reportSavedItems(
-            ServerLevel level, BlockPos pos, StackItemStorage.LoadResult result) {
+            ServerLevel level,
+            BlockPos pos,
+            StackItemStorage.LoadResult result,
+            Set<String> setAsideIds) {
         if (result.newlySetAside() == 0 && result.failedRetries() == 0) {
             return;
         }
@@ -66,11 +66,13 @@ public final class ServerLifecycle {
         boolean firstReport = reportedSavedItems.add(location);
         if (result.newlySetAside() > 0 || firstReport) {
             SomeStacksCommon.LOGGER.warn(
-                    "Kept saved item stack(s) aside in {} at {}: {} newly retained, {} failed retries",
+                    "Kept saved item stack(s) aside in {} at {}: {} newly retained, {} failed"
+                            + " retries; item ids: {}",
                     location.dimension(),
                     pos.toShortString(),
                     result.newlySetAside(),
-                    result.failedRetries());
+                    result.failedRetries(),
+                    String.join(", ", setAsideIds));
         }
     }
 
@@ -87,13 +89,27 @@ public final class ServerLifecycle {
         ServerGestureState.clear(playerId);
     }
 
-    /** Refreshes command availability only when gallery access changed. */
-    public static void refreshCommands(MinecraftServer server, ServerConfig.Settings previous) {
+    /**
+     * Rereads and publishes the world's policy, the one sequence behind {@code /ss reload} and a
+     * loader's own config-file reload. On success it resends command trees when gallery access
+     * changed, and logs the active policy when it changed or {@code logUnchanged} asks for it. A
+     * failed reload keeps the current policy and logs why.
+     *
+     * @return whether the stored policy was published
+     */
+    public static boolean reloadPolicy(MinecraftServer server, boolean logUnchanged) {
+        ServerConfig.Settings previous = ServerConfig.settings();
+        if (!ServerConfig.reload()) return false;
         ServerConfig.Settings current = ServerConfig.settings();
-        if (previous.galleryEnabled() == current.galleryEnabled()
-                && previous.galleryPermissionLevel() == current.galleryPermissionLevel()) return;
-        for (ServerPlayer player : server.getPlayerList().getPlayers())
-            server.getCommands().sendCommands(player);
+        if (previous.galleryEnabled() != current.galleryEnabled()
+                || previous.galleryPermissionLevel() != current.galleryPermissionLevel()) {
+            for (ServerPlayer player : server.getPlayerList().getPlayers())
+                server.getCommands().sendCommands(player);
+        }
+        if (logUnchanged || !previous.equals(current)) {
+            ServerConfig.logActivePolicy();
+        }
+        return true;
     }
 
     /**

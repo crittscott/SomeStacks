@@ -5,20 +5,16 @@ import com.github.crittscott.somestacks.util.ItemOps;
 import com.github.crittscott.somestacks.util.ViewRay;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -27,20 +23,15 @@ import javax.annotation.Nullable;
 
 /**
  * The Storage Stack block: the world-facing half of {@link StorageStackBE}, holding the block
- * state, shapes, and breaking behavior. Unlike Singles and Bar, Storage keeps a full-block shape
- * regardless of which cells are occupied.
+ * state, the layout facing, and breaking behavior. Unlike Singles and Bar, Storage keeps a
+ * full-block shape regardless of which cells are occupied.
  *
  * <p>Breaking drops only this block's own contents. What that does to the rest of the pile, which
  * may need to settle or shrink around the gap, belongs to {@link StoragePile}.
  */
 public class StorageStackBlock extends StackBlock {
-    /** The layout rotation, so structure rotation and mirroring turn the layout with the block. */
-    public static final DirectionProperty HORIZONTAL_FACING =
-            BlockStateProperties.HORIZONTAL_FACING;
-
     public StorageStackBlock(Properties props) {
         super(props, BlockType.STORAGE_STACK);
-        registerDefaultState(defaultBlockState().setValue(HORIZONTAL_FACING, Direction.NORTH));
     }
 
     /** Shared mining, lighting, collision, and piston settings for this stack type. */
@@ -70,25 +61,23 @@ public class StorageStackBlock extends StackBlock {
         return 1.0F;
     }
 
-    @Override
-    public BlockState mirror(BlockState state, Mirror mirror) {
-        return rotate(state, mirror.getRotation(state.getValue(HORIZONTAL_FACING)));
-    }
-
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new StorageStackBE(pos, state);
     }
 
-    /** Repairs the run-wide state and derived values affected when this block joins a pile. */
+    /**
+     * Repairs the run-wide state and derived values affected when this block joins a pile. Block
+     * placement hooks run only on the server.
+     */
     @Override
     public void onPlace(
             BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
         super.onPlace(state, level, pos, oldState, isMoving);
         if (!oldState.is(this)) {
             StoragePile.invalidateAround(level, pos);
-            if (!level.isClientSide && level.getBlockEntity(pos) instanceof StorageStackBE placed) {
+            if (level.getBlockEntity(pos) instanceof StorageStackBE placed) {
                 StoragePile.inheritNeighbourPermanence(level, pos, placed);
                 StoragePile.markDirtyAt(level, pos);
             }
@@ -119,15 +108,27 @@ public class StorageStackBlock extends StackBlock {
         }
     }
 
+    /**
+     * A Storage block joining a pile takes the facing of the Storage block below it, else of the
+     * one above it; otherwise the default facing.
+     */
     @Override
-    public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
-        return true;
+    public BlockState placementState(LevelReader level, BlockPos pos) {
+        BlockState state = super.placementState(level, pos);
+        BlockState below = level.getBlockState(pos.below());
+        BlockState above = level.getBlockState(pos.above());
+        if (below.is(this)) {
+            return state.setValue(HORIZONTAL_FACING, below.getValue(HORIZONTAL_FACING));
+        }
+        if (above.is(this)) {
+            return state.setValue(HORIZONTAL_FACING, above.getValue(HORIZONTAL_FACING));
+        }
+        return state;
     }
 
     @Override
-    public BlockState rotate(BlockState state, Rotation rotation) {
-        return state.setValue(
-                HORIZONTAL_FACING, rotation.rotate(state.getValue(HORIZONTAL_FACING)));
+    public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return true;
     }
 
     /**

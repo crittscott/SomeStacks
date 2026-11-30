@@ -19,40 +19,22 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
-import java.util.function.BooleanSupplier;
 
 import javax.annotation.Nullable;
 
 /**
  * Mechanics shared by every maximal vertical run of one stack type, including the gate on growing
- * one block taller. Concrete runs retain their distinct insertion, extraction, settlement, and
- * collapse rules and the shape and state a grown block takes.
+ * one block taller, the automation edit guard, and the one-item-per-position insertion Singles and
+ * Bar columns use. Concrete runs retain their distinct extraction, settlement, and collapse rules;
+ * a Storage pile also has its own insertion.
+ *
+ * <p>A run lives at most one tick: block entities cache it for the current tick, and every
+ * structural edit replaces it. A growth placement refused to automation is remembered for the tick
+ * on the run's base block entity.
  */
 public abstract class StackRun<BE extends StackBlockEntity> {
-    /**
-     * Inserts into a named position, or reports the accepted amount without mutation when
-     * simulated.
-     */
-    public abstract int insertAt(int slot, ItemStack stack, boolean simulate);
-
-    /**
-     * One read-only insertion sweep. Discard before world, inventory, policy, or permission
-     * changes; committed insertions always perform fresh validation.
-     */
-    public abstract InsertionTest insertionTest();
-
-    /**
-     * How many of {@code stack} the run would accept at flat position {@code slot}, without
-     * changing anything: 0 when the item or the position is refused, never more than the stack's
-     * count.
-     */
-    @FunctionalInterface
-    public interface InsertionTest {
-        int test(int slot, ItemStack stack);
-    }
-
-    /** Extracts from a position, applying structural gravity/backfill only when not simulated. */
-    public abstract ItemStack extract(int slot, int amount, boolean simulate);
+    /** Whether an automation edit is running; see {@link #beginAutomationEdit()}. */
+    private static boolean automationEditInProgress;
 
     protected final ServerLevel level;
     protected final List<BE> blocks;
@@ -71,17 +53,96 @@ public abstract class StackRun<BE extends StackBlockEntity> {
         this.type = type;
     }
 
-    /** Lazily shares a predicate result only within the caller's read-only insertion sweep. */
-    protected static BooleanSupplier oncePerSweep(BooleanSupplier check) {
-        return new BooleanSupplier() {
-            private Boolean result;
+    /**
+     * Claims the server-wide automation edit guard on the server thread.
+     *
+     * <p>A run's item handler is not only a bag: an insertion can place a block on top of the run
+     * and an extraction can take blocks off it. Those world edits notify neighbors, and a neighbor
+     * woken in the middle of the call can reach straight back into the same run's handler — while a
+     * batch is open, while the run's block list is being appended to, and while a block whose
+     * capability the outer caller is holding is being invalidated. No ordinary inventory does this,
+     * so no caller is written to survive it.
+     *
+     * <p>The inner call is refused instead: an insertion keeps its stack and an extraction yields
+     * nothing, both standard failure results for automation. The run remains in the state the outer
+     * call is building. Forge's explicit simulations remain available because they do not touch the
+     * world; Fabric offers are refused because their transaction does not reveal whether it will
+     * commit. One flag serves the whole server: every path through it is a world mutation and
+     * therefore runs on the server thread.
+     *
+     * @return false if another edit owns the guard; on true, the caller must call {@link
+     *     #endAutomationEdit()} in a finally block after its edit
+     */
+    public static boolean beginAutomationEdit() {
+        if (automationEditInProgress) {
+            return false;
+        }
+        automationEditInProgress = true;
+        return true;
+    }
 
-            @Override
-            public boolean getAsBoolean() {
-                if (result == null) result = check.getAsBoolean();
-                return result;
+    /**
+     * Releases the guard after this caller's successful {@link #beginAutomationEdit()}. Call on the
+     * server thread in a finally block; a caller whose begin failed must not release another
+     * caller's guard.
+     */
+    public static void endAutomationEdit() {
+        automationEditInProgress = false;
+    }
+
+    /**
+     * Reports whether an automation edit owns the server-wide guard. Use only on the server thread.
+     */
+    public static boolean isAutomationEditInProgress() {
+        return automationEditInProgress;
+    }
+
+    /** Extracts from a position, applying structural gravity/backfill only when not simulated. */
+    public abstract ItemStack extract(int slot, int amount, boolean simulate);
+
+    /**
+     * Inserts one item into only the named position, leaving the caller's stack unchanged, or
+     * reports without mutation whether it would when simulated. The position must be empty and
+     * supported ({@link StackBlockEntity#canDepositAt}); a position in the advertised headroom must
+     * also be supported in the block growth would put there ({@link StackBlock#freshCellShape}),
+     * which automation must be allowed to grow ({@link #automationMayGrow()}) with that cell's
+     * shape unobstructed. Refusing rather than choosing another position is what keeps a slot index
+     * meaning one place, and no insertion can leave an item hanging in the air.
+     *
+     * <p>A commit that grows the run places the block through {@link WorldEdits#placeChecked},
+     * which validates the placement afresh. A Storage pile overrides this with its own insertion.
+     *
+     * @return the accepted item count, or the count currently acceptable when simulating; zero on
+     *     refusal
+     */
+    public int insertAt(int flatSlot, ItemStack stack, boolean simulate) {
+        if (stack.isEmpty()
+                || !type.admits(stack, null)
+                || flatSlot < 0
+                || flatSlot >= advertisedSlots()) {
+            return 0;
+        }
+        int slot = localSlot(flatSlot);
+        if (flatSlot < totalSlots()) {
+            if (!blockOf(flatSlot).canDepositAt(slot)) {
+                return 0;
             }
-        };
+        } else {
+            BlockPos above = topPos().above();
+            VoxelShape shape = block().freshCellShape(level, above, slot);
+            if (shape == null
+                    || !automationMayGrow()
+                    || !WorldEdits.isUnobstructed(level, above, shape)) {
+                return 0;
+            }
+            if (!simulate && growOnTop(null, block().placementState(level, above), shape) == null) {
+                return 0;
+            }
+        }
+        if (simulate) {
+            return 1;
+        }
+        return handlerOf(flatSlot).insertItem(slot, stack.copyWithCount(1)).isEmpty() ? 1 : 0;
     }
 
     /** Shares a fully resolved run among its members for the current tick. */
@@ -212,9 +273,12 @@ public abstract class StackRun<BE extends StackBlockEntity> {
     /**
      * Whether the run may grow one block taller as far as anything without side effects can tell:
      * the height limit, the type's enablement, and {@link WorldEdits#mayPlace} for the space above,
-     * checked against {@code actor} or, when null, the automation identity. Planning and committing
-     * share this predicate, so a simulated insertion cannot promise a block the insertion itself
-     * would refuse. Spawn protection exempts operators, so the answer depends on who grows the run.
+     * checked against {@code actor} or, when null, the automation identity. Spawn protection
+     * exempts operators, so the answer depends on who grows the run.
+     *
+     * <p>This covers every growth check except a loader place-event veto. On Forge, where no
+     * side-effect-free placement query exists, a claim refuses only when the placement itself fires
+     * the event, so a simulation can promise growth the commit is then refused.
      */
     protected final boolean canGrowSpace(@Nullable ServerPlayer actor) {
         return mayGrowTaller()
@@ -222,17 +286,60 @@ public abstract class StackRun<BE extends StackBlockEntity> {
     }
 
     /**
-     * Places {@code state} on top of the run through {@link WorldEdits#placeChecked}, which applies
-     * the placement gate and obstruction by {@code finalCollision}. The caller adds the new block
-     * entity to the run.
-     *
-     * @param actor the player responsible for the new block, or null for automation
+     * Whether automation may grow this run, shared by simulation and commit: {@link
+     * #automationGrowthVerdict()} asked afresh, unless a growth placement was already refused to
+     * automation above this run in the current tick, after every side-effect-free check passed,
+     * which on Forge is how a claim's place-event veto shows itself. That refusal holds for the
+     * rest of the tick, so the headroom positions offered after it do not each place and roll back
+     * a block again; growth resumes on a later tick at most one tick late. Asking afresh otherwise
+     * keeps a policy, border, or protection change within the tick from leaving a stale answer.
      */
-    protected final boolean placeOnTop(
+    protected final boolean automationMayGrow() {
+        return blocks.get(0).automationGrowthRefusedTick != level.getGameTime()
+                && automationGrowthVerdict();
+    }
+
+    /**
+     * The side-effect-free automation growth check: {@link #canGrowSpace} for the automation
+     * identity. A type whose grown block's collision does not depend on the position it is grown
+     * for adds its obstruction test.
+     */
+    protected boolean automationGrowthVerdict() {
+        return canGrowSpace(null);
+    }
+
+    /**
+     * Places {@code state} on top of the run through {@link WorldEdits#placeChecked}, which applies
+     * the placement gate and obstruction by {@code finalCollision}, and adds the new block entity
+     * to the run.
+     *
+     * @param actor the player responsible for the new block, or null for automation, whose refused
+     *     placement {@link #automationMayGrow()} then remembers
+     * @return the new top block entity, or null when the placement was refused
+     */
+    @Nullable
+    protected final BE growOnTop(
             @Nullable ServerPlayer actor, BlockState state, VoxelShape finalCollision) {
-        return mayGrowTaller()
-                && WorldEdits.placeChecked(
-                        actor, level, topPos().above(), state, Direction.DOWN, finalCollision);
+        BlockPos above = topPos().above();
+        if (!mayGrowTaller()) {
+            return null;
+        }
+        if (!WorldEdits.placeChecked(actor, level, above, state, Direction.DOWN, finalCollision)) {
+            if (actor == null) {
+                blocks.get(0).automationGrowthRefusedTick = level.getGameTime();
+            }
+            return null;
+        }
+        @SuppressWarnings("unchecked") // placeChecked put this run's block type there.
+        BE grown = (BE) level.getBlockEntity(above);
+        blocks.add(grown);
+        blocks.get(0).automationGrowthRefusedTick = Long.MIN_VALUE;
+        return grown;
+    }
+
+    /** The block this run's type places. */
+    protected final StackBlock block() {
+        return (StackBlock) type.getBlock();
     }
 
     private boolean isBelowMaximumHeight() {

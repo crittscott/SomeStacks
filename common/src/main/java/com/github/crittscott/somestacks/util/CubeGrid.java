@@ -1,6 +1,5 @@
 package com.github.crittscott.somestacks.util;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -71,12 +70,6 @@ public final class CubeGrid {
             case 3 -> new int[] {maxCoord - z, y, x};
             default -> throw new IllegalStateException();
         };
-    }
-
-    /** Returns one stored cell's bounds at the given layout rotation, in world coordinates. */
-    public AABB worldBox(int storageIndex, int rotation, BlockPos blockPos) {
-        return localBox(storageIndex, rotation)
-                .move(blockPos.getX(), blockPos.getY(), blockPos.getZ());
     }
 
     /** Maps a stored cell to its visual index without allocating coordinates. */

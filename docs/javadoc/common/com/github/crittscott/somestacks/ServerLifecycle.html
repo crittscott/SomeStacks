@@ -102,18 +102,21 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Removes this player's rotation-sound pacing and synchronized mode/modifier state.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#refreshCommands(net.minecraft.server.MinecraftServer,com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">refreshCommands</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server,
- <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;previous)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#reloadPolicy(net.minecraft.server.MinecraftServer,boolean)" class="member-name-link">reloadPolicy</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server,
+ boolean&nbsp;logUnchanged)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Refreshes command availability only when gallery access changed.</div>
+<div class="block">Rereads and publishes the world's policy, the one sequence behind <code>/ss reload</code> and a
+ loader's own config-file reload.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#reportSavedItems(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.StackItemStorage.LoadResult)" class="member-name-link">reportSavedItems</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#reportSavedItems(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.StackItemStorage.LoadResult,java.util.Set)" class="member-name-link">reportSavedItems</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
- <a href="util/StackItemStorage.LoadResult.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage.LoadResult</a>&nbsp;result)</code></div>
+ <a href="util/StackItemStorage.LoadResult.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage.LoadResult</a>&nbsp;result,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;setAsideIds)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Logs saved item stacks a block kept aside because they could not be read.</div>
+<div class="block">Logs saved item stacks a block kept aside because they could not be read, naming the item ids
+ the kept entries carry.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#starting()" class="member-name-link">starting</a>()</code></div>
@@ -169,13 +172,15 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="reportSavedItems(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.StackItemStorage.LoadResult)">
+<section class="detail" id="reportSavedItems(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.StackItemStorage.LoadResult,java.util.Set)">
 <h3>reportSavedItems</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">reportSavedItems</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
- <a href="util/StackItemStorage.LoadResult.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage.LoadResult</a>&nbsp;result)</span></div>
-<div class="block">Logs saved item stacks a block kept aside because they could not be read. A location is
- reported the first time in a session, and again whenever a load sets new entries aside.</div>
+ <a href="util/StackItemStorage.LoadResult.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage.LoadResult</a>&nbsp;result,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;setAsideIds)</span></div>
+<div class="block">Logs saved item stacks a block kept aside because they could not be read, naming the item ids
+ the kept entries carry. A location is reported the first time in a session, and again
+ whenever a load sets new entries aside.</div>
 </section>
 </li>
 <li>
@@ -193,11 +198,18 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="refreshCommands(net.minecraft.server.MinecraftServer,com.github.crittscott.somestacks.ServerConfig.Settings)">
-<h3>refreshCommands</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">refreshCommands</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server,
- <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;previous)</span></div>
-<div class="block">Refreshes command availability only when gallery access changed.</div>
+<section class="detail" id="reloadPolicy(net.minecraft.server.MinecraftServer,boolean)">
+<h3>reloadPolicy</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">reloadPolicy</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server,
+ boolean&nbsp;logUnchanged)</span></div>
+<div class="block">Rereads and publishes the world's policy, the one sequence behind <code>/ss reload</code> and a
+ loader's own config-file reload. On success it resends command trees when gallery access
+ changed, and logs the active policy when it changed or <code>logUnchanged</code> asks for it. A
+ failed reload keeps the current policy and logs why.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>whether the stored policy was published</dd>
+</dl>
 </section>
 </li>
 <li>

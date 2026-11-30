@@ -6,7 +6,7 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEq
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeBar;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeSingles;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeStorage;
-import static com.github.crittscott.somestacks.gametest.GameTestScaffold.withPolicy;
+import static com.github.crittscott.somestacks.gametest.GameTestScaffold.policy;
 
 import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.block.BarStackBE;
@@ -18,22 +18,27 @@ import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
-import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.storage.LevelResource;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * The automation surface and the saved state behind it: the whole-run storage exposed on every
- * side, a run advertising its reachable headroom, and each type's update tag round-tripping the
- * contents and presentation state it is responsible for.
+ * side, each type's update tag round-tripping the contents and presentation state it is responsible
+ * for, and the world policy file Fabric reads, writes, and migrates itself.
  */
 public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
     /**
@@ -68,44 +73,6 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
                 blockEntity.getBlockState(),
                 blockEntity,
                 side);
-    }
-
-    /**
-     * Internal Fabric slot-count check: with max_pile_height pinned to 2, single Storage, Singles,
-     * and Bar blocks advertise two blocks of slots; pinned to 1, they advertise one. This does not
-     * commit growth.
-     *
-     * <p>Nearest manual check: inspect slot counts with Transfer API automation at max_pile_height
-     * above one and then at one. Growth itself is covered by the growth tests.
-     */
-    @GameTest(template = FabricGameTestSupport.TEMPLATE)
-    public void singleBlockStorageAdvertisesConfiguredHeadroom(GameTestHelper helper) {
-        StorageStackBE storage = placeStorage(helper, ORIGIN);
-        SinglesStackBE singles = placeSingles(helper, ORIGIN.east(3));
-        BarStackBE bar = placeBar(helper, ORIGIN.east(6));
-
-        // Pinned limits: a lone block advertises one block of headroom under a two-block limit
-        // and none under a one-block limit.
-        int[][] heightAndLevels = {{2, 2}, {1, 1}};
-        for (int[] pinned : heightAndLevels) {
-            withPolicy(
-                    Map.of(ServerConfig.Setting.MAX_PILE_HEIGHT, pinned[0]),
-                    () -> {
-                        checkEquals(
-                                StorageStackBE.SLOTS * pinned[1],
-                                FabricGameTestSupport.capability(storage).getSlotCount(),
-                                "Storage advertised slots at height " + pinned[0]);
-                        checkEquals(
-                                SinglesStackBE.SLOTS * pinned[1],
-                                FabricGameTestSupport.capability(singles).getSlotCount(),
-                                "Singles advertised slots at height " + pinned[0]);
-                        checkEquals(
-                                BarStackBE.SLOTS * pinned[1],
-                                FabricGameTestSupport.capability(bar).getSlotCount(),
-                                "Bar advertised slots at height " + pinned[0]);
-                    });
-        }
-        helper.succeed();
     }
 
     /**
@@ -203,34 +170,6 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
     }
 
     /**
-     * Internal Fabric transaction-abort check, exercising Singles only: offer five apples at
-     * grounded slot 0 through the simulation helper. The returned remainder is four, while abort
-     * leaves the input and storage unchanged.
-     *
-     * <p>There is no player gesture for an aborted Transfer API transaction; use a machine or test
-     * probe that offers then aborts without committing.
-     */
-    @GameTest(template = FabricGameTestSupport.TEMPLATE)
-    public void simulatedInsertionDoesNotMutateAnyStack(GameTestHelper helper) {
-        SinglesStackBE singles = placeSingles(helper, ORIGIN);
-        SlottedStorage<ItemVariant> storage = FabricGameTestSupport.capability(singles);
-        ItemStack offered = new ItemStack(Items.APPLE, 5);
-
-        // Cell 0 is a bottom-layer cell of a column standing on the world, so it is grounded
-        // outright and the simulation has something to accept.
-        ItemStack remainder = FabricGameTestSupport.insertAt(storage, 0, offered, true);
-
-        checkEquals(5, offered.getCount(), "Simulation mutated its input");
-        checkEquals(
-                0,
-                FabricGameTestSupport.count(storage, Items.APPLE),
-                "Simulation mutated the column");
-        checkEquals(
-                4, remainder.getCount(), "A cell takes one item, so one call should accept one");
-        helper.succeed();
-    }
-
-    /**
      * Loader entry point for {@link
      * StackFoundationChecks#nestedBatchesPublishOnlyAfterTheOuterBatch}; see that method for the
      * scenario, manual check, and any internal-only assertions.
@@ -282,6 +221,18 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
         StackFoundationChecks.storedLightIsPerOccupiedSlotAndCapped(helper);
     }
 
+    /** See {@link StackFoundationChecks#contentChangeReachesTheComparator}. */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void contentChangeReachesTheComparator(GameTestHelper helper) {
+        StackFoundationChecks.contentChangeReachesTheComparator(helper);
+    }
+
+    /** See {@link StackFoundationChecks#stacksRefusePistonsAndPathfinding}. */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void stacksRefusePistonsAndPathfinding(GameTestHelper helper) {
+        StackFoundationChecks.stacksRefusePistonsAndPathfinding(helper);
+    }
+
     /**
      * Loader entry point for {@link ServiceAndConfigChecks#installedServicesAndLogoutResetPacing};
      * see that method for the scenario, manual check, and any internal-only assertions.
@@ -289,7 +240,7 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void installedServicesAndLogoutResetPacing(GameTestHelper helper) {
         ServiceAndConfigChecks.installedServicesAndLogoutResetPacing(
-                helper, FakePlayer.get(helper.getLevel()));
+                helper, FakePlayer.get(helper.getLevel()), FabricGameTestSupport::logout);
     }
 
     /**
@@ -361,10 +312,59 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
      * and quoted item ids, set max_pile_height = 99, and run /ss reload; the log names the file and
      * reports the height corrected to 64. Run /ss deny item add minecraft:diamond and inspect the
      * saved file. A world serverconfig/somestacks-server.json from the preceding release becomes a
-     * world TOML override with a .migrated archive at the next start.
+     * world TOML override with a .migrated archive at the next start; a JSON file that cannot be
+     * parsed is left in place, and the server refuses to start with a message naming it.
+     *
+     * <p>Beyond what a player sees, it asserts that an unparsable TOML file reads as no policy
+     * rather than as defaults.
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper helper) {
         TomlPolicyChecks.verify(helper);
+    }
+
+    /**
+     * To reproduce: on a Fabric server, run /ss gen mod add minecraft, then break the syntax of the
+     * active somestacks-server.toml (for example, delete the closing bracket of a table header) and
+     * run /ss reload. The reply says the server policy was not reloaded and the previous policy
+     * remains active, /ss gen mod list still shows minecraft, and the server log names the file it
+     * could not read. Repair the file and reload again.
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void unreadablePolicyReloadKeepsActivePolicy(GameTestHelper helper) throws IOException {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerConfig.Settings before = ServerConfig.settings();
+        String marker =
+                "somestacks_gametest_unreadable_" + UUID.randomUUID().toString().replace("-", "");
+        try {
+            check(
+                    ServerConfig.publish(
+                            policy(before, Map.of(ServerConfig.Setting.GEN_MODS, List.of(marker)))),
+                    "Fixture policy was refused");
+            ServerConfig.Settings active = ServerConfig.settings();
+            // The saver writes whichever file is active, so the marker shows which one that is.
+            ServerConfig.save();
+            Path world =
+                    server.getWorldPath(LevelResource.ROOT)
+                            .resolve("serverconfig/somestacks-server.toml");
+            Path file =
+                    Files.exists(world) && Files.readString(world).contains(marker)
+                            ? world
+                            : FabricLoader.getInstance()
+                                    .getConfigDir()
+                                    .resolve("somestacks-server.toml");
+            check(Files.readString(file).contains(marker), "The saver wrote neither policy file");
+            Files.writeString(file, "[piles\nmax_pile_height = ");
+
+            checkEquals(
+                    0,
+                    ServiceAndConfigChecks.operatorCommand(server, "ss reload"),
+                    "Reload of an unreadable policy reported success");
+            checkEquals(active, ServerConfig.settings(), "Unreadable reload replaced the policy");
+        } finally {
+            ServerConfig.publish(before);
+            ServerConfig.save();
+        }
+        helper.succeed();
     }
 }

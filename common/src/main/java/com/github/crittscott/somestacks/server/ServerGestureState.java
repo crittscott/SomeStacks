@@ -28,10 +28,15 @@ public final class ServerGestureState {
         states.put(player.getUUID(), new State(mode, modifierDown));
     }
 
+    /**
+     * Forgets one player's reported state, so gestures read the default until their client reports
+     * again; called when the player logs out.
+     */
     public static void clear(UUID playerId) {
         states.remove(playerId);
     }
 
+    /** Forgets every player's reported state; called when a server session starts or stops. */
     public static void clearAll() {
         states.clear();
     }

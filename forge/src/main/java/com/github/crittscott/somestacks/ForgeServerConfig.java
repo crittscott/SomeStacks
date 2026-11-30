@@ -14,6 +14,7 @@ import net.minecraftforge.fml.event.config.ModConfigEvent;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /** Forge's native world policy, published into common gameplay on the server thread. */
 public final class ForgeServerConfig {
@@ -63,8 +64,8 @@ public final class ForgeServerConfig {
      */
     public static void register(IEventBus modBus) {
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, SPEC);
-        modBus.addListener(ForgeServerConfig::onLoading);
-        modBus.addListener(ForgeServerConfig::onReloading);
+        modBus.addListener((ModConfigEvent.Loading event) -> queuePublication());
+        modBus.addListener((ModConfigEvent.Reloading event) -> queuePublication());
     }
 
     /**
@@ -74,7 +75,7 @@ public final class ForgeServerConfig {
     public static void start(MinecraftServer startingServer) {
         server = startingServer;
         ServerConfig.start(
-                ForgeServerConfig::read,
+                () -> Optional.of(read()),
                 ForgeServerConfig::save,
                 () -> ServerLifecycle.syncAllPlayers(startingServer));
     }
@@ -84,26 +85,17 @@ public final class ForgeServerConfig {
         server = null;
     }
 
-    private static void onLoading(ModConfigEvent.Loading event) {
-        queuePublication(event.getConfig());
-    }
-
-    private static void onReloading(ModConfigEvent.Reloading event) {
-        queuePublication(event.getConfig());
-    }
-
-    /** Publishes policy on the server thread; shared publication handles client synchronization. */
-    private static void queuePublication(ModConfig config) {
-        if (config.getType() != ModConfig.Type.SERVER || config.getSpec() != SPEC) return;
+    /**
+     * Publishes policy on the server thread, logging it only when it changed. Forge posts config
+     * events on this mod's own bus only for configs this mod registered, which is {@link #SPEC}
+     * alone, so every event is about the world's policy.
+     */
+    private static void queuePublication() {
         MinecraftServer expected = server;
         if (expected == null) return;
         expected.execute(() -> {
             if (server != expected || !SPEC.isLoaded()) return;
-            Settings previous = ServerConfig.settings();
-            if (ServerConfig.reload() && !previous.equals(ServerConfig.settings())) {
-                ServerLifecycle.refreshCommands(expected, previous);
-                ServerConfig.logActivePolicy();
-            }
+            ServerLifecycle.reloadPolicy(expected, false);
         });
     }
 

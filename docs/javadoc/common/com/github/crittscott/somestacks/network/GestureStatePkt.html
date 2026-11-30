@@ -112,11 +112,16 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#decode(net.minecraft.network.FriendlyByteBuf)" class="member-name-link">decode</a><wbr>(net.minecraft.network.FriendlyByteBuf&nbsp;buf)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Reads a packet on the network thread, rejecting an unknown mode id; this is the server's one
+ trust boundary for client gesture input.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#encode(com.github.crittscott.somestacks.network.GestureStatePkt,net.minecraft.network.FriendlyByteBuf)" class="member-name-link">encode</a><wbr>(<a href="GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a>&nbsp;packet,
  net.minecraft.network.FriendlyByteBuf&nbsp;buf)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Writes the mode's stable wire id as one byte, then the modifier flag.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -192,12 +197,15 @@ loadScripts(document, 'script');</script>
 <h3>encode</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">encode</span><wbr><span class="parameters">(<a href="GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a>&nbsp;packet,
  net.minecraft.network.FriendlyByteBuf&nbsp;buf)</span></div>
+<div class="block">Writes the mode's stable wire id as one byte, then the modifier flag.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="decode(net.minecraft.network.FriendlyByteBuf)">
 <h3>decode</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a></span>&nbsp;<span class="element-name">decode</span><wbr><span class="parameters">(net.minecraft.network.FriendlyByteBuf&nbsp;buf)</span></div>
+<div class="block">Reads a packet on the network thread, rejecting an unknown mode id; this is the server's one
+ trust boundary for client gesture input.</div>
 </section>
 </li>
 <li>

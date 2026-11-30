@@ -65,7 +65,7 @@ Shortly after any change, the pile **settles**:
 
 So a pile shrinks back into the ground as you empty it. If you would rather it stayed:
 
-**Toggle Permanent** — select that mode, hold `V`, and right-click a Storage Stack with an **empty hand**. The whole pile stops removing itself. Do it again to turn it back off.
+**Toggle Permanent** — select that mode, hold `V`, and right-click a Storage Stack with an **empty hand**. The whole pile stops removing itself. Do it again to turn it back off. This does nothing in Adventure mode.
 
 ## Singles Stacks
 
@@ -75,7 +75,7 @@ Sixty-four items, one per cell, in a 4×4×4 grid. Anything a Bar Stack accepts,
 
 **Gravity:** take an item out and everything above it in that visual column drops one layer, pulling items across block boundaries as needed. Per-item rotations come down with them. Blocks emptied at the top remove themselves.
 
-**Rotation:** shift + right-click with a **redstone torch** turns the whole block 90°. Shift + right-click an item with a **soul torch** turns that one item 90°. Item rotations are saved per cell.
+**Rotation:** shift + right-click with a **redstone torch** turns the whole block 90°. Shift + right-click an item with a **soul torch** turns that one item 90°. Item rotations are saved per cell. In Adventure mode neither torch rotates anything.
 
 ## Bar Stacks
 

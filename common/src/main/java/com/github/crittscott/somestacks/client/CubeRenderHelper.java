@@ -168,10 +168,11 @@ public final class CubeRenderHelper {
             Collections.newSetFromMap(new IdentityHashMap<>());
 
     /**
-     * Draws {@code stack} inside the current cell, in whichever presentation {@link
-     * ItemRenderOverrides#resolve} selects for it, or draws nothing if {@code stack} is empty.
-     * {@code pose} must already be positioned at the cell being drawn; this method only pushes/pops
-     * the transforms needed for the item's own presentation within it.
+     * Draws the nonempty {@code stack} inside the current cell, in whichever presentation {@link
+     * ItemRenderOverrides#resolve} selects for it. {@code pose} must already be positioned at the
+     * cell being drawn; this method only pushes/pops the transforms needed for the item's own
+     * presentation within it. {@code level} is the block entity's, passed on to the item renderer,
+     * which also draws without one.
      */
     public static void renderItemInCube(
             ItemStack stack,
@@ -179,11 +180,8 @@ public final class CubeRenderHelper {
             MultiBufferSource buffers,
             int light,
             BlockRenderDispatcher blockRenderer,
-            Level level) {
+            @Nullable Level level) {
         RenderProfile profile = ItemRenderOverrides.resolve(stack);
-        if (profile == null) {
-            return;
-        }
         float scale = profile.scale();
         RenderOffset offset = profile.offset();
 
@@ -202,16 +200,11 @@ public final class CubeRenderHelper {
             PoseStack pose,
             MultiBufferSource buffers,
             int light,
-            Level level,
+            @Nullable Level level,
             float finalScale,
             RenderOffset offset) {
         pose.pushPose();
-        pose.scale(finalScale, finalScale, finalScale);
-        pose.translate(
-                CELL_LOCAL_CENTRE / finalScale,
-                CELL_LOCAL_CENTRE / finalScale,
-                CELL_LOCAL_CENTRE / finalScale);
-        pose.translate(offset.x() / finalScale, offset.y() / finalScale, offset.z() / finalScale);
+        applyProfileTransform(pose, finalScale, offset);
 
         Minecraft.getInstance()
                 .getItemRenderer()
@@ -233,16 +226,11 @@ public final class CubeRenderHelper {
             PoseStack pose,
             MultiBufferSource buffers,
             int light,
-            Level level,
+            @Nullable Level level,
             float finalScale,
             RenderOffset offset) {
         pose.pushPose();
-        pose.scale(finalScale, finalScale, finalScale);
-        pose.translate(
-                CELL_LOCAL_CENTRE / finalScale,
-                CELL_LOCAL_CENTRE / finalScale,
-                CELL_LOCAL_CENTRE / finalScale);
-        pose.translate(offset.x() / finalScale, offset.y() / finalScale, offset.z() / finalScale);
+        applyProfileTransform(pose, finalScale, offset);
 
         ClientRenderPlatform.applyGuiCounterRotation(pose);
 
@@ -266,7 +254,7 @@ public final class CubeRenderHelper {
             PoseStack pose,
             MultiBufferSource buffers,
             int light,
-            Level level,
+            @Nullable Level level,
             float scale,
             RenderOffset offset) {
         pose.pushPose();
@@ -294,7 +282,7 @@ public final class CubeRenderHelper {
      * a pass to the quads worth drawing depends on nothing but the pass, and that one is cached.
      */
     @Nullable
-    private static BakedQuad[][] captureFlatArt(ItemStack stack, Level level) {
+    private static BakedQuad[][] captureFlatArt(ItemStack stack, @Nullable Level level) {
         Item item = stack.getItem();
         if (FLAT_CAPTURE_FAILURES.contains(item)) {
             return null;
@@ -325,7 +313,7 @@ public final class CubeRenderHelper {
             MultiBufferSource buffers,
             int light,
             BlockRenderDispatcher blockRenderer,
-            Level level,
+            @Nullable Level level,
             float finalScale,
             RenderOffset offset) {
         if (!(stack.getItem() instanceof BlockItem blockItem)) {
@@ -346,12 +334,7 @@ public final class CubeRenderHelper {
         }
 
         pose.pushPose();
-        pose.scale(finalScale, finalScale, finalScale);
-        pose.translate(
-                CELL_LOCAL_CENTRE / finalScale,
-                CELL_LOCAL_CENTRE / finalScale,
-                CELL_LOCAL_CENTRE / finalScale);
-        pose.translate(offset.x() / finalScale, offset.y() / finalScale, offset.z() / finalScale);
+        applyProfileTransform(pose, finalScale, offset);
         pose.mulPose(Axis.YP.rotationDegrees(180));
         pose.translate(-0.5, -0.5, -0.5);
 
@@ -424,15 +407,10 @@ public final class CubeRenderHelper {
      * hundred to one.
      */
     private static BakedQuad[] gatherPlates(BakedModel pass) {
-        // Walk the pass as ItemRenderer.renderModelLists does: each culled direction group and then
-        // the unculled group, reseeding per group.
         List<BakedQuad> plates = new ArrayList<>(2);
-        for (Direction bucket : DIRECTIONS) {
-            RANDOM.setSeed(ClientRenderPlatform.ITEM_MODEL_SEED);
-            collectPlates(pass.getQuads(null, bucket, RANDOM), plates);
+        for (List<BakedQuad> group : ClientRenderPlatform.quadGroups(pass, RANDOM)) {
+            collectPlates(group, plates);
         }
-        RANDOM.setSeed(ClientRenderPlatform.ITEM_MODEL_SEED);
-        collectPlates(pass.getQuads(null, null, RANDOM), plates);
         return plates.isEmpty() ? NO_PLATES : plates.toArray(NO_PLATES);
     }
 
@@ -487,6 +465,17 @@ public final class CubeRenderHelper {
                             normal.z()));
         }
         return faces;
+    }
+
+    /**
+     * Scales the item by its profile and centers it in the cell, then applies the profile's offset,
+     * for the presentations that hand the item to one of Minecraft's renderers.
+     */
+    private static void applyProfileTransform(PoseStack pose, float scale, RenderOffset offset) {
+        pose.scale(scale, scale, scale);
+        pose.translate(
+                CELL_LOCAL_CENTRE / scale, CELL_LOCAL_CENTRE / scale, CELL_LOCAL_CENTRE / scale);
+        pose.translate(offset.x() / scale, offset.y() / scale, offset.z() / scale);
     }
 
     /**
@@ -559,8 +548,11 @@ public final class CubeRenderHelper {
                             r,
                             g,
                             b,
+                            0xFF,
                             light,
-                            target);
+                            target.nx(),
+                            target.ny(),
+                            target.nz());
                 }
             }
         }
@@ -571,19 +563,22 @@ public final class CubeRenderHelper {
         float[] c = FACE_CORNERS[target.face().ordinal()];
         float u0 = sp.getU0(), v0 = sp.getV0(), u1 = sp.getU1(), v1 = sp.getV1();
 
-        vertex(vc, cell, c[0], c[1], c[2], u0, v1, 0xFF, 0xFF, 0xFF, light, target);
-        vertex(vc, cell, c[3], c[4], c[5], u1, v1, 0xFF, 0xFF, 0xFF, light, target);
-        vertex(vc, cell, c[6], c[7], c[8], u1, v0, 0xFF, 0xFF, 0xFF, light, target);
-        vertex(vc, cell, c[9], c[10], c[11], u0, v0, 0xFF, 0xFF, 0xFF, light, target);
+        float nx = target.nx(), ny = target.ny(), nz = target.nz();
+        vertex(vc, cell, c[0], c[1], c[2], u0, v1, 0xFF, 0xFF, 0xFF, 0xFF, light, nx, ny, nz);
+        vertex(vc, cell, c[3], c[4], c[5], u1, v1, 0xFF, 0xFF, 0xFF, 0xFF, light, nx, ny, nz);
+        vertex(vc, cell, c[6], c[7], c[8], u1, v0, 0xFF, 0xFF, 0xFF, 0xFF, light, nx, ny, nz);
+        vertex(vc, cell, c[9], c[10], c[11], u0, v0, 0xFF, 0xFF, 0xFF, 0xFF, light, nx, ny, nz);
     }
 
     /**
-     * Writes one vertex. The position is transformed here rather than through {@link
-     * VertexConsumer#vertex(Matrix4f, float, float, float)}, which allocates a vector per call, and
-     * the normal is the cube face's rather than the source quad's, so lighting reads the surface
-     * the art lies on instead of the direction of an extruded sprite edge.
+     * Writes one vertex with no overlay, for this class's {@code 2d} faces and the Bar renderer's
+     * bars. The position is transformed here rather than through {@link
+     * VertexConsumer#vertex(Matrix4f, float, float, float)}, which allocates a vector per call. The
+     * normal is written as given, already in the frame of the written position: the {@code 2d}
+     * faces pass the cube face's rather than the source quad's, so lighting reads the surface the
+     * art lies on instead of the direction of an extruded sprite edge.
      */
-    private static void vertex(
+    static void vertex(
             VertexConsumer vc,
             Matrix4f m,
             float x,
@@ -594,17 +589,20 @@ public final class CubeRenderHelper {
             int r,
             int g,
             int b,
+            int a,
             int light,
-            FaceTarget target) {
+            float nx,
+            float ny,
+            float nz) {
         vc.vertex(
                         m.m00() * x + m.m10() * y + m.m20() * z + m.m30(),
                         m.m01() * x + m.m11() * y + m.m21() * z + m.m31(),
                         m.m02() * x + m.m12() * y + m.m22() * z + m.m32())
-                .color(r, g, b, 0xFF)
+                .color(r, g, b, a)
                 .uv(u, v)
                 .overlayCoords(OverlayTexture.NO_OVERLAY)
                 .uv2(light)
-                .normal(target.nx(), target.ny(), target.nz())
+                .normal(nx, ny, nz)
                 .endVertex();
     }
 }

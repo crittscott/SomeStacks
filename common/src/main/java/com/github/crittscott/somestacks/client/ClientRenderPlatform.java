@@ -4,10 +4,14 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -33,6 +37,9 @@ public final class ClientRenderPlatform {
      * position floats and the packed color.
      */
     public static final int VERTEX_UV_OFFSET = 4;
+
+    /** {@link Direction#values()} clones its array on every call. */
+    private static final Direction[] DIRECTIONS = Direction.values();
 
     private static Backend backend;
 
@@ -73,6 +80,23 @@ public final class ClientRenderPlatform {
      */
     public static int itemColor(ItemStack stack, int tintIndex) {
         return backend.itemColor(stack, tintIndex);
+    }
+
+    /**
+     * The quad groups of one render pass in the order {@code ItemRenderer} draws them: the six
+     * culled direction groups, then the unculled group, each read with {@code random} reseeded to
+     * {@link #ITEM_MODEL_SEED}. The {@code 2d} art, model measurement, and Bar tinting all read an
+     * item's quads through this walk, so they read the same quads.
+     */
+    public static List<List<BakedQuad>> quadGroups(BakedModel pass, RandomSource random) {
+        List<List<BakedQuad>> groups = new ArrayList<>(DIRECTIONS.length + 1);
+        for (Direction direction : DIRECTIONS) {
+            random.setSeed(ITEM_MODEL_SEED);
+            groups.add(pass.getQuads(null, direction, random));
+        }
+        random.setSeed(ITEM_MODEL_SEED);
+        groups.add(pass.getQuads(null, null, random));
+        return groups;
     }
 
     /**

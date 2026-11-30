@@ -57,7 +57,7 @@ public final class AutoRenderProfiles {
     private static final String KEY_VERSIONS = "versions";
     private static final String KEY_ENTRIES = "entries";
 
-    static final int CACHE_FORMAT_VERSION = 1;
+    static final int CACHE_FORMAT_VERSION = 2;
     private static final Gson GSON = new GsonBuilder().create();
     private static final Gson PRETTY_GSON = new GsonBuilder().setPrettyPrinting().create();
 

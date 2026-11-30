@@ -1,13 +1,13 @@
 package com.github.crittscott.somestacks.block;
 
-import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.ItemOps;
-import com.github.crittscott.somestacks.util.StackPlacement;
-import com.github.crittscott.somestacks.util.StackSort;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -17,7 +17,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BooleanSupplier;
 
 import javax.annotation.Nullable;
 
@@ -40,14 +39,10 @@ public final class StoragePile extends StackRun<StorageStackBE> {
 
     /**
      * Resolves the pile containing {@code pos}, or {@code null} when that position holds no Storage
-     * Stack. Client-side levels never resolve a pile: the pile is server state, and reading its
-     * bounds would consult the server config.
+     * Stack or no server run resolves; see {@link StackBlockEntity#itemRun()}.
      */
     @Nullable
     public static StoragePile at(Level level, BlockPos pos) {
-        if (level.isClientSide) {
-            return null;
-        }
         if (!(level.getBlockEntity(pos) instanceof StorageStackBE sbe)) {
             return null;
         }
@@ -165,7 +160,7 @@ public final class StoragePile extends StackRun<StorageStackBE> {
             return 0;
         }
 
-        int moved = 0;
+        int moved;
         for (StorageStackBE sbe : blocks) {
             sbe.beginBatch();
         }
@@ -191,7 +186,8 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      * insertion schedules settlement to pack and sort the pile on the next block tick.
      *
      * <p>A slot in advertised headroom can grow the pile only when height, enablement, space,
-     * obstruction, and the loader's automation edit authority permit it.
+     * obstruction, and the loader's automation edit authority permit it; see {@link
+     * #automationMayGrow()}.
      *
      * @param simulate when true, evaluates current capacity and growth checks without storing or
      *     growing
@@ -208,7 +204,7 @@ public final class StoragePile extends StackRun<StorageStackBE> {
         }
 
         if (simulate) {
-            return Math.min(stack.getCount(), roomAt(flatSlot, stack, null));
+            return Math.min(stack.getCount(), roomAt(flatSlot, stack));
         }
 
         int moved;
@@ -218,11 +214,11 @@ public final class StoragePile extends StackRun<StorageStackBE> {
         try {
             // Growth hands back a block with a batch already open, which the close below pairs
             // with.
-            if (flatSlot >= totalSlots() && !grow(null)) {
+            if (flatSlot >= totalSlots() && (!automationMayGrow() || !grow(null))) {
                 return 0;
             }
             ItemStack offer = stack.copy();
-            ItemStack rejected = handlerOf(flatSlot).insertItem(localSlot(flatSlot), offer, false);
+            ItemStack rejected = handlerOf(flatSlot).insertItem(localSlot(flatSlot), offer);
             moved = stack.getCount() - rejected.getCount();
         } finally {
             for (StorageStackBE sbe : blocks) {
@@ -236,29 +232,15 @@ public final class StoragePile extends StackRun<StorageStackBE> {
         return moved;
     }
 
-    @Override
-    public InsertionTest insertionTest() {
-        BooleanSupplier growth = oncePerSweep(() -> canGrow(null));
-        return (slot, stack) -> {
-            if (stack.isEmpty()
-                    || !BlockType.STORAGE_STACK.admits(stack, null)
-                    || slot < 0
-                    || slot >= advertisedSlots()) return 0;
-            return Math.min(stack.getCount(), roomAt(slot, stack, growth));
-        };
-    }
-
     /**
      * How much of {@code stack} the one slot at {@code flatSlot} has room for. A slot in the block
-     * above the pile is empty, so it has room for a whole stack — but only where growth would
-     * actually be permitted, which {@link #canGrow} evaluates without side effects, so a simulation
-     * cannot promise a slot the commit would refuse.
+     * above the pile is empty, so it has room for a whole stack, but only where automation may grow
+     * the pile ({@link #automationMayGrow()}), which covers everything but a loader place-event
+     * veto; see {@link #canGrowSpace}.
      */
-    private int roomAt(int flatSlot, ItemStack stack, @Nullable BooleanSupplier growth) {
+    private int roomAt(int flatSlot, ItemStack stack) {
         if (flatSlot >= totalSlots()) {
-            return (growth == null ? canGrow(null) : growth.getAsBoolean())
-                    ? stack.getMaxStackSize()
-                    : 0;
+            return automationMayGrow() ? stack.getMaxStackSize() : 0;
         }
 
         ItemStack inSlot = getSlot(flatSlot);
@@ -301,19 +283,19 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      */
     private int fillSlot(int flatSlot, ItemStack from, int amount) {
         ItemStack offer = from.copyWithCount(amount);
-        ItemStack rejected = handlerOf(flatSlot).insertItem(localSlot(flatSlot), offer, false);
+        ItemStack rejected = handlerOf(flatSlot).insertItem(localSlot(flatSlot), offer);
         int used = amount - rejected.getCount();
         from.shrink(used);
         return used;
     }
 
     /**
-     * Whether the pile could grow a full block on top: {@link #canGrowSpace} for {@code placer}
-     * plus obstruction of the whole block, so a simulated deposit cannot promise a block the
-     * deposit itself would refuse.
+     * {@link #canGrowSpace} plus obstruction of the whole block, since a grown Storage block's
+     * collision is the full block whatever slot it is grown for.
      */
-    private boolean canGrow(@Nullable ServerPlayer placer) {
-        return canGrowSpace(placer)
+    @Override
+    protected boolean automationGrowthVerdict() {
+        return canGrowSpace(null)
                 && WorldEdits.isUnobstructed(level, topPos().above(), Shapes.block());
     }
 
@@ -323,20 +305,17 @@ public final class StoragePile extends StackRun<StorageStackBE> {
     private boolean grow(@Nullable ServerPlayer placer) {
         BlockPos above = topPos().above();
         BlockState newStack =
-                StackPlacement.stateFor(
-                        CommonRegistry.STORAGE_STACK_BLOCK.get(),
-                        level,
-                        above,
-                        blocks.get(0)
-                                .getBlockState()
-                                .getValue(StorageStackBlock.HORIZONTAL_FACING));
-        if (!placeOnTop(placer, newStack, Shapes.block())) {
+                block().placementState(level, above)
+                        .setValue(
+                                StackBlock.HORIZONTAL_FACING,
+                                blocks.get(0)
+                                        .getBlockState()
+                                        .getValue(StackBlock.HORIZONTAL_FACING));
+        StorageStackBE grown = growOnTop(placer, newStack, Shapes.block());
+        if (grown == null) {
             return false;
         }
-        StorageStackBE grown = (StorageStackBE) level.getBlockEntity(above);
-
         grown.beginBatch();
-        blocks.add(grown);
         return true;
     }
 
@@ -427,18 +406,17 @@ public final class StoragePile extends StackRun<StorageStackBE> {
     private static List<ItemOps.Piece> packedOrder(List<ItemStack> stacks) {
         List<SortedPiece> sorted = new ArrayList<>();
         ItemStack lastModel = null;
-        StackSort.SortKey key = null;
+        SortKey key = null;
         // A group's pieces are adjacent and share one model, so each group computes its key once.
         for (ItemOps.Piece piece : ItemOps.consolidate(stacks)) {
             if (piece.model() != lastModel) {
                 lastModel = piece.model();
-                key = StackSort.key(lastModel);
+                key = sortKey(lastModel);
             }
             sorted.add(new SortedPiece(piece, key));
         }
 
-        sorted.sort(
-                (a, b) -> StackSort.comparePieces(a.key, a.piece.count(), b.key, b.piece.count()));
+        sorted.sort((a, b) -> comparePieces(a.key, a.piece.count(), b.key, b.piece.count()));
         List<ItemOps.Piece> out = new ArrayList<>(sorted.size());
         for (SortedPiece entry : sorted) {
             out.add(entry.piece);
@@ -446,5 +424,67 @@ public final class StoragePile extends StackRun<StorageStackBE> {
         return out;
     }
 
-    private record SortedPiece(ItemOps.Piece piece, StackSort.SortKey key) {}
+    /**
+     * Orders nonempty pieces by cached item id, damage, tags, and descending count. This gives
+     * identical piles the same layout and leaves a group's partial stack at its end.
+     */
+    private static int comparePieces(SortKey a, int aCount, SortKey b, int bCount) {
+        int c = a.compareTo(b);
+        if (c != 0) return c;
+
+        // Fullest first leaves a group's partial stack at its end.
+        return Integer.compare(bCount, aCount);
+    }
+
+    /**
+     * The sort key of an exact settlement identity. It reads {@code stack}'s tag when a comparison
+     * needs it, so it is valid only while that tag is unchanged.
+     */
+    private static SortKey sortKey(ItemStack stack) {
+        return new SortKey(
+                BuiltInRegistries.ITEM.getKey(stack.getItem()),
+                stack.getDamageValue(),
+                stack.getTag());
+    }
+
+    private record SortedPiece(ItemOps.Piece piece, SortKey key) {}
+
+    /**
+     * Sort fields of one settlement identity: item id, then damage, then tag text. The tag text is
+     * a full SNBT serialization, so it is computed only when two keys tie on item and damage, and
+     * at most once per key.
+     */
+    private static final class SortKey implements Comparable<SortKey> {
+        private final int damage;
+        private final ResourceLocation itemId;
+        @Nullable private final CompoundTag tag;
+        @Nullable private String tagText;
+
+        private SortKey(ResourceLocation itemId, int damage, @Nullable CompoundTag tag) {
+            this.itemId = itemId;
+            this.damage = damage;
+            this.tag = tag;
+        }
+
+        @Override
+        public int compareTo(SortKey other) {
+            int order = itemId.compareTo(other.itemId);
+            if (order != 0) return order;
+            order = Integer.compare(damage, other.damage);
+            if (order != 0) return order;
+            CompoundTag ownTag = tag;
+            CompoundTag otherTag = other.tag;
+            if (ownTag == null) return otherTag == null ? 0 : -1;
+            if (otherTag == null) return 1;
+            return tagText(ownTag).compareTo(other.tagText(otherTag));
+        }
+
+        /** The SNBT of {@code ownTag}, which is this key's non-null tag. */
+        private String tagText(CompoundTag ownTag) {
+            if (tagText == null) {
+                tagText = ownTag.toString();
+            }
+            return tagText;
+        }
+    }
 }

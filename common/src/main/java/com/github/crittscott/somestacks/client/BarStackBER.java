@@ -11,14 +11,11 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
-
-import org.joml.Matrix4f;
 
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -80,9 +77,6 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
             int light,
             int overlay) {
         StackItemStorage handler = be.getItems();
-
-        if (be.getLevel() == null) return;
-
         VertexConsumer vc = buffers.getBuffer(RenderType.solid());
 
         for (int idx = 0; idx < BarStackBE.SLOTS; idx++) {
@@ -119,7 +113,6 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
             int light,
             int layer,
             BarTextureStore.BarTextureData textureData) {
-        int overlay = OverlayTexture.NO_OVERLAY;
         UvRegion[] regions =
                 SPRITE_REGIONS.computeIfAbsent(
                         sp,
@@ -168,7 +161,6 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
                 pose,
                 vc,
                 light,
-                overlay,
                 0,
                 0,
                 1,
@@ -197,7 +189,6 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
                 pose,
                 vc,
                 light,
-                overlay,
                 1,
                 0,
                 0,
@@ -226,7 +217,6 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
                 pose,
                 vc,
                 light,
-                overlay,
                 1,
                 0,
                 1,
@@ -255,7 +245,6 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
                 pose,
                 vc,
                 light,
-                overlay,
                 0,
                 0,
                 0,
@@ -283,21 +272,21 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
         if (rotated) {
             // +Y face (top) - reordered vertices to rotate texture 90°
             quad(
-                    pose, vc, light, overlay, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, top.u0(),
-                    top.v0(), top.u1(), top.v1(), 0, 1, 0, r, g, b, a);
+                    pose, vc, light, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, top.u0(), top.v0(),
+                    top.u1(), top.v1(), 0, 1, 0, r, g, b, a);
             // -Y face (bottom) - reordered vertices to rotate texture 90°
             quad(
-                    pose, vc, light, overlay, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, top.u0(),
-                    top.v1(), top.u1(), top.v0(), 0, -1, 0, r, g, b, a);
+                    pose, vc, light, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, top.u0(), top.v1(),
+                    top.u1(), top.v0(), 0, -1, 0, r, g, b, a);
         } else {
             // +Y face (top)
             quad(
-                    pose, vc, light, overlay, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, top.u0(),
-                    top.v1(), top.u1(), top.v0(), 0, 1, 0, r, g, b, a);
+                    pose, vc, light, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, top.u0(), top.v1(),
+                    top.u1(), top.v0(), 0, 1, 0, r, g, b, a);
             // -Y face (bottom)
             quad(
-                    pose, vc, light, overlay, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, top.u0(),
-                    top.v1(), top.u1(), top.v0(), 0, -1, 0, r, g, b, a);
+                    pose, vc, light, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, top.u0(), top.v1(),
+                    top.u1(), top.v0(), 0, -1, 0, r, g, b, a);
         }
     }
 
@@ -325,7 +314,6 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
             PoseStack pose,
             VertexConsumer vc,
             int light,
-            int overlay,
             float x1,
             float y1,
             float z1,
@@ -354,39 +342,13 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
         float normalX = n.m00() * nx + n.m10() * ny + n.m20() * nz;
         float normalY = n.m01() * nx + n.m11() * ny + n.m21() * nz;
         float normalZ = n.m02() * nx + n.m12() * ny + n.m22() * nz;
-        vertex(vc, m, x1, y1, z1, u0, v0, light, overlay, normalX, normalY, normalZ, r, g, b, a);
-        vertex(vc, m, x2, y2, z2, u1, v0, light, overlay, normalX, normalY, normalZ, r, g, b, a);
-        vertex(vc, m, x3, y3, z3, u1, v1, light, overlay, normalX, normalY, normalZ, r, g, b, a);
-        vertex(vc, m, x4, y4, z4, u0, v1, light, overlay, normalX, normalY, normalZ, r, g, b, a);
-    }
-
-    /** Transforms scalar coordinates without allocating temporary position or normal vectors. */
-    private static void vertex(
-            VertexConsumer vc,
-            Matrix4f m,
-            float x,
-            float y,
-            float z,
-            float u,
-            float v,
-            int light,
-            int overlay,
-            float nx,
-            float ny,
-            float nz,
-            int r,
-            int g,
-            int b,
-            int a) {
-        vc.vertex(
-                        m.m00() * x + m.m10() * y + m.m20() * z + m.m30(),
-                        m.m01() * x + m.m11() * y + m.m21() * z + m.m31(),
-                        m.m02() * x + m.m12() * y + m.m22() * z + m.m32())
-                .color(r, g, b, a)
-                .uv(u, v)
-                .overlayCoords(overlay)
-                .uv2(light)
-                .normal(nx, ny, nz)
-                .endVertex();
+        CubeRenderHelper.vertex(
+                vc, m, x1, y1, z1, u0, v0, r, g, b, a, light, normalX, normalY, normalZ);
+        CubeRenderHelper.vertex(
+                vc, m, x2, y2, z2, u1, v0, r, g, b, a, light, normalX, normalY, normalZ);
+        CubeRenderHelper.vertex(
+                vc, m, x3, y3, z3, u1, v1, r, g, b, a, light, normalX, normalY, normalZ);
+        CubeRenderHelper.vertex(
+                vc, m, x4, y4, z4, u0, v1, r, g, b, a, light, normalX, normalY, normalZ);
     }
 }

@@ -84,6 +84,10 @@ public final class ForgeRegistry {
         }
     }
 
+    /**
+     * Subscribes the block, block entity type, and sound event registers to the mod bus, where
+     * Forge registers their entries later. Runs once from the mod constructor.
+     */
     public static void init(IEventBus modBus) {
         BLOCKS.register(modBus);
         BLOCK_ENTITIES.register(modBus);

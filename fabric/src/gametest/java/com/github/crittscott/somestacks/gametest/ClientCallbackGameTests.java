@@ -1,7 +1,7 @@
 package com.github.crittscott.somestacks.gametest;
 
 import com.github.crittscott.somestacks.client.FabricClientEvents;
-import com.github.crittscott.somestacks.client.FabricClientRendering;
+import com.github.crittscott.somestacks.client.FabricClientSetup;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
@@ -21,7 +21,7 @@ public final class ClientCallbackGameTests implements ClientModInitializer {
     public void onInitializeClient() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 dispatcher.register(ClientCommandManager.literal("ssclienttest").executes(ctx ->
-                        ClientCallbackChecks.run(FabricClientRendering.STACK_MODE_KEY.isDown(), (hand, hit) -> {
+                        ClientCallbackChecks.run(FabricClientSetup.STACK_MODE_KEY.isDown(), (hand, hit) -> {
                             Minecraft client = Minecraft.getInstance();
                             return ClientCallbackChecks.Result.consumedOnly(
                                     FabricClientEvents.onUseBlock(client.player, client.level, hand, hit)

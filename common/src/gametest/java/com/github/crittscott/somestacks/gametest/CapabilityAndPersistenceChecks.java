@@ -54,7 +54,7 @@ public final class CapabilityAndPersistenceChecks {
         identity.putString("test", "storage");
         ItemStack stored = new ItemStack(Items.STONE, 23);
         stored.setTag(identity);
-        source.getItems().insertItem(7, stored, false);
+        source.getItems().insertItem(7, stored);
         source.setRotation(3);
         StoragePile pile = source.pile();
         check(pile != null, "Storage pile did not resolve");
@@ -82,7 +82,7 @@ public final class CapabilityAndPersistenceChecks {
     public static void singlesDiskSaveRoundTripsItemsAndBothRotations(GameTestHelper helper) {
         SinglesStackBE source = placeSingles(helper, ORIGIN);
         SinglesStackBE loaded = placeSingles(helper, ORIGIN.east(3));
-        source.getItems().insertItem(21, new ItemStack(Items.APPLE), false);
+        source.getItems().insertItem(21, new ItemStack(Items.APPLE));
         source.setRotation(2);
         source.setCubeRotation(21, 3);
 
@@ -107,7 +107,7 @@ public final class CapabilityAndPersistenceChecks {
         BarStackBE source = placeBar(helper, ORIGIN);
         BarStackBE loaded = placeBar(helper, ORIGIN.east(3));
         Item barItem = firstBarItem();
-        source.getItems().insertItem(37, new ItemStack(barItem), false);
+        source.getItems().insertItem(37, new ItemStack(barItem));
 
         loaded.load(source.saveWithoutMetadata());
 
@@ -233,13 +233,13 @@ public final class CapabilityAndPersistenceChecks {
         SinglesStackBE singles = placeSingles(helper, ORIGIN.east(3));
         BarStackBE bars = placeBar(helper, ORIGIN.east(6));
         Item barItem = firstBarItem();
-        storage.getItems().insertItem(4, new ItemStack(Items.STONE, 3), false);
+        storage.getItems().insertItem(4, new ItemStack(Items.STONE, 3));
         storage.setRotation(2);
         storage.pile().setPermanent(true, null);
-        singles.getItems().insertItem(5, new ItemStack(Items.APPLE), false);
+        singles.getItems().insertItem(5, new ItemStack(Items.APPLE));
         singles.setRotation(1);
         singles.setCubeRotation(5, 3);
-        bars.getItems().insertItem(6, new ItemStack(barItem), false);
+        bars.getItems().insertItem(6, new ItemStack(barItem));
 
         StorageStackBE storageClient = placeStorage(helper, ORIGIN.south(3));
         SinglesStackBE singlesClient = placeSingles(helper, ORIGIN.east(3).south(3));
@@ -577,8 +577,8 @@ public final class CapabilityAndPersistenceChecks {
 
         check(singles.getCachedShape().isEmpty(), "Empty Singles shape was not empty");
         check(bar.getCachedShape().isEmpty(), "Empty Bar shape was not empty");
-        singles.getItems().insertItem(0, new ItemStack(Items.APPLE), false);
-        bar.getItems().insertItem(0, new ItemStack(barItem), false);
+        singles.getItems().insertItem(0, new ItemStack(Items.APPLE));
+        bar.getItems().insertItem(0, new ItemStack(barItem));
 
         check(!singles.getCachedShape().isEmpty(), "Singles shape cache did not reflect insertion");
         check(!bar.getCachedShape().isEmpty(), "Bar shape cache did not reflect insertion");

@@ -142,8 +142,8 @@ public final class FabricTransferGameTests implements FabricGameTest {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         int firstSlot = SinglesCubeIdx.indexFromColumn(0, 0);
         int secondSlot = SinglesCubeIdx.indexFromColumn(1, 0);
-        singles.getItems().insertItem(firstSlot, new ItemStack(Items.STICK), false);
-        singles.getItems().insertItem(secondSlot, new ItemStack(Items.PAPER), false);
+        singles.getItems().insertItem(firstSlot, new ItemStack(Items.STICK));
+        singles.getItems().insertItem(secondSlot, new ItemStack(Items.PAPER));
         SlottedStorage<ItemVariant> storage = FabricGameTestSupport.capability(singles);
 
         try (Transaction transaction = Transaction.openOuter()) {
@@ -175,7 +175,7 @@ public final class FabricTransferGameTests implements FabricGameTest {
     public void repeatedLookupsShareOneRunLedger(GameTestHelper helper) {
         StorageStackBE base = placeStorage(helper, ORIGIN);
         StorageStackBE top = placeStorage(helper, ORIGIN.above());
-        base.getItems().insertItem(0, new ItemStack(Items.STONE, 4), false);
+        base.getItems().insertItem(0, new ItemStack(Items.STONE, 4));
         SlottedStorage<ItemVariant> first = FabricGameTestSupport.capability(base);
         SlottedStorage<ItemVariant> second =
                 (SlottedStorage<ItemVariant>)
@@ -222,7 +222,7 @@ public final class FabricTransferGameTests implements FabricGameTest {
             outer.commit();
         }
         checkEquals(0L, first.getSlot(0).getAmount(), "Extraction committed twice");
-        base.getItems().insertItem(0, new ItemStack(Items.STONE, 60), false);
+        base.getItems().insertItem(0, new ItemStack(Items.STONE, 60));
         try (Transaction outer = Transaction.openOuter()) {
             checkEquals(3L, second.getSlot(0).insert(stone, 3, outer), "First insertion");
             checkEquals(1L, above.getSlot(0).insert(stone, 3, outer), "Shared remaining capacity");
@@ -359,8 +359,8 @@ public final class FabricTransferGameTests implements FabricGameTest {
 
     private static void checkStructuralLedger(
             GameTestHelper helper, StackBlockEntity base, StackBlockEntity top, Item item) {
-        base.getItems().insertItem(0, new ItemStack(item), false);
-        base.getItems().insertItem(1, new ItemStack(item), false);
+        base.getItems().insertItem(0, new ItemStack(item));
+        base.getItems().insertItem(1, new ItemStack(item));
         SlottedStorage<ItemVariant> first = FabricGameTestSupport.capability(base);
         SlottedStorage<ItemVariant> above = FabricGameTestSupport.capability(top);
         for (Direction side : Direction.values()) {

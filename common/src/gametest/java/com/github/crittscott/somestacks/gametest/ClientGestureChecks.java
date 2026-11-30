@@ -10,8 +10,6 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeSt
 
 import com.github.crittscott.somestacks.client.ClientGestures;
 import com.github.crittscott.somestacks.client.ClientServerSettings;
-import com.github.crittscott.somestacks.client.interaction.InteractionContext;
-import com.github.crittscott.somestacks.client.interaction.InteractionRuleRegistry;
 import com.github.crittscott.somestacks.network.ConfigSyncPkt;
 import com.github.crittscott.somestacks.network.GestureStatePkt;
 import com.github.crittscott.somestacks.util.StackMode;
@@ -31,8 +29,8 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * Client decision and state checks with explicit hit classification, runnable without a client
- * singleton.
+ * Checks of the click decisions and state sync in {@link ClientGestures}, runnable without a client
+ * singleton: air clicks state whether the crosshair is on a block instead of reading it.
  */
 public final class ClientGestureChecks {
     private ClientGestureChecks() {}
@@ -46,7 +44,8 @@ public final class ClientGestureChecks {
             boolean claimed) {}
 
     /**
-     * The client claims exactly the block clicks a gesture uses, for either hand; the server acts
+     * The client claims exactly the block clicks a gesture uses, reading the main-hand item
+     * whichever hand clicks, and sends the click's mode and modifier state first; the server acts
      * only for the main hand. To reproduce in-game: try plain extraction, modified deposit, Shift
      * torch rotation, and empty-hand permanence on each stack type, then repeat with an off-hand
      * item and on an ordinary block, including one beside a Singles Stack. Claimed clicks neither
@@ -114,26 +113,23 @@ public final class ClientGestureChecks {
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         ItemStack originalOffhand = player.getOffhandItem().copy();
         boolean originalShift = player.isShiftKeyDown();
-        try {
+        try (GestureStateScope scope = new GestureStateScope()) {
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.DIRT));
             for (Click click : cases) {
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(click.held()));
                 player.setShiftKeyDown(click.shift());
-                for (InteractionHand hand : InteractionHand.values()) {
-                    InteractionContext ctx =
-                            InteractionContext.forBlockClick(
-                                    player,
-                                    helper.getLevel(),
-                                    hand,
-                                    targets[click.target()],
-                                    click.mode(),
-                                    click.modifier());
-                    InteractionRuleRegistry.processBlockRules(ctx);
-                    checkEquals(
-                            click.claimed(),
-                            ctx.shouldCancel(),
-                            "Cancellation for " + click + " / " + hand);
-                }
+                selectMode(click.mode());
+                boolean claimed =
+                        ClientGestures.blockClick(
+                                player,
+                                helper.getLevel(),
+                                targets[click.target()],
+                                click.modifier());
+                checkEquals(click.claimed(), claimed, "Cancellation for " + click);
+                checkEquals(
+                        new GestureStatePkt(click.mode(), click.modifier()),
+                        scope.sent.get(scope.sent.size() - 1),
+                        "State synced for " + click);
             }
         } finally {
             player.setShiftKeyDown(originalShift);
@@ -150,6 +146,8 @@ public final class ClientGestureChecks {
      * Singles or Bar Stack, and of a full Storage Stack. The held item is never used locally; the
      * server deposits, or places the selected type above.
      */
+    // The scope only restores gesture state and settings on close; the body never reads it.
+    @SuppressWarnings("try")
     public static void fullTopFacesFallThroughToPlacement(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
         var storage = placeStorage(helper, ORIGIN);
@@ -157,9 +155,12 @@ public final class ClientGestureChecks {
         var bars = placeBar(helper, ORIGIN.east(6));
         ServerPlayer player = playerFactory.apply(new ItemStack(Items.APPLE));
         boolean originalShift = player.isShiftKeyDown();
-        try {
+        try (GestureStateScope scope = new GestureStateScope()) {
             player.setShiftKeyDown(false);
+            selectMode(StackMode.STORAGE_STACK);
             for (var be : List.of(storage, singles, bars)) {
+                // Identity picks the bars fixture entity out of the three being walked.
+                @SuppressWarnings("ReferenceEquality")
                 Item item = be == bars ? firstBarItem() : Items.APPLE;
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
                 assertClaimed(player, be.getBlockPos(), "Empty " + be.getBlockPos());
@@ -178,16 +179,9 @@ public final class ClientGestureChecks {
     }
 
     private static void assertClaimed(ServerPlayer player, BlockPos pos, String message) {
-        var ctx =
-                InteractionContext.forBlockClick(
-                        player,
-                        player.level(),
-                        InteractionHand.MAIN_HAND,
-                        pos,
-                        StackMode.STORAGE_STACK,
-                        true);
-        InteractionRuleRegistry.processBlockRules(ctx);
-        check(ctx.shouldCancel(), message + ": modified click not consumed");
+        check(
+                ClientGestures.blockClick(player, player.level(), pos, true),
+                message + ": modified click not consumed");
     }
 
     /**
@@ -198,23 +192,27 @@ public final class ClientGestureChecks {
      * eaten or drawn, on either loader. Release the modifier and the same clicks eat or draw as
      * usual. An off-hand item use is never claimed.
      */
+    // The scope only restores gesture state and settings on close; the body never reads it.
+    @SuppressWarnings("try")
     public static void modifierItemUseIsClaimedOnBlocks(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
         ServerPlayer player = playerFactory.apply(new ItemStack(Items.APPLE));
         boolean originalShift = player.isShiftKeyDown();
-        try {
+        try (GestureStateScope scope = new GestureStateScope()) {
             for (boolean shift : new boolean[] {false, true}) {
                 player.setShiftKeyDown(shift);
                 for (StackMode mode : StackMode.values()) {
+                    selectMode(mode);
                     for (boolean modifier : new boolean[] {false, true}) {
                         for (InteractionHand hand : InteractionHand.values()) {
-                            InteractionContext ctx =
-                                    InteractionContext.forAirClick(player, hand, mode, modifier)
-                                            .withHittingBlock(true);
-                            InteractionRuleRegistry.processAirRules(ctx);
+                            boolean claimed = ClientGestures.airClick(player, hand, modifier, true);
+                            checkEquals(
+                                    mode,
+                                    ClientGestures.currentMode(),
+                                    "Mode cycled by an item use aimed at a block");
                             checkEquals(
                                     modifier && hand == InteractionHand.MAIN_HAND,
-                                    ctx.shouldCancel(),
+                                    claimed,
                                     "Item use claim for shift="
                                             + shift
                                             + " mode="
@@ -241,6 +239,8 @@ public final class ClientGestureChecks {
      * Then select Storage Stack, have an admin disable Storage Stack and reload: the hotbar shows
      * the next enabled mode, and the next modifier click places that type instead of doing nothing.
      */
+    // The scope only restores gesture state and settings on close; the body never reads it.
+    @SuppressWarnings("try")
     public static void modeCycleFollowsOrderAndPolicy(GameTestHelper helper) {
         try (GestureStateScope scope = new GestureStateScope()) {
             selectMode(StackMode.STORAGE_STACK);
@@ -290,10 +290,15 @@ public final class ClientGestureChecks {
     }
 
     /**
-     * Only changed mode/modifier state is sent; reconnect reset forces the next state packet. To
-     * reproduce in-game: cycle mode and use modified/unmodified gestures, reconnect, and use the
-     * same mode again. The server interprets the first new click correctly. Packet suppression
-     * itself requires observing the sender, as this test does.
+     * Only changed mode/modifier state is sent, and a reconnect makes the next click send it again.
+     * To reproduce in-game: with the Stack Modifier at open air, select Singles Stack; holding an
+     * item and the modifier, click the top of an ordinary block, and a Singles Stack is placed.
+     * Disconnect, rejoin the server, and without cycling repeat that click: a Singles Stack is
+     * placed again, not a Storage Stack. Release the modifier and plain-click the new stack with an
+     * empty hand: the item comes out into the hand.
+     *
+     * <p>That unchanged state is not resent is visible only to the packet sender, which this test
+     * observes.
      */
     public static void gestureSyncSendsChangesAndResets(GameTestHelper helper) {
         try (GestureStateScope scope = new GestureStateScope()) {

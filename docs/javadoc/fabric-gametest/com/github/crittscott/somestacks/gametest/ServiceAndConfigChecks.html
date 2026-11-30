@@ -99,8 +99,9 @@ loadScripts(document, 'script');</script>
  write, gallery, ingotgallery, reload, gen, deny, and help.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#installedServicesAndLogoutResetPacing(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" class="member-name-link">installedServicesAndLogoutResetPacing</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#installedServicesAndLogoutResetPacing(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer,java.util.function.Consumer)" class="member-name-link">installedServicesAndLogoutResetPacing</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ net.minecraft.server.level.ServerPlayer&nbsp;player,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.server.level.ServerPlayer&gt;&nbsp;logout)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">No in-game form: rotation sounds are paced only a few ticks apart, and any reconnect takes
  far longer, so a player cannot see whether logout cleared the pacing.</div>
@@ -108,17 +109,24 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#listEditsPublishImmutablePolicy(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">listEditsPublishImmutablePolicy</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: add then remove a namespace through /ss deny mod; policy and admission
- change immediately while other settings remain unchanged.</div>
+<div class="block">To reproduce in-game: as an operator, run /ss deny mod add examplemod for a mod you have
+ installed.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#numericPolicyRangesAreShared(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">numericPolicyRangesAreShared</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Synthetic raw policy inputs obey the same numeric ranges before either loader publishes them.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#reloadCommandPublishesStoredPolicy(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">reloadCommandPublishesStoredPolicy</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#operatorCommand(net.minecraft.server.MinecraftServer,java.lang.String)" class="member-name-link">operatorCommand</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;command)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Runs <code>command</code> through the server dispatcher as an operator at vanilla's gamerule
+ level, the one the list editors require, and returns its result.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#reloadCommandPublishesStoredPolicy(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">reloadCommandPublishesStoredPolicy</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">To reproduce in-game: while the server runs, add a mod id to render_gallery.gen_mods in the
  active somestacks-server.toml, then run /ss reload.</div>
 </div>
@@ -149,15 +157,17 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="installedServicesAndLogoutResetPacing(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)">
+<section class="detail" id="installedServicesAndLogoutResetPacing(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer,java.util.function.Consumer)">
 <h3>installedServicesAndLogoutResetPacing</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">installedServicesAndLogoutResetPacing</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
+ net.minecraft.server.level.ServerPlayer&nbsp;player,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.server.level.ServerPlayer&gt;&nbsp;logout)</span></div>
 <div class="block">No in-game form: rotation sounds are paced only a few ticks apart, and any reconnect takes
  far longer, so a player cannot see whether logout cleared the pacing. It guards that a
  repeated rotation sound within the pacing window is refused and that logout clears the
  player's pacing. It also asserts that the loader installed <code>PlatformServices</code>: a config
- folder, the mod's version (not "unknown"), and an edit authority.</div>
+ folder, the mod's version (not <code>PlatformServices.UNKNOWN_VERSION</code>), and an edit
+ authority. <code>logout</code> fires the loader's own player-logout event.</div>
 </section>
 </li>
 <li>
@@ -175,8 +185,24 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="listEditsPublishImmutablePolicy(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>listEditsPublishImmutablePolicy</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">listEditsPublishImmutablePolicy</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: add then remove a namespace through /ss deny mod; policy and admission
- change immediately while other settings remain unchanged.</div>
+<div class="block">To reproduce in-game: as an operator, run /ss deny mod add examplemod for a mod you have
+ installed. Chat confirms that it was added to the disabled mod list, and depositing one of
+ that mod's items into a stack is refused with "Items from mod 'examplemod' are disabled in
+ server config". Running the same add again reports that the list already contains it. Run /ss
+ deny mod remove examplemod; chat confirms the removal and the deposit is accepted again.
+
+ <p>Beyond what a player sees, it asserts that each edit publishes a new immutable policy
+ snapshot, that admission ignores case, and that adding then removing leaves every other
+ setting unchanged.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="operatorCommand(net.minecraft.server.MinecraftServer,java.lang.String)">
+<h3>operatorCommand</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">operatorCommand</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;command)</span></div>
+<div class="block">Runs <code>command</code> through the server dispatcher as an operator at vanilla's gamerule
+ level, the one the list editors require, and returns its result.</div>
 </section>
 </li>
 <li>

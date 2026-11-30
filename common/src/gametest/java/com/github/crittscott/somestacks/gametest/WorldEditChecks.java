@@ -10,7 +10,7 @@ import com.github.crittscott.somestacks.block.StackBlockEntity;
 import com.github.crittscott.somestacks.block.StoragePile;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.block.StorageStackBlock;
-import com.github.crittscott.somestacks.server.AutomationActor;
+import com.github.crittscott.somestacks.server.EditAuthority;
 import com.github.crittscott.somestacks.server.ServerGestureState;
 import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BarCubeIdx;
@@ -64,8 +64,9 @@ public final class WorldEditChecks {
      */
     public static void automationUsesSharedIdentity(GameTestHelper helper) {
         var actual = WorldEdits.automationActor(helper.getLevel()).getGameProfile();
-        checkEquals(AutomationActor.PROFILE.getId(), actual.getId(), "Automation UUID");
-        checkEquals(AutomationActor.PROFILE.getName(), actual.getName(), "Automation name");
+        checkEquals(EditAuthority.AUTOMATION_PROFILE.getId(), actual.getId(), "Automation UUID");
+        checkEquals(
+                EditAuthority.AUTOMATION_PROFILE.getName(), actual.getName(), "Automation name");
         helper.succeed();
     }
 
@@ -81,7 +82,7 @@ public final class WorldEditChecks {
                 level.getBlockState(pos).setValue(StorageStackBlock.WATERLOGGED, true),
                 Block.UPDATE_ALL);
         StorageStackBE storage = (StorageStackBE) level.getBlockEntity(pos);
-        storage.getItems().insertItem(0, new ItemStack(Items.STONE), false);
+        storage.getItems().insertItem(0, new ItemStack(Items.STONE));
         StoragePile pile = storage.pile();
         check(pile != null, "Pile did not resolve");
         checkEquals(1, pile.extract(0, 1, false).getCount(), "Extraction count");
@@ -108,7 +109,7 @@ public final class WorldEditChecks {
         check(!isAutomationActor(player), "Fixture player is the automation actor");
 
         StorageStackBE storage = placeStorage(helper, ORIGIN);
-        storage.getItems().insertItem(0, new ItemStack(Items.STONE), false);
+        storage.getItems().insertItem(0, new ItemStack(Items.STONE));
         expectRemovalBy(
                 level,
                 storage.getBlockPos(),
@@ -135,7 +136,7 @@ public final class WorldEditChecks {
                 });
 
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
-        singles.getItems().insertItem(0, new ItemStack(Items.STONE), false);
+        singles.getItems().insertItem(0, new ItemStack(Items.STONE));
         expectRemovalBy(
                 level,
                 singles.getBlockPos(),
@@ -145,7 +146,7 @@ public final class WorldEditChecks {
                                 1, singles.extractAt(0, player).getCount(), "Singles extraction"));
 
         BarStackBE bars = placeBar(helper, ORIGIN);
-        bars.getItems().insertItem(0, new ItemStack(firstBarItem()), false);
+        bars.getItems().insertItem(0, new ItemStack(firstBarItem()));
         expectRemovalBy(
                 level,
                 bars.getBlockPos(),
@@ -153,7 +154,7 @@ public final class WorldEditChecks {
                 () -> checkEquals(1, bars.extractAt(0, player).getCount(), "Bar extraction"));
 
         StorageStackBE mixed = placeStorage(helper, ORIGIN);
-        mixed.getItems().insertItem(0, new ItemStack(Items.STONE, 2), false);
+        mixed.getItems().insertItem(0, new ItemStack(Items.STONE, 2));
         expectRemovalBy(
                 level,
                 mixed.getBlockPos(),
@@ -234,11 +235,11 @@ public final class WorldEditChecks {
      */
     private static void breakStoragePile(
             GameTestHelper helper, ServerPlayer actor, Runnable removal) {
-        placeStorage(helper, ORIGIN).getItems().insertItem(0, new ItemStack(Items.STONE), false);
+        placeStorage(helper, ORIGIN).getItems().insertItem(0, new ItemStack(Items.STONE));
         StorageStackBE middle = placeStorage(helper, ORIGIN.above());
-        middle.getItems().insertItem(0, new ItemStack(Items.STONE), false);
+        middle.getItems().insertItem(0, new ItemStack(Items.STONE));
         StorageStackBE top = placeStorage(helper, ORIGIN.above(2));
-        top.getItems().insertItem(0, new ItemStack(Items.STONE), false);
+        top.getItems().insertItem(0, new ItemStack(Items.STONE));
         expectRemovalBy(
                 helper.getLevel(),
                 top.getBlockPos(),
@@ -254,7 +255,7 @@ public final class WorldEditChecks {
     }
 
     private static boolean isAutomationActor(ServerPlayer player) {
-        return AutomationActor.PROFILE.getId().equals(player.getUUID());
+        return EditAuthority.AUTOMATION_PROFILE.getId().equals(player.getUUID());
     }
 
     private static void expectRemovalBy(

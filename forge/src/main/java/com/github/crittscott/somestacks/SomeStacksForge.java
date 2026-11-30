@@ -1,6 +1,6 @@
 package com.github.crittscott.somestacks;
 
-import com.github.crittscott.somestacks.client.ForgeClientRendering;
+import com.github.crittscott.somestacks.client.ForgeClientSetup;
 import com.github.crittscott.somestacks.command.RenderGalleryGenerator;
 import com.github.crittscott.somestacks.command.SsCommand;
 import com.github.crittscott.somestacks.network.ForgeNetworking;
@@ -19,15 +19,18 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 /**
- * The mod entry point: registers the blocks and block entities, the network channel, and the
- * listeners behind server config loading, sound data, login sync, and commands. Client registration
- * is deferred to {@link ForgeClientRendering} so the dedicated server never touches it.
+ * Forge's mod entry point. The constructor installs the platform services, then registers the
+ * blocks, block entities, and sound events ({@link ForgeRegistry}), the server config ({@link
+ * ForgeServerConfig}), and the network channel ({@link ForgeNetworking}); listeners for server
+ * about-to-start and stopped, player login and logout, {@code /ss} command registration, and the
+ * render-gallery server tick; and, on the physical client only, {@link ForgeClientSetup}, so the
+ * dedicated server never touches client classes.
  *
  * <p>The mod must be present on both sides; there is no client-optional or server-optional mode.
  */
 @Mod(SomeStacksCommon.MODID)
-public class SomeStacks {
-    public SomeStacks() {
+public class SomeStacksForge {
+    public SomeStacksForge() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         PlatformServices.install(new ForgePlatformServices());
@@ -41,7 +44,7 @@ public class SomeStacks {
         MinecraftForge.EVENT_BUS.addListener(this::onPlayerLogout);
         MinecraftForge.EVENT_BUS.addListener(this::onRegisterCommands);
         MinecraftForge.EVENT_BUS.addListener(this::onServerTick);
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ForgeClientRendering.init(modBus));
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ForgeClientSetup.init(modBus));
 
         SomeStacksCommon.LOGGER.info(
                 "Some Stacks {} initialized on Forge (network protocol {})",

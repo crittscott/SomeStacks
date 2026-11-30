@@ -128,7 +128,7 @@ public final class InteractionGameTests implements FabricGameTest {
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void stateAndLogout(GameTestHelper helper) {
         InteractionChecks.stateAndLogout(
-                helper, FabricGameTestSupport.players(helper), FabricGameTestSupport::click);
+                helper, FabricGameTestSupport.players(helper), FabricGameTestSupport::logout);
     }
 
     /**

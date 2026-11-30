@@ -93,8 +93,8 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="CapabilityAndPersistenceGameTests.html" title="class in com.github.crittscott.somestacks.gametest">CapabilityAndPersistenceGameTests</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">The automation surface and the saved state behind it: the whole-run storage exposed on every
- side, a run advertising its reachable headroom, and each type's update tag round-tripping the
- contents and presentation state it is responsible for.</div>
+ side, each type's update tag round-tripping the contents and presentation state it is responsible
+ for, and the world policy file Fabric reads, writes, and migrates itself.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="ClientCallbackChecks.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
@@ -110,8 +110,8 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ClientGestureChecks.html" title="class in com.github.crittscott.somestacks.gametest">ClientGestureChecks</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">Client decision and state checks with explicit hit classification, runnable without a client
- singleton.</div>
+<div class="block">Checks of the click decisions and state sync in <code>ClientGestures</code>, runnable without a client
+ singleton: air clicks state whether the crosshair is on a block instead of reading it.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="ClientUpdateChecks.html" title="class in com.github.crittscott.somestacks.gametest">ClientUpdateChecks</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
@@ -125,8 +125,9 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="FabricGameTestSupport.html" title="class in com.github.crittscott.somestacks.gametest">FabricGameTestSupport</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Fabric-native scaffolding for the GameTests: the namespaced template name, the shared fake
- player, the real block-use click, and Transfer API storage access, including the insert/extract
- shims that mirror Forge's <code>IItemHandler</code> call surface.</div>
+ player, the real block-use click, the real disconnect event, and Transfer API storage access:
+ per-slot insert/extract shims with Forge's <code>IItemHandler</code> call surface, and the
+ whole-storage insertion a Fabric hopper or pipe makes.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="FabricTransferGameTests.html" title="class in com.github.crittscott.somestacks.gametest">FabricTransferGameTests</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
@@ -187,8 +188,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="RenderOverrideChecks.html" title="class in com.github.crittscott.somestacks.gametest">RenderOverrideChecks</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">The client's own render-override file, <code>config/somestacks/item_overrides.json</code>, driven
- through the handlers <code>/ss item</code> and <code>/ss write changed</code> call.</div>
+<div class="block">Client render data rules.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ServiceAndConfigChecks.html" title="class in com.github.crittscott.somestacks.gametest">ServiceAndConfigChecks</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">

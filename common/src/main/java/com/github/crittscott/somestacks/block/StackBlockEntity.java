@@ -23,6 +23,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -45,8 +48,19 @@ public abstract class StackBlockEntity extends BlockEntity {
     private double contributionCorrection;
     private int occupiedSlots;
     private int fullSlots;
-    private StackRun<?> cachedRun;
+    @Nullable private StackRun<?> cachedRun;
     private long cachedRunTick = Long.MIN_VALUE;
+
+    /**
+     * The game time in which a growth placement above the run this block is the base of was refused
+     * to automation; see {@link StackRun#automationMayGrow()}. A run object does not survive the
+     * rollback of a refused placement, whose removal hook invalidates cached runs, so the refusal
+     * lives on the base block entity, keyed by the tick it holds for.
+     */
+    long automationGrowthRefusedTick = Long.MIN_VALUE;
+
+    @Nullable private VoxelShape cachedShape;
+    private int cachedShapeRotation = -1;
 
     /** Creates local storage with subtype admission and a deferred publication callback. */
     protected StackBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
@@ -56,9 +70,9 @@ public abstract class StackBlockEntity extends BlockEntity {
                 new StackItemStorage(slots) {
                     @Override
                     protected void onContentsChanged(int slot) {
-                        setChanged();
+                        markDataChanged();
                         updateComparatorContribution(slot);
-                        onLocalContentsChanged(slot);
+                        cachedShape = null;
                         if (isBatching()) {
                             batchTouched = true;
                         } else {
@@ -88,18 +102,51 @@ public abstract class StackBlockEntity extends BlockEntity {
     protected abstract AABB cellBox(int index);
 
     /**
-     * Whether a player's deposit along {@code ray} has somewhere to go in this block. A top-face
-     * click that has none places a new block above instead.
+     * Whether a player's deposit along {@code ray} has somewhere to go in this block: the cell the
+     * ray targets takes an item. A top-face click that has none places a new block above instead.
      */
-    public abstract boolean acceptsDepositAlong(ViewRay ray);
+    public boolean acceptsDepositAlong(ViewRay ray) {
+        int index = depositTarget(ray);
+        return index >= 0 && canDepositAt(index);
+    }
 
     /**
-     * A player's deposit from {@code fromHand}, aimed along {@code ray}. Admission, support, and
-     * any growth are checked here; the caller has already applied the player's item policy.
+     * Whether cell {@code index} takes one deposited item now, admission aside: here, that it is
+     * empty. A type whose cells rest on one another adds its support rule.
+     */
+    public boolean canDepositAt(int index) {
+        return !isOccupied(index);
+    }
+
+    /**
+     * Puts one item from the given stack into the named cell, if {@link #canDepositAt} allows it
+     * and the item is admitted. Refuses rather than redirecting the item elsewhere, so a caller
+     * walking cells from the bottom fills the supported ones in order.
+     *
+     * @return whether the item moved; the hand shrinks by one only then
+     */
+    public boolean depositAt(int index, ItemStack fromHand) {
+        if (fromHand.isEmpty() || !canDepositAt(index)) {
+            return false;
+        }
+        if (!items.insertItem(index, fromHand.copyWithCount(1)).isEmpty()) {
+            return false;
+        }
+        fromHand.shrink(1);
+        return true;
+    }
+
+    /**
+     * A player's deposit from {@code fromHand}, aimed along {@code ray}: one item into the cell the
+     * ray targets; see {@link #depositAt}. Admission, support, and any growth are checked here; the
+     * caller has already applied the player's item policy.
      *
      * @return how many items moved; {@code fromHand} shrinks by that many
      */
-    public abstract int depositFromHand(ViewRay ray, ItemStack fromHand, ServerPlayer player);
+    public int depositFromHand(ViewRay ray, ItemStack fromHand, ServerPlayer player) {
+        int index = depositTarget(ray);
+        return index >= 0 && depositAt(index, fromHand) ? 1 : 0;
+    }
 
     /**
      * A player's extraction from cell {@code index} into a main hand holding {@code hand}, taking
@@ -123,11 +170,15 @@ public abstract class StackBlockEntity extends BlockEntity {
                 getBlockPos(), items.getSlots(), this::cellBox, this::isOccupied);
     }
 
-    private boolean isOccupied(int index) {
+    /** Whether local cell {@code index} holds anything. */
+    protected final boolean isOccupied(int index) {
         return !items.getStackInSlot(index).isEmpty();
     }
 
-    /** Current server run, or null on the client or when the entity is removed. */
+    /**
+     * Current server run, or null on the client or when the entity is removed. Client levels never
+     * resolve a run: it is server state, and its bounds come from the server config.
+     */
     @Nullable
     public final StackRun<?> itemRun() {
         if (isRemoved() || !(level instanceof ServerLevel serverLevel)) {
@@ -238,9 +289,6 @@ public abstract class StackBlockEntity extends BlockEntity {
         }
     }
 
-    /** Refreshes subtype-derived state after a local slot changes, including inside a batch. */
-    protected void onLocalContentsChanged(int slot) {}
-
     /**
      * Loads subtype metadata and derived state after inventory replacement, without publication.
      * Client data has already passed {@link #isValidClientStackData(CompoundTag)}.
@@ -264,6 +312,31 @@ public abstract class StackBlockEntity extends BlockEntity {
     /** Whether all local slots are empty. */
     public final boolean isEmpty() {
         return ItemOps.isHandlerEmpty(items);
+    }
+
+    /**
+     * Returns the occupied-cell shape at the current layout rotation, rebuilding it only after
+     * contents, a load, or rotation invalidates the cache. Shape queries occur frequently enough
+     * that they must not rebuild it unconditionally.
+     */
+    public final VoxelShape getCachedShape() {
+        int blockRotation = getRotation();
+        if (cachedShape == null || cachedShapeRotation != blockRotation) {
+            cachedShape = computeShape();
+            cachedShapeRotation = blockRotation;
+        }
+        return cachedShape;
+    }
+
+    /** Builds the union of the occupied cells' boxes at the current layout rotation. */
+    private VoxelShape computeShape() {
+        VoxelShape shape = Shapes.empty();
+        for (int i = 0; i < items.getSlots(); i++) {
+            if (isOccupied(i)) {
+                shape = Shapes.joinUnoptimized(shape, Shapes.create(cellBox(i)), BooleanOp.OR);
+            }
+        }
+        return shape.optimize();
     }
 
     /** Mutable block-local storage; indices exclude all other blocks in the run. */
@@ -294,7 +367,7 @@ public abstract class StackBlockEntity extends BlockEntity {
             return;
         }
         if (level.setBlock(getBlockPos(), rotated, Block.UPDATE_ALL)) {
-            setChanged();
+            markDataChanged();
         }
     }
 
@@ -322,6 +395,18 @@ public abstract class StackBlockEntity extends BlockEntity {
     public final void syncToClients() {
         BlockState state = getBlockState();
         level.sendBlockUpdated(getBlockPos(), state, state, Block.UPDATE_ALL);
+    }
+
+    /**
+     * Marks this entity's data for saving. Unlike {@link #setChanged()}, this does not notify the
+     * comparators beside the block: a comparator reads the whole run, and {@link
+     * StackRun#publishComparatorSignal} notifies every block's comparators once the run's signal
+     * changes.
+     */
+    protected final void markDataChanged() {
+        if (level != null) {
+            level.blockEntityChanged(getBlockPos());
+        }
     }
 
     /** Records a comparator publication, returning whether neighbors need notification. */
@@ -401,7 +486,8 @@ public abstract class StackBlockEntity extends BlockEntity {
             return;
         }
         if (level instanceof ServerLevel serverLevel) {
-            ServerLifecycle.reportSavedItems(serverLevel, getBlockPos(), pendingLoadResult);
+            ServerLifecycle.reportSavedItems(
+                    serverLevel, getBlockPos(), pendingLoadResult, items.setAsideIds());
         }
         pendingLoadResult = null;
     }
@@ -424,6 +510,7 @@ public abstract class StackBlockEntity extends BlockEntity {
         }
         loadStackData(tag);
         refreshComparatorContribution();
+        cachedShape = null;
         invalidateRunCache();
     }
 
@@ -443,6 +530,7 @@ public abstract class StackBlockEntity extends BlockEntity {
         }
         loadStackData(tag);
         refreshComparatorContribution();
+        cachedShape = null;
         return true;
     }
 

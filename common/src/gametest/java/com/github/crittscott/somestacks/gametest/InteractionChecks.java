@@ -4,13 +4,15 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.*;
 
 import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.ServerConfig;
-import com.github.crittscott.somestacks.ServerLifecycle;
+import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.SinglesStackBE;
 import com.github.crittscott.somestacks.block.StackBlockEntity;
+import com.github.crittscott.somestacks.block.StoragePile;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.network.GestureStatePkt;
 import com.github.crittscott.somestacks.server.ServerGestureState;
 import com.github.crittscott.somestacks.server.StackInteractions;
+import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.StackMode;
 
@@ -22,6 +24,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -40,6 +43,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -178,9 +182,10 @@ public final class InteractionChecks {
     }
 
     /**
-     * To reproduce: on a laggy connection, plain-click one Storage cell while turning toward
-     * another. The cell under the crosshair when the client clicked is extracted, not the one the
-     * server last saw the player facing.
+     * No in-game form: telling it apart needs the server's view of the player to lag behind the
+     * client's click, which a player cannot arrange on purpose. It guards that extraction targets
+     * the cell under the hit point the client reported (slot 3, dirt) rather than the cell the
+     * server last saw the player facing (slot 0, stone).
      */
     public static void extractionFollowsHitPoint(
             GameTestHelper helper,
@@ -210,8 +215,10 @@ public final class InteractionChecks {
     }
 
     /**
-     * To reproduce: Shift-click one of two Singles items with a soul torch, then an empty row. Only
-     * the aimed occupied item rotates.
+     * To reproduce: put a stick and a stone side by side on the bottom layer of a Singles Stack.
+     * Holding one soul torch, sneak and right-click the stick: it turns a quarter turn, the stone
+     * does not, and the hotbar shows the new rotation. Sneak-click an empty spot of the same block:
+     * nothing turns, and the torch is neither placed nor spent.
      */
     public static void rotationTargetsAimedItemAndConsumesMiss(
             GameTestHelper helper,
@@ -304,8 +311,11 @@ public final class InteractionChecks {
     }
 
     /**
-     * To reproduce: plain-click empty space in any stack. The gesture consumes use and yields
-     * nothing.
+     * To reproduce: put one stone in the bottom corner cell of a Storage, a Singles, and a Bar
+     * Stack. With an empty hand and the modifier released, right-click each high on its west face
+     * near the south edge, away from the stone: the hand stays empty and the stone stays stored.
+     *
+     * <p>Internally it also asserts that each click is consumed.
      */
     public static void extractionMissConsumesWithoutMutation(
             GameTestHelper helper,
@@ -367,8 +377,8 @@ public final class InteractionChecks {
     }
 
     /**
-     * To reproduce: select permanence, sneak, and modifier-click Storage empty-handed twice. Each
-     * click toggles it.
+     * To reproduce: select Toggle Permanent, sneak, and with an empty hand modifier-click a Storage
+     * Stack. The hotbar says the pile is now Permanent. Click again: it says Temporary.
      */
     public static void permanenceTogglesWhileSneaking(
             GameTestHelper helper,
@@ -415,8 +425,10 @@ public final class InteractionChecks {
     }
 
     /**
-     * To reproduce: try placing an ingot in Singles, or an unsupported upper cell. Rejected first
-     * deposits leave no block.
+     * To reproduce: select Singles and, holding one iron ingot, modifier-click the east face of a
+     * stone block: no block appears and the ingot stays in hand. Holding one stone instead,
+     * modifier-click the same face aimed high on it, so the target cell would float above the
+     * bottom layer: again no block appears and the stone stays in hand.
      */
     public static void firstDepositFailureLeavesNoBlock(
             GameTestHelper helper,
@@ -1104,6 +1116,209 @@ public final class InteractionChecks {
         }
     }
 
+    /**
+     * To reproduce: in Adventure mode, beside a Storage Stack holding three stone and a Singles
+     * Stack holding one item: sneak-click the Storage Stack with a redstone torch, sneak-click the
+     * Singles item with a soul torch, and select Toggle Permanent and sneak-modifier-click the
+     * Storage Stack empty-handed. The block does not turn, the item does not turn, and no Permanent
+     * message appears. Select Storage and modifier-click the Storage Stack holding a stick: the
+     * stick goes in. Release the modifier and plain-click it empty-handed: the three stone come
+     * out. Back in Survival, the toggle and both rotations apply.
+     */
+    public static void adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
+            GameTestHelper helper,
+            Function<ItemStack, ServerPlayer> factory,
+            LoaderClick callback) {
+        var storage = placeStorage(helper, TARGET);
+        var singles = placeSingles(helper, TARGET.east(3));
+        storage.getItems().setStackInSlot(0, new ItemStack(Items.STONE, 3));
+        singles.getItems().setStackInSlot(0, new ItemStack(Items.STONE));
+        BlockPos pile = storage.getBlockPos();
+        BlockPos cell = singles.getBlockPos();
+        try (PlayerScope scope = new PlayerScope(factory.apply(ItemStack.EMPTY))) {
+            var player = scope.player;
+            GameType previous = player.gameMode.getGameModeForPlayer();
+            player.setGameMode(GameType.ADVENTURE);
+            try {
+                player.setShiftKeyDown(true);
+                player.setItemInHand(HAND, new ItemStack(Items.REDSTONE_TORCH));
+                callback.click(player, HAND, aim(player, pile, 0.5, 0.5));
+                checkEquals(0, storage.getRotation(), "Adventure redstone torch rotated the block");
+                player.setItemInHand(HAND, new ItemStack(Items.SOUL_TORCH));
+                callback.click(player, HAND, aim(player, cell, 0.125, 0.125));
+                checkEquals(0, singles.getCubeRotation(0), "Adventure soul torch rotated the item");
+                player.setItemInHand(HAND, ItemStack.EMPTY);
+                ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
+                callback.click(player, HAND, aim(player, pile, 0.5, 0.5));
+                check(!storage.pile().isPermanent(), "Adventure toggle made the pile permanent");
+
+                player.setShiftKeyDown(false);
+                player.setItemInHand(HAND, new ItemStack(Items.STICK));
+                ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
+                callback.click(player, HAND, aim(player, pile, 0.2, 0.2));
+                checkEquals(1, count(storage.getItems(), Items.STICK), "Adventure deposit refused");
+                ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
+                callback.click(player, HAND, aim(player, pile, 0.2, 0.2));
+                checkEquals(
+                        Items.STONE, player.getMainHandItem().getItem(), "Adventure extraction");
+                checkEquals(3, player.getMainHandItem().getCount(), "Adventure extraction count");
+            } finally {
+                player.setGameMode(previous);
+            }
+
+            player.setShiftKeyDown(true);
+            player.setItemInHand(HAND, ItemStack.EMPTY);
+            ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
+            callback.click(player, HAND, aim(player, pile, 0.5, 0.5));
+            check(storage.pile().isPermanent(), "Survival toggle refused");
+            ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
+            player.setItemInHand(HAND, new ItemStack(Items.REDSTONE_TORCH));
+            callback.click(player, HAND, aim(player, pile, 0.5, 0.5));
+            checkEquals(1, storage.getRotation(), "Survival block rotation refused");
+            player.setItemInHand(HAND, new ItemStack(Items.SOUL_TORCH));
+            callback.click(player, HAND, aim(player, cell, 0.125, 0.125));
+            checkEquals(1, singles.getCubeRotation(0), "Survival item rotation refused");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * To reproduce: in Adventure mode, plain-click a Singles Stack holding one item with an empty
+     * hand. The item comes out and the emptied block stays, since an Adventure player may not break
+     * it. In Survival, the same click on another such Singles Stack takes the item and the block
+     * disappears.
+     */
+    public static void adventureExtractionLeavesTheEmptiedBlockStanding(
+            GameTestHelper helper,
+            Function<ItemStack, ServerPlayer> factory,
+            LoaderClick callback) {
+        var kept = placeSingles(helper, TARGET);
+        var removed = placeSingles(helper, TARGET.east(3));
+        kept.getItems().setStackInSlot(0, new ItemStack(Items.STONE));
+        removed.getItems().setStackInSlot(0, new ItemStack(Items.STONE));
+        BlockPos keptPos = kept.getBlockPos();
+        BlockPos removedPos = removed.getBlockPos();
+        try (PlayerScope scope = new PlayerScope(factory.apply(ItemStack.EMPTY))) {
+            var player = scope.player;
+            GameType previous = player.gameMode.getGameModeForPlayer();
+            player.setGameMode(GameType.ADVENTURE);
+            try {
+                callback.click(player, HAND, aim(player, keptPos, 0.125, 0.125));
+            } finally {
+                player.setGameMode(previous);
+            }
+            checkEquals(Items.STONE, player.getMainHandItem().getItem(), "Adventure extraction");
+            check(
+                    helper.getLevel().getBlockEntity(keptPos) == kept,
+                    "Adventure extraction removed the emptied block");
+            check(kept.isEmpty(), "Adventure extraction left the item stored");
+
+            player.setItemInHand(HAND, ItemStack.EMPTY);
+            callback.click(player, HAND, aim(player, removedPos, 0.125, 0.125));
+            checkEquals(Items.STONE, player.getMainHandItem().getItem(), "Survival extraction");
+            check(
+                    helper.getLevel().getBlockState(removedPos).isAir(),
+                    "Survival extraction kept the emptied block");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * To reproduce: grow a temporary Storage pile two blocks high, with one dirt in the base and
+     * the upper block empty, where a protection mod refuses breaking at the upper block but allows
+     * using the pile. Take something out of or put something into the pile: after it settles, the
+     * empty upper block stays. Lift the refusal and change the pile's contents again: the empty
+     * upper block disappears.
+     *
+     * <p>Internally it settles the pile directly, asserts the pile still counts two blocks and no
+     * destruction event is emitted while the removal is refused, and that the allowed removal is
+     * attributed to the automation actor.
+     */
+    public static void settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(
+            GameTestHelper helper,
+            BiConsumer<ServerLevel, BlockPos> denyRemoval,
+            Runnable allowRemoval) {
+        ServerLevel level = helper.getLevel();
+        BlockPos topRelative = TARGET.above();
+        StorageStackBE base = placeStorage(helper, TARGET);
+        placeStorage(helper, topRelative);
+        base.getItems().setStackInSlot(0, new ItemStack(Items.DIRT));
+        BlockPos top = helper.absolutePos(topRelative);
+
+        denyRemoval.accept(level, top);
+        try (var events = new WorldEditChecks.EventProbe(level, top)) {
+            StoragePile pile = Objects.requireNonNull(base.pile(), "Pile did not resolve");
+            pile.settle();
+            helper.assertBlockPresent(CommonRegistry.STORAGE_STACK_BLOCK.get(), topRelative);
+            checkEquals(2, pile.height(), "The pile dropped a block it never removed");
+            events.expectNone();
+        } finally {
+            allowRemoval.run();
+        }
+
+        StoragePile pile =
+                Objects.requireNonNull(base.pile(), "Pile did not resolve after the refusal");
+        var state = level.getBlockState(top);
+        try (var events = new WorldEditChecks.EventProbe(level, top)) {
+            pile.settle();
+            events.expectOne(GameEvent.BLOCK_DESTROY, WorldEdits.automationActor(level), state);
+        }
+        helper.assertBlockNotPresent(CommonRegistry.STORAGE_STACK_BLOCK.get(), topRelative);
+        helper.succeed();
+    }
+
+    /**
+     * To reproduce: build a chain of eight bars, one per layer, each resting on the one below, in a
+     * Bar Stack, with one bar above it in a second Bar Stack resting on the chain's top. Where a
+     * protection mod refuses breaking at the lower block but allows using it and breaking the upper
+     * one, plain-click the bottom bar with an empty hand. The bottom bar comes out and the bars it
+     * held up drop; the emptied lower block stays, and the upper block, with nothing under its bar,
+     * drops that bar and disappears.
+     */
+    public static void refusedRemovalStillLetsTheBarsAboveComeDown(
+            GameTestHelper helper,
+            Function<ItemStack, ServerPlayer> factory,
+            LoaderClick callback,
+            BiConsumer<ServerLevel, BlockPos> denyRemoval,
+            Runnable allowRemoval) {
+        BarStackBE lower = placeBar(helper, TARGET);
+        BarStackBE upper = placeBar(helper, TARGET.above());
+        Item barItem = firstBarItem();
+        BlockPos lowerPos = lower.getBlockPos();
+        BlockPos upperPos = upper.getBlockPos();
+
+        // One bar per layer, each resting on the one below, so slot 0 carries the whole column and
+        // the seam the upper block stands on is the top of that chain.
+        int slot = 0;
+        seedSlot(lower.getItems(), slot, new ItemStack(barItem));
+        for (int layer = 1; layer < 8; layer++) {
+            slot = BarColumnChecks.firstSupportedBy(slot, layer * 8, (layer + 1) * 8);
+            seedSlot(lower.getItems(), slot, new ItemStack(barItem));
+        }
+        seedSlot(
+                upper.getItems(),
+                BarColumnChecks.firstSeamSupportedBy(slot - 56),
+                new ItemStack(barItem));
+
+        denyRemoval.accept(helper.getLevel(), lowerPos);
+        try (PlayerScope scope = new PlayerScope(factory.apply(ItemStack.EMPTY))) {
+            var player = scope.player;
+            callback.click(player, HAND, aim(player, lowerPos, 0.0625, 0.125));
+            checkEquals(1, player.getMainHandItem().getCount(), "Bottom bar extraction");
+        } finally {
+            allowRemoval.run();
+        }
+
+        check(
+                helper.getLevel().getBlockEntity(lowerPos) == lower,
+                "The refused lower block was removed");
+        check(lower.isEmpty(), "The kept block held on to its bars");
+        check(
+                helper.getLevel().getBlockEntity(upperPos) == null,
+                "The block above a kept block was not brought down");
+        helper.succeed();
+    }
+
     private static boolean hasMessage(List<Component> messages, String key) {
         return messages.stream()
                 .anyMatch(message ->
@@ -1116,11 +1331,12 @@ public final class InteractionChecks {
      * with the first click after reconnecting, so a player sees no difference. It guards that the
      * server records the mode and modifier a gesture-state packet reports, and that logout removes
      * that per-player record so the server falls back to Storage mode with the modifier released.
+     * {@code logout} fires the loader's own player-logout event.
      */
     public static void stateAndLogout(
             GameTestHelper helper,
             Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback) {
+            Consumer<ServerPlayer> logout) {
         try (PlayerScope scope = new PlayerScope(factory.apply(ItemStack.EMPTY))) {
             var player = scope.player;
             GestureStatePkt.handleServer(new GestureStatePkt(StackMode.BAR_STACK, true), player);
@@ -1128,7 +1344,7 @@ public final class InteractionChecks {
                     new ServerGestureState.State(StackMode.BAR_STACK, true),
                     ServerGestureState.get(player),
                     "Synced state");
-            ServerLifecycle.logout(player.getUUID());
+            logout.accept(player);
             checkEquals(
                     new ServerGestureState.State(StackMode.STORAGE_STACK, false),
                     ServerGestureState.get(player),
@@ -1183,7 +1399,9 @@ public final class InteractionChecks {
                     pile,
                     GameEvent.BLOCK_CHANGE,
                     () -> callback.click(player, HAND, aim(player, pile, 0.5, 0.5)));
-            check(storage.pile().isPermanent(), "Toggle did not apply");
+            check(
+                    Objects.requireNonNull(storage.pile(), "Pile did not resolve").isPermanent(),
+                    "Toggle did not apply");
             ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
             player.setShiftKeyDown(true);
             player.setItemInHand(HAND, new ItemStack(Items.REDSTONE_TORCH));
@@ -1209,6 +1427,8 @@ public final class InteractionChecks {
             player.setShiftKeyDown(false);
             for (var be : new StackBlockEntity[] {singles, bars}) {
                 BlockPos pos = be.getBlockPos();
+                // Identity picks the bars fixture entity out of the two being walked.
+                @SuppressWarnings("ReferenceEquality")
                 double y = be == bars ? 0.0625 : 0.125;
                 player.setItemInHand(HAND, ItemStack.EMPTY);
                 expectUseEvent(
@@ -1244,10 +1464,10 @@ public final class InteractionChecks {
         StackInteractions.clearRotationSoundPacing(player.getUUID());
         try (var events = new WorldEditChecks.EventProbe(level, pos)) {
             gesture.run();
-            events.expectOne(
-                    event,
-                    player,
-                    event == GameEvent.BLOCK_DESTROY ? before : level.getBlockState(pos));
+            // Game events are registered singletons, so identity names the registered event.
+            @SuppressWarnings("ReferenceEquality")
+            var expected = event == GameEvent.BLOCK_DESTROY ? before : level.getBlockState(pos);
+            events.expectOne(event, player, expected);
         }
     }
 

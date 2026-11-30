@@ -33,7 +33,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -42,6 +45,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Map;
+import java.util.Objects;
 
 /** Shared regression checks for local batching, cached run bounds, and persisted fill. */
 public final class StackFoundationChecks {
@@ -179,8 +183,10 @@ public final class StackFoundationChecks {
     }
 
     /**
-     * To reproduce in-game: attach automation at different heights, add and remove stack blocks,
-     * and split a Storage or Singles run. Every attachment sees the new bounds immediately.
+     * No in-game form: a player cannot tell a run's bounds refreshed within the tick of a
+     * structural edit from bounds refreshed on the next tick. It guards the per-tick run cache:
+     * placing, removing, and splitting stack blocks drops every affected cached run at once,
+     * members of one run share one resolution, and the cache still expires with the tick.
      */
     public static void structuralEditsInvalidateRunBoundsWithinTheTick(GameTestHelper helper) {
         StackBlockEntity[] blocks = {
@@ -254,9 +260,12 @@ public final class StackFoundationChecks {
     /**
      * To reproduce in-game: automate insertion and extraction in each type. Storage accepts normal
      * stacks and settles; Singles shifts the selected column; Bar backfills from its top position.
-     * Blocking and clearing the space above must change growth acceptance immediately. The fixture
-     * changes that space within one tick, creates fresh insertion sweeps, and checks commit refusal
-     * after a successful preview is obstructed.
+     * A full stack under clear space grows when automation inserts into it; with a block in that
+     * space it does not.
+     *
+     * <p>The fixture blocks and clears that space within one tick: simulation follows each change
+     * at once, and a commit made after a successful simulation but with the space blocked again is
+     * refused.
      */
     public static void runContractPreservesTypeSpecificMutations(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
@@ -309,6 +318,11 @@ public final class StackFoundationChecks {
         helper.succeed();
     }
 
+    /**
+     * Fills {@code bottom} and, within one tick, blocks and clears the space above it: simulation
+     * follows each change, a commit with the space blocked is refused, and a commit with it clear
+     * grows the run.
+     */
     private static void checkGrowth(
             GameTestHelper helper, StackBlockEntity bottom, ItemStack item) {
         int slots = bottom.getItems().getSlots();
@@ -320,14 +334,10 @@ public final class StackFoundationChecks {
         StackRun<?> initial = (StackRun<?>) bottom.itemRun();
         BlockPos above = bottom.getBlockPos().above();
         helper.getLevel().setBlock(above, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
-        StackRun.InsertionTest blocked = initial.insertionTest();
-        checkEquals(0, blocked.test(slots, item), "Blocked insertion sweep");
-        checkEquals(0, blocked.test(slots + 1, item), "Second blocked headroom position");
+        checkEquals(0, initial.insertAt(slots, item, true), "Blocked growth simulation");
+        checkEquals(0, initial.insertAt(slots + 1, item, true), "Second blocked headroom position");
         helper.getLevel().setBlock(above, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-        checkEquals(
-                1,
-                initial.insertionTest().test(slots, item),
-                "Sweep retained same-tick obstruction");
+        checkEquals(1, initial.insertAt(slots, item, true), "Simulation retained obstruction");
         helper.getLevel().setBlock(above, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         checkEquals(
                 0,
@@ -445,7 +455,8 @@ public final class StackFoundationChecks {
     }
 
     private static void checkLocalFill(StackBlockEntity block, double expected) {
-        StackRun<?> run = (StackRun<?>) block.itemRun();
+        StackRun<?> run =
+                Objects.requireNonNull(block.itemRun(), "Fixture stack has no server run");
         check(
                 Math.abs(run.fillLevel() - expected / block.getItems().getSlots()) < 1.0e-12,
                 "Local fill changed inside a batch or after a load");
@@ -533,5 +544,130 @@ public final class StackFoundationChecks {
         } finally {
             invoke(END_BATCH, block);
         }
+    }
+
+    /**
+     * To reproduce: put a comparator beside a permanent Storage, a Singles, and a Bar Stack, each
+     * facing away from its stack on a solid block, then let a hopper add one item to each stack (an
+     * ingot from the {@code somestacks:ingots} tag for the Bar Stack). Each comparator lights at
+     * strength 1 within a few ticks.
+     *
+     * <p>The fixture writes the item straight into each block's storage, so the comparator can
+     * learn of it only through the run's own next-tick publication.
+     */
+    public static void contentChangeReachesTheComparator(GameTestHelper helper) {
+        StackBlockEntity[] stacks = {
+            placeStorage(helper, ORIGIN),
+            placeSingles(helper, ORIGIN.east(3)),
+            placeBar(helper, ORIGIN.east(6))
+        };
+        ItemStack[] items = {
+            new ItemStack(Items.STONE), new ItemStack(Items.STICK), new ItemStack(firstBarItem())
+        };
+        // An empty temporary Storage pile removes itself on its first settle.
+        Objects.requireNonNull(((StorageStackBE) stacks[0]).pile(), "Storage fixture has no pile")
+                .setPermanent(true, null);
+        BlockPos[] comparators = new BlockPos[stacks.length];
+        for (int i = 0; i < stacks.length; i++) {
+            comparators[i] = GameTestScaffold.placeComparator(helper, ORIGIN.east(3 * i));
+        }
+        helper.runAfterDelay(
+                4,
+                () -> {
+                    for (int i = 0; i < stacks.length; i++) {
+                        checkEquals(
+                                0,
+                                GameTestScaffold.comparatorOutput(helper, comparators[i]),
+                                "Comparator lit before any change");
+                        stacks[i].getItems().setStackInSlot(0, items[i].copy());
+                    }
+                    // The run publishes on its next tick and each comparator then waits out its
+                    // own delay, so the check repeats each tick until it holds or the test times
+                    // out.
+                    helper.succeedWhen(() -> {
+                        for (int i = 0; i < stacks.length; i++) {
+                            checkEquals(
+                                    1,
+                                    GameTestScaffold.comparatorOutput(helper, comparators[i]),
+                                    "Comparator output after one item in "
+                                            + stacks[i].getBlockState().getBlock());
+                        }
+                    });
+                });
+    }
+
+    /**
+     * To reproduce the piston half: put a piston facing a Storage, a Singles, and a Bar Stack, each
+     * holding an item, and power each piston with a redstone block. No piston extends, and each
+     * stack stays where it was with its item.
+     *
+     * <p>The pathfinding half has no in-game form a test can control, since a mob's wandering
+     * decides whether it ever tries the block. It guards the land pathfinding query vanilla's path
+     * search makes: an empty or occupied Singles or Bar Stack answers that a mob cannot walk
+     * through it, although its collision covers only its occupied cells.
+     */
+    public static void stacksRefusePistonsAndPathfinding(GameTestHelper helper) {
+        StackBlockEntity[] stacks = {
+            placeStorage(helper, ORIGIN.south(2)),
+            placeSingles(helper, ORIGIN.east(3).south(2)),
+            placeBar(helper, ORIGIN.east(6).south(2))
+        };
+        ItemStack[] items = {
+            new ItemStack(Items.STONE), new ItemStack(Items.STICK), new ItemStack(firstBarItem())
+        };
+        BlockPos[] pistons = new BlockPos[stacks.length];
+        for (int i = 0; i < stacks.length; i++) {
+            stacks[i].getItems().setStackInSlot(0, items[i].copy());
+            pistons[i] = helper.absolutePos(ORIGIN.east(3 * i).south());
+            helper.getLevel()
+                    .setBlock(
+                            pistons[i],
+                            Blocks.PISTON
+                                    .defaultBlockState()
+                                    .setValue(PistonBaseBlock.FACING, Direction.SOUTH),
+                            Block.UPDATE_ALL);
+            helper.getLevel()
+                    .setBlock(
+                            pistons[i].north(),
+                            Blocks.REDSTONE_BLOCK.defaultBlockState(),
+                            Block.UPDATE_ALL);
+        }
+
+        ServerLevel level = helper.getLevel();
+        for (StackBlockEntity stack : new StackBlockEntity[] {stacks[1], stacks[2]}) {
+            BlockPos pos = stack.getBlockPos();
+            BlockPos emptyPos = pos.east();
+            level.setBlock(emptyPos, stack.getBlockState(), Block.UPDATE_ALL);
+            check(
+                    !stack.getBlockState().isPathfindable(level, pos, PathComputationType.LAND),
+                    "Occupied stack was pathfindable");
+            check(
+                    !level.getBlockState(emptyPos)
+                            .isPathfindable(level, emptyPos, PathComputationType.LAND),
+                    "Empty stack was pathfindable");
+        }
+
+        helper.runAfterDelay(
+                4,
+                () -> {
+                    for (int i = 0; i < stacks.length; i++) {
+                        check(
+                                !helper.getLevel()
+                                        .getBlockState(pistons[i])
+                                        .getValue(PistonBaseBlock.EXTENDED),
+                                "Piston extended into a stack");
+                        BlockEntity atStack =
+                                helper.getLevel().getBlockEntity(stacks[i].getBlockPos());
+                        // The same live block entity must remain; an equal replacement would not.
+                        @SuppressWarnings("ReferenceEquality")
+                        boolean unmoved = atStack == stacks[i];
+                        check(unmoved, "Piston moved a stack");
+                        checkEquals(
+                                items[i].getItem(),
+                                stacks[i].getItems().getStackInSlot(0).getItem(),
+                                "Piston changed stack contents");
+                    }
+                    helper.succeed();
+                });
     }
 }

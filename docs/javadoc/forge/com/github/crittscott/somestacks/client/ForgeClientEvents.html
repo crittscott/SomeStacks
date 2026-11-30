@@ -77,7 +77,9 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ForgeClientEvents</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Recognizes local gestures and synchronizes state before ordinary block-use packets.</div>
+<div class="block">Forge client game-bus listeners: local gestures and the state sync before ordinary block-use
+ packets, client command registration, gesture-sync reset on joining and leaving, and
+ measured-cache saving on leaving and shutdown.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -92,17 +94,6 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#applyServerSettings(com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">applyServerSettings</a><wbr>(com.github.crittscott.somestacks.network.ConfigSyncPkt&nbsp;packet)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Installs a received server policy snapshot on the client thread, for whichever local player
- exists at that moment.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#init()" class="member-name-link">init</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Routes the shared gesture-state sender through the Forge channel; requires the channel.</div>
-</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onGameShuttingDown(net.minecraftforge.event.GameShuttingDownEvent)" class="member-name-link">onGameShuttingDown</a><wbr>(net.minecraftforge.event.GameShuttingDownEvent&nbsp;event)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -126,20 +117,20 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onRightClick(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock)" class="member-name-link">onRightClick</a><wbr>(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock&nbsp;evt)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Runs after every other listener, as the Forge server listener and both Fabric callbacks do,
- so an earlier listener that takes the click keeps it on both sides.</div>
+<div class="block">Client side: hands a block click to <code>ClientGestures.blockClick(net.minecraft.world.entity.player.Player, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, boolean)</code> and, when it claims the
+ click, cancels it and denies both block use and item use.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onRightClickEmpty(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickEmpty)" class="member-name-link">onRightClickEmpty</a><wbr>(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickEmpty&nbsp;evt)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Runs the air-click rules for an empty-handed click at nothing, then sends changed gesture
- state.</div>
+<div class="block">Hands an empty-handed click at nothing to <code>ClientGestures.airClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, boolean)</code>, which may cycle
+ the mode; there is no item use to cancel.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onRightClickItem(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem)" class="member-name-link">onRightClickItem</a><wbr>(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem&nbsp;evt)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Client side: runs the air-click rules for an item use, sends changed gesture state, and
- cancels the use with <code>CONSUME</code> when a rule claims it (the Stack Modifier is down).</div>
+<div class="block">Client side: hands an item use to <code>ClientGestures.airClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, boolean)</code> and cancels the use with
+ <code>CONSUME</code> when it claims it (the Stack Modifier is down).</div>
 </div>
 </div>
 </div>
@@ -159,13 +150,6 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="init()">
-<h3>init</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">init</span>()</div>
-<div class="block">Routes the shared gesture-state sender through the Forge channel; requires the channel.</div>
-</section>
-</li>
-<li>
 <section class="detail" id="onRegisterClientCommands(net.minecraftforge.client.event.RegisterClientCommandsEvent)">
 <h3>onRegisterClientCommands</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onRegisterClientCommands</span><wbr><span class="parameters">(net.minecraftforge.client.event.RegisterClientCommandsEvent&nbsp;event)</span></div>
@@ -174,40 +158,32 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="applyServerSettings(com.github.crittscott.somestacks.network.ConfigSyncPkt)">
-<h3>applyServerSettings</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">applyServerSettings</span><wbr><span class="parameters">(com.github.crittscott.somestacks.network.ConfigSyncPkt&nbsp;packet)</span></div>
-<div class="block">Installs a received server policy snapshot on the client thread, for whichever local player
- exists at that moment. The packet handler that calls this also loads on a dedicated server,
- so the client-only player lookup lives here, behind its <code>Dist.CLIENT</code> guard.</div>
-</section>
-</li>
-<li>
 <section class="detail" id="onRightClickEmpty(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickEmpty)">
 <h3>onRightClickEmpty</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onRightClickEmpty</span><wbr><span class="parameters">(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickEmpty&nbsp;evt)</span></div>
-<div class="block">Runs the air-click rules for an empty-handed click at nothing, then sends changed gesture
- state. <code>HIGHEST</code>, like <a href="#onRightClickItem(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem)"><code>onRightClickItem(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem)</code></a>, so the air rules see the click before
- any other mod's listener.</div>
+<div class="block">Hands an empty-handed click at nothing to <code>ClientGestures.airClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, boolean)</code>, which may cycle
+ the mode; there is no item use to cancel. <code>HIGHEST</code>, like <a href="#onRightClickItem(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem)"><code>onRightClickItem(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem)</code></a>, so
+ the gesture sees the click before any other mod's listener.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onRightClickItem(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem)">
 <h3>onRightClickItem</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onRightClickItem</span><wbr><span class="parameters">(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem&nbsp;evt)</span></div>
-<div class="block">Client side: runs the air-click rules for an item use, sends changed gesture state, and
- cancels the use with <code>CONSUME</code> when a rule claims it (the Stack Modifier is down).
- <code>HIGHEST</code> so the cancellation lands before any other mod acts on the item use.</div>
+<div class="block">Client side: hands an item use to <code>ClientGestures.airClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, boolean)</code> and cancels the use with
+ <code>CONSUME</code> when it claims it (the Stack Modifier is down). <code>HIGHEST</code> so the
+ cancellation lands before any other mod acts on the item use.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onRightClick(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock)">
 <h3>onRightClick</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onRightClick</span><wbr><span class="parameters">(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock&nbsp;evt)</span></div>
-<div class="block">Runs after every other listener, as the Forge server listener and both Fabric callbacks do,
- so an earlier listener that takes the click keeps it on both sides. The listener still
- receives a click another listener canceled, because vanilla sends the block-use packet either
- way and the server must read it with the current mode and modifier state.</div>
+<div class="block">Client side: hands a block click to <code>ClientGestures.blockClick(net.minecraft.world.entity.player.Player, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, boolean)</code> and, when it claims the
+ click, cancels it and denies both block use and item use. <code>LOWEST</code> so a listener at any
+ higher priority that takes the click keeps it. <code>receiveCanceled</code> because vanilla sends
+ the block-use packet even for a canceled click, and the server must read that packet with the
+ current mode and modifier state, so a canceled click still sends the state.</div>
 </section>
 </li>
 <li>

@@ -86,15 +86,15 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="ForgeEditAuthority.html" title="class in com.github.crittscott.somestacks.server">ForgeEditAuthority</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">Forge's <code>EditAuthority</code>: a fake player with the shared <code>AutomationActor</code> profile
- stands in for automation, and claim, protection, and logging mods are given the chance to veto
- through the ordinary Forge placement and break events.</div>
+<div class="block">Forge's <code>EditAuthority</code>: a fake player with the shared <code>EditAuthority.AUTOMATION_PROFILE</code> stands in for automation, and claim, protection, and logging
+ mods are given the chance to veto through the ordinary Forge placement and break events.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ForgeStackInteractionEvents.html" title="class in com.github.crittscott.somestacks.server">ForgeStackInteractionEvents</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Applies the gestures vanilla does not route to a stack block's own use method (sneaking torch
  rotations and clicks on a neighboring block) after Forge's ordinary right-click protection
- listeners, and keeps a Stack Modifier item use from reaching the held item.</div>
+ listeners, keeps a held item's Forge use-first hook from acting before a stack gesture, and keeps
+ a Stack Modifier item use from reaching the held item.</div>
 </div>
 </div>
 </div>

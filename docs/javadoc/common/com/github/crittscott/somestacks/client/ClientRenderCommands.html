@@ -118,7 +118,11 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static &lt;S&gt;&nbsp;void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#register(com.mojang.brigadier.CommandDispatcher,com.github.crittscott.somestacks.client.ClientRenderCommands.Feedback)" class="member-name-link">register</a><wbr>(com.mojang.brigadier.CommandDispatcher&lt;S&gt;&nbsp;dispatcher,
  <a href="ClientRenderCommands.Feedback.html" title="interface in com.github.crittscott.somestacks.client">ClientRenderCommands.Feedback</a>&lt;S&gt;&nbsp;feedback)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Registers the client-local <code>ss item</code> and <code>ss write</code> forms on a client command
+ dispatcher; each loader calls it from its client command registration event, delivering
+ feedback through <code>feedback</code>.</div>
+</div>
 </div>
 </div>
 </div>
@@ -141,6 +145,9 @@ loadScripts(document, 'script');</script>
 <h3>register</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;S&gt;</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">register</span><wbr><span class="parameters">(com.mojang.brigadier.CommandDispatcher&lt;S&gt;&nbsp;dispatcher,
  <a href="ClientRenderCommands.Feedback.html" title="interface in com.github.crittscott.somestacks.client">ClientRenderCommands.Feedback</a>&lt;S&gt;&nbsp;feedback)</span></div>
+<div class="block">Registers the client-local <code>ss item</code> and <code>ss write</code> forms on a client command
+ dispatcher; each loader calls it from its client command registration event, delivering
+ feedback through <code>feedback</code>.</div>
 </section>
 </li>
 </ul>

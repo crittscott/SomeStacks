@@ -7,7 +7,7 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEq
 import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.StorageStackBE;
-import com.github.crittscott.somestacks.server.AutomationActor;
+import com.github.crittscott.somestacks.server.EditAuthority;
 import com.github.crittscott.somestacks.server.ServerGestureState;
 import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.StackMode;
@@ -36,6 +36,9 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
+
+import javax.annotation.Nullable;
 
 /**
  * The rules that keep a gesture from writing where it should not: build height, entity obstruction,
@@ -187,8 +190,8 @@ public final class ProtectionGameTests implements FabricGameTest {
         WorldEditChecks.completedShapesDistinguishOccupiedCellsFromEmptySpace(helper);
     }
 
-    private static ServerPlayer deniedPlayer;
-    private static BlockPos deniedPosition;
+    @Nullable private static ServerPlayer deniedPlayer;
+    @Nullable private static BlockPos deniedPosition;
     private static BlockPos automatedRemovalPosition;
     private static ServerLevel removalLevel;
     private static boolean denyRemoval;
@@ -261,7 +264,7 @@ public final class ProtectionGameTests implements FabricGameTest {
         StorageStackBE stack = GameTestScaffold.placeStorage(helper, ORIGIN);
         BlockPos target = stack.getBlockPos();
         BlockState state = helper.getLevel().getBlockState(target);
-        ServerPlayer actor = FakePlayer.get(helper.getLevel(), AutomationActor.PROFILE);
+        ServerPlayer actor = FakePlayer.get(helper.getLevel(), EditAuthority.AUTOMATION_PROFILE);
         automatedRemovalPosition = target;
         removalLevel = helper.getLevel();
         denyRemoval = true;
@@ -310,6 +313,85 @@ public final class ProtectionGameTests implements FabricGameTest {
     }
 
     /**
+     * Loader entry point for {@link
+     * InteractionChecks#settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused}; see that method for the
+     * scenario and manual check. The refusal is this class's {@code PlayerBlockBreakEvents.BEFORE}
+     * fixture, which returns false at the refused position.
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(GameTestHelper helper) {
+        withRemovalVeto((deny, allow) ->
+                InteractionChecks.settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(
+                        helper, deny, allow));
+    }
+
+    /**
+     * Loader entry point for {@link InteractionChecks#refusedRemovalStillLetsTheBarsAboveComeDown};
+     * see that method for the scenario and manual check. The refusal is this class's {@code
+     * PlayerBlockBreakEvents.BEFORE} fixture, which returns false at the refused position.
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void refusedRemovalStillLetsTheBarsAboveComeDown(GameTestHelper helper) {
+        withRemovalVeto((deny, allow) ->
+                InteractionChecks.refusedRemovalStillLetsTheBarsAboveComeDown(
+                        helper,
+                        FabricGameTestSupport.players(helper),
+                        FabricGameTestSupport::click,
+                        deny,
+                        allow));
+    }
+
+    /**
+     * Loader entry point for {@link
+     * InteractionChecks#adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction}; see
+     * that method for the scenario and manual check.
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
+            GameTestHelper helper) {
+        InteractionChecks.adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
+                helper, FabricGameTestSupport.players(helper), FabricGameTestSupport::click);
+    }
+
+    /**
+     * Loader entry point for {@link
+     * InteractionChecks#adventureExtractionLeavesTheEmptiedBlockStanding}; see that method for the
+     * scenario and manual check.
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void adventureExtractionLeavesTheEmptiedBlockStanding(GameTestHelper helper) {
+        InteractionChecks.adventureExtractionLeavesTheEmptiedBlockStanding(
+                helper, FabricGameTestSupport.players(helper), FabricGameTestSupport::click);
+    }
+
+    /**
+     * Runs {@code scenario} with this class's break fixture refusing every removal at the position
+     * its deny adapter names, until its allow adapter clears it.
+     */
+    private static void withRemovalVeto(
+            BiConsumer<BiConsumer<ServerLevel, BlockPos>, Runnable> scenario) {
+        Runnable clear =
+                () -> {
+                    removalLevel = null;
+                    automatedRemovalPosition = null;
+                    denyRemoval = false;
+                    removalNotices.clear();
+                };
+        try {
+            scenario.accept(
+                    (level, pos) -> {
+                        removalLevel = level;
+                        automatedRemovalPosition = pos;
+                        denyRemoval = true;
+                        removalNotices.clear();
+                    },
+                    clear);
+        } finally {
+            clear.run();
+        }
+    }
+
+    /**
      * To reproduce: with a protection or logging mod listening to Fabric block breaks, extract the
      * last bar from a Bar Stack. The removal reaches BEFORE and AFTER as the extracting player,
      * with the original block state and block entity.
@@ -317,7 +399,7 @@ public final class ProtectionGameTests implements FabricGameTest {
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void playerCleanupReachesBreakCallbacksAsThePlayer(GameTestHelper helper) {
         BarStackBE bars = GameTestScaffold.placeBar(helper, ORIGIN);
-        bars.getItems().insertItem(0, new ItemStack(GameTestScaffold.firstBarItem()), false);
+        bars.getItems().setStackInSlot(0, new ItemStack(GameTestScaffold.firstBarItem()));
         BlockPos target = bars.getBlockPos();
         BlockState state = helper.getLevel().getBlockState(target);
         ServerPlayer player = FakePlayer.get(helper.getLevel());

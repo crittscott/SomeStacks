@@ -132,7 +132,7 @@ public final class InteractionGameTests {
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void stateAndLogout(GameTestHelper helper) {
         InteractionChecks.stateAndLogout(
-                helper, ForgeGameTestSupport.players(helper), ForgeGameTestSupport::click);
+                helper, ForgeGameTestSupport.players(helper), ForgeGameTestSupport::logout);
     }
 
     /**

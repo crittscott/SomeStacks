@@ -9,10 +9,18 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
 import java.nio.file.Path;
-import java.util.Objects;
 
 /** The active loader's paths, player reach, networking, and world-edit services. */
 public final class PlatformServices {
+    /** The version {@link #modVersion} reports for a namespace that is not loaded. */
+    public static final String UNKNOWN_VERSION = "unknown";
+
+    // Set by each loader entry point's install call before any accessor can run.
+    @SuppressWarnings("NullAway.Init")
+    private static Backend backend;
+
+    private PlatformServices() {}
+
     /** All required services supplied together by the selected loader. */
     public interface Backend {
         /** How far, in blocks, this player can reach a block on this loader. */
@@ -27,34 +35,29 @@ public final class PlatformServices {
         /** The loader's half of world edits, which {@link WorldEdits} consults. */
         EditAuthority editAuthority();
 
-        /** The installed version of the namespace, or "unknown" when it is not loaded. */
+        /**
+         * The installed version of the namespace, or {@link PlatformServices#UNKNOWN_VERSION} when
+         * it is not loaded.
+         */
         String modVersion(String namespace);
 
         /** Sends the policy snapshot to one player. */
         void sendConfig(ServerPlayer player, ConfigSyncPkt packet);
     }
 
-    private static Backend backend;
-
-    private PlatformServices() {}
-
-    private static Backend backend() {
-        return Objects.requireNonNull(backend, "Platform services have not been installed");
-    }
-
     /** How far, in blocks, this player can reach a block. */
     public static double blockReach(Player player) {
-        return backend().blockReach(player);
+        return backend.blockReach(player);
     }
 
     /** Sends one encoding of the policy snapshot to every connected player. */
     public static void broadcastConfig(MinecraftServer server, ConfigSyncPkt packet) {
-        backend().broadcastConfig(server, packet);
+        backend.broadcastConfig(server, packet);
     }
 
     /** The game's config directory. */
     public static Path configFolder() {
-        return backend().configFolder();
+        return backend.configFolder();
     }
 
     /**
@@ -62,7 +65,7 @@ public final class PlatformServices {
      * and removal are reported. {@link WorldEdits} is its consumer.
      */
     public static EditAuthority editAuthority() {
-        return backend().editAuthority();
+        return backend.editAuthority();
     }
 
     /**
@@ -78,13 +81,15 @@ public final class PlatformServices {
         return configFolder().resolve(SomeStacksCommon.MODID);
     }
 
-    /** The installed version of the namespace, or "unknown" when it is not loaded. */
+    /**
+     * The installed version of the namespace, or {@link #UNKNOWN_VERSION} when it is not loaded.
+     */
     public static String modVersion(String namespace) {
-        return backend().modVersion(namespace);
+        return backend.modVersion(namespace);
     }
 
     /** Sends the policy snapshot to one player, as at login. */
     public static void sendConfig(ServerPlayer player, ConfigSyncPkt packet) {
-        backend().sendConfig(player, packet);
+        backend.sendConfig(player, packet);
     }
 }

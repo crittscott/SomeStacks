@@ -34,6 +34,7 @@ public record ConfigSyncPkt(
                 settings.disableMods());
     }
 
+    /** Writes the three type flags, then each namespace list as a count and its entries. */
     public static void encode(ConfigSyncPkt packet, FriendlyByteBuf buf) {
         buf.writeBoolean(packet.enableStack);
         buf.writeBoolean(packet.enableSingles);
