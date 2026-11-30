@@ -1,0 +1,54 @@
+rootProject.configureSomeStacksLoader(project)
+
+// These loader Mixins use Loom's direct remapping path and declare no refmap.
+loom {
+    mixin { useLegacyMixinAp = false }
+}
+
+repositories {
+    // Hosts the optional common-protection-api compile-time dependency below.
+    maven { url = 'https://maven.nucleoid.xyz/' }
+    // Hosts the bundled NightConfig TOML library below.
+    mavenCentral()
+}
+
+def withCommonProtectionApi = providers.gradleProperty('withCommonProtectionApi')
+        .map { it.toBoolean() }.getOrElse(false)
+
+dependencies {
+
+    modCompileOnly("eu.pb4:common-protection-api:$rootProject.common_protection_api_version") {
+        transitive = false
+    }
+    if (withCommonProtectionApi) {
+        modRuntimeOnly("eu.pb4:common-protection-api:$rootProject.common_protection_api_version") {
+            transitive = false
+        }
+    }
+
+    // Bundle and relocate the TOML library: users install only Some Stacks.
+    implementation "com.electronwill.night-config:core:$rootProject.night_config_version"
+    implementation "com.electronwill.night-config:toml:$rootProject.night_config_version"
+    shadowBundle "com.electronwill.night-config:core:$rootProject.night_config_version"
+    shadowBundle "com.electronwill.night-config:toml:$rootProject.night_config_version"
+}
+
+def gameTestHolders = [
+        'ConfigurationGameTests',
+        'RenderGalleryGameTests',
+        'InteractionGameTests',
+        'StorageAndPersistenceGameTests',
+        'FabricTransferGameTests',
+        'StoragePileGameTests',
+        'SinglesColumnGameTests',
+        'BarColumnGameTests',
+        'ProtectionGameTests',
+        withCommonProtectionApi ? 'ProtectionApiGameTests' : 'NoProtectionApiGameTests',
+].collect { "com.github.crittscott.somestacks.gametest.${it}".toString() }
+ext.modGameTestProperties = [
+    fabric_gametest_entrypoints: groovy.json.JsonOutput.toJson(gameTestHolders),
+]
+
+shadowJar {
+    relocate 'com.electronwill.nightconfig', 'com.github.crittscott.somestacks.internal.nightconfig'
+}
