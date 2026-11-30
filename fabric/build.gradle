@@ -10,6 +10,15 @@ architectury {
 rootProject.configureGameTests(project)
 
 loom {
+    if (project(':common').loom.accessWidenerPath.isPresent()) {
+        accessWidenerPath = project(':common').loom.accessWidenerPath
+    }
+
+    mixin {
+        useLegacyMixinAp = true
+        defaultRefmapName = 'somestacks.refmap.json'
+    }
+
     mods {
         main {
             sourceSet sourceSets.main
@@ -21,11 +30,6 @@ loom {
     }
 
     runs {
-        clientGameTests {
-            client()
-            name 'Client Game Tests'
-            source sourceSets.gametest
-        }
         gameTestServer {
             server()
             name 'Game Test Server'
@@ -33,15 +37,6 @@ loom {
             vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.get().asFile}/gametest-report.xml"
             source sourceSets.gametest
         }
-    }
-}
-
-// The GameTest server reuses run/world between launches; clear it so blocks and entities left by
-// one GameTest run cannot leak into the next.
-def gameTestWorldDirectory = layout.projectDirectory.dir('run/world')
-tasks.named('runGameTestServer').configure {
-    doFirst {
-        project.delete(gameTestWorldDirectory)
     }
 }
 
@@ -62,66 +57,55 @@ configurations {
     }
 }
 
-repositories {
-    // Hosts the bundled common-protection-api dependency below.
-    maven { url = 'https://maven.nucleoid.xyz/' }
-    // Hosts the bundled NightConfig TOML library below.
-    mavenCentral()
-}
-
 dependencies {
     modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
 
     modImplementation "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"
 
-    modImplementation(include("eu.pb4:common-protection-api:$rootProject.common_protection_api_version")) {
-        transitive = false
-    }
-
     common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
-
-    // Bundle and relocate the TOML library: users install only Some Stacks.
-    implementation "com.electronwill.night-config:core:$rootProject.night_config_version"
-    implementation "com.electronwill.night-config:toml:$rootProject.night_config_version"
-    shadowBundle "com.electronwill.night-config:core:$rootProject.night_config_version"
-    shadowBundle "com.electronwill.night-config:toml:$rootProject.night_config_version"
 }
 
-// Expands ${...} placeholders in fabric.mod.json (this module's own resource).
+// Expands ${...} placeholders in fabric.mod.json and this module's Mixin config.
 tasks.named('processResources', ProcessResources).configure {
     var replaceProperties = rootProject.sharedModProperties + [
             fabric_loader_version: fabric_loader_version,
             fabric_api_version: fabric_api_version,
-            common_protection_api_version: common_protection_api_version,
     ]
     inputs.properties replaceProperties
 
-    filesMatching('fabric.mod.json') {
+    filesMatching(['fabric.mod.json', '*.mixins.json']) {
         expand replaceProperties
     }
 }
 
-// Expands ${...} placeholders in the gametest fabric.mod.json (this module's own resource).
+// Expands ${...} placeholders in the gametest fabric.mod.json and the shared fixtures' pack.mcmeta.
 tasks.named('processGametestResources', ProcessResources).configure {
     var replaceProperties = [
             mod_version          : mod_version,
             fabric_loader_version: fabric_loader_version,
             fabric_api_version   : fabric_api_version,
-    ]
+    ] + rootProject.packFormatProperties
     inputs.properties replaceProperties
+    inputs.property('modGameTestProperties', providers.provider {
+        project.findProperty('modGameTestProperties') ?: [:]
+    })
 
-    filesMatching('fabric.mod.json') {
-        expand replaceProperties
+    filesMatching(['fabric.mod.json', 'pack.mcmeta']) {
+        expand replaceProperties + (project.findProperty('modGameTestProperties') ?: [:])
     }
 }
 
 shadowJar {
     configurations = [project.configurations.shadowBundle]
     archiveClassifier = 'dev-shadow'
-    relocate 'com.electronwill.nightconfig', 'com.github.crittscott.somestacks.internal.nightconfig'
 }
 
 remapJar {
     inputFile.set shadowJar.archiveFile
+}
+
+// The mod's own additions to this module: dependencies, repositories, runs, and resource handling.
+if (file('mod.gradle').exists()) {
+    apply from: 'mod.gradle'
 }

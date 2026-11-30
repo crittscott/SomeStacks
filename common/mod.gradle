@@ -1,0 +1,5 @@
+// Common compiles against the TOML API; Fabric supplies the bundled implementation.
+dependencies {
+    compileOnly "com.electronwill.night-config:core:$rootProject.night_config_version"
+    compileOnly "com.electronwill.night-config:toml:$rootProject.night_config_version"
+}
