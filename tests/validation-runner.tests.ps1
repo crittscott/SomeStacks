@@ -34,12 +34,12 @@ function Assert-True {
 function New-Case {
     param([string]$Name)
     $root = Join-Path $fixtureRoot $Name
-    foreach ($directory in @('tools', 'common/src/main/java', '.validation', 'docs/javadoc')) {
+    foreach ($directory in @('tools', 'gradle', 'common/src/main/java', '.validation', 'docs/javadoc')) {
         [void](New-Item -ItemType Directory -Path (Join-Path $root $directory) -Force)
     }
     Copy-Item -LiteralPath (Join-Path $projectRoot 'change.ps1') -Destination (Join-Path $root 'change.ps1')
     Copy-Item -LiteralPath (Join-Path $projectRoot 'tools/validation.ps1') -Destination (Join-Path $root 'tools/validation.ps1')
-    Set-Content -LiteralPath (Join-Path $root 'gradle.properties') -Value 'enabled_platforms = commonfixture'
+    Set-Content -LiteralPath (Join-Path $root 'gradle/platform.properties') -Value 'enabled_platforms = commonfixture'
     Set-Content -LiteralPath (Join-Path $root 'common/src/main/java/Example.java') -Value 'class Example {}'
     Set-Content -LiteralPath (Join-Path $root 'review-Change.md') -Value "Verdict: Ready`nFixture source review."
     Set-Content -LiteralPath (Join-Path $root 'review-Analysis.md') -Value "Verdict: Accepted`nFixture diagnostic assessment."
