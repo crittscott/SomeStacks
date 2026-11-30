@@ -1,0 +1,23 @@
+rootProject.configureSomeStacksLoader(project)
+
+repositories {
+    // Hosts the bundled common-protection-api dependency below.
+    maven { url 'https://maven.nucleoid.xyz/' }
+    // Hosts the bundled NightConfig TOML library below.
+    mavenCentral()
+}
+
+dependencies {
+
+    implementation include("eu.pb4:common-protection-api:$rootProject.common_protection_api_version")
+
+    // Bundle and relocate the TOML library: users install only Some Stacks.
+    implementation "com.electronwill.night-config:core:$rootProject.night_config_version"
+    implementation "com.electronwill.night-config:toml:$rootProject.night_config_version"
+    shadowBundle "com.electronwill.night-config:core:$rootProject.night_config_version"
+    shadowBundle "com.electronwill.night-config:toml:$rootProject.night_config_version"
+}
+
+shadowJar {
+    relocate 'com.electronwill.nightconfig', 'com.github.crittscott.somestacks.internal.nightconfig'
+}

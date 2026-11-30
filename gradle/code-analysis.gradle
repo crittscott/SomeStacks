@@ -62,7 +62,7 @@ subprojects { analyzedProject ->
             classpath = analyzedSources.compileClasspath + analyzedSources.output
             ruleSets = []
             ruleSetFiles = rootProject.files('config/pmd/trial.xml')
-            // This required legacy Gradle input is ignored by PMD 7; its Java parser handles Java 25.
+            // This required legacy Gradle input is ignored by PMD 7; its Java parser handles this build's Java level.
             targetJdk = TargetJdk.VERSION_1_7
             javaLauncher = analyzedProject.javaToolchains.launcherFor {
                 languageVersion = JavaLanguageVersion.of(rootProject.java_version as int)
