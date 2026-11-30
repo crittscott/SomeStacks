@@ -1,0 +1,66 @@
+def clientGameTestProperties = [
+        forge: ['forge.enableGameTest': 'true'],
+        neoforge: ['neoforge.enableGameTest': 'true']
+]
+
+// SomeStacks adds shared structure generation and its client smoke-test run.
+ext.configureSomeStacksLoader = { Project loaderProject ->
+    // SomeStacks shares packages between common and its loader adapters. Development runs must
+    // therefore load both source sets as one mod, rather than common as a separate Java module.
+    if (loaderProject.name in ['forge', 'neoforge']) {
+        def development = loaderProject.configurations.getByName(
+                loaderProject.name == 'forge' ? 'developmentForge' : 'developmentNeoForge')
+        development.setExtendsFrom(development.extendsFrom.findAll { it.name != 'common' })
+        loaderProject.loom.mods {
+            main {
+                sourceSet rootProject.project(':common').sourceSets.main
+            }
+        }
+    }
+
+    def gametest = loaderProject.sourceSets.gametest
+    def generatedResources = loaderProject.layout.buildDirectory.dir('generated/gametest/resources')
+    gametest.resources.srcDir generatedResources
+
+    // The empty structure is checked in as Base64 text; the decoded NBT is build output.
+    def structureSource = rootProject.layout.projectDirectory.file(
+            'common/src/gametest/fixtures/somestacks_empty.nbt.b64')
+    def structureOutput = generatedResources.map {
+        it.file('data/somestacks/structure/somestacks_empty.nbt')
+    }
+
+    def generateStructures = loaderProject.tasks.register('generateGameTestStructures') {
+        inputs.file(structureSource)
+        outputs.file(structureOutput)
+
+        doLast {
+            def output = structureOutput.get().asFile
+            output.parentFile.mkdirs()
+            output.bytes = Base64.getDecoder().decode(structureSource.asFile.text.trim())
+        }
+    }
+    loaderProject.tasks.named(gametest.processResourcesTaskName).configure {
+        dependsOn generateStructures
+    }
+
+    loaderProject.loom.runs {
+        clientGameTests {
+            client()
+            name 'Client Game Tests'
+            source gametest
+            (clientGameTestProperties[loaderProject.name] ?: [:]).each { key, value ->
+                property key, value
+            }
+        }
+    }
+}
+
+ext.forge_version_range = mod_forge_version_range
+
+ext.forge_loader_version_range = mod_forge_loader_version_range
+
+ext.neoforge_version_range = mod_neoforge_version_range
+
+ext.neoforge_loader_version_range = mod_neoforge_loader_version_range
+
+sharedModProperties.common_protection_api_version = common_protection_api_version
