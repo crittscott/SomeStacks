@@ -11,16 +11,16 @@ Follow `change-workflow.md`; this skill is its checklist, not a replacement. Run
 
 ## Before any edit
 
-1. Read `CLAUDE.md`, `change-workflow.md`, `code-conventions.md`, and `code-review-decisions.md`, plus the `orientation-*.md` and `platform-notes.md` parts the task touches.
+1. Read `CLAUDE.md`, `mod-notes.md`, `change-workflow.md`, `code-conventions.md`, `mod-conventions.md`, `code-review-decisions.md`, and `mod-review-decisions.md`, plus the `orientation-*.md`, `platform-notes.md`, and `mod-platform-notes.md` parts the task touches.
 2. Run `./change.ps1 Status`. If the active change is not `ready-for-manual-testing`, finish it, or ask the owner whether this task replaces it; a replacement needs `-Reason`.
 3. Identify the owning methods ("Where decisions live" in `orientation-code.md`), existing alternatives found by searching for the calls and config keys involved, consumers on both loaders, removals, and the verification intended.
 4. Run `./change.ps1 Begin -Scope '...' -Ownership '...'` with what step 3 found. Begin comes before the first edit: its baseline is what the reviewer and `Status` compare against.
 
 ## Edit, format, review
 
-5. Complete the whole batch: callers, both loaders, tests, resources, docs, orientation files (within their size limits), and `build-env/` copies of covered files. Search for every renamed or removed name.
+5. Complete the whole batch: callers, both loaders, tests, resources, docs, and orientation files (within their size limits). Search for every renamed or removed name.
 6. If the change touches `change.ps1`, `tools/`, or `tests/`, run `./tests/validation-runner.tests.ps1` first, since Format already uses the changed runner, and update `runner-guide.md` to match. Then run `./change.ps1 Format`.
-7. Delegate one independent focused review to a subagent (Opus). Brief it with the objective, the changed paths, the ownership findings, and the before state: the patch or before-excerpts you kept while editing (`git diff HEAD` serves only when the tree was clean at Begin); tell it to follow the "Independent focused review" section of `change-workflow.md`, write `review-Change.md` with an **In plain English** line for every finding, end with a standalone verdict line, and not edit code or run Gradle. For a trivial literal change, perform and record the short check yourself instead.
+7. Delegate one independent focused review to a subagent (Opus). Brief it with the objective, the changed paths, the ownership findings, and the before state: the patch or before-excerpts you kept while editing (`git diff HEAD` serves only when the tree was clean at Begin); tell it to follow the "Independent focused review" section of `change-workflow.md`, write `review-Change.md` with an **In plain English** line and an **Action in plain English** line for every finding, end with a standalone verdict line, and not edit code or run Gradle. For a trivial literal change, perform and record the short check yourself instead.
 8. Fix every actionable finding, rerun Format, and send the corrections back to the same reviewer until it returns `Verdict: Ready`.
 9. Run `./change.ps1 Ready -Reviewer '...' -Report review-Change.md`.
 

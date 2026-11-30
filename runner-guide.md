@@ -51,7 +51,7 @@ stateDiagram-v2
 In words:
 
 1. **Begin** records what the change is for and a fingerprint of every input file.
-2. The agent **edits** the whole batch, including tests, docs and `build-env/` copies.
+2. The agent **edits** the whole batch, including tests and docs.
 3. **Format** runs the formatter.
 4. A reviewer agent writes `review-Change.md`. Corrections go back through Format and re-review until it says `Verdict: Ready`.
 5. **Ready** binds that review to the exact files reviewed.
@@ -115,7 +115,7 @@ The fingerprint covers what a change could alter:
 It excludes:
 - root files whose names start with `review-`, `handoff` or `port-`, and `.log` files;
 - `.cache` and `__pycache__` folders anywhere in the included trees;
-- `.validation/`, `build/` output, `build-env/`, `tmp/`, and generated Javadoc.
+- `.validation/`, `build/` output, `tmp/`, and generated Javadoc.
 
 Consequences:
 - **Edits after Format** need Format again.
@@ -157,7 +157,7 @@ Known limits:
 | `runs/<id>/<stage>-new.json` | For `compile` and `analysis`: the entries beyond the baseline. Absent when the change has no baseline. | |
 | `.validation/analysis-baseline.json` | The accepted-diagnostics baseline. | Merged at each Assess |
 | `.validation/runner.lock` | Prevents two runner actions at once. | |
-| `review-Change.md` | The focused review of the current change. Each finding has an **In plain English** line; ends with a verdict line. | Overwritten by the next change |
+| `review-Change.md` | The focused review of the current change. Each finding has **In plain English** and **Action in plain English** lines; ends with a verdict line. | Overwritten by the next change |
 | `review-Analysis.md` | The diagnostic assessment of the current change, with a plain-English sentence per decision; ends with `Verdict: Accepted`. | Overwritten by the next change |
 | `build/reports/pmd/<module>/<sourceSet>.html`, `.xml` | PMD results. | Until the next analysis |
 | `build/reports/cpd/<production or tests>-<exact or approximate>.txt`, `.xml` | Duplicate-code results. | Until the next analysis |
