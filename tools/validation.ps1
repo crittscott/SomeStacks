@@ -2,8 +2,8 @@
 
 function Get-ValidationModules {
     param([string]$Root)
-    $match = Select-String -LiteralPath (Join-Path $Root 'gradle.properties') -Pattern '^enabled_platforms\s*=\s*(.+)$'
-    if ($null -eq $match) { throw 'gradle.properties has no enabled_platforms.' }
+    $match = Select-String -LiteralPath (Join-Path $Root 'gradle/platform.properties') -Pattern '^enabled_platforms\s*=\s*(.+)$'
+    if ($null -eq $match) { throw 'gradle/platform.properties has no enabled_platforms.' }
     $modules = @('common') + @($match.Matches[0].Groups[1].Value.Split(',') | ForEach-Object { $_.Trim() })
     foreach ($module in $modules) {
         if ($module -notmatch '^[a-z][a-z0-9_-]*$') { throw "Invalid module name: $module" }
@@ -24,7 +24,7 @@ function Get-ValidationSnapshot {
     $directories = @('gradle', 'config', 'tools', 'tests', '.claude/skills')
     foreach ($module in Get-ValidationModules $Root) {
         $directories += "$module/src"
-        foreach ($name in @('build.gradle', 'gradle.properties')) {
+        foreach ($name in @('build.gradle', 'mod.gradle', 'gradle.properties')) {
             $path = Join-Path $Root "$module/$name"
             if (Test-Path -LiteralPath $path -PathType Leaf) { [void]$files.Add($path) }
         }

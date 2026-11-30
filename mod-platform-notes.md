@@ -1,42 +1,6 @@
-# Platform notes
+# Some Stacks platform notes
 
-Facts about how specific Minecraft versions, loaders, and libraries behave, learned the hard way. General rules belong in `CLAUDE.md` and `code-conventions.md`; this file holds what is true only of a particular platform. Nothing here is about one mod.
-
-Every fact is scoped to the version it was learned on unless it says otherwise. Do not assume it holds on another version; check it when porting.
-
-Each fact ends with how it is known:
-
-- **[tested]**: a build, gametest, or in-game check depended on it.
-- **[source]**: read from published source (Fabric API, a library, a JVM spec).
-- **[recalled]**: from memory, unconfirmed. Treat as a hypothesis.
-
-Upgrade the mark when a build or test settles a fact, and correct or delete a fact that turns out wrong.
-
-## Minecraft
-
-### Rendering
-
-- 1.20.1 and 1.21.1 draw items immediately and have no use for item render state code; 1.21.4 and later use it. [tested on 1.20.1]
-- 1.20.1: the render pose holds the view rotation `V = Rx(pitch) Ry(yaw + 180)`, and `cameraOrientation` is `Ry(-yaw) Rx(pitch)`. The true inverse of `V` is `cameraOrientation * Ry(180)`; without the 180 degree turn, pitch doubles instead of canceling. [tested in game; the matrices themselves are recalled]
-- The view convention differs by version, so derive what each version's pose holds instead of copying a fix. 1.21.1, 1.21.4, and 1.21.8 pass `cameraOrientation`; 1.21.11 and later have been treated as world-space poses. [recalled]
-- `ItemColor` is asked once per tinted quad, and `item/generated` makes a quad for each edge pixel run, so a tint callback can run dozens of times per item per frame. [recalled]
-
-### Interaction and items
-
-- 1.20.1: `Player.mayUseItemAt(pos, face, stack)` tests the block at `pos.relative(face.getOpposite())`. Callers pass the position next to the clicked block: `clicked.relative(face)`. [tested]
-- 1.21.1: `Player.mayUseItemAt(pos, face, stack)` is true when `abilities.mayBuild`, and otherwise tests the stack's `can_place_on` component (`DataComponents.CAN_PLACE_ON`, an `AdventureModePredicate` of `BlockPredicate`s) against the block at `pos.relative(face.getOpposite())`. [recalled]
-- 1.20.1: `ServerPlayer.canHarmPlayer` already includes the server's PvP setting. [tested]
-- 1.20.1: the server swings the arm when the interaction result is `SUCCESS`, not `CONSUME`. Server paths return `CONSUME`. [recalled]
-- `ItemStack.useOn` awards `Stats.ITEM_USED`, and `ServerPlayerGameMode.useItemOn` fires `ITEM_USED_ON_BLOCK`. A cancelled click event returns before both, so a handler that takes over must award them itself. [recalled]
-- 1.21.1: `Block.playerWillDestroy(Level, BlockPos, BlockState, Player)` returns `BlockState` and runs on both sides before a player's break removes the block, reached from `ServerPlayerGameMode.destroyBlock(BlockPos)` (Forge/NeoForge through `onDestroyedByPlayer`). Explosions, commands, and `Level.destroyBlock` never call it. [recalled]
-- `LivingEntity.heal` is called without a health check by some vanilla code, for example horse regeneration. [recalled]
-- 1.21.1: `Minecraft.startUseItem` acts only when `!gameMode.isDestroying()` and walks the hands only when `!player.isHandsBusy()` (true while steering a boat); a `HEAD` injection runs before both gates. It reaches `MultiPlayerGameMode.useItem`, where Fabric fires `UseItemCallback`, only for a nonempty hand. [recalled]
-- `Player` overrides `LivingEntity.actuallyHurt` without calling super, so an injection on `LivingEntity` misses players. [tested]
-- `dropCustomDeathLoot` and the loot table drop run only inside the `shouldDropLoot() && doMobLoot` gate in `dropAllDeathLoot`. A drop rolled by mod code is not covered by that gate. [tested]
-- `LivingEntity.hurt` returns false on the client before `actuallyHurt`, and the client's trade menu uses `ClientSideMerchant`, not an `AbstractVillager`. [recalled]
-- `ItemStack.isSameItemSameTags` is the 1.20.1 name; later versions need the component equivalent. [tested on 1.20.1]
-- The name of `DamageSource.isDirect` appears to differ between release lines. [recalled]
-- 1.21.8: `ServerPlayer` implements `WaypointTransmitter`, so inside a `ServerPlayer` subclass the simple name `Connection` resolves to the inherited `WaypointTransmitter.Connection`, not the imported `net.minecraft.network.Connection`; qualify it. [compiled: Forge gametest error]
+Additional evidence recorded in this checkout. Each evidence mark retains its original scope; it does not establish verification on another version.
 
 ### Data and block entities
 
@@ -51,11 +15,6 @@ Upgrade the mark when a build or test settles a fact, and correct or delete a fa
 - 1.20.1: a distant command spawn can return true from `tryAddFreshEntityWithPassengers` while an immediate `getEntity(UUID)` does not return that entity. Treating this lookup as an insertion failure discards accepted distant spawns. [tested in game: fixed-distance cutoff in Minecraft and Animania authoring grids; diagnostic confirmed this branch]
 - Brigadier evaluates `requires` at parse time for each execution, but the client's copy of the tree is only resent on login, reload, and permission change, not on `/gamemode`. Mutable state in `requires` gives stale tab completion. [recalled]
 - `StringArgumentType.word()` stops at `:`, and `FloatArgumentType` accepts a dot only, whatever the locale. [recalled]
-
-### Text
-
-- `Component.translatable` sends only the key, and the receiver resolves it. A client without the mod sees the raw key; use `translatableWithFallback`. [tested]
-- Lang files may not be available on a dedicated server under Forge, so resolving a lang key at reload time can yield the raw key. [recalled]
 
 ## Forge
 
@@ -102,14 +61,6 @@ Upgrade the mark when a build or test settles a fact, and correct or delete a fa
 - A login query reply can carry a version, which distinguishes a version mismatch from a missing mod. [tested]
 - Fabric API 0.161.0+26.2: networking classes use `createClientboundPacket`, packet contexts expose `packetListener()`, and `PayloadTypeRegistry` uses `clientboundPlay`, `serverboundPlay`, `clientboundConfiguration`, and `serverboundConfiguration`. [source]
 - Fabric API 0.161.0+26.2: `SYNC_DATA_PACK_CONTENTS` passes `(player, joined)` and fires for joining players as well as successful reloads. [source]
-
-## Mixin
-
-- In a multi-target `@Mixin({A.class, B.class})`, every injection must exist on every target. A method only `A` declares fails at launch, so split the class. [reasoned, not run]
-- An injector with a method list counts matches across the list, so a name absent on one loader does not fail `defaultRequire: 1` while another name matches. [tested]
-- `@Pseudo` tolerates a missing target class only, not a missing method in a class that exists. [recalled]
-- A Mixin config's package may hold only Mixins. [tested]
-- `require`, not `@Pseudo`, decides what a miss does. A config with `required: false` and `defaultRequire: 0` lets an optional integration degrade to nothing. [tested]
 
 ## Architectury and Loom
 
