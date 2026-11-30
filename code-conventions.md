@@ -2,12 +2,14 @@
 
 Rules for writing code, organized by what you are doing. Apply them while writing; they are not a final audit. Facts about particular Minecraft versions and loaders are in `platform-notes.md`, and API names used here as examples may differ on your version.
 
-Read code-review-decisions.md before applying a general rule to accepted behavior. Do not turn a deliberate exception into cleanup work.
+This mod's own conventions are in `mod-conventions.md`; read both, and the mod's rules take precedence where they are more specific.
+
+Read code-review-decisions.md and mod-review-decisions.md before applying a general rule to accepted behavior. Do not turn a deliberate exception into cleanup work.
 
 ## Adding a variant of something that exists
 
-- Before writing a new method, search for one that already does the job. Search by what it would do, not by what you would name it: the vanilla and loader calls it would make, the types it takes, the config value or tag it reads. Copies have different names but the same calls inside. If a match exists, call it or extend it. The "Code map" table in `orientation-code.md` names the owners of the recurring ones.
-- Before writing the new one, read its siblings. The usual way a mod rots is that each new stack type, loader adapter, or setting copies the last one. When changing a rule, find its existing owner and consumers, including predictions, previews, inverse operations, loader adapters, and diagnostics.
+- Before writing a new method, search for one that already does the job. Search by what it would do, not by what you would name it: the vanilla and loader calls it would make, the types it takes, the config value or tag it reads. Copies have different names but the same calls inside. If a match exists, call it or extend it. The table in `orientation-code.md` that maps where decisions live names the owners of the recurring ones.
+- Before writing the new one, read its siblings. The usual way a mod rots is that each new variant, loader adapter, or setting copies the last one. When changing a rule, find its existing owner and consumers, including predictions, previews, inverse operations, loader adapters, and diagnostics.
 - Decisions go in one place; mechanics may repeat. A gate, a formula, a timing constant, or a choice of which case wins lives in one function that every copy calls. Repeated wiring that holds no decision may stay.
 - Add the shared code to an existing class. If sharing needs a new small class to save a few lines, keep the duplication.
 - When one change would need edits in several lists, make one declaration drive them all. A setting declares its key, default, range, and comment once, and each loader builds from that. A reset list, copy-out list, or schema written by hand beside the real one is a bug waiting for a missed line.
@@ -65,7 +67,7 @@ Other accepted suppressions require evidence specific to the declaration:
 
 ## Nullability contracts
 
-Where NullAway is configured, use the existing `javax.annotation.Nullable` for a supported absent value and carry that contract through fields, parameters, and returns. Keep required codec/construction state non-null and supply it during construction; an empty collection can represent no selected entries when that is the model's meaning.
+Where NullAway is configured, use the `@Nullable` the checkout's build already declares (JSR 305's `javax.annotation.Nullable` or JSpecify's `org.jspecify.annotations.Nullable`) for a supported absent value and carry that contract through fields, parameters, and returns. Keep required codec/construction state non-null and supply it during construction; an empty collection can represent no selected entries when that is the model's meaning.
 
 A null-rejecting predicate can use JetBrains `@Contract("null -> false")`, with argument positions adjusted for its signature. Enable NullAway's `CheckContracts` when relying on these predicates so the implementation is checked against its promise. Use the annotations already supplied by the checkout's compile classpath; adding a dependency remains subject to the dependency rule.
 
@@ -114,7 +116,7 @@ Positive GameTest fixtures should assert required lookup results before use. A r
 
 - For each retained state, establish its owner, identity key, and lifetime. Handle the transitions that actually affect it: replacement, conversion, dimension change, unequip, entity removal, reload, disconnect, or server stop. Repeated join or load notifications must be idempotent.
 - Choose identity or value equality according to what the cache stores. A cache of data belonging to one object instance must not return another instance's data merely because the objects compare equal. Clear model-dependent caches when their models are rebuilt.
-- Keep received authoritative state separate from disposable render caches when it must survive cache eviction. Preserve deliberate differences between world and GUI rendering when consolidating code.
+- Keep received authoritative state separate from disposable render caches when it must survive cache eviction. Preserve deliberate differences between world and GUI clocks, pause behavior, and whole-model versus per-part transforms when consolidating code.
 - Mutate game-owned state and publish its consequences on the owning game thread. Moving only the notification onto that thread leaves the mutation unsafe.
 
 ## Networking
@@ -132,8 +134,7 @@ Positive GameTest fixtures should assert required lookup results before use. A r
 
 ## Commands
 
-- Keep /ss as the only command root, with the client/server routing it needs. Favor a simpler player interface even when the code is more complicated.
-
+- Keep the mod's one command root as the only command root, with the client/server routing it needs. Favor a simpler player interface even when the code is more complicated.
 - `requires` tests stable permission only. Check mutable state, such as game mode, at execution, with a real failure message.
 - Report through `sendSuccess` and `sendFailure`. Return 0 on failure and a count on success, so `execute store` and command blocks read the truth.
 - Operator actions that change the world broadcast to operators and the console: `sendSuccess(..., true)`.
@@ -163,7 +164,7 @@ Positive GameTest fixtures should assert required lookup results before use. A r
 ## Tests
 
 - Drive the real hook, not the service behind it. A test that calls the service cannot catch a hook that never fires.
-- Cover the trigger on each loader, including the cases a hook is likely to miss, such as sneaking players, adjacent blocks, and automation.
+- Cover the trigger on each loader, including the targets and cases a hook is likely to miss, such as players, babies, sneaking players, adjacent blocks, and automation. Exceptions the mod has accepted are recorded in mod-review-decisions.md; leave them as they are.
 - Build the expected value independently. A test built on the same model as the code passes on the same mistake.
 - Do not test a path production cannot reach.
 - A permission or gate needs a test in both directions, with a second player where relevant. Assert unchanged state and costs on refusal. Include an allowed control so a disconnected hook or an always-refusing implementation cannot pass.
@@ -184,11 +185,14 @@ Positive GameTest fixtures should assert required lookup results before use. A r
 - Loader-only adapters belong in that loader. Optional integration support may stay in common when it shares the existing pipeline.
 - Use the build layout the toolchain expects. A custom source root needs a reason a build would fail without it.
 
+## Formatting
+
+- Java layout belongs to google-java-format: run `spotlessApply` before committing Java changes, then `python ../reflow-comments.py .` to rewrap line comments the formatter split, and `spotlessApply` again if that changed anything. Where the staged runner exists, `./change.ps1 Format` runs these steps. Write new code close to the formatter's output (4-space indent, 100 columns) and never hand-format against it.
+- Use `// spotless:off` / `// spotless:on` only for hand-laid structure the formatter would obscure, such as a Brigadier command tree.
+
 ## Member ordering
 
-Order members within a class/interface/record alphabetically, **to the extent the
-Java language allows**. The exceptions below are the only places where another rule
-overrides alphabetical — everything else sorts by name (case-insensitive).
+Order members within a class/interface/record alphabetically, **to the extent the Java language allows**. The exceptions below are the only places where another rule overrides alphabetical — everything else sorts by name (case-insensitive).
 
 We order for readability and let the few real constraints win where they apply.
 
@@ -206,86 +210,45 @@ We order for readability and let the few real constraints win where they apply.
 9. methods                         (alphabetical)
 ```
 
-Within each group, sort alphabetically by name unless a rule below says otherwise.
-Overloaded methods cluster naturally by shared name; order them by arity, then by
-parameter type names.
+Within each group, sort alphabetically by name unless a rule below says otherwise. Overloaded methods cluster naturally by shared name; order them by arity, then by parameter type names.
 
 ### Rule: methods and nested types are always alphabetical
 
-Java imposes no ordering on methods or nested type declarations, so these always sort
-by name with no exceptions. This covers the bulk of any reordering.
+Java imposes no ordering on methods or nested type declarations, so these always sort by name with no exceptions. This covers the bulk of any reordering.
 
 ### Exception: field initialization order
 
-Fields (static **and** instance) initialize top-to-bottom. Alphabetical order breaks
-when one field's initializer reads another field declared below it. The Java language
-(JLS 8.3.3) splits this into two cases, and **constants are not blanket-exempt** from
-either — the inlining of compile-time constants only matters for the second case.
+Fields (static **and** instance) initialize top-to-bottom. Alphabetical order breaks when one field's initializer reads another field declared below it. The Java language (JLS 8.3.3) splits this into two cases, and **constants are not blanket-exempt** from either — the inlining of compile-time constants only matters for the second case.
 
-- **Simple-name reference → compile error.** If a field's initializer reads a sibling
-  field by its *simple name* (e.g. `... = create(MOD_ID)` referring to a `MOD_ID` field
-  in the same class), that field must be declared *earlier*. A later declaration is a
-  hard compile error (`illegal forward reference`) **even when the target is a `final`
-  constant** — and even when the read is inside a lambda body (`() -> MOD_ID`). The one
-  carve-out is a reference inside an *anonymous class* body, whose innermost enclosing
-  class differs, so 8.3.3 does not apply there. Because the compiler rejects these, they
-  can't ship silently; dependency order simply wins.
-- **Qualified-name / cross-class reference → silent hazard.** A read through a qualified
-  name (`ClassName.FIELD`) or from a different class is *not* restricted by 8.3.3, so it
-  compiles. There, a compile-time constant is inlined and reads correctly regardless of
-  order, but a non-constant object field silently yields `null`/`0` if it hasn't
-  initialized yet.
+- **Simple-name reference → compile error.** If a field's initializer reads a sibling field by its *simple name* (e.g. `... = create(MOD_ID)` referring to a `MOD_ID` field in the same class), that field must be declared *earlier*. A later declaration is a hard compile error (`illegal forward reference`) **even when the target is a `final` constant** — and even when the read is inside a lambda body (`() -> MOD_ID`). The one carve-out is a reference inside an *anonymous class* body, whose innermost enclosing class differs, so 8.3.3 does not apply there. Because the compiler rejects these, they can't ship silently; dependency order simply wins.
+- **Qualified-name / cross-class reference → silent hazard.** A read through a qualified name (`ClassName.FIELD`) or from a different class is *not* restricted by 8.3.3, so it compiles. There, a compile-time constant is inlined and reads correctly regardless of order, but a non-constant object field silently yields `null`/`0` if it hasn't initialized yet.
 
-When such a dependency exists, dependency order overrides alphabetical for *those fields
-only*. Order the rest of the group alphabetically around them — in practice, a
-"smallest name whose dependencies are already satisfied" (greedy topological) ordering.
-Add a brief comment on any field that sits out of alphabetical order for this reason.
+When such a dependency exists, dependency order overrides alphabetical for *those fields only*. Order the rest of the group alphabetically around them — in practice, a "smallest name whose dependencies are already satisfied" (greedy topological) ordering. Add a brief comment on any field that sits out of alphabetical order for this reason.
 
 ### Exception: enum constants and `ordinal()`
 
-Within an enum, the constants are declared first (a language rule) and may be
-alphabetized like anything else. But **do not serialize an enum by `ordinal()`** —
-reordering the constants would silently change the format. Serialize by name or an
-explicit, stable id instead, so the constants stay freely reorderable.
+Within an enum, the constants are declared first (a language rule) and may be alphabetized like anything else. But **do not serialize an enum by `ordinal()`** — reordering the constants would silently change the format. Serialize by name or an explicit, stable id instead, so the constants stay freely reorderable.
 
-The same principle applies to any value whose meaning is derived from declaration order
-(e.g. network packet discriminators): assign explicit, stable ids rather than deriving
-them from order, so the source can be alphabetized without changing behavior.
+The same principle applies to any value whose meaning is derived from declaration order (e.g. network packet discriminators): assign explicit, stable ids rather than deriving them from order, so the source can be alphabetized without changing behavior.
 
 ### Exception: the identity class header
 
-`SomeStacksCommon` starts with the mod's identity constants in a fixed,
-**non-alphabetical** order:
+The mod's identity class in common (`<ClassPrefix>Common`) starts with the mod's identity constants in a fixed, **non-alphabetical** order:
 
 ```
-MODID
+MOD_ID
+MOD_NAME
 LOGGER
 ```
 
-This is the conventional Forge idiom — `MODID` first because `@Mod` and every registry
-references it, then `LOGGER`. Any other constants in the class follow these and are
-ordered normally (alphabetical, subject to the field-initialization exception).
+This is the conventional Forge idiom — `MOD_ID` first because `@Mod` and every registry references it, `MOD_NAME` beside it, then `LOGGER`. Any other constants in the class follow these three and are ordered normally (alphabetical, subject to the field-initialization exception).
 
 ### Exception: deliberately grouped field blocks
 
-Alphabetical is the default for fields, but a field block that is a **deliberate aligned
-table** — comma-multi-declarations (`float prevX, x;`), `prev`/current animation-channel
-pairs, or a run of one-per-line fields under explanatory section comments — may keep its
-existing order when alphabetizing would scatter tightly-related declarations and orphan
-their comments. Constants still precede non-constant fields (the group ordering holds); only
-the order *within* the block is preserved. When in doubt, alphabetize — reserve this for
-genuine tables.
+Alphabetical is the default for fields, but a field block that is a **deliberate aligned table** — comma-multi-declarations (`float prevX, x;`), `prev`/current animation-channel pairs, or a run of one-per-line fields under explanatory section comments — may keep its existing order when alphabetizing would scatter tightly-related declarations and orphan their comments. Constants still precede non-constant fields (the group ordering holds); only the order *within* the block is preserved. When in doubt, alphabetize — reserve this for genuine tables.
 
 ### Notes
 
-- Registration/wiring **statements** inside a method (e.g. the `DeferredRegister.register`,
-  event-bus, and config calls in the Forge `SomeStacks` constructor) are not members and aren't
-  alphabetized. They read top-to-bottom and are grouped by concern. Their call order is also
-  behaviorally free: each merely subscribes a deferred registry/handler to a bus, and Forge
-  fires the actual registration later in its own order (by registry type, event, and listener
-  priority) — not in call order.
-- Constructors are not sorted among methods; the constructor's name is the class name,
-  which would drop it at an arbitrary alphabetical position. They get their own slot
-  (group 5), ordered by arity.
-- Non-constant fields (mutable statics, instance fields) are not "constants"; they fall
-  into groups 2 and 3, still subject to the field-initialization exception.
+- Registration/wiring **statements** inside a method (e.g. the `DeferredRegister.register`, event-bus, and config calls in the Forge entry point's constructor) are not members and aren't alphabetized. They read top-to-bottom and are grouped by concern. Their call order is also behaviorally free: each merely subscribes a deferred registry/handler to a bus, and Forge fires the actual registration later in its own order (by registry type, event, and listener priority) — not in call order.
+- Constructors are not sorted among methods; the constructor's name is the class name, which would drop it at an arbitrary alphabetical position. They get their own slot (group 5), ordered by arity.
+- Non-constant fields (mutable statics, instance fields) are not "constants"; they fall into groups 2 and 3, still subject to the field-initialization exception.

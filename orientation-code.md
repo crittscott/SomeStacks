@@ -6,7 +6,7 @@
 
 ## Project shape
 
-Java 17 / Minecraft 1.20.1; package `com.github.crittscott.somestacks`, id `somestacks`. Baselines: Forge 47.4.10, Fabric Loader 0.19.3 / API 0.92.7+1.20.1.
+Java 17 / Minecraft 1.20.1; package `com.github.crittscott.somestacks`, id `somestacks`. Baselines: Forge 47.4.10, Fabric Loader 0.16.14 / API 0.92.11+1.20.1.
 
 `common` bundles in both loaders; platform services install before initialization. Fabric mixins have no refmap.
 

@@ -10,7 +10,7 @@ Several lanes touch these files. Each lane edits only its own entries, and re-re
 
 - `en_us.json`: lane 5 owns the file. Lane 1 adds one new key (`type_disabled`).
 - `orientation-code.md`, `orientation-player.md`, `docs/*`, `CHANGELOG.md`: each lane updates only the rows and paragraphs that describe the code it changed.
-- `build-env/`: lane 7 owns it. Any other lane that changes a build file it snapshots tells lane 7.
+- Mod-owned build files and companions: lane 7 owns them. Changes to managed build files go through a tagged modkit release and Copier.
 
 ## Wave 1: six code lanes and the build lane, all parallel
 
@@ -36,7 +36,7 @@ Order:
 4. Test #8.
 5. Mag #10 (`ServerConfigMigration` import only).
 
-Removing night-config's `compileOnly` from `common/build.gradle` goes to lane 7, after lane 2 finishes moving the code.
+Removing night-config's `compileOnly` from `common/mod.gradle` goes to lane 7, after lane 2 finishes moving the code.
 
 ### Lane 3: Blocks, block entities, storage, and automation adapters
 Owns: `block/*StackBlock`, `blockentity/*` (`StackBlockEntity`, `StorageStackBE`, `SinglesStackBE`, `BarStackBE`, `StoragePile`, `StackRun`, `BarDropBatch`, `StackKey`, `StackItemStorage`), `ItemOps`, `StackPlacement`, Forge `RunItemHandler`, Fabric `FabricRunItemStorage`, `AutomationActor`. Tests: `StoragePileChecks`, `BarColumnChecks`, `SinglesColumnChecks`, `StackFoundationChecks`, `WorldEditChecks`, and the Fabric Transfer tests.
@@ -88,17 +88,17 @@ Order:
 6. LD #1: after the owner's in-game check on Fabric. It adds one client mixin.
 
 ### Lane 7: Build
-Owns: every `build.gradle`, `settings.gradle`, `gradle.properties`, `fabric.mod.json`, `mods.toml`, `build-env/`, `orientation-build.md`.
+Owns: each `mod.gradle`, `gradle.properties`, loader metadata, and `orientation-build.md`. The managed Gradle files and shared build instructions belong to modkit.
 
 Order:
-1. Snapshot sync: `build-env/code-review-decisions.md`.
+1. Keep mod-owned build companions consistent with the managed environment; shared-tooling findings belong in modkit.
 2. Build #5, #6.
 3. Build #3.
 4. Build #7 (the owner deletes the files).
 5. Build #1, #2, #4 (owner decisions).
 6. Lane 2's night-config line, once lane 2 has moved the code.
 
-Every item needs an owner-run build.
+Every item follows this checkout's staged change workflow; the owner retains manual play-testing.
 
 ## Wave 2: core refactor and test scaffolding, parallel
 
@@ -115,7 +115,7 @@ Order:
 Every click must keep its current outcome, per `code-review-decisions.md`.
 
 ### Lane 9: Test scaffolding and standalone tests
-Depends on lanes 2 and 3. Owns test source only, outside the files lane 8 edits: `GameTestScaffold`, `CapabilityAndPersistenceChecks` and both loaders' `CapabilityAndPersistenceGameTests`, `ItemOpsChecks`, `StackSortChecks`, the comparator checks, `PolicyParityChecks`, and the Fabric gametest `fabric.mod.json` entrypoints (coordinate with lane 7).
+Depends on lanes 2 and 3. Owns test source only, outside the files lane 8 edits: `GameTestScaffold`, `CapabilityAndPersistenceChecks` and both loaders' `CapabilityAndPersistenceGameTests`, `ItemOpsChecks`, `StackSortChecks`, the comparator checks, `PolicyParityChecks`, and the Fabric GameTest metadata plus the dynamic holder list in `fabric/mod.gradle` (coordinate with lane 7).
 
 Order:
 1. Test #9: the settings helper, plus replacing the adaptive `maxHeight() > 1 ? 2 : 1` expectations. Lane 8's Org #2 deletes `maxHeight()` after this.

@@ -24,37 +24,24 @@ spotless {
     }
 }
 
-// Creates a loader's `gametest` source set over the shared scenarios and resources, decodes the
-// shared GameTest structure into it, and registers its GameTest Javadoc task.
+// Creates a loader's `gametest` source set over the shared scenarios and resources, registers its
+// GameTest Javadoc task, and clears its GameTest world before each run.
 ext.configureGameTests = { Project loaderProject ->
     def main = loaderProject.sourceSets.main
     def gametest = loaderProject.sourceSets.create('gametest')
-    def generatedResources = loaderProject.layout.buildDirectory.dir('generated/gametest/resources')
     gametest.java.srcDir rootProject.file('common/src/gametest/java')
     gametest.resources.srcDir rootProject.file('common/src/gametest/resources')
-    gametest.resources.srcDir generatedResources
     gametest.compileClasspath += main.compileClasspath + main.output
     gametest.runtimeClasspath += main.runtimeClasspath + main.output
 
-    // The empty structure is checked in as Base64 text; the decoded NBT is build output.
-    def structureSource = rootProject.layout.projectDirectory.file(
-            'common/src/gametest/fixtures/somestacks_empty.nbt.b64')
-    def structureOutput = generatedResources.map {
-        it.file('data/somestacks/structures/somestacks_empty.nbt')
-    }
-
-    def generateStructures = loaderProject.tasks.register('generateGameTestStructures') {
-        inputs.file(structureSource)
-        outputs.file(structureOutput)
-
-        doLast {
-            def output = structureOutput.get().asFile
-            output.parentFile.mkdirs()
-            output.bytes = Base64.getDecoder().decode(structureSource.asFile.text.trim())
+    // The GameTest server reuses run/world between launches; clear it so entities and state left by one
+    // GameTest run cannot leak into the next. Matched lazily: each loader declares the run after
+    // calling this.
+    def gameTestWorldDirectory = loaderProject.layout.projectDirectory.dir('run/world')
+    loaderProject.tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+        doFirst {
+            loaderProject.delete(gameTestWorldDirectory)
         }
-    }
-    loaderProject.tasks.named(gametest.processResourcesTaskName).configure {
-        dependsOn generateStructures
     }
 
     loaderProject.tasks.register('gametestJavadoc', Javadoc) {
@@ -65,14 +52,31 @@ ext.configureGameTests = { Project loaderProject ->
         classpath = gametest.compileClasspath
         destinationDir = loaderProject.layout.buildDirectory.dir('docs/gametestJavadoc').get().asFile
 
-        // Shared scenarios and helpers are package-private; document them alongside the public
-        // loader test holders.
+        // Shared scenarios and helpers are package-private; document them alongside the public loader
+        // test holders.
         options.addBooleanOption('package', true)
     }
 }
 
-// Placeholder values shared by every loader's `${...}` resource expansion. Each loader adds its own
-// loader-specific version ranges on top of this.
+// Loader metadata version ranges, derived from the exact versions in gradle/platform.properties.
+ext.minecraft_version_range = "[${minecraft_version}]"
+def forgeMajor = forge_version.tokenize('.')[0] as int
+ext.forge_version_range = "[${forge_version},${forgeMajor + 1})"
+ext.forge_loader_version_range = "[${forgeMajor},${forgeMajor + 1})"
+if (project.hasProperty('neoforge_version')) {
+    // The release line is the version without its build number; the range ends at the next line.
+    def line = neoforge_version.tokenize('-')[0].tokenize('.').init()
+    def nextLine = (line.init() + ((line.last() as int) + 1)).join('.')
+    ext.neoforge_version_range = "[${neoforge_version},${nextLine})"
+}
+
+// The pack formats this Minecraft version's pack.mcmeta files declare; newer versions need more of them.
+ext.packFormatProperties = ['pack_format', 'pack_format_minor', 'pack_min_format', 'pack_min_format_minor']
+        .findAll { project.hasProperty(it) }
+        .collectEntries { [(it): project.property(it)] }
+
+// Placeholder values shared by every module's `${...}` resource expansion. Each loader adds its own
+// loader-specific version ranges on top of this; the root mod.gradle may add the mod's own.
 ext.sharedModProperties = [
         mod_id           : mod_id,
         mod_name         : mod_name,
@@ -80,11 +84,13 @@ ext.sharedModProperties = [
         mod_version      : mod_version,
         mod_authors      : mod_authors,
         mod_description  : mod_description,
+        minecraft_version: minecraft_version,
         mod_homepage     : mod_homepage,
         mod_sources      : "${mod_homepage}/tree/${minecraft_version}",
         mod_issues       : "${mod_homepage}/issues",
-        minecraft_version: minecraft_version,
-]
+        java_version     : java_version,
+        mixin_java_version: mixin_java_version,
+] + packFormatProperties
 
 allprojects {
     group = rootProject.maven_group
@@ -137,8 +143,8 @@ subprojects {
             parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
         }
 
-        // common and every loader's source uses javax.annotation.Nullable. Neither Loom nor the
-        // loader dependencies reliably provide it, so declare it for all modules here.
+        // Every module's source uses javax.annotation.Nullable. Minecraft ships JSR 305 at runtime, but
+        // Loom does not put it on common's compile classpath, so declare it for all modules here.
         compileOnly "com.google.code.findbugs:jsr305:$rootProject.jsr305_version"
         if (errorProneEnabled) {
             errorprone "com.google.errorprone:error_prone_core:$rootProject.errorprone_version"
@@ -157,6 +163,7 @@ subprojects {
             languageVersion = JavaLanguageVersion.of(rootProject.java_version as int)
         }
     }
+
     // Sources are UTF-8 whatever the machine's locale or the JDK's default charset.
     tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'
@@ -233,7 +240,6 @@ tasks.register('generateDocs', Sync) {
 tasks.register('collectJars', Copy) {
     group = 'build'
     description = "Copies the loaders' already-built production jars into ../jars."
-
     doNotTrackState("../jars is shared across version worktrees and may hold Dropbox online-only files")
 
     into rootProject.file('../jars')
@@ -274,3 +280,8 @@ tasks.register('cleanDev', Delete) {
 }
 
 apply from: 'gradle/code-analysis.gradle'
+
+// The mod's own additions to the root project: repositories, properties for resource expansion, and tasks.
+if (file('mod.gradle').exists()) {
+    apply from: 'mod.gradle'
+}

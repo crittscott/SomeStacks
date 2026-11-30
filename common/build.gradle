@@ -2,7 +2,38 @@ architectury {
     common rootProject.enabled_platforms.split(',')
 }
 
+loom {
+    def widener = file('src/main/resources/somestacks.accesswidener')
+    if (widener.exists()) {
+        accessWidenerPath = widener
+    }
+    // The common Mixins need their own refmap. Architectury names it in the production Mixin configs and
+    // rewrites it to SRG names for Forge, so the configs must not name it: development runs use Mojang names.
+    if (file('src/main/resources/somestacks-common.mixins.json').exists()) {
+        mixin {
+            useLegacyMixinAp = true
+            defaultRefmapName = 'somestacks-common.refmap.json'
+        }
+    }
+}
+
 dependencies {
-    // Minecraft's environment annotations are needed only while compiling common code.
-    compileOnly "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
+    // Supplies Fabric's @Environment annotation types, which the common Minecraft jar references, and the
+    // Mixin annotations for the common Mixins. Do NOT use Fabric Loader API from common.
+    modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
+}
+
+// Expands ${...} placeholders in pack.mcmeta and the common Mixin configs.
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = rootProject.sharedModProperties
+    inputs.properties replaceProperties
+
+    filesMatching(['pack.mcmeta', '*.mixins.json']) {
+        expand replaceProperties
+    }
+}
+
+// The mod's own additions to this module: dependencies, repositories, and resource handling.
+if (file('mod.gradle').exists()) {
+    apply from: 'mod.gradle'
 }
