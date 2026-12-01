@@ -27,6 +27,9 @@ import javax.annotation.Nullable;
  * may need to settle or shrink around the gap, belongs to {@link StoragePile}.
  */
 public class StorageStackBlock extends StackBlock {
+    // Block's constructor has already built the state definition these calls read, as in every
+    // vanilla block that registers its default state in its constructor.
+    @SuppressWarnings("this-escape")
     public StorageStackBlock(Properties props) {
         super(props);
         registerDefaultState(defaultBlockState().setValue(HORIZONTAL_FACING, Direction.NORTH));

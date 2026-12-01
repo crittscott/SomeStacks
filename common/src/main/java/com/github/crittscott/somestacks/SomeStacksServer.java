@@ -24,11 +24,13 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import javax.annotation.Nullable;
+
 /** Loader-neutral server lifecycle operations called by each loader's native event adapters. */
 public final class SomeStacksServer {
     private SomeStacksServer() {}
 
-    private static ServerConfig.Settings publishedPolicy;
+    @Nullable private static ServerConfig.Settings publishedPolicy;
     private static final Set<SavedItemLocation> reportedSavedItems = new HashSet<>();
     private static final Set<StackBlockEntity> pendingBlockMigrations =
             ConcurrentHashMap.newKeySet();

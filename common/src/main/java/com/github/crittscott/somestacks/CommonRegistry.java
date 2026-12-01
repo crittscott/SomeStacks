@@ -38,6 +38,9 @@ public final class CommonRegistry {
         STORAGE_EXTRACT("block.storage_stack.extract"),
         STORAGE_ROTATE("block.storage_stack.rotate");
 
+        // ResourceLocation is an immutable namespace and path value that Minecraft does not
+        // annotate @Immutable.
+        @SuppressWarnings("ImmutableEnumChecker")
         private final ResourceLocation id;
 
         Sound(String path) {
@@ -82,6 +85,8 @@ public final class CommonRegistry {
         return ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, path);
     }
 
+    // The containsKey check just above guarantees registry.get finds the entry.
+    @SuppressWarnings("NullAway")
     private static <T> T require(Registry<T> registry, ResourceLocation id) {
         if (!registry.containsKey(id)) {
             throw new IllegalStateException("Some Stacks registry entry is missing: " + id);

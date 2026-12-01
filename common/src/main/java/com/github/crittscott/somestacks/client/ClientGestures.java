@@ -23,9 +23,9 @@ public final class ClientGestures {
             "key.categories." + SomeStacksCommon.MODID;
 
     private static StackMode stackMode = StackMode.STORAGE_STACK;
-    private static StackMode lastSentMode;
+    @Nullable private static StackMode lastSentMode;
     private static boolean lastSentModifier;
-    private static Consumer<CustomPacketPayload> sender;
+    @Nullable private static Consumer<CustomPacketPayload> sender;
 
     /** Replaces the loader sender and returns its predecessor; null detaches the sender. */
     @Nullable
@@ -79,6 +79,8 @@ public final class ClientGestures {
      * Sends only state that changed since the last interaction on this connection, through the
      * sender the loader's client initializer installed.
      */
+    // Each loader's client networking setup installs the sender before any use packet can be sent.
+    @SuppressWarnings("NullAway")
     public static void syncState(boolean modifierDown) {
         if (lastSentMode == stackMode && lastSentModifier == modifierDown) {
             return;

@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import javax.annotation.Nullable;
+
 /**
  * One-time migration of the preceding release's world JSON policy into documented TOML, run by
  * every loader before it reads the world's TOML.
@@ -59,6 +61,7 @@ public final class ServerConfigMigration {
     }
 
     /** Reads the shipped JSON schema, reporting fields that now belong in an item tag. */
+    @Nullable
     private static ServerConfig.Settings readJson(Path file, ServerConfig.Settings defaults) {
         try {
             JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
@@ -95,6 +98,7 @@ public final class ServerConfigMigration {
         }
     }
 
+    @Nullable
     private static Object jsonValue(JsonElement value) {
         if (value.isJsonArray()) {
             List<String> result = new ArrayList<>();

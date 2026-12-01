@@ -48,7 +48,7 @@ public class BarStackBE extends StackBlockEntity {
     /** Positions in one block. The column's flat range is this times its height. */
     public static final int SLOTS = BarCubeIdx.CELLS;
 
-    private VoxelShape cachedShape = null;
+    @Nullable private VoxelShape cachedShape = null;
 
     /**
      * Set when a cascade is removing this block, so {@link BarStackBlock#onRemove} knows the column
@@ -220,6 +220,8 @@ public class BarStackBE extends StackBlockEntity {
      * @param index the position to empty, in {@code [0, SLOTS)}
      * @param actor the player responsible for cleanup, or null for automation
      */
+    // Extraction runs on the server against a placed stack, whose level is its live ServerLevel.
+    @SuppressWarnings("NullAway")
     public ItemStack extractAt(int index, @Nullable ServerPlayer actor) {
         ServerLevel serverLevel = (ServerLevel) level;
         boolean[] topBefore = BarCubeIdx.topLayerOccupancy(items);
@@ -257,6 +259,8 @@ public class BarStackBE extends StackBlockEntity {
     }
 
     /** Whether this local position is empty and supported by the layer or seam below. */
+    // Deposit checks query a placed stack, whose level is set.
+    @SuppressWarnings("NullAway")
     public boolean canDepositAt(int index) {
         return items.getStackInSlot(index).isEmpty()
                 && BarCubeIdx.isGrounded(

@@ -22,6 +22,8 @@ import net.minecraftforge.network.SimpleChannel;
 public final class ModNetworking {
     private ModNetworking() {}
 
+    // Built by init(), which the mod constructor runs before any packet is sent.
+    @SuppressWarnings("NullAway.Init")
     public static SimpleChannel CHANNEL;
 
     private static final StreamCodec<RegistryFriendlyByteBuf, GestureStatePkt> GESTURE_STATE_CODEC =

@@ -45,6 +45,9 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
     public static final EnumProperty<Direction> HORIZONTAL_FACING =
             BlockStateProperties.HORIZONTAL_FACING;
 
+    // Block's constructor has already built the state definition these calls read, as in every
+    // vanilla block that registers its default state in its constructor.
+    @SuppressWarnings("this-escape")
     protected StackBlock(Properties properties) {
         super(properties);
         registerDefaultState(
@@ -106,6 +109,9 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
         return RenderShape.INVISIBLE;
     }
 
+    // Every StackBlock is one of the three registered stack blocks, each of which BlockType.of
+    // maps.
+    @SuppressWarnings("NullAway")
     @Override
     public InteractionResult useWithoutItem(
             BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
@@ -119,6 +125,9 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
         return level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
     }
 
+    // Every StackBlock is one of the three registered stack blocks, each of which BlockType.of
+    // maps.
+    @SuppressWarnings("NullAway")
     @Override
     public ItemInteractionResult useItemOn(
             ItemStack stack,

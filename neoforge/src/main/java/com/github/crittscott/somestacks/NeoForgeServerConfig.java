@@ -16,11 +16,17 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.annotation.Nullable;
+
 /** Loader-managed server configuration exposed as one immutable common policy snapshot. */
 public final class NeoForgeServerConfig implements ServerConfig.Backend {
     public static final NeoForgeServerConfig INSTANCE = new NeoForgeServerConfig();
+
+    // Set by the loader's Loading event for this spec, which precedes every path() read.
+    @SuppressWarnings("NullAway.Init")
     private ModConfig loadedConfig;
-    private volatile MinecraftServer runningServer;
+
+    @Nullable private volatile MinecraftServer runningServer;
 
     public Path path() {
         return loadedConfig.getFullPath();
@@ -66,6 +72,8 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
      * while a server is running with this backend installed, reapplies the policy and resyncs
      * clients on the server thread.
      */
+    // The loader's event carries the very spec instance this backend built and registered.
+    @SuppressWarnings("ReferenceEquality")
     public void onLoading(ModConfigEvent.Loading event) {
         if (event.getConfig().getSpec() == spec) {
             loadedConfig = event.getConfig();
@@ -79,6 +87,8 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
      * server is running with this backend installed, reapplies the policy and resyncs clients on
      * the server thread.
      */
+    // The loader's event carries the very spec instance this backend built and registered.
+    @SuppressWarnings("ReferenceEquality")
     public void onReloading(ModConfigEvent.Reloading event) {
         if (event.getConfig().getSpec() == spec) {
             loadedConfig = event.getConfig();
@@ -101,6 +111,9 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
         runningServer = null;
     }
 
+    // The live server captured at queue time must still be the running one; identity is the
+    // meaning.
+    @SuppressWarnings("ReferenceEquality")
     private void reloadRunningServer() {
         MinecraftServer server = runningServer;
         if (server != null)
@@ -113,13 +126,16 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
     }
 
     /** Reads the values published by the loader's load/reload lifecycle. */
+    // The constructor defines a value for every setting, since every setting belongs to a section.
+    @SuppressWarnings("NullAway")
     @Override
     public ServerConfig.Settings reload() {
         return Settings.from(setting -> values.get(setting).get());
     }
 
+    // The constructor defines a value for every setting, since every setting belongs to a section.
+    @SuppressWarnings({"unchecked", "NullAway"})
     @Override
-    @SuppressWarnings("unchecked")
     public boolean save(ServerConfig.Settings settings) {
         for (Setting setting : Setting.values()) {
             ((ModConfigSpec.ConfigValue<Object>) values.get(setting)).set(setting.get(settings));

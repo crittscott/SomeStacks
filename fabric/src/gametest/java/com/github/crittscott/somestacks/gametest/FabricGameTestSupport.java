@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 
@@ -67,15 +68,17 @@ public final class FabricGameTestSupport {
     @SuppressWarnings("unchecked")
     public static SlottedStorage<ItemVariant> storage(BlockEntity blockEntity) {
         Storage<ItemVariant> storage =
-                ItemStorage.SIDED.find(
-                        (ServerLevel) blockEntity.getLevel(),
-                        blockEntity.getBlockPos(),
-                        blockEntity.getBlockState(),
-                        blockEntity,
-                        null);
+                Objects.requireNonNull(
+                        ItemStorage.SIDED.find(
+                                (ServerLevel) blockEntity.getLevel(),
+                                blockEntity.getBlockPos(),
+                                blockEntity.getBlockState(),
+                                blockEntity,
+                                null),
+                        "Missing item storage at " + blockEntity.getBlockPos());
         GameTestScaffold.check(
                 storage instanceof SlottedStorage,
-                "Missing item storage at " + blockEntity.getBlockPos());
+                "Item storage at " + blockEntity.getBlockPos() + " is not slotted");
         return (SlottedStorage<ItemVariant>) storage;
     }
 

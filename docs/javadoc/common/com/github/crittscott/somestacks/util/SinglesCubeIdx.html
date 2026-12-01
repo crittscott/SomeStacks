@@ -313,6 +313,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="freshBlockSupports(int,boolean[])">
 <h3>freshBlockSupports</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">freshBlockSupports</span><wbr><span class="parameters">(int&nbsp;index,
+ @Nullable
  boolean[]&nbsp;seamBelow)</span></div>
 <div class="block">Whether a prospective Singles Stack could support an item at <code>index</code>. Since all of its
  slots are still empty, only the bottom layer can be supported. It is grounded when there is
@@ -326,6 +327,7 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isGrounded</span><wbr><span class="parameters">(int&nbsp;index,
  <a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;handler,
  int&nbsp;blockRotation,
+ @Nullable
  boolean[]&nbsp;seamBelow)</span></div>
 <div class="block">Whether a cell has support. Cells above the bottom consult the cell beneath them in the same
  storage column. The bottom layer consults <code>seamBelow</code>, the top-layer occupancy of the
@@ -339,6 +341,7 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isGroundedIn</span><wbr><span class="parameters">(boolean[]&nbsp;occupancy,
  int&nbsp;index,
  int&nbsp;blockRotation,
+ @Nullable
  boolean[]&nbsp;seamBelow)</span></div>
 <div class="block">Applies <a href="#isGrounded(int,com.github.crittscott.somestacks.util.SlotAccess,int,boolean%5B%5D)"><code>isGrounded(int, com.github.crittscott.somestacks.util.SlotAccess, int, boolean[])</code></a> to an occupancy snapshot rather than live slots. Column insertion
  uses this to validate a proposed placement without mutating inventory.</div>
@@ -349,6 +352,7 @@ loadScripts(document, 'script');</script>
 <h3>seamSupports</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">seamSupports</span><wbr><span class="parameters">(int&nbsp;index,
  int&nbsp;blockRotation,
+ @Nullable
  boolean[]&nbsp;seamBelow)</span></div>
 <div class="block">Whether the top layer beneath a block occupies the visual column containing <code>index</code>.</div>
 </section>

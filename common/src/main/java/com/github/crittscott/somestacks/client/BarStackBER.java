@@ -20,7 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
 import java.util.IdentityHashMap;
-import java.util.Map;
 
 /**
  * Loader-neutral renderer for a Bar Stack's 64 bars. It ignores the stored item's model entirely:
@@ -53,7 +52,7 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
     private static final float BAR_GRID_WIDTH =
             (float) Math.min(BarCubeIdx.barWidth(0), BarCubeIdx.barDepth(0)) * GRID_UNITS_PER_PIXEL;
 
-    private static final Map<TextureAtlasSprite, UvRegion[]> SPRITE_REGIONS =
+    private static final IdentityHashMap<TextureAtlasSprite, UvRegion[]> SPRITE_REGIONS =
             new IdentityHashMap<>();
 
     /** Units along each edge of the bar texture's layout grid, which spans the whole sprite. */
@@ -87,6 +86,9 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
             if (stack.isEmpty()) continue;
 
             BarTextureStore.BarTextureData textureData = BarTextureStore.getTexture(stack);
+            // Minecraft 1.21.1 names the block atlas, which holds bar textures, as
+            // TextureAtlas.LOCATION_BLOCKS; this checkout keeps that fixed-version reference.
+            @SuppressWarnings("deprecation")
             TextureAtlasSprite sprite =
                     Minecraft.getInstance()
                             .getTextureAtlas(TextureAtlas.LOCATION_BLOCKS)

@@ -30,6 +30,8 @@ public final class PlatformServices {
         EditAuthority editAuthority();
     }
 
+    // Set by each loader entry point's install call before any accessor can run.
+    @SuppressWarnings("NullAway.Init")
     private static Backend backend;
 
     private PlatformServices() {}

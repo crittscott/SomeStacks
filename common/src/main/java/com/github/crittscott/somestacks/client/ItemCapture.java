@@ -59,7 +59,7 @@ public final class ItemCapture {
 
     private static final ItemCapture INSTANCE = new ItemCapture();
 
-    private BakedModel model;
+    @Nullable private BakedModel model;
     private final List<TintedQuad> quads = new ArrayList<>();
     private final Recorder recorder = new Recorder();
     private final MultiBufferSource buffers = type -> recorder;

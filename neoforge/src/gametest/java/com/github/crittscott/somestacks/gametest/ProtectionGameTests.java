@@ -110,6 +110,8 @@ public final class ProtectionGameTests {
         BlockPos target = helper.absolutePos(ORIGIN);
         AtomicInteger clicks = new AtomicInteger();
         AtomicInteger denial = new AtomicInteger();
+        // The listener matches the fixture's own live level object, so identity is the meaning.
+        @SuppressWarnings("ReferenceEquality")
         Consumer<PlayerInteractEvent.RightClickBlock> observe =
                 event -> {
                     if (event.getLevel() != helper.getLevel() || !event.getPos().equals(target))
@@ -195,6 +197,8 @@ public final class ProtectionGameTests {
 
     /** Denies block use at {@code pos} from a default-priority listener, as a claim mod does. */
     private static Runnable denyBlockUse(ServerLevel level, BlockPos pos) {
+        // The listener matches the fixture's own live level object, so identity is the meaning.
+        @SuppressWarnings("ReferenceEquality")
         Consumer<PlayerInteractEvent.RightClickBlock> listener =
                 event -> {
                     if (event.getLevel() == level && event.getPos().equals(pos)) {
@@ -207,6 +211,8 @@ public final class ProtectionGameTests {
 
     private static Runnable observeRemoval(
             ServerLevel level, BlockPos pos, Consumer<Player> observed, Predicate<Player> allowed) {
+        // The listener matches the fixture's own live level object, so identity is the meaning.
+        @SuppressWarnings("ReferenceEquality")
         Consumer<BlockEvent.BreakEvent> listener =
                 event -> {
                     if (event.getLevel() == level && event.getPos().equals(pos)) {

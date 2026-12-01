@@ -16,6 +16,8 @@ import net.minecraftforge.fml.DistExecutor;
 final class ForgePacketHandlers {
     private ForgePacketHandlers() {}
 
+    // Registered serverbound, so the context's sender is the server player who sent the packet.
+    @SuppressWarnings("NullAway")
     static void handleGestureState(GestureStatePkt msg, CustomPayloadEvent.Context ctx) {
         GestureStatePkt.handleServer(msg, ctx.getSender());
     }

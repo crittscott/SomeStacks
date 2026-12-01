@@ -19,6 +19,8 @@ public final class ModelMeasurement {
     private ModelMeasurement() {}
 
     /**
+     * One item's measurement.
+     *
      * @param gui3d the resolved item model's own dimensionality signal
      * @param flatProjectionAvailable whether the shared 2-D renderer can draw the geometry that
      *     produced these bounds

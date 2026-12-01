@@ -14,6 +14,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
+import javax.annotation.Nullable;
+
 /** Provider-backed checks loaded only in development runs with Common Protection API installed. */
 public final class ProtectionApiGameTests implements FabricGameTest {
     static {
@@ -32,13 +34,19 @@ public final class ProtectionApiGameTests implements FabricGameTest {
 
                     @Override
                     public boolean canPlaceBlock(
-                            Level level, BlockPos pos, GameProfile profile, Player player) {
+                            Level level,
+                            BlockPos pos,
+                            GameProfile profile,
+                            @Nullable Player player) {
                         return ProtectionGameTests.consult(level, pos, player);
                     }
 
                     @Override
                     public boolean canInteractBlock(
-                            Level level, BlockPos pos, GameProfile profile, Player player) {
+                            Level level,
+                            BlockPos pos,
+                            GameProfile profile,
+                            @Nullable Player player) {
                         return ProtectionGameTests.consult(level, pos, player);
                     }
                 });

@@ -26,6 +26,8 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 
+import javax.annotation.Nullable;
+
 /**
  * Generates galleries of stacks filled with given groups of items, for reviewing render settings in
  * the world. One column of stacks per group — a namespace, or a row of hand-picked items — with
@@ -126,7 +128,7 @@ public final class RenderGalleryGenerator {
      * suggestion request can arrive, so one pass serves every later query; without this cache,
      * every suggestion keystroke rescans the full registry on the server thread.
      */
-    private static Map<String, List<Item>> itemsByNamespace;
+    @Nullable private static Map<String, List<Item>> itemsByNamespace;
 
     /**
      * Queued galleries. Server thread only: appended by the command, drained by the tick handler.
@@ -343,6 +345,8 @@ public final class RenderGalleryGenerator {
         }
     }
 
+    // placeStack has just set the Storage Stack block at pos, which created its block entity.
+    @SuppressWarnings("NullAway")
     private static boolean fillStorageStack(Level level, BlockPos pos, List<Item> batch) {
         if (!placeStack(level, pos, CommonRegistry.storageStackBlock())) {
             return false;
@@ -360,6 +364,8 @@ public final class RenderGalleryGenerator {
      * one layer's worth, so the bars land in the bottom layer, which the world beneath the block
      * grounds outright.
      */
+    // placeStack has just set the Bar Stack block at pos, which created its block entity.
+    @SuppressWarnings("NullAway")
     private static boolean fillBarStack(Level level, BlockPos pos, List<Item> batch) {
         if (!placeStack(level, pos, CommonRegistry.barStackBlock())) {
             return false;

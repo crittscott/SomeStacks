@@ -28,7 +28,9 @@ public enum BlockType {
     BAR_STACK;
 
     /** The type whose block this is, or null when it names none of the three. */
+    // Blocks are registered singletons, so identity names the registered stack block.
     @Nullable
+    @SuppressWarnings("ReferenceEquality")
     public static BlockType of(Block block) {
         for (BlockType type : values()) {
             if (type.getBlock() == block) {

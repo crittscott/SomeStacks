@@ -59,17 +59,26 @@ public final class FabricRegistry {
                     StorageStackBlock::new,
                     StackBlock.storageProperties());
 
+    // Fabric API for 1.21.1 deprecates FabricBlockEntityTypeBuilder; this checkout keeps it for its
+    // fixed Fabric API version.
+    @SuppressWarnings("deprecation")
     public static final BlockEntityType<BarStackBE> BAR_STACK_BE =
             registerBlockEntity(
                     CommonRegistry.BAR_STACK_BE,
                     FabricBlockEntityTypeBuilder.create(BarStackBE::new, BAR_STACK_BLOCK).build());
 
+    // Fabric API for 1.21.1 deprecates FabricBlockEntityTypeBuilder; this checkout keeps it for its
+    // fixed Fabric API version.
+    @SuppressWarnings("deprecation")
     public static final BlockEntityType<SinglesStackBE> SINGLES_STACK_BE =
             registerBlockEntity(
                     CommonRegistry.SINGLES_STACK_BE,
                     FabricBlockEntityTypeBuilder.create(SinglesStackBE::new, SINGLES_STACK_BLOCK)
                             .build());
 
+    // Fabric API for 1.21.1 deprecates FabricBlockEntityTypeBuilder; this checkout keeps it for its
+    // fixed Fabric API version.
+    @SuppressWarnings("deprecation")
     public static final BlockEntityType<StorageStackBE> STORAGE_STACK_BE =
             registerBlockEntity(
                     CommonRegistry.STORAGE_STACK_BE,

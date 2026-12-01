@@ -93,6 +93,10 @@ public final class SynchronizationChecks {
                     bytes += packet.budgetBytes();
                     var raw = Unpooled.buffer();
                     try {
+                        // Common GameTests build a plain registry buffer on every loader; this
+                        // 1.21.1 constructor is deprecated on common's compile classpath and still
+                        // compiles for each of them.
+                        @SuppressWarnings("deprecation")
                         var buf =
                                 new RegistryFriendlyByteBuf(
                                         raw, helper.getLevel().registryAccess());
@@ -285,6 +289,10 @@ public final class SynchronizationChecks {
                 }) {
             var raw = Unpooled.buffer();
             try {
+                // Common GameTests build a plain registry buffer on every loader; this 1.21.1
+                // constructor is deprecated on common's compile classpath and still compiles for
+                // each of them.
+                @SuppressWarnings("deprecation")
                 var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
                 writeHeader(buf, 1, counts[0], counts[1]);
                 buf.writeVarInt(counts[2]);
@@ -297,6 +305,10 @@ public final class SynchronizationChecks {
         for (int generation : new int[] {0, -1}) {
             var raw = Unpooled.buffer();
             try {
+                // Common GameTests build a plain registry buffer on every loader; this 1.21.1
+                // constructor is deprecated on common's compile classpath and still compiles for
+                // each of them.
+                @SuppressWarnings("deprecation")
                 var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
                 writeHeader(buf, generation, 0, 0);
                 buf.writeVarInt(0);
@@ -309,6 +321,10 @@ public final class SynchronizationChecks {
         for (String namespace : List.of("", "Uppercase", "bad namespace", "a".repeat(257))) {
             var raw = Unpooled.buffer();
             try {
+                // Common GameTests build a plain registry buffer on every loader; this 1.21.1
+                // constructor is deprecated on common's compile classpath and still compiles for
+                // each of them.
+                @SuppressWarnings("deprecation")
                 var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
                 writeHeader(buf, 1, 1, 0);
                 buf.writeVarInt(1);
@@ -351,6 +367,9 @@ public final class SynchronizationChecks {
      */
     public static void configDecoderEnforcesPacketBudget(GameTestHelper helper) {
         var raw = Unpooled.buffer();
+        // Common GameTests build a plain registry buffer on every loader; this 1.21.1 constructor
+        // is deprecated on common's compile classpath and still compiles for each of them.
+        @SuppressWarnings("deprecation")
         var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
         try {
             int count = ConfigSyncPkt.MAX_PACKET_BYTES / 256 + 1;

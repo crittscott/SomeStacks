@@ -19,6 +19,8 @@ public final class StackPlacement {
      * player gesture or an automation-driven growth instead. This is where those routes ask the
      * same question, so that a stack placed in water displaces it no more than a vanilla slab does.
      */
+    // Fluids are registered singletons, so identity names the registered water fluid.
+    @SuppressWarnings("ReferenceEquality")
     public static BlockState stateFor(Block block, LevelReader level, BlockPos pos) {
         boolean inWater = level.getFluidState(pos).getType() == Fluids.WATER;
         return block.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, inWater);

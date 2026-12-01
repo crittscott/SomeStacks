@@ -17,6 +17,8 @@ import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.item.ItemStack;
 
+import javax.annotation.Nullable;
+
 /**
  * Brings a stack block entity's saved tag up to the running game's data version before the block
  * entity reads any of it. Vanilla's chunk upgrade does not reach into block entity types it does
@@ -92,6 +94,7 @@ public final class StackDataMigration {
     }
 
     /** Removes and returns the previous release's block-entity layout rotation, if present. */
+    @Nullable
     static Integer takeLegacyBlockRotation(CompoundTag tag) {
         if (!tag.contains(LEGACY_TAG_ROTATION, Tag.TAG_INT)) {
             return null;

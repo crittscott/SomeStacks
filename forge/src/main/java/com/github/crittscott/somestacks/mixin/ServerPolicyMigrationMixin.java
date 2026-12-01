@@ -12,6 +12,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Migrates world JSON before the loader reads its native world TOML override. */
 @Mixin(targets = "net.minecraftforge.server.ServerLifecycleHooks", remap = false)
 public abstract class ServerPolicyMigrationMixin {
+    // Mixin invokes this injector in Forge's handleServerAboutToStart; the callback parameter is
+    // its required signature.
+    @SuppressWarnings({"UnusedMethod", "UnusedVariable", "PMD.UnusedPrivateMethod"})
     @Inject(method = "handleServerAboutToStart", at = @At("HEAD"), remap = false)
     private static void somestacks$migratePolicy(
             MinecraftServer server, CallbackInfoReturnable<Boolean> callback) {

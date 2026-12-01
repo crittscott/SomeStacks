@@ -41,7 +41,7 @@ public abstract class StackBlockEntity extends BlockEntity {
     private double comparatorContribution;
     private final double[] slotContributions;
     private boolean comparatorDirty;
-    private StackRunItemAccess cachedRun;
+    @Nullable private StackRunItemAccess cachedRun;
     private long cachedRunTick = Long.MIN_VALUE;
 
     /**
@@ -288,6 +288,8 @@ public abstract class StackBlockEntity extends BlockEntity {
     }
 
     /** Immediately sends this block's local render state to tracking clients. */
+    // Edits synchronize a placed block, whose level is set.
+    @SuppressWarnings("NullAway")
     public final void syncToClients() {
         BlockState state = getBlockState();
         level.sendBlockUpdated(getBlockPos(), state, state, Block.UPDATE_ALL);
@@ -401,6 +403,8 @@ public abstract class StackBlockEntity extends BlockEntity {
      * requests a chunk that is still loading. Returns false when it must be retried later, true
      * when nothing remains (including for a removed or client-side block entity).
      */
+    // Identity tells whether the chunk holds this very live block entity, not merely an equal one.
+    @SuppressWarnings("ReferenceEquality")
     public final boolean finishPendingMigration() {
         if (pendingBlockRotation == null && !migrationDirty) return true;
         if (!(level instanceof ServerLevel serverLevel) || isRemoved()) return true;
@@ -416,6 +420,9 @@ public abstract class StackBlockEntity extends BlockEntity {
         return pendingBlockRotation == null;
     }
 
+    // Runs only from finishPendingMigration, after it found a pending rotation and a ServerLevel.
+    // Block states are canonical instances, so identity means setValue left the facing unchanged.
+    @SuppressWarnings({"NullAway", "ReferenceEquality"})
     private void applyPendingBlockRotation() {
         BlockState state = getBlockState();
         if (!state.hasProperty(StackBlock.HORIZONTAL_FACING)) {

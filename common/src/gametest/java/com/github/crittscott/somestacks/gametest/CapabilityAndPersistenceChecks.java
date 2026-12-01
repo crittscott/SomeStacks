@@ -57,6 +57,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 
 /**
@@ -84,8 +85,7 @@ public final class CapabilityAndPersistenceChecks {
         stored.set(DataComponents.CUSTOM_DATA, CustomData.of(identity));
         source.getItems().insertItem(7, stored, false);
         source.setRotation(3);
-        StoragePile pile = source.pile();
-        check(pile != null, "Storage pile did not resolve");
+        StoragePile pile = Objects.requireNonNull(source.pile(), "Storage pile did not resolve");
         pile.setPermanent(true, null);
 
         CompoundTag saved = source.saveWithoutMetadata(registries);
@@ -166,7 +166,8 @@ public final class CapabilityAndPersistenceChecks {
         Item barItem = firstBarItem();
         storage.getItems().insertItem(4, new ItemStack(Items.STONE, 3), false);
         storage.setRotation(2);
-        storage.pile().setPermanent(true, null);
+        Objects.requireNonNull(storage.pile(), "Storage pile did not resolve")
+                .setPermanent(true, null);
         singles.getItems().insertItem(5, new ItemStack(Items.APPLE), false);
         singles.setRotation(1);
         singles.setCubeRotation(5, 3);
@@ -456,10 +457,14 @@ public final class CapabilityAndPersistenceChecks {
         StorageStackBE loading = new StorageStackBE(pos, original);
         loading.loadCustomOnly(saved, registries);
         loading.setLevel(level);
-        check(level.getBlockState(pos) == original, "Unattached migration edited the world");
-        check(
-                level.getBlockEntity(pos) == existing,
-                "Unattached migration replaced the live block entity");
+        // Block states are interned per state definition, so identity names the unchanged state.
+        @SuppressWarnings("ReferenceEquality")
+        boolean stateKept = level.getBlockState(pos) == original;
+        check(stateKept, "Unattached migration edited the world");
+        // The same live block entity must remain; an equal replacement would not.
+        @SuppressWarnings("ReferenceEquality")
+        boolean entityKept = level.getBlockEntity(pos) == existing;
+        check(entityKept, "Unattached migration replaced the live block entity");
         checkEquals(rotation, loading.getRotation(), "Pending migration rotation");
         level.setBlockEntity(loading);
         check(loading.finishPendingMigration(), "Attached migration did not finish");
@@ -650,11 +655,9 @@ public final class CapabilityAndPersistenceChecks {
         ItemStack restored = loaded.getItems().getStackInSlot(0);
         checkEquals(Items.STONE, restored.getItem(), "Migrated NBT item");
         checkEquals(7, restored.getCount(), "Migrated NBT item count");
+        CustomData legacyData = restored.get(DataComponents.CUSTOM_DATA);
         check(
-                restored.has(DataComponents.CUSTOM_DATA)
-                        && restored.get(DataComponents.CUSTOM_DATA)
-                                .copyTag()
-                                .getBoolean("alignment_marker"),
+                legacyData != null && legacyData.copyTag().getBoolean("alignment_marker"),
                 "Legacy custom data was lost");
         checkEquals(3, loaded.getItems().getStackInSlot(1).getCount(), "Component item count");
         checkEquals(2, loaded.getRotation(), "Migrated layout rotation");
@@ -704,11 +707,9 @@ public final class CapabilityAndPersistenceChecks {
         checkEquals(Items.APPLE, loaded.getItems().getStackInSlot(0).getItem(), "Released apple");
         ItemStack restored = loaded.getItems().getStackInSlot(21);
         checkEquals(Items.STICK, restored.getItem(), "Released stick");
+        CustomData releasedData = restored.get(DataComponents.CUSTOM_DATA);
         check(
-                restored.has(DataComponents.CUSTOM_DATA)
-                        && restored.get(DataComponents.CUSTOM_DATA)
-                                .copyTag()
-                                .getBoolean("released_marker"),
+                releasedData != null && releasedData.copyTag().getBoolean("released_marker"),
                 "Released item data was lost");
         checkEquals(2, GameTestScaffold.occupied(loaded.getItems()), "Released occupied cells");
         checkEquals(1, loaded.getCubeRotation(0), "Released apple rotation");

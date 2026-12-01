@@ -72,6 +72,8 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
         invalidateRun(level, pos.below(), Direction.DOWN, blockEntityClass);
     }
 
+    // isInstance has accepted the block entity, so cast returns it rather than null.
+    @SuppressWarnings("NullAway")
     private static <BE extends StackBlockEntity> void invalidateRun(
             Level level, BlockPos from, Direction direction, Class<BE> blockEntityClass) {
         BlockPos current = from;

@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 
 import javax.annotation.Nullable;
 
@@ -186,7 +185,7 @@ public final class StoragePile extends StackRun<StorageStackBE> {
             return 0;
         }
 
-        int moved = 0;
+        int moved;
         for (StorageStackBE sbe : blocks) {
             sbe.beginBatch();
         }
@@ -335,6 +334,9 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      * Adds one block on top, opening a batch on it. The placement hook inherits the pile's mode and
      * rotation.
      */
+    // A successful placeOnTop has set a Storage Stack above the old top, which created its block
+    // entity.
+    @SuppressWarnings("NullAway")
     private boolean grow(@Nullable ServerPlayer placer) {
         if (!placeOnTop(placer, Shapes.block())) {
             return false;
@@ -364,7 +366,7 @@ public final class StoragePile extends StackRun<StorageStackBE> {
             stored.add(getSlot(slot));
         }
         // One sort key per identity: the comparator meets each first-seen stack many times.
-        Map<ItemStack, StackSort.SortKey> sortKeys = new IdentityHashMap<>();
+        IdentityHashMap<ItemStack, StackSort.SortKey> sortKeys = new IdentityHashMap<>();
         List<StackKey.Piece> packed =
                 StackKey.consolidate(
                         stored,
