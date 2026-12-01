@@ -61,6 +61,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 
@@ -106,7 +107,7 @@ public final class InteractionChecks {
                     var packet = new GestureStatePkt(mode, modifier);
                     GestureStatePkt.STREAM_CODEC.encode(buffer, packet);
                     checkEquals(
-                            (int) wireIds.get(mode),
+                            wireIds.get(mode),
                             (int) buffer.getUnsignedByte(0),
                             "Wire id of " + mode);
                     checkEquals(
@@ -125,7 +126,9 @@ public final class InteractionChecks {
                         "Invalid stack-mode id " + id + " reached the state handler");
             }
             buffer.clear();
-            buffer.writeByte(wireIds.get(StackMode.STORAGE_STACK));
+            buffer.writeByte(
+                    Objects.requireNonNull(
+                            wireIds.get(StackMode.STORAGE_STACK), "Storage Stack wire id"));
             check(decodeGestureFails(buffer), "Gesture state without a modifier flag decoded");
         } finally {
             buffer.release();
@@ -256,9 +259,10 @@ public final class InteractionChecks {
             checkEquals(1, singles.getRotation(), "Singles rotation");
 
             click(player, bars.getBlockPos(), 0.25, 0.0625, 0.125);
-            check(
-                    helper.getLevel().getBlockEntity(bars.getBlockPos()) == bars,
-                    "Rotate-block gesture changed a Bar Stack");
+            // The gesture leaves the very live Bar Stack block entity in place.
+            @SuppressWarnings("ReferenceEquality")
+            boolean keptBars = helper.getLevel().getBlockEntity(bars.getBlockPos()) == bars;
+            check(keptBars, "Rotate-block gesture changed a Bar Stack");
         } finally {
             player.setShiftKeyDown(false);
             player.setItemInHand(HAND, ItemStack.EMPTY);
@@ -373,7 +377,9 @@ public final class InteractionChecks {
         ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
         try {
             click(player, storage.getBlockPos(), 0.5, 0.5, 0.5);
-            check(!storage.pile().isPermanent(), "Occupied hand toggled permanence");
+            check(
+                    !Objects.requireNonNull(storage.pile(), "Storage pile at target").isPermanent(),
+                    "Occupied hand toggled permanence");
 
             player.setItemInHand(HAND, ItemStack.EMPTY);
             click(player, storage.getBlockPos(), 0.5, 0.5, 0.5);
@@ -659,9 +665,10 @@ public final class InteractionChecks {
                                                 bar ? 0.0625 : 0.125,
                                                 0.125));
                 checkEquals(List.of(GameEvent.BLOCK_CHANGE), events, "Denied-cleanup events");
-                check(
-                        helper.getLevel().getBlockEntity(be.getBlockPos()) == be && be.isEmpty(),
-                        "Denied cleanup did not leave the empty block");
+                // Denied cleanup leaves the very live block entity in place.
+                @SuppressWarnings("ReferenceEquality")
+                boolean keptEntity = helper.getLevel().getBlockEntity(be.getBlockPos()) == be;
+                check(keptEntity && be.isEmpty(), "Denied cleanup did not leave the empty block");
             } finally {
                 unregister.run();
                 ServerGestureState.clear(player.getUUID());
@@ -731,6 +738,8 @@ public final class InteractionChecks {
         ServerPlayer player = messageRecorder(helper, messages);
         try {
             for (BlockType type : BlockType.values()) {
+                // The ordinal only spaces each type's test column apart in the template.
+                @SuppressWarnings("EnumOrdinal")
                 BlockPos column = TARGET.east(3 * type.ordinal());
                 Item item = GameTestScaffold.sampleItem(type);
                 Vec3 cell = GameTestScaffold.cellBox(type, 0).getCenter();
@@ -855,6 +864,8 @@ public final class InteractionChecks {
                 int perBlock = type == BlockType.STORAGE_STACK ? 27 : 64;
                 ServerGestureState.set(player, StackMode.valueOf(type.name()), true);
                 for (int height = 1; height <= 2; height++) {
+                    // The ordinal only spaces each type's test column apart in the template.
+                    @SuppressWarnings("EnumOrdinal")
                     BlockPos base = TARGET.east(3 * type.ordinal()).south(3 * (height - 1));
                     StackBlockEntity bottom = placeType(helper, type, base);
                     GameTestScaffold.fill(bottom, item);
@@ -1100,7 +1111,9 @@ public final class InteractionChecks {
             ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
             player.setItemInHand(HAND, ItemStack.EMPTY);
             click(player, pos, 0.5, 0.5, 0.5);
-            check(storage.pile().isPermanent(), "Allowed permanence toggle");
+            check(
+                    Objects.requireNonNull(storage.pile(), "Storage pile at target").isPermanent(),
+                    "Allowed permanence toggle");
 
             ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
             player.setShiftKeyDown(true);
@@ -1143,7 +1156,9 @@ public final class InteractionChecks {
 
         ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
         click(player, pos, 0.5, 0.5, 0.5);
-        check(!storage.pile().isPermanent(), label + ": permanence changed");
+        check(
+                !Objects.requireNonNull(storage.pile(), "Storage pile at target").isPermanent(),
+                label + ": permanence changed");
 
         ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
         player.setShiftKeyDown(true);
@@ -1256,7 +1271,11 @@ public final class InteractionChecks {
                                 level.getBlockEntity(base) instanceof StorageStackBE,
                                 "can_place_on placement was refused");
 
-                        StorageStackBE storage = (StorageStackBE) level.getBlockEntity(base);
+                        StorageStackBE storage =
+                                (StorageStackBE)
+                                        Objects.requireNonNull(
+                                                level.getBlockEntity(base),
+                                                "Storage block entity at can_place_on base");
                         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
                             storage.getItems().setStackInSlot(slot, new ItemStack(Items.STONE, 64));
                         }

@@ -18,6 +18,7 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.listener.EventListener;
 
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -131,8 +132,10 @@ public final class ProtectionGameTests {
         AtomicInteger denial = new AtomicInteger();
         Predicate<PlayerInteractEvent.RightClickBlock> observe =
                 event -> {
-                    if (event.getLevel() != helper.getLevel() || !event.getPos().equals(target))
-                        return false;
+                    // Events from the live test level are told apart by identity.
+                    @SuppressWarnings("ReferenceEquality")
+                    boolean testLevel = event.getLevel() == helper.getLevel();
+                    if (!testLevel || !event.getPos().equals(target)) return false;
                     clicks.incrementAndGet();
                     check(
                             WorldEdits.isConsultingAdjacent(),
@@ -184,7 +187,11 @@ public final class ProtectionGameTests {
                 helper,
                 GameTestSupport.playerFactory(helper),
                 () -> listener.set(BlockEvent.EntityPlaceEvent.BUS.addListener(deny)),
-                () -> BlockEvent.EntityPlaceEvent.BUS.removeListener(listener.get()));
+                () ->
+                        BlockEvent.EntityPlaceEvent.BUS.removeListener(
+                                Objects.requireNonNull(
+                                        listener.get(),
+                                        "placement listener the add step registered")));
     }
 
     /** See {@link ProtectionChecks#playerBarExtractionUsesPlayerForCleanup}. */
@@ -212,7 +219,10 @@ public final class ProtectionGameTests {
     private static Runnable denyBlockUse(ServerLevel level, BlockPos pos) {
         Predicate<PlayerInteractEvent.RightClickBlock> listener =
                 event -> {
-                    if (event.getLevel() == level && event.getPos().equals(pos)) {
+                    // Events from the live test level are told apart by identity.
+                    @SuppressWarnings("ReferenceEquality")
+                    boolean testLevel = event.getLevel() == level;
+                    if (testLevel && event.getPos().equals(pos)) {
                         event.setUseBlock(Result.DENY);
                     }
                     return false;
@@ -225,7 +235,10 @@ public final class ProtectionGameTests {
             ServerLevel level, BlockPos pos, Consumer<Player> observed, Predicate<Player> allowed) {
         Consumer<BlockEvent.BreakEvent> listener =
                 event -> {
-                    if (event.getLevel() == level && event.getPos().equals(pos)) {
+                    // Events from the live test level are told apart by identity.
+                    @SuppressWarnings("ReferenceEquality")
+                    boolean testLevel = event.getLevel() == level;
+                    if (testLevel && event.getPos().equals(pos)) {
                         observed.accept(event.getPlayer());
                         if (!allowed.test(event.getPlayer())) {
                             event.setResult(Result.DENY);
@@ -257,7 +270,11 @@ public final class ProtectionGameTests {
                 helper,
                 GameTestSupport.playerFactory(helper),
                 () -> registration.set(BlockEvent.EntityPlaceEvent.BUS.addListener(listener)),
-                () -> BlockEvent.EntityPlaceEvent.BUS.removeListener(registration.get()));
+                () ->
+                        BlockEvent.EntityPlaceEvent.BUS.removeListener(
+                                Objects.requireNonNull(
+                                        registration.get(),
+                                        "placement listener the add step registered")));
     }
 
     // Growth under protection

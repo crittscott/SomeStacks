@@ -39,7 +39,10 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 /** Loader-neutral render-override parsing and server-policy checks. */
 public final class ConfigurationChecks {
@@ -80,14 +83,18 @@ public final class ConfigurationChecks {
                 new ArrayList<>(document.malformed().keySet()),
                 "Entries kept verbatim as malformed");
 
-        ItemRenderConfig stone = parsed.get(Identifier.parse("minecraft:stone"));
-        check(stone != null, "Stone override was skipped");
+        ItemRenderConfig stone =
+                Objects.requireNonNull(
+                        parsed.get(Identifier.parse("minecraft:stone")),
+                        "Stone override was skipped");
         checkEquals(RenderMode.BLOCK, stone.mode(), "Stone mode");
         checkEquals(1.25f, stone.scale(), "Stone scale");
         checkOffsetEquals(new RenderOffset(-1.0f, 0.0f, 1.0f), stone.offset(), "Stone offset");
 
-        ItemRenderConfig dirt = parsed.get(Identifier.parse("minecraft:dirt"));
-        check(dirt != null, "Valid field in a partially malformed override was skipped");
+        ItemRenderConfig dirt =
+                Objects.requireNonNull(
+                        parsed.get(Identifier.parse("minecraft:dirt")),
+                        "Valid field in a partially malformed override was skipped");
         checkEquals(null, dirt.mode(), "Invalid mode survived parsing");
         checkEquals(2.0f, dirt.scale(), "Valid scale beside an invalid mode was lost");
 
@@ -153,11 +160,17 @@ public final class ConfigurationChecks {
                 OverrideJsonCodec.parse(root, "GameTest bounds fixture").entries();
         checkEquals(
                 OverrideJsonCodec.MIN_SCALE,
-                parsed.get(Identifier.parse("minecraft:stone")).scale(),
+                Objects.requireNonNull(
+                                parsed.get(Identifier.parse("minecraft:stone")),
+                                "Stone bounds override")
+                        .scale(),
                 "Parsed minimum scale");
         checkEquals(
                 OverrideJsonCodec.MAX_SCALE,
-                parsed.get(Identifier.parse("minecraft:dirt")).scale(),
+                Objects.requireNonNull(
+                                parsed.get(Identifier.parse("minecraft:dirt")),
+                                "Dirt bounds override")
+                        .scale(),
                 "Parsed maximum scale");
 
         ItemRenderConfig sanitized =
@@ -214,16 +227,20 @@ public final class ConfigurationChecks {
 
             checkEquals(
                     2,
-                    storage.itemRun().insertAt(0, new ItemStack(Items.STONE, 2), false),
+                    Objects.requireNonNull(storage.itemRun(), "storage stack run")
+                            .insertAt(0, new ItemStack(Items.STONE, 2), false),
                     "Exact-item denial reached automation");
             ServerConfig.apply(policy(8, true, true, true, List.of("minecraft"), List.of()));
             checkEquals(
                     0,
-                    storage.itemRun().insertAt(1, new ItemStack(Items.STONE), false),
+                    Objects.requireNonNull(storage.itemRun(), "storage stack run")
+                            .insertAt(1, new ItemStack(Items.STONE), false),
                     "Namespace denial did not reach automation");
             checkEquals(
                     2,
-                    storage.itemRun().extract(0, 64, false).getCount(),
+                    Objects.requireNonNull(storage.itemRun(), "storage stack run")
+                            .extract(0, 64, false)
+                            .getCount(),
                     "Stored denied contents were not extractable");
         } finally {
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -250,11 +267,12 @@ public final class ConfigurationChecks {
             }
             checkEquals(
                     StorageStackBE.SLOTS,
-                    storage.itemRun().advertisedSlots(),
+                    Objects.requireNonNull(storage.itemRun(), "storage stack run")
+                            .advertisedSlots(),
                     "Height-capped run advertised headroom");
             checkEquals(
                     0,
-                    storage.itemRun()
+                    Objects.requireNonNull(storage.itemRun(), "storage stack run")
                             .insertAt(StorageStackBE.SLOTS, new ItemStack(Items.STONE), false),
                     "Height-capped automation grew the run");
             ServerPlayer depositor = playerFactory.apply(new ItemStack(Items.STONE));
@@ -307,7 +325,8 @@ public final class ConfigurationChecks {
             }
             checkEquals(
                     0,
-                    bars.itemRun().insertAt(BarStackBE.SLOTS, new ItemStack(barItem), false),
+                    Objects.requireNonNull(bars.itemRun(), "bar stack run")
+                            .insertAt(BarStackBE.SLOTS, new ItemStack(barItem), false),
                     "Disabled Bar type allowed automation growth");
 
             ServerConfig.apply(policy(8, true, true, true, List.of(), List.of()));
@@ -348,6 +367,9 @@ public final class ConfigurationChecks {
         try {
             ServerConfig.apply(policy(8, true, true, true, List.of(), List.of()));
             var commands = server.getCommands();
+            // LevelBasedPermissionSet.ALL is the permission-zero set 1.21.11 still offers for a
+            // command source, so the source has only what every player has.
+            @SuppressWarnings("deprecation")
             var lowPermission =
                     server.createCommandSourceStack().withPermission(LevelBasedPermissionSet.ALL);
             checkEquals(
@@ -395,6 +417,9 @@ public final class ConfigurationChecks {
                     "Disabled gallery command ran");
             var baseline = ServerConfig.settings();
             var gallery = commands.getDispatcher().getRoot().getChild("ss").getChild("gallery");
+            // LevelBasedPermissionSet.ALL is the permission-zero set 1.21.11 still offers for a
+            // command source, so the player has only what every player has.
+            @SuppressWarnings("deprecation")
             var ordinaryPlayer =
                     player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.ALL);
             ServerConfig.apply(galleryPolicy(baseline, true, 0));
@@ -513,15 +538,15 @@ public final class ConfigurationChecks {
     }
 
     private static void checkOffsetEquals(
-            RenderOffset expected, RenderOffset actual, String message) {
+            @Nullable RenderOffset expected, @Nullable RenderOffset actual, String message) {
         checkEquals(expected, actual, message);
     }
 
     private static void checkConfigEquals(
-            ItemRenderConfig expected, ItemRenderConfig actual, String message) {
-        check(actual != null, message + ": missing override");
-        checkEquals(expected.mode(), actual.mode(), message + " mode");
-        checkEquals(expected.scale(), actual.scale(), message + " scale");
-        checkOffsetEquals(expected.offset(), actual.offset(), message + " offset");
+            ItemRenderConfig expected, @Nullable ItemRenderConfig actual, String message) {
+        ItemRenderConfig present = Objects.requireNonNull(actual, message + ": missing override");
+        checkEquals(expected.mode(), present.mode(), message + " mode");
+        checkEquals(expected.scale(), present.scale(), message + " scale");
+        checkOffsetEquals(expected.offset(), present.offset(), message + " offset");
     }
 }

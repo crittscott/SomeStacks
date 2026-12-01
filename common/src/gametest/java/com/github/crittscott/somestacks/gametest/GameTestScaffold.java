@@ -39,6 +39,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import javax.annotation.Nullable;
+
 /**
  * Scaffolding shared by each loader's GameTests: placing each stack type on the empty template
  * through {@link CommonRegistry}, seeding handlers directly, and the assertion helpers every test
@@ -118,13 +120,19 @@ public final class GameTestScaffold {
             changed = changed.cycle(StackBlock.HORIZONTAL_FACING);
         }
         level.setBlock(pos, changed, Block.UPDATE_ALL);
-        check(level.getBlockEntity(pos) == entity, "State update replaced the block entity");
+        // A state-only change keeps the very live block entity instance at the position.
+        @SuppressWarnings("ReferenceEquality")
+        boolean keptEntity = level.getBlockEntity(pos) == entity;
+        check(keptEntity, "State update replaced the block entity");
         checkEquals(
                 contents,
                 entity.saveWithoutMetadata(level.registryAccess()),
                 "State update changed saved contents");
         level.setBlock(pos, original, Block.UPDATE_ALL);
-        check(level.getBlockEntity(pos) == entity, "Restoring state replaced the block entity");
+        // Restoring the state keeps the very live block entity instance at the position.
+        @SuppressWarnings("ReferenceEquality")
+        boolean restoredEntity = level.getBlockEntity(pos) == entity;
+        check(restoredEntity, "Restoring state replaced the block entity");
         checkEquals(
                 contents,
                 entity.saveWithoutMetadata(level.registryAccess()),
@@ -145,9 +153,17 @@ public final class GameTestScaffold {
                 level.setBlock(absolute, block.defaultBlockState(), Block.UPDATE_ALL),
                 "Could not place " + block + " at " + relative);
         BlockEntity blockEntity = level.getBlockEntity(absolute);
-        check(
-                type.isInstance(blockEntity),
-                "Expected " + type.getSimpleName() + " at " + relative + ", found " + blockEntity);
+        if (blockEntity == null || !type.isInstance(blockEntity)) {
+            throw new GameTestAssertException(
+                    Component.literal(
+                            "Expected "
+                                    + type.getSimpleName()
+                                    + " at "
+                                    + relative
+                                    + ", found "
+                                    + blockEntity),
+                    0);
+        }
         return type.cast(blockEntity);
     }
 
@@ -310,8 +326,10 @@ public final class GameTestScaffold {
     public static void putCowIn(GameTestHelper helper, BlockPos relative) {
         ServerLevel level = helper.getLevel();
         BlockPos target = helper.absolutePos(relative);
-        Cow cow = EntityType.COW.create(level, EntitySpawnReason.COMMAND);
-        check(cow != null, "Could not create obstruction cow");
+        Cow cow =
+                Objects.requireNonNull(
+                        EntityType.COW.create(level, EntitySpawnReason.COMMAND),
+                        "Could not create obstruction cow");
         check(cow.blocksBuilding, "Cow does not block building");
         cow.snapTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 0.0F, 0.0F);
         check(level.addFreshEntity(cow), "Could not add obstruction cow");
@@ -346,7 +364,8 @@ public final class GameTestScaffold {
         }
     }
 
-    public static void checkEquals(Object expected, Object actual, String message) {
+    public static void checkEquals(
+            @Nullable Object expected, @Nullable Object actual, String message) {
         if (!Objects.equals(expected, actual)) {
             throw new GameTestAssertException(
                     Component.literal(message + ": expected " + expected + ", found " + actual), 0);

@@ -30,7 +30,6 @@ public final class GridStackBER<T extends StackBlockEntity>
     private final Function<T, IntUnaryOperator> itemRotation;
 
     private GridStackBER(
-            BlockEntityRendererProvider.Context context,
             CubeGrid grid,
             float scale,
             ToIntFunction<T> rotation,
@@ -44,7 +43,6 @@ public final class GridStackBER<T extends StackBlockEntity>
     public static GridStackBER<StorageStackBE> storage(
             BlockEntityRendererProvider.Context context) {
         return new GridStackBER<>(
-                context,
                 StorageCubeIdx.GRID,
                 CubeRenderHelper.STORAGE_CELL_RENDER_SCALE,
                 StorageStackBE::getRotation,
@@ -54,7 +52,6 @@ public final class GridStackBER<T extends StackBlockEntity>
     public static GridStackBER<SinglesStackBE> singles(
             BlockEntityRendererProvider.Context context) {
         return new GridStackBER<>(
-                context,
                 SinglesCubeIdx.GRID,
                 CubeRenderHelper.CELL_RENDER_SCALE,
                 SinglesStackBE::getRotation,

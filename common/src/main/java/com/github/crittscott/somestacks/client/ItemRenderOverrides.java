@@ -39,6 +39,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -131,6 +132,9 @@ public class ItemRenderOverrides
         private final Set<Identifier> savedSessionEdits = new HashSet<>(SESSION_EDITS);
         private final Map<Identifier, ItemRenderConfig> savedBundled = new HashMap<>(CONFIG_MAP);
 
+        // The sandbox's purpose is to redirect the process-wide override files and layers; close()
+        // restores them.
+        @SuppressWarnings("StaticAssignmentInConstructor")
         public Sandbox(Path directory) {
             userFile = directory.resolve("item_overrides.json");
             generatedDir = directory.resolve("generated_overrides");
@@ -269,7 +273,7 @@ public class ItemRenderOverrides
     /** Lets a session edit outrank the user file's entry for that item, set aside or not. */
     private static void recordSessionEdit(Identifier itemId) {
         SESSION_EDITS.add(itemId);
-        USER_SET_ASIDE.keySet().removeIf(key -> itemId.equals(Identifier.tryParse(key)));
+        USER_SET_ASIDE.keySet().removeIf(key -> Objects.equals(itemId, Identifier.tryParse(key)));
     }
 
     /**
@@ -336,12 +340,15 @@ public class ItemRenderOverrides
             Files.writeString(userFile, PRETTY_GSON.toJson(root));
         } catch (IOException e) {
             SomeStacksCommon.LOGGER.error("Failed to write {}", userFile, e);
-            return new WriteResult(
-                    false,
+            // A translatable component shows a null argument as text, so a message-less failure
+            // still reports.
+            @SuppressWarnings("NullAway")
+            Component failure =
                     Component.translatable(
                             "somestacks.command.write.failure",
                             userFile.toString(),
-                            e.getMessage()));
+                            e.getMessage());
+            return new WriteResult(false, failure);
         }
         return new WriteResult(
                 true,
@@ -392,11 +399,15 @@ public class ItemRenderOverrides
             Files.createDirectories(generatedDir);
         } catch (IOException e) {
             SomeStacksCommon.LOGGER.error("Failed to create {}", generatedDir, e);
-            report(
+            // A translatable component shows a null argument as text, so a message-less failure
+            // still reports.
+            @SuppressWarnings("NullAway")
+            Component failure =
                     Component.translatable(
                             "somestacks.command.dump.create_failure",
                             generatedDir.toString(),
-                            e.getMessage()));
+                            e.getMessage());
+            report(failure);
             return;
         }
 

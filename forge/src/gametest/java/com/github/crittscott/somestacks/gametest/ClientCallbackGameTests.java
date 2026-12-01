@@ -21,6 +21,7 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -42,11 +43,13 @@ public final class ClientCallbackGameTests {
                             Minecraft.getInstance().player, hand, hit.getBlockPos(), hit);
                     ForgeClientEvents.onRightClickSync(click);
                     boolean canceled = ForgeClientEvents.onRightClick(click);
-                    return ClientCallbackChecks.Result.withDenials(canceled
-                            && click.getCancellationResult() == InteractionResult.SUCCESS,
+                    // The gesture listener cancels with the InteractionResult.SUCCESS singleton.
+                    @SuppressWarnings("ReferenceEquality")
+                    boolean consumed = canceled && click.getCancellationResult() == InteractionResult.SUCCESS;
+                    return ClientCallbackChecks.Result.withDenials(consumed,
                             click.getUseBlock() == Result.DENY, click.getUseItem() == Result.DENY);
                 }, (be, tag, initial) -> {
-                    var registries = be.getLevel().registryAccess();
+                    var registries = Objects.requireNonNull(be.getLevel(), "targeted stack block entity's level").registryAccess();
                     var input = TagValueInput.create(ProblemReporter.DISCARDING, registries, tag);
                     if (initial) be.handleUpdateTag(input, registries);
                     else be.onDataPacket(null, input, registries);
@@ -78,9 +81,12 @@ public final class ClientCallbackGameTests {
                             hit.getBlockPos(),
                             hit);
             boolean canceled = PlayerInteractEvent.RightClickBlock.BUS.post(click);
+            // The earlier listener's InteractionResult.FAIL singleton must survive unchanged.
+            @SuppressWarnings("ReferenceEquality")
+            boolean earlierResultKept =
+                    canceled && click.getCancellationResult() == InteractionResult.FAIL;
             GameTestScaffold.check(
-                    canceled && click.getCancellationResult() == InteractionResult.FAIL,
-                    "Gesture listener replaced an earlier listener's result");
+                    earlierResultKept, "Gesture listener replaced an earlier listener's result");
             GameTestScaffold.check(
                     click.getUseBlock() != Result.DENY && click.getUseItem() != Result.DENY,
                     "Gesture listener denied a click an earlier listener canceled");

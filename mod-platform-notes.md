@@ -51,3 +51,7 @@ Additional evidence recorded in this checkout. Each evidence mark retains its or
 - Maven `VersionRange` reads a bare version as a soft recommendation that matches everything, so it is not a drop-in reader for data where a bare version means an exact one. [recalled]
 - Twilight Forest's `AbstractTrophyBlock.use` always consumes the click, so an item's `useOn` never runs on a trophy unless the player sneaks. [recalled]
 - GeckoLib 5.4 runs `PerBoneRender` tasks after `RenderUtil.transformToBone`, which ends at the bone's pivot; GeckoLib 5.2 gave them the bone's frame at the model origin. A pose set in a renderer's `preRenderPass` (such as a model scale) is included. [GeckoLib source; tested on 1.21.11]
+
+## For modkit
+
+- 1.21.11: `ValueInput.lookup()` and `LevelBasedPermissionSet.ALL` are deprecated on common's compile classpath; Forge 61.1.5 marks `DistExecutor` and the events' `getBus(BusGroup)` for removal; NeoForge 21.11.48 marks `Blocks.registerBlock(String, Function, Properties)` for removal. Each still compiles for its loader in this checkout and is retained with a local suppression. [compiled: deprecation and removal warnings]

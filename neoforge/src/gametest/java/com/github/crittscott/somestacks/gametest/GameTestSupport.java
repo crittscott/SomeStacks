@@ -21,9 +21,12 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 /**
  * NeoForge-native scaffolding for the GameTests: {@code ResourceHandler} capability access through
@@ -77,24 +80,28 @@ public final class GameTestSupport {
     }
 
     public static ResourceHandler<ItemResource> capability(BlockEntity blockEntity) {
-        ResourceHandler<ItemResource> handler = handlerOn(blockEntity, null);
-        GameTestScaffold.check(
-                handler != null,
+        return Objects.requireNonNull(
+                handlerOn(blockEntity, null),
                 "Missing item-resource capability at " + blockEntity.getBlockPos());
-        return handler;
     }
 
     /**
      * Whether the whole-run item handler is exposed on {@code side}; {@code null} is the sideless
      * query.
      */
-    public static boolean capabilityPresent(BlockEntity blockEntity, Direction side) {
+    public static boolean capabilityPresent(BlockEntity blockEntity, @Nullable Direction side) {
         return handlerOn(blockEntity, side) != null;
     }
 
+    // A null side asks NeoForge for the unsided item handler, which the block capability supports;
+    // its generic context parameter carries no nullability NullAway can read.
+    @Nullable
+    @SuppressWarnings("NullAway")
     private static ResourceHandler<ItemResource> handlerOn(
-            BlockEntity blockEntity, Direction side) {
-        return ((ServerLevel) blockEntity.getLevel())
+            BlockEntity blockEntity, @Nullable Direction side) {
+        return Objects.requireNonNull(
+                        (ServerLevel) blockEntity.getLevel(),
+                        "Fixture block entity is not in a level")
                 .getCapability(
                         Capabilities.Item.BLOCK,
                         blockEntity.getBlockPos(),

@@ -50,6 +50,9 @@ public final class ForgeClientSetup {
      * subscribes the renderer, key, and reload-listener registrations to the mod bus, and hands
      * join, disconnect, and shutdown to {@link SomeStacksClient}.
      */
+    // Forge 61 still delivers these client registration events on the mod bus group through
+    // getBus(BusGroup), the registration form this setup keeps for them.
+    @SuppressWarnings("removal")
     public static void init(BusGroup modBus) {
         ForgeClientEvents.init();
         EntityRenderersEvent.RegisterRenderers.getBus(modBus)

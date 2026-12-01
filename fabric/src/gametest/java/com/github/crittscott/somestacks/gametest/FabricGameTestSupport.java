@@ -9,6 +9,8 @@ import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ClientInformation;
@@ -22,9 +24,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 /**
  * Fabric-native scaffolding for the GameTests: the namespaced template name, Transfer API storage
@@ -66,22 +71,34 @@ public final class FabricGameTestSupport {
     }
 
     /**
+     * The storage {@link ItemStorage#SIDED} finds for {@code blockEntity} from {@code side}, or
+     * from no particular side when {@code side} is null; null when none is registered.
+     */
+    // ItemStorage.SIDED takes a null side for a query from no particular side.
+    @Nullable
+    @SuppressWarnings("NullAway")
+    public static Storage<ItemVariant> sidedStorage(
+            BlockEntity blockEntity, @Nullable Direction side) {
+        return ItemStorage.SIDED.find(
+                (ServerLevel)
+                        Objects.requireNonNull(
+                                blockEntity.getLevel(), "placed block entity's level"),
+                blockEntity.getBlockPos(),
+                blockEntity.getBlockState(),
+                blockEntity,
+                side);
+    }
+
+    /**
      * The registered whole-run storage for {@code blockEntity}, queried the way an external
      * automation caller would: through {@link ItemStorage#SIDED}, not the block entity directly.
      */
-    @SuppressWarnings("unchecked")
     public static SlottedStorage<ItemVariant> storage(BlockEntity blockEntity) {
-        Storage<ItemVariant> storage =
-                ItemStorage.SIDED.find(
-                        (ServerLevel) blockEntity.getLevel(),
-                        blockEntity.getBlockPos(),
-                        blockEntity.getBlockState(),
-                        blockEntity,
-                        null);
-        GameTestScaffold.check(
-                storage instanceof SlottedStorage,
-                "Missing item storage at " + blockEntity.getBlockPos());
-        return (SlottedStorage<ItemVariant>) storage;
+        if (sidedStorage(blockEntity, null) instanceof SlottedStorage<ItemVariant> storage) {
+            return storage;
+        }
+        throw new GameTestAssertException(
+                Component.literal("Missing item storage at " + blockEntity.getBlockPos()), 0);
     }
 
     /**

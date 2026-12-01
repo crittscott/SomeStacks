@@ -21,6 +21,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 
+import javax.annotation.Nullable;
+
 /**
  * Provider-backed checks through the required Common Protection API, with a test provider
  * installed.
@@ -42,19 +44,28 @@ public final class ProtectionApiGameTests {
 
                     @Override
                     public boolean canPlaceBlock(
-                            Level level, BlockPos pos, GameProfile profile, Player player) {
+                            Level level,
+                            BlockPos pos,
+                            GameProfile profile,
+                            @Nullable Player player) {
                         return ProtectionGameTests.consult(level, pos, player);
                     }
 
                     @Override
                     public boolean canInteractBlock(
-                            Level level, BlockPos pos, GameProfile profile, Player player) {
+                            Level level,
+                            BlockPos pos,
+                            GameProfile profile,
+                            @Nullable Player player) {
                         return ProtectionGameTests.consult(level, pos, player);
                     }
 
                     @Override
                     public boolean canBreakBlock(
-                            Level level, BlockPos pos, GameProfile profile, Player player) {
+                            Level level,
+                            BlockPos pos,
+                            GameProfile profile,
+                            @Nullable Player player) {
                         return true;
                     }
                 });

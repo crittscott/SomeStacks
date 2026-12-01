@@ -411,11 +411,13 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
 <li>
 <section class="detail" id="growBlock(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape,java.lang.Class)">
 <h3>growBlock</h3>
-<div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="StackRun.html" title="type parameter in StackRun">BE</a></span>&nbsp;<span class="element-name">growBlock</span><wbr><span class="parameters">(@Nullable
+<div class="member-signature"><span class="annotations">@Nullable
+</span><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="StackRun.html" title="type parameter in StackRun">BE</a></span>&nbsp;<span class="element-name">growBlock</span><wbr><span class="parameters">(@Nullable
  net.minecraft.server.level.ServerPlayer&nbsp;actor,
  net.minecraft.world.phys.shapes.VoxelShape&nbsp;finalCollision,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;<a href="StackRun.html" title="type parameter in StackRun">BE</a>&gt;&nbsp;entityClass)</span></div>
-<div class="block">Installs checked headroom; subclasses retain collision rules and batching policy.</div>
+<div class="block">Installs checked headroom; subclasses retain collision rules and batching policy. Returns
+ null when the placement is refused.</div>
 </section>
 </li>
 <li>

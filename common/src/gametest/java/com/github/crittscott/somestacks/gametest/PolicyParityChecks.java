@@ -60,14 +60,17 @@ public final class PolicyParityChecks {
             try {
                 ServerConfig.install(
                         new ServerConfig.Backend() {
+                            @Override
                             public ServerConfig.Settings loadFor(MinecraftServer server) {
                                 return withMods(original, excessive);
                             }
 
+                            @Override
                             public ServerConfig.Settings reload() {
                                 return withMods(original, excessive);
                             }
 
+                            @Override
                             public boolean save(ServerConfig.Settings policy) {
                                 return true;
                             }
@@ -79,6 +82,9 @@ public final class PolicyParityChecks {
                 ServerConfig.install(backend);
             }
             var server = helper.getLevel().getServer();
+            // LevelBasedPermissionSet.ALL is the permission-zero set 1.21.11 still offers for a
+            // command source, so every help topic is checked as an ordinary player reaches it.
+            @SuppressWarnings("deprecation")
             var source =
                     server.createCommandSourceStack()
                             .withPermission(

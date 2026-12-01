@@ -42,7 +42,7 @@ public class SinglesStackBE extends StackBlockEntity {
 
     public static final String TAG_CUBE_ROTATIONS = "CubeRotations";
 
-    private VoxelShape cachedShape = null;
+    @Nullable private VoxelShape cachedShape = null;
     private int cachedShapeRotation = -1;
     private int[] cubeRotations = new int[SLOTS];
 
@@ -182,6 +182,7 @@ public class SinglesStackBE extends StackBlockEntity {
      * the cache. Shape queries occur frequently enough that they must not rebuild it
      * unconditionally.
      */
+    @Override
     public VoxelShape getCachedShape() {
         int blockRotation = getRotation();
         if (cachedShape == null || cachedShapeRotation != blockRotation) {
@@ -222,6 +223,8 @@ public class SinglesStackBE extends StackBlockEntity {
      * @param actor the player structural cleanup is attributed to, or null for automation
      * @return the extracted item, or empty when the cell held nothing
      */
+    // Extraction runs on the server against a placed stack, whose level is its live ServerLevel.
+    @SuppressWarnings("NullAway")
     public ItemStack extractAt(int index, @Nullable ServerPlayer actor) {
         ServerLevel serverLevel = (ServerLevel) level;
         int column = SinglesCubeIdx.columnFromIndex(index);
@@ -247,6 +250,8 @@ public class SinglesStackBE extends StackBlockEntity {
      * Whether the index names an empty cell supported in its visual column, including across the
      * rotation-aware seam with the Singles block below.
      */
+    // Deposit checks query a placed stack, whose level is set.
+    @SuppressWarnings("NullAway")
     public boolean canDepositAt(int index) {
         return items.getStackInSlot(index).isEmpty()
                 && SinglesCubeIdx.isGrounded(

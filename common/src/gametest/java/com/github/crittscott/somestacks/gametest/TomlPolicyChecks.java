@@ -24,6 +24,19 @@ public final class TomlPolicyChecks {
     private TomlPolicyChecks() {}
 
     /**
+     * Deletes the named scratch files on close, so a cleanup failure is attached to a check failure
+     * rather than replacing it.
+     */
+    private record ScratchFiles(List<Path> paths) implements AutoCloseable {
+        @Override
+        public void close() throws IOException {
+            for (Path path : paths) {
+                Files.deleteIfExists(path);
+            }
+        }
+    }
+
+    /**
      * The TOML policy file is written with explanations and ranges, parses malformed fields
      * independently, clamps numbers, round-trips a custom policy, and a world JSON policy from the
      * preceding release migrates to TOML with an archive. To reproduce in-game: on Fabric, edit
@@ -33,6 +46,8 @@ public final class TomlPolicyChecks {
      * world and start it: a world TOML with the same values appears and the JSON is kept as {@code
      * somestacks-server.json.migrated}.
      */
+    // The scratch resource only deletes the fixture files on close; the body never reads it.
+    @SuppressWarnings("try")
     public static void tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper helper) {
         ServerConfig.Settings defaults = ServerConfig.defaults();
         Path directory =
@@ -43,7 +58,7 @@ public final class TomlPolicyChecks {
         Path toml = directory.resolve("somestacks-toml-persistence-gametest.toml");
         Path json = directory.resolve("somestacks-toml-persistence-gametest.json");
         Path archive = json.resolveSibling(json.getFileName() + ".migrated");
-        try {
+        try (ScratchFiles scratch = new ScratchFiles(List.of(toml, json, archive))) {
             Files.createDirectories(directory);
             Files.deleteIfExists(toml);
             Files.deleteIfExists(json);
@@ -154,19 +169,9 @@ public final class TomlPolicyChecks {
                     17, persistence.read(defaults).maxPileHeight(), "JSON overrode existing TOML");
         } catch (IOException exception) {
             throw new GameTestAssertException(
-                    Component.literal("Could not prepare TOML persistence fixtures: " + exception),
+                    Component.literal(
+                            "Could not prepare or remove TOML persistence fixtures: " + exception),
                     0);
-        } finally {
-            try {
-                Files.deleteIfExists(toml);
-                Files.deleteIfExists(json);
-                Files.deleteIfExists(archive);
-            } catch (IOException exception) {
-                throw new GameTestAssertException(
-                        Component.literal(
-                                "Could not delete TOML persistence fixtures: " + exception),
-                        0);
-            }
         }
         helper.succeed();
     }

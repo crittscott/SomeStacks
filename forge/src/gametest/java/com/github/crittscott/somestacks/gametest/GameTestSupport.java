@@ -73,6 +73,9 @@ public final class GameTestSupport {
     }
 
     public static IItemHandler capability(BlockEntity blockEntity) {
+        // LazyOptional.orElse takes null as the fallback for an absent capability, which the check
+        // rejects before the handler is returned.
+        @SuppressWarnings("NullAway")
         IItemHandler handler =
                 blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
         GameTestScaffold.check(

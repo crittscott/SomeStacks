@@ -13,6 +13,8 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 
+import javax.annotation.Nullable;
+
 /**
  * The mod's payloads and their handler registration. Every packet class is shared; this binds the
  * shared {@code TYPE}/{@code STREAM_CODEC} pair to NeoForge's payload system.
@@ -25,7 +27,7 @@ import java.util.function.BiConsumer;
 public final class NeoForgeNetworking {
     private NeoForgeNetworking() {}
 
-    private static BiConsumer<ConfigSyncPkt, Player> clientReceiver;
+    @Nullable private static BiConsumer<ConfigSyncPkt, Player> clientReceiver;
 
     /** Installed once by {@code NeoForgeClientSetup} on the physical client. */
     public static void setClientReceiver(BiConsumer<ConfigSyncPkt, Player> receiver) {

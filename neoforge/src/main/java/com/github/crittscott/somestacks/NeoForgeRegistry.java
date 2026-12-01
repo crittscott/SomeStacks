@@ -55,18 +55,24 @@ public final class NeoForgeRegistry {
                                                             (StackBlockEntity) holder))
                                             .build());
 
+    // NeoForge 21.11 still accepts built Properties in registerBlock, which StackBlock supplies.
+    @SuppressWarnings("removal")
     public static final DeferredBlock<BarStackBlock> BAR_STACK_BLOCK =
             BLOCKS.registerBlock(
                     CommonRegistry.BAR_STACK_BLOCK.getPath(),
                     BarStackBlock::new,
                     StackBlock.barProperties());
 
+    // NeoForge 21.11 still accepts built Properties in registerBlock, which StackBlock supplies.
+    @SuppressWarnings("removal")
     public static final DeferredBlock<SinglesStackBlock> SINGLES_STACK_BLOCK =
             BLOCKS.registerBlock(
                     CommonRegistry.SINGLES_STACK_BLOCK.getPath(),
                     SinglesStackBlock::new,
                     StackBlock.singlesProperties());
 
+    // NeoForge 21.11 still accepts built Properties in registerBlock, which StackBlock supplies.
+    @SuppressWarnings("removal")
     public static final DeferredBlock<StorageStackBlock> STORAGE_STACK_BLOCK =
             BLOCKS.registerBlock(
                     CommonRegistry.STORAGE_STACK_BLOCK.getPath(),

@@ -54,7 +54,10 @@ public final class NeoForgeEditAuthority implements EditAuthority {
      * Under capture those side effects are held back and published only after the event allows the
      * placement.
      */
+    // PMD.UnusedAssignment: placing is a reentrancy guard; a nested place call reads it while this
+    // one runs, which PMD's flow analysis cannot see.
     @Override
+    @SuppressWarnings("PMD.UnusedAssignment")
     public boolean place(
             ServerPlayer placer,
             ServerLevel level,

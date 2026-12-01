@@ -20,6 +20,8 @@ public final class ModelMeasurement {
     private ModelMeasurement() {}
 
     /**
+     * What a measurement found about an item's drawn geometry.
+     *
      * @param flatProjectionAvailable whether the shared 2-D renderer can draw the geometry that
      *     produced these bounds
      * @param bounds the drawn geometry's bounds, or null when nothing was drawn

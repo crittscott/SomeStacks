@@ -56,6 +56,7 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.BiFunction;
@@ -144,11 +145,14 @@ public final class ClientCallbackChecks {
             return 1;
         } catch (RuntimeException failure) {
             if (client.player != null) {
-                client.player.displayClientMessage(
+                // A translatable component shows a null argument as text, so a message-less failure
+                // still reports.
+                @SuppressWarnings("NullAway")
+                Component failed =
                         Component.translatable(
                                 "somestacks_gametest.message.client_callback_failed",
-                                failure.getMessage()),
-                        false);
+                                failure.getMessage());
+                client.player.displayClientMessage(failed, false);
             }
             return 0;
         }
@@ -162,7 +166,11 @@ public final class ClientCallbackChecks {
                         ItemStack.CODEC
                                 .encodeStart(
                                         RegistryOps.create(
-                                                NbtOps.INSTANCE, client.level.registryAccess()),
+                                                NbtOps.INSTANCE,
+                                                Objects.requireNonNull(
+                                                                client.level,
+                                                                "client level of the loaded world")
+                                                        .registryAccess()),
                                         named)
                                 .getOrThrow();
         return encoded.getCompound("components").orElseThrow();
@@ -170,14 +178,18 @@ public final class ClientCallbackChecks {
 
     private static void checkClientUpdateIngress(
             Minecraft client, BlockHitResult hit, ClientUpdate update) {
-        var registries = client.level.registryAccess();
+        var level = Objects.requireNonNull(client.level, "client level of the loaded world");
+        var registries = level.registryAccess();
         for (BlockType type : BlockType.values()) {
             var state = type.getBlock().defaultBlockState();
             StackBlockEntity be =
                     (StackBlockEntity)
-                            ((StackBlock) type.getBlock()).newBlockEntity(hit.getBlockPos(), state);
+                            Objects.requireNonNull(
+                                    ((StackBlock) type.getBlock())
+                                            .newBlockEntity(hit.getBlockPos(), state),
+                                    "scratch stack block entity");
             be.getItems().setStackInSlot(0, new ItemStack(Items.STONE));
-            be.setLevel(client.level);
+            be.setLevel(level);
             CompoundTag valid = be.getUpdateTag(registries);
             valid.put("components", namedComponents(client, "original"));
             update.load(be, valid, true);
@@ -211,9 +223,12 @@ public final class ClientCallbackChecks {
                             baseline,
                             be.saveWithoutMetadata(registries),
                             "Rejected native update changed state for " + type + " / " + initial);
+                    // The prepared presentation is an opaque object; only the very same one proves
+                    // it was kept.
+                    @SuppressWarnings("ReferenceEquality")
+                    boolean kept = be.renderCache() == cached;
                     GameTestScaffold.check(
-                            be.renderCache() == cached,
-                            "Rejected native update discarded prepared presentation");
+                            kept, "Rejected native update discarded prepared presentation");
                 }
             }
             StackItemStorage replacement = new StackItemStorage(be.getItems().getSlots());
@@ -240,38 +255,48 @@ public final class ClientCallbackChecks {
     }
 
     private static void checkBarPresentationCache(Minecraft client, BlockHitResult hit) {
+        var level = Objects.requireNonNull(client.level, "client level of the loaded world");
+        var player = Objects.requireNonNull(client.player, "local player in the loaded world");
         BarStackBE bars =
                 new BarStackBE(
                         hit.getBlockPos(), CommonRegistry.barStackBlock().defaultBlockState());
         bars.getItems().setStackInSlot(0, new ItemStack(Items.RESIN_BRICK));
-        bars.setLevel(client.level);
+        bars.setLevel(level);
+        // BarStackBER's constructor ignores its provider context.
+        @SuppressWarnings("NullAway")
         var renderer = new BarStackBER(null);
         var state = renderer.createRenderState();
-        renderer.extractRenderState(bars, state, 0, client.player.getEyePosition(), null);
+        renderer.extractRenderState(bars, state, 0, player.getEyePosition(), null);
         Object first = bars.renderCache();
         GameTestScaffold.check(first != null, "Bar presentation was not cached");
-        renderer.extractRenderState(bars, state, 0, client.player.getEyePosition(), null);
-        GameTestScaffold.check(
-                first == bars.renderCache(), "Bar presentation rebuilt without changes");
+        renderer.extractRenderState(bars, state, 0, player.getEyePosition(), null);
+        // Reuse means the very same cached presentation object, not an equal rebuild.
+        @SuppressWarnings("ReferenceEquality")
+        boolean reused = first == bars.renderCache();
+        GameTestScaffold.check(reused, "Bar presentation rebuilt without changes");
         CubeRenderHelper.onResourceReload();
-        renderer.extractRenderState(bars, state, 0, client.player.getEyePosition(), null);
+        renderer.extractRenderState(bars, state, 0, player.getEyePosition(), null);
+        // A rebuild replaces the cached presentation object; identity tells it from the old one.
+        @SuppressWarnings("ReferenceEquality")
+        boolean rebuilt = first != bars.renderCache();
+        GameTestScaffold.check(rebuilt, "Bar presentation survived resource invalidation");
+        var update = bars.getUpdateTag(level.registryAccess());
         GameTestScaffold.check(
-                first != bars.renderCache(), "Bar presentation survived resource invalidation");
-        var update = bars.getUpdateTag(client.level.registryAccess());
-        GameTestScaffold.check(
-                bars.loadClientUpdate(update, client.level.registryAccess()),
+                bars.loadClientUpdate(update, level.registryAccess()),
                 "Valid Bar update was rejected");
         GameTestScaffold.check(
                 bars.renderCache() == null, "Bar presentation survived an inventory update");
-        renderer.extractRenderState(bars, state, 0, client.player.getEyePosition(), null);
+        renderer.extractRenderState(bars, state, 0, player.getEyePosition(), null);
         GameTestScaffold.check(
                 bars.renderCache() != null, "Bar presentation did not rebuild after update");
     }
 
     private static void checkRendering(Minecraft client, BlockHitResult hit) {
+        var level = Objects.requireNonNull(client.level, "client level of the loaded world");
+        var player = Objects.requireNonNull(client.player, "local player in the loaded world");
         ItemStack stone = new ItemStack(Items.STONE);
         ItemCapture captured =
-                ItemCapture.capture(stone, ItemDisplayContext.FIXED, client.level, new PoseStack());
+                ItemCapture.capture(stone, ItemDisplayContext.FIXED, level, new PoseStack());
         var quads = captured.quads();
         var bounds = captured.bounds();
         GameTestScaffold.check(
@@ -287,7 +312,7 @@ public final class ClientCallbackChecks {
                 ItemCapture.capture(
                         new ItemStack(Items.CHEST),
                         ItemDisplayContext.FIXED,
-                        client.level,
+                        level,
                         new PoseStack());
         GameTestScaffold.check(
                 special.hasSpecialGeometry(), "Chest special geometry was treated as flat art");
@@ -311,9 +336,9 @@ public final class ClientCallbackChecks {
                 0,
                 CubeRenderHelper.STORAGE_CELL_RENDER_SCALE,
                 index -> 0,
-                client.level,
+                level,
                 hit.getBlockPos(),
-                client.player.getEyePosition(),
+                player.getEyePosition(),
                 state);
         items.setStackInSlot(0, ItemStack.EMPTY);
         SubmitNodeStorage submitted = new SubmitNodeStorage();
@@ -329,9 +354,9 @@ public final class ClientCallbackChecks {
                 0,
                 CubeRenderHelper.STORAGE_CELL_RENDER_SCALE,
                 index -> 0,
-                client.level,
+                level,
                 hit.getBlockPos(),
-                client.player.getEyePosition(),
+                player.getEyePosition(),
                 state);
         SubmitNodeStorage empty = new SubmitNodeStorage();
         CubeRenderHelper.submitGridItems(state, new PoseStack(), empty);
@@ -441,7 +466,10 @@ public final class ClientCallbackChecks {
                 RenderProfile measured = ItemRenderOverrides.resolve(stone);
 
                 dispatcher.execute("ss item minecraft:stone 2d 1.5 0.25 0.5", new Object());
-                RenderProfile edited = ItemRenderOverrides.resolve(stone);
+                RenderProfile edited =
+                        Objects.requireNonNull(
+                                ItemRenderOverrides.resolve(stone),
+                                "Stone's edited render profile");
                 GameTestScaffold.check(
                         edited.mode() == RenderMode.TWO_D
                                 && edited.scale() == 1.5f
@@ -581,7 +609,10 @@ public final class ClientCallbackChecks {
     }
 
     private static RenderProfile profileOf(ItemRenderConfig config) {
-        return new RenderProfile(config.mode(), config.scale(), config.offset());
+        return new RenderProfile(
+                Objects.requireNonNull(config.mode(), "fixture config mode"),
+                Objects.requireNonNull(config.scale(), "fixture config scale"),
+                Objects.requireNonNull(config.offset(), "fixture config offset"));
     }
 
     /**
@@ -589,6 +620,8 @@ public final class ClientCallbackChecks {
      * gui the item model in the FIXED or GUI context, and block the block model.
      */
     private static void checkRenderModes(Minecraft client, BlockHitResult hit, ItemStack stone) {
+        var level = Objects.requireNonNull(client.level, "client level of the loaded world");
+        var player = Objects.requireNonNull(client.player, "local player in the loaded world");
         Identifier id = BuiltInRegistries.ITEM.getKey(stone.getItem());
         ItemRenderConfig priorUser = ItemRenderOverrides.userOverride(id);
         try {
@@ -605,9 +638,9 @@ public final class ClientCallbackChecks {
                         0,
                         CubeRenderHelper.STORAGE_CELL_RENDER_SCALE,
                         index -> 0,
-                        client.level,
+                        level,
                         hit.getBlockPos(),
-                        client.player.getEyePosition(),
+                        player.getEyePosition(),
                         state);
                 RecordingSubmits submits = new RecordingSubmits();
                 CubeRenderHelper.submitGridItems(state, new PoseStack(), submits);
@@ -649,15 +682,19 @@ public final class ClientCallbackChecks {
      * detached from the world, so the aimed block is unaffected.
      */
     private static void checkBarRendering(Minecraft client, BlockHitResult hit) {
+        var level = Objects.requireNonNull(client.level, "client level of the loaded world");
+        var player = Objects.requireNonNull(client.player, "local player in the loaded world");
         BarStackBE bars =
                 new BarStackBE(
                         hit.getBlockPos(), CommonRegistry.barStackBlock().defaultBlockState());
         bars.getItems().setStackInSlot(0, new ItemStack(Items.IRON_INGOT));
         bars.getItems().setStackInSlot(BarCubeIdx.LAYER_SIZE, new ItemStack(Items.IRON_INGOT));
-        bars.setLevel(client.level);
+        bars.setLevel(level);
+        // BarStackBER's constructor ignores its provider context.
+        @SuppressWarnings("NullAway")
         BarStackBER renderer = new BarStackBER(null);
         BarStackBER.BarRenderState state = renderer.createRenderState();
-        renderer.extractRenderState(bars, state, 0.0f, client.player.getEyePosition(), null);
+        renderer.extractRenderState(bars, state, 0.0f, player.getEyePosition(), null);
         bars.getItems().setStackInSlot(0, ItemStack.EMPTY);
         bars.getItems().setStackInSlot(BarCubeIdx.LAYER_SIZE, ItemStack.EMPTY);
 
@@ -667,7 +704,7 @@ public final class ClientCallbackChecks {
                 submitted.otherSubmitted(),
                 "Prepared bars read the emptied inventory during submission");
 
-        renderer.extractRenderState(bars, state, 0.0f, client.player.getEyePosition(), null);
+        renderer.extractRenderState(bars, state, 0.0f, player.getEyePosition(), null);
         RecordingSubmits empty = new RecordingSubmits();
         renderer.submit(state, new PoseStack(), empty, new CameraRenderState());
         GameTestScaffold.check(

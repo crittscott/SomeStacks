@@ -10,6 +10,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
 
+import javax.annotation.Nullable;
+
 /** The active loader's paths, networking, and world-edit services. */
 public final class PlatformServices {
     /** All required services supplied together by the selected loader. */
@@ -30,7 +32,7 @@ public final class PlatformServices {
         EditAuthority editAuthority();
     }
 
-    private static Backend backend;
+    @Nullable private static Backend backend;
 
     private PlatformServices() {}
 

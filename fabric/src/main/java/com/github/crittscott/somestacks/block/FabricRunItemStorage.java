@@ -75,7 +75,10 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
         };
     }
 
+    // The growth query scope only coalesces the sweep's automation permission queries until it
+    // closes; the body never reads it.
     @Override
+    @SuppressWarnings("try")
     public long insert(ItemVariant resource, long maxAmount, TransactionContext transaction) {
         StoragePreconditions.notBlankNotNegative(resource, maxAmount);
         FabricRunItemStorage ledger = ledger();
@@ -108,7 +111,10 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
         StackRunItemAccess access = blockEntity.itemRun();
         if (access instanceof StackRun<?> run) {
             StackBlockEntity base = run.baseBlockEntity();
-            if (base == blockEntity) return this;
+            // The ledger belongs to the run's very live bottom block entity.
+            @SuppressWarnings("ReferenceEquality")
+            boolean isBase = base == blockEntity;
+            if (isBase) return this;
             return FabricRegistry.itemStorage(base);
         }
         return this;
@@ -169,6 +175,9 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
         }
     }
 
+    // Called only from stage and onFinalCommit; a slot stages a change only after insert or
+    // extract found a server run, and the commit replays those changes on the server.
+    @SuppressWarnings("NullAway")
     private StackRunItemAccess run() {
         return blockEntity.itemRun();
     }
@@ -222,8 +231,8 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
             StoragePreconditions.notBlankNotNegative(resource, maxAmount);
             if (maxAmount == 0
                     || RunEdit.isInProgress()
-                    || run() == null
-                    || isStructural() && !changes.mayExtract(slot)) return 0;
+                    || blockEntity.itemRun() == null
+                    || (isStructural() && !changes.mayExtract(slot))) return 0;
 
             ItemStack current = currentStack(slot);
             if (current.isEmpty() || !resource.matches(current)) {

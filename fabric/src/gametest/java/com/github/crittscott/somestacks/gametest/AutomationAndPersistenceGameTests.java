@@ -1,5 +1,6 @@
 package com.github.crittscott.somestacks.gametest;
 
+import static com.github.crittscott.somestacks.gametest.FabricGameTestSupport.sidedStorage;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.ORIGIN;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.check;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeBar;
@@ -11,13 +12,8 @@ import com.github.crittscott.somestacks.block.SinglesStackBE;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
-import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
  * The automation surface and the saved state behind it: the whole-run storage exposed on every
@@ -44,15 +40,6 @@ public final class AutomationAndPersistenceGameTests {
         check(sidedStorage(singles, null) != null, "Singles storage missing on null side");
         check(sidedStorage(bar, null) != null, "Bar storage missing on null side");
         helper.succeed();
-    }
-
-    private static Storage<ItemVariant> sidedStorage(BlockEntity blockEntity, Direction side) {
-        return ItemStorage.SIDED.find(
-                (ServerLevel) blockEntity.getLevel(),
-                blockEntity.getBlockPos(),
-                blockEntity.getBlockState(),
-                blockEntity,
-                side);
     }
 
     /** See {@link AutomationChecks#singleBlocksAdvertiseConfiguredHeadroom}. */

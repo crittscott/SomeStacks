@@ -31,6 +31,9 @@ public class SomeStacksForge {
 
     private final ForgePlatformServices platform = new ForgePlatformServices();
 
+    // Forge 61 still offers DistExecutor for the side-gated client setup call, whose nested
+    // supplier keeps ForgeClientSetup unloaded on a dedicated server.
+    @SuppressWarnings("removal")
     public SomeStacksForge(FMLJavaModLoadingContext context) {
         BusGroup modBus = context.getModBusGroup();
         PlatformServices.install(platform);
