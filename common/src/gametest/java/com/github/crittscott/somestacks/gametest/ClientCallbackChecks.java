@@ -47,6 +47,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -161,7 +162,10 @@ public final class ClientCallbackChecks {
             var state = type.getBlock().defaultBlockState();
             StackBlockEntity be =
                     (StackBlockEntity)
-                            ((StackBlock) type.getBlock()).newBlockEntity(hit.getBlockPos(), state);
+                            Objects.requireNonNull(
+                                    ((StackBlock) type.getBlock())
+                                            .newBlockEntity(hit.getBlockPos(), state),
+                                    "Stack block created no block entity for " + type);
             be.getItems().setStackInSlot(0, new ItemStack(Items.STONE));
             be.setLevel(client.level);
             CompoundTag valid = be.getUpdateTag(registries);
@@ -197,9 +201,11 @@ public final class ClientCallbackChecks {
                             baseline,
                             be.saveWithoutMetadata(registries),
                             "Rejected native update changed state for " + type + " / " + initial);
+                    // The same prepared presentation object must remain; a rebuilt one would not.
+                    @SuppressWarnings("ReferenceEquality")
+                    boolean cacheKept = be.renderCache() == cached;
                     GameTestScaffold.check(
-                            be.renderCache() == cached,
-                            "Rejected native update discarded prepared presentation");
+                            cacheKept, "Rejected native update discarded prepared presentation");
                 }
             }
             StackItemStorage replacement = new StackItemStorage(be.getItems().getSlots());
@@ -235,6 +241,8 @@ public final class ClientCallbackChecks {
                         hit.getBlockPos(), CommonRegistry.barStackBlock().defaultBlockState());
         bars.getItems().setStackInSlot(0, new ItemStack(Items.RESIN_BRICK));
         bars.setLevel(client.level);
+        // BarStackBER's constructor ignores its context; the headless check has none to pass.
+        @SuppressWarnings("NullAway")
         BarStackBER renderer = new BarStackBER(null);
         try (ByteBufferBuilder scratch = new ByteBufferBuilder(4096)) {
             MultiBufferSource buffers = MultiBufferSource.immediate(scratch);
@@ -252,12 +260,16 @@ public final class ClientCallbackChecks {
             Object first = bars.renderCache();
             GameTestScaffold.check(first != null, "Bar presentation was not cached");
             frame.run();
-            GameTestScaffold.check(
-                    first == bars.renderCache(), "Bar presentation rebuilt without changes");
+            // The cached presentation object must be reused, not merely rebuilt equal.
+            @SuppressWarnings("ReferenceEquality")
+            boolean reused = first == bars.renderCache();
+            GameTestScaffold.check(reused, "Bar presentation rebuilt without changes");
             CubeRenderHelper.onResourceReload();
             frame.run();
-            GameTestScaffold.check(
-                    first != bars.renderCache(), "Bar presentation survived resource invalidation");
+            // Invalidation must replace the cached presentation object with a new one.
+            @SuppressWarnings("ReferenceEquality")
+            boolean rebuilt = first != bars.renderCache();
+            GameTestScaffold.check(rebuilt, "Bar presentation survived resource invalidation");
             var update = bars.getUpdateTag(client.level.registryAccess());
             GameTestScaffold.check(
                     bars.loadClientUpdate(update, client.level.registryAccess()),
@@ -305,7 +317,10 @@ public final class ClientCallbackChecks {
                 RenderProfile measured = ItemRenderOverrides.resolve(stone);
 
                 dispatcher.execute("ss item minecraft:stone 2d 1.5 0.25 0.5", new Object());
-                RenderProfile edited = ItemRenderOverrides.resolve(stone);
+                RenderProfile edited =
+                        Objects.requireNonNull(
+                                ItemRenderOverrides.resolve(stone),
+                                "Edited stone has no render profile");
                 GameTestScaffold.check(
                         edited.mode() == RenderMode.TWO_D
                                 && edited.scale() == 1.5f
@@ -490,7 +505,10 @@ public final class ClientCallbackChecks {
     }
 
     private static RenderProfile profileOf(ItemRenderConfig config) {
-        return new RenderProfile(config.mode(), config.scale(), config.offset());
+        return new RenderProfile(
+                Objects.requireNonNull(config.mode(), "Fixture config sets a mode"),
+                Objects.requireNonNull(config.scale(), "Fixture config sets a scale"),
+                Objects.requireNonNull(config.offset(), "Fixture config sets an offset"));
     }
 
     private static Map<?, ItemRenderConfig> readUserFile(Path file) throws IOException {

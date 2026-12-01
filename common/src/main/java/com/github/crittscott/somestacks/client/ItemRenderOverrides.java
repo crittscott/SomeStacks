@@ -133,6 +133,9 @@ public class ItemRenderOverrides
         private final Map<ResourceLocation, ItemRenderConfig> savedBundled =
                 new HashMap<>(CONFIG_MAP);
 
+        // The override layers are process-wide, so a sandbox redirects them for its lifetime and
+        // close restores the paths it saved.
+        @SuppressWarnings("StaticAssignmentInConstructor")
         public Sandbox(Path directory) {
             userFile = directory.resolve("item_overrides.json");
             generatedDir = directory.resolve("generated_overrides");

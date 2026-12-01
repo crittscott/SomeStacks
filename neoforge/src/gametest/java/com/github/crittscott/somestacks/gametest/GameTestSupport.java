@@ -11,7 +11,10 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.items.IItemHandler;
 
+import java.util.Objects;
 import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 /**
  * NeoForge-native scaffolding for the GameTests: {@code IItemHandler} capability access through
@@ -54,19 +57,23 @@ public final class GameTestSupport {
         IItemHandler handler = handlerOn(blockEntity, null);
         GameTestScaffold.check(
                 handler != null, "Missing item-handler capability at " + blockEntity.getBlockPos());
-        return handler;
+        return Objects.requireNonNull(
+                handler, "Missing item-handler capability at " + blockEntity.getBlockPos());
     }
 
     /**
      * Whether the whole-run item handler is exposed on {@code side}; {@code null} is the sideless
      * query.
      */
-    public static boolean capabilityPresent(BlockEntity blockEntity, Direction side) {
+    public static boolean capabilityPresent(BlockEntity blockEntity, @Nullable Direction side) {
         return handlerOn(blockEntity, side) != null;
     }
 
-    private static IItemHandler handlerOn(BlockEntity blockEntity, Direction side) {
-        return ((ServerLevel) blockEntity.getLevel())
+    @Nullable
+    private static IItemHandler handlerOn(BlockEntity blockEntity, @Nullable Direction side) {
+        return ((ServerLevel)
+                        Objects.requireNonNull(
+                                blockEntity.getLevel(), "Capability block entity has no level"))
                 .getCapability(
                         Capabilities.ItemHandler.BLOCK,
                         blockEntity.getBlockPos(),

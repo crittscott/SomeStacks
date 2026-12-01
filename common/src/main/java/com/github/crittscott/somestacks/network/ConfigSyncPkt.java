@@ -85,12 +85,12 @@ public record ConfigSyncPkt(
                     || !ServerConfig.isValidNamespace(namespace)) {
                 SomeStacksCommon.LOGGER.warn(
                         "Ignoring invalid {} namespace '{}' in client policy", label, entry);
-            } else if (result.contains(namespace)) {
-                continue;
-            } else if (result.size() < MAX_NAMESPACES) {
-                result.add(namespace);
-            } else {
-                omitted = true;
+            } else if (!result.contains(namespace)) {
+                if (result.size() < MAX_NAMESPACES) {
+                    result.add(namespace);
+                } else {
+                    omitted = true;
+                }
             }
         }
         if (omitted)

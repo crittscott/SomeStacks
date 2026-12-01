@@ -14,6 +14,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.annotation.Nullable;
+
 /**
  * Loader-managed server configuration exposed as one immutable common policy snapshot. The spec is
  * built from {@link ServerConfig}'s declaration of sections and settings.
@@ -21,8 +23,8 @@ import java.util.Map;
 public final class NeoForgeServerConfig implements ServerConfig.Backend {
     public static final NeoForgeServerConfig INSTANCE = new NeoForgeServerConfig();
 
-    private ModConfig loadedConfig;
-    private volatile MinecraftServer runningServer;
+    @Nullable private ModConfig loadedConfig;
+    @Nullable private volatile MinecraftServer runningServer;
     public final ModConfigSpec spec;
     private final Map<Setting, ModConfigSpec.ConfigValue<?>> values = new EnumMap<>(Setting.class);
 
@@ -65,13 +67,20 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
     }
 
     private void onConfigChanged(ModConfig config) {
-        if (config.getSpec() != spec) return;
+        // A config event belongs to this backend only when it carries this very spec object.
+        @SuppressWarnings("ReferenceEquality")
+        boolean ownSpec = config.getSpec() == spec;
+        if (!ownSpec) return;
         loadedConfig = config;
         if (ServerConfig.backend() != this) return;
         MinecraftServer server = runningServer;
         if (server != null) {
             server.execute(() -> {
-                if (runningServer == server) SomeStacksServer.reloadPolicy(server);
+                // The live server captured here must still be the running one; identity is the
+                // meaning.
+                @SuppressWarnings("ReferenceEquality")
+                boolean stillRunning = runningServer == server;
+                if (stillRunning) SomeStacksServer.reloadPolicy(server);
             });
         }
     }
@@ -94,18 +103,23 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
         onConfigChanged(event.getConfig());
     }
 
+    // Read only after the loader's Loading event recorded this spec's loaded server config file.
+    @SuppressWarnings("NullAway")
     public Path path() {
         return loadedConfig.getFullPath();
     }
 
     /** Reads the values published by the loader's load/reload lifecycle. */
+    // The constructor defines a value for every setting, since every setting belongs to a section.
+    @SuppressWarnings("NullAway")
     @Override
     public ServerConfig.Settings reload() {
         return Settings.from(setting -> values.get(setting).get());
     }
 
+    // The constructor defines a value for every setting, since every setting belongs to a section.
     @Override
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "NullAway"})
     public boolean save(ServerConfig.Settings settings) {
         for (Setting setting : Setting.values()) {
             ((ModConfigSpec.ConfigValue<Object>) values.get(setting)).set(setting.get(settings));

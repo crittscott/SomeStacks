@@ -31,6 +31,8 @@ public class SomeStacksForge {
 
     private final ForgePlatformServices platform = new ForgePlatformServices();
 
+    // Forge for 1.21.8 still ships DistExecutor; the client-only setup stays behind it.
+    @SuppressWarnings("removal")
     public SomeStacksForge(FMLJavaModLoadingContext context) {
         BusGroup modBus = context.getModBusGroup();
         PlatformServices.install(platform);

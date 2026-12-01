@@ -36,7 +36,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
     private final List<RunSlot> slotViews = new ArrayList<>();
 
     /** First live value observed for each touched slot. */
-    private LinkedHashMap<Integer, ItemStack> originals = new LinkedHashMap<>();
+    private Map<Integer, ItemStack> originals = new LinkedHashMap<>();
 
     /** Latest transaction-visible value for each touched slot. */
     private Map<Integer, ItemStack> staged = new HashMap<>();
@@ -89,6 +89,9 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
         };
     }
 
+    // The growth query only shares automation's growth permission across the sweep and ends it on
+    // close; the body never reads it.
+    @SuppressWarnings("try")
     @Override
     public long insert(ItemVariant resource, long maxAmount, TransactionContext transaction) {
         StoragePreconditions.notBlankNotNegative(resource, maxAmount);
@@ -122,7 +125,10 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
         StackRunItemAccess access = blockEntity.itemRun();
         if (access instanceof StackRun<?> run) {
             StackBlockEntity base = run.baseBlockEntity();
-            if (base == blockEntity) return this;
+            // The run's base is the very live block entity this adapter serves, or another one.
+            @SuppressWarnings("ReferenceEquality")
+            boolean isBase = base == blockEntity;
+            if (isBase) return this;
             return FabricRegistry.itemStorage(base);
         }
         return this;
@@ -214,6 +220,8 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
      * Staging already proved each step acceptable, so a step that moves a different amount means
      * the run changed underneath the transaction.
      */
+    // stage() records every touched slot in both maps, so each original has a staged value.
+    @SuppressWarnings("NullAway")
     @Override
     protected void onFinalCommit() {
         Map<Integer, ItemStack> committedOriginals = originals;
@@ -279,7 +287,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
         }
     }
 
-    private static LinkedHashMap<Integer, ItemStack> copyStacks(Map<Integer, ItemStack> source) {
+    private static Map<Integer, ItemStack> copyStacks(Map<Integer, ItemStack> source) {
         LinkedHashMap<Integer, ItemStack> copy = new LinkedHashMap<>();
         source.forEach((slot, stack) -> copy.put(slot, stack.copy()));
         return copy;
@@ -287,8 +295,8 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
 
     /** Transaction rollback state, including the structural-position restriction. */
     record State(
-            LinkedHashMap<Integer, ItemStack> originals,
-            LinkedHashMap<Integer, ItemStack> staged,
+            Map<Integer, ItemStack> originals,
+            Map<Integer, ItemStack> staged,
             int structuralExtractionSlot) {}
 
     private final class RunSlot implements SingleSlotStorage<ItemVariant> {
@@ -347,7 +355,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
                 return 0;
             }
             if (isStructural()
-                    && (structuralExtractionSlot >= 0 && structuralExtractionSlot != slot
+                    && ((structuralExtractionSlot >= 0 && structuralExtractionSlot != slot)
                             || otherSlotPending(slot))) {
                 return 0;
             }

@@ -32,6 +32,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
+import javax.annotation.Nullable;
+
 /**
  * The rules that keep a gesture from writing where it should not: build height, entity obstruction,
  * destination consultation, actor-preserving cleanup, and growth checks in simulation and commit.
@@ -60,13 +62,16 @@ public final class ProtectionGameTests {
         });
     }
 
-    static boolean consult(Level level, BlockPos pos, Player player) {
+    static boolean consult(Level level, BlockPos pos, @Nullable Player player) {
         PlacementProbe probe = PLACEMENT_PROBES.get(new TestTarget(level, pos));
         if (probe == null) return true;
         probe.invoked().set(true);
         probe.sawAir().set(level.getBlockState(pos).isAir());
         probe.actor().set(player);
-        return probe.result() == InteractionResult.PASS;
+        // The probe holds the shared InteractionResult.PASS constant when the query is allowed.
+        @SuppressWarnings("ReferenceEquality")
+        boolean allowed = probe.result() == InteractionResult.PASS;
+        return allowed;
     }
 
     /**
@@ -101,9 +106,11 @@ public final class ProtectionGameTests {
                             .getCount(),
                     "Denied growth remainder");
             check(probe.invoked().get(), "Automation skipped the placement query");
-            check(
-                    probe.actor().get() == WorldEdits.automationActor(helper.getLevel()),
-                    "Protection query lost the automation actor");
+            // The provider must be asked with the very live automation actor of this level.
+            @SuppressWarnings("ReferenceEquality")
+            boolean askedByActor =
+                    probe.actor().get() == WorldEdits.automationActor(helper.getLevel());
+            check(askedByActor, "Protection query lost the automation actor");
             check(probe.sawAir().get(), "Automation queried protection after placement");
             check(!probe.syntheticClick().get(), "Automation fabricated a block-use callback");
             helper.assertBlockNotPresent(CommonRegistry.storageStackBlock(), ORIGIN.above());

@@ -58,7 +58,7 @@ public abstract class StackBlockEntity extends BlockEntity {
     private double comparatorContribution;
     private final double[] slotContributions;
     private boolean comparatorDirty;
-    private StackRunItemAccess cachedRun;
+    @Nullable private StackRunItemAccess cachedRun;
     private long cachedRunTick = Long.MIN_VALUE;
 
     /**
@@ -438,6 +438,10 @@ public abstract class StackBlockEntity extends BlockEntity {
      * Converts a migrated layout rotation into native facing once the block belongs to a server
      * level.
      */
+    // Block states are canonical instances, so identity means the facing is already in place.
+    // BlockEntity.setBlockState, deprecated in Minecraft 1.21.8, keeps this entity's cached state
+    // in step with the migrated facing even when the level already held it.
+    @SuppressWarnings({"ReferenceEquality", "deprecation"})
     private void applyLegacyRotation() {
         if (pendingLegacyRotation == null || level == null || level.isClientSide) {
             return;
@@ -484,6 +488,9 @@ public abstract class StackBlockEntity extends BlockEntity {
     @Override
     protected final void loadAdditional(ValueInput input) {
         CompoundTag tag = StackDataMigration.readTag(input);
+        // Migration decodes item stacks from the raw tag, which needs the registry lookup that
+        // Minecraft 1.21.8 deprecates on ValueInput.
+        @SuppressWarnings("deprecation")
         HolderLookup.Provider registries = input.lookup();
         if (level != null && level.isClientSide) {
             if (loadClientUpdate(tag, registries)) {
@@ -513,6 +520,9 @@ public abstract class StackBlockEntity extends BlockEntity {
     }
 
     /** Validates native ingress before inherited loading can change components or inventory. */
+    // Validation decodes item stacks from the raw tag, which needs the registry lookup that
+    // Minecraft 1.21.8 deprecates on ValueInput.
+    @SuppressWarnings("deprecation")
     public final boolean isValidClientUpdate(ValueInput input) {
         CompoundTag tag = StackDataMigration.readTag(input);
         String reason = invalidClientMetadata(tag);

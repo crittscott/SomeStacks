@@ -60,14 +60,17 @@ public final class PolicyParityChecks {
             try {
                 ServerConfig.install(
                         new ServerConfig.Backend() {
+                            @Override
                             public ServerConfig.Settings loadFor(MinecraftServer server) {
                                 return withMods(original, excessive);
                             }
 
+                            @Override
                             public ServerConfig.Settings reload() {
                                 return withMods(original, excessive);
                             }
 
+                            @Override
                             public boolean save(ServerConfig.Settings policy) {
                                 return true;
                             }

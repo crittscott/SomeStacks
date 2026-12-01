@@ -69,6 +69,9 @@ public final class WorldEdits {
     }
 
     /** Consults destination protection without allowing the consultation to execute gestures. */
+    // PMD.UnusedAssignment: consultingAdjacent is read by the stack gesture listeners the
+    // consultation reaches while it runs, which PMD's flow analysis cannot see.
+    @SuppressWarnings("PMD.UnusedAssignment")
     public static boolean mayUseAdjacent(ServerPlayer player, BlockPos pos) {
         if (isConsultingAdjacent() || isProtected(player, pos)) {
             return false;

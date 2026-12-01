@@ -21,7 +21,6 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Loader-neutral renderer for a Bar Stack's 64 bars. It ignores the stored item's model entirely:
@@ -61,7 +60,7 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
     private static final float[] LONG_SIDE_RECT = {
         0f, BAR_GRID_WIDTH, BAR_GRID_LENGTH, BAR_GRID_WIDTH + BAR_GRID_HEIGHT
     };
-    private static final Map<TextureAtlasSprite, UvRegion[]> SPRITE_REGIONS =
+    private static final IdentityHashMap<TextureAtlasSprite, UvRegion[]> SPRITE_REGIONS =
             new IdentityHashMap<>();
 
     /** Units along each edge of the bar texture's layout grid, which spans the whole sprite. */
@@ -76,6 +75,9 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
         SPRITE_REGIONS.clear();
     }
 
+    // regions is the per-sprite array SPRITE_REGIONS owns; emitBar only reads it, and record
+    // equality of these cached bars is never used.
+    @SuppressWarnings("ArrayRecordComponent")
     private record BarRenderData(
             AABB bounds, int layer, UvRegion[] regions, BarTextureStore.BarTextureData texture) {}
 
@@ -131,6 +133,9 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
             ItemStack stack = handler.getStackInSlot(idx);
             if (stack.isEmpty()) continue;
             BarTextureStore.BarTextureData textureData = BarTextureStore.getTexture(stack);
+            // Bar textures are block-atlas sprites, which Minecraft 1.21.8 still keys by the
+            // deprecated TextureAtlas.LOCATION_BLOCKS.
+            @SuppressWarnings("deprecation")
             TextureAtlasSprite sprite =
                     Minecraft.getInstance()
                             .getTextureAtlas(TextureAtlas.LOCATION_BLOCKS)
