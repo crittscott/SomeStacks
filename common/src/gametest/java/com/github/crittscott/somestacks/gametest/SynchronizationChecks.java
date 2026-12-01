@@ -60,6 +60,9 @@ public final class SynchronizationChecks {
                 var packet = new ConfigSyncPkt(size == 0, size == 1, size > 1, gallery, denied);
                 var raw = Unpooled.buffer();
                 try {
+                    // Minecraft 26.1.1 still compiles this deprecated constructor, which wraps the
+                    // raw buffer with the level's registries for the codec under test.
+                    @SuppressWarnings("deprecation")
                     var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
                     ConfigSyncPkt.STREAM_CODEC.encode(buf, packet);
                     check(
@@ -112,6 +115,9 @@ public final class SynchronizationChecks {
             for (int count : new int[] {-1, ConfigSyncPkt.MAX_NAMESPACES + 1}) {
                 var raw = Unpooled.buffer();
                 try {
+                    // Minecraft 26.1.1 still compiles this deprecated constructor, which wraps the
+                    // raw buffer with the level's registries for the codec under test.
+                    @SuppressWarnings("deprecation")
                     var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
                     writeFlags(buf);
                     if (!gallery) buf.writeVarInt(0);
@@ -133,6 +139,9 @@ public final class SynchronizationChecks {
                         List.of("duplicate", "duplicate"))) {
             var raw = Unpooled.buffer();
             try {
+                // Minecraft 26.1.1 still compiles this deprecated constructor, which wraps the raw
+                // buffer with the level's registries for the codec under test.
+                @SuppressWarnings("deprecation")
                 var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
                 writeFlags(buf);
                 buf.writeVarInt(namespaces.size());

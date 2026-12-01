@@ -109,8 +109,10 @@ public final class ProtectionGameTests {
         AtomicInteger denial = new AtomicInteger();
         Consumer<PlayerInteractEvent.RightClickBlock> observe =
                 event -> {
-                    if (event.getLevel() != helper.getLevel() || !event.getPos().equals(target))
-                        return;
+                    // The observer matches this test's one live level, not an equal one.
+                    @SuppressWarnings("ReferenceEquality")
+                    boolean testLevel = event.getLevel() == helper.getLevel();
+                    if (!testLevel || !event.getPos().equals(target)) return;
                     clicks.incrementAndGet();
                     check(
                             WorldEdits.isConsultingAdjacent(),
@@ -189,7 +191,10 @@ public final class ProtectionGameTests {
     private static Runnable denyBlockUse(ServerLevel level, BlockPos pos) {
         Consumer<PlayerInteractEvent.RightClickBlock> listener =
                 event -> {
-                    if (event.getLevel() == level && event.getPos().equals(pos)) {
+                    // The denial covers the one live level it was installed for, not an equal one.
+                    @SuppressWarnings("ReferenceEquality")
+                    boolean deniedLevel = event.getLevel() == level;
+                    if (deniedLevel && event.getPos().equals(pos)) {
                         event.setUseBlock(TriState.FALSE);
                     }
                 };
@@ -201,7 +206,10 @@ public final class ProtectionGameTests {
             ServerLevel level, BlockPos pos, Consumer<Player> observed, Predicate<Player> allowed) {
         Consumer<BlockEvent.BreakEvent> listener =
                 event -> {
-                    if (event.getLevel() == level && event.getPos().equals(pos)) {
+                    // The listener matches the fixture's own live level, not an equal one.
+                    @SuppressWarnings("ReferenceEquality")
+                    boolean observedLevel = event.getLevel() == level;
+                    if (observedLevel && event.getPos().equals(pos)) {
                         observed.accept(event.getPlayer());
                         if (!allowed.test(event.getPlayer())) {
                             event.setCanceled(true);

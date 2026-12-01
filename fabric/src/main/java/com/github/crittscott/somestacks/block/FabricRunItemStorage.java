@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 /**
  * Fabric Transfer API view over a complete Storage pile, Singles column, or Bar column. Slot
  * changes are staged in the Fabric transaction and applied through the shared run mutations only
@@ -75,6 +77,9 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
         };
     }
 
+    // The growth query is held only to share one permission answer across the sweep; closing it
+    // clears that answer.
+    @SuppressWarnings("try")
     @Override
     public long insert(ItemVariant resource, long maxAmount, TransactionContext transaction) {
         StoragePreconditions.notBlankNotNegative(resource, maxAmount);
@@ -108,7 +113,10 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
         StackRunItemAccess access = blockEntity.itemRun();
         if (access instanceof StackRun<?> run) {
             StackBlockEntity base = run.baseBlockEntity();
-            if (base == blockEntity) return this;
+            // The ledger belongs to the live bottom block entity itself, not to an equal one.
+            @SuppressWarnings("ReferenceEquality")
+            boolean isBase = base == blockEntity;
+            if (isBase) return this;
             return FabricRegistry.itemStorage(base);
         }
         return this;
@@ -144,6 +152,9 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
     }
 
     /** Records a slot's original live value once, then replaces its transaction-visible value. */
+    // Staging follows insertion admission or the extraction guard, both of which require a server
+    // run.
+    @SuppressWarnings("NullAway")
     private void stage(int slot, ItemStack stack, TransactionContext transaction) {
         updateSnapshots(transaction);
         changes.stage(slot, stack, run());
@@ -159,6 +170,9 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
         changes.restore(snapshot);
     }
 
+    // Staged changes exist only once a server run was present, and the outer transaction commits
+    // within the same server tick, before the run can go.
+    @SuppressWarnings("NullAway")
     @Override
     protected void onFinalCommit() {
         if (!RunEdit.begin()) throw new IllegalStateException("Reentrant transfer commit");
@@ -169,6 +183,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
         }
     }
 
+    @Nullable
     private StackRunItemAccess run() {
         return blockEntity.itemRun();
     }
@@ -228,7 +243,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
             if (maxAmount == 0
                     || RunEdit.isInProgress()
                     || run() == null
-                    || isStructural() && !changes.mayExtract(slot)) return 0;
+                    || (isStructural() && !changes.mayExtract(slot))) return 0;
 
             ItemStack current = currentStack(slot);
             if (current.isEmpty() || !resource.matches(current)) {

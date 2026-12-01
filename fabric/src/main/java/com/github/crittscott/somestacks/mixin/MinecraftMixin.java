@@ -30,6 +30,8 @@ abstract class MinecraftMixin {
     @Shadow @Nullable public HitResult hitResult;
     @Shadow @Nullable public LocalPlayer player;
 
+    // Mixin invokes this injector from startUseItem; the callback parameter keeps its signature.
+    @SuppressWarnings({"UnusedMethod", "UnusedVariable", "PMD.UnusedPrivateMethod"})
     @Inject(method = "startUseItem", at = @At("HEAD"))
     private void somestacks$onEmptyHandAirClick(CallbackInfo callback) {
         if (player == null

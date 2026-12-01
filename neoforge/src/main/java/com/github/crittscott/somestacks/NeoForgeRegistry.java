@@ -55,18 +55,27 @@ public final class NeoForgeRegistry {
                                                             (StackBlockEntity) holder))
                                             .build());
 
+    // NeoForge for Minecraft 26.1.1 still provides this overload, and the shared StackBlock factory
+    // supplies the finished properties it takes.
+    @SuppressWarnings("removal")
     public static final DeferredBlock<BarStackBlock> BAR_STACK_BLOCK =
             BLOCKS.registerBlock(
                     CommonRegistry.BAR_STACK_BLOCK.getPath(),
                     BarStackBlock::new,
                     StackBlock.barProperties());
 
+    // NeoForge for Minecraft 26.1.1 still provides this overload, and the shared StackBlock factory
+    // supplies the finished properties it takes.
+    @SuppressWarnings("removal")
     public static final DeferredBlock<SinglesStackBlock> SINGLES_STACK_BLOCK =
             BLOCKS.registerBlock(
                     CommonRegistry.SINGLES_STACK_BLOCK.getPath(),
                     SinglesStackBlock::new,
                     StackBlock.singlesProperties());
 
+    // NeoForge for Minecraft 26.1.1 still provides this overload, and the shared StackBlock factory
+    // supplies the finished properties it takes.
+    @SuppressWarnings("removal")
     public static final DeferredBlock<StorageStackBlock> STORAGE_STACK_BLOCK =
             BLOCKS.registerBlock(
                     CommonRegistry.STORAGE_STACK_BLOCK.getPath(),

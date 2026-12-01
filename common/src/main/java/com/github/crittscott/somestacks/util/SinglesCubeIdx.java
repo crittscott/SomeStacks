@@ -47,7 +47,7 @@ public final class SinglesCubeIdx {
      * no Singles Stack below; otherwise its visual column must be occupied in {@code seamBelow}.
      * New blocks are unrotated, so {@code index} is already in the visual frame.
      */
-    public static boolean freshBlockSupports(int index, boolean[] seamBelow) {
+    public static boolean freshBlockSupports(int index, @Nullable boolean[] seamBelow) {
         return isGrounded(index, slot -> false, 0, seamBelow);
     }
 
@@ -58,14 +58,14 @@ public final class SinglesCubeIdx {
      * layer is grounded.
      */
     public static boolean isGrounded(
-            int index, SlotAccess handler, int blockRotation, boolean[] seamBelow) {
+            int index, SlotAccess handler, int blockRotation, @Nullable boolean[] seamBelow) {
         return isGrounded(
                 index, slot -> !handler.getStackInSlot(slot).isEmpty(), blockRotation, seamBelow);
     }
 
     /** Evaluates live or proposed local occupancy using the same visual seam rule. */
     public static boolean isGrounded(
-            int index, IntPredicate occupied, int blockRotation, boolean[] seamBelow) {
+            int index, IntPredicate occupied, int blockRotation, @Nullable boolean[] seamBelow) {
         return isSupported(
                 index,
                 occupied,
@@ -87,7 +87,8 @@ public final class SinglesCubeIdx {
     /**
      * Whether the top layer beneath a block occupies the visual column containing {@code index}.
      */
-    public static boolean seamSupports(int index, int blockRotation, boolean[] seamBelow) {
+    public static boolean seamSupports(
+            int index, int blockRotation, @Nullable boolean[] seamBelow) {
         if (seamBelow == null) {
             return false;
         }

@@ -77,6 +77,8 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
     }
 
     /** Creates a server-only run over a nonempty bottom-to-top list of same-type block entities. */
+    // cacheRun only stores this reference on each member for lookups after construction.
+    @SuppressWarnings("this-escape")
     protected StackRun(ServerLevel level, List<BE> blocks, int slotsPerBlock, BlockType type) {
         this.level = level;
         this.blocks = blocks;
@@ -122,7 +124,11 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
         }
     }
 
-    /** Installs checked headroom; subclasses retain collision rules and batching policy. */
+    /**
+     * Installs checked headroom, or returns null when the placement is refused; subclasses retain
+     * collision rules and batching policy.
+     */
+    @Nullable
     protected final BE growBlock(
             @Nullable ServerPlayer actor, VoxelShape finalCollision, Class<BE> entityClass) {
         BlockPos above = topPos().above();

@@ -6,6 +6,7 @@ import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.SinglesStackBE;
 import com.github.crittscott.somestacks.block.StackBlock;
 import com.github.crittscott.somestacks.block.StackBlockEntity;
+import com.github.crittscott.somestacks.block.StoragePile;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.util.BarCubeIdx;
 import com.github.crittscott.somestacks.util.BlockType;
@@ -38,6 +39,8 @@ import net.minecraft.world.phys.AABB;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+
+import javax.annotation.Nullable;
 
 /**
  * Scaffolding shared by each loader's GameTests: placing each stack type on the empty template
@@ -85,6 +88,12 @@ public final class GameTestScaffold {
         return place(helper, relative, CommonRegistry.storageStackBlock(), StorageStackBE.class);
     }
 
+    /** The pile {@code storage} belongs to, which a placed server-side fixture block resolves. */
+    public static StoragePile pileOf(StorageStackBE storage) {
+        return Objects.requireNonNull(
+                storage.pile(), "Storage fixture at " + storage.getBlockPos() + " has no pile");
+    }
+
     public static SinglesStackBE placeSingles(GameTestHelper helper, BlockPos relative) {
         return place(helper, relative, CommonRegistry.singlesStackBlock(), SinglesStackBE.class);
     }
@@ -118,13 +127,19 @@ public final class GameTestScaffold {
             changed = changed.cycle(StackBlock.HORIZONTAL_FACING);
         }
         level.setBlock(pos, changed, Block.UPDATE_ALL);
-        check(level.getBlockEntity(pos) == entity, "State update replaced the block entity");
+        // The same live block entity must remain; an equal replacement would not.
+        @SuppressWarnings("ReferenceEquality")
+        boolean keptOnUpdate = level.getBlockEntity(pos) == entity;
+        check(keptOnUpdate, "State update replaced the block entity");
         checkEquals(
                 contents,
                 entity.saveWithoutMetadata(level.registryAccess()),
                 "State update changed saved contents");
         level.setBlock(pos, original, Block.UPDATE_ALL);
-        check(level.getBlockEntity(pos) == entity, "Restoring state replaced the block entity");
+        // The same live block entity must remain; an equal replacement would not.
+        @SuppressWarnings("ReferenceEquality")
+        boolean keptOnRestore = level.getBlockEntity(pos) == entity;
+        check(keptOnRestore, "Restoring state replaced the block entity");
         checkEquals(
                 contents,
                 entity.saveWithoutMetadata(level.registryAccess()),
@@ -137,6 +152,8 @@ public final class GameTestScaffold {
                 "State update dropped items");
     }
 
+    // Class.cast returns its argument, which the isInstance check above has shown is non-null.
+    @SuppressWarnings("NullAway")
     public static <T extends BlockEntity> T place(
             GameTestHelper helper, BlockPos relative, Block block, Class<T> type) {
         ServerLevel level = helper.getLevel();
@@ -310,8 +327,10 @@ public final class GameTestScaffold {
     public static void putCowIn(GameTestHelper helper, BlockPos relative) {
         ServerLevel level = helper.getLevel();
         BlockPos target = helper.absolutePos(relative);
-        Cow cow = EntityType.COW.create(level, EntitySpawnReason.COMMAND);
-        check(cow != null, "Could not create obstruction cow");
+        Cow cow =
+                Objects.requireNonNull(
+                        EntityType.COW.create(level, EntitySpawnReason.COMMAND),
+                        "Could not create obstruction cow");
         check(cow.blocksBuilding, "Cow does not block building");
         cow.snapTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 0.0F, 0.0F);
         check(level.addFreshEntity(cow), "Could not add obstruction cow");
@@ -346,7 +365,8 @@ public final class GameTestScaffold {
         }
     }
 
-    public static void checkEquals(Object expected, Object actual, String message) {
+    public static void checkEquals(
+            @Nullable Object expected, @Nullable Object actual, String message) {
         if (!Objects.equals(expected, actual)) {
             throw new GameTestAssertException(
                     Component.literal(message + ": expected " + expected + ", found " + actual), 0);

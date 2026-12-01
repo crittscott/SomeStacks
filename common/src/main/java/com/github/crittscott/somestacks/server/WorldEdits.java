@@ -80,6 +80,9 @@ public final class WorldEdits {
      * Runs a protection consultation that fires loader events, refusing it when one is already
      * running so a listener cannot re-enter a stack gesture through it.
      */
+    // PMD.UnusedAssignment: consultingAdjacent is read by the stack gesture listeners the
+    // consultation reaches while it runs, which PMD's flow analysis cannot see.
+    @SuppressWarnings("PMD.UnusedAssignment")
     public static boolean consulting(BooleanSupplier consultation) {
         if (isConsultingAdjacent()) {
             return false;

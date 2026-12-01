@@ -155,6 +155,8 @@ public final class BarCubeIdx {
     }
 
     /** Footprint support from local slots and the lower block's top layer. */
+    // The loop reads seamBelow only for a bottom-layer index, which returned above when it is null.
+    @SuppressWarnings("NullAway")
     public static boolean isSupported(
             int index, IntPredicate occupied, @Nullable IntPredicate seamBelow) {
         boolean bottom = index < LAYER_SIZE;

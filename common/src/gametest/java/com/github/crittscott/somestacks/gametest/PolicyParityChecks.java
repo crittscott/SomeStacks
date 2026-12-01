@@ -60,14 +60,17 @@ public final class PolicyParityChecks {
             try {
                 ServerConfig.install(
                         new ServerConfig.Backend() {
+                            @Override
                             public ServerConfig.Settings loadFor(MinecraftServer server) {
                                 return withMods(original, excessive);
                             }
 
+                            @Override
                             public ServerConfig.Settings reload() {
                                 return withMods(original, excessive);
                             }
 
+                            @Override
                             public boolean save(ServerConfig.Settings policy) {
                                 return true;
                             }
@@ -79,6 +82,9 @@ public final class PolicyParityChecks {
                 ServerConfig.install(backend);
             }
             var server = helper.getLevel().getServer();
+            // Minecraft 26.1.1 still offers the deprecated LevelBasedPermissionSet.ALL as the
+            // permission-zero set every help topic must run under.
+            @SuppressWarnings("deprecation")
             var source =
                     server.createCommandSourceStack()
                             .withPermission(
