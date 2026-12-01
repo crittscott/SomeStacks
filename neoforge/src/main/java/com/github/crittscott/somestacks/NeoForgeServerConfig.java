@@ -14,6 +14,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.annotation.Nullable;
+
 /**
  * Loader-managed server configuration exposed as one immutable common policy snapshot. The spec is
  * built from {@link ServerConfig}'s declaration of sections and settings.
@@ -21,8 +23,8 @@ import java.util.Map;
 public final class NeoForgeServerConfig implements ServerConfig.Backend {
     public static final NeoForgeServerConfig INSTANCE = new NeoForgeServerConfig();
 
-    private ModConfig loadedConfig;
-    private volatile MinecraftServer runningServer;
+    @Nullable private ModConfig loadedConfig;
+    @Nullable private volatile MinecraftServer runningServer;
     public final ModConfigSpec spec;
     private final Map<Setting, ModConfigSpec.ConfigValue<?>> values = new EnumMap<>(Setting.class);
 
@@ -65,13 +67,20 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
     }
 
     private void onConfigChanged(ModConfig config) {
-        if (config.getSpec() != spec) return;
+        // NeoForge hands back the spec object this backend registered, so identity selects it.
+        @SuppressWarnings("ReferenceEquality")
+        boolean ownSpec = config.getSpec() == spec;
+        if (!ownSpec) return;
         loadedConfig = config;
         if (ServerConfig.backend() != this) return;
         MinecraftServer server = runningServer;
         if (server != null) {
             server.execute(() -> {
-                if (runningServer == server) SomeStacksServer.reloadPolicy(server);
+                // Only the same live server instance may still be reloaded; a later one loads its
+                // own policy.
+                @SuppressWarnings("ReferenceEquality")
+                boolean stillRunning = runningServer == server;
+                if (stillRunning) SomeStacksServer.reloadPolicy(server);
             });
         }
     }
@@ -94,18 +103,24 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
         onConfigChanged(event.getConfig());
     }
 
+    // Only the configuration GameTests call this, on a running server whose server config NeoForge
+    // has loaded from its file.
+    @SuppressWarnings("NullAway")
     public Path path() {
         return loadedConfig.getFullPath();
     }
 
     /** Reads the values published by the loader's load/reload lifecycle. */
+    // The constructor defines a spec value for every setting of every section.
+    @SuppressWarnings("NullAway")
     @Override
     public ServerConfig.Settings reload() {
         return Settings.from(setting -> values.get(setting).get());
     }
 
+    // The constructor defines a spec value for every setting of every section.
     @Override
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "NullAway"})
     public boolean save(ServerConfig.Settings settings) {
         for (Setting setting : Setting.values()) {
             ((ModConfigSpec.ConfigValue<Object>) values.get(setting)).set(setting.get(settings));

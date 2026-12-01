@@ -38,6 +38,8 @@ public final class CommonRegistry {
         STORAGE_EXTRACT("block.storage_stack.extract"),
         STORAGE_ROTATE("block.storage_stack.rotate");
 
+        // Identifier is a value type whose namespace and path are final strings.
+        @SuppressWarnings("ImmutableEnumChecker")
         private final Identifier id;
 
         Sound(String path) {
@@ -82,6 +84,9 @@ public final class CommonRegistry {
         return Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, path);
     }
 
+    // Callers read only this class's ids, which each loader registers during mod setup, before any
+    // reader runs.
+    @SuppressWarnings("NullAway")
     private static <T> T lookup(Registry<T> registry, Identifier id) {
         return registry.getValue(id);
     }

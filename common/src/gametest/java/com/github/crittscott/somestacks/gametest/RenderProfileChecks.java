@@ -32,6 +32,9 @@ public final class RenderProfileChecks extends ItemRenderOverrides {
      * zero offset, rather than inheriting the pack's fields. Run /ssclienttest to check these
      * transitions against scratch layers; the player's overrides and files are restored untouched.
      */
+    // The sandbox only swaps in scratch override layers and restores the player's on close; the
+    // body never reads it.
+    @SuppressWarnings("try")
     public static void run() {
         ItemStack stack = new ItemStack(Items.STONE);
         Identifier id = BuiltInRegistries.ITEM.getKey(Items.STONE);
@@ -87,6 +90,8 @@ public final class RenderProfileChecks extends ItemRenderOverrides {
         apply(resources, Minecraft.getInstance().getResourceManager(), InactiveProfiler.INSTANCE);
     }
 
+    // Every caller passes an expected config with its mode, scale, and offset all set.
+    @SuppressWarnings("NullAway")
     private static void assertProfile(ItemStack stack, ItemRenderConfig expected, String message) {
         checkEquals(
                 new RenderProfile(expected.mode(), expected.scale(), expected.offset()),

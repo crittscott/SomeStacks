@@ -166,6 +166,13 @@ public final class CubeRenderHelper {
                     .translate(-0.5f, -0.5f, -0.5f);
 
     static {
+        fillFaceTables();
+    }
+
+    /** Fills the per-face tables, indexed like {@link #DIRECTIONS}. */
+    // Direction ordinals index only these in-memory tables, never anything saved or sent.
+    @SuppressWarnings("EnumOrdinal")
+    private static void fillFaceTables() {
         FACE_ROTATIONS[Direction.NORTH.ordinal()] = Axis.YP.rotationDegrees(180.0f);
         FACE_ROTATIONS[Direction.EAST.ordinal()] = Axis.YP.rotationDegrees(90.0f);
         FACE_ROTATIONS[Direction.WEST.ordinal()] = Axis.YP.rotationDegrees(-90.0f);
@@ -237,6 +244,9 @@ public final class CubeRenderHelper {
      * a {@code 3d} or {@code gui} entry its item model. A model that changes with time, such as a
      * compass, shows its state from when the cache was built.
      */
+    // faceArt is built once per 2d entry and only read by emitPlates; entries are never compared by
+    // value.
+    @SuppressWarnings("ArrayRecordComponent")
     private record Entry(
             RenderProfile profile,
             @Nullable FlatArt art,
@@ -261,6 +271,9 @@ public final class CubeRenderHelper {
      * A frame's grid, light, and per-cell visible {@code 2d} faces, as a bit per {@link Direction}
      * ordinal. Immutable once built, so deferred submission sees this frame only.
      */
+    // faces is filled once by extractGridItems and only read by submission; frames are never
+    // compared by value.
+    @SuppressWarnings("ArrayRecordComponent")
     private record Frame(@Nullable GridCache cache, int[] faces, int light) {
         static final Frame EMPTY = new Frame(null, new int[0], 0);
     }
@@ -414,8 +427,8 @@ public final class CubeRenderHelper {
         }
         if (profile.mode() == RenderMode.TWO_D) {
             Matrix4f[] faceArt = new Matrix4f[DIRECTIONS.length];
-            for (Direction face : DIRECTIONS) {
-                faceArt[face.ordinal()] = artMatrix(face, profile.scale(), profile.offset());
+            for (int face = 0; face < DIRECTIONS.length; face++) {
+                faceArt[face] = artMatrix(DIRECTIONS[face], profile.scale(), profile.offset());
             }
             return new Entry(profile, flatArt(stack, key, level), faceArt, null, null);
         }
@@ -621,6 +634,8 @@ public final class CubeRenderHelper {
      * depth, then shrink the art about the face center to leave a border and apply the profile's
      * offset.
      */
+    // The ordinal indexes FACE_ROTATIONS, an in-memory table filled by fillFaceTables.
+    @SuppressWarnings("EnumOrdinal")
     private static Matrix4f artMatrix(Direction face, float scale, RenderOffset offset) {
         Matrix4f art = new Matrix4f();
         Quaternionf rotation = FACE_ROTATIONS[face.ordinal()];
@@ -667,6 +682,9 @@ public final class CubeRenderHelper {
     }
 
     /** Draws the visible faces of every {@code 2d} cell's background cube. */
+    // submitGridItems calls this only for a frame with a cache, and extractGridItems gives visible
+    // faces only to cells whose entry has art.
+    @SuppressWarnings("NullAway")
     private static void emitBackgrounds(Frame frame, Matrix4fc blockPose, VertexConsumer vc) {
         Cell[] cells = frame.cache().cells;
         Matrix4f cube = new Matrix4f();
@@ -687,6 +705,9 @@ public final class CubeRenderHelper {
     }
 
     /** Lays the plates of one render type onto each visible face of every {@code 2d} cell. */
+    // submitGridItems calls this only for a frame with a cache, and extractGridItems gives visible
+    // faces only to cells whose entry has art; prepareEntry gives every entry with art its faceArt.
+    @SuppressWarnings("NullAway")
     private static void emitPlates(
             Frame frame, RenderType type, Matrix4fc blockPose, VertexConsumer vc) {
         GridCache cache = frame.cache();
@@ -716,7 +737,7 @@ public final class CubeRenderHelper {
     @Nullable
     private static PlateBatch batchOf(FlatArt art, RenderType type) {
         for (PlateBatch batch : art.plates()) {
-            if (batch.renderType() == type) {
+            if (batch.renderType().equals(type)) {
                 return batch;
             }
         }

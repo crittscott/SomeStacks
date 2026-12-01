@@ -36,6 +36,8 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 
+import javax.annotation.Nullable;
+
 /** Block-state and interaction plumbing shared by all three stack blocks. */
 public abstract class StackBlock extends Block implements EntityBlock, SimpleWaterloggedBlock {
     /** Mining time, shared by every stack type. */
@@ -50,6 +52,10 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
     public static final EnumProperty<Direction> HORIZONTAL_FACING =
             BlockStateProperties.HORIZONTAL_FACING;
 
+    // Block's constructor has already built the state definition these calls read, and each
+    // subclass's type() returns a constant, as in every vanilla block that registers its default
+    // state in its constructor.
+    @SuppressWarnings("this-escape")
     protected StackBlock(Properties properties) {
         super(properties);
         registerDefaultState(
@@ -63,9 +69,10 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
      * State shared by player placement and automatic growth, including Storage facing inheritance.
      */
     public static BlockState placementState(Block block, LevelReader level, BlockPos pos) {
-        BlockState state =
-                block.defaultBlockState()
-                        .setValue(WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER);
+        // Fluids are registered singletons, so identity names the registered water fluid.
+        @SuppressWarnings("ReferenceEquality")
+        boolean water = level.getFluidState(pos).getType() == Fluids.WATER;
+        BlockState state = block.defaultBlockState().setValue(WATERLOGGED, water);
         if (block instanceof StackBlock stack && stack.type() == BlockType.STORAGE_STACK) {
             StorageStackBE neighbour =
                     level.getBlockEntity(pos.below()) instanceof StorageStackBE below
@@ -136,6 +143,7 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
                 : state;
     }
 
+    @Nullable
     private StackRun<?> runAt(Level level, BlockPos pos) {
         return level.getBlockState(pos).is(this)
                         && level.getBlockEntity(pos) instanceof StackBlockEntity member

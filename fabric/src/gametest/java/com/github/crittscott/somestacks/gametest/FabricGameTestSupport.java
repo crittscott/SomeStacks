@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
+import java.util.Objects;
 import java.util.function.Function;
 
 /**
@@ -63,17 +64,22 @@ public final class FabricGameTestSupport {
      */
     @SuppressWarnings("unchecked")
     public static SlottedStorage<ItemVariant> storage(BlockEntity blockEntity) {
+        ServerLevel level =
+                (ServerLevel)
+                        Objects.requireNonNull(
+                                blockEntity.getLevel(), "Placed block entity has no level");
+        // ItemStorage.SIDED declares its Direction context nullable; null is the sideless query.
+        @SuppressWarnings("NullAway")
         Storage<ItemVariant> storage =
                 ItemStorage.SIDED.find(
-                        (ServerLevel) blockEntity.getLevel(),
+                        level,
                         blockEntity.getBlockPos(),
                         blockEntity.getBlockState(),
                         blockEntity,
                         null);
-        GameTestScaffold.check(
-                storage instanceof SlottedStorage,
-                "Missing item storage at " + blockEntity.getBlockPos());
-        return (SlottedStorage<ItemVariant>) storage;
+        String missing = "Missing item storage at " + blockEntity.getBlockPos();
+        GameTestScaffold.check(storage instanceof SlottedStorage, missing);
+        return (SlottedStorage<ItemVariant>) Objects.requireNonNull(storage, missing);
     }
 
     /**

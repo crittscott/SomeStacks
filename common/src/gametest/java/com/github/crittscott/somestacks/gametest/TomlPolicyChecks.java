@@ -43,6 +43,7 @@ public final class TomlPolicyChecks {
         Path toml = directory.resolve("somestacks-toml-persistence-gametest.toml");
         Path json = directory.resolve("somestacks-toml-persistence-gametest.json");
         Path archive = json.resolveSibling(json.getFileName() + ".migrated");
+        IOException cleanupFailure = null;
         try {
             Files.createDirectories(directory);
             Files.deleteIfExists(toml);
@@ -162,11 +163,14 @@ public final class TomlPolicyChecks {
                 Files.deleteIfExists(json);
                 Files.deleteIfExists(archive);
             } catch (IOException exception) {
-                throw new GameTestAssertException(
-                        Component.literal(
-                                "Could not delete TOML persistence fixtures: " + exception),
-                        0);
+                cleanupFailure = exception;
             }
+        }
+        if (cleanupFailure != null) {
+            throw new GameTestAssertException(
+                    Component.literal(
+                            "Could not delete TOML persistence fixtures: " + cleanupFailure),
+                    0);
         }
         helper.succeed();
     }

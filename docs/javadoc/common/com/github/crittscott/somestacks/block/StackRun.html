@@ -249,7 +249,8 @@ form, counting the runs both below and above it, must fit the configured maximum
  net.minecraft.world.phys.shapes.VoxelShape&nbsp;finalCollision,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;<a href="#type-param-BE" title="type parameter in StackRun">BE</a>&gt;&nbsp;entityClass)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Installs checked headroom; subclasses retain collision rules and batching policy.</div>
+<div class="block">Installs checked headroom, or returns null when the placement is refused; subclasses retain
+collision rules and batching policy.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="#type-param-BE" title="type parameter in StackRun">BE</a>&gt;.<a href="StackRun.GrowthQuery.html" title="class in com.github.crittscott.somestacks.block">GrowthQuery</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#growthQuery()" class="member-name-link">growthQuery</a>()</code></div>
@@ -447,11 +448,13 @@ afresh; automation's is shared within one <code><a href="StackRun.html" title="c
 <section class="detail" id="growBlock(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape,java.lang.Class)">
 <h3>growBlock</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="#type-param-BE" title="type parameter in StackRun">BE</a></span>&nbsp;<span class="element-name">growBlock</span><wbr><span class="parameters">(@Nullable
+<div class="member-signature"><span class="annotations">@Nullable
+</span><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="#type-param-BE" title="type parameter in StackRun">BE</a></span>&nbsp;<span class="element-name">growBlock</span><wbr><span class="parameters">(@Nullable
  net.minecraft.server.level.ServerPlayer&nbsp;actor,
  net.minecraft.world.phys.shapes.VoxelShape&nbsp;finalCollision,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;<a href="#type-param-BE" title="type parameter in StackRun">BE</a>&gt;&nbsp;entityClass)</span></div>
-<div class="block">Installs checked headroom; subclasses retain collision rules and batching policy.</div>
+<div class="block">Installs checked headroom, or returns null when the placement is refused; subclasses retain
+collision rules and batching policy.</div>
 </div>
 </section>
 </li>

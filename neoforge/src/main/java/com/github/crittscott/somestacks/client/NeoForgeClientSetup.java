@@ -68,7 +68,10 @@ public final class NeoForgeClientSetup {
 
     private static void applyPolicy(ModConfig config) {
         NeoForgeServerConfig backend = NeoForgeServerConfig.INSTANCE;
-        if (config.getSpec() != backend.spec) return;
+        // NeoForge hands back the spec object the backend registered, so identity selects it.
+        @SuppressWarnings("ReferenceEquality")
+        boolean serverSpec = config.getSpec() == backend.spec;
+        if (!serverSpec) return;
         ConfigSyncPkt snapshot = ConfigSyncPkt.fromSettings(backend.reload());
         Minecraft client = Minecraft.getInstance();
         client.execute(() -> ClientServerSettings.apply(snapshot, client.player));

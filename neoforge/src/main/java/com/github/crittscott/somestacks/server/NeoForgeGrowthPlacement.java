@@ -11,13 +11,19 @@ import net.neoforged.neoforge.event.EventHooks;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 /**
  * A placement accepted by protection, with world publication deferred to a transfer root commit.
  */
 public record NeoForgeGrowthPlacement(ServerLevel level, BlockPos pos, BlockState state) {
     private static final int UPDATE_RECURSION_LIMIT = 512;
 
-    /** Consults the native placement event against a tentative block, then restores it silently. */
+    /**
+     * Consults the native placement event against a tentative block, then restores it silently;
+     * null when a snapshot capture or restore is already under way, or the placement is refused.
+     */
+    @Nullable
     public static NeoForgeGrowthPlacement prepare(
             ServerLevel level, BlockPos pos, BlockState state) {
         if (level.captureBlockSnapshots

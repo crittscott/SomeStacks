@@ -131,6 +131,9 @@ public class ItemRenderOverrides
         private final Set<Identifier> savedSessionEdits = new HashSet<>(SESSION_EDITS);
         private final Map<Identifier, ItemRenderConfig> savedBundled = new HashMap<>(CONFIG_MAP);
 
+        // A Sandbox exists to swap the static override layer for one check; close restores the
+        // saved fields.
+        @SuppressWarnings("StaticAssignmentInConstructor")
         public Sandbox(Path directory) {
             userFile = directory.resolve("item_overrides.json");
             generatedDir = directory.resolve("generated_overrides");
@@ -329,12 +332,15 @@ public class ItemRenderOverrides
             Files.writeString(userFile, PRETTY_GSON.toJson(root));
         } catch (IOException e) {
             SomeStacksCommon.LOGGER.error("Failed to write {}", userFile, e);
-            return new WriteResult(
-                    false,
+            // The IOException that Files.createDirectories or Files.writeString throws carries a
+            // message, as a FileSystemException names its file.
+            @SuppressWarnings("NullAway")
+            Component failure =
                     Component.translatable(
                             "somestacks.command.write.failure",
                             userFile.toString(),
-                            e.getMessage()));
+                            e.getMessage());
+            return new WriteResult(false, failure);
         }
         return new WriteResult(
                 true,
@@ -385,11 +391,15 @@ public class ItemRenderOverrides
             Files.createDirectories(generatedDir);
         } catch (IOException e) {
             SomeStacksCommon.LOGGER.error("Failed to create {}", generatedDir, e);
-            report(
+            // The IOException that Files.createDirectories throws carries a message, as a
+            // FileSystemException names its file.
+            @SuppressWarnings("NullAway")
+            Component failure =
                     Component.translatable(
                             "somestacks.command.dump.create_failure",
                             generatedDir.toString(),
-                            e.getMessage()));
+                            e.getMessage());
+            report(failure);
             return;
         }
 

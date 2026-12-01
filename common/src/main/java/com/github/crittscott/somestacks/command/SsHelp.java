@@ -160,7 +160,14 @@ final class SsHelp {
         private final String name;
         private final String summaryKey;
         private final Gate gate;
+
+        // Every constant passes an unmodifiable List.of of translation keys.
+        @SuppressWarnings("ImmutableEnumChecker")
         private final List<String> usageKeys;
+
+        // Every constant passes an unmodifiable List.of; help only sends these components and never
+        // styles or appends to them.
+        @SuppressWarnings("ImmutableEnumChecker")
         private final List<Component> details;
 
         Topic(
