@@ -31,7 +31,10 @@ public enum BlockType {
     @Nullable
     public static BlockType of(Block block) {
         for (BlockType type : values()) {
-            if (type.getBlock() == block) {
+            // Blocks are registered singletons, so identity names the registered stack block.
+            @SuppressWarnings("ReferenceEquality")
+            boolean matches = type.getBlock() == block;
+            if (matches) {
                 return type;
             }
         }

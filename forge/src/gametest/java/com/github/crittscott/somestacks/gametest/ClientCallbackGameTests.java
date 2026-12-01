@@ -37,8 +37,10 @@ public final class ClientCallbackGameTests {
                     var click = new PlayerInteractEvent.RightClickBlock(
                             Minecraft.getInstance().player, hand, hit.getBlockPos(), hit);
                     ClientEvents.onRightClick(click);
-                    return ClientCallbackChecks.Result.withDenials(click.isCanceled()
-                            && click.getCancellationResult() == InteractionResult.SUCCESS,
+                    // The gesture listener cancels with the InteractionResult.SUCCESS singleton.
+                    @SuppressWarnings("ReferenceEquality")
+                    boolean consumed = click.isCanceled() && click.getCancellationResult() == InteractionResult.SUCCESS;
+                    return ClientCallbackChecks.Result.withDenials(consumed,
                             click.getUseBlock() == Event.Result.DENY, click.getUseItem() == Event.Result.DENY);
                 }, ClientCallbackGameTests::earlierCancellationSurvives)));
     }
@@ -68,9 +70,12 @@ public final class ClientCallbackGameTests {
                             hit.getBlockPos(),
                             hit);
             MinecraftForge.EVENT_BUS.post(click);
+            // The earlier listener's InteractionResult.FAIL singleton must survive unchanged.
+            @SuppressWarnings("ReferenceEquality")
+            boolean earlierResultKept =
+                    click.isCanceled() && click.getCancellationResult() == InteractionResult.FAIL;
             GameTestScaffold.check(
-                    click.isCanceled() && click.getCancellationResult() == InteractionResult.FAIL,
-                    "Gesture listener replaced an earlier listener's result");
+                    earlierResultKept, "Gesture listener replaced an earlier listener's result");
             GameTestScaffold.check(
                     click.getUseBlock() != Event.Result.DENY
                             && click.getUseItem() != Event.Result.DENY,

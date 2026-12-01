@@ -22,11 +22,13 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
+import javax.annotation.Nullable;
+
 /** Loader-neutral server lifecycle operations called by each loader's native event adapters. */
 public final class SomeStacksServer {
     private SomeStacksServer() {}
 
-    private static ServerConfig.Settings publishedPolicy;
+    @Nullable private static ServerConfig.Settings publishedPolicy;
     private static final Set<SavedItemLocation> reportedSavedItems = new HashSet<>();
 
     private record SavedItemLocation(ResourceLocation dimension, BlockPos pos) {}

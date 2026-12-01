@@ -16,6 +16,9 @@ import net.minecraftforge.fml.DistExecutor;
 final class ForgePacketHandlers {
     private ForgePacketHandlers() {}
 
+    // ModNetworking registers this handler serverbound only, so the context carries the sending
+    // player.
+    @SuppressWarnings("NullAway")
     static void handleGestureState(GestureStatePkt msg, CustomPayloadEvent.Context ctx) {
         GestureStatePkt.handleServer(msg, ctx.getSender());
     }

@@ -38,6 +38,8 @@ public final class CommonRegistry {
         STORAGE_EXTRACT("block.storage_stack.extract"),
         STORAGE_ROTATE("block.storage_stack.rotate");
 
+        // ResourceLocation keeps its namespace and path in private final String fields.
+        @SuppressWarnings("ImmutableEnumChecker")
         private final ResourceLocation id;
 
         Sound(String path) {
@@ -82,6 +84,8 @@ public final class CommonRegistry {
         return ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, path);
     }
 
+    // getValue returns null only for an absent id, and containsKey rejects that case first.
+    @SuppressWarnings("NullAway")
     private static <T> T require(Registry<T> registry, ResourceLocation id) {
         if (!registry.containsKey(id)) {
             throw new IllegalStateException("Some Stacks registry entry is missing: " + id);

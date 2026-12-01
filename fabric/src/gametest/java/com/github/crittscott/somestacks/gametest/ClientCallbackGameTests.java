@@ -24,7 +24,10 @@ public final class ClientCallbackGameTests implements ClientModInitializer {
                         ClientCallbackChecks.run(FabricClientRendering.STACK_MODE_KEY.isDown(), (hand, hit) -> {
                             Minecraft client = Minecraft.getInstance();
                             InteractionResult result = FabricClientEvents.onUseBlock(client.player, client.level, hand, hit);
-                            return ClientCallbackChecks.Result.consumedOnly(result == InteractionResult.SUCCESS);
+                            // onUseBlock consumes a click by returning the InteractionResult.SUCCESS singleton.
+                            @SuppressWarnings("ReferenceEquality")
+                            boolean consumed = result == InteractionResult.SUCCESS;
+                            return ClientCallbackChecks.Result.consumedOnly(consumed);
                         }, hit -> {}))));
     }
     // spotless:on

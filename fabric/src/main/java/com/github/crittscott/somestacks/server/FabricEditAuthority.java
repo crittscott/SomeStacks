@@ -42,14 +42,18 @@ public final class FabricEditAuthority implements EditAuthority {
         if (protectionQueries != null && !protectionQueries.mayUseAdjacent(player, pos)) {
             return false;
         }
-        return UseBlockCallback.EVENT
-                        .invoker()
-                        .interact(
-                                player,
-                                player.serverLevel(),
-                                InteractionHand.MAIN_HAND,
-                                WorldEdits.adjacentHit(player, pos))
-                == InteractionResult.PASS;
+        // Fabric's invoker, like vanilla, reports a pass with the InteractionResult.PASS singleton.
+        @SuppressWarnings("ReferenceEquality")
+        boolean passed =
+                UseBlockCallback.EVENT
+                                .invoker()
+                                .interact(
+                                        player,
+                                        player.serverLevel(),
+                                        InteractionHand.MAIN_HAND,
+                                        WorldEdits.adjacentHit(player, pos))
+                        == InteractionResult.PASS;
+        return passed;
     }
 
     @Override

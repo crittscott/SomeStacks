@@ -55,6 +55,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 
 /**
@@ -82,8 +83,7 @@ public final class CapabilityAndPersistenceChecks {
         stored.set(DataComponents.CUSTOM_DATA, CustomData.of(identity));
         source.getItems().insertItem(7, stored, false);
         source.setRotation(3);
-        StoragePile pile = source.pile();
-        check(pile != null, "Storage pile did not resolve");
+        StoragePile pile = Objects.requireNonNull(source.pile(), "Storage pile did not resolve");
         pile.setPermanent(true, null);
 
         CompoundTag saved = source.saveWithoutMetadata(registries);
@@ -164,7 +164,8 @@ public final class CapabilityAndPersistenceChecks {
         Item barItem = firstBarItem();
         storage.getItems().insertItem(4, new ItemStack(Items.STONE, 3), false);
         storage.setRotation(2);
-        storage.pile().setPermanent(true, null);
+        Objects.requireNonNull(storage.pile(), "Storage pile did not resolve")
+                .setPermanent(true, null);
         singles.getItems().insertItem(5, new ItemStack(Items.APPLE), false);
         singles.setRotation(1);
         singles.setCubeRotation(5, 3);
@@ -614,11 +615,9 @@ public final class CapabilityAndPersistenceChecks {
         checkEquals(Items.APPLE, loaded.getItems().getStackInSlot(0).getItem(), "Released apple");
         ItemStack restored = loaded.getItems().getStackInSlot(21);
         checkEquals(Items.STICK, restored.getItem(), "Released stick");
+        CustomData releasedData = restored.get(DataComponents.CUSTOM_DATA);
         check(
-                restored.has(DataComponents.CUSTOM_DATA)
-                        && restored.get(DataComponents.CUSTOM_DATA)
-                                .copyTag()
-                                .getBoolean("released_marker"),
+                releasedData != null && releasedData.copyTag().getBoolean("released_marker"),
                 "Released item data was lost");
         checkEquals(2, GameTestScaffold.occupied(loaded.getItems()), "Released occupied cells");
         checkEquals(1, loaded.getCubeRotation(0), "Released apple rotation");

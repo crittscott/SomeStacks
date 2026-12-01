@@ -14,11 +14,18 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.annotation.Nullable;
+
 /** Loader-managed server configuration exposed as one immutable common policy snapshot. */
 public final class ForgeServerConfig implements ServerConfig.Backend {
     public static final ForgeServerConfig INSTANCE = new ForgeServerConfig();
+
+    // The loader's Loading event for this server spec sets it before a running server reads
+    // path().
+    @SuppressWarnings("NullAway.Init")
     private ModConfig loadedConfig;
-    private volatile MinecraftServer runningServer;
+
+    @Nullable private volatile MinecraftServer runningServer;
 
     public Path path() {
         return loadedConfig.getFullPath();
@@ -65,7 +72,10 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
      * clients on the server thread.
      */
     public void onLoading(ModConfigEvent.Loading event) {
-        if (event.getConfig().getSpec() == spec) {
+        // The event carries the very spec instance this backend registered.
+        @SuppressWarnings("ReferenceEquality")
+        boolean ours = event.getConfig().getSpec() == spec;
+        if (ours) {
             loadedConfig = event.getConfig();
             if (ServerConfig.backend() != this) return;
             reloadRunningServer();
@@ -78,7 +88,10 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
      * the server thread.
      */
     public void onReloading(ModConfigEvent.Reloading event) {
-        if (event.getConfig().getSpec() == spec) {
+        // The event carries the very spec instance this backend registered.
+        @SuppressWarnings("ReferenceEquality")
+        boolean ours = event.getConfig().getSpec() == spec;
+        if (ours) {
             loadedConfig = event.getConfig();
             if (ServerConfig.backend() != this) return;
             reloadRunningServer();
@@ -103,19 +116,28 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
         MinecraftServer server = runningServer;
         if (server != null)
             server.execute(() -> {
-                if (runningServer != server) return;
+                // The live server captured when the reload was queued must still be the running
+                // one.
+                @SuppressWarnings("ReferenceEquality")
+                boolean stillRunning = runningServer == server;
+                if (!stillRunning) return;
                 SomeStacksServer.reloadPolicy(server);
             });
     }
 
     /** Reads the values published by the loader's load/reload lifecycle. */
+    // The constructor defines a value for every setting, since every setting belongs to a
+    // section.
+    @SuppressWarnings("NullAway")
     @Override
     public ServerConfig.Settings reload() {
         return Settings.from(setting -> values.get(setting).get());
     }
 
+    // The constructor defines a value for every setting, since every setting belongs to a
+    // section.
     @Override
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "NullAway"})
     public boolean save(ServerConfig.Settings settings) {
         for (Setting setting : Setting.values()) {
             ((ForgeConfigSpec.ConfigValue<Object>) values.get(setting)).set(setting.get(settings));

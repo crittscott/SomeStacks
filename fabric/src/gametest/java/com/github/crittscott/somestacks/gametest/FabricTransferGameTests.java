@@ -32,6 +32,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
+import java.util.Objects;
+
 /** Fabric-native transaction behavior exercised through the complete Transfer API storage. */
 public final class FabricTransferGameTests implements FabricGameTest {
     /**
@@ -120,8 +122,10 @@ public final class FabricTransferGameTests implements FabricGameTest {
         BlockPos chestPos = helper.absolutePos(ORIGIN.east(3));
         ServerLevel level = helper.getLevel();
         level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
-        ChestBlockEntity chest = (ChestBlockEntity) level.getBlockEntity(chestPos);
-        check(chest != null, "Chest block entity was not created");
+        ChestBlockEntity chest =
+                Objects.requireNonNull(
+                        (ChestBlockEntity) level.getBlockEntity(chestPos),
+                        "Chest block entity was not created");
         chest.setItem(0, new ItemStack(Items.APPLE, 6));
         Storage<ItemVariant> source =
                 ItemStorage.SIDED.find(level, chestPos, chest.getBlockState(), chest, Direction.UP);
@@ -191,14 +195,19 @@ public final class FabricTransferGameTests implements FabricGameTest {
         SlottedStorage<ItemVariant> first = FabricGameTestSupport.storage(base);
         SlottedStorage<ItemVariant> second =
                 (SlottedStorage<ItemVariant>)
-                        ItemStorage.SIDED.find(
-                                helper.getLevel(),
-                                base.getBlockPos(),
-                                base.getBlockState(),
-                                base,
-                                Direction.DOWN);
+                        Objects.requireNonNull(
+                                ItemStorage.SIDED.find(
+                                        helper.getLevel(),
+                                        base.getBlockPos(),
+                                        base.getBlockState(),
+                                        base,
+                                        Direction.DOWN),
+                                "Sided lookup found no storage");
         SlottedStorage<ItemVariant> above = FabricGameTestSupport.storage(top);
-        check(first == second, "Sided lookup did not retain the adapter");
+        // The block entity's one attached adapter must answer every sided lookup.
+        @SuppressWarnings("ReferenceEquality")
+        boolean sameAdapter = first == second;
+        check(sameAdapter, "Sided lookup did not retain the adapter");
         ItemVariant stone = ItemVariant.of(Items.STONE);
         try (Transaction outer = Transaction.openOuter()) {
             checkEquals(3L, first.getSlot(0).extract(stone, 3, outer), "First staged extraction");

@@ -15,6 +15,7 @@ import com.github.crittscott.somestacks.network.ConfigSyncPkt;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.StackItemStorage;
 
+import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -93,9 +94,7 @@ public final class SynchronizationChecks {
                     bytes += packet.budgetBytes();
                     var raw = Unpooled.buffer();
                     try {
-                        var buf =
-                                new RegistryFriendlyByteBuf(
-                                        raw, helper.getLevel().registryAccess());
+                        var buf = registryBuf(raw, helper);
                         ConfigSyncPkt.STREAM_CODEC.encode(buf, packet);
                         check(
                                 raw.readableBytes() <= ConfigSyncPkt.MAX_PACKET_BYTES,
@@ -285,7 +284,7 @@ public final class SynchronizationChecks {
                 }) {
             var raw = Unpooled.buffer();
             try {
-                var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
+                var buf = registryBuf(raw, helper);
                 writeHeader(buf, 1, counts[0], counts[1]);
                 buf.writeVarInt(counts[2]);
                 buf.writeVarInt(counts[3]);
@@ -297,7 +296,7 @@ public final class SynchronizationChecks {
         for (int generation : new int[] {0, -1}) {
             var raw = Unpooled.buffer();
             try {
-                var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
+                var buf = registryBuf(raw, helper);
                 writeHeader(buf, generation, 0, 0);
                 buf.writeVarInt(0);
                 buf.writeVarInt(0);
@@ -309,7 +308,7 @@ public final class SynchronizationChecks {
         for (String namespace : List.of("", "Uppercase", "bad namespace", "a".repeat(257))) {
             var raw = Unpooled.buffer();
             try {
-                var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
+                var buf = registryBuf(raw, helper);
                 writeHeader(buf, 1, 1, 0);
                 buf.writeVarInt(1);
                 buf.writeUtf(namespace);
@@ -328,6 +327,13 @@ public final class SynchronizationChecks {
         for (int i = 0; i < 5; i++) buf.writeBoolean(true);
         buf.writeVarInt(gallery);
         buf.writeVarInt(denied);
+    }
+
+    // The two-argument constructor is deprecated on 1.21.4's common classpath yet provided by every
+    // loader of this checkout.
+    @SuppressWarnings("deprecation")
+    private static RegistryFriendlyByteBuf registryBuf(ByteBuf raw, GameTestHelper helper) {
+        return new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
     }
 
     private static boolean[] flags() {
@@ -351,7 +357,7 @@ public final class SynchronizationChecks {
      */
     public static void configDecoderEnforcesPacketBudget(GameTestHelper helper) {
         var raw = Unpooled.buffer();
-        var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
+        var buf = registryBuf(raw, helper);
         try {
             int count = ConfigSyncPkt.MAX_PACKET_BYTES / 256 + 1;
             writeHeader(buf, 1, count, 0);

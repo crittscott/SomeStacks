@@ -105,6 +105,9 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
     }
 
     /** All adapters addressing one run share its bottom block's transaction ledger. */
+    // itemRun() resolves a run only in a server level, and the run's base position holds its own
+    // bottom block entity in that level.
+    @SuppressWarnings("NullAway")
     private FabricRunItemStorage ledger() {
         if (blockEntity.isRemoved()) return this;
         StackRunItemAccess access = blockEntity.itemRun();
@@ -182,6 +185,8 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
      * Replays each touched slot's net difference through shared run mutations after the outer
      * transaction commits. Insertion order matters for positional and structural mutations.
      */
+    // stage() records every touched slot in both maps, so each original has a staged value.
+    @SuppressWarnings("NullAway")
     @Override
     protected void onFinalCommit() {
         LinkedHashMap<Integer, ItemStack> committedOriginals = originals;
@@ -219,6 +224,9 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
         }
     }
 
+    // Snapshot copies keep the insertion order onFinalCommit replays, which the concrete type
+    // states.
+    @SuppressWarnings("NonApiType")
     private static LinkedHashMap<Integer, ItemStack> copyStacks(Map<Integer, ItemStack> source) {
         LinkedHashMap<Integer, ItemStack> copy = new LinkedHashMap<>();
         source.forEach((slot, stack) -> copy.put(slot, stack.copy()));
@@ -249,9 +257,9 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
             StoragePreconditions.notBlankNotNegative(resource, maxAmount);
             if (maxAmount == 0
                     || RunEdit.isInProgress()
-                    || isStructural()
+                    || (isStructural()
                             && structuralExtractionSlot >= 0
-                            && structuralExtractionSlot != slot) {
+                            && structuralExtractionSlot != slot)) {
                 return 0;
             }
 
@@ -290,9 +298,9 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
             StoragePreconditions.notBlankNotNegative(resource, maxAmount);
             if (maxAmount == 0
                     || RunEdit.isInProgress()
-                    || isStructural()
+                    || (isStructural()
                             && structuralExtractionSlot >= 0
-                            && structuralExtractionSlot != slot) {
+                            && structuralExtractionSlot != slot)) {
                 return 0;
             }
 

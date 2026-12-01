@@ -15,6 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
+import java.util.Objects;
 import java.util.function.Function;
 
 /**
@@ -69,10 +70,9 @@ public final class FabricGameTestSupport {
                         blockEntity.getBlockState(),
                         blockEntity,
                         null);
-        GameTestScaffold.check(
-                storage instanceof SlottedStorage,
-                "Missing item storage at " + blockEntity.getBlockPos());
-        return (SlottedStorage<ItemVariant>) storage;
+        String missing = "Missing item storage at " + blockEntity.getBlockPos();
+        GameTestScaffold.check(storage instanceof SlottedStorage, missing);
+        return (SlottedStorage<ItemVariant>) Objects.requireNonNull(storage, missing);
     }
 
     /**

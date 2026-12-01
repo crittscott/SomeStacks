@@ -48,7 +48,7 @@ public class BarStackBE extends StackBlockEntity {
     /** Positions in one block. The column's flat range is this times its height. */
     public static final int SLOTS = BarCubeIdx.CELLS;
 
-    private VoxelShape cachedShape = null;
+    @Nullable private VoxelShape cachedShape = null;
 
     /**
      * Set when a cascade is removing this block, so {@link BarStackBlock#onRemove} knows the column
@@ -220,6 +220,8 @@ public class BarStackBE extends StackBlockEntity {
      * @param index the position to empty, in {@code [0, SLOTS)}
      * @param actor the player responsible for cleanup, or null for automation
      */
+    // A player's extraction reaches a placed stack on the server, whose level is its ServerLevel.
+    @SuppressWarnings("NullAway")
     public ItemStack extractAt(int index, @Nullable ServerPlayer actor) {
         ServerLevel serverLevel = (ServerLevel) level;
         boolean[] topBefore = BarCubeIdx.topLayerOccupancy(items);
@@ -231,13 +233,7 @@ public class BarStackBE extends StackBlockEntity {
             extracted = items.extractItem(index, 1, false);
 
             if (!extracted.isEmpty()) {
-                cascadeFrom(
-                        serverLevel,
-                        this,
-                        supportSeamBeneath(level, getBlockPos()),
-                        topBefore,
-                        drops,
-                        actor);
+                cascadeFrom(serverLevel, this, supportSeamBeneath(), topBefore, drops, actor);
             }
         } finally {
             endBatch();
@@ -260,11 +256,15 @@ public class BarStackBE extends StackBlockEntity {
     public boolean canDepositAt(int index) {
         return items.getStackInSlot(index).isEmpty()
                 && BarCubeIdx.isGrounded(
-                        index,
-                        items,
-                        index < BarCubeIdx.LAYER_SIZE
-                                ? supportSeamBeneath(level, getBlockPos())
-                                : null);
+                        index, items, index < BarCubeIdx.LAYER_SIZE ? supportSeamBeneath() : null);
+    }
+
+    /** This block's own seam; see {@link #supportSeamBeneath(Level, BlockPos)}. */
+    // Deposit checks and extraction query a placed stack, whose level is set.
+    @SuppressWarnings("NullAway")
+    @Nullable
+    private boolean[] supportSeamBeneath() {
+        return supportSeamBeneath(level, getBlockPos());
     }
 
     /**

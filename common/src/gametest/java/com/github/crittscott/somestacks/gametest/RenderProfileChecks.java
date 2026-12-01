@@ -26,7 +26,10 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+
+import javax.annotation.Nullable;
 
 /** Development-client checks through the real profile resolution and mutation entry points. */
 public final class RenderProfileChecks extends ItemRenderOverrides {
@@ -173,7 +176,7 @@ public final class RenderProfileChecks extends ItemRenderOverrides {
      */
     private static final class UserFileScope implements AutoCloseable {
         private final Path file;
-        private final byte[] backup;
+        @Nullable private final byte[] backup;
 
         private UserFileScope() throws IOException, ReflectiveOperationException {
             file = (Path) field("USER_FILE").get(null);
@@ -220,7 +223,11 @@ public final class RenderProfileChecks extends ItemRenderOverrides {
     private static void assertProfile(ItemStack stack, ItemRenderConfig expected, String message) {
         RenderProfile actual = resolve(stack);
         checkEquals(
-                new RenderProfile(expected.mode(), expected.scale(), expected.offset()),
+                new RenderProfile(
+                        Objects.requireNonNull(expected.mode(), "Expected profile has no mode"),
+                        Objects.requireNonNull(expected.scale(), "Expected profile has no scale"),
+                        Objects.requireNonNull(
+                                expected.offset(), "Expected profile has no offset")),
                 actual,
                 message);
     }
@@ -228,6 +235,7 @@ public final class RenderProfileChecks extends ItemRenderOverrides {
     /**
      * Reads only the restoration value; production mutation still goes through putUser/removeUser.
      */
+    @Nullable
     @SuppressWarnings("unchecked")
     private static ItemRenderConfig userEntry(ResourceLocation id) {
         try {

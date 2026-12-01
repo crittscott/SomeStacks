@@ -31,6 +31,9 @@ import javax.annotation.Nullable;
  * of the column.
  */
 public class SinglesStackBlock extends ShapedStackBlock {
+    // Block's constructor has already built the state definition these calls read, as in every
+    // vanilla block that registers its default state in its constructor.
+    @SuppressWarnings("this-escape")
     public SinglesStackBlock(Properties props) {
         super(props);
         registerDefaultState(defaultBlockState().setValue(HORIZONTAL_FACING, Direction.NORTH));

@@ -40,7 +40,7 @@ public abstract class StackBlockEntity extends BlockEntity {
     private double comparatorContribution;
     private final double[] slotContributions;
     private boolean comparatorDirty;
-    private StackRunItemAccess cachedRun;
+    @Nullable private StackRunItemAccess cachedRun;
     private long cachedRunTick = Long.MIN_VALUE;
 
     /**
@@ -287,6 +287,8 @@ public abstract class StackBlockEntity extends BlockEntity {
     }
 
     /** Immediately sends this block's local render state to tracking clients. */
+    // Edits and publication passes synchronize a placed block, whose level is set.
+    @SuppressWarnings("NullAway")
     public final void syncToClients() {
         BlockState state = getBlockState();
         level.sendBlockUpdated(getBlockPos(), state, state, Block.UPDATE_ALL);
@@ -401,7 +403,11 @@ public abstract class StackBlockEntity extends BlockEntity {
                 state.setValue(
                         StackBlock.HORIZONTAL_FACING,
                         QuarterTurns.toDirection(pendingBlockRotation));
-        if (state == migrated || level.setBlock(getBlockPos(), migrated, Block.UPDATE_ALL)) {
+        // Block states are canonical instances, so identity means setValue left the facing
+        // unchanged.
+        @SuppressWarnings("ReferenceEquality")
+        boolean unchanged = state == migrated;
+        if (unchanged || level.setBlock(getBlockPos(), migrated, Block.UPDATE_ALL)) {
             pendingBlockRotation = null;
             setChanged();
         }

@@ -4,6 +4,8 @@ import com.github.crittscott.somestacks.block.SinglesStackBE;
 
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import javax.annotation.Nullable;
+
 /**
  * Geometry and slot indexing shared by Singles Stack rendering, collision, ray targeting, and
  * support.
@@ -43,7 +45,7 @@ public final class SinglesCubeIdx {
      * no Singles Stack below; otherwise its visual column must be occupied in {@code seamBelow}.
      * New blocks are unrotated, so {@code index} is already in the visual frame.
      */
-    public static boolean freshBlockSupports(int index, boolean[] seamBelow) {
+    public static boolean freshBlockSupports(int index, @Nullable boolean[] seamBelow) {
         return isGroundedIn(new boolean[SinglesStackBE.SLOTS], index, 0, seamBelow);
     }
 
@@ -54,7 +56,7 @@ public final class SinglesCubeIdx {
      * layer is grounded.
      */
     public static boolean isGrounded(
-            int index, SlotAccess handler, int blockRotation, boolean[] seamBelow) {
+            int index, SlotAccess handler, int blockRotation, @Nullable boolean[] seamBelow) {
         int[] xyz = GRID.xyzFromIndex(index);
         int y = xyz[1];
 
@@ -70,7 +72,7 @@ public final class SinglesCubeIdx {
      * uses this to validate a proposed placement without mutating inventory.
      */
     public static boolean isGroundedIn(
-            boolean[] occupancy, int index, int blockRotation, boolean[] seamBelow) {
+            boolean[] occupancy, int index, int blockRotation, @Nullable boolean[] seamBelow) {
         int y = GRID.xyzFromIndex(index)[1];
 
         if (y == 0) return seamBelow == null || seamSupports(index, blockRotation, seamBelow);

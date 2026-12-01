@@ -35,6 +35,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import javax.annotation.Nullable;
+
 /**
  * Scaffolding shared by each loader's GameTests: placing each stack type on the empty template
  * through {@link CommonRegistry}, seeding handlers directly, and the assertion helpers every test
@@ -100,7 +102,8 @@ public final class GameTestScaffold {
         check(
                 type.isInstance(blockEntity),
                 "Expected " + type.getSimpleName() + " at " + relative + ", found " + blockEntity);
-        return type.cast(blockEntity);
+        return Objects.requireNonNull(
+                type.cast(blockEntity), type.getSimpleName() + " at " + relative);
     }
 
     /**
@@ -258,8 +261,10 @@ public final class GameTestScaffold {
     public static void putCowIn(GameTestHelper helper, BlockPos relative) {
         ServerLevel level = helper.getLevel();
         BlockPos target = helper.absolutePos(relative);
-        Cow cow = EntityType.COW.create(level, EntitySpawnReason.COMMAND);
-        check(cow != null, "Could not create obstruction cow");
+        Cow cow =
+                Objects.requireNonNull(
+                        EntityType.COW.create(level, EntitySpawnReason.COMMAND),
+                        "Could not create obstruction cow");
         check(cow.blocksBuilding, "Cow does not block building");
         cow.moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 0.0F, 0.0F);
         check(level.addFreshEntity(cow), "Could not add obstruction cow");
@@ -294,7 +299,8 @@ public final class GameTestScaffold {
         }
     }
 
-    public static void checkEquals(Object expected, Object actual, String message) {
+    public static void checkEquals(
+            @Nullable Object expected, @Nullable Object actual, String message) {
         if (!Objects.equals(expected, actual)) {
             throw new GameTestAssertException(
                     message + ": expected " + expected + ", found " + actual);
