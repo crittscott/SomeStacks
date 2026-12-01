@@ -131,6 +131,9 @@ public class ItemRenderOverrides
         private final Set<Identifier> savedSessionEdits = new HashSet<>(SESSION_EDITS);
         private final Map<Identifier, ItemRenderConfig> savedBundled = new HashMap<>(CONFIG_MAP);
 
+        // A sandbox redirects the process-wide override layers to its scratch directory until
+        // close restores the paths saved in its fields.
+        @SuppressWarnings("StaticAssignmentInConstructor")
         public Sandbox(Path directory) {
             userFile = directory.resolve("item_overrides.json");
             generatedDir = directory.resolve("generated_overrides");
@@ -260,6 +263,9 @@ public class ItemRenderOverrides
     }
 
     /** Lets a session edit outrank the user file's entry for that item, set aside or not. */
+    // Identifier.equals follows Object's contract, returning false for the null an unparsable
+    // set-aside key gives.
+    @SuppressWarnings("NullAway")
     private static void recordSessionEdit(Identifier itemId) {
         SESSION_EDITS.add(itemId);
         USER_SET_ASIDE.keySet().removeIf(key -> itemId.equals(Identifier.tryParse(key)));
@@ -334,7 +340,7 @@ public class ItemRenderOverrides
                     Component.translatable(
                             "somestacks.command.write.failure",
                             userFile.toString(),
-                            e.getMessage()));
+                            String.valueOf(e.getMessage())));
         }
         return new WriteResult(
                 true,
@@ -389,7 +395,7 @@ public class ItemRenderOverrides
                     Component.translatable(
                             "somestacks.command.dump.create_failure",
                             generatedDir.toString(),
-                            e.getMessage()));
+                            String.valueOf(e.getMessage())));
             return;
         }
 

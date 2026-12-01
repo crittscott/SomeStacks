@@ -12,6 +12,10 @@ import java.nio.file.Path;
  */
 public final class FabricServerConfig implements ServerConfig.Backend {
     private final Path configDirectory;
+
+    // ServerConfig.loadFor selects the file while the server starts, before a command can reload
+    // or save policy.
+    @SuppressWarnings("NullAway.Init")
     private Path file;
 
     public FabricServerConfig(Path configDirectory) {

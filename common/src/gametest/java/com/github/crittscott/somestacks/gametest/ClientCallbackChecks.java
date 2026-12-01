@@ -49,6 +49,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -142,7 +143,7 @@ public final class ClientCallbackChecks {
                 client.player.sendSystemMessage(
                         Component.translatable(
                                 "somestacks_gametest.message.client_callback_failed",
-                                failure.getMessage()));
+                                String.valueOf(failure.getMessage())));
             }
             return 0;
         }
@@ -182,7 +183,9 @@ public final class ClientCallbackChecks {
                 ItemRenderOverrides.CONFIG_MAP.put(
                         stoneId, new ItemRenderConfig(RenderMode.BLOCK, 2.0f, null));
                 ItemRenderOverrides.removeUser(stoneId);
-                RenderProfile bundled = ItemRenderOverrides.resolve(stone);
+                RenderProfile bundled =
+                        Objects.requireNonNull(
+                                ItemRenderOverrides.resolve(stone), "Stone has no render profile");
                 GameTestScaffold.check(
                         bundled.mode() == RenderMode.BLOCK
                                 && bundled.scale() == 2.0f
@@ -190,7 +193,9 @@ public final class ClientCallbackChecks {
                         "A bundled resource override did not take precedence over measurement");
 
                 dispatcher.execute("ss item minecraft:stone 2d 1.5 0.25 0.5", new Object());
-                RenderProfile edited = ItemRenderOverrides.resolve(stone);
+                RenderProfile edited =
+                        Objects.requireNonNull(
+                                ItemRenderOverrides.resolve(stone), "Stone has no render profile");
                 GameTestScaffold.check(
                         edited.mode() == RenderMode.TWO_D
                                 && edited.scale() == 1.5f
@@ -248,7 +253,11 @@ public final class ClientCallbackChecks {
                         ItemStack.CODEC
                                 .encodeStart(
                                         RegistryOps.create(
-                                                NbtOps.INSTANCE, client.level.registryAccess()),
+                                                NbtOps.INSTANCE,
+                                                Objects.requireNonNull(
+                                                                client.level,
+                                                                "client level is loaded during the client GameTest")
+                                                        .registryAccess()),
                                         named)
                                 .getOrThrow();
         return encoded.getCompound("components").orElseThrow();
@@ -256,14 +265,20 @@ public final class ClientCallbackChecks {
 
     private static void checkClientUpdateIngress(
             Minecraft client, BlockHitResult hit, ClientUpdate update) {
-        var registries = client.level.registryAccess();
+        var level =
+                Objects.requireNonNull(
+                        client.level, "client level is loaded during the client GameTest");
+        var registries = level.registryAccess();
         for (BlockType type : BlockType.values()) {
             var state = type.getBlock().defaultBlockState();
             StackBlockEntity be =
                     (StackBlockEntity)
-                            ((StackBlock) type.getBlock()).newBlockEntity(hit.getBlockPos(), state);
+                            Objects.requireNonNull(
+                                    ((StackBlock) type.getBlock())
+                                            .newBlockEntity(hit.getBlockPos(), state),
+                                    type + " created no block entity");
             be.getItems().setStackInSlot(0, new ItemStack(Items.STONE));
-            be.setLevel(client.level);
+            be.setLevel(level);
             CompoundTag valid = be.getUpdateTag(registries);
             valid.put("components", namedComponents(client, "original"));
             update.load(be, valid, true);
@@ -297,9 +312,12 @@ public final class ClientCallbackChecks {
                             baseline,
                             be.saveWithoutMetadata(registries),
                             "Rejected native update changed state for " + type + " / " + initial);
+                    // The render cache is an opaque prepared object; only that very instance
+                    // surviving shows the presentation was kept.
+                    @SuppressWarnings("ReferenceEquality")
+                    boolean cacheKept = be.renderCache() == cached;
                     GameTestScaffold.check(
-                            be.renderCache() == cached,
-                            "Rejected native update discarded prepared presentation");
+                            cacheKept, "Rejected native update discarded prepared presentation");
                 }
             }
             StackItemStorage replacement = new StackItemStorage(be.getItems().getSlots());
@@ -330,28 +348,44 @@ public final class ClientCallbackChecks {
                 new BarStackBE(
                         hit.getBlockPos(), CommonRegistry.barStackBlock().defaultBlockState());
         bars.getItems().setStackInSlot(0, new ItemStack(Items.RESIN_BRICK));
-        bars.setLevel(client.level);
-        var renderer = new BarStackBER(null);
+        var level =
+                Objects.requireNonNull(
+                        client.level, "client level is loaded during the client GameTest");
+        var player =
+                Objects.requireNonNull(
+                        client.player, "client player is loaded during the client GameTest");
+        bars.setLevel(level);
+        var renderer = barRenderer();
         var state = renderer.createRenderState();
-        renderer.extractRenderState(bars, state, 0, client.player.getEyePosition(), null);
+        renderer.extractRenderState(bars, state, 0, player.getEyePosition(), null);
         Object first = bars.renderCache();
         GameTestScaffold.check(first != null, "Bar presentation was not cached");
-        renderer.extractRenderState(bars, state, 0, client.player.getEyePosition(), null);
-        GameTestScaffold.check(
-                first == bars.renderCache(), "Bar presentation rebuilt without changes");
+        renderer.extractRenderState(bars, state, 0, player.getEyePosition(), null);
+        // The render cache is an opaque prepared object; reuse means that very instance is kept.
+        @SuppressWarnings("ReferenceEquality")
+        boolean reused = first == bars.renderCache();
+        GameTestScaffold.check(reused, "Bar presentation rebuilt without changes");
         CubeRenderHelper.onResourceReload();
-        renderer.extractRenderState(bars, state, 0, client.player.getEyePosition(), null);
+        renderer.extractRenderState(bars, state, 0, player.getEyePosition(), null);
+        // The render cache is an opaque prepared object; a rebuild replaces that very instance.
+        @SuppressWarnings("ReferenceEquality")
+        boolean rebuilt = first != bars.renderCache();
+        GameTestScaffold.check(rebuilt, "Bar presentation survived resource invalidation");
+        var update = bars.getUpdateTag(level.registryAccess());
         GameTestScaffold.check(
-                first != bars.renderCache(), "Bar presentation survived resource invalidation");
-        var update = bars.getUpdateTag(client.level.registryAccess());
-        GameTestScaffold.check(
-                bars.loadClientUpdate(update, client.level.registryAccess()),
+                bars.loadClientUpdate(update, level.registryAccess()),
                 "Valid Bar update was rejected");
         GameTestScaffold.check(
                 bars.renderCache() == null, "Bar presentation survived an inventory update");
-        renderer.extractRenderState(bars, state, 0, client.player.getEyePosition(), null);
+        renderer.extractRenderState(bars, state, 0, player.getEyePosition(), null);
         GameTestScaffold.check(
                 bars.renderCache() != null, "Bar presentation did not rebuild after update");
+    }
+
+    // BarStackBER's constructor ignores its context, so a scratch renderer needs none.
+    @SuppressWarnings("NullAway")
+    private static BarStackBER barRenderer() {
+        return new BarStackBER(null);
     }
 
     private static void checkRendering(Minecraft client, BlockHitResult hit) {
@@ -391,6 +425,9 @@ public final class ClientCallbackChecks {
                 gui.failure() == null && gui.bounds() != null,
                 "GUI model extents could not be measured: " + gui.failure());
 
+        var player =
+                Objects.requireNonNull(
+                        client.player, "client player is loaded during the client GameTest");
         StackItemStorage items = new StackItemStorage(1);
         items.setStackInSlot(0, stone);
         var state = new CubeRenderHelper.GridRenderState();
@@ -406,7 +443,7 @@ public final class ClientCallbackChecks {
                 blockModels,
                 client.level,
                 hit.getBlockPos(),
-                client.player.getEyePosition(),
+                player.getEyePosition(),
                 state);
         items.setStackInSlot(0, ItemStack.EMPTY);
         SubmitNodeStorage submitted = new SubmitNodeStorage();
@@ -425,7 +462,7 @@ public final class ClientCallbackChecks {
                 blockModels,
                 client.level,
                 hit.getBlockPos(),
-                client.player.getEyePosition(),
+                player.getEyePosition(),
                 state);
         SubmitNodeStorage empty = new SubmitNodeStorage();
         CubeRenderHelper.submitGridItems(state, new PoseStack(), empty);

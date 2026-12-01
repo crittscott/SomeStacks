@@ -55,18 +55,27 @@ public final class NeoForgeRegistry {
                                                             (StackBlockEntity) holder))
                                             .build());
 
+    // NeoForge 26.1 still accepts this Properties overload, which registers StackBlock's shared
+    // properties the same way Fabric's registration does.
+    @SuppressWarnings("removal")
     public static final DeferredBlock<BarStackBlock> BAR_STACK_BLOCK =
             BLOCKS.registerBlock(
                     CommonRegistry.BAR_STACK_BLOCK.getPath(),
                     BarStackBlock::new,
                     StackBlock.barProperties());
 
+    // NeoForge 26.1 still accepts this Properties overload, which registers StackBlock's shared
+    // properties the same way Fabric's registration does.
+    @SuppressWarnings("removal")
     public static final DeferredBlock<SinglesStackBlock> SINGLES_STACK_BLOCK =
             BLOCKS.registerBlock(
                     CommonRegistry.SINGLES_STACK_BLOCK.getPath(),
                     SinglesStackBlock::new,
                     StackBlock.singlesProperties());
 
+    // NeoForge 26.1 still accepts this Properties overload, which registers StackBlock's shared
+    // properties the same way Fabric's registration does.
+    @SuppressWarnings("removal")
     public static final DeferredBlock<StorageStackBlock> STORAGE_STACK_BLOCK =
             BLOCKS.registerBlock(
                     CommonRegistry.STORAGE_STACK_BLOCK.getPath(),

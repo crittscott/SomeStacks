@@ -13,6 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Rejects malformed stack updates before vanilla changes inherited component state. */
 @Mixin(BlockEntity.class)
 abstract class StackBlockEntityClientUpdateMixin {
+    // Mixin invokes this injector in loadWithComponents.
+    @SuppressWarnings({"UnusedMethod", "PMD.UnusedPrivateMethod"})
     @Inject(method = "loadWithComponents", at = @At("HEAD"), cancellable = true)
     private void somestacks$validateClientUpdate(ValueInput input, CallbackInfo callback) {
         if ((Object) this instanceof StackBlockEntity stack

@@ -49,7 +49,7 @@ public abstract class StackBlockEntity extends BlockEntity {
     private double comparatorContribution;
     private final double[] slotContributions;
     private boolean comparatorDirty;
-    private StackRunItemAccess cachedRun;
+    @Nullable private StackRunItemAccess cachedRun;
     private long cachedRunTick = Long.MIN_VALUE;
 
     /**
@@ -453,6 +453,9 @@ public abstract class StackBlockEntity extends BlockEntity {
     @Override
     protected final void loadAdditional(ValueInput input) {
         CompoundTag tag = StackDataMigration.readTag(input);
+        // Minecraft 26.1: stack data is read as raw tags so malformed saved types survive for
+        // migration, then decoded with this input's registry provider.
+        @SuppressWarnings("deprecation")
         HolderLookup.Provider registries = input.lookup();
         if (level != null && level.isClientSide()) {
             if (loadClientUpdate(tag, registries)) {
@@ -476,6 +479,9 @@ public abstract class StackBlockEntity extends BlockEntity {
     }
 
     /** Validates native ingress before inherited loading can change components or inventory. */
+    // Minecraft 26.1: the update is read as raw tags so malformed wire types reach validation,
+    // then decoded with this input's registry provider.
+    @SuppressWarnings("deprecation")
     public final boolean isValidClientUpdate(ValueInput input) {
         CompoundTag tag = StackDataMigration.readTag(input);
         String reason = invalidClientMetadata(tag);

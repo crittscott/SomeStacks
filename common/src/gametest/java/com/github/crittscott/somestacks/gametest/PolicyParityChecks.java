@@ -11,6 +11,7 @@ import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 
 import java.util.List;
 import java.util.Map;
@@ -60,14 +61,17 @@ public final class PolicyParityChecks {
             try {
                 ServerConfig.install(
                         new ServerConfig.Backend() {
+                            @Override
                             public ServerConfig.Settings loadFor(MinecraftServer server) {
                                 return withMods(original, excessive);
                             }
 
+                            @Override
                             public ServerConfig.Settings reload() {
                                 return withMods(original, excessive);
                             }
 
+                            @Override
                             public boolean save(ServerConfig.Settings policy) {
                                 return true;
                             }
@@ -79,10 +83,12 @@ public final class PolicyParityChecks {
                 ServerConfig.install(backend);
             }
             var server = helper.getLevel().getServer();
+            // LevelBasedPermissionSet.ALL is 26.1's level-0 set every player holds, which is the
+            // non-operator audience this help check runs as.
+            @SuppressWarnings("deprecation")
             var source =
                     server.createCommandSourceStack()
-                            .withPermission(
-                                    net.minecraft.server.permissions.LevelBasedPermissionSet.ALL)
+                            .withPermission(LevelBasedPermissionSet.ALL)
                             .withSuppressedOutput();
             for (String topic :
                     List.of(

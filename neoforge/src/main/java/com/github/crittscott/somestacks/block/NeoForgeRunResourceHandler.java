@@ -12,6 +12,8 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
+import javax.annotation.Nullable;
+
 /**
  * Whole-run NeoForge transfer view. Only the ledger changes during a transaction; nested aborts
  * restore it and the root commit applies net slot changes through the common movement rules.
@@ -23,14 +25,15 @@ public final class NeoForgeRunResourceHandler
         implements ResourceHandler<ItemResource> {
     private final StackBlockEntity blockEntity;
     private final RunTransferLedger changes = new RunTransferLedger();
-    private NeoForgeGrowthPlacement growth;
+    @Nullable private NeoForgeGrowthPlacement growth;
     private int offerDepth;
-    private BlockPos refusedGrowth;
+    @Nullable private BlockPos refusedGrowth;
 
     public NeoForgeRunResourceHandler(StackBlockEntity blockEntity) {
         this.blockEntity = blockEntity;
     }
 
+    @Nullable
     private StackRun<?> run() {
         return !blockEntity.isRemoved() && blockEntity.itemRun() instanceof StackRun<?> run
                 ? run
@@ -42,7 +45,10 @@ public final class NeoForgeRunResourceHandler
         StackRun<?> run = run();
         if (run == null) return this;
         StackBlockEntity base = run.baseBlockEntity();
-        if (base == blockEntity) return this;
+        // The run's base is one live block entity; only that same object owns the journal.
+        @SuppressWarnings("ReferenceEquality")
+        boolean isBase = base == blockEntity;
+        if (isBase) return this;
         return base.getData(NeoForgeRegistry.RUN_RESOURCES);
     }
 
@@ -90,7 +96,10 @@ public final class NeoForgeRunResourceHandler
         return blockEntity.slotLimit() == 1;
     }
 
+    // isValid admits only an index below size(), which is 0 without a live run, and a block entity
+    // with a live run is in its server level.
     @Override
+    @SuppressWarnings("NullAway")
     public int insert(
             int index, ItemResource resource, int amount, TransactionContext transaction) {
         TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
@@ -140,7 +149,10 @@ public final class NeoForgeRunResourceHandler
     }
 
     /** Compatible partial slots precede empty slots, including the advertised headroom. */
+    // The growth query only scopes the run's cached growth permission to this insertion sweep;
+    // the body never reads it.
     @Override
+    @SuppressWarnings("try")
     public int insert(ItemResource resource, int amount, TransactionContext transaction) {
         TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
         NeoForgeRunResourceHandler ledger = ledger();
@@ -182,6 +194,8 @@ public final class NeoForgeRunResourceHandler
         return extracted;
     }
 
+    // Insert and extract stage only an index below size(), which is 0 without a live run.
+    @SuppressWarnings("NullAway")
     private void stage(int slot, ItemStack result, TransactionContext transaction) {
         updateSnapshots(transaction);
         changes.stage(slot, result, run());
@@ -198,7 +212,10 @@ public final class NeoForgeRunResourceHandler
         growth = snapshot.growth();
     }
 
+    // A root commit follows staging, which requires a live run, and insert prepares the growth
+    // placement before it stages any slot beyond the run.
     @Override
+    @SuppressWarnings("NullAway")
     protected void onRootCommit(State originalState) {
         NeoForgeGrowthPlacement placement = growth;
         growth = null;
@@ -215,5 +232,5 @@ public final class NeoForgeRunResourceHandler
     }
 
     /** Native checkpoint also retains NeoForge-only placement preparation. */
-    record State(RunTransferLedger.State ledger, NeoForgeGrowthPlacement growth) {}
+    record State(RunTransferLedger.State ledger, @Nullable NeoForgeGrowthPlacement growth) {}
 }

@@ -32,6 +32,8 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+import javax.annotation.Nullable;
+
 /**
  * Client decision and state checks with explicit hit classification, runnable without a client
  * singleton.
@@ -66,17 +68,14 @@ public final class ClientGestureChecks {
         List<Click> cases = new ArrayList<>();
         for (int target = 0; target < 4; target++) {
             for (Item held : new Item[] {Items.AIR, Items.APPLE}) {
+                // Items.AIR is the registered singleton an empty hand holds.
+                @SuppressWarnings("ReferenceEquality")
+                boolean emptyHand = held == Items.AIR;
                 cases.add(
                         new Click(target, held, false, false, StackMode.STORAGE_STACK, target < 3));
                 cases.add(new Click(target, held, true, false, StackMode.STORAGE_STACK, false));
                 cases.add(
-                        new Click(
-                                target,
-                                held,
-                                false,
-                                true,
-                                StackMode.STORAGE_STACK,
-                                held != Items.AIR));
+                        new Click(target, held, false, true, StackMode.STORAGE_STACK, !emptyHand));
                 cases.add(
                         new Click(
                                 target,
@@ -84,7 +83,7 @@ public final class ClientGestureChecks {
                                 false,
                                 true,
                                 StackMode.TOGGLE_PERMANENT,
-                                held == Items.AIR && target == 0));
+                                emptyHand && target == 0));
                 cases.add(new Click(target, held, true, true, StackMode.STORAGE_STACK, false));
             }
             for (boolean modifier : new boolean[] {false, true}) {
@@ -167,7 +166,10 @@ public final class ClientGestureChecks {
         try {
             player.setShiftKeyDown(false);
             for (var be : List.of(storage, singles, bars)) {
-                Item item = be == bars ? firstBarItem() : Items.APPLE;
+                // Identity picks the bars fixture entity out of the three being walked.
+                @SuppressWarnings("ReferenceEquality")
+                boolean isBars = be == bars;
+                Item item = isBars ? firstBarItem() : Items.APPLE;
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
                 assertConsumed(player, be.getBlockPos());
                 be.getItems().setStackInSlot(0, new ItemStack(item));
@@ -205,6 +207,8 @@ public final class ClientGestureChecks {
      * skipped. Clicking a block must not cycle the mode. Then select Storage, have an operator
      * disable Storage and run /ss reload: the hotbar shows Singles mode.
      */
+    // The scope only restores gesture state and block-type flags on close; the body never reads it.
+    @SuppressWarnings("try")
     public static void airRulesAndDisabledModeCycling(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
@@ -332,10 +336,12 @@ public final class ClientGestureChecks {
 
     private static final class GestureStateScope implements AutoCloseable {
         private final List<CustomPacketPayload> sent = new ArrayList<>();
-        private final Consumer<CustomPacketPayload> previousSender;
+        @Nullable private final Consumer<CustomPacketPayload> previousSender;
         private final StackMode previousMode = ClientGestures.currentMode();
         private final boolean[] previousFlags = new boolean[BlockType.values().length];
 
+        // The ordinal indexes this scope's own snapshot array, sized to BlockType.values().
+        @SuppressWarnings("EnumOrdinal")
         private GestureStateScope() {
             for (BlockType type : BlockType.values()) {
                 previousFlags[type.ordinal()] = ClientServerSettings.isBlockTypeEnabled(type);
@@ -345,6 +351,8 @@ public final class ClientGestureChecks {
             ClientGestures.resetSync();
         }
 
+        // The ordinal indexes this scope's own snapshot array, sized to BlockType.values().
+        @SuppressWarnings("EnumOrdinal")
         @Override
         public void close() {
             for (BlockType type : BlockType.values())

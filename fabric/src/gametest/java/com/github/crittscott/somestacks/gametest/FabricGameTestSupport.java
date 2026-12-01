@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
+import java.util.Objects;
 import java.util.function.Function;
 
 /**
@@ -61,11 +62,16 @@ public final class FabricGameTestSupport {
      * The registered whole-run storage for {@code blockEntity}, queried the way an external
      * automation caller would: through {@link ItemStorage#SIDED}, not the block entity directly.
      */
-    @SuppressWarnings("unchecked")
+    // Fabric's sided item lookup takes a null side as the unsided query, and the check rejects a
+    // missing storage before the cast.
+    @SuppressWarnings({"unchecked", "NullAway"})
     public static SlottedStorage<ItemVariant> storage(BlockEntity blockEntity) {
         Storage<ItemVariant> storage =
                 ItemStorage.SIDED.find(
-                        (ServerLevel) blockEntity.getLevel(),
+                        (ServerLevel)
+                                Objects.requireNonNull(
+                                        blockEntity.getLevel(),
+                                        "Fixture block entity is in the test level"),
                         blockEntity.getBlockPos(),
                         blockEntity.getBlockState(),
                         blockEntity,

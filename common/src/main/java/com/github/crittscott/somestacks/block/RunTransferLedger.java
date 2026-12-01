@@ -7,13 +7,15 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import javax.annotation.Nullable;
+
 /** Loader-neutral staged slot differences, rollback state, and ordered commit replay. */
 public final class RunTransferLedger {
     private LinkedHashMap<Integer, ItemStack> originals = new LinkedHashMap<>();
     private LinkedHashMap<Integer, ItemStack> staged = new LinkedHashMap<>();
     private int structuralExtractionSlot = -1;
 
-    public ItemStack current(int slot, StackRunItemAccess run) {
+    public ItemStack current(int slot, @Nullable StackRunItemAccess run) {
         ItemStack pending = staged.get(slot);
         return pending != null ? pending : run == null ? ItemStack.EMPTY : run.getSlot(slot);
     }
@@ -22,6 +24,9 @@ public final class RunTransferLedger {
         return structuralExtractionSlot < 0;
     }
 
+    // stage records an original for every staged slot, and restore and replay replace both maps
+    // together, so each staged key has an original.
+    @SuppressWarnings("NullAway")
     public boolean mayExtract(int slot) {
         if (structuralExtractionSlot >= 0 && structuralExtractionSlot != slot) return false;
         return staged.entrySet().stream()
@@ -56,6 +61,9 @@ public final class RunTransferLedger {
     }
 
     /** Clears staged state, then removes before inserting bottom-up, resolving after each edit. */
+    // stage records an original for every staged slot, and restore and replay replace both maps
+    // together, so before and after hold the same slots.
+    @SuppressWarnings("NullAway")
     public void replay(Supplier<? extends StackRunItemAccess> run, BlockPos where) {
         var before = originals;
         var after = staged;
@@ -93,6 +101,9 @@ public final class RunTransferLedger {
         }
     }
 
+    // The copy fills LinkedHashMap fields and State components, whose insertion order replay's
+    // removal pass follows.
+    @SuppressWarnings("NonApiType")
     private static LinkedHashMap<Integer, ItemStack> copy(Map<Integer, ItemStack> source) {
         var result = new LinkedHashMap<Integer, ItemStack>();
         source.forEach((slot, stack) -> result.put(slot, stack.copy()));

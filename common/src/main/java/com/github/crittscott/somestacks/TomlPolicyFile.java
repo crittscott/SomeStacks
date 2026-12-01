@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 /**
  * The documented TOML policy file built from the shared {@link Setting} declaration. Fabric reads
  * and writes its policy through it; on every loader, world JSON migration writes its TOML with it.
@@ -134,6 +136,7 @@ public final class TomlPolicyFile {
         return List.copyOf(result);
     }
 
+    @Nullable
     private static Object value(UnmodifiableConfig root, Setting setting, Path source) {
         Object section = root.get(setting.section().key());
         if (section == null) return null;

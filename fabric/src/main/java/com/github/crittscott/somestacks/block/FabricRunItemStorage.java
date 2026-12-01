@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 /**
  * Fabric Transfer API view over a complete Storage pile, Singles column, or Bar column. Slot
  * changes are staged in the Fabric transaction and applied through the shared run mutations only
@@ -75,7 +77,10 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
         };
     }
 
+    // The growth query only scopes the run's cached growth permission to this insertion sweep;
+    // the body never reads it.
     @Override
+    @SuppressWarnings("try")
     public long insert(ItemVariant resource, long maxAmount, TransactionContext transaction) {
         StoragePreconditions.notBlankNotNegative(resource, maxAmount);
         FabricRunItemStorage ledger = ledger();
@@ -108,7 +113,10 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
         StackRunItemAccess access = blockEntity.itemRun();
         if (access instanceof StackRun<?> run) {
             StackBlockEntity base = run.baseBlockEntity();
-            if (base == blockEntity) return this;
+            // The run's base is one live block entity; only that same object owns the ledger.
+            @SuppressWarnings("ReferenceEquality")
+            boolean isBase = base == blockEntity;
+            if (isBase) return this;
             return FabricRegistry.itemStorage(base);
         }
         return this;
@@ -144,6 +152,8 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
     }
 
     /** Records a slot's original live value once, then replaces its transaction-visible value. */
+    // Insert and extract stage a slot only after finding this block entity's server run.
+    @SuppressWarnings("NullAway")
     private void stage(int slot, ItemStack stack, TransactionContext transaction) {
         updateSnapshots(transaction);
         changes.stage(slot, stack, run());
@@ -169,6 +179,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
         }
     }
 
+    @Nullable
     private StackRunItemAccess run() {
         return blockEntity.itemRun();
     }
@@ -228,7 +239,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
             if (maxAmount == 0
                     || RunEdit.isInProgress()
                     || run() == null
-                    || isStructural() && !changes.mayExtract(slot)) return 0;
+                    || (isStructural() && !changes.mayExtract(slot))) return 0;
 
             ItemStack current = currentStack(slot);
             if (current.isEmpty() || !resource.matches(current)) {

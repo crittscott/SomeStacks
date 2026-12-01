@@ -7,9 +7,13 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.storage.TagValueInput;
+
+import java.util.Objects;
 
 /**
  * Fabric development-client registration for {@link ClientCallbackChecks#run}. Fabric's {@code
@@ -25,10 +29,17 @@ public final class ClientCallbackGameTests implements ClientModInitializer {
                 dispatcher.register(ClientCommands.literal("ssclienttest").executes(ctx ->
                         ClientCallbackChecks.run(FabricClientRendering.STACK_MODE_KEY.isDown(), (hand, hit) -> {
                             Minecraft client = Minecraft.getInstance();
-                            InteractionResult result = FabricClientEvents.onUseBlock(client.player, client.level, hand, hit);
-                            return ClientCallbackChecks.Result.consumedOnly(result == InteractionResult.SUCCESS);
+                            LocalPlayer player = Objects.requireNonNull(client.player, "client player is loaded during the client GameTest");
+                            ClientLevel level = Objects.requireNonNull(client.level, "client level is loaded during the client GameTest");
+                            InteractionResult result = FabricClientEvents.onUseBlock(player, level, hand, hit);
+                            // onUseBlock returns the InteractionResult.SUCCESS constant itself for a consumed click.
+                            @SuppressWarnings("ReferenceEquality")
+                            boolean consumed = result == InteractionResult.SUCCESS;
+                            return ClientCallbackChecks.Result.consumedOnly(consumed);
                         }, (be, tag, initial) -> be.loadWithComponents(TagValueInput.create(
-                                ProblemReporter.DISCARDING, be.getLevel().registryAccess(), tag)), hit -> {}))));
+                                ProblemReporter.DISCARDING,
+                                Objects.requireNonNull(be.getLevel(), "Fixture block entity is in the client level").registryAccess(),
+                                tag)), hit -> {}))));
     }
     // spotless:on
 }

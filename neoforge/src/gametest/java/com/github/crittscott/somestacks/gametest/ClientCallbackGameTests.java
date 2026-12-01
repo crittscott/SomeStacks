@@ -1,11 +1,14 @@
 package com.github.crittscott.somestacks.gametest;
 
+import com.github.crittscott.somestacks.block.StackBlockEntity;
 import com.github.crittscott.somestacks.client.ClientGestures;
 import com.github.crittscott.somestacks.client.NeoForgeClientEvents;
 import com.github.crittscott.somestacks.client.NeoForgeClientSetup;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.Commands;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.TriState;
@@ -24,6 +27,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /** NeoForge development-client registration for {@link ClientCallbackChecks#run}. */
@@ -37,20 +41,35 @@ public final class ClientCallbackGameTests {
     public static void register(RegisterClientCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("ssclienttest").executes(ctx ->
                 ClientCallbackChecks.run(NeoForgeClientSetup.STACK_MODE_KEY.isDown(), (hand, hit) -> {
-                    var click = new PlayerInteractEvent.RightClickBlock(
-                            Minecraft.getInstance().player, hand, hit.getBlockPos(), hit);
+                    LocalPlayer player = Objects.requireNonNull(Minecraft.getInstance().player, "client player is loaded during the client GameTest");
+                    var click = new PlayerInteractEvent.RightClickBlock(player, hand, hit.getBlockPos(), hit);
                     NeoForgeClientEvents.onRightClick(click);
-                    return ClientCallbackChecks.Result.withDenials(click.isCanceled()
-                            && click.getCancellationResult() == InteractionResult.SUCCESS,
+                    // onRightClick sets the InteractionResult.SUCCESS constant itself on a consumed click.
+                    @SuppressWarnings("ReferenceEquality")
+                    boolean consumed = click.isCanceled() && click.getCancellationResult() == InteractionResult.SUCCESS;
+                    return ClientCallbackChecks.Result.withDenials(consumed,
                             click.getUseBlock() == TriState.FALSE, click.getUseItem() == TriState.FALSE);
-                }, (be, tag, initial) -> {
-                    var input = TagValueInput.create(ProblemReporter.DISCARDING, be.getLevel().registryAccess(), tag);
-                    IBlockEntityExtension nativeEntity = (IBlockEntityExtension) be;
-                    if (initial) nativeEntity.handleUpdateTag(input);
-                    else nativeEntity.onDataPacket(null, input);
-                }, ClientCallbackGameTests::earlierCancellationSurvives)));
+                }, ClientCallbackGameTests::loadNativeUpdate, ClientCallbackGameTests::earlierCancellationSurvives)));
     }
     // spotless:on
+
+    /** Applies {@code tag} through NeoForge's chunk-data or block-update packet hook. */
+    // The stack block entities' onDataPacket overrides read only the update input, never the
+    // connection.
+    @SuppressWarnings("NullAway")
+    private static void loadNativeUpdate(StackBlockEntity be, CompoundTag tag, boolean initial) {
+        var input =
+                TagValueInput.create(
+                        ProblemReporter.DISCARDING,
+                        Objects.requireNonNull(
+                                        be.getLevel(),
+                                        "Fixture block entity is in the client level")
+                                .registryAccess(),
+                        tag);
+        IBlockEntityExtension nativeEntity = (IBlockEntityExtension) be;
+        if (initial) nativeEntity.handleUpdateTag(input);
+        else nativeEntity.onDataPacket(null, input);
+    }
 
     /**
      * Posts a main-hand click on the event bus behind a temporary highest-priority listener that
@@ -71,14 +90,19 @@ public final class ClientCallbackGameTests {
         try {
             var click =
                     new PlayerInteractEvent.RightClickBlock(
-                            Minecraft.getInstance().player,
+                            Objects.requireNonNull(
+                                    Minecraft.getInstance().player,
+                                    "client player is loaded during the client GameTest"),
                             InteractionHand.MAIN_HAND,
                             hit.getBlockPos(),
                             hit);
             NeoForge.EVENT_BUS.post(click);
+            // The canceler sets the InteractionResult.FAIL constant itself.
+            @SuppressWarnings("ReferenceEquality")
+            boolean earlierResultKept =
+                    click.isCanceled() && click.getCancellationResult() == InteractionResult.FAIL;
             GameTestScaffold.check(
-                    click.isCanceled() && click.getCancellationResult() == InteractionResult.FAIL,
-                    "Gesture listener replaced an earlier listener's result");
+                    earlierResultKept, "Gesture listener replaced an earlier listener's result");
             GameTestScaffold.check(
                     click.getUseBlock() != TriState.FALSE && click.getUseItem() != TriState.FALSE,
                     "Gesture listener denied a click an earlier listener canceled");

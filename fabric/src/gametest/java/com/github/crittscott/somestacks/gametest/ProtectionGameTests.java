@@ -44,6 +44,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
+import javax.annotation.Nullable;
+
 /**
  * The rules that keep a gesture from writing where it should not: build height, entity obstruction,
  * destination consultation, actor-preserving cleanup, and growth checks in simulation and commit.
@@ -75,18 +77,28 @@ public final class ProtectionGameTests {
 
                     @Override
                     public boolean canPlaceBlock(
-                            Level level, BlockPos pos, NameAndId identity, Player player) {
+                            Level level,
+                            BlockPos pos,
+                            NameAndId identity,
+                            @Nullable Player player) {
                         if (PLACEMENT_REFUSALS.contains(new TestTarget(level, pos))) return false;
                         if (!GROWTH_REFUSALS.contains(new TestTarget(level, pos))) return true;
+                        // The growth query must name the level's cached automation fake player.
+                        @SuppressWarnings("ReferenceEquality")
+                        boolean automationAsked =
+                                player == WorldEdits.automationActor((ServerLevel) level);
                         check(
-                                player == WorldEdits.automationActor((ServerLevel) level),
+                                automationAsked,
                                 "Growth query used someone other than the automation actor");
                         return false;
                     }
 
                     @Override
                     public boolean canInteractBlock(
-                            Level level, BlockPos pos, NameAndId identity, Player player) {
+                            Level level,
+                            BlockPos pos,
+                            NameAndId identity,
+                            @Nullable Player player) {
                         return !ADJACENT_USE_RESULTS.containsKey(new TestTarget(level, pos));
                     }
                 });
