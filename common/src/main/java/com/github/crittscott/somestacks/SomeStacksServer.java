@@ -16,12 +16,14 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.UUID;
 
+import javax.annotation.Nullable;
+
 /** Loader-neutral server lifecycle operations called by each loader's native event adapters. */
 public final class SomeStacksServer {
     private SomeStacksServer() {}
 
-    private static ServerConfig.Settings publishedPolicy;
-    private static ConfigSyncPkt clientSnapshot;
+    @Nullable private static ServerConfig.Settings publishedPolicy;
+    @Nullable private static ConfigSyncPkt clientSnapshot;
 
     /**
      * Starts session accounting, loads world policy, then builds the login snapshot. Loader
@@ -54,6 +56,9 @@ public final class SomeStacksServer {
     }
 
     /** Publishes policy changes from file reloads and persisted command edits exactly once. */
+    // Reloads and command edits run while a server is up, after onServerStarting set
+    // publishedPolicy.
+    @SuppressWarnings("NullAway")
     public static int publishPolicy(MinecraftServer server) {
         ServerConfig.Settings previous = publishedPolicy;
         ServerConfig.Settings current = ServerConfig.settings();
@@ -102,6 +107,9 @@ public final class SomeStacksServer {
     }
 
     /** Sends the startup/reload snapshot on the server thread after play networking is ready. */
+    // Players join only after onServerStarting built the snapshot and before onServerStopped clears
+    // it.
+    @SuppressWarnings("NullAway")
     public static void onPlayerJoined(ServerPlayer player) {
         ConfigSyncNetwork.syncPlayer(player, clientSnapshot);
     }

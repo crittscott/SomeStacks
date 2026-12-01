@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * The render-gallery world builder: that a queued gallery lays out its floor and rows as described
@@ -210,8 +211,16 @@ public final class RenderGalleryChecks {
                     check(
                             helper.getLevel().getBlockEntity(base.north()) instanceof BarStackBE,
                             "Second Bar gallery row missing");
-                    BarStackBE first = (BarStackBE) helper.getLevel().getBlockEntity(base);
-                    BarStackBE second = (BarStackBE) helper.getLevel().getBlockEntity(base.north());
+                    BarStackBE first =
+                            (BarStackBE)
+                                    Objects.requireNonNull(
+                                            helper.getLevel().getBlockEntity(base),
+                                            "First Bar gallery row");
+                    BarStackBE second =
+                            (BarStackBE)
+                                    Objects.requireNonNull(
+                                            helper.getLevel().getBlockEntity(base.north()),
+                                            "Second Bar gallery row");
                     checkEquals(
                             8,
                             GameTestScaffold.count(first.getItems(), barItem),

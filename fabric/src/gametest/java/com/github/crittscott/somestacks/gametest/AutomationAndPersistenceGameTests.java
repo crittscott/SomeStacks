@@ -19,6 +19,10 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
+import java.util.Objects;
+
+import javax.annotation.Nullable;
+
 /**
  * The automation surface and the saved state behind it: the whole-run storage exposed on every
  * side, a run advertising its reachable headroom, and each type's update tag round-tripping the
@@ -46,13 +50,23 @@ public final class AutomationAndPersistenceGameTests {
         helper.succeed();
     }
 
-    private static Storage<ItemVariant> sidedStorage(BlockEntity blockEntity, Direction side) {
-        return ItemStorage.SIDED.find(
-                (ServerLevel) blockEntity.getLevel(),
-                blockEntity.getBlockPos(),
-                blockEntity.getBlockState(),
-                blockEntity,
-                side);
+    @Nullable
+    private static Storage<ItemVariant> sidedStorage(
+            BlockEntity blockEntity, @Nullable Direction side) {
+        ServerLevel level =
+                (ServerLevel)
+                        Objects.requireNonNull(
+                                blockEntity.getLevel(), "Placed block entity has no level");
+        // ItemStorage.SIDED declares its Direction context nullable; null is the sideless query.
+        @SuppressWarnings("NullAway")
+        Storage<ItemVariant> found =
+                ItemStorage.SIDED.find(
+                        level,
+                        blockEntity.getBlockPos(),
+                        blockEntity.getBlockState(),
+                        blockEntity,
+                        side);
+        return found;
     }
 
     /** See {@link AutomationChecks#singleBlocksAdvertiseConfiguredHeadroom}. */

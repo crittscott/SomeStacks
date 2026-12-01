@@ -163,7 +163,11 @@ public final class StackInteractions {
     private static void emitSurvivingBlockChange(
             ServerPlayer player, BlockPos pos, BlockEntity edited) {
         Level level = player.level();
-        if (level.getBlockEntity(pos) == edited) {
+        // Identity tells whether the same live block entity is still in place, not merely an equal
+        // one.
+        @SuppressWarnings("ReferenceEquality")
+        boolean surviving = level.getBlockEntity(pos) == edited;
+        if (surviving) {
             emitBlockChange(player, pos, level.getBlockState(pos));
         }
     }
@@ -329,6 +333,8 @@ public final class StackInteractions {
      * gate, the player's item policy, enablement, column height, admission, a supported cell along
      * the ray, and obstruction by the block's shape once it holds the deposit.
      */
+    // A successful placeChecked has set the stack block at pos, which created its block entity.
+    @SuppressWarnings("NullAway")
     private static void placeAndDeposit(
             ServerPlayer player, BlockType type, BlockPos pos, Direction face, ViewRay ray) {
         ServerLevel level = player.level();

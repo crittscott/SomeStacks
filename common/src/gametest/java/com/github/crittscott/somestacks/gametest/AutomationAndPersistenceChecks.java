@@ -61,6 +61,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 
 /**
@@ -94,8 +95,7 @@ public final class AutomationAndPersistenceChecks {
         stored.set(DataComponents.CUSTOM_DATA, CustomData.of(identity));
         source.getItems().insertItem(7, stored);
         source.setRotation(3);
-        StoragePile pile = source.pile();
-        check(pile != null, "Storage pile did not resolve");
+        StoragePile pile = Objects.requireNonNull(source.pile(), "Storage pile did not resolve");
         pile.setPermanent(true, null);
 
         CompoundTag saved = source.saveWithoutMetadata(registries);
@@ -241,7 +241,8 @@ public final class AutomationAndPersistenceChecks {
         } catch (IllegalStateException expected) {
             failed = true;
             check(
-                    expected.getMessage().contains(loaded.getBlockPos().toString()),
+                    Objects.requireNonNull(expected.getMessage(), "Encoding failure has no message")
+                            .contains(loaded.getBlockPos().toString()),
                     "Encoding failure omitted the block location");
         } finally {
             loaded.getItems().setStackInSlot(4, original);
@@ -342,7 +343,8 @@ public final class AutomationAndPersistenceChecks {
         Item barItem = firstBarItem();
         storage.getItems().insertItem(4, new ItemStack(Items.STONE, 3));
         storage.setRotation(2);
-        storage.pile().setPermanent(true, null);
+        Objects.requireNonNull(storage.pile(), "Storage pile did not resolve")
+                .setPermanent(true, null);
         singles.getItems().insertItem(5, new ItemStack(Items.APPLE));
         singles.setRotation(1);
         singles.setCubeRotation(5, 3);

@@ -88,7 +88,10 @@ public final class ServerConfig {
     public static final int MAX_NAMESPACE_LENGTH = 256;
     public static final int MAX_NAMESPACE_ENTRIES = 256;
 
+    // Each loader entry point installs this before any server starts.
+    @SuppressWarnings("NullAway.Init")
     private static Backend backend;
+
     private static volatile Settings settings = defaults();
     private static volatile Set<String> disabledMods = Set.of();
     private static volatile Set<Identifier> disabledItems = Set.of();
@@ -236,7 +239,10 @@ public final class ServerConfig {
                 "Render galleries: /ss gallery and /ss ingotgallery build rows of stacks showing every item of chosen mods,",
                 "for checking how items render. Galleries bypass placement protection, so they are off by default.");
 
+        // List.of returns an unmodifiable copy of the constructor's lines.
+        @SuppressWarnings("ImmutableEnumChecker")
         private final List<String> comment;
+
         private final String key;
 
         Section(String key, String... comment) {
@@ -348,8 +354,14 @@ public final class ServerConfig {
                 Settings::genItems,
                 "Item ids the gallery 'items' form builds as a single column. Edit in game with /ss gen.");
 
+        // List.of returns an unmodifiable copy of the constructor's lines.
+        @SuppressWarnings("ImmutableEnumChecker")
         private final List<String> comment;
+
+        // Every constant passes a stateless Settings record accessor reference.
+        @SuppressWarnings("ImmutableEnumChecker")
         private final Function<Settings, Object> component;
+
         private final String key;
         private final Kind kind;
         private final int max;

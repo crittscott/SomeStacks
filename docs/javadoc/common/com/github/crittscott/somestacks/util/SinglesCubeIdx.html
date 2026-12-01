@@ -337,6 +337,7 @@ boundary even when adjacent blocks have different rotations.</div>
 <h3>freshBlockSupports</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">freshBlockSupports</span><wbr><span class="parameters">(int&nbsp;index,
+ @Nullable
  boolean[]&nbsp;seamBelow)</span></div>
 <div class="block">Whether a prospective Singles Stack could support an item at <code>index</code>. Since all of its
 slots are still empty, only the bottom layer can be supported. It is grounded when there is
@@ -352,6 +353,7 @@ New blocks are unrotated, so <code>index</code> is already in the visual frame.<
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isGrounded</span><wbr><span class="parameters">(int&nbsp;index,
  <a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;handler,
  int&nbsp;blockRotation,
+ @Nullable
  boolean[]&nbsp;seamBelow)</span></div>
 <div class="block">Whether a cell has support. Cells above the bottom consult the cell beneath them in the same
 storage column. The bottom layer consults <code>seamBelow</code>, the top-layer occupancy of the
@@ -367,6 +369,7 @@ layer is grounded.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isGrounded</span><wbr><span class="parameters">(int&nbsp;index,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a>&nbsp;occupied,
  int&nbsp;blockRotation,
+ @Nullable
  boolean[]&nbsp;seamBelow)</span></div>
 <div class="block">Evaluates live or proposed local occupancy using the same visual seam rule.</div>
 </div>

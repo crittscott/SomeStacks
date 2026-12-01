@@ -12,6 +12,7 @@ import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -24,6 +25,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /** NeoForge development-client registration for {@link ClientCallbackChecks#run}. */
@@ -38,19 +40,30 @@ public final class ClientCallbackGameTests {
         event.getDispatcher().register(Commands.literal("ssclienttest").executes(ctx ->
                 ClientCallbackChecks.run(NeoForgeClientSetup.STACK_MODE_KEY.isDown(), (hand, hit) -> {
                     var click = new PlayerInteractEvent.RightClickBlock(
-                            Minecraft.getInstance().player, hand, hit.getBlockPos(), hit);
+                            Objects.requireNonNull(Minecraft.getInstance().player, "Client command ran without a player"),
+                            hand, hit.getBlockPos(), hit);
                     NeoForgeClientEvents.onRightClick(click);
-                    return ClientCallbackChecks.Result.withDenials(click.isCanceled()
-                            && click.getCancellationResult() == InteractionResult.SUCCESS,
+                    // The gesture listener sets the InteractionResult.SUCCESS constant itself when it consumes the click.
+                    @SuppressWarnings("ReferenceEquality")
+                    boolean consumed = click.isCanceled() && click.getCancellationResult() == InteractionResult.SUCCESS;
+                    return ClientCallbackChecks.Result.withDenials(consumed,
                             click.getUseBlock() == TriState.FALSE, click.getUseItem() == TriState.FALSE);
                 }, (be, tag, initial) -> {
-                    var input = TagValueInput.create(ProblemReporter.DISCARDING, be.getLevel().registryAccess(), tag);
+                    var input = TagValueInput.create(ProblemReporter.DISCARDING,
+                            Objects.requireNonNull(be.getLevel(), "Client stack has no level").registryAccess(), tag);
                     IBlockEntityExtension nativeEntity = (IBlockEntityExtension) be;
                     if (initial) nativeEntity.handleUpdateTag(input);
-                    else nativeEntity.onDataPacket(null, input);
+                    else receiveDataPacket(nativeEntity, input);
                 }, ClientCallbackGameTests::earlierCancellationSurvives)));
     }
     // spotless:on
+
+    // The mod's onDataPacket overrides read only the input, and this local check has no network
+    // connection to pass.
+    @SuppressWarnings("NullAway")
+    private static void receiveDataPacket(IBlockEntityExtension nativeEntity, ValueInput input) {
+        nativeEntity.onDataPacket(null, input);
+    }
 
     /**
      * Posts a main-hand click on the event bus behind a temporary highest-priority listener that
@@ -71,14 +84,20 @@ public final class ClientCallbackGameTests {
         try {
             var click =
                     new PlayerInteractEvent.RightClickBlock(
-                            Minecraft.getInstance().player,
+                            Objects.requireNonNull(
+                                    Minecraft.getInstance().player,
+                                    "Client check ran without a player"),
                             InteractionHand.MAIN_HAND,
                             hit.getBlockPos(),
                             hit);
             NeoForge.EVENT_BUS.post(click);
+            // The earlier listener set the InteractionResult.FAIL constant itself, so it must
+            // survive as that object.
+            @SuppressWarnings("ReferenceEquality")
+            boolean earlierResultKept =
+                    click.isCanceled() && click.getCancellationResult() == InteractionResult.FAIL;
             GameTestScaffold.check(
-                    click.isCanceled() && click.getCancellationResult() == InteractionResult.FAIL,
-                    "Gesture listener replaced an earlier listener's result");
+                    earlierResultKept, "Gesture listener replaced an earlier listener's result");
             GameTestScaffold.check(
                     click.getUseBlock() != TriState.FALSE && click.getUseItem() != TriState.FALSE,
                     "Gesture listener denied a click an earlier listener canceled");
