@@ -44,6 +44,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -69,9 +70,10 @@ public final class ProtectionChecks {
         try {
             player.setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
             check(!singles.extractAt(0, player).isEmpty(), "Adventure extraction lost the item");
-            check(
-                    helper.getLevel().getBlockEntity(singles.getBlockPos()) == singles,
-                    "Adventure cleanup removed the block");
+            // The same live block entity must remain; an equal replacement would not.
+            @SuppressWarnings("ReferenceEquality")
+            boolean kept = helper.getLevel().getBlockEntity(singles.getBlockPos()) == singles;
+            check(kept, "Adventure cleanup removed the block");
             check(singles.isEmpty(), "Adventure extraction left the item behind");
         } finally {
             player.setGameMode(previous);
@@ -271,9 +273,10 @@ public final class ProtectionChecks {
         check(
                 level.getBlockState(target).getValue(StackBlock.WATERLOGGED),
                 "A stack placed into water was not waterlogged");
-        check(
-                level.getFluidState(target).getType() == Fluids.WATER,
-                "A stack placed into water swallowed the water");
+        // Fluids are registered singletons, so identity names the registered water fluid.
+        @SuppressWarnings("ReferenceEquality")
+        boolean water = level.getFluidState(target).getType() == Fluids.WATER;
+        check(water, "A stack placed into water swallowed the water");
         helper.succeed();
     }
 
@@ -349,6 +352,8 @@ public final class ProtectionChecks {
         ItemStack singleItem = new ItemStack(Items.STONE);
         ItemStack barItem = new ItemStack(GameTestScaffold.firstBarItem());
         for (var be : List.of(singles, bars)) {
+            // Identity picks the singles fixture entity out of the two being walked.
+            @SuppressWarnings("ReferenceEquality")
             boolean isSingles = be == singles;
             ItemStack item = isSingles ? singleItem : barItem;
             be.getItems().setStackInSlot(0, item.copy());
@@ -438,7 +443,10 @@ public final class ProtectionChecks {
         }
         check(!player.getMainHandItem().isEmpty(), "Player extraction returned nothing");
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        check(actor.get() == player, "Bar cleanup did not carry the player");
+        // The event must carry the very live player who extracted.
+        @SuppressWarnings("ReferenceEquality")
+        boolean carriedPlayer = actor.get() == player;
+        check(carriedPlayer, "Bar cleanup did not carry the player");
         helper.assertBlockNotPresent(CommonRegistry.barStackBlock(), ORIGIN);
         helper.succeed();
     }
@@ -479,18 +487,17 @@ public final class ProtectionChecks {
                     "Automation extraction count");
             // Settle now, as the tick the two extractions scheduled would, so the observer is still
             // listening when the cleanup runs.
-            StoragePile pile = storage.pile();
-            check(pile != null, "Pile did not resolve");
-            pile.settle();
+            Objects.requireNonNull(storage.pile(), "Pile did not resolve").settle();
         } finally {
             unregister.run();
             ServerGestureState.clear(player.getUUID());
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         }
-        check(actor.get() != null, "Cleanup break event did not fire");
-        checkEquals(AutomationActor.ID, actor.get().getUUID(), "Mixed cleanup actor");
+        Player cleanupActor =
+                Objects.requireNonNull(actor.get(), "Cleanup break event did not fire");
+        checkEquals(AutomationActor.ID, cleanupActor.getUUID(), "Mixed cleanup actor");
         helper.assertBlockPresent(CommonRegistry.storageStackBlock(), ORIGIN);
-        storage.pile().settle();
+        Objects.requireNonNull(storage.pile(), "Pile did not resolve").settle();
         helper.assertBlockNotPresent(CommonRegistry.storageStackBlock(), ORIGIN);
         helper.succeed();
     }
@@ -565,9 +572,10 @@ public final class ProtectionChecks {
                 bottom.getBlockPos(),
                 top.getBlockPos(),
                 () -> {
-                    StoragePile upperPile = StoragePile.at(helper.getLevel(), middlePos);
-                    check(upperPile != null, "Upper pile did not resolve");
-                    upperPile.settle();
+                    Objects.requireNonNull(
+                                    StoragePile.at(helper.getLevel(), middlePos),
+                                    "Upper pile did not resolve")
+                            .settle();
                 });
     }
 
@@ -594,12 +602,16 @@ public final class ProtectionChecks {
         } finally {
             unregister.run();
         }
-        check(actor.get() != null, label + ": cleanup removal was not attempted");
+        Player recorded =
+                Objects.requireNonNull(actor.get(), label + ": cleanup removal was not attempted");
         if (expected != null) {
-            check(actor.get() == expected, label + ": cleanup was not charged to the breaker");
+            // The removal must be charged to the very live player who broke the block.
+            @SuppressWarnings("ReferenceEquality")
+            boolean charged = recorded == expected;
+            check(charged, label + ": cleanup was not charged to the breaker");
             check(level.getBlockEntity(scene.cleaned()) == null, label + ": cleanup was refused");
         } else {
-            checkEquals(AutomationActor.ID, actor.get().getUUID(), label + ": cleanup actor");
+            checkEquals(AutomationActor.ID, recorded.getUUID(), label + ": cleanup actor");
             check(
                     level.getBlockEntity(scene.cleaned()) != null,
                     label + ": refused cleanup removed the block");
@@ -621,7 +633,9 @@ public final class ProtectionChecks {
         ServerLevel level = helper.getLevel();
         BlockPos pos = helper.absolutePos(ORIGIN);
         level.setBlock(pos, Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
-        ChestBlockEntity chest = (ChestBlockEntity) level.getBlockEntity(pos);
+        ChestBlockEntity chest =
+                (ChestBlockEntity)
+                        Objects.requireNonNull(level.getBlockEntity(pos), "Chest was not placed");
         chest.setItem(0, new ItemStack(Items.DIAMOND, 3));
         installVeto.run();
         try {
@@ -638,12 +652,16 @@ public final class ProtectionChecks {
             removeVeto.run();
         }
         helper.assertBlockPresent(Blocks.CHEST, ORIGIN);
-        ChestBlockEntity restored = (ChestBlockEntity) level.getBlockEntity(pos);
+        ChestBlockEntity restored =
+                (ChestBlockEntity)
+                        Objects.requireNonNull(
+                                level.getBlockEntity(pos), "Rollback did not restore the chest");
         checkEquals(Items.DIAMOND, restored.getItem(0).getItem(), "Restored container item");
         checkEquals(3, restored.getItem(0).getCount(), "Restored container count");
 
         StorageStackBE storage = GameTestScaffold.placeStorage(helper, ORIGIN);
-        storage.pile().setPermanent(true, null);
+        Objects.requireNonNull(storage.pile(), "Storage pile did not resolve")
+                .setPermanent(true, null);
         helper.runAfterDelay(
                 3,
                 () -> {
@@ -667,7 +685,11 @@ public final class ProtectionChecks {
                     }
                     helper.assertBlockPresent(storageBlock, ORIGIN);
                     check(
-                            ((StorageStackBE) level.getBlockEntity(pos)).isPermanent(),
+                            ((StorageStackBE)
+                                            Objects.requireNonNull(
+                                                    level.getBlockEntity(pos),
+                                                    "Rollback lost the Storage block"))
+                                    .isPermanent(),
                             "Rollback lost stack permanence");
                     check(
                             !level.getBlockTicks().hasScheduledTick(pos, storageBlock),
@@ -727,7 +749,10 @@ public final class ProtectionChecks {
                                                 Direction.DOWN,
                                                 Shapes.block()),
                                         "Accepted placement failed");
-                                ((StorageStackBE) level.getBlockEntity(target))
+                                ((StorageStackBE)
+                                                Objects.requireNonNull(
+                                                        level.getBlockEntity(target),
+                                                        "Accepted placement left no Storage block"))
                                         .getItems()
                                         .insertItem(0, new ItemStack(Items.STONE));
                                 helper.runAfterDelay(
@@ -763,8 +788,7 @@ public final class ProtectionChecks {
                         actor -> {},
                         actor -> false);
         try {
-            StoragePile pile = base.pile();
-            check(pile != null, "Pile did not resolve");
+            StoragePile pile = Objects.requireNonNull(base.pile(), "Pile did not resolve");
             pile.settle();
             helper.assertBlockPresent(CommonRegistry.storageStackBlock(), topRelative);
             checkEquals(2, pile.height(), "The pile dropped a block it never removed");
@@ -772,9 +796,7 @@ public final class ProtectionChecks {
             unregister.run();
         }
 
-        StoragePile pile = base.pile();
-        check(pile != null, "Pile did not resolve after the refusal");
-        pile.settle();
+        Objects.requireNonNull(base.pile(), "Pile did not resolve after the refusal").settle();
         helper.assertBlockNotPresent(CommonRegistry.storageStackBlock(), topRelative);
         helper.succeed();
     }
@@ -812,7 +834,10 @@ public final class ProtectionChecks {
         }
         checkEquals(Items.STONE, player.getMainHandItem().getItem(), "Extracted item");
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        check(actor.get() == player, "Cleanup break event did not carry the player");
+        // The event must carry the very live player who extracted.
+        @SuppressWarnings("ReferenceEquality")
+        boolean carriedPlayer = actor.get() == player;
+        check(carriedPlayer, "Cleanup break event did not carry the player");
         helper.assertBlockNotPresent(CommonRegistry.singlesStackBlock(), ORIGIN);
         helper.succeed();
     }
@@ -856,7 +881,10 @@ public final class ProtectionChecks {
                 2,
                 () -> {
                     unregister.run();
-                    check(actor.get() == player, "Deferred cleanup did not retain the player");
+                    // The deferred cleanup must carry the very live player who extracted.
+                    @SuppressWarnings("ReferenceEquality")
+                    boolean retained = actor.get() == player;
+                    check(retained, "Deferred cleanup did not retain the player");
                     helper.assertBlockNotPresent(CommonRegistry.storageStackBlock(), ORIGIN);
                     helper.succeed();
                 });

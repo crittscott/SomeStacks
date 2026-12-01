@@ -271,6 +271,7 @@ public class BarTextureStore
         return Identifier.fromNamespaceAndPath(namespace, "textures/" + path + ".png");
     }
 
+    @Nullable
     private static NativeImage loadTextureImage(
             Identifier texturePath, ResourceManager resourceManager) {
         try {

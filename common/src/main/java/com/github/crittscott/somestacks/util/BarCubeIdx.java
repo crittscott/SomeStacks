@@ -155,6 +155,8 @@ public final class BarCubeIdx {
     }
 
     /** Footprint support from local slots and the lower block's top layer. */
+    // The early return leaves seamBelow set whenever bottom selects it.
+    @SuppressWarnings("NullAway")
     public static boolean isSupported(
             int index, IntPredicate occupied, @Nullable IntPredicate seamBelow) {
         boolean bottom = index < LAYER_SIZE;
@@ -171,7 +173,7 @@ public final class BarCubeIdx {
      * north-south and layer 0 east-west, so the alternating pattern continues across a block
      * boundary and uses the same footprint test as support within a block.
      */
-    public static boolean seamSupports(int index, boolean[] seamBelow) {
+    public static boolean seamSupports(int index, @Nullable boolean[] seamBelow) {
         if (seamBelow == null) {
             return false;
         }

@@ -22,6 +22,9 @@ public final class RunTransferLedger {
         return structuralExtractionSlot < 0;
     }
 
+    // stage records an original for every staged slot, and the two maps are replaced together, so
+    // every staged slot has an original.
+    @SuppressWarnings("NullAway")
     public boolean mayExtract(int slot) {
         if (structuralExtractionSlot >= 0 && structuralExtractionSlot != slot) return false;
         return staged.entrySet().stream()
@@ -56,6 +59,9 @@ public final class RunTransferLedger {
     }
 
     /** Clears staged state, then removes before inserting bottom-up, resolving after each edit. */
+    // stage records an original and a staged result for the same slot, and the two maps are
+    // replaced together, so every slot in before has a result in after.
+    @SuppressWarnings("NullAway")
     public void replay(Supplier<? extends StackRunItemAccess> run, BlockPos where) {
         var before = originals;
         var after = staged;
@@ -93,6 +99,8 @@ public final class RunTransferLedger {
         }
     }
 
+    // The ledger's maps are LinkedHashMaps because replay applies removals in staging order.
+    @SuppressWarnings("NonApiType")
     private static LinkedHashMap<Integer, ItemStack> copy(Map<Integer, ItemStack> source) {
         var result = new LinkedHashMap<Integer, ItemStack>();
         source.forEach((slot, stack) -> result.put(slot, stack.copy()));

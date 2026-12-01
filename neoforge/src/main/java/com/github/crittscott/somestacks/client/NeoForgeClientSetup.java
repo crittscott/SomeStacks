@@ -70,7 +70,11 @@ public final class NeoForgeClientSetup {
 
     private static void applyPolicy(ModConfig config) {
         NeoForgeServerConfig backend = NeoForgeServerConfig.INSTANCE;
-        if (config.getSpec() != backend.spec) return;
+        // A config event concerns the server policy only when it carries that backend's very spec
+        // object.
+        @SuppressWarnings("ReferenceEquality")
+        boolean serverSpec = config.getSpec() == backend.spec;
+        if (!serverSpec) return;
         ConfigSyncPkt snapshot = ConfigSyncPkt.fromSettings(backend.reload());
         Minecraft client = Minecraft.getInstance();
         client.execute(() -> ClientServerSettings.apply(snapshot, client.player));

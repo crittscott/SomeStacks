@@ -19,6 +19,10 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
+import java.util.Objects;
+
+import javax.annotation.Nullable;
+
 /**
  * The automation surface and the saved state behind it: the whole-run storage exposed on every
  * side, a run advertising its reachable headroom, and each type's update tag round-tripping the
@@ -46,9 +50,16 @@ public final class AutomationAndPersistenceGameTests {
         helper.succeed();
     }
 
-    private static Storage<ItemVariant> sidedStorage(BlockEntity blockEntity, Direction side) {
+    // ItemStorage.SIDED declares its Direction context @Nullable, null being the sideless query;
+    // NullAway does not read nullability from the lookup's type argument.
+    @SuppressWarnings("NullAway")
+    @Nullable
+    private static Storage<ItemVariant> sidedStorage(
+            BlockEntity blockEntity, @Nullable Direction side) {
         return ItemStorage.SIDED.find(
-                (ServerLevel) blockEntity.getLevel(),
+                (ServerLevel)
+                        Objects.requireNonNull(
+                                blockEntity.getLevel(), "Storage block entity has no level"),
                 blockEntity.getBlockPos(),
                 blockEntity.getBlockState(),
                 blockEntity,

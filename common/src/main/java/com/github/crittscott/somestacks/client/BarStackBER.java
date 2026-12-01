@@ -23,7 +23,6 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 
 import javax.annotation.Nullable;
 
@@ -65,7 +64,7 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE, BarStackBER.
     private static final float[] LONG_SIDE_RECT = {
         0f, BAR_GRID_WIDTH, BAR_GRID_LENGTH, BAR_GRID_WIDTH + BAR_GRID_HEIGHT
     };
-    private static final Map<TextureAtlasSprite, UvRegion[]> SPRITE_REGIONS =
+    private static final IdentityHashMap<TextureAtlasSprite, UvRegion[]> SPRITE_REGIONS =
             new IdentityHashMap<>();
 
     /** Units along each edge of the bar texture's layout grid, which spans the whole sprite. */
@@ -87,6 +86,9 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE, BarStackBER.
         private List<BarRenderData> bars = List.of();
     }
 
+    // regions is the per-sprite array SPRITE_REGIONS owns; emitBar only reads it, and record
+    // equality of these prepared bars is never used.
+    @SuppressWarnings("ArrayRecordComponent")
     private record BarRenderData(
             AABB bounds, int layer, UvRegion[] regions, BarTextureStore.BarTextureData texture) {}
 

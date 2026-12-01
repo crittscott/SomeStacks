@@ -15,7 +15,10 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
+import java.util.Objects;
 import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 /**
  * NeoForge-native scaffolding for the GameTests: {@code ResourceHandler} capability access through
@@ -73,20 +76,27 @@ public final class GameTestSupport {
         GameTestScaffold.check(
                 handler != null,
                 "Missing item-resource capability at " + blockEntity.getBlockPos());
-        return handler;
+        return Objects.requireNonNull(
+                handler, "Missing item-resource capability at " + blockEntity.getBlockPos());
     }
 
     /**
      * Whether the whole-run item handler is exposed on {@code side}; {@code null} is the sideless
      * query.
      */
-    public static boolean capabilityPresent(BlockEntity blockEntity, Direction side) {
+    public static boolean capabilityPresent(BlockEntity blockEntity, @Nullable Direction side) {
         return handlerOn(blockEntity, side) != null;
     }
 
+    // A null side asks NeoForge for the unsided item handler, which the block capability supports;
+    // its generic context parameter carries no nullability NullAway can read.
+    @Nullable
+    @SuppressWarnings("NullAway")
     private static ResourceHandler<ItemResource> handlerOn(
-            BlockEntity blockEntity, Direction side) {
-        return ((ServerLevel) blockEntity.getLevel())
+            BlockEntity blockEntity, @Nullable Direction side) {
+        return ((ServerLevel)
+                        Objects.requireNonNull(
+                                blockEntity.getLevel(), "Capability block entity has no level"))
                 .getCapability(
                         Capabilities.Item.BLOCK,
                         blockEntity.getBlockPos(),

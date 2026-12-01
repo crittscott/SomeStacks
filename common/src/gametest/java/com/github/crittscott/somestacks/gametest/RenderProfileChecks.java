@@ -20,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.Map;
+import java.util.Objects;
 
 /** Development-client checks through the real profile resolution and mutation entry points. */
 public final class RenderProfileChecks extends ItemRenderOverrides {
@@ -32,6 +33,8 @@ public final class RenderProfileChecks extends ItemRenderOverrides {
      * zero offset, rather than inheriting the pack's fields. Run /ssclienttest to check these
      * transitions against scratch layers; the player's overrides and files are restored untouched.
      */
+    // The sandbox only restores the override layers and files on close; the body never reads it.
+    @SuppressWarnings("try")
     public static void run() {
         ItemStack stack = new ItemStack(Items.STONE);
         Identifier id = BuiltInRegistries.ITEM.getKey(Items.STONE);
@@ -89,7 +92,11 @@ public final class RenderProfileChecks extends ItemRenderOverrides {
 
     private static void assertProfile(ItemStack stack, ItemRenderConfig expected, String message) {
         checkEquals(
-                new RenderProfile(expected.mode(), expected.scale(), expected.offset()),
+                new RenderProfile(
+                        Objects.requireNonNull(expected.mode(), "Expected profile sets a mode"),
+                        Objects.requireNonNull(expected.scale(), "Expected profile sets a scale"),
+                        Objects.requireNonNull(
+                                expected.offset(), "Expected profile sets an offset")),
                 resolve(stack),
                 message);
     }

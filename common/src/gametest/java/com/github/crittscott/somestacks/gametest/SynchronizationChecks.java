@@ -60,6 +60,9 @@ public final class SynchronizationChecks {
                 var packet = new ConfigSyncPkt(size == 0, size == 1, size > 1, gallery, denied);
                 var raw = Unpooled.buffer();
                 try {
+                    // The two-argument constructor is deprecated on Minecraft 26.1.2's common
+                    // classpath yet provided by every loader of this checkout.
+                    @SuppressWarnings("deprecation")
                     var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
                     ConfigSyncPkt.STREAM_CODEC.encode(buf, packet);
                     check(
@@ -112,6 +115,9 @@ public final class SynchronizationChecks {
             for (int count : new int[] {-1, ConfigSyncPkt.MAX_NAMESPACES + 1}) {
                 var raw = Unpooled.buffer();
                 try {
+                    // The two-argument constructor is deprecated on Minecraft 26.1.2's common
+                    // classpath yet provided by every loader of this checkout.
+                    @SuppressWarnings("deprecation")
                     var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
                     writeFlags(buf);
                     if (!gallery) buf.writeVarInt(0);
@@ -133,6 +139,9 @@ public final class SynchronizationChecks {
                         List.of("duplicate", "duplicate"))) {
             var raw = Unpooled.buffer();
             try {
+                // The two-argument constructor is deprecated on Minecraft 26.1.2's common classpath
+                // yet provided by every loader of this checkout.
+                @SuppressWarnings("deprecation")
                 var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
                 writeFlags(buf);
                 buf.writeVarInt(namespaces.size());

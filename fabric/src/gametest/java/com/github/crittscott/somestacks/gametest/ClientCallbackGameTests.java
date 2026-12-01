@@ -11,6 +11,8 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.storage.TagValueInput;
 
+import java.util.Objects;
+
 /**
  * Fabric development-client registration for {@link ClientCallbackChecks#run}. Fabric's {@code
  * UseBlockCallback} returns one {@link InteractionResult} with no separate block-use or item-use
@@ -25,10 +27,15 @@ public final class ClientCallbackGameTests implements ClientModInitializer {
                 dispatcher.register(ClientCommands.literal("ssclienttest").executes(ctx ->
                         ClientCallbackChecks.run(FabricClientRendering.STACK_MODE_KEY.isDown(), (hand, hit) -> {
                             Minecraft client = Minecraft.getInstance();
-                            InteractionResult result = FabricClientEvents.onUseBlock(client.player, client.level, hand, hit);
-                            return ClientCallbackChecks.Result.consumedOnly(result == InteractionResult.SUCCESS);
-                        }, (be, tag, initial) -> be.loadWithComponents(TagValueInput.create(
-                                ProblemReporter.DISCARDING, be.getLevel().registryAccess(), tag)), hit -> {}))));
+                            InteractionResult result = FabricClientEvents.onUseBlock(
+                                    Objects.requireNonNull(client.player, "Client test has no player"),
+                                    Objects.requireNonNull(client.level, "Client test has no level"), hand, hit);
+                            // InteractionResult.SUCCESS is a shared constant; the check asks whether that exact result was returned.
+                            @SuppressWarnings("ReferenceEquality")
+                            boolean succeeded = result == InteractionResult.SUCCESS;
+                            return ClientCallbackChecks.Result.consumedOnly(succeeded);
+                        }, (be, tag, initial) -> be.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING,
+                                Objects.requireNonNull(be.getLevel(), "Client stack has no level").registryAccess(), tag)), hit -> {}))));
     }
     // spotless:on
 }

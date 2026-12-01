@@ -60,14 +60,17 @@ public final class PolicyParityChecks {
             try {
                 ServerConfig.install(
                         new ServerConfig.Backend() {
+                            @Override
                             public ServerConfig.Settings loadFor(MinecraftServer server) {
                                 return withMods(original, excessive);
                             }
 
+                            @Override
                             public ServerConfig.Settings reload() {
                                 return withMods(original, excessive);
                             }
 
+                            @Override
                             public boolean save(ServerConfig.Settings policy) {
                                 return true;
                             }
@@ -79,6 +82,9 @@ public final class PolicyParityChecks {
                 ServerConfig.install(backend);
             }
             var server = helper.getLevel().getServer();
+            // Minecraft 26.1.2 deprecates LevelBasedPermissionSet.ALL, which is still the
+            // permission-zero set a non-operator command source holds.
+            @SuppressWarnings("deprecation")
             var source =
                     server.createCommandSourceStack()
                             .withPermission(

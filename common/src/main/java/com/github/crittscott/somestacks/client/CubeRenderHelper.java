@@ -166,25 +166,25 @@ public final class CubeRenderHelper {
                     .translate(-0.5f, -0.5f, -0.5f);
 
     static {
-        FACE_ROTATIONS[Direction.NORTH.ordinal()] = Axis.YP.rotationDegrees(180.0f);
-        FACE_ROTATIONS[Direction.EAST.ordinal()] = Axis.YP.rotationDegrees(90.0f);
-        FACE_ROTATIONS[Direction.WEST.ordinal()] = Axis.YP.rotationDegrees(-90.0f);
-        FACE_ROTATIONS[Direction.UP.ordinal()] = Axis.XP.rotationDegrees(-90.0f);
-        FACE_ROTATIONS[Direction.DOWN.ordinal()] = Axis.XP.rotationDegrees(90.0f);
+        FACE_ROTATIONS[Direction.NORTH.get3DDataValue()] = Axis.YP.rotationDegrees(180.0f);
+        FACE_ROTATIONS[Direction.EAST.get3DDataValue()] = Axis.YP.rotationDegrees(90.0f);
+        FACE_ROTATIONS[Direction.WEST.get3DDataValue()] = Axis.YP.rotationDegrees(-90.0f);
+        FACE_ROTATIONS[Direction.UP.get3DDataValue()] = Axis.XP.rotationDegrees(-90.0f);
+        FACE_ROTATIONS[Direction.DOWN.get3DDataValue()] = Axis.XP.rotationDegrees(90.0f);
 
         // spotless:off
-        FACE_CORNERS[Direction.SOUTH.ordinal()] = new float[]{0,0,1, 1,0,1, 1,1,1, 0,1,1};
-        FACE_CORNERS[Direction.NORTH.ordinal()] = new float[]{1,0,0, 0,0,0, 0,1,0, 1,1,0};
-        FACE_CORNERS[Direction.EAST.ordinal()] = new float[]{1,0,1, 1,0,0, 1,1,0, 1,1,1};
-        FACE_CORNERS[Direction.WEST.ordinal()] = new float[]{0,0,0, 0,0,1, 0,1,1, 0,1,0};
-        FACE_CORNERS[Direction.UP.ordinal()] = new float[]{0,1,1, 1,1,1, 1,1,0, 0,1,0};
-        FACE_CORNERS[Direction.DOWN.ordinal()] = new float[]{0,0,0, 1,0,0, 1,0,1, 0,0,1};
+        FACE_CORNERS[Direction.SOUTH.get3DDataValue()] = new float[]{0,0,1, 1,0,1, 1,1,1, 0,1,1};
+        FACE_CORNERS[Direction.NORTH.get3DDataValue()] = new float[]{1,0,0, 0,0,0, 0,1,0, 1,1,0};
+        FACE_CORNERS[Direction.EAST.get3DDataValue()] = new float[]{1,0,1, 1,0,0, 1,1,0, 1,1,1};
+        FACE_CORNERS[Direction.WEST.get3DDataValue()] = new float[]{0,0,0, 0,0,1, 0,1,1, 0,1,0};
+        FACE_CORNERS[Direction.UP.get3DDataValue()] = new float[]{0,1,1, 1,1,1, 1,1,0, 0,1,0};
+        FACE_CORNERS[Direction.DOWN.get3DDataValue()] = new float[]{0,0,0, 1,0,0, 1,0,1, 0,0,1};
         // spotless:on
 
         for (int turns = 0; turns < QuarterTurns.COUNT; turns++) {
             Quaternionf turn = Axis.YP.rotationDegrees(QuarterTurns.degrees(turns));
             for (Direction face : DIRECTIONS) {
-                FACE_NORMALS[turns][face.ordinal()] =
+                FACE_NORMALS[turns][face.get3DDataValue()] =
                         turn.transform(
                                 new Vector3f(face.getStepX(), face.getStepY(), face.getStepZ()));
             }
@@ -237,6 +237,9 @@ public final class CubeRenderHelper {
      * a {@code 3d} or {@code gui} entry its item model. A model that changes with time, such as a
      * compass, shows its state from when the cache was built.
      */
+    // prepareEntry builds faceArt once per entry and emitPlates only reads it; entries are held in
+    // the cache's array and never compared or hashed.
+    @SuppressWarnings("ArrayRecordComponent")
     private record Entry(
             RenderProfile profile,
             @Nullable FlatArt art,
@@ -258,9 +261,13 @@ public final class CubeRenderHelper {
             float centreZ) {}
 
     /**
-     * A frame's grid, light, and per-cell visible {@code 2d} faces, as a bit per {@link Direction}
-     * ordinal. Immutable once built, so deferred submission sees this frame only.
+     * A frame's grid, light, and per-cell visible {@code 2d} faces, as a bit per {@link
+     * Direction#get3DDataValue()}. Immutable once built, so deferred submission sees this frame
+     * only.
      */
+    // extractGridItems fills faces once per frame and submission only reads it; frames are never
+    // compared or hashed.
+    @SuppressWarnings("ArrayRecordComponent")
     private record Frame(@Nullable GridCache cache, int[] faces, int light) {
         static final Frame EMPTY = new Frame(null, new int[0], 0);
     }
@@ -415,7 +422,7 @@ public final class CubeRenderHelper {
         if (profile.mode() == RenderMode.TWO_D) {
             Matrix4f[] faceArt = new Matrix4f[DIRECTIONS.length];
             for (Direction face : DIRECTIONS) {
-                faceArt[face.ordinal()] = artMatrix(face, profile.scale(), profile.offset());
+                faceArt[face.get3DDataValue()] = artMatrix(face, profile.scale(), profile.offset());
             }
             return new Entry(profile, flatArt(stack, key, level), faceArt, null, null);
         }
@@ -455,9 +462,10 @@ public final class CubeRenderHelper {
     }
 
     /**
-     * The cube faces the camera can see, as a bit per {@link Direction} ordinal of the cell-space
-     * face. A face is visible exactly when the camera lies on its outward side; the faces that fail
-     * are behind the opaque background cube, so skipping them removes nothing that could be seen.
+     * The cube faces the camera can see, as a bit per {@link Direction#get3DDataValue()} of the
+     * cell-space face. A face is visible exactly when the camera lies on its outward side; the
+     * faces that fail are behind the opaque background cube, so skipping them removes nothing that
+     * could be seen.
      */
     private static int visibleFaces(Cell cell, float cameraX, float cameraY, float cameraZ) {
         float dx = cell.centreX() - cameraX;
@@ -623,7 +631,7 @@ public final class CubeRenderHelper {
      */
     private static Matrix4f artMatrix(Direction face, float scale, RenderOffset offset) {
         Matrix4f art = new Matrix4f();
-        Quaternionf rotation = FACE_ROTATIONS[face.ordinal()];
+        Quaternionf rotation = FACE_ROTATIONS[face.get3DDataValue()];
         if (rotation != null) {
             art.translate(0.5f, 0.5f, 0.5f).rotate(rotation).translate(-0.5f, -0.5f, -0.5f);
         }
@@ -667,6 +675,9 @@ public final class CubeRenderHelper {
     }
 
     /** Draws the visible faces of every {@code 2d} cell's background cube. */
+    // submitGridItems submits this only for a frame with a cache, and extractGridItems leaves a
+    // cell's face mask nonzero only when its entry has 2d art.
+    @SuppressWarnings("NullAway")
     private static void emitBackgrounds(Frame frame, Matrix4fc blockPose, VertexConsumer vc) {
         Cell[] cells = frame.cache().cells;
         Matrix4f cube = new Matrix4f();
@@ -687,6 +698,10 @@ public final class CubeRenderHelper {
     }
 
     /** Lays the plates of one render type onto each visible face of every {@code 2d} cell. */
+    // submitGridItems submits this only for a frame with a cache, and extractGridItems leaves a
+    // cell's face mask nonzero only when its entry has 2d art, which prepareEntry gives only to a
+    // 2d entry, the kind that also carries faceArt.
+    @SuppressWarnings("NullAway")
     private static void emitPlates(
             Frame frame, RenderType type, Matrix4fc blockPose, VertexConsumer vc) {
         GridCache cache = frame.cache();
@@ -716,7 +731,11 @@ public final class CubeRenderHelper {
     @Nullable
     private static PlateBatch batchOf(FlatArt art, RenderType type) {
         for (PlateBatch batch : art.plates()) {
-            if (batch.renderType() == type) {
+            // Item render types are shared instances, so the type buildCache collected into
+            // plateTypes is the same object every batch of that render type holds.
+            @SuppressWarnings("ReferenceEquality")
+            boolean sameType = batch.renderType() == type;
+            if (sameType) {
                 return batch;
             }
         }

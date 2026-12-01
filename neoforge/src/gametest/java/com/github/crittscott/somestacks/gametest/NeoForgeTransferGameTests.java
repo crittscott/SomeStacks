@@ -30,6 +30,7 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /** NeoForge-native whole-run transactions, rollback, and protected growth. */
@@ -177,10 +178,18 @@ public final class NeoForgeTransferGameTests {
         base.getItems().insertItem(0, new ItemStack(Items.STONE, 4));
         ResourceHandler<ItemResource> first = GameTestSupport.capability(base);
         ResourceHandler<ItemResource> second =
-                helper.getLevel()
-                        .getCapability(Capabilities.Item.BLOCK, base.getBlockPos(), Direction.DOWN);
+                Objects.requireNonNull(
+                        helper.getLevel()
+                                .getCapability(
+                                        Capabilities.Item.BLOCK,
+                                        base.getBlockPos(),
+                                        Direction.DOWN),
+                        "Missing sided item capability below the base");
         ResourceHandler<ItemResource> above = GameTestSupport.capability(top);
-        check(first == second, "Sided lookup did not retain the adapter");
+        // Both lookups must return the very handler object the run retains.
+        @SuppressWarnings("ReferenceEquality")
+        boolean sameHandler = first == second;
+        check(sameHandler, "Sided lookup did not retain the adapter");
         ItemResource stone = ItemResource.of(Items.STONE);
         try (Transaction outer = Transaction.open(null)) {
             checkEquals(3, first.extract(0, stone, 3, outer), "First staged extraction");
@@ -255,8 +264,10 @@ public final class NeoForgeTransferGameTests {
                         "Committed headroom offer");
                 outer.commit();
             }
-            StackBlockEntity grown = (StackBlockEntity) helper.getLevel().getBlockEntity(above);
-            check(grown != null, "Commit did not grow the run");
+            StackBlockEntity grown =
+                    Objects.requireNonNull(
+                            (StackBlockEntity) helper.getLevel().getBlockEntity(above),
+                            "Commit did not grow the run");
             checkEquals(
                     base.getBlockState().getBlock(),
                     grown.getBlockState().getBlock(),
@@ -286,8 +297,10 @@ public final class NeoForgeTransferGameTests {
             }
             checkEquals(64, occupied(base.getItems()), "Committed base occupancy");
             StackBlockEntity grown =
-                    (StackBlockEntity) helper.getLevel().getBlockEntity(base.getBlockPos().above());
-            check(grown != null, "Bottom-up insertion did not grow");
+                    Objects.requireNonNull(
+                            (StackBlockEntity)
+                                    helper.getLevel().getBlockEntity(base.getBlockPos().above()),
+                            "Bottom-up insertion did not grow");
             checkEquals(2, occupied(grown.getItems()), "Committed headroom occupancy");
         }
         helper.succeed();
