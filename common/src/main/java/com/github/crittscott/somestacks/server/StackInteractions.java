@@ -147,6 +147,8 @@ public final class StackInteractions {
      * in-place block changes; the click then goes on to vanilla, which also refuses that player's
      * torch placement.
      */
+    // StackGestures.rotatesBlock accepts only a clicked stack type, so type is set when it is used.
+    @SuppressWarnings("NullAway")
     private static boolean handleSneakingRotation(ServerPlayer player, BlockHitResult hit) {
         BlockPos pos = hit.getBlockPos();
         BlockType type = BlockType.of(player.level().getBlockState(pos).getBlock());
@@ -270,6 +272,8 @@ public final class StackInteractions {
      * gate, the player's item policy, enablement, column height, admission, a supported cell along
      * the ray, and obstruction by the block's shape once it holds the deposit.
      */
+    // A successful placeChecked has set the stack block at pos, which created its block entity.
+    @SuppressWarnings("NullAway")
     private static void placeAndDeposit(
             ServerPlayer player, BlockType type, BlockPos pos, Direction face, ViewRay ray) {
         Level level = player.level();
@@ -423,6 +427,8 @@ public final class StackInteractions {
      * still in place; an extraction that emptied the block away has already emitted its destruction
      * event.
      */
+    // Identity tells whether the same live block entity is still in place, not merely an equal one.
+    @SuppressWarnings("ReferenceEquality")
     private static void emitSurvivingBlockChange(
             ServerPlayer player, BlockPos pos, BlockEntity edited) {
         Level level = player.level();

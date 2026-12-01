@@ -124,6 +124,8 @@ public class BarStackBE extends StackBlockEntity {
      * @param actor the player responsible for any block the cascade empties away, or null for
      *     automation
      */
+    // Extraction runs on the server against a placed stack, whose level is its live ServerLevel.
+    @SuppressWarnings("NullAway")
     public ItemStack extractAt(int index, @Nullable ServerPlayer actor) {
         boolean[] topBefore = BarCubeIdx.topLayerOccupancy(items);
         DropBatch drops = new DropBatch();
@@ -142,6 +144,8 @@ public class BarStackBE extends StackBlockEntity {
     }
 
     /** This block's own seam; see {@link #seamBeneath(Level, BlockPos)}. */
+    // Deposit checks and extraction query a placed stack, whose level is set.
+    @SuppressWarnings("NullAway")
     @Nullable
     private boolean[] seamBeneath() {
         return seamBeneath(level, getBlockPos());

@@ -54,25 +54,29 @@ import javax.annotation.Nullable;
  * #measurementDrawsThroughTheItemRenderer} is the exception: it needs a running client.
  */
 public final class RenderOverrideChecks {
-    private static final ResourceLocation APPLE = new ResourceLocation("minecraft", "apple");
+    private static final ResourceLocation APPLE = id("minecraft", "apple");
 
     /** The Bar texture an object mapping without a texture uses, written out independently. */
     private static final ResourceLocation BASE_INGOT =
-            new ResourceLocation("somestacks", "block/minecraft/base_ingot");
+            id("somestacks", "block/minecraft/base_ingot");
 
     /** Tolerance for comparing measured bounds, which pass through float matrices. */
     private static final double BOUNDS_TOLERANCE = 1.0e-4;
 
-    private static final ResourceLocation COPPER =
-            new ResourceLocation("minecraft", "copper_ingot");
-    private static final ResourceLocation DIRT = new ResourceLocation("minecraft", "dirt");
-    private static final ResourceLocation GOLD = new ResourceLocation("minecraft", "gold_ingot");
-    private static final ResourceLocation IRON = new ResourceLocation("minecraft", "iron_ingot");
-    private static final ResourceLocation NETHERITE =
-            new ResourceLocation("minecraft", "netherite_ingot");
-    private static final ResourceLocation SAND = new ResourceLocation("minecraft", "sand");
+    private static final ResourceLocation COPPER = id("minecraft", "copper_ingot");
+    private static final ResourceLocation DIRT = id("minecraft", "dirt");
+    private static final ResourceLocation GOLD = id("minecraft", "gold_ingot");
+    private static final ResourceLocation IRON = id("minecraft", "iron_ingot");
+    private static final ResourceLocation NETHERITE = id("minecraft", "netherite_ingot");
+    private static final ResourceLocation SAND = id("minecraft", "sand");
 
     private RenderOverrideChecks() {}
+
+    // Retain 1.20.1 identifier constructors; Forge's warning concerns porting to 1.21.
+    @SuppressWarnings("removal")
+    private static ResourceLocation id(String namespace, String path) {
+        return new ResourceLocation(namespace, path);
+    }
 
     /**
      * To reproduce in-game: quit, put a syntax error in {@code
@@ -172,11 +176,11 @@ public final class RenderOverrideChecks {
                 "Apple keeps its valid mode");
         checkEquals(
                 new ItemRenderConfig(null, 2.0f, null),
-                document.entries().get(new ResourceLocation("minecraft", "stick")),
+                document.entries().get(id("minecraft", "stick")),
                 "Stick keeps its valid scale");
         checkEquals(
                 new ItemRenderConfig(null, 0.5f, null),
-                document.entries().get(new ResourceLocation("minecraft", "stone")),
+                document.entries().get(id("minecraft", "stone")),
                 "Stone keeps its valid scale");
         checkEquals(
                 new ItemRenderConfig(RenderMode.THREE_D, null, new RenderOffset(0.25f, 0, -0.25f)),
@@ -204,13 +208,13 @@ public final class RenderOverrideChecks {
     public static void barMappingFilesParseTintsAndKeepGoodEntries(GameTestHelper helper) {
         Map<ResourceLocation, JsonElement> files = new HashMap<>();
         files.put(
-                new ResourceLocation("somestacks", "b"),
+                id("somestacks", "b"),
                 JsonParser.parseString(
                         """
                         {"minecraft:iron_ingot": {"texture": "minecraft:block/gold_block"}}
                         """));
         files.put(
-                new ResourceLocation("somestacks", "a"),
+                id("somestacks", "a"),
                 JsonParser.parseString(
                         """
                         {
@@ -222,10 +226,10 @@ public final class RenderOverrideChecks {
                           "minecraft:brick": {"tint": "nope"}
                         }
                         """));
-        files.put(new ResourceLocation("somestacks", "c"), JsonParser.parseString("[1, 2]"));
+        files.put(id("somestacks", "c"), JsonParser.parseString("[1, 2]"));
 
         // The later file's iron mapping, without a tint, asks for one derived from the item.
-        ResourceLocation goldBlock = new ResourceLocation("minecraft", "block/gold_block");
+        ResourceLocation goldBlock = id("minecraft", "block/gold_block");
         Map<ResourceLocation, BarTextureData> expected =
                 Map.of(
                         IRON, new BarTextureData(goldBlock, 0xFFFFFFFF, true),
@@ -306,6 +310,9 @@ public final class RenderOverrideChecks {
      * The bounds of an ordinary single-pass model's quads under vanilla's FIXED display transform
      * and the item renderer's -0.5 shift, read straight from the model.
      */
+    // Common code reads the vanilla BakedModel API, which Forge 1.20.1 deprecates in favor of its
+    // own overloads that Fabric lacks.
+    @SuppressWarnings("deprecation")
     private static AABB fixedQuadBounds(ItemStack stack) {
         BakedModel model = Minecraft.getInstance().getItemRenderer().getModel(stack, null, null, 0);
         PoseStack pose = new PoseStack();
@@ -377,7 +384,7 @@ public final class RenderOverrideChecks {
      */
     private static final class UserFileScope implements AutoCloseable {
         private final Path file;
-        private final byte[] backup;
+        @Nullable private final byte[] backup;
         private final Map<ResourceLocation, ItemRenderConfig> packBackup;
 
         @SuppressWarnings("unchecked") // CONFIG_MAP's declared type.

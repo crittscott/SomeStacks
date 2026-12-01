@@ -57,6 +57,9 @@ public final class StackFoundationChecks {
 
     private StackFoundationChecks() {}
 
+    // A missing batch hook is a broken fixture, reported to the GameTest framework as a failed
+    // assertion.
+    @SuppressWarnings("RethrowReflectiveOperationExceptionAsLinkageError")
     private static Method stackMethod(String name, Class<?>... parameterTypes) {
         try {
             Method method = StackBlockEntity.class.getDeclaredMethod(name, parameterTypes);
@@ -67,6 +70,9 @@ public final class StackFoundationChecks {
         }
     }
 
+    // An inaccessible batch hook is a broken fixture, reported to the GameTest framework as a
+    // failed assertion.
+    @SuppressWarnings("RethrowReflectiveOperationExceptionAsLinkageError")
     private static Object invoke(Method method, StackBlockEntity block, Object... arguments) {
         try {
             return method.invoke(block, arguments);
@@ -208,18 +214,22 @@ public final class StackFoundationChecks {
                 2,
                 () -> {
                     for (int i = 0; i < blocks.length; i++) {
-                        check(
-                                blocks[i].itemRun() != runs[i],
-                                "Run cache did not expire with the tick");
-                        checkEquals(
-                                1,
-                                ((StackRun<?>) blocks[i].itemRun()).height(),
-                                "Expired run bounds");
+                        StackRun<?> fresh =
+                                Objects.requireNonNull(
+                                        blocks[i].itemRun(), "Fixture stack has no server run");
+                        // A fresh resolution is a new run object; the cached one from the earlier
+                        // tick may compare equal.
+                        @SuppressWarnings("ReferenceEquality")
+                        boolean refreshed = fresh != runs[i];
+                        check(refreshed, "Run cache did not expire with the tick");
+                        checkEquals(1, fresh.height(), "Expired run bounds");
                     }
                     helper.succeed();
                 });
     }
 
+    // Each comparison asks whether the per-tick cache returned the same resolved run object.
+    @SuppressWarnings("ReferenceEquality")
     private static void checkBounds(
             GameTestHelper helper, StackBlockEntity bottom, BlockPos relative) {
         StackRun<?> initial = (StackRun<?>) bottom.itemRun();
@@ -228,16 +238,22 @@ public final class StackFoundationChecks {
         check(initial == bottom.itemRun(), "Run cache missed within the same tick");
         BlockPos topPos = helper.absolutePos(relative.above());
         helper.getLevel().setBlock(topPos, bottom.getBlockState(), Block.UPDATE_ALL);
-        StackBlockEntity top = (StackBlockEntity) helper.getLevel().getBlockEntity(topPos);
+        StackBlockEntity top =
+                (StackBlockEntity)
+                        Objects.requireNonNull(
+                                helper.getLevel().getBlockEntity(topPos),
+                                "Placed top has no stack");
         top.getItems().setStackInSlot(0, new ItemStack(Items.PAPER));
-        StackRun<?> joined = (StackRun<?>) bottom.itemRun();
+        StackRun<?> joined =
+                Objects.requireNonNull(bottom.itemRun(), "Joined stack has no server run");
         check(joined != initial, "Placement retained stale run bounds");
         checkEquals(2, joined.height(), "Joined height");
         checkEquals(Items.PAPER, joined.getSlot(localSlots).getItem(), "Flat slot mapping");
         checkEquals(localSlots * 3, joined.advertisedSlots(), "Joined headroom");
         check(joined == top.itemRun(), "Members did not share the resolved run");
         helper.getLevel().setBlock(topPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-        StackRun<?> remaining = (StackRun<?>) bottom.itemRun();
+        StackRun<?> remaining =
+                Objects.requireNonNull(bottom.itemRun(), "Remaining stack has no server run");
         check(remaining != joined, "Removal retained stale run bounds");
         checkEquals(1, remaining.height(), "Remaining height");
         check(remaining.getSlot(localSlots).isEmpty(), "Removed block remained in flat slots");
@@ -245,14 +261,27 @@ public final class StackFoundationChecks {
             helper.getLevel().setBlock(topPos, bottom.getBlockState(), Block.UPDATE_ALL);
             BlockPos upperPos = topPos.above();
             helper.getLevel().setBlock(upperPos, bottom.getBlockState(), Block.UPDATE_ALL);
-            StackBlockEntity upper = (StackBlockEntity) helper.getLevel().getBlockEntity(upperPos);
+            StackBlockEntity upper =
+                    (StackBlockEntity)
+                            Objects.requireNonNull(
+                                    helper.getLevel().getBlockEntity(upperPos),
+                                    "Placed upper has no stack");
             upper.getItems().setStackInSlot(0, new ItemStack(Items.PAPER));
-            StackRun<?> whole = (StackRun<?>) upper.itemRun();
+            StackRun<?> whole =
+                    Objects.requireNonNull(upper.itemRun(), "Three-block stack has no server run");
             checkEquals(3, whole.height(), "Three-block run");
             check(whole == bottom.itemRun(), "Upper resolution was not shared with the base");
             helper.getLevel().setBlock(topPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-            checkEquals(1, ((StackRun<?>) bottom.itemRun()).height(), "Split lower bounds");
-            checkEquals(1, ((StackRun<?>) upper.itemRun()).height(), "Split upper bounds");
+            checkEquals(
+                    1,
+                    Objects.requireNonNull(bottom.itemRun(), "Split lower has no server run")
+                            .height(),
+                    "Split lower bounds");
+            checkEquals(
+                    1,
+                    Objects.requireNonNull(upper.itemRun(), "Split upper has no server run")
+                            .height(),
+                    "Split upper bounds");
             check(bottom.itemRun() != upper.itemRun(), "Split runs shared a stale cache");
         }
     }
@@ -270,7 +299,7 @@ public final class StackFoundationChecks {
     public static void runContractPreservesTypeSpecificMutations(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
         ItemStack offered = new ItemStack(Items.STONE, 8);
-        StackRun<?> run = storage.itemRun();
+        StackRun<?> run = Objects.requireNonNull(storage.itemRun(), "Storage has no server run");
         checkEquals(8, run.insertAt(20, offered, true), "Storage simulated insertion");
         check(storage.isEmpty(), "Storage simulation stored contents");
         checkEquals(8, run.insertAt(20, offered, false), "Storage insertion");
@@ -279,11 +308,11 @@ public final class StackFoundationChecks {
         checkEquals(3, run.extract(20, 3, true).getCount(), "Storage simulated extraction");
         checkEquals(8, run.getSlot(20).getCount(), "Extraction simulation changed contents");
         checkEquals(3, run.extract(20, 3, false).getCount(), "Storage extraction");
-        storage.pile().settle();
+        Objects.requireNonNull(storage.pile(), "Storage fixture has no pile").settle();
         checkEquals(5, storage.getItems().getStackInSlot(0).getCount(), "Storage settlement");
 
         SinglesStackBE singles = placeSingles(helper, ORIGIN.east(3));
-        run = singles.itemRun();
+        run = Objects.requireNonNull(singles.itemRun(), "Singles has no server run");
         offered = new ItemStack(Items.STICK, 3);
         checkEquals(0, run.insertAt(63, offered, true), "Unsupported Singles insertion");
         checkEquals(1, run.insertAt(0, offered, true), "Singles simulated insertion");
@@ -300,7 +329,7 @@ public final class StackFoundationChecks {
         checkEquals(Items.PAPER, singles.getItems().getStackInSlot(0).getItem(), "Singles gravity");
 
         BarStackBE bars = placeBar(helper, ORIGIN.east(6));
-        run = bars.itemRun();
+        run = Objects.requireNonNull(bars.itemRun(), "Bar has no server run");
         offered = new ItemStack(firstBarItem(), 4);
         checkEquals(0, run.insertAt(8, offered, true), "Unsupported Bar insertion");
         checkEquals(1, run.insertAt(0, offered, true), "Bar simulated insertion");
@@ -323,6 +352,8 @@ public final class StackFoundationChecks {
      * follows each change, a commit with the space blocked is refused, and a commit with it clear
      * grows the run.
      */
+    // The grown members must share one cached run object, not merely equal runs.
+    @SuppressWarnings("ReferenceEquality")
     private static void checkGrowth(
             GameTestHelper helper, StackBlockEntity bottom, ItemStack item) {
         int slots = bottom.getItems().getSlots();
@@ -331,7 +362,8 @@ public final class StackFoundationChecks {
                 bottom.getItems().setStackInSlot(slot, item.copy());
             }
         }
-        StackRun<?> initial = (StackRun<?>) bottom.itemRun();
+        StackRun<?> initial =
+                Objects.requireNonNull(bottom.itemRun(), "Growth fixture has no server run");
         BlockPos above = bottom.getBlockPos().above();
         helper.getLevel().setBlock(above, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         checkEquals(0, initial.insertAt(slots, item, true), "Blocked growth simulation");
@@ -348,8 +380,11 @@ public final class StackFoundationChecks {
         checkEquals(1, initial.height(), "Simulation grew the run");
         checkEquals(1, initial.insertAt(slots, item, false), "Growth insertion");
         StackBlockEntity top =
-                (StackBlockEntity) helper.getLevel().getBlockEntity(bottom.getBlockPos().above());
-        StackRun<?> grown = (StackRun<?>) top.itemRun();
+                (StackBlockEntity)
+                        Objects.requireNonNull(
+                                helper.getLevel().getBlockEntity(bottom.getBlockPos().above()),
+                                "Growth placed no stack above");
+        StackRun<?> grown = Objects.requireNonNull(top.itemRun(), "Grown stack has no server run");
         checkEquals(2, grown.height(), "Grown run bounds");
         check(grown == bottom.itemRun(), "Growth members did not share their cache");
         checkEquals(item.getItem(), grown.getSlot(slots).getItem(), "Grown contents");
@@ -475,24 +510,39 @@ public final class StackFoundationChecks {
         storage.getItems().setStackInSlot(1, new ItemStack(Items.WOODEN_SWORD));
         singles.getItems().setStackInSlot(0, new ItemStack(Items.PAPER));
         bars.getItems().setStackInSlot(0, new ItemStack(firstBarItem()));
+        var pile = Objects.requireNonNull(storage.pile(), "Storage fixture has no pile");
         check(
-                Math.abs(storage.pile().fillLevel() - 1.5 / StorageStackBE.SLOTS) < 1.0e-12,
+                Math.abs(pile.fillLevel() - 1.5 / StorageStackBE.SLOTS) < 1.0e-12,
                 "Storage fill ignored legal stack sizes");
-        checkEquals(1, storage.pile().comparatorSignal(), "Storage comparator");
-        checkEquals(1, singles.column().comparatorSignal(), "Singles comparator");
-        checkEquals(1, bars.column().comparatorSignal(), "Bar comparator");
+        checkEquals(1, pile.comparatorSignal(), "Storage comparator");
+        checkEquals(
+                1,
+                Objects.requireNonNull(singles.column(), "Singles fixture has no column")
+                        .comparatorSignal(),
+                "Singles comparator");
+        checkEquals(
+                1,
+                Objects.requireNonNull(bars.column(), "Bar fixture has no column")
+                        .comparatorSignal(),
+                "Bar comparator");
+
         check(!singles.getCachedShape().isEmpty(), "Singles shape missing before load");
         check(!bars.getCachedShape().isEmpty(), "Bar shape missing before load");
         for (StackBlockEntity block : new StackBlockEntity[] {storage, singles, bars}) {
             CompoundTag saved = block.saveWithoutMetadata();
             block.load(saved);
-            checkEquals(1, ((StackRun<?>) block.itemRun()).comparatorSignal(), "Loaded comparator");
+            checkEquals(
+                    1,
+                    Objects.requireNonNull(block.itemRun(), "Loaded stack has no server run")
+                            .comparatorSignal(),
+                    "Loaded comparator");
             CompoundTag empty = saved.copy();
             empty.put("Items", new CompoundTag());
             block.load(empty);
             checkEquals(
                     0,
-                    ((StackRun<?>) block.itemRun()).comparatorSignal(),
+                    Objects.requireNonNull(block.itemRun(), "Emptied stack has no server run")
+                            .comparatorSignal(),
                     "Empty loaded comparator");
         }
         check(singles.getCachedShape().isEmpty(), "Singles load retained cached shape");
@@ -515,7 +565,10 @@ public final class StackFoundationChecks {
                         block, block.slotLimit() == 1 ? 1.0 : 1.0 / partial.getMaxStackSize());
                 block.getItems().setStackInSlot(0, ItemStack.EMPTY);
                 checkEquals(
-                        0, ((StackRun<?>) block.itemRun()).comparatorSignal(), "Empty endpoint");
+                        0,
+                        Objects.requireNonNull(block.itemRun(), "Fixture stack has no server run")
+                                .comparatorSignal(),
+                        "Empty endpoint");
             }
             for (int slot = 0; slot < slots; slot++) {
                 ItemStack full = fullSlot.copy();
@@ -530,7 +583,11 @@ public final class StackFoundationChecks {
                 block.getItems().setStackInSlot(slot, full);
                 checkLocalFill(block, slot + 1.0);
             }
-            checkEquals(15, ((StackRun<?>) block.itemRun()).comparatorSignal(), "Full endpoint");
+            checkEquals(
+                    15,
+                    Objects.requireNonNull(block.itemRun(), "Fixture stack has no server run")
+                            .comparatorSignal(),
+                    "Full endpoint");
             block.load(block.saveWithoutMetadata());
             checkLocalFill(block, slots);
             for (int slot = 0; slot < slots; slot++) {
@@ -539,7 +596,8 @@ public final class StackFoundationChecks {
             }
             checkEquals(
                     0,
-                    ((StackRun<?>) block.itemRun()).comparatorSignal(),
+                    Objects.requireNonNull(block.itemRun(), "Fixture stack has no server run")
+                            .comparatorSignal(),
                     "Empty after loaded mutations");
         } finally {
             invoke(END_BATCH, block);

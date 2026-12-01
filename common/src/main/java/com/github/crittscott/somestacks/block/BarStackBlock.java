@@ -64,6 +64,9 @@ public class BarStackBlock extends StackBlock {
     }
 
     /** Invalidates cached columns and schedules publication after this block joins a run. */
+    // onPlace is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct
+    // calls.
+    @SuppressWarnings("deprecation")
     @Override
     public void onPlace(
             BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
@@ -78,6 +81,9 @@ public class BarStackBlock extends StackBlock {
      * Drops this block's contents and collapses the column above onto the gap. Block removal hooks
      * run only on the server.
      */
+    // onRemove is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct
+    // calls.
+    @SuppressWarnings("deprecation")
     @Override
     public void onRemove(
             BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
@@ -119,6 +125,8 @@ public class BarStackBlock extends StackBlock {
      * Publishes deferred content, lighting, and comparator changes. Edits schedule this tick on the
      * column's bottom block, coalescing a burst of changes anywhere in the run into one pass.
      */
+    // tick is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct calls.
+    @SuppressWarnings("deprecation")
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         BarColumn column = BarColumn.at(level, pos);

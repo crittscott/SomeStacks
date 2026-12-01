@@ -45,7 +45,8 @@ public class BarTextureStore extends SimpleJsonResourceReloadListener {
     private static final Map<ResourceLocation, BarTextureData> textureMap = new HashMap<>();
 
     /** Resolved mappings and automatic tints, held per item until resource reload. */
-    private static final Map<Item, BarTextureData> resolvedTextures = new IdentityHashMap<>();
+    private static final IdentityHashMap<Item, BarTextureData> resolvedTextures =
+            new IdentityHashMap<>();
 
     private static final ResourceLocation DEFAULT_TEXTURE =
             new ResourceLocation(SomeStacksCommon.MODID, "block/minecraft/base_ingot");

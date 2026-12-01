@@ -35,6 +35,7 @@ import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import net.minecraft.world.phys.shapes.Shapes;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 
@@ -70,8 +71,7 @@ public final class StoragePileChecks {
         StorageStackBE lower = placeStorage(helper, ORIGIN);
         StorageStackBE middle = placeStorage(helper, ORIGIN.above());
         StorageStackBE upper = placeStorage(helper, ORIGIN.above(2));
-        StoragePile original = lower.pile();
-        check(original != null, "Initial pile missing");
+        StoragePile original = Objects.requireNonNull(lower.pile(), "Initial pile missing");
         original.setPermanent(true, null);
         BlockPos lowerComparator = GameTestScaffold.placeComparator(helper, ORIGIN);
         BlockPos upperComparator = GameTestScaffold.placeComparator(helper, ORIGIN.above(2));
@@ -84,10 +84,9 @@ public final class StoragePileChecks {
                                     .hasScheduledTick(
                                             upper.getBlockPos(), upper.getBlockState().getBlock()),
                             "Fixture retained an upper placement tick");
-                    StoragePile cached = lower.pile();
-                    check(
-                            cached != null && cached == upper.pile(),
-                            "Ends did not share the initial cache");
+                    StoragePile cached =
+                            Objects.requireNonNull(lower.pile(), "Lower end has no pile");
+                    check(cached == upper.pile(), "Ends did not share the initial cache");
                     checkEquals(3, cached.height(), "Initial height");
                     lower.getItems()
                             .setStackInSlot(
@@ -140,11 +139,13 @@ public final class StoragePileChecks {
                     helper.runAfterDelay(
                             6,
                             () -> {
-                                StoragePile below = lower.pile();
-                                StoragePile above = upper.pile();
-                                check(
-                                        below != null && above != null && below != above,
-                                        "Split piles not independent");
+                                StoragePile below =
+                                        Objects.requireNonNull(
+                                                lower.pile(), "Lower split block has no pile");
+                                StoragePile above =
+                                        Objects.requireNonNull(
+                                                upper.pile(), "Upper split block has no pile");
+                                check(below != above, "Split piles not independent");
                                 checkEquals(lower.getBlockPos(), below.basePos(), "Lower base");
                                 checkEquals(upper.getBlockPos(), above.basePos(), "Upper base");
                                 checkEquals(1, below.height(), "Lower height");
@@ -264,8 +265,7 @@ public final class StoragePileChecks {
                         check(player.getMainHandItem().isEmpty(), "Growth deposit kept the stone");
                     }
                 });
-        StoragePile pile = storage.pile();
-        check(pile != null, "Pile did not resolve");
+        StoragePile pile = Objects.requireNonNull(storage.pile(), "Pile did not resolve");
         checkEquals(2, pile.height(), "Pile height");
         checkEquals(Items.STONE, pile.getSlot(27).getItem(), "First slot in grown block");
         helper.succeed();
@@ -318,8 +318,10 @@ public final class StoragePileChecks {
                 });
 
         StorageStackBE grown =
-                (StorageStackBE) helper.getLevel().getBlockEntity(upper.getBlockPos().above());
-        check(grown != null, "Pile did not grow");
+                Objects.requireNonNull(
+                        (StorageStackBE)
+                                helper.getLevel().getBlockEntity(upper.getBlockPos().above()),
+                        "Pile did not grow");
         checkEquals(1, grown.getRotation(), "Grown block rotation");
         checkEquals(3, upper.getRotation(), "Old top rotation changed");
     }
@@ -385,7 +387,7 @@ public final class StoragePileChecks {
         var block = (StackBlock) CommonRegistry.STORAGE_STACK_BLOCK.get();
         StorageStackBE below = placeStorage(helper, ORIGIN);
         below.setRotation(1);
-        below.pile().setPermanent(true, null);
+        Objects.requireNonNull(below.pile(), "Lower fixture has no pile").setPermanent(true, null);
         BlockPos target = below.getBlockPos().above();
         level.setBlock(target, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
         var joinedState = block.placementState(level, target);
@@ -398,14 +400,17 @@ public final class StoragePileChecks {
                 WorldEdits.placeChecked(
                         null, level, target, joinedState, Direction.DOWN, Shapes.block()),
                 "Join placement refused");
-        StorageStackBE joined = (StorageStackBE) level.getBlockEntity(target);
+        StorageStackBE joined =
+                (StorageStackBE)
+                        Objects.requireNonNull(
+                                level.getBlockEntity(target), "Join placed no stack");
         checkEquals(joinedState, joined.getBlockState(), "Placement hook changed final state");
         check(joined.isPermanent(), "Join lost permanence");
 
         BlockPos gap = helper.absolutePos(ORIGIN.east(3).above());
         StorageStackBE upper = placeStorage(helper, ORIGIN.east(3).above(2));
         upper.setRotation(3);
-        upper.pile().setPermanent(true, null);
+        Objects.requireNonNull(upper.pile(), "Upper fixture has no pile").setPermanent(true, null);
         var beneathState = block.placementState(level, gap);
         checkEquals(
                 Direction.EAST,
@@ -415,7 +420,10 @@ public final class StoragePileChecks {
                 WorldEdits.placeChecked(
                         null, level, gap, beneathState, Direction.UP, Shapes.block()),
                 "Below-pile placement refused");
-        StorageStackBE beneath = (StorageStackBE) level.getBlockEntity(gap);
+        StorageStackBE beneath =
+                (StorageStackBE)
+                        Objects.requireNonNull(
+                                level.getBlockEntity(gap), "Below-pile placement placed no stack");
         check(beneath.isPermanent(), "New base lost upper pile permanence");
         checkEquals(beneathState, beneath.getBlockState(), "Below-pile placement changed facing");
         check(level.removeBlock(gap, false), "Could not reopen gap");
@@ -429,7 +437,10 @@ public final class StoragePileChecks {
                 block.defaultBlockState()
                         .setValue(StorageStackBlock.HORIZONTAL_FACING, Direction.SOUTH);
         check(level.setBlock(gap, explicitState, Block.UPDATE_ALL), "Explicit placement failed");
-        StorageStackBE explicit = (StorageStackBE) level.getBlockEntity(gap);
+        StorageStackBE explicit =
+                (StorageStackBE)
+                        Objects.requireNonNull(
+                                level.getBlockEntity(gap), "Explicit placement placed no stack");
         checkEquals(2, explicit.getRotation(), "Placement hook overrode explicit facing");
         checkEquals(
                 explicitState, level.getBlockState(gap), "Rotation read changed explicit state");
@@ -478,8 +489,7 @@ public final class StoragePileChecks {
         emptyTag.setTag(new CompoundTag());
         storage.getItems().insertItem(5, emptyTag);
 
-        StoragePile pile = storage.pile();
-        check(pile != null, "Pile did not resolve");
+        StoragePile pile = Objects.requireNonNull(storage.pile(), "Pile did not resolve");
         pile.settle();
 
         checkEquals(Items.DIRT, pile.getSlot(0).getItem(), "Registry item id ordering");
@@ -502,9 +512,10 @@ public final class StoragePileChecks {
         check(pile.getSlot(8).isEmpty(), "Packed contents left a gap");
         checkEquals(40, first.getCount(), "Settlement mutated its first source stack");
         checkEquals(30, compatible.getCount(), "Settlement mutated its second source stack");
-        check(
-                pile.getSlot(2).getTag() != pile.getSlot(3).getTag(),
-                "Consolidated pieces share mutable NBT");
+        // Equal tags are expected; each stack must own a separate mutable tag object.
+        @SuppressWarnings("ReferenceEquality")
+        boolean separateTags = pile.getSlot(2).getTag() != pile.getSlot(3).getTag();
+        check(separateTags, "Consolidated pieces share mutable NBT");
         helper.succeed();
     }
 
@@ -529,8 +540,7 @@ public final class StoragePileChecks {
         storage.getItems().setStackInSlot(10, beta);
         storage.getItems().setStackInSlot(15, alphaSecond);
 
-        StoragePile pile = storage.pile();
-        check(pile != null, "Pile did not resolve");
+        StoragePile pile = Objects.requireNonNull(storage.pile(), "Pile did not resolve");
         pile.settle();
 
         check(pile.getSlot(0) == dirt, "A settled cell was rewritten");
@@ -542,7 +552,10 @@ public final class StoragePileChecks {
         check(
                 pile.getSlot(1) != alphaFirst && pile.getSlot(1) != alphaSecond,
                 "A written cell kept a source stack");
-        check(pile.getSlot(1).getTag() != alphaFirst.getTag(), "A written cell shares source NBT");
+        // The merged name equals the source's; the cell must own a separate mutable tag object.
+        @SuppressWarnings("ReferenceEquality")
+        boolean separateTag = pile.getSlot(1).getTag() != alphaFirst.getTag();
+        check(separateTag, "A written cell shares source NBT");
         check(pile.getSlot(1) != pile.getSlot(2), "Two cells share one stack");
         checkEquals(3, alphaFirst.getCount(), "Settlement mutated a source stack");
         checkEquals(4, alphaSecond.getCount(), "Settlement mutated a source stack");
@@ -578,8 +591,9 @@ public final class StoragePileChecks {
                 2,
                 () -> {
                     StoragePile pile =
-                            StoragePile.at(helper.getLevel(), helper.absolutePos(ORIGIN));
-                    check(pile != null, "Pile disappeared unexpectedly");
+                            Objects.requireNonNull(
+                                    StoragePile.at(helper.getLevel(), helper.absolutePos(ORIGIN)),
+                                    "Pile disappeared unexpectedly");
                     checkEquals(
                             Items.DIRT,
                             pile.getSlot(0).getItem(),
@@ -598,8 +612,8 @@ public final class StoragePileChecks {
      */
     public static void emptyTemporaryPileDisappearsButPermanentPileRemains(GameTestHelper helper) {
         StorageStackBE temporary = placeStorage(helper, ORIGIN);
-        StoragePile temporaryPile = temporary.pile();
-        check(temporaryPile != null, "Temporary pile did not resolve");
+        StoragePile temporaryPile =
+                Objects.requireNonNull(temporary.pile(), "Temporary pile did not resolve");
         temporaryPile.settle();
         check(
                 helper.getLevel().isEmptyBlock(helper.absolutePos(ORIGIN)),
@@ -611,8 +625,8 @@ public final class StoragePileChecks {
 
         BlockPos permanentPos = ORIGIN.east(3);
         StorageStackBE permanent = placeStorage(helper, permanentPos);
-        StoragePile permanentPile = permanent.pile();
-        check(permanentPile != null, "Permanent pile did not resolve");
+        StoragePile permanentPile =
+                Objects.requireNonNull(permanent.pile(), "Permanent pile did not resolve");
         permanentPile.setPermanent(true, null);
         permanentPile.settle();
         check(
@@ -633,7 +647,7 @@ public final class StoragePileChecks {
      */
     public static void comparatorReadsTheWholePileFromEveryBlock(GameTestHelper helper) {
         StorageStackBE lower = placeStorage(helper, ORIGIN);
-        StorageStackBE upper = placeStorage(helper, ORIGIN.above());
+        placeStorage(helper, ORIGIN.above());
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
             lower.getItems().insertItem(slot, new ItemStack(Items.STONE, 64));
         }
@@ -666,8 +680,8 @@ public final class StoragePileChecks {
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
             upper.getItems().insertItem(slot, new ItemStack(Items.STONE, 64));
         }
-        StoragePile originalPile = upper.pile();
-        check(originalPile != null, "Original pile did not resolve");
+        StoragePile originalPile =
+                Objects.requireNonNull(upper.pile(), "Original pile did not resolve");
         originalPile.setPermanent(true, null);
 
         check(
@@ -691,7 +705,10 @@ public final class StoragePileChecks {
                             level.getBlockEntity(comparatorPos) instanceof ComparatorBlockEntity,
                             "Comparator block entity was missing");
                     ComparatorBlockEntity comparator =
-                            (ComparatorBlockEntity) level.getBlockEntity(comparatorPos);
+                            (ComparatorBlockEntity)
+                                    Objects.requireNonNull(
+                                            level.getBlockEntity(comparatorPos),
+                                            "Comparator block entity was missing");
                     checkEquals(15, comparator.getOutputSignal(), "Initial comparator output");
 
                     check(
@@ -708,9 +725,13 @@ public final class StoragePileChecks {
                                         level.getBlockEntity(lowerPos) instanceof StorageStackBE,
                                         "Placed Storage Stack disappeared");
                                 StorageStackBE lower =
-                                        (StorageStackBE) level.getBlockEntity(lowerPos);
-                                StoragePile joinedPile = lower.pile();
-                                check(joinedPile != null, "Joined pile did not resolve");
+                                        (StorageStackBE)
+                                                Objects.requireNonNull(
+                                                        level.getBlockEntity(lowerPos),
+                                                        "Placed Storage Stack disappeared");
+                                StoragePile joinedPile =
+                                        Objects.requireNonNull(
+                                                lower.pile(), "Joined pile did not resolve");
                                 checkEquals(2, joinedPile.height(), "Joined pile height");
                                 checkEquals(8, joinedPile.comparatorSignal(), "Joined pile signal");
                                 checkEquals(

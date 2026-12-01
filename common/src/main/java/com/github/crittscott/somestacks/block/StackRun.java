@@ -163,10 +163,11 @@ public abstract class StackRun<BE extends StackBlockEntity> {
 
         List<BE> blocks = new ArrayList<>();
         BlockPos current = base;
-        BlockEntity candidate;
-        while (blockEntityClass.isInstance(candidate = level.getBlockEntity(current))) {
+        BlockEntity candidate = level.getBlockEntity(current);
+        while (blockEntityClass.isInstance(candidate)) {
             blocks.add(blockEntityClass.cast(candidate));
             current = current.above();
+            candidate = level.getBlockEntity(current);
         }
         return blocks;
     }
@@ -179,13 +180,16 @@ public abstract class StackRun<BE extends StackBlockEntity> {
         invalidateRun(level, pos.below(), Direction.DOWN, blockEntityClass);
     }
 
+    // isInstance has accepted candidate, so cast returns it rather than null.
+    @SuppressWarnings("NullAway")
     private static <BE extends StackBlockEntity> void invalidateRun(
             Level level, BlockPos from, Direction direction, Class<BE> blockEntityClass) {
         BlockPos current = from;
-        BlockEntity candidate;
-        while (blockEntityClass.isInstance(candidate = level.getBlockEntity(current))) {
+        BlockEntity candidate = level.getBlockEntity(current);
+        while (blockEntityClass.isInstance(candidate)) {
             blockEntityClass.cast(candidate).invalidateRunCache();
             current = current.relative(direction);
+            candidate = level.getBlockEntity(current);
         }
     }
 

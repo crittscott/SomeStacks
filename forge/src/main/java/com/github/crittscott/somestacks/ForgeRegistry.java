@@ -70,17 +70,17 @@ public final class ForgeRegistry {
                                     .build(null));
 
     static {
-        // Populated eagerly, not lazily: the method references are cheap and deferred by
-        // RegistryObject::get itself, and setting them here keeps every common-side caller safe
-        // the moment this class is touched, without depending on init() having run first.
-        CommonRegistry.STORAGE_STACK_BLOCK = STORAGE_STACK_BLOCK::get;
-        CommonRegistry.SINGLES_STACK_BLOCK = SINGLES_STACK_BLOCK::get;
-        CommonRegistry.BAR_STACK_BLOCK = BAR_STACK_BLOCK::get;
-        CommonRegistry.STORAGE_STACK_BE = STORAGE_STACK_BE::get;
-        CommonRegistry.SINGLES_STACK_BE = SINGLES_STACK_BE::get;
-        CommonRegistry.BAR_STACK_BE = BAR_STACK_BE::get;
+        // Populated eagerly, not lazily: each RegistryObject is itself the supplier and resolves
+        // only when read, and setting them here keeps every common-side caller safe the moment
+        // this class is touched, without depending on init() having run first.
+        CommonRegistry.STORAGE_STACK_BLOCK = STORAGE_STACK_BLOCK;
+        CommonRegistry.SINGLES_STACK_BLOCK = SINGLES_STACK_BLOCK;
+        CommonRegistry.BAR_STACK_BLOCK = BAR_STACK_BLOCK;
+        CommonRegistry.STORAGE_STACK_BE = STORAGE_STACK_BE;
+        CommonRegistry.SINGLES_STACK_BE = SINGLES_STACK_BE;
+        CommonRegistry.BAR_STACK_BE = BAR_STACK_BE;
         for (CommonRegistry.Sound entry : CommonRegistry.Sound.values()) {
-            entry.bind(sound(entry.path())::get);
+            entry.bind(sound(entry.path()));
         }
     }
 
@@ -94,6 +94,8 @@ public final class ForgeRegistry {
         SOUNDS.register(modBus);
     }
 
+    // Retain the 1.20.1 identifier constructor; Forge's removal warning concerns porting to 1.21.
+    @SuppressWarnings("removal")
     private static RegistryObject<SoundEvent> sound(String path) {
         return SOUNDS.register(
                 path,

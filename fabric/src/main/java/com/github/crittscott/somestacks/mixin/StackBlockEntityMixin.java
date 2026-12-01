@@ -7,6 +7,8 @@ import com.github.crittscott.somestacks.block.StackBlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
+import javax.annotation.Nullable;
+
 /**
  * Keeps the Fabric adapter on its owning block entity, outside common code. Transfer API callers on
  * every side of a block must share one {@link FabricRunItemStorage}, a {@code SnapshotParticipant},
@@ -22,7 +24,8 @@ import org.spongepowered.asm.mixin.Unique;
  */
 @Mixin(value = StackBlockEntity.class, remap = false)
 public abstract class StackBlockEntityMixin implements FabricStorageOwner {
-    @Unique private FabricRunItemStorage someStacksStorage;
+    /** Created on first use by {@link #someStacksStorage()}; null until then. */
+    @Unique @Nullable private FabricRunItemStorage someStacksStorage;
 
     @Override
     public FabricRunItemStorage someStacksStorage() {

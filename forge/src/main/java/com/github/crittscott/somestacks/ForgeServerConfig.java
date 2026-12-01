@@ -16,13 +16,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import javax.annotation.Nullable;
+
 /** Forge's native world policy, published into common gameplay on the server thread. */
 public final class ForgeServerConfig {
     private static final Settings DEFAULTS = Settings.defaults();
     public static final ForgeConfigSpec SPEC;
     private static final Map<Setting, ForgeConfigSpec.ConfigValue<?>> VALUES =
             new EnumMap<>(Setting.class);
-    private static volatile MinecraftServer server;
+    private static volatile @Nullable MinecraftServer server;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -62,6 +64,8 @@ public final class ForgeServerConfig {
      * Registers the spec as the per-world {@code SERVER} config and listens for its load and file
      * reload events; runs once from the mod constructor. Publication waits for {@link #start}.
      */
+    // Retain the 1.20.1 mod loading context; Forge's removal warning concerns porting to 1.21.
+    @SuppressWarnings("removal")
     public static void register(IEventBus modBus) {
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, SPEC);
         modBus.addListener((ModConfigEvent.Loading event) -> queuePublication());
@@ -90,6 +94,9 @@ public final class ForgeServerConfig {
      * events on this mod's own bus only for configs this mod registered, which is {@link #SPEC}
      * alone, so every event is about the world's policy.
      */
+    // The live server captured at queue time must still be the running one; identity is the
+    // meaning.
+    @SuppressWarnings("ReferenceEquality")
     private static void queuePublication() {
         MinecraftServer expected = server;
         if (expected == null) return;
@@ -99,10 +106,16 @@ public final class ForgeServerConfig {
         });
     }
 
+    // The static initializer defines a value for every setting, since every setting belongs to a
+    // section.
+    @SuppressWarnings("NullAway")
     private static Settings read() {
         return Settings.from(setting -> VALUES.get(setting).get());
     }
 
+    // The static initializer defines a value for every setting, since every setting belongs to a
+    // section.
+    @SuppressWarnings("NullAway")
     private static void save(Settings settings) {
         for (Setting setting : Setting.values()) {
             setIfChanged(VALUES.get(setting), setting.get(settings));

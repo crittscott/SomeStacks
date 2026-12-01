@@ -16,6 +16,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.annotation.Nullable;
+
 /**
  * Fabric Transfer API view over a complete Storage pile, Singles column, or Bar column. Slot
  * changes are staged in the Fabric transaction and applied through the shared run mutations only
@@ -127,7 +129,8 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
         return new Access(this, null);
     }
 
-    private record Access(FabricRunItemStorage ledger, StackRun<?> run) {}
+    /** The ledger to stage on and its run, which is null while the entity belongs to no run. */
+    private record Access(FabricRunItemStorage ledger, @Nullable StackRun<?> run) {}
 
     /**
      * Reads this ledger's transaction-visible value at a position. Called on a resolved ledger,
@@ -189,6 +192,8 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
      * Replays each touched slot's net difference through shared run mutations after the outer
      * transaction commits. Insertion order matters for positional and structural mutations.
      */
+    // stage() records every touched slot in both maps, so each original has a staged value.
+    @SuppressWarnings("NullAway")
     @Override
     protected void onFinalCommit() {
         LinkedHashMap<Integer, ItemStack> committedOriginals = originals;
@@ -227,6 +232,9 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
         }
     }
 
+    // Snapshot copies keep the insertion order onFinalCommit replays, which the concrete type
+    // states.
+    @SuppressWarnings("NonApiType")
     private static LinkedHashMap<Integer, ItemStack> copyStacks(Map<Integer, ItemStack> source) {
         LinkedHashMap<Integer, ItemStack> copy = new LinkedHashMap<>();
         source.forEach((slot, stack) -> copy.put(slot, stack.copy()));
@@ -244,15 +252,15 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
             ItemVariant resource,
             long maxAmount,
             TransactionContext transaction,
-            StackRun<?> run) {
+            @Nullable StackRun<?> run) {
         if (run == null
                 || slot < 0
                 || slot >= run.advertisedSlots()
                 || maxAmount == 0
                 || StackRun.isAutomationEditInProgress()
-                || isStructural()
+                || (isStructural()
                         && structuralExtractionSlot >= 0
-                        && structuralExtractionSlot != slot) {
+                        && structuralExtractionSlot != slot)) {
             return 0;
         }
         ItemStack current = currentStack(slot);
@@ -278,15 +286,15 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
             ItemVariant resource,
             long maxAmount,
             TransactionContext transaction,
-            StackRun<?> run) {
+            @Nullable StackRun<?> run) {
         if (run == null
                 || slot < 0
                 || slot >= run.advertisedSlots()
                 || maxAmount == 0
                 || StackRun.isAutomationEditInProgress()
-                || isStructural()
+                || (isStructural()
                         && structuralExtractionSlot >= 0
-                        && structuralExtractionSlot != slot) {
+                        && structuralExtractionSlot != slot)) {
             return 0;
         }
         ItemStack current = currentStack(slot);

@@ -30,6 +30,8 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
  */
 @Mod(SomeStacksCommon.MODID)
 public class SomeStacksForge {
+    // Retain the 1.20.1 mod loading context; Forge's removal warning concerns porting to 1.21.
+    @SuppressWarnings("removal")
     public SomeStacksForge() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
 

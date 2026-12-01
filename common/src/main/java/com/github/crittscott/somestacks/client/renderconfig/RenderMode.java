@@ -1,5 +1,7 @@
 package com.github.crittscott.somestacks.client.renderconfig;
 
+import javax.annotation.Nullable;
+
 /**
  * How a stored item is drawn inside its cell. The string ids are the stable form: they appear in
  * override JSON and in {@code ss item} commands, so they outrank the constant names.
@@ -21,6 +23,7 @@ public enum RenderMode {
     }
 
     /** The mode with this id, or null when the id names none. */
+    @Nullable
     public static RenderMode fromString(String s) {
         for (RenderMode mode : values()) {
             if (mode.id.equals(s)) {

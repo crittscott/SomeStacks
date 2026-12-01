@@ -27,6 +27,8 @@ import java.util.Map;
 public final class TomlPolicyChecks {
     private TomlPolicyChecks() {}
 
+    // The scratch resource only deletes the fixture files on close; the body never reads it.
+    @SuppressWarnings("try")
     public static void verify(GameTestHelper helper) {
         ServerConfig.Settings defaults = ServerConfig.Settings.defaults();
         Path directory =
@@ -37,7 +39,7 @@ public final class TomlPolicyChecks {
         Path toml = directory.resolve("somestacks-toml-persistence-gametest.toml");
         Path json = directory.resolve("somestacks-toml-persistence-gametest.json");
         Path archive = json.resolveSibling(json.getFileName() + ".migrated");
-        try {
+        try (ScratchFiles scratch = new ScratchFiles(List.of(toml, json, archive))) {
             Files.createDirectories(directory);
             Files.deleteIfExists(toml);
             Files.deleteIfExists(json);
@@ -173,16 +175,21 @@ public final class TomlPolicyChecks {
                     "JSON overrode existing TOML");
         } catch (IOException exception) {
             throw new UncheckedIOException(
-                    "Could not prepare TOML persistence fixtures", exception);
-        } finally {
-            try {
-                Files.deleteIfExists(toml);
-                Files.deleteIfExists(json);
-                Files.deleteIfExists(archive);
-            } catch (IOException exception) {
-                throw new UncheckedIOException(exception);
-            }
+                    "Could not prepare or remove TOML persistence fixtures", exception);
         }
         helper.succeed();
+    }
+
+    /**
+     * Deletes the named scratch files on close, so a cleanup failure is attached to a check failure
+     * rather than replacing it.
+     */
+    private record ScratchFiles(List<Path> paths) implements AutoCloseable {
+        @Override
+        public void close() throws IOException {
+            for (Path path : paths) {
+                Files.deleteIfExists(path);
+            }
+        }
     }
 }

@@ -40,7 +40,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import javax.annotation.Nullable;
@@ -123,19 +122,19 @@ public final class CubeRenderHelper {
     private static final float[][] FACE_CORNERS = new float[DIRECTIONS.length][];
 
     static {
-        FACE_ROTATIONS[Direction.NORTH.ordinal()] = Axis.YP.rotationDegrees(180.0f);
-        FACE_ROTATIONS[Direction.EAST.ordinal()] = Axis.YP.rotationDegrees(90.0f);
-        FACE_ROTATIONS[Direction.WEST.ordinal()] = Axis.YP.rotationDegrees(-90.0f);
-        FACE_ROTATIONS[Direction.UP.ordinal()] = Axis.XP.rotationDegrees(-90.0f);
-        FACE_ROTATIONS[Direction.DOWN.ordinal()] = Axis.XP.rotationDegrees(90.0f);
+        FACE_ROTATIONS[Direction.NORTH.get3DDataValue()] = Axis.YP.rotationDegrees(180.0f);
+        FACE_ROTATIONS[Direction.EAST.get3DDataValue()] = Axis.YP.rotationDegrees(90.0f);
+        FACE_ROTATIONS[Direction.WEST.get3DDataValue()] = Axis.YP.rotationDegrees(-90.0f);
+        FACE_ROTATIONS[Direction.UP.get3DDataValue()] = Axis.XP.rotationDegrees(-90.0f);
+        FACE_ROTATIONS[Direction.DOWN.get3DDataValue()] = Axis.XP.rotationDegrees(90.0f);
 
         // spotless:off
-        FACE_CORNERS[Direction.SOUTH.ordinal()] = new float[]{0,0,1, 1,0,1, 1,1,1, 0,1,1};
-        FACE_CORNERS[Direction.NORTH.ordinal()] = new float[]{1,0,0, 0,0,0, 0,1,0, 1,1,0};
-        FACE_CORNERS[Direction.EAST.ordinal()] = new float[]{1,0,1, 1,0,0, 1,1,0, 1,1,1};
-        FACE_CORNERS[Direction.WEST.ordinal()] = new float[]{0,0,0, 0,0,1, 0,1,1, 0,1,0};
-        FACE_CORNERS[Direction.UP.ordinal()] = new float[]{0,1,1, 1,1,1, 1,1,0, 0,1,0};
-        FACE_CORNERS[Direction.DOWN.ordinal()] = new float[]{0,0,0, 1,0,0, 1,0,1, 0,0,1};
+        FACE_CORNERS[Direction.SOUTH.get3DDataValue()] = new float[]{0,0,1, 1,0,1, 1,1,1, 0,1,1};
+        FACE_CORNERS[Direction.NORTH.get3DDataValue()] = new float[]{1,0,0, 0,0,0, 0,1,0, 1,1,0};
+        FACE_CORNERS[Direction.EAST.get3DDataValue()] = new float[]{1,0,1, 1,0,0, 1,1,0, 1,1,1};
+        FACE_CORNERS[Direction.WEST.get3DDataValue()] = new float[]{0,0,0, 0,0,1, 0,1,1, 0,1,0};
+        FACE_CORNERS[Direction.UP.get3DDataValue()] = new float[]{0,1,1, 1,1,1, 1,1,0, 0,1,0};
+        FACE_CORNERS[Direction.DOWN.get3DDataValue()] = new float[]{0,0,0, 1,0,0, 1,0,1, 0,0,1};
         // spotless:on
     }
 
@@ -149,7 +148,8 @@ public final class CubeRenderHelper {
      * The quads of each render pass that survive flat projection. Identity keys match baked-model
      * lifetime: a resource reload replaces every model instance and clears this cache.
      */
-    private static final Map<BakedModel, BakedQuad[]> PLATE_CACHE = new IdentityHashMap<>();
+    private static final IdentityHashMap<BakedModel, BakedQuad[]> PLATE_CACHE =
+            new IdentityHashMap<>();
 
     /**
      * Items whose block form threw when drawn. Cached so the attempt is made once per bake rather
@@ -487,7 +487,7 @@ public final class CubeRenderHelper {
             PoseStack pose, Direction face, float scale, RenderOffset offset) {
         pose.pushPose();
 
-        Quaternionf rotation = FACE_ROTATIONS[face.ordinal()];
+        Quaternionf rotation = FACE_ROTATIONS[face.get3DDataValue()];
         if (rotation != null) {
             pose.translate(0.5f, 0.5f, 0.5f);
             pose.mulPose(rotation);
@@ -560,7 +560,7 @@ public final class CubeRenderHelper {
 
     private static void emitBackgroundFace(
             Matrix4f cell, VertexConsumer vc, TextureAtlasSprite sp, int light, FaceTarget target) {
-        float[] c = FACE_CORNERS[target.face().ordinal()];
+        float[] c = FACE_CORNERS[target.face().get3DDataValue()];
         float u0 = sp.getU0(), v0 = sp.getV0(), u1 = sp.getU1(), v1 = sp.getV1();
 
         float nx = target.nx(), ny = target.ny(), nz = target.nz();

@@ -17,6 +17,8 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.function.Consumer;
 
+import javax.annotation.Nullable;
+
 /**
  * The client's side of stack gestures: the selected mode, the decision whether a right-click is the
  * mod's, and the mode/modifier state the server reads that click with. Each loader hook passes its
@@ -28,9 +30,9 @@ public final class ClientGestures {
     public static final String KEY_CATEGORY = "key.categories.somestacks";
     public static final String STACK_MODIFIER_KEY_ID = "key.somestacks.stack_mode";
 
-    private static StackMode lastSentMode;
+    @Nullable private static StackMode lastSentMode;
     private static boolean lastSentModifier;
-    private static Consumer<GestureStatePkt> sender;
+    @Nullable private static Consumer<GestureStatePkt> sender;
     private static StackMode stackMode = StackMode.STORAGE_STACK;
 
     private ClientGestures() {}
@@ -145,7 +147,8 @@ public final class ClientGestures {
      * @param sender sender to install, or null to clear it; syncing requires an installed sender
      * @return the previous sender, which may be null
      */
-    public static Consumer<GestureStatePkt> setSender(Consumer<GestureStatePkt> sender) {
+    @Nullable
+    public static Consumer<GestureStatePkt> setSender(@Nullable Consumer<GestureStatePkt> sender) {
         Consumer<GestureStatePkt> previous = ClientGestures.sender;
         ClientGestures.sender = sender;
         resetSync();
@@ -156,6 +159,8 @@ public final class ClientGestures {
      * Sends the mode and modifier state when it differs from what was last sent. Called before the
      * loader lets a use packet proceed, so the server reads that click with this state.
      */
+    // Each loader's client networking setup installs the sender before any use packet can be sent.
+    @SuppressWarnings("NullAway")
     public static void syncState(boolean modifierDown) {
         if (lastSentMode == stackMode && lastSentModifier == modifierDown) return;
         sender.accept(new GestureStatePkt(stackMode, modifierDown));

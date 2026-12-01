@@ -359,6 +359,9 @@ public abstract class StackBlockEntity extends BlockEntity {
      * Changes a server block's facing; the block-state update performs client synchronization. Only
      * Storage and Singles blocks, which have a facing, are rotated.
      */
+    // Block states are canonical instances, so identity means setValue left the facing unchanged.
+    // Rotation gestures act on a placed server block, whose level is set.
+    @SuppressWarnings({"NullAway", "ReferenceEquality"})
     public final void setRotation(int rotation) {
         BlockState state = getBlockState();
         BlockState rotated =
@@ -392,6 +395,8 @@ public abstract class StackBlockEntity extends BlockEntity {
     }
 
     /** Immediately synchronizes this entity's local contents and presentation. */
+    // Edits synchronize a placed block, whose level is set.
+    @SuppressWarnings("NullAway")
     public final void syncToClients() {
         BlockState state = getBlockState();
         level.sendBlockUpdated(getBlockPos(), state, state, Block.UPDATE_ALL);

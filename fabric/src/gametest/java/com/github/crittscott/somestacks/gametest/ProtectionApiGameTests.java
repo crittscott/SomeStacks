@@ -36,6 +36,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nullable;
@@ -49,7 +50,7 @@ public final class ProtectionApiGameTests implements FabricGameTest {
     private record Target(Level level, BlockPos pos) {}
 
     private static final class Probe {
-        Player asker;
+        @Nullable Player asker;
         boolean sawAir;
         boolean invoked;
     }
@@ -57,21 +58,31 @@ public final class ProtectionApiGameTests implements FabricGameTest {
     private static final Map<Target, Probe> DENIED = new ConcurrentHashMap<>();
 
     private record RemovalNotice(
-            String phase, Player actor, BlockState state, BlockEntity entity) {}
+            String phase, Player actor, BlockState state, @Nullable BlockEntity entity) {}
 
     private static final class RemovalProbe {
         boolean denyBreak;
         boolean denyEvent;
         int queries;
-        Player asker;
-        GameProfile profile;
-        BlockEntity entityAtQuery;
+        @Nullable Player asker;
+        @Nullable GameProfile profile;
+        @Nullable BlockEntity entityAtQuery;
         final List<RemovalNotice> notices = new ArrayList<>();
     }
 
     private static final Map<Target, RemovalProbe> REMOVALS = new ConcurrentHashMap<>();
 
     static {
+        registerFixtureProviders();
+    }
+
+    /**
+     * Registers the test protection provider and the break callbacks that record what the probes in
+     * {@link #DENIED} and {@link #REMOVALS} ask about; runs once from the static initializer.
+     */
+    // The callbacks compare the live block entity at the position with the one the event names.
+    @SuppressWarnings("ReferenceEquality")
+    private static void registerFixtureProviders() {
         CommonProtection.register(
                 new ResourceLocation("somestacks", "test_protection"),
                 new ProtectionProvider() {
@@ -87,19 +98,28 @@ public final class ProtectionApiGameTests implements FabricGameTest {
 
                     @Override
                     public boolean canPlaceBlock(
-                            Level level, BlockPos pos, GameProfile profile, Player player) {
+                            Level level,
+                            BlockPos pos,
+                            GameProfile profile,
+                            @Nullable Player player) {
                         return consult(level, pos, player);
                     }
 
                     @Override
                     public boolean canInteractBlock(
-                            Level level, BlockPos pos, GameProfile profile, Player player) {
+                            Level level,
+                            BlockPos pos,
+                            GameProfile profile,
+                            @Nullable Player player) {
                         return consult(level, pos, player);
                     }
 
                     @Override
                     public boolean canBreakBlock(
-                            Level level, BlockPos pos, GameProfile profile, Player player) {
+                            Level level,
+                            BlockPos pos,
+                            GameProfile profile,
+                            @Nullable Player player) {
                         RemovalProbe probe = REMOVALS.get(new Target(level, pos));
                         if (probe == null) return true;
                         probe.queries++;
@@ -131,7 +151,7 @@ public final class ProtectionApiGameTests implements FabricGameTest {
         });
     }
 
-    private static boolean consult(Level level, BlockPos pos, Player player) {
+    private static boolean consult(Level level, BlockPos pos, @Nullable Player player) {
         Probe probe = DENIED.get(new Target(level, pos));
         if (probe == null) {
             return true;
@@ -177,9 +197,10 @@ public final class ProtectionApiGameTests implements FabricGameTest {
                             .getCount(),
                     "Denied growth remainder");
             check(probe.invoked, "Automation skipped the protection query");
-            check(
-                    probe.asker == WorldEdits.automationActor(helper.getLevel()),
-                    "Protection query lost the automation actor");
+            // The provider must have been asked by the very live automation actor.
+            @SuppressWarnings("ReferenceEquality")
+            boolean askedByActor = probe.asker == WorldEdits.automationActor(helper.getLevel());
+            check(askedByActor, "Protection query lost the automation actor");
             check(probe.sawAir, "Automation queried protection after placement");
             helper.assertBlockNotPresent(CommonRegistry.STORAGE_STACK_BLOCK.get(), ORIGIN.above());
         } finally {
@@ -207,7 +228,8 @@ public final class ProtectionApiGameTests implements FabricGameTest {
                             key.pos(),
                             Blocks.STONE.defaultBlockState(),
                             Direction.DOWN,
-                            (Blocks.STONE.defaultBlockState())
+                            Blocks.STONE
+                                    .defaultBlockState()
                                     .getCollisionShape(level, key.pos(), CollisionContext.empty())),
                     "Denied placement was accepted");
         } finally {
@@ -239,7 +261,10 @@ public final class ProtectionApiGameTests implements FabricGameTest {
             DENIED.remove(key);
         }
         check(probe.invoked, "Adjacent deposit skipped the protection query");
-        check(probe.asker == player, "Protection query lost the depositing player");
+        // The provider must have been asked by the very live depositing player.
+        @SuppressWarnings("ReferenceEquality")
+        boolean askedByPlayer = probe.asker == player;
+        check(askedByPlayer, "Protection query lost the depositing player");
         helper.succeed();
     }
 
@@ -267,6 +292,8 @@ public final class ProtectionApiGameTests implements FabricGameTest {
         checkCleanupProtection(helper, FakePlayer.get(helper.getLevel()));
     }
 
+    // The provider and callbacks must report the very live actor and block entity of the cleanup.
+    @SuppressWarnings("ReferenceEquality")
     private static void checkCleanupProtection(
             GameTestHelper helper, @Nullable ServerPlayer player) {
         ServerLevel level = helper.getLevel();
@@ -298,10 +325,11 @@ public final class ProtectionApiGameTests implements FabricGameTest {
                 stack.getItems().setStackInSlot(0, new ItemStack(Items.STONE));
                 ItemStack taken =
                         player == null
-                                ? stack.pile().extract(0, 1, false)
+                                ? Objects.requireNonNull(stack.pile(), "Storage has no pile")
+                                        .extract(0, 1, false)
                                 : stack.extractAt(0, 1, ItemStack.EMPTY, player);
                 checkEquals(1, taken.getCount(), "Extraction was blocked by removal protection");
-                stack.pile().settle();
+                Objects.requireNonNull(stack.pile(), "Storage has no pile").settle();
 
                 checkEquals(phase + 1, probe.queries, "Break query count");
                 check(probe.asker == actor, "Break query lost the cleanup actor");

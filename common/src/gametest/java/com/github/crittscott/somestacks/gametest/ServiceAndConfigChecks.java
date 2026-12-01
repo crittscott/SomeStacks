@@ -134,7 +134,10 @@ public final class ServiceAndConfigChecks {
         try {
             checkEquals(1, added, "Deny add did not return command success");
             ServerConfig.Settings after = ServerConfig.settings();
-            check(after != before, "Policy list edit reused mutable settings");
+            // An edit must publish a new snapshot object even where its values could compare equal.
+            @SuppressWarnings("ReferenceEquality")
+            boolean republished = after != before;
+            check(republished, "Policy list edit reused mutable settings");
             check(!before.disableMods().contains(marker), "Previous policy snapshot changed");
             check(after.disableMods().contains(marker), "New policy omitted edit");
             check(

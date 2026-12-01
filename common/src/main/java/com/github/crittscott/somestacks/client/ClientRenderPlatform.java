@@ -41,6 +41,8 @@ public final class ClientRenderPlatform {
     /** {@link Direction#values()} clones its array on every call. */
     private static final Direction[] DIRECTIONS = Direction.values();
 
+    // Each loader's client setup installs this before anything renders.
+    @SuppressWarnings("NullAway.Init")
     private static Backend backend;
 
     private ClientRenderPlatform() {}
@@ -76,7 +78,8 @@ public final class ClientRenderPlatform {
     }
 
     /**
-     * @see Backend#itemColor
+     * The loader's tint for layer {@code tintIndex} of {@code stack}; see {@link
+     * Backend#itemColor}.
      */
     public static int itemColor(ItemStack stack, int tintIndex) {
         return backend.itemColor(stack, tintIndex);
@@ -99,9 +102,7 @@ public final class ClientRenderPlatform {
         return groups;
     }
 
-    /**
-     * @see Backend#renderPasses
-     */
+    /** The loader's baked models to render for {@code stack}; see {@link Backend#renderPasses}. */
     public static List<BakedModel> renderPasses(
             BakedModel model, ItemStack stack, ItemDisplayContext context) {
         return backend.renderPasses(model, stack, context);

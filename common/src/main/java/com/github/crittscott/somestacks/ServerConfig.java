@@ -50,9 +50,9 @@ public final class ServerConfig {
     public static final List<String> DEFAULT_DISABLE_ITEMS = List.of("evilcraft:broom_part");
 
     private static volatile Settings settings = Settings.defaults();
-    private static Supplier<Optional<Settings>> reader;
-    private static Consumer<Settings> saver;
-    private static Runnable syncClients;
+    @Nullable private static Supplier<Optional<Settings>> reader;
+    @Nullable private static Consumer<Settings> saver;
+    @Nullable private static Runnable syncClients;
     private static volatile Set<String> disabledMods = Set.of();
     private static volatile Set<ResourceLocation> disabledItems = Set.of();
 
@@ -141,7 +141,10 @@ public final class ServerConfig {
                 "Render galleries: /ss gallery and /ss ingotgallery build rows of stacks showing every item of chosen mods,",
                 "for checking how items render. Galleries bypass placement protection, so they are off by default.");
 
+        // List.of returns an unmodifiable copy of the constructor's lines.
+        @SuppressWarnings("ImmutableEnumChecker")
         private final List<String> comment;
+
         private final String key;
 
         Section(String key, String... comment) {
@@ -252,8 +255,14 @@ public final class ServerConfig {
                 Settings::genItems,
                 "Item ids the gallery 'items' form builds as a single column. Edit in game with /ss gen.");
 
+        // List.of returns an unmodifiable copy of the constructor's lines.
+        @SuppressWarnings("ImmutableEnumChecker")
         private final List<String> comment;
+
+        // Every constant passes a stateless Settings record accessor reference.
+        @SuppressWarnings("ImmutableEnumChecker")
         private final Function<Settings, Object> component;
+
         private final String key;
         private final Kind kind;
         private final int max;
@@ -427,6 +436,8 @@ public final class ServerConfig {
      * @throws IllegalArgumentException naming the reason when the file could not be read or a
      *     namespace list exceeds its limits
      */
+    // Reached only from start, which sets reader first, and reload, which runs while a world is up.
+    @SuppressWarnings("NullAway")
     private static Settings readPrepared() {
         return prepare(
                 reader.get()
@@ -453,6 +464,9 @@ public final class ServerConfig {
     }
 
     /** Makes a prepared policy current and synchronizes clients when their fields changed. */
+    // Reached only from start, which sets syncClients first, and from reload and publish while a
+    // world is up, before clear runs.
+    @SuppressWarnings("NullAway")
     private static void install(Settings prepared) {
         boolean syncedFieldsChanged =
                 !ConfigSyncPkt.snapshot(settings).equals(ConfigSyncPkt.snapshot(prepared));
@@ -512,6 +526,8 @@ public final class ServerConfig {
     }
 
     /** Writes command edits through the current world's loader. */
+    // Its callers edit the running world's policy, between start and clear.
+    @SuppressWarnings("NullAway")
     public static void save() {
         saver.accept(settings);
     }

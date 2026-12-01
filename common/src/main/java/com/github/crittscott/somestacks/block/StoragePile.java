@@ -403,6 +403,9 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      * Consolidates the pile's contents by exact identity and sorts the pieces into the order they
      * are laid out from the base upward.
      */
+    // The first piece's model always differs from the initial null lastModel, so key is set before
+    // any piece uses it.
+    @SuppressWarnings("NullAway")
     private static List<ItemOps.Piece> packedOrder(List<ItemStack> stacks) {
         List<SortedPiece> sorted = new ArrayList<>();
         ItemStack lastModel = null;

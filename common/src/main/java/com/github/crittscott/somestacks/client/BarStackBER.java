@@ -52,7 +52,7 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
     private static final float BAR_GRID_WIDTH =
             (float) Math.min(BarCubeIdx.barWidth(0), BarCubeIdx.barDepth(0)) * GRID_UNITS_PER_PIXEL;
 
-    private static final Map<TextureAtlasSprite, UvRegion[]> SPRITE_REGIONS =
+    private static final IdentityHashMap<TextureAtlasSprite, UvRegion[]> SPRITE_REGIONS =
             new IdentityHashMap<>();
 
     private static final Map<ResourceLocation, TextureAtlasSprite> SPRITES = new HashMap<>();

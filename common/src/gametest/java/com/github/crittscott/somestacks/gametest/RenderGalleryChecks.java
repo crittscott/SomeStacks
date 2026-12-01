@@ -59,6 +59,9 @@ public final class RenderGalleryChecks {
      * tick entry point in this scenario; asynchronous construction is covered separately by the
      * queued-gallery test.
      */
+    // The player scope only restores the fake player and session state on close; the body never
+    // reads it.
+    @SuppressWarnings("try")
     public static void commandsEnforcePolicyAndGalleryPermissions(
             GameTestHelper helper, ServerPlayer player) {
         CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
@@ -142,9 +145,12 @@ public final class RenderGalleryChecks {
                     "Unknown item was accepted");
             checkEquals(denied, ServerConfig.settings(), "Unknown item changed policy");
             checkEquals(1, scope.saved.size(), "Unknown item caused a save");
+            // Retain 1.20.1 identifier constructors; Forge's warning concerns porting to 1.21.
+            @SuppressWarnings("removal")
+            ResourceLocation missingItem =
+                    new ResourceLocation("somestacks", "missing_command_test_item");
             check(
-                    !ServerConfig.isItemDisabled(
-                            new ResourceLocation("somestacks", "missing_command_test_item")),
+                    !ServerConfig.isItemDisabled(missingItem),
                     "Unknown item reached admission state");
             checkEquals(
                     1,
@@ -220,6 +226,9 @@ public final class RenderGalleryChecks {
      * minecraft on a clear site. The items read in id order and stone does not appear. Restore the
      * deny list afterward.
      */
+    // Common GameTests run on both loaders; Fabric has no ForgeRegistries, so they read
+    // the vanilla registry Forge 1.20.1 deprecates.
+    @SuppressWarnings("deprecation")
     public static void galleryItemsAreInIdOrderWithoutDeniedItems(GameTestHelper helper) {
         ServerConfig.Settings policy = ServerConfig.settings();
         try {

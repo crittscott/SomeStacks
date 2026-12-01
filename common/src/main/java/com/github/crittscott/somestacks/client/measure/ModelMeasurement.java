@@ -40,11 +40,15 @@ public final class ModelMeasurement {
     private static final Set<Item> REPORTED_FAILURES =
             Collections.newSetFromMap(new IdentityHashMap<>());
 
+    // Each loader's client initializer installs this before anything is measured.
+    @SuppressWarnings("NullAway.Init")
     private static Backend backend;
 
     private ModelMeasurement() {}
 
     /**
+     * What a measurement found about an item's drawn geometry.
+     *
      * @param gui3d the resolved baked model's own dimensionality signal
      * @param flatProjectionAvailable whether the shared 2-D renderer can draw the item, which it
      *     can only when the item's model exposes quads directly

@@ -47,6 +47,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 
 /**
@@ -81,17 +82,18 @@ public final class WorldEditChecks {
                 pos,
                 level.getBlockState(pos).setValue(StorageStackBlock.WATERLOGGED, true),
                 Block.UPDATE_ALL);
-        StorageStackBE storage = (StorageStackBE) level.getBlockEntity(pos);
+        StorageStackBE storage =
+                (StorageStackBE)
+                        Objects.requireNonNull(level.getBlockEntity(pos), "Storage at " + pos);
         storage.getItems().insertItem(0, new ItemStack(Items.STONE));
-        StoragePile pile = storage.pile();
-        check(pile != null, "Pile did not resolve");
+        StoragePile pile = Objects.requireNonNull(storage.pile(), "Pile did not resolve");
         checkEquals(1, pile.extract(0, 1, false).getCount(), "Extraction count");
         pile.settle();
         helper.assertBlockNotPresent(CommonRegistry.STORAGE_STACK_BLOCK.get(), ORIGIN);
-        check(
-                level.getFluidState(pos).getType() == Fluids.WATER
-                        && level.getFluidState(pos).isSource(),
-                "Cleanup removed the water source");
+        // Fluids are registered singletons, so identity names the registered water fluid.
+        @SuppressWarnings("ReferenceEquality")
+        boolean water = level.getFluidState(pos).getType() == Fluids.WATER;
+        check(water && level.getFluidState(pos).isSource(), "Cleanup removed the water source");
         helper.succeed();
     }
 
@@ -119,20 +121,21 @@ public final class WorldEditChecks {
                             1,
                             storage.extractAt(0, 1, ItemStack.EMPTY, player).getCount(),
                             "Storage extraction");
-                    storage.pile().settle();
+                    Objects.requireNonNull(storage.pile(), "Storage pile").settle();
                 });
 
         StorageStackBE permanent = placeStorage(helper, ORIGIN);
-        permanent.pile().setPermanent(true, null);
-        permanent.pile().settle();
+        Objects.requireNonNull(permanent.pile(), "Permanent pile").setPermanent(true, null);
+        Objects.requireNonNull(permanent.pile(), "Permanent pile").settle();
         helper.assertBlockPresent(CommonRegistry.STORAGE_STACK_BLOCK.get(), ORIGIN);
         expectRemovalBy(
                 level,
                 permanent.getBlockPos(),
                 player,
                 () -> {
-                    permanent.pile().setPermanent(false, player);
-                    permanent.pile().settle();
+                    Objects.requireNonNull(permanent.pile(), "Permanent pile")
+                            .setPermanent(false, player);
+                    Objects.requireNonNull(permanent.pile(), "Permanent pile").settle();
                 });
 
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
@@ -164,7 +167,7 @@ public final class WorldEditChecks {
                             1,
                             mixed.extractAt(0, 1, ItemStack.EMPTY, player).getCount(),
                             "Player extraction");
-                    StoragePile pile = mixed.pile();
+                    StoragePile pile = Objects.requireNonNull(mixed.pile(), "Mixed pile");
                     checkEquals(1, pile.extract(0, 1, false).getCount(), "Automation extraction");
                     pile.settle();
                 });
@@ -246,8 +249,8 @@ public final class WorldEditChecks {
                 actor,
                 () -> {
                     removal.run();
-                    StoragePile rest = middle.pile();
-                    check(rest != null, "Remaining pile did not resolve");
+                    StoragePile rest =
+                            Objects.requireNonNull(middle.pile(), "Remaining pile did not resolve");
                     rest.settle();
                 });
         checkEquals(2, count(middle.getItems(), Items.STONE), "Settled remainder");
@@ -274,6 +277,9 @@ public final class WorldEditChecks {
      * upper block. Each structural edit produces its placement or destruction vibration, subject to
      * ordinary sculk filtering. Inventory edits alone do not produce these structural events.
      */
+    // The player scope only restores the fake player and session state on close; the body never
+    // reads it.
+    @SuppressWarnings("try")
     public static void placementGrowthAndCleanupNotify(
             GameTestHelper helper, ServerPlayer player, InteractionChecks.LoaderClick click) {
         ServerLevel level = helper.getLevel();
@@ -295,7 +301,9 @@ public final class WorldEditChecks {
                     "Gesture did not place Storage");
             baseEvents.expectOne(GameEvent.BLOCK_PLACE, player, baseState);
             upperEvents.expectNone();
-            StorageStackBE storage = (StorageStackBE) level.getBlockEntity(base);
+            StorageStackBE storage =
+                    (StorageStackBE)
+                            Objects.requireNonNull(level.getBlockEntity(base), "Placed Storage");
             for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
                 storage.getItems().setStackInSlot(slot, new ItemStack(Items.DIRT, 64));
             }
@@ -310,10 +318,12 @@ public final class WorldEditChecks {
             upperEvents.expectOne(
                     GameEvent.BLOCK_PLACE, WorldEdits.automationActor(level), grownState);
             baseEvents.expectNone();
-            StorageStackBE grown = (StorageStackBE) level.getBlockEntity(above);
+            StorageStackBE grown =
+                    (StorageStackBE)
+                            Objects.requireNonNull(level.getBlockEntity(above), "Grown Storage");
             checkEquals(
                     1, grown.extractAt(0, 1, ItemStack.EMPTY, null).getCount(), "Upper extraction");
-            storage.pile().settle();
+            Objects.requireNonNull(storage.pile(), "Grown pile").settle();
             check(
                     !level.getBlockState(above).is(CommonRegistry.STORAGE_STACK_BLOCK.get()),
                     "Empty top survived");
@@ -434,9 +444,10 @@ public final class WorldEditChecks {
         check(
                 level.getBlockState(target).getValue(StorageStackBlock.WATERLOGGED),
                 "A stack placed into water was not waterlogged");
-        check(
-                level.getFluidState(target).getType() == Fluids.WATER,
-                "A stack placed into water swallowed the water");
+        // Fluids are registered singletons, so identity names the registered water fluid.
+        @SuppressWarnings("ReferenceEquality")
+        boolean water = level.getFluidState(target).getType() == Fluids.WATER;
+        check(water, "A stack placed into water swallowed the water");
         helper.succeed();
     }
 
@@ -625,8 +636,9 @@ public final class WorldEditChecks {
             GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos target = helper.absolutePos(ORIGIN);
-        Cow cow = EntityType.COW.create(level);
-        check(cow != null, "Could not create obstruction cow");
+        Cow cow =
+                Objects.requireNonNull(
+                        EntityType.COW.create(level), "Could not create obstruction cow");
         cow.moveTo(target.getX() + 1.25, target.getY(), target.getZ() + 0.5, 0.0F, 0.0F);
         check(level.addFreshEntity(cow), "Could not add obstruction cow");
         try {
@@ -672,8 +684,9 @@ public final class WorldEditChecks {
     private static void putCowIn(GameTestHelper helper, BlockPos relative) {
         ServerLevel level = helper.getLevel();
         BlockPos target = helper.absolutePos(relative);
-        Cow cow = EntityType.COW.create(level);
-        check(cow != null, "Could not create obstruction cow");
+        Cow cow =
+                Objects.requireNonNull(
+                        EntityType.COW.create(level), "Could not create obstruction cow");
         check(cow.blocksBuilding, "Cow does not block building");
         cow.moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 0.0F, 0.0F);
         check(level.addFreshEntity(cow), "Could not add obstruction cow");
@@ -732,6 +745,8 @@ public final class WorldEditChecks {
             return 16;
         }
 
+        // Game events are registered singletons, so identity names the registered event.
+        @SuppressWarnings("ReferenceEquality")
         @Override
         public boolean handleGameEvent(
                 ServerLevel level, GameEvent event, GameEvent.Context context, Vec3 location) {
@@ -745,6 +760,8 @@ public final class WorldEditChecks {
             return false;
         }
 
+        // Game events are registered singletons, and the actor must be the same live player entity.
+        @SuppressWarnings("ReferenceEquality")
         public void expectOne(GameEvent event, ServerPlayer actor, BlockState state) {
             checkEquals(1, events.size(), "Block event count at " + pos);
             Observed observed = events.get(0);

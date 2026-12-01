@@ -109,7 +109,7 @@ public final class InteractionChecks {
         /** Places a block of this type at {@code relative} with every slot full. */
         StackBlockEntity placeFull(GameTestHelper helper, BlockPos relative) {
             StackBlockEntity block = place(helper, relative);
-            int count = type == BlockType.STORAGE_STACK ? item.getMaxStackSize() : 1;
+            int count = type == BlockType.STORAGE_STACK ? new ItemStack(item).getMaxStackSize() : 1;
             for (int slot = 0; slot < perBlock; slot++) {
                 seedSlot(block.getItems(), slot, new ItemStack(item, count));
             }
@@ -298,9 +298,11 @@ public final class InteractionChecks {
                         count,
                         blocks[i].getItems().getStackInSlot(0).getCount(),
                         "Stored contents changed");
-                check(
-                        helper.getLevel().getBlockEntity(blocks[i].getBlockPos()) == blocks[i],
-                        "Block removed");
+                // The same live block entity must remain; an equal replacement would not.
+                @SuppressWarnings("ReferenceEquality")
+                boolean kept =
+                        helper.getLevel().getBlockEntity(blocks[i].getBlockPos()) == blocks[i];
+                check(kept, "Block removed");
                 checkEquals(
                         0,
                         droppedNear(helper, blocks[i].getBlockPos(), item),
@@ -391,9 +393,15 @@ public final class InteractionChecks {
             ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
             var hit = aim(player, storage.getBlockPos(), 0.5, 0.5);
             check(callback.click(player, HAND, hit), "Toggle not consumed");
-            check(storage.pile().isPermanent(), "First click did not toggle");
+            check(
+                    Objects.requireNonNull(storage.pile(), "Storage fixture has no pile")
+                            .isPermanent(),
+                    "First click did not toggle");
             callback.click(player, HAND, hit);
-            check(!storage.pile().isPermanent(), "Second click did not toggle");
+            check(
+                    !Objects.requireNonNull(storage.pile(), "Storage fixture has no pile")
+                            .isPermanent(),
+                    "Second click did not toggle");
         }
         helper.succeed();
     }
@@ -849,7 +857,9 @@ public final class InteractionChecks {
             for (int slot = 0; slot < storage.getItems().getSlots(); slot++) {
                 storage.getItems()
                         .setStackInSlot(
-                                slot, new ItemStack(Items.STONE, Items.STONE.getMaxStackSize()));
+                                slot,
+                                new ItemStack(
+                                        Items.STONE, new ItemStack(Items.STONE).getMaxStackSize()));
             }
             player.setItemInHand(HAND, new ItemStack(Items.DIRT, 2));
             ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
@@ -923,7 +933,12 @@ public final class InteractionChecks {
                                             .is(CommonRegistry.STORAGE_STACK_BLOCK.get()),
                                     "CanPlaceOn placement refused");
 
-                            var items = ((StackBlockEntity) level.getBlockEntity(base)).getItems();
+                            var items =
+                                    ((StackBlockEntity)
+                                                    Objects.requireNonNull(
+                                                            level.getBlockEntity(base),
+                                                            "CanPlaceOn placement has no stack"))
+                                            .getItems();
                             for (int slot = 0; slot < items.getSlots(); slot++) {
                                 items.setStackInSlot(slot, new ItemStack(Items.STONE, 64));
                             }
@@ -952,7 +967,11 @@ public final class InteractionChecks {
     private static ItemStack placeableDirt(int count) {
         ListTag canPlaceOn = new ListTag();
         for (var block : List.of(Blocks.STONE, CommonRegistry.STORAGE_STACK_BLOCK.get())) {
-            canPlaceOn.add(StringTag.valueOf(BuiltInRegistries.BLOCK.getKey(block).toString()));
+            // Common GameTests run on both loaders; Fabric has no ForgeRegistries, so they read
+            // the vanilla registry Forge 1.20.1 deprecates.
+            @SuppressWarnings("deprecation")
+            String id = BuiltInRegistries.BLOCK.getKey(block).toString();
+            canPlaceOn.add(StringTag.valueOf(id));
         }
         ItemStack stack = new ItemStack(Items.DIRT, count);
         stack.getOrCreateTag().put("CanPlaceOn", canPlaceOn);
@@ -1039,7 +1058,10 @@ public final class InteractionChecks {
             player.setShiftKeyDown(true);
             ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
             callback.click(player, HAND, aim(player, pile, 0.5, 0.5));
-            check(storage.pile().isPermanent(), "Allowed toggle");
+            check(
+                    Objects.requireNonNull(storage.pile(), "Storage fixture has no pile")
+                            .isPermanent(),
+                    "Allowed toggle");
             ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
             player.setItemInHand(HAND, new ItemStack(Items.REDSTONE_TORCH));
             callback.click(player, HAND, aim(player, pile, 0.5, 0.5));
@@ -1084,7 +1106,10 @@ public final class InteractionChecks {
         ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
         clickWhile(
                 deny, allow, pile, () -> callback.click(player, HAND, aim(player, pile, 0.5, 0.5)));
-        check(!storage.pile().isPermanent(), label + " toggle made the pile permanent");
+        check(
+                !Objects.requireNonNull(storage.pile(), "Storage fixture has no pile")
+                        .isPermanent(),
+                label + " toggle made the pile permanent");
 
         ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
         player.setItemInHand(HAND, new ItemStack(Items.REDSTONE_TORCH));
@@ -1150,7 +1175,10 @@ public final class InteractionChecks {
                 player.setItemInHand(HAND, ItemStack.EMPTY);
                 ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
                 callback.click(player, HAND, aim(player, pile, 0.5, 0.5));
-                check(!storage.pile().isPermanent(), "Adventure toggle made the pile permanent");
+                check(
+                        !Objects.requireNonNull(storage.pile(), "Storage fixture has no pile")
+                                .isPermanent(),
+                        "Adventure toggle made the pile permanent");
 
                 player.setShiftKeyDown(false);
                 player.setItemInHand(HAND, new ItemStack(Items.STICK));
@@ -1208,9 +1236,10 @@ public final class InteractionChecks {
                 player.setGameMode(previous);
             }
             checkEquals(Items.STONE, player.getMainHandItem().getItem(), "Adventure extraction");
-            check(
-                    helper.getLevel().getBlockEntity(keptPos) == kept,
-                    "Adventure extraction removed the emptied block");
+            // The same live block entity must remain; an equal replacement would not.
+            @SuppressWarnings("ReferenceEquality")
+            boolean unremoved = helper.getLevel().getBlockEntity(keptPos) == kept;
+            check(unremoved, "Adventure extraction removed the emptied block");
             check(kept.isEmpty(), "Adventure extraction left the item stored");
 
             player.setItemInHand(HAND, ItemStack.EMPTY);
@@ -1309,9 +1338,10 @@ public final class InteractionChecks {
             allowRemoval.run();
         }
 
-        check(
-                helper.getLevel().getBlockEntity(lowerPos) == lower,
-                "The refused lower block was removed");
+        // The same live block entity must remain; an equal replacement would not.
+        @SuppressWarnings("ReferenceEquality")
+        boolean unremoved = helper.getLevel().getBlockEntity(lowerPos) == lower;
+        check(unremoved, "The refused lower block was removed");
         check(lower.isEmpty(), "The kept block held on to its bars");
         check(
                 helper.getLevel().getBlockEntity(upperPos) == null,

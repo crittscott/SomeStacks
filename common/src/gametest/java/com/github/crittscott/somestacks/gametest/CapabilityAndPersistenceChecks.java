@@ -32,6 +32,8 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
+import java.util.Objects;
+
 /**
  * Disk persistence, client update tags and their validation, set-aside recovery, structure
  * rotation, and cached-shape invalidation. The automation-surface half (whole-run
@@ -56,8 +58,7 @@ public final class CapabilityAndPersistenceChecks {
         stored.setTag(identity);
         source.getItems().insertItem(7, stored);
         source.setRotation(3);
-        StoragePile pile = source.pile();
-        check(pile != null, "Storage pile did not resolve");
+        StoragePile pile = Objects.requireNonNull(source.pile(), "Storage pile did not resolve");
         pile.setPermanent(true, null);
 
         CompoundTag saved = source.saveWithoutMetadata();
@@ -235,7 +236,8 @@ public final class CapabilityAndPersistenceChecks {
         Item barItem = firstBarItem();
         storage.getItems().insertItem(4, new ItemStack(Items.STONE, 3));
         storage.setRotation(2);
-        storage.pile().setPermanent(true, null);
+        Objects.requireNonNull(storage.pile(), "Storage fixture has no pile")
+                .setPermanent(true, null);
         singles.getItems().insertItem(5, new ItemStack(Items.APPLE));
         singles.setRotation(1);
         singles.setCubeRotation(5, 3);
@@ -524,7 +526,11 @@ public final class CapabilityAndPersistenceChecks {
     public static void structureRotationTransformsRotatableStackFacing(GameTestHelper helper) {
         Block storageBlock = CommonRegistry.STORAGE_STACK_BLOCK.get();
         Block singlesBlock = CommonRegistry.SINGLES_STACK_BLOCK.get();
+        // 1.20.1 structure placement applies the deprecated BlockStateBase.rotate(Rotation).
+        @SuppressWarnings("deprecation")
         BlockState storageState = storageBlock.defaultBlockState().rotate(Rotation.CLOCKWISE_90);
+        // 1.20.1 structure placement applies the deprecated BlockStateBase.rotate(Rotation).
+        @SuppressWarnings("deprecation")
         BlockState singlesState = singlesBlock.defaultBlockState().rotate(Rotation.CLOCKWISE_90);
 
         checkEquals(

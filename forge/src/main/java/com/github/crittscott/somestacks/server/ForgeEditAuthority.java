@@ -60,7 +60,10 @@ public final class ForgeEditAuthority implements EditAuthority {
      * snapshots beyond the first are reported through the multi-place event, as Forge's item
      * placement reports them.
      */
+    // PMD.UnusedAssignment: placing is a reentrancy guard; a nested place call reads it while this
+    // one runs, which PMD's flow analysis cannot see.
     @Override
+    @SuppressWarnings("PMD.UnusedAssignment")
     public boolean place(
             ServerPlayer placer,
             ServerLevel level,

@@ -28,6 +28,8 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+import javax.annotation.Nullable;
+
 /**
  * Checks of the click decisions and state sync in {@link ClientGestures}, runnable without a client
  * singleton: air clicks state whether the crosshair is on a block instead of reading it.
@@ -68,17 +70,14 @@ public final class ClientGestureChecks {
         List<Click> cases = new ArrayList<>();
         for (int target = 0; target < 4; target++) {
             for (Item held : new Item[] {Items.AIR, Items.APPLE}) {
+                // Items.AIR is the registered singleton an empty hand holds.
+                @SuppressWarnings("ReferenceEquality")
+                boolean emptyHand = held == Items.AIR;
                 cases.add(
                         new Click(target, held, false, false, StackMode.STORAGE_STACK, target < 3));
                 cases.add(new Click(target, held, true, false, StackMode.STORAGE_STACK, false));
                 cases.add(
-                        new Click(
-                                target,
-                                held,
-                                false,
-                                true,
-                                StackMode.STORAGE_STACK,
-                                held != Items.AIR));
+                        new Click(target, held, false, true, StackMode.STORAGE_STACK, !emptyHand));
                 cases.add(
                         new Click(
                                 target,
@@ -86,7 +85,7 @@ public final class ClientGestureChecks {
                                 false,
                                 true,
                                 StackMode.TOGGLE_PERMANENT,
-                                held == Items.AIR && target == 0));
+                                emptyHand && target == 0));
                 cases.add(new Click(target, held, true, true, StackMode.STORAGE_STACK, false));
             }
             for (boolean modifier : new boolean[] {false, true}) {
@@ -338,7 +337,7 @@ public final class ClientGestureChecks {
 
     private static final class GestureStateScope implements AutoCloseable {
         private final List<GestureStatePkt> sent = new ArrayList<>();
-        private final Consumer<GestureStatePkt> previousSender;
+        @Nullable private final Consumer<GestureStatePkt> previousSender;
         private final StackMode previousMode = ClientGestures.currentMode();
         private final ConfigSyncPkt previousSettings = ClientServerSettings.snapshot();
 

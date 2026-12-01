@@ -14,6 +14,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import javax.annotation.Nullable;
+
 /** One-time migration of the preceding Fabric release's world JSON policy into documented TOML. */
 public final class ServerConfigMigration {
     private static final Set<String> DEFAULT_INGOTS =
@@ -48,6 +50,8 @@ public final class ServerConfigMigration {
         return true;
     }
 
+    /** The JSON field as a TOML value, or null when it is neither a list nor a usable primitive. */
+    @Nullable
     private static Object jsonValue(JsonElement value, Path file) {
         if (value.isJsonArray()) {
             List<String> result = new ArrayList<>();
@@ -74,7 +78,10 @@ public final class ServerConfigMigration {
     /**
      * Reads the released JSON schema, whose sections and field names match the TOML file, and
      * reports the retired {@code compatibility.ingots} field, which now belongs in an item tag.
+     *
+     * @return null when the file cannot be read or parsed; a warning naming it has been logged
      */
+    @Nullable
     private static ServerConfig.Settings readJson(Path file, ServerConfig.Settings defaults) {
         try {
             JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();

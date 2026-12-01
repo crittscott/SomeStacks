@@ -79,6 +79,9 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
     private final BlockType type;
 
     /** Registers the shared default state; a subclass adds defaults for its own properties. */
+    // Block's constructor has already built the state definition these calls read, as in every
+    // vanilla block that registers its default state in its constructor.
+    @SuppressWarnings("this-escape")
     protected StackBlock(Properties props, BlockType type) {
         super(props);
         this.type = type;
@@ -133,6 +136,9 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
     }
 
     /** Reports the whole run's fill, so a comparator reads the same value anywhere along it. */
+    // getAnalogOutputSignal is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only
+    // for direct calls.
+    @SuppressWarnings("deprecation")
     @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         if (!(level.getBlockEntity(pos) instanceof StackBlockEntity stack)) {
@@ -142,6 +148,9 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
         return run == null ? 0 : run.comparatorSignal();
     }
 
+    // getCollisionShape is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for
+    // direct calls.
+    @SuppressWarnings("deprecation")
     @Override
     public VoxelShape getCollisionShape(
             BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
@@ -150,6 +159,9 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
                 : super.getCollisionShape(state, level, pos, ctx);
     }
 
+    // getFluidState is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct
+    // calls.
+    @SuppressWarnings("deprecation")
     @Override
     public FluidState getFluidState(BlockState state) {
         return state.getValue(WATERLOGGED)
@@ -162,17 +174,26 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
      * separate outline shape may still be empty, allowing an empty block to omit the highlight box
      * without becoming unselectable.
      */
+    // getInteractionShape is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for
+    // direct calls.
+    @SuppressWarnings("deprecation")
     @Override
     public VoxelShape getInteractionShape(BlockState state, BlockGetter level, BlockPos pos) {
         return hasDynamicShape() ? Shapes.block() : super.getInteractionShape(state, level, pos);
     }
 
+    // getRenderShape is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for
+    // direct calls.
+    @SuppressWarnings("deprecation")
     @Override
     public RenderShape getRenderShape(BlockState state) {
         return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 
     /** A dynamic-shape type's outline follows its occupied cells. */
+    // getShape is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct
+    // calls.
+    @SuppressWarnings("deprecation")
     @Override
     public VoxelShape getShape(
             BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
@@ -189,12 +210,18 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
      * neither suffocates a player nor fogs the camera. The occupied cells remain solid through the
      * collision shape.
      */
+    // getVisualShape is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for
+    // direct calls.
+    @SuppressWarnings("deprecation")
     @Override
     public VoxelShape getVisualShape(
             BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return hasDynamicShape() ? Shapes.empty() : super.getVisualShape(state, level, pos, ctx);
     }
 
+    // hasAnalogOutputSignal is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only
+    // for direct calls.
+    @SuppressWarnings("deprecation")
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {
         return true;
@@ -205,12 +232,17 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
      * so the inherited result would route mobs through occupied cells. This deliberately treats an
      * empty block as blocked as well.
      */
+    // isPathfindable is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for
+    // direct calls.
+    @SuppressWarnings("deprecation")
     @Override
     public boolean isPathfindable(
             BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
         return !hasDynamicShape() && super.isPathfindable(state, level, pos, type);
     }
 
+    // mirror is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct calls.
+    @SuppressWarnings("deprecation")
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
         return state.hasProperty(HORIZONTAL_FACING)
@@ -247,6 +279,8 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
         super.playerWillDestroy(level, pos, state, player);
     }
 
+    // rotate is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct calls.
+    @SuppressWarnings("deprecation")
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {
         return state.hasProperty(HORIZONTAL_FACING)
@@ -255,6 +289,9 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
                 : state;
     }
 
+    // updateShape is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct
+    // calls.
+    @SuppressWarnings("deprecation")
     @Override
     public BlockState updateShape(
             BlockState state,
@@ -269,6 +306,8 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
         return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
+    // use is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct calls.
+    @SuppressWarnings("deprecation")
     @Override
     public InteractionResult use(
             BlockState state,

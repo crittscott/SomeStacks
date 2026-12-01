@@ -192,15 +192,26 @@ public final class ProtectionGameTests implements FabricGameTest {
 
     @Nullable private static ServerPlayer deniedPlayer;
     @Nullable private static BlockPos deniedPosition;
-    private static BlockPos automatedRemovalPosition;
-    private static ServerLevel removalLevel;
+    @Nullable private static BlockPos automatedRemovalPosition;
+    @Nullable private static ServerLevel removalLevel;
     private static boolean denyRemoval;
     private static final List<RemovalNotice> removalNotices = new ArrayList<>();
 
     private record RemovalNotice(
-            String phase, Player actor, BlockState state, BlockEntity entity) {}
+            String phase, Player actor, BlockState state, @Nullable BlockEntity entity) {}
 
     static {
+        registerFixtureCallbacks();
+    }
+
+    /**
+     * Registers the use veto and the break callbacks the tests arm through the static fixture
+     * fields; runs once from the static initializer.
+     */
+    // The callbacks match the fixture's own live player, level, and block entity objects, so
+    // identity is the meaning.
+    @SuppressWarnings("ReferenceEquality")
+    private static void registerFixtureCallbacks() {
         UseBlockCallback.EVENT.register((player, level, hand, hit) ->
                 player == deniedPlayer && hit.getBlockPos().equals(deniedPosition)
                         ? InteractionResult.FAIL
@@ -259,7 +270,10 @@ public final class ProtectionGameTests implements FabricGameTest {
      * fake player and original block entity. A nearby sculk sensor receives only the accepted
      * destruction vibration.
      */
+    // PMD.UnusedAssignment: the fixture fields assigned here are read by the registered fixture
+    // callbacks during the click or removal, which PMD's flow analysis cannot see.
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    @SuppressWarnings("PMD.UnusedAssignment")
     public void automatedRemovalUsesNativeActorAndHonorsVeto(GameTestHelper helper) {
         StorageStackBE stack = GameTestScaffold.placeStorage(helper, ORIGIN);
         BlockPos target = stack.getBlockPos();
@@ -270,8 +284,12 @@ public final class ProtectionGameTests implements FabricGameTest {
         denyRemoval = true;
         removalNotices.clear();
         try (var events = new WorldEditChecks.EventProbe(helper.getLevel(), target)) {
+            // Fabric's FakePlayer.get caches one live player per level and profile; identity is
+            // the check.
+            @SuppressWarnings("ReferenceEquality")
+            boolean nativeActor = WorldEdits.automationActor(helper.getLevel()) == actor;
             check(
-                    WorldEdits.automationActor(helper.getLevel()) == actor,
+                    nativeActor,
                     "Automation does not use Fabric's native actor with the shared profile");
             WorldEditChecks.outsideTheBorder(
                     helper,
@@ -396,7 +414,10 @@ public final class ProtectionGameTests implements FabricGameTest {
      * last bar from a Bar Stack. The removal reaches BEFORE and AFTER as the extracting player,
      * with the original block state and block entity.
      */
+    // PMD.UnusedAssignment: the fixture fields assigned here are read by the registered fixture
+    // callbacks during the click or removal, which PMD's flow analysis cannot see.
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    @SuppressWarnings("PMD.UnusedAssignment")
     public void playerCleanupReachesBreakCallbacksAsThePlayer(GameTestHelper helper) {
         BarStackBE bars = GameTestScaffold.placeBar(helper, ORIGIN);
         bars.getItems().setStackInSlot(0, new ItemStack(GameTestScaffold.firstBarItem()));
@@ -418,8 +439,10 @@ public final class ProtectionGameTests implements FabricGameTest {
         helper.succeed();
     }
 
+    // The callbacks must report the very live actor and block entity the removal used.
+    @SuppressWarnings("ReferenceEquality")
     private static void expectRemovalNotices(
-            Player actor, BlockState state, BlockEntity entity, String... phases) {
+            Player actor, BlockState state, @Nullable BlockEntity entity, String... phases) {
         checkEquals(phases.length, removalNotices.size(), "Removal callback count");
         for (int i = 0; i < phases.length; i++) {
             RemovalNotice notice = removalNotices.get(i);
@@ -443,6 +466,10 @@ public final class ProtectionGameTests implements FabricGameTest {
      * loader-exact callback vetoes require a test listener if the protection mod lacks separate
      * rules.
      */
+    // The player scope only restores the fake player and session state on close; the body never
+    // reads it. PMD.UnusedAssignment: the fixture fields assigned here are read by the registered
+    // fixture callbacks during the click or removal, which PMD's flow analysis cannot see.
+    @SuppressWarnings({"try", "PMD.UnusedAssignment"})
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void nativeAdjacentDepositConsultsBothPositions(GameTestHelper helper) {
         var singles = GameTestScaffold.placeSingles(helper, ORIGIN);

@@ -26,6 +26,8 @@ public final class ForgeNetworking {
     private static final String PROTOCOL = String.valueOf(SomeStacksCommon.PROTOCOL_VERSION);
 
     /** The mod's channel. Declared after {@link #PROTOCOL}, which its builder reads. */
+    // Retain the 1.20.1 identifier constructor; Forge's removal warning concerns porting to 1.21.
+    @SuppressWarnings("removal")
     public static final SimpleChannel CHANNEL =
             NetworkRegistry.ChannelBuilder.named(
                             new ResourceLocation(SomeStacksCommon.MODID, "main"))
@@ -40,6 +42,8 @@ public final class ForgeNetworking {
      * Applies a policy snapshot on the client thread; the client-only settings class is reached
      * only on a client.
      */
+    // The handler runs within the enqueued task; its completion future carries nothing to observe.
+    @SuppressWarnings("FutureReturnValueIgnored")
     private static void handleConfigSync(
             ConfigSyncPkt msg, Supplier<NetworkEvent.Context> context) {
         NetworkEvent.Context ctx = context.get();
@@ -50,6 +54,8 @@ public final class ForgeNetworking {
     }
 
     /** Records the sender's gesture state on the server thread. */
+    // The handler runs within the enqueued task; its completion future carries nothing to observe.
+    @SuppressWarnings("FutureReturnValueIgnored")
     private static void handleGestureState(
             GestureStatePkt msg, Supplier<NetworkEvent.Context> context) {
         NetworkEvent.Context ctx = context.get();

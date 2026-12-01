@@ -15,6 +15,8 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.Objects;
+
 /**
  * What a stack block's update tag, the data every nearby client receives, carries about the items
  * it stores.
@@ -77,9 +79,13 @@ public final class ClientUpdateChecks {
                 "Banner patterns were stripped");
 
         check(
-                shulker.getTag().getCompound("BlockEntityTag").contains("Items"),
+                Objects.requireNonNull(shulker.getTag(), "Stored shulker box lost its tag")
+                        .getCompound("BlockEntityTag")
+                        .contains("Items"),
                 "Stored shulker box lost its contents");
-        check(book.getTag().contains("pages"), "Stored book lost its pages");
+        check(
+                Objects.requireNonNull(book.getTag(), "Stored book lost its tag").contains("pages"),
+                "Stored book lost its pages");
         ListTag saved =
                 storage.saveWithoutMetadata()
                         .getCompound("Items")

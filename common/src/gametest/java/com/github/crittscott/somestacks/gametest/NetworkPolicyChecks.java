@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 
@@ -139,16 +140,16 @@ public final class NetworkPolicyChecks {
             check(BAR_STACK.admits(bar, null), "Tagged bar refused");
             check(STORAGE_STACK.admits(bar, null), "Storage refused tagged bar");
             check(!SINGLES_STACK.admits(bar, null), "Singles accepted tagged bar");
+            // Common GameTests run on both loaders; Fabric has no ForgeRegistries, so they read
+            // the vanilla registry Forge 1.20.1 deprecates.
+            @SuppressWarnings("deprecation")
+            String barId = BuiltInRegistries.ITEM.getKey(bar.getItem()).toString();
             pinned =
                     policy(
                             pinned,
                             Map.of(
                                     ServerConfig.Setting.DISABLE_ITEMS,
-                                    List.of(
-                                            "minecraft:stone",
-                                            BuiltInRegistries.ITEM
-                                                    .getKey(bar.getItem())
-                                                    .toString())));
+                                    List.of("minecraft:stone", barId)));
             ServerConfig.publish(pinned);
             check(!BAR_STACK.admits(bar, player), "Player bypassed tagged-item denial");
             check(BAR_STACK.admits(bar, null), "Tagged-item denial reached automation");
@@ -216,7 +217,11 @@ public final class NetworkPolicyChecks {
                                     List.of("a".repeat(ServerConfig.MAX_NAMESPACE_LENGTH + 1)),
                                     List.of())),
                     "Overlong namespace accepted");
-            check(ServerConfig.settings() == accepted, "Rejection replaced previous policy");
+            // The published snapshot must stay the same installed object; an equal one would mean
+            // a rejected publish replaced it.
+            @SuppressWarnings("ReferenceEquality")
+            boolean rejectionKept = ServerConfig.settings() == accepted;
+            check(rejectionKept, "Rejection replaced previous policy");
             check(ServerConfig.isModDisabled("policy_0"), "Rejected policy changed admission");
 
             for (String list : List.of("gen", "deny")) {
@@ -228,7 +233,11 @@ public final class NetworkPolicyChecks {
                                         server.createCommandSourceStack().withSuppressedOutput());
                 checkEquals(0, result, "Full-list command reported success");
             }
-            check(ServerConfig.settings() == accepted, "Rejected command changed policy");
+            // The published snapshot must stay the same installed object; an equal one would mean
+            // a rejected command republished it.
+            @SuppressWarnings("ReferenceEquality")
+            boolean commandKept = ServerConfig.settings() == accepted;
+            check(commandKept, "Rejected command changed policy");
         } catch (CommandSyntaxException exception) {
             throw new AssertionError("Namespace command failed to parse", exception);
         } finally {
@@ -333,7 +342,7 @@ public final class NetworkPolicyChecks {
                 try {
                     GestureStatePkt.encode(packet, buf);
                     checkEquals(
-                            (int) wireIds.get(mode),
+                            (int) Objects.requireNonNull(wireIds.get(mode), "Wire id of " + mode),
                             (int) buf.getUnsignedByte(buf.readerIndex()),
                             "Wire id of " + mode);
                     checkEquals(packet, GestureStatePkt.decode(buf), "Round trip of " + packet);

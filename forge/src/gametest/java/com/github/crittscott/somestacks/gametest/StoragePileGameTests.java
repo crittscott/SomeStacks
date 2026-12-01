@@ -74,6 +74,8 @@ public final class StoragePileGameTests {
     public static void grownBlockTakesTheBaseFacing(GameTestHelper helper) {
         BlockPos target = helper.absolutePos(ORIGIN.above(2));
         List<Direction> seen = new ArrayList<>();
+        // The observer matches this test's one live level, not an equal one.
+        @SuppressWarnings("ReferenceEquality")
         Consumer<BlockEvent.EntityPlaceEvent> observe =
                 event -> {
                     if (event.getLevel() == helper.getLevel() && event.getPos().equals(target)) {

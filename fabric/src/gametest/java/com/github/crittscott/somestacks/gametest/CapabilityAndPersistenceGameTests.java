@@ -35,6 +35,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import javax.annotation.Nullable;
+
 /**
  * The automation surface and the saved state behind it: the whole-run storage exposed on every
  * side, each type's update tag round-tripping the contents and presentation state it is responsible
@@ -66,7 +68,10 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
         helper.succeed();
     }
 
-    private static Storage<ItemVariant> sidedStorage(BlockEntity blockEntity, Direction side) {
+    /** The storage an automation caller finds on {@code side}, or null when none is registered. */
+    @Nullable
+    private static Storage<ItemVariant> sidedStorage(
+            BlockEntity blockEntity, @Nullable Direction side) {
         return ItemStorage.SIDED.find(
                 (ServerLevel) blockEntity.getLevel(),
                 blockEntity.getBlockPos(),

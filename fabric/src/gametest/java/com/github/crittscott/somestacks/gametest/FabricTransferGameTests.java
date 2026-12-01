@@ -28,6 +28,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
+import java.util.Objects;
+
 /** Fabric-native transaction behavior exercised through the complete Transfer API storage. */
 public final class FabricTransferGameTests implements FabricGameTest {
     /**
@@ -171,6 +173,8 @@ public final class FabricTransferGameTests implements FabricGameTest {
      * No in-game reproduction applies: repeated sided lookups and different blocks in a run must
      * observe the same staged contents, including nested rollback and outer abort.
      */
+    // Each check asserts that a lookup returns the very adapter object retained for the entity.
+    @SuppressWarnings("ReferenceEquality")
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void repeatedLookupsShareOneRunLedger(GameTestHelper helper) {
         StorageStackBE base = placeStorage(helper, ORIGIN);
@@ -179,12 +183,14 @@ public final class FabricTransferGameTests implements FabricGameTest {
         SlottedStorage<ItemVariant> first = FabricGameTestSupport.capability(base);
         SlottedStorage<ItemVariant> second =
                 (SlottedStorage<ItemVariant>)
-                        ItemStorage.SIDED.find(
-                                helper.getLevel(),
-                                base.getBlockPos(),
-                                base.getBlockState(),
-                                base,
-                                Direction.DOWN);
+                        Objects.requireNonNull(
+                                ItemStorage.SIDED.find(
+                                        helper.getLevel(),
+                                        base.getBlockPos(),
+                                        base.getBlockState(),
+                                        base,
+                                        Direction.DOWN),
+                                "Missing item storage on the base's down side");
         SlottedStorage<ItemVariant> above = FabricGameTestSupport.capability(top);
         check(first == second, "Sided lookup did not retain the adapter");
         check(first != above, "Different blocks did not retain their own adapters");
@@ -352,11 +358,15 @@ public final class FabricTransferGameTests implements FabricGameTest {
         }
         checkEquals(
                 1,
-                base.itemRun().getSlot(StorageStackBE.SLOTS).getCount(),
+                Objects.requireNonNull(base.itemRun(), "Base lost its run")
+                        .getSlot(StorageStackBE.SLOTS)
+                        .getCount(),
                 "Growth did not commit");
         helper.succeed();
     }
 
+    // Each check asserts that a lookup returns the very adapter object retained for the entity.
+    @SuppressWarnings("ReferenceEquality")
     private static void checkStructuralLedger(
             GameTestHelper helper, StackBlockEntity base, StackBlockEntity top, Item item) {
         base.getItems().insertItem(0, new ItemStack(item));

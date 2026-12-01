@@ -51,11 +51,17 @@ public class StorageStackBlock extends StackBlock {
         return state.getCollisionShape(level, pos, CollisionContext.empty());
     }
 
+    // getLightBlock is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct
+    // calls.
+    @SuppressWarnings("deprecation")
     @Override
     public int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return 0;
     }
 
+    // getShadeBrightness is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for
+    // direct calls.
+    @SuppressWarnings("deprecation")
     @Override
     public float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
         return 1.0F;
@@ -71,6 +77,9 @@ public class StorageStackBlock extends StackBlock {
      * Repairs the run-wide state and derived values affected when this block joins a pile. Block
      * placement hooks run only on the server.
      */
+    // onPlace is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct
+    // calls.
+    @SuppressWarnings("deprecation")
     @Override
     public void onPlace(
             BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
@@ -84,6 +93,9 @@ public class StorageStackBlock extends StackBlock {
         }
     }
 
+    // onRemove is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct
+    // calls.
+    @SuppressWarnings("deprecation")
     @Override
     public void onRemove(
             BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
@@ -135,6 +147,8 @@ public class StorageStackBlock extends StackBlock {
      * Runs a pile pass scheduled at its base. Structural changes can leave an older tick at a
      * former base, so only the current base performs the settle.
      */
+    // tick is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct calls.
+    @SuppressWarnings("deprecation")
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         StoragePile pile = StoragePile.at(level, pos);

@@ -13,6 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -28,6 +29,8 @@ import net.minecraft.world.phys.AABB;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+
+import javax.annotation.Nullable;
 
 /**
  * Scaffolding shared by both loaders' GameTests: placing each stack type on the empty template
@@ -95,9 +98,13 @@ public final class GameTestScaffold {
         check(
                 type.isInstance(blockEntity),
                 "Expected " + type.getSimpleName() + " at " + relative + ", found " + blockEntity);
-        return type.cast(blockEntity);
+        return Objects.requireNonNull(
+                type.cast(blockEntity), type.getSimpleName() + " at " + relative);
     }
 
+    // Common GameTests run on both loaders; Fabric has no ForgeRegistries, so they read
+    // the vanilla registry Forge 1.20.1 deprecates.
+    @SuppressWarnings("deprecation")
     public static Item firstBarItem() {
         for (Item item : BuiltInRegistries.ITEM) {
             if (BlockType.BAR_STACK.admits(new ItemStack(item), null)) {
@@ -195,7 +202,8 @@ public final class GameTestScaffold {
 
     /** Whether this stack belongs to the marked fixture, including after movement or dropping. */
     public static boolean hasMarker(ItemStack stack, String marker) {
-        return stack.hasTag() && marker.equals(stack.getTag().getString("somestacks_test_run"));
+        CompoundTag tag = stack.getTag();
+        return tag != null && marker.equals(tag.getString("somestacks_test_run"));
     }
 
     /** Items of {@code item} lying on the ground around {@code center}. */
@@ -225,6 +233,9 @@ public final class GameTestScaffold {
     }
 
     /** The comparator output at {@code relative}, read the way a comparator against it reads. */
+    // Block.getAnalogOutputSignal is the 1.20.1 override point a comparator reads; it stays
+    // deprecated-for-callers in this version.
+    @SuppressWarnings("deprecation")
     public static int signalAt(GameTestHelper helper, BlockPos relative) {
         BlockPos absolute = helper.absolutePos(relative);
         BlockState state = helper.getLevel().getBlockState(absolute);
@@ -254,8 +265,10 @@ public final class GameTestScaffold {
     /** Reads the actual comparator's published output, rather than querying its input block. */
     public static int comparatorOutput(GameTestHelper helper, BlockPos absolutePos) {
         BlockEntity blockEntity = helper.getLevel().getBlockEntity(absolutePos);
-        check(blockEntity instanceof ComparatorBlockEntity, "Missing comparator at " + absolutePos);
-        return ((ComparatorBlockEntity) blockEntity).getOutputSignal();
+        if (!(blockEntity instanceof ComparatorBlockEntity comparator)) {
+            throw new GameTestAssertException("Missing comparator at " + absolutePos);
+        }
+        return comparator.getOutputSignal();
     }
 
     public static void check(boolean condition, String message) {
@@ -264,7 +277,8 @@ public final class GameTestScaffold {
         }
     }
 
-    public static void checkEquals(Object expected, Object actual, String message) {
+    public static void checkEquals(
+            @Nullable Object expected, @Nullable Object actual, String message) {
         if (!Objects.equals(expected, actual)) {
             throw new GameTestAssertException(
                     message + ": expected " + expected + ", found " + actual);

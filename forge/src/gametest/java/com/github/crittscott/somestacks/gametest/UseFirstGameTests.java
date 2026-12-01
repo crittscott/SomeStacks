@@ -99,6 +99,8 @@ public final class UseFirstGameTests {
     }
 
     /** Registers the probe item in the test mod's namespace. */
+    // Retain the 1.20.1 identifier constructor; Forge's removal warning concerns porting to 1.21.
+    @SuppressWarnings("removal")
     @SubscribeEvent
     public static void registerProbe(RegisterEvent event) {
         event.register(

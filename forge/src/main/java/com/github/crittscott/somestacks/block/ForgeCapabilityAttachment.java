@@ -31,6 +31,8 @@ import javax.annotation.Nullable;
  */
 @Mod.EventBusSubscriber(modid = SomeStacksCommon.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ForgeCapabilityAttachment {
+    // Retain the 1.20.1 identifier constructor; Forge's removal warning concerns porting to 1.21.
+    @SuppressWarnings("removal")
     private static final ResourceLocation ITEM_HANDLER_ID =
             new ResourceLocation(SomeStacksCommon.MODID, "item_handler");
 
@@ -50,6 +52,9 @@ public final class ForgeCapabilityAttachment {
         event.addCapability(
                 ITEM_HANDLER_ID,
                 new ICapabilityProvider() {
+                    // Forge capabilities are registered singletons, so identity names the
+                    // capability.
+                    @SuppressWarnings("ReferenceEquality")
                     @Nonnull
                     @Override
                     public <T> LazyOptional<T> getCapability(

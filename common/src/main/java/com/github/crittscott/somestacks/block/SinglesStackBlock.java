@@ -75,6 +75,9 @@ public class SinglesStackBlock extends StackBlock {
     }
 
     /** Invalidates cached columns and schedules publication after this block joins a run. */
+    // onPlace is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct
+    // calls.
+    @SuppressWarnings("deprecation")
     @Override
     public void onPlace(
             BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
@@ -85,6 +88,9 @@ public class SinglesStackBlock extends StackBlock {
         }
     }
 
+    // onRemove is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct
+    // calls.
+    @SuppressWarnings("deprecation")
     @Override
     public void onRemove(
             BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
@@ -110,6 +116,8 @@ public class SinglesStackBlock extends StackBlock {
      * Publishes deferred content, lighting, and comparator changes. Edits schedule this tick on the
      * column's bottom block, coalescing a burst of changes anywhere in the run into one pass.
      */
+    // tick is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct calls.
+    @SuppressWarnings("deprecation")
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         SinglesColumn column = SinglesColumn.at(level, pos);

@@ -267,6 +267,8 @@ public final class ProtectionGameTests {
     public static void blockUseDenialFreezesStackGestures(GameTestHelper helper) {
         ServerPlayer[] deniedPlayer = {null};
         BlockPos[] deniedPosition = {null};
+        // The listener matches the fixture's own live player object, so identity is the meaning.
+        @SuppressWarnings("ReferenceEquality")
         Consumer<PlayerInteractEvent.RightClickBlock> veto =
                 event -> {
                     if (event.getEntity() == deniedPlayer[0]
@@ -301,11 +303,16 @@ public final class ProtectionGameTests {
      * <p>To check manually, use a protection rule or test listener that denies item use at the
      * stack while allowing block use: V-deposit dirt, then release V and extract it; both work.
      */
+    // The player scope only restores the fake player and session state on close; the body never
+    // reads it.
+    @SuppressWarnings("try")
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void itemUseDenialLeavesStackGesturesWorking(GameTestHelper helper) {
         var storage = GameTestScaffold.placeStorage(helper, ORIGIN);
         storage.getItems().setStackInSlot(0, new ItemStack(Items.STONE, 3));
         var player = FakePlayerFactory.getMinecraft(helper.getLevel());
+        // The listener matches the fixture's own live player object, so identity is the meaning.
+        @SuppressWarnings("ReferenceEquality")
         Consumer<PlayerInteractEvent.RightClickBlock> deny =
                 event -> {
                     if (event.getEntity() == player
@@ -347,6 +354,9 @@ public final class ProtectionGameTests {
      * loader-exact callback vetoes require a test listener if the protection mod lacks separate
      * rules.
      */
+    // The player scope only restores the fake player and session state on close; the body never
+    // reads it.
+    @SuppressWarnings("try")
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void nativeAdjacentDepositConsultsBothPositions(GameTestHelper helper) {
         var singles = GameTestScaffold.placeSingles(helper, ORIGIN);
@@ -355,6 +365,9 @@ public final class ProtectionGameTests {
         helper.getLevel().setBlock(clicked, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         var player = FakePlayerFactory.getMinecraft(helper.getLevel());
         for (BlockPos denied : new BlockPos[] {clicked, destination}) {
+            // The listener matches the fixture's own live player object, so identity is the
+            // meaning.
+            @SuppressWarnings("ReferenceEquality")
             Consumer<PlayerInteractEvent.RightClickBlock> veto =
                     event -> {
                         if (event.getEntity() == player && event.getPos().equals(denied))
@@ -498,10 +511,14 @@ public final class ProtectionGameTests {
         BlockState stack = CommonRegistry.STORAGE_STACK_BLOCK.get().defaultBlockState();
         int[] neighbors = {0};
         boolean[] deny = {true};
+        // The listener matches the fixture's own live level object, so identity is the meaning.
+        @SuppressWarnings("ReferenceEquality")
         Consumer<BlockEvent.NeighborNotifyEvent> observe =
                 event -> {
                     if (event.getLevel() == level && event.getPos().equals(target)) neighbors[0]++;
                 };
+        // The listener matches the fixture's own live level object, so identity is the meaning.
+        @SuppressWarnings("ReferenceEquality")
         Consumer<BlockEvent.EntityPlaceEvent> placement =
                 event -> {
                     if (event.getLevel() == level && event.getPos().equals(target)) {
@@ -556,6 +573,8 @@ public final class ProtectionGameTests {
         ServerLevel level = helper.getLevel();
         BlockPos target = helper.absolutePos(ORIGIN);
         var player = FakePlayerFactory.getMinecraft(level);
+        // The listener matches the fixture's own live level object, so identity is the meaning.
+        @SuppressWarnings("ReferenceEquality")
         Consumer<BlockEvent.EntityPlaceEvent> listener =
                 event -> {
                     if (event.getLevel() == level && event.getPos().equals(target)) {

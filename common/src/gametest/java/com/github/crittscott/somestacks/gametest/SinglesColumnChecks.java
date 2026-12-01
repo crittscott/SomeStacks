@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Objects;
 import java.util.function.Function;
 
 /**
@@ -72,10 +73,9 @@ public final class SinglesColumnChecks {
                                     .hasScheduledTick(
                                             upper.getBlockPos(), upper.getBlockState().getBlock()),
                             "Fixture retained an upper placement tick");
-                    SinglesColumn cached = lower.column();
-                    check(
-                            cached != null && cached == upper.column(),
-                            "Ends did not share the initial cache");
+                    SinglesColumn cached =
+                            Objects.requireNonNull(lower.column(), "Lower end has no column");
+                    check(cached == upper.column(), "Ends did not share the initial cache");
                     checkEquals(3, cached.height(), "Initial height");
                     upper.getItems().setStackInSlot(4, new ItemStack(Items.GLOWSTONE));
                     upper.setCubeRotation(4, 1);
@@ -105,11 +105,13 @@ public final class SinglesColumnChecks {
                     helper.runAfterDelay(
                             6,
                             () -> {
-                                SinglesColumn below = lower.column();
-                                SinglesColumn above = upper.column();
-                                check(
-                                        below != null && above != null && below != above,
-                                        "Split columns not independent");
+                                SinglesColumn below =
+                                        Objects.requireNonNull(
+                                                lower.column(), "Lower split block has no column");
+                                SinglesColumn above =
+                                        Objects.requireNonNull(
+                                                upper.column(), "Upper split block has no column");
+                                check(below != above, "Split columns not independent");
                                 checkEquals(lower.getBlockPos(), below.basePos(), "Lower base");
                                 checkEquals(upper.getBlockPos(), above.basePos(), "Upper base");
                                 checkEquals(1, below.height(), "Lower height");
@@ -448,11 +450,11 @@ public final class SinglesColumnChecks {
         try (InteractionChecks.PlayerScope scope =
                 new InteractionChecks.PlayerScope(factory.apply(ItemStack.EMPTY))) {
             var player = scope.player;
+            int row = visualColumn / 4;
             click.click(
                     player,
                     InteractionChecks.HAND,
-                    InteractionChecks.aim(
-                            player, pos, (layer + 0.5) / 4, (visualColumn / 4 + 0.5) / 4));
+                    InteractionChecks.aim(player, pos, (layer + 0.5) / 4, (row + 0.5) / 4));
             return player.getMainHandItem().copy();
         }
     }

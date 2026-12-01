@@ -32,12 +32,28 @@ public final class CommonRegistry {
     public static final String SINGLES_STACK_BE_ID = "singles_stack_be";
     public static final String BAR_STACK_BE_ID = "bar_stack_be";
 
+    // Each loader's registration class assigns this during mod setup, before any reader runs.
+    @SuppressWarnings("NullAway.Init")
     public static Supplier<Block> STORAGE_STACK_BLOCK;
+
+    // Each loader's registration class assigns this during mod setup, before any reader runs.
+    @SuppressWarnings("NullAway.Init")
     public static Supplier<Block> SINGLES_STACK_BLOCK;
+
+    // Each loader's registration class assigns this during mod setup, before any reader runs.
+    @SuppressWarnings("NullAway.Init")
     public static Supplier<Block> BAR_STACK_BLOCK;
 
+    // Each loader's registration class assigns this during mod setup, before any reader runs.
+    @SuppressWarnings("NullAway.Init")
     public static Supplier<BlockEntityType<StorageStackBE>> STORAGE_STACK_BE;
+
+    // Each loader's registration class assigns this during mod setup, before any reader runs.
+    @SuppressWarnings("NullAway.Init")
     public static Supplier<BlockEntityType<SinglesStackBE>> SINGLES_STACK_BE;
+
+    // Each loader's registration class assigns this during mod setup, before any reader runs.
+    @SuppressWarnings("NullAway.Init")
     public static Supplier<BlockEntityType<BarStackBE>> BAR_STACK_BE;
 
     /**
@@ -57,6 +73,10 @@ public final class CommonRegistry {
         STORAGE_ROTATE("block.storage_stack.rotate");
 
         private final String path;
+
+        // The loader binds the registered event once during registration, before any sound plays;
+        // the constant holds that late binding rather than changing state.
+        @SuppressWarnings({"ImmutableEnumChecker", "NullAway.Init"})
         private Supplier<SoundEvent> event;
 
         Sound(String path) {
