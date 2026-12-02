@@ -30,6 +30,8 @@ public final class ClientUpdateChecks {
      * box without its contents and the book without its pages, but keeps the book's title and the
      * banner's patterns, which the renderer may use; that the stored stacks and the saved block
      * data keep everything; and that a client accepts the stripped update.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void updateTagOmitsContainerContentsAndBookPages(GameTestHelper helper) {
         ItemStack shulker = new ItemStack(Items.SHULKER_BOX);

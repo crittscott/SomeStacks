@@ -27,11 +27,20 @@ import javax.annotation.Nullable;
  * of the column.
  */
 public class SinglesStackBlock extends StackBlock {
+    /**
+     * Creates the Singles Stack block.
+     *
+     * @param props the block properties, normally from {@link #properties()}
+     */
     public SinglesStackBlock(Properties props) {
         super(props, BlockType.SINGLES_STACK);
     }
 
-    /** Shared mining, lighting, collision, and piston settings for this stack type. */
+    /**
+     * Shared mining, lighting, collision, and piston settings for this stack type.
+     *
+     * @return new wood-colored stack properties with a dynamic shape
+     */
     public static Properties properties() {
         return properties(MapColor.WOOD).dynamicShape();
     }

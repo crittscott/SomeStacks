@@ -17,6 +17,8 @@ public final class RenderGalleryGameTests implements FabricGameTest {
      * Loader entry point for {@link
      * RenderGalleryChecks#queuedStorageGalleryBuildsFloorRowsAndCompletionTotals}; see that method
      * for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE, timeoutTicks = 100)
     public void queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(GameTestHelper helper) {
@@ -27,6 +29,8 @@ public final class RenderGalleryGameTests implements FabricGameTest {
     /**
      * See {@link RenderGalleryChecks#commandsEnforcePolicyAndGalleryPermissions} for permissions
      * and manual checks.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE, batch = "somestacks_commands")
     public void commandsEnforcePolicyAndGalleryPermissions(GameTestHelper helper) {
@@ -34,19 +38,31 @@ public final class RenderGalleryGameTests implements FabricGameTest {
                 helper, FakePlayer.get(helper.getLevel()));
     }
 
-    /** See {@link RenderGalleryChecks#galleryItemsAreInIdOrderWithoutDeniedItems}. */
+    /**
+     * See {@link RenderGalleryChecks#galleryItemsAreInIdOrderWithoutDeniedItems}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE, batch = "somestacks_commands")
     public void galleryItemsAreInIdOrderWithoutDeniedItems(GameTestHelper helper) {
         RenderGalleryChecks.galleryItemsAreInIdOrderWithoutDeniedItems(helper);
     }
 
-    /** See {@link RenderOverrideChecks#barMappingFilesParseTintsAndKeepGoodEntries}. */
+    /**
+     * See {@link RenderOverrideChecks#barMappingFilesParseTintsAndKeepGoodEntries}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void barMappingFilesParseTintsAndKeepGoodEntries(GameTestHelper helper) {
         RenderOverrideChecks.barMappingFilesParseTintsAndKeepGoodEntries(helper);
     }
 
-    /** See {@link RenderOverrideChecks#malformedFieldsKeepTheEntrysValidFields}. */
+    /**
+     * See {@link RenderOverrideChecks#malformedFieldsKeepTheEntrysValidFields}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void malformedFieldsKeepTheEntrysValidFields(GameTestHelper helper) {
         RenderOverrideChecks.malformedFieldsKeepTheEntrysValidFields(helper);
@@ -55,6 +71,8 @@ public final class RenderGalleryGameTests implements FabricGameTest {
     /**
      * See {@link
      * RenderOverrideChecks#userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries(
@@ -63,7 +81,11 @@ public final class RenderGalleryGameTests implements FabricGameTest {
                 helper);
     }
 
-    /** See {@link RenderOverrideChecks#userOverrideBeatsPackOverrideUntilReset}. */
+    /**
+     * See {@link RenderOverrideChecks#userOverrideBeatsPackOverrideUntilReset}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void userOverrideBeatsPackOverrideUntilReset(GameTestHelper helper) {
         RenderOverrideChecks.userOverrideBeatsPackOverrideUntilReset(helper);

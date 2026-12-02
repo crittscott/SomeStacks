@@ -25,11 +25,20 @@ import javax.annotation.Nullable;
  * schedule on the bottom block of the column.
  */
 public class BarStackBlock extends StackBlock {
+    /**
+     * Creates the Bar Stack block.
+     *
+     * @param props the block properties, normally from {@link #properties()}
+     */
     public BarStackBlock(Properties props) {
         super(props, BlockType.BAR_STACK);
     }
 
-    /** Shared mining, lighting, collision, and piston settings for this stack type. */
+    /**
+     * Shared mining, lighting, collision, and piston settings for this stack type.
+     *
+     * @return new metal-colored stack properties with a dynamic shape
+     */
     public static Properties properties() {
         return properties(MapColor.METAL).dynamicShape();
     }

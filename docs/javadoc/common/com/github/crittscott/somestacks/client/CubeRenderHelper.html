@@ -114,10 +114,14 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.resources.ResourceLocation</code></div>
 <div class="col-second odd-row-color"><code><a href="#STACK_CUBE_ERROR_TEXTURE" class="member-name-link">STACK_CUBE_ERROR_TEXTURE</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Block-atlas sprite of the cube drawn in <code>2d</code> mode when an item's art is missing.</div>
+</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.resources.ResourceLocation</code></div>
 <div class="col-second even-row-color"><code><a href="#STACK_CUBE_TEXTURE" class="member-name-link">STACK_CUBE_TEXTURE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Block-atlas sprite of the background cube behind an item's <code>2d</code> art.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final float</code></div>
 <div class="col-second odd-row-color"><code><a href="#STORAGE_CELL_RENDER_SCALE" class="member-name-link">STORAGE_CELL_RENDER_SCALE</a></code></div>
 <div class="col-last odd-row-color">
@@ -175,12 +179,14 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="STACK_CUBE_TEXTURE">
 <h3>STACK_CUBE_TEXTURE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.ResourceLocation</span>&nbsp;<span class="element-name">STACK_CUBE_TEXTURE</span></div>
+<div class="block">Block-atlas sprite of the background cube behind an item's <code>2d</code> art.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="STACK_CUBE_ERROR_TEXTURE">
 <h3>STACK_CUBE_ERROR_TEXTURE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.ResourceLocation</span>&nbsp;<span class="element-name">STACK_CUBE_ERROR_TEXTURE</span></div>
+<div class="block">Block-atlas sprite of the cube drawn in <code>2d</code> mode when an item's art is missing.</div>
 </section>
 </li>
 <li>
@@ -271,6 +277,15 @@ loadScripts(document, 'script');</script>
  cell being drawn; this method only pushes/pops the transforms needed for the item's own
  presentation within it. <code>level</code> is the block entity's, passed on to the item renderer,
  which also draws without one.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the nonempty stack to draw</dd>
+<dd><code>pose</code> - the pose stack, positioned at the cell; left as it was on return</dd>
+<dd><code>buffers</code> - the buffers to draw into</dd>
+<dd><code>light</code> - the packed light to draw with</dd>
+<dd><code>blockRenderer</code> - the block renderer the <code>block</code> mode draws with</dd>
+<dd><code>level</code> - the block entity's level, or null</dd>
+</dl>
 </section>
 </li>
 <li>

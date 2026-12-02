@@ -66,16 +66,34 @@ public final class SsCommand {
     /** The form naming every namespace a gallery or dump can show. */
     public static final String ALL = "all";
 
+    /** Failure when the {@code all} form leaves no namespace because every one is disabled. */
     public static final String ALL_MODS_DISABLED = "somestacks.command.all_mods_disabled";
+
+    /** Name of the item id argument. */
     public static final String ARG_ITEM = "item";
+
+    /** Name of the namespace (mod id) argument. */
     public static final String ARG_MODID = "modid";
+
+    /** Subcommand that edits the server's disabled namespace and item lists. */
     public static final String DENY_COMMAND = "deny";
+
+    /** Subcommand that builds a gallery of Storage Stacks. */
     public static final String GALLERY_COMMAND = "gallery";
+
+    /** Subcommand that edits the gallery's gen mod and gen item lists. */
     public static final String GEN_COMMAND = "gen";
+
+    /** Failure when the {@code list} form finds the gen mod list empty, taking no arguments. */
     public static final String GEN_MODS_EMPTY = "somestacks.command.gen_mods_empty";
+
+    /** Subcommand that shows command help. */
     public static final String HELP_COMMAND = "help";
+
+    /** Subcommand that builds a gallery of Bar Stacks. */
     public static final String INGOTGALLERY_COMMAND = "ingotgallery";
 
+    /** Client-local subcommand that sets or resets one item's render profile. */
     public static final String ITEM_COMMAND = "item";
 
     /** The item-list half of {@code ss deny} and {@code ss gen}. */
@@ -84,11 +102,13 @@ public final class SsCommand {
     /** The form naming the gen mod list, and the list-editing form that reports a list. */
     public static final String LIST = "list";
 
+    /** Failure when a named namespace is disabled, taking the namespace. */
     public static final String MOD_DISABLED = "somestacks.command.mod_disabled";
 
     /** The namespace-list half of {@code ss deny} and {@code ss gen}. */
     private static final String MOD_ENTRIES = "mod";
 
+    /** Administrative subcommand that reloads the server config. */
     public static final String RELOAD_COMMAND = "reload";
 
     /** The list-editing form of {@code ss deny} and {@code ss gen} that drops an entry. */
@@ -97,8 +117,13 @@ public final class SsCommand {
     /** Command root shared by the client and server trees. */
     public static final String ROOT = "ss";
 
+    /** Report of disabled namespaces a bulk form skipped, taking the count and the list. */
     public static final String SKIPPED_DISABLED_MODS = "somestacks.command.skipped.disabled_mods";
+
+    /** Failure when an item id names no registered item, taking the id. */
     public static final String UNKNOWN_ITEM = "somestacks.command.unknown_item";
+
+    /** Client-local subcommand that writes render profiles to files. */
     public static final String WRITE_COMMAND = "write";
 
     private SsCommand() {}
@@ -127,7 +152,12 @@ public final class SsCommand {
             List<String> disabled,
             List<String> unusable,
             @Nullable Component failure) {
-        /** The skip report, worded for what {@code kind} shows. */
+        /**
+         * The skip report, worded for what {@code kind} shows.
+         *
+         * @param kind the gallery kind whose messages word the report
+         * @return the disabled and the unusable skips, in that order; either may have no entries
+         */
         public List<Skips> skips(RenderGalleryGenerator.Kind kind) {
             return List.of(
                     new Skips(SKIPPED_DISABLED_MODS, disabled),
@@ -140,7 +170,12 @@ public final class SsCommand {
      * and the comma-separated entries.
      */
     public record Skips(String key, List<String> entries) {
-        /** Sends one sentence for each reason that left anything out. */
+        /**
+         * Sends one sentence for each reason that left anything out.
+         *
+         * @param skips the skips to report, in order; those with no entries send nothing
+         * @param send delivers each message to the player
+         */
         public static void report(List<Skips> skips, Consumer<Component> send) {
             for (Skips skip : skips) {
                 if (!skip.entries().isEmpty()) {
@@ -172,6 +207,8 @@ public final class SsCommand {
      * Registers the server {@code ss} tree on the server's dispatcher; each loader calls it from
      * its command registration event. The client-local forms are registered separately by {@code
      * ClientRenderCommands}.
+     *
+     * @param dispatcher the server's command dispatcher
      */
     // spotless:off
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -542,11 +579,14 @@ public final class SsCommand {
      * admission would otherwise make it look merely empty. The named namespace is normalized as the
      * namespace lists are, so case does not matter.
      *
+     * @param form which namespaces the command asks for
      * @param named the namespace a {@link NamespaceForm#NAMED} form gives; unused otherwise
      * @param kind whose messages to use
      * @param available the namespaces holding something {@code kind} shows
      * @param genMods the gen mod list {@link NamespaceForm#LIST} reads
      * @param isDisabled whether the server disabled a namespace
+     * @return the chosen namespaces, sorted, with the skipped ones; a failure message when none was
+     *     chosen
      */
     public static NamespaceSelection selectNamespaces(
             NamespaceForm form,

@@ -78,27 +78,47 @@ public final class RenderGalleryGenerator {
         /**
          * Gallery progress sentence for one phase ({@code building}, {@code created}, or {@code
          * created_partial}) and subject ({@code mod}, {@code mods}, or {@code list}).
+         *
+         * @param phase the gallery phase the message reports
+         * @param subject what the gallery was built from
+         * @return the translation key for this kind, phase, and subject
          */
         public String messageKey(String phase, String subject) {
             return "somestacks.command.gallery." + id + "." + phase + "." + subject;
         }
 
-        /** "No namespace of the gen mod list can be shown", taking the two skip counts. */
+        /**
+         * "No namespace of the gen mod list can be shown", taking the two skip counts.
+         *
+         * @return the translation key for this kind
+         */
         public String genModsUnusableKey() {
             return "somestacks.command.gen_mods_unusable." + contents;
         }
 
-        /** "Skipped namespaces not loaded or with nothing to show", taking count and list. */
+        /**
+         * "Skipped namespaces not loaded or with nothing to show", taking count and list.
+         *
+         * @return the translation key for this kind
+         */
         public String skippedUnusableModsKey() {
             return "somestacks.command.skipped.mods_without_" + contents;
         }
 
-        /** "A namespace is not loaded or has nothing to show", taking the namespace. */
+        /**
+         * "A namespace is not loaded or has nothing to show", taking the namespace.
+         *
+         * @return the translation key for this kind
+         */
         public String unusableModKey() {
             return "somestacks.command.mod_unusable." + contents;
         }
 
-        /** Namespaces holding at least one item this kind can show. */
+        /**
+         * Namespaces holding at least one item this kind can show.
+         *
+         * @return the namespaces in sorted order, unmodifiable; items disabled by id still count
+         */
         public List<String> modIds() {
             return List.copyOf(index().keySet());
         }
@@ -109,6 +129,8 @@ public final class RenderGalleryGenerator {
          * players an item barred from stacks. A command builds this once and reads both its
          * selection and its gallery's columns from it, since a Bar index is rebuilt from the ingot
          * tag on each call.
+         *
+         * @return a new map from namespace to its showable items, sorted by namespace
          */
         public Map<String, List<Item>> showableItems() {
             Map<String, List<Item>> showable = new TreeMap<>();
@@ -204,6 +226,12 @@ public final class RenderGalleryGenerator {
      * one group per mod, and a gallery of hand-picked items passes a single group. The gallery is
      * built over the following ticks; {@code onComplete} runs on the server thread once the last
      * stack is placed, and not at all if the player disconnects first.
+     *
+     * @param player the player whose position anchors the gallery, one block east of them
+     * @param kind what kind of stack the gallery builds
+     * @param groups the item groups, one column each, in column order from west to east
+     * @param onComplete receives the placement totals when the gallery is finished
+     * @return the planned stack and item counts
      */
     public static Plan enqueue(
             ServerPlayer player, Kind kind, List<List<Item>> groups, Consumer<Result> onComplete) {

@@ -148,6 +148,13 @@ loadScripts(document, 'script');</script>
 <div class="block">Registers the client-local <code>ss item</code> and <code>ss write</code> forms on a client command
  dispatcher; each loader calls it from its client command registration event, delivering
  feedback through <code>feedback</code>.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><code>S</code> - the loader's client command source type</dd>
+<dt>Parameters:</dt>
+<dd><code>dispatcher</code> - the loader's client command dispatcher</dd>
+<dd><code>feedback</code> - how command messages reach the local player</dd>
+</dl>
 </section>
 </li>
 </ul>

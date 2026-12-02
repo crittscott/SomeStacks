@@ -106,11 +106,17 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Enum Constant</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#BAR_STACK" class="member-name-link">BAR_STACK</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The Bar Stack: items in the ingots tag, laid as bars in alternating layers.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#SINGLES_STACK" class="member-name-link">SINGLES_STACK</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The Singles Stack: single items outside the ingots tag in a 4 x 4 x 4 grid.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#STORAGE_STACK" class="member-name-link">STORAGE_STACK</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The Storage Stack: item stacks of any kind in a 3 x 3 x 3 grid.</div>
+</div>
 </div>
 </section>
 </li>
@@ -144,7 +150,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.block.Block</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getBlock()" class="member-name-link">getBlock</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The registered block of this type.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isEnabled()" class="member-name-link">isEnabled</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -201,18 +209,21 @@ the order they are declared.</div>
 <section class="detail" id="STORAGE_STACK">
 <h3>STORAGE_STACK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a></span>&nbsp;<span class="element-name">STORAGE_STACK</span></div>
+<div class="block">The Storage Stack: item stacks of any kind in a 3 x 3 x 3 grid.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="SINGLES_STACK">
 <h3>SINGLES_STACK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a></span>&nbsp;<span class="element-name">SINGLES_STACK</span></div>
+<div class="block">The Singles Stack: single items outside the ingots tag in a 4 x 4 x 4 grid.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="BAR_STACK">
 <h3>BAR_STACK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a></span>&nbsp;<span class="element-name">BAR_STACK</span></div>
+<div class="block">The Bar Stack: items in the ingots tag, laid as bars in alternating layers.</div>
 </section>
 </li>
 </ul>
@@ -260,12 +271,23 @@ not permitted.)</div>
 <div class="member-signature"><span class="annotations">@Nullable
 </span><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a></span>&nbsp;<span class="element-name">of</span><wbr><span class="parameters">(net.minecraft.world.level.block.Block&nbsp;block)</span></div>
 <div class="block">The type whose block this is, or null when it names none of the three.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>block</code> - the block to identify</dd>
+<dt>Returns:</dt>
+<dd>the stack type registered for <code>block</code>, or null when it is not a stack block</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="getBlock()">
 <h3>getBlock</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.Block</span>&nbsp;<span class="element-name">getBlock</span>()</div>
+<div class="block">The registered block of this type.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the registered stack block for this type</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -273,6 +295,10 @@ not permitted.)</div>
 <h3>depositSound</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.sounds.SoundEvent</span>&nbsp;<span class="element-name">depositSound</span>()</div>
 <div class="block">The sound a player's deposit into this type plays.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the registered deposit sound for this type</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -280,6 +306,10 @@ not permitted.)</div>
 <h3>extractSound</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.sounds.SoundEvent</span>&nbsp;<span class="element-name">extractSound</span>()</div>
 <div class="block">The sound a player's extraction from this type plays.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the registered extraction sound for this type</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -288,6 +318,10 @@ not permitted.)</div>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isEnabled</span>()</div>
 <div class="block">Whether the server's published policy enables placing new blocks of this type. Server side
  only: a client reads <code>ClientServerSettings.isBlockTypeEnabled</code> instead.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true when the server settings enable placing this type</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -296,6 +330,12 @@ not permitted.)</div>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.sounds.SoundEvent</span>&nbsp;<span class="element-name">rotateSound</span>()</div>
 <div class="block">The sound a player's block rotation of this type plays. Bar Stacks do not rotate, so asking
  for theirs is a routing defect.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the registered rotation sound for this type</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - when called on <a href="#BAR_STACK"><code>BAR_STACK</code></a></dd>
+</dl>
 </section>
 </li>
 <li>
@@ -306,6 +346,15 @@ not permitted.)</div>
  net.minecraft.server.level.ServerPlayer&nbsp;depositor)</span></div>
 <div class="block">Silent admission for simulation/commit; null denotes automation, which ignores exact-item
  denial.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the item stack to admit</dd>
+<dd><code>depositor</code> - the player depositing, or null for automation</dd>
+<dt>Returns:</dt>
+<dd>true when the stack is not empty, the item policy allows it, and this type holds its
+     item: the ingots tag for a Bar Stack, anything outside it for a Singles Stack, and
+     anything for a Storage Stack</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -315,6 +364,13 @@ not permitted.)</div>
  net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
 <div class="block">Player policy gate before placement-height/support checks. Type admission remains silent and
  is checked during preflight/commit. Mod denial takes message precedence.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the item stack the player would deposit</dd>
+<dd><code>player</code> - the player depositing, who is told when the item's mod or the item is disabled</dd>
+<dt>Returns:</dt>
+<dd>true when the stack is not empty and neither its mod nor the item is disabled</dd>
+</dl>
 </section>
 </li>
 </ul>

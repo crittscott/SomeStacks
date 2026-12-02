@@ -95,6 +95,8 @@ public final class StackFoundationChecks {
      * <p>For visible Bar collapse checks, see {@link
      * BarColumnChecks#playerExtractionDropsUnsupportedBars} and {@link
      * BarColumnChecks#playerCascadeConsolidatesAcrossBlocks}.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void nestedBatchesPublishOnlyAfterTheOuterBatch(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
@@ -155,6 +157,8 @@ public final class StackFoundationChecks {
      *
      * <p>The contents are written straight to the slots; the light comes from the publication those
      * writes schedule. The six items differ so settlement cannot merge them into fewer slots.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void storedLightIsPerOccupiedSlotAndCapped(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
@@ -193,6 +197,8 @@ public final class StackFoundationChecks {
      * structural edit from bounds refreshed on the next tick. It guards the per-tick run cache:
      * placing, removing, and splitting stack blocks drops every affected cached run at once,
      * members of one run share one resolution, and the cache still expires with the tick.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void structuralEditsInvalidateRunBoundsWithinTheTick(GameTestHelper helper) {
         StackBlockEntity[] blocks = {
@@ -295,6 +301,8 @@ public final class StackFoundationChecks {
      * <p>The fixture blocks and clears that space within one tick: simulation follows each change
      * at once, and a commit made after a successful simulation but with the space blocked again is
      * refused.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void runContractPreservesTypeSpecificMutations(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
@@ -399,6 +407,8 @@ public final class StackFoundationChecks {
      * Shift-click Storage and Singles with a redstone torch four times: the layouts turn north,
      * west, south, east, then return to north. Negative turns are synthetic setter inputs; normal
      * gestures supply normalized rotations.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void cachedGeometryPreservesOccupiedUnions(GameTestHelper helper) {
         checkEquals(
@@ -501,6 +511,8 @@ public final class StackFoundationChecks {
      * To reproduce in-game: save and reload partly filled stacks, including an unstackable Storage
      * item. Comparators retain their whole-run fill; loading empty contents clears shapes and fill.
      * Fill and empty the blocks repeatedly: full reads 15 and empty reads 0 after every cycle.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void loadedContentsRefreshComparatorFillAndShapes(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
@@ -612,6 +624,8 @@ public final class StackFoundationChecks {
      *
      * <p>The fixture writes the item straight into each block's storage, so the comparator can
      * learn of it only through the run's own next-tick publication.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void contentChangeReachesTheComparator(GameTestHelper helper) {
         StackBlockEntity[] stacks = {
@@ -663,6 +677,8 @@ public final class StackFoundationChecks {
      * decides whether it ever tries the block. It guards the land pathfinding query vanilla's path
      * search makes: an empty or occupied Singles or Bar Stack answers that a mob cannot walk
      * through it, although its collision covers only its occupied cells.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void stacksRefusePistonsAndPathfinding(GameTestHelper helper) {
         StackBlockEntity[] stacks = {

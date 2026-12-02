@@ -128,6 +128,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Installs a received server policy snapshot on the client thread, for whichever local player
  exists at that moment. The packet handler that calls this also loads on a dedicated server,
  so the client-only player lookup lives here, behind its <code>Dist.CLIENT</code> guard.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>packet</code> - the decoded server policy snapshot to install</dd>
+</dl>
 </section>
 </li>
 <li>

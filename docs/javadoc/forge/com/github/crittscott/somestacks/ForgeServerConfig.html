@@ -92,7 +92,10 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final net.minecraftforge.common.ForgeConfigSpec</code></div>
 <div class="col-second even-row-color"><code><a href="#SPEC" class="member-name-link">SPEC</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The per-world <code>SERVER</code> config spec: one section per <code>ServerConfig.Section</code> and one value per
+ shared <code>ServerConfig.Setting</code>, with that setting's comment and default.</div>
+</div>
 </div>
 </section>
 </li>
@@ -144,6 +147,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="SPEC">
 <h3>SPEC</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraftforge.common.ForgeConfigSpec</span>&nbsp;<span class="element-name">SPEC</span></div>
+<div class="block">The per-world <code>SERVER</code> config spec: one section per <code>ServerConfig.Section</code> and one value per
+ shared <code>ServerConfig.Setting</code>, with that setting's comment and default.</div>
 </section>
 </li>
 </ul>
@@ -160,6 +165,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">register</span><wbr><span class="parameters">(net.minecraftforge.eventbus.api.IEventBus&nbsp;modBus)</span></div>
 <div class="block">Registers the spec as the per-world <code>SERVER</code> config and listens for its load and file
  reload events; runs once from the mod constructor. Publication waits for <a href="#start(net.minecraft.server.MinecraftServer)"><code>start(net.minecraft.server.MinecraftServer)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>modBus</code> - the mod's own event bus, on which Forge posts this config's events</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -168,6 +177,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">start</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;startingServer)</span></div>
 <div class="block">Forge has loaded the world's server config before ServerAboutToStartEvent. A reload reads the
  values Forge currently holds, which its config lifecycle keeps in step with the file.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>startingServer</code> - the server about to start; queued config events publish to it until
+     <a href="#stop()"><code>stop()</code></a>, and its players are sent policy changes</dd>
+</dl>
 </section>
 </li>
 <li>

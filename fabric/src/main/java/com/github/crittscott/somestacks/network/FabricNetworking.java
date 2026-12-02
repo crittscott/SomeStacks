@@ -16,7 +16,9 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Fabric's login handshake and the Fabric packet types around the shared packet codecs. */
 public final class FabricNetworking {
+    /** Channel id of the login query and answer that carry the protocol version handshake. */
     public static final ResourceLocation HANDSHAKE = id("handshake");
+
     private static final int MAX_PROTOCOL_LENGTH = 16;
 
     /** Lang key of the disconnect message for a peer without the mod. */
@@ -29,6 +31,7 @@ public final class FabricNetworking {
 
     /** {@link ConfigSyncPkt} as a Fabric packet, decoded on the network thread. */
     public record ConfigSync(ConfigSyncPkt packet) implements FabricPacket {
+        /** Fabric packet type for the policy sync packet, sent on the config_sync channel. */
         public static final PacketType<ConfigSync> TYPE =
                 PacketType.create(
                         id("config_sync"), buf -> new ConfigSync(ConfigSyncPkt.decode(buf)));
@@ -46,6 +49,7 @@ public final class FabricNetworking {
 
     /** {@link GestureStatePkt} as a Fabric packet, decoded on the network thread. */
     public record GestureState(GestureStatePkt packet) implements FabricPacket {
+        /** Fabric packet type for the gesture state packet, sent on the gesture_state channel. */
         public static final PacketType<GestureState> TYPE =
                 PacketType.create(
                         id("gesture_state"), buf -> new GestureState(GestureStatePkt.decode(buf)));
@@ -100,6 +104,9 @@ public final class FabricNetworking {
     /**
      * Whether a received handshake payload is exactly this side's protocol version with nothing
      * after it; a malformed payload is a mismatch, not an error.
+     *
+     * @param buf the received handshake payload, read from its current position
+     * @return true only when the payload holds exactly this side's protocol version
      */
     public static boolean matchesProtocol(FriendlyByteBuf buf) {
         try {
@@ -109,7 +116,11 @@ public final class FabricNetworking {
         }
     }
 
-    /** A fresh handshake payload holding this side's protocol version, for either direction. */
+    /**
+     * A fresh handshake payload holding this side's protocol version, for either direction.
+     *
+     * @return a new buffer holding the protocol version string
+     */
     public static FriendlyByteBuf protocolPayload() {
         FriendlyByteBuf buf = PacketByteBufs.create();
         buf.writeUtf(PROTOCOL, MAX_PROTOCOL_LENGTH);

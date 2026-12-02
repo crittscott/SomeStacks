@@ -61,6 +61,10 @@ public final class StackInteractions {
     /**
      * Claims this player's rotation-sound allowance, returning false while the previous rotation
      * sound is still within the pacing interval; the rotation itself has already happened.
+     *
+     * @param player the player whose rotation would play the sound
+     * @return true when the sound may play now, and the claim is recorded at the current game time;
+     *     false while the previous sound is within the interval
      */
     public static boolean claimRotationSound(ServerPlayer player) {
         UUID id = player.getUUID();
@@ -78,7 +82,11 @@ public final class StackInteractions {
         lastRotationSoundTick.clear();
     }
 
-    /** Forgets one player's rotation-sound pacing. */
+    /**
+     * Forgets one player's rotation-sound pacing.
+     *
+     * @param playerId the UUID of the player whose pacing is forgotten
+     */
     public static void clearRotationSoundPacing(UUID playerId) {
         lastRotationSoundTick.remove(playerId);
     }
@@ -87,6 +95,11 @@ public final class StackInteractions {
      * Handles a vanilla use call on an existing stack block. Vanilla has already refused the call
      * for a spectator and outside world border and spawn protection before the block's use method
      * runs.
+     *
+     * @param player the player using the stack
+     * @param hand the hand vanilla's use call is for; only the main hand acts
+     * @param hit the clicked point, face, and position on the stack block
+     * @param clickedType the type of the clicked stack block
      */
     public static void handleExistingStack(
             ServerPlayer player, InteractionHand hand, BlockHitResult hit, BlockType clickedType) {
@@ -113,6 +126,13 @@ public final class StackInteractions {
      * itemAllowed} carry earlier listeners' verdicts on block and item use; either false refuses.
      * The loader events fire before vanilla's own spectator gate, so it and world border and spawn
      * protection are checked here. Returns whether a gesture claimed the click.
+     *
+     * @param player the player clicking
+     * @param hand the hand the click is for; only the main hand acts
+     * @param hit the clicked point, face, and position
+     * @param blockAllowed false when an earlier listener denied block use
+     * @param itemAllowed false when an earlier listener denied item use
+     * @return true when a gesture claimed the click, whether or not its edit then succeeded
      */
     public static boolean handleUnroutedClick(
             ServerPlayer player,
@@ -135,6 +155,10 @@ public final class StackInteractions {
      * Whether the Stack Modifier claims a main-hand item use that reached the server; see {@link
      * StackGestures#modifierClaimsItemUse}. The client claims the same uses locally but may still
      * deliver the ordinary use-item packet.
+     *
+     * @param player the player using the item
+     * @param hand the hand the item use is for
+     * @return true when the use is a main-hand use with the player's reported modifier down
      */
     public static boolean modifierClaimsItemUse(ServerPlayer player, InteractionHand hand) {
         return StackGestures.modifierClaimsItemUse(

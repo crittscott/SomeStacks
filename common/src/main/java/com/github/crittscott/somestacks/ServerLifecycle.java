@@ -52,6 +52,11 @@ public final class ServerLifecycle {
      * Logs saved item stacks a block kept aside because they could not be read, naming the item ids
      * the kept entries carry. A location is reported the first time in a session, and again
      * whenever a load sets new entries aside.
+     *
+     * @param level the level the block is in
+     * @param pos the block's position
+     * @param result the outcome of loading the block's saved inventory
+     * @param setAsideIds the item ids of every entry the block now keeps aside
      */
     public static void reportSavedItems(
             ServerLevel level,
@@ -78,12 +83,18 @@ public final class ServerLifecycle {
 
     /**
      * Sends the current policy snapshot to this player. World policy must already be initialized.
+     *
+     * @param player the player who logged in
      */
     public static void login(ServerPlayer player) {
         PlatformServices.sendConfig(player, ConfigSyncPkt.snapshot(ServerConfig.settings()));
     }
 
-    /** Removes this player's rotation-sound pacing and synchronized mode/modifier state. */
+    /**
+     * Removes this player's rotation-sound pacing and synchronized mode/modifier state.
+     *
+     * @param playerId the UUID of the player who logged out
+     */
     public static void logout(UUID playerId) {
         StackInteractions.clearRotationSoundPacing(playerId);
         ServerGestureState.clear(playerId);
@@ -95,6 +106,8 @@ public final class ServerLifecycle {
      * changed, and logs the active policy when it changed or {@code logUnchanged} asks for it. A
      * failed reload keeps the current policy and logs why.
      *
+     * @param server the running server
+     * @param logUnchanged whether to log the active policy even when the reload did not change it
      * @return whether the stored policy was published
      */
     public static boolean reloadPolicy(MinecraftServer server, boolean logUnchanged) {
@@ -115,6 +128,9 @@ public final class ServerLifecycle {
     /**
      * Broadcasts one encoded snapshot of the current policy to every player; policy files are not
      * reread.
+     *
+     * @param server the running server
+     * @return the number of players the snapshot was sent to
      */
     public static int syncAllPlayers(MinecraftServer server) {
         PlatformServices.broadcastConfig(server, ConfigSyncPkt.snapshot(ServerConfig.settings()));

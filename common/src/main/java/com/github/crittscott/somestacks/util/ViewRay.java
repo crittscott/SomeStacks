@@ -34,13 +34,27 @@ import javax.annotation.Nullable;
 public record ViewRay(Vec3 eye, Vec3 end) {
     private static final double BLOCK_CROSSING = 2.0;
 
+    /**
+     * Builds a reach-length ray along the player's current look direction.
+     *
+     * @param player the player whose eye position, look direction, and reach are used
+     * @return a ray from the player's eye to two blocks past their block reach
+     */
     public static ViewRay of(Player player) {
         Vec3 eye = player.getEyePosition(1.0f);
         double length = PlatformServices.blockReach(player) + BLOCK_CROSSING;
         return new ViewRay(eye, eye.add(player.getLookAngle().scale(length)));
     }
 
-    /** Builds a reach-length ray through the exact point carried by a vanilla block interaction. */
+    /**
+     * Builds a reach-length ray through the exact point carried by a vanilla block interaction.
+     *
+     * @param player the player whose eye position and reach are used
+     * @param hitLocation the interaction's hit point in world coordinates; when it is at the eye,
+     *     the player's look direction is used instead
+     * @return a ray from the player's eye toward {@code hitLocation}, ending two blocks past their
+     *     block reach
+     */
     public static ViewRay through(Player player, Vec3 hitLocation) {
         Vec3 eye = player.getEyePosition(1.0f);
         Vec3 direction = hitLocation.subtract(eye);
@@ -59,9 +73,11 @@ public record ViewRay(Vec3 eye, Vec3 end) {
      * -1 when it crosses no cell or the first cell it crosses is occupied. Equally distant cells
      * keep index order.
      *
+     * @param pos the position of the block whose cells are targeted
      * @param cells the block's cell count
      * @param localBox each cell's block-local box at the block's layout
      * @param occupied which cells hold something, or null for a prospective, empty block
+     * @return the targeted cell index, or -1 when there is none
      */
     public int depositTarget(
             BlockPos pos, int cells, IntFunction<AABB> localBox, @Nullable IntPredicate occupied) {
@@ -88,9 +104,11 @@ public record ViewRay(Vec3 eye, Vec3 end) {
      * The nearest occupied cell the ray crosses in the block at {@code pos}, or -1 on a miss. Of
      * equally distant cells, the lowest index wins.
      *
+     * @param pos the position of the block whose cells are targeted
      * @param cells the block's cell count
      * @param localBox each cell's block-local box at the block's layout
      * @param occupied which cells hold something
+     * @return the nearest occupied crossed cell index, or -1 when the ray crosses none
      */
     public int nearestOccupied(
             BlockPos pos, int cells, IntFunction<AABB> localBox, IntPredicate occupied) {

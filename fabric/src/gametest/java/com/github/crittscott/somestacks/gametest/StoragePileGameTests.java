@@ -15,6 +15,8 @@ public final class StoragePileGameTests implements FabricGameTest {
      * Loader entry point for {@link
      * StoragePileChecks#depositFillsCompatiblePartialBeforeEmptySlot}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void depositFillsCompatiblePartialBeforeEmptySlot(GameTestHelper helper) {
@@ -24,6 +26,8 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link StoragePileChecks#fullPileGrowsByOneBlock}; see that method for
      * the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void fullPileGrowsByOneBlock(GameTestHelper helper) {
@@ -31,13 +35,21 @@ public final class StoragePileGameTests implements FabricGameTest {
                 helper, FabricGameTestSupport.players(helper), FabricGameTestSupport::click);
     }
 
-    /** See {@link StoragePileChecks#growthRequiresBuildPermission}. */
+    /**
+     * See {@link StoragePileChecks#growthRequiresBuildPermission}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void growthRequiresBuildPermission(GameTestHelper helper) {
         StoragePileChecks.growthRequiresBuildPermission(helper, FakePlayer.get(helper.getLevel()));
     }
 
-    /** See {@link StoragePileChecks#placementChoosesFacingBeforeJoining}. */
+    /**
+     * See {@link StoragePileChecks#placementChoosesFacingBeforeJoining}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void placementChoosesFacingBeforeJoining(GameTestHelper helper) {
         StoragePileChecks.placementChoosesFacingBeforeJoining(helper);
@@ -46,6 +58,8 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link StoragePileChecks#grownBlockTakesTheBaseFacing}; see that
      * method for the scenario and manual check.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void grownBlockTakesTheBaseFacing(GameTestHelper helper) {
@@ -57,6 +71,8 @@ public final class StoragePileGameTests implements FabricGameTest {
      * Loader entry point for {@link
      * StoragePileChecks#capabilityInsertionAnswersForTheSlotItIsGiven}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void capabilityInsertionAnswersForTheSlotItIsGiven(GameTestHelper helper) {
@@ -68,6 +84,8 @@ public final class StoragePileGameTests implements FabricGameTest {
      * Loader entry point for {@link
      * StoragePileChecks#obstructionPreventsGrowthAndSimulationReportsNoRoom}; see that method for
      * the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void obstructionPreventsGrowthAndSimulationReportsNoRoom(GameTestHelper helper) {
@@ -78,13 +96,19 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link StoragePileChecks#settleConsolidatesExactIdentityAndPacksDown};
      * see that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void settleConsolidatesExactIdentityAndPacksDown(GameTestHelper helper) {
         StoragePileChecks.settleConsolidatesExactIdentityAndPacksDown(helper);
     }
 
-    /** Loader entry point for {@link StoragePileChecks#settleMergesOnlyIdenticalNames}. */
+    /**
+     * Loader entry point for {@link StoragePileChecks#settleMergesOnlyIdenticalNames}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void settleMergesOnlyIdenticalNames(GameTestHelper helper) {
         StoragePileChecks.settleMergesOnlyIdenticalNames(helper);
@@ -93,6 +117,8 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link StoragePileChecks#extractionSettlesOnScheduledBlockTick}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE, timeoutTicks = 20)
     public void extractionSettlesOnScheduledBlockTick(GameTestHelper helper) {
@@ -104,6 +130,8 @@ public final class StoragePileGameTests implements FabricGameTest {
      * Loader entry point for {@link
      * StoragePileChecks#emptyTemporaryPileDisappearsButPermanentPileRemains}; see that method for
      * the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void emptyTemporaryPileDisappearsButPermanentPileRemains(GameTestHelper helper) {
@@ -114,6 +142,8 @@ public final class StoragePileGameTests implements FabricGameTest {
      * Loader entry point for {@link
      * StoragePileChecks#capabilityFromEveryBlockAddressesTheSamePile}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void capabilityFromEveryBlockAddressesTheSamePile(GameTestHelper helper) {
@@ -124,6 +154,8 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link StoragePileChecks#comparatorReadsTheWholePileFromEveryBlock};
      * see that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void comparatorReadsTheWholePileFromEveryBlock(GameTestHelper helper) {
@@ -134,6 +166,8 @@ public final class StoragePileGameTests implements FabricGameTest {
      * Loader entry point for {@link
      * StoragePileChecks#ordinaryPlacementBelowPermanentPileRepairsDerivedState}; see that method
      * for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE, timeoutTicks = 20)
     public void ordinaryPlacementBelowPermanentPileRepairsDerivedState(GameTestHelper helper) {
@@ -143,6 +177,8 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * See {@link StoragePileChecks#middleRemovalSettlesAndPublishesBothSurvivingPiles} for the
      * split scenario and manual procedure.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void middleRemovalSettlesAndPublishesBothSurvivingPiles(GameTestHelper helper) {

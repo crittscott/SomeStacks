@@ -16,6 +16,8 @@ public final class ForgeClientNetworking {
      * Installs a received server policy snapshot on the client thread, for whichever local player
      * exists at that moment. The packet handler that calls this also loads on a dedicated server,
      * so the client-only player lookup lives here, behind its {@code Dist.CLIENT} guard.
+     *
+     * @param packet the decoded server policy snapshot to install
      */
     public static void applyServerSettings(ConfigSyncPkt packet) {
         ClientServerSettings.apply(packet, Minecraft.getInstance().player);

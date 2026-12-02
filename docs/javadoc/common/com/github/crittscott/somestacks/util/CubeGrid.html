@@ -92,10 +92,14 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final int</code></div>
 <div class="col-second even-row-color"><code><a href="#DEGREES_PER_ROTATION" class="member-name-link">DEGREES_PER_ROTATION</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Degrees in one rotation step.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final int</code></div>
 <div class="col-second odd-row-color"><code><a href="#ROTATIONS" class="member-name-link">ROTATIONS</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Number of distinct quarter-turn rotations; rotation values are taken modulo this.</div>
+</div>
 </div>
 </section>
 </li>
@@ -181,6 +185,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="ROTATIONS">
 <h3>ROTATIONS</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">ROTATIONS</span></div>
+<div class="block">Number of distinct quarter-turn rotations; rotation values are taken modulo this.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -195,6 +200,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="DEGREES_PER_ROTATION">
 <h3>DEGREES_PER_ROTATION</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">DEGREES_PER_ROTATION</span></div>
+<div class="block">Degrees in one rotation step.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -222,6 +228,12 @@ loadScripts(document, 'script');</script>
 <div class="block">Builds an <code>edge</code>-cubed grid of cells <code>cellPixels</code> wide, where <code>starts</code>
  gives one pixel offset per axis cell (shared by x, y, and z), and precomputes every cell's
  box, shape, and rotated index.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>edge</code> - the number of cells along each axis</dd>
+<dd><code>cellPixels</code> - the width of one cell in model pixels (1/16 of a block)</dd>
+<dd><code>starts</code> - the pixel offset of each cell along an axis, <code>edge</code> values</dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -237,6 +249,12 @@ loadScripts(document, 'script');</script>
 <h3>xyzFromIndex</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int[]</span>&nbsp;<span class="element-name">xyzFromIndex</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
 <div class="block">Converts a bottom-up slot index to its x, y, z coordinates.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the slot index, from 0 to the grid's cell count - 1</dd>
+<dt>Returns:</dt>
+<dd>a new array of <code>{x, y, z}</code></dd>
+</dl>
 </section>
 </li>
 <li>
@@ -247,6 +265,15 @@ loadScripts(document, 'script');</script>
  int&nbsp;z,
  int&nbsp;rotation)</span></div>
 <div class="block">Rotates grid coordinates counterclockwise in quarter turns when viewed from above.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>x</code> - the X coordinate, 0 to edge - 1</dd>
+<dd><code>y</code> - the Y coordinate, which rotation leaves unchanged</dd>
+<dd><code>z</code> - the Z coordinate, 0 to edge - 1</dd>
+<dd><code>rotation</code> - the number of quarter turns; any value, taken modulo <a href="#ROTATIONS"><code>ROTATIONS</code></a></dd>
+<dt>Returns:</dt>
+<dd>a new array of the rotated <code>{x, y, z}</code></dd>
+</dl>
 </section>
 </li>
 <li>
@@ -255,6 +282,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">visualIndex</span><wbr><span class="parameters">(int&nbsp;storageIndex,
  int&nbsp;rotation)</span></div>
 <div class="block">Maps a stored cell to its visual index without allocating coordinates.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storageIndex</code> - the cell's storage slot index</dd>
+<dd><code>rotation</code> - the layout rotation in quarter turns, taken modulo <a href="#ROTATIONS"><code>ROTATIONS</code></a></dd>
+<dt>Returns:</dt>
+<dd>the index of the cell position the stored cell is shown at</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -263,6 +297,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.AABB</span>&nbsp;<span class="element-name">localBox</span><wbr><span class="parameters">(int&nbsp;storageIndex,
  int&nbsp;rotation)</span></div>
 <div class="block">Returns the cached block-local bounds for one stored cell at the given layout rotation.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storageIndex</code> - the cell's storage slot index</dd>
+<dd><code>rotation</code> - the layout rotation in quarter turns, taken modulo <a href="#ROTATIONS"><code>ROTATIONS</code></a></dd>
+<dt>Returns:</dt>
+<dd>the cell's bounds in block units (0 to 1)</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -271,6 +312,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">localShape</span><wbr><span class="parameters">(int&nbsp;storageIndex,
  int&nbsp;rotation)</span></div>
 <div class="block">Returns the cached block-local shape for one stored cell at the given layout rotation.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storageIndex</code> - the cell's storage slot index</dd>
+<dd><code>rotation</code> - the layout rotation in quarter turns, taken modulo <a href="#ROTATIONS"><code>ROTATIONS</code></a></dd>
+<dt>Returns:</dt>
+<dd>the cell's cached collision shape</dd>
+</dl>
 </section>
 </li>
 </ul>

@@ -124,7 +124,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">BarTextureStore</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates the reload listener that reads mapping files from <code>textures/bars</code>.</div>
+</div>
 </div>
 </section>
 </li>
@@ -185,6 +187,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;()">
 <h3>BarTextureStore</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">BarTextureStore</span>()</div>
+<div class="block">Creates the reload listener that reads mapping files from <code>textures/bars</code>.</div>
 </section>
 </li>
 </ul>
@@ -203,6 +206,12 @@ loadScripts(document, 'script');</script>
  when two files map one item the later id wins on every reload. A file that is not an object,
  and an entry that is malformed, is logged and skipped without affecting the rest. Public so
  headless GameTests can check the parsing rules without a client.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>prepared</code> - the loaded JSON files, keyed by file id relative to <code>textures/bars</code></dd>
+<dt>Returns:</dt>
+<dd>the valid mappings keyed by item id; empty when no file holds a valid entry</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -224,6 +233,12 @@ loadScripts(document, 'script');</script>
 <div class="block">The bar texture for <code>stack</code>'s item: its mapping when one exists, otherwise the default
  bar tinted from the item's own texture, resolved once per item until the next reload. The Bar
  renderer asks only for nonempty stacks.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the nonempty stack whose item needs a bar texture</dd>
+<dt>Returns:</dt>
+<dd>the item's bar texture and tint, never null</dd>
+</dl>
 </section>
 </li>
 </ul>

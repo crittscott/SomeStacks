@@ -157,6 +157,13 @@ loadScripts(document, 'script');</script>
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Resolves the column containing <code>pos</code>, or <code>null</code> when that position holds no
  Singles Stack or no server run resolves; see <a href="StackBlockEntity.html#itemRun()"><code>StackBlockEntity.itemRun()</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level to look in</dd>
+<dd><code>pos</code> - any position in the column</dd>
+<dt>Returns:</dt>
+<dd>the cached column through <code>pos</code>, or <code>null</code> when there is none</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -171,6 +178,12 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackRun.html#extract(int,int,boolean)">extract</a></code>&nbsp;in class&nbsp;<code><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="SinglesStackBE.html" title="class in com.github.crittscott.somestacks.block">SinglesStackBE</a>&gt;</code></dd>
+<dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the flat position across the run</dd>
+<dd><code>amount</code> - the most items to take; a structural run takes at most one</dd>
+<dd><code>simulate</code> - when true, reports what would be taken without changing anything</dd>
+<dt>Returns:</dt>
+<dd>the items taken, or that would be taken when simulating; empty when none</dd>
 </dl>
 </section>
 </li>

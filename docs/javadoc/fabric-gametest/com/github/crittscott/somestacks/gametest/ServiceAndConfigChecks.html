@@ -154,6 +154,10 @@ loadScripts(document, 'script');</script>
 <div class="block">To reproduce in-game: without operator permission, run /ss help followed by each of item,
  write, gallery, ingotgallery, reload, gen, deny, and help. Every topic prints its usage and
  audience, including the operator-only topics.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -168,6 +172,12 @@ loadScripts(document, 'script');</script>
  player's pacing. It also asserts that the loader installed <code>PlatformServices</code>: a config
  folder, the mod's version (not <code>PlatformServices.UNKNOWN_VERSION</code>), and an edit
  authority. <code>logout</code> fires the loader's own player-logout event.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>player</code> - a loader fake player whose rotation-sound pacing is checked</dd>
+<dd><code>logout</code> - fires the loader's own player-logout event for a player</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -179,6 +189,10 @@ loadScripts(document, 'script');</script>
  and gallery speed to 1 in the world config, then reload and use the affected features.
  Invalid file values also pass through loader-specific parsing/correction; this fixture
  isolates the shared policy constructor and does not change the running world's policy.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -194,6 +208,10 @@ loadScripts(document, 'script');</script>
  <p>Beyond what a player sees, it asserts that each edit publishes a new immutable policy
  snapshot, that admission ignores case, and that adding then removing leaves every other
  setting unchanged.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -203,6 +221,13 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;command)</span></div>
 <div class="block">Runs <code>command</code> through the server dispatcher as an operator at vanilla's gamerule
  level, the one the list editors require, and returns its result.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>server</code> - the server whose command dispatcher runs the command</dd>
+<dd><code>command</code> - the command line, without a leading slash</dd>
+<dt>Returns:</dt>
+<dd>the result value the command returned</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -213,6 +238,10 @@ loadScripts(document, 'script');</script>
  active somestacks-server.toml, then run /ss reload. The reply counts online players, and /ss
  gen mod list shows the new entry. The fixture writes the stored policy through the loader's
  saver without publishing it, and restores both the file and the published policy afterward.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 </ul>

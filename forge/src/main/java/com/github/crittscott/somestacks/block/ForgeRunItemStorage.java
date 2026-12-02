@@ -9,7 +9,11 @@ import javax.annotation.Nonnull;
 public final class ForgeRunItemStorage implements IItemHandler {
     private final StackBlockEntity blockEntity;
 
-    /** Binds a native item-handler wrapper to one block whose current run is resolved on access. */
+    /**
+     * Binds a native item-handler wrapper to one block whose current run is resolved on access.
+     *
+     * @param blockEntity the stack block entity this handler is attached to
+     */
     public ForgeRunItemStorage(StackBlockEntity blockEntity) {
         this.blockEntity = blockEntity;
     }

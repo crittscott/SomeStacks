@@ -163,6 +163,12 @@ loadScripts(document, 'script');</script>
 <h3>measure</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ModelMeasurement.Result.html" title="class in com.github.crittscott.somestacks.client.measure">ModelMeasurement.Result</a></span>&nbsp;<span class="element-name">measure</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">Measures <code>stack</code> as the <code>3d</code> path draws it: the FIXED display context.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the nonempty stack to measure</dd>
+<dt>Returns:</dt>
+<dd>what was measured; on a model failure, not flat-projectable and with null bounds</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -172,6 +178,12 @@ loadScripts(document, 'script');</script>
 <div class="block">Measures <code>stack</code> as the <code>gui</code> path draws it: the GUI display context behind
  <a href="../ClientRenderPlatform.html#applyGuiCounterRotation(com.mojang.blaze3d.vertex.PoseStack)"><code>ClientRenderPlatform.applyGuiCounterRotation(com.mojang.blaze3d.vertex.PoseStack)</code></a>, so the fit accounts for the
  presentation.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the nonempty stack to measure</dd>
+<dt>Returns:</dt>
+<dd>what was measured; on a model failure, not flat-projectable and with null bounds</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -186,6 +198,10 @@ loadScripts(document, 'script');</script>
 <h3>setBackend</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setBackend</span><wbr><span class="parameters">(<a href="ModelMeasurement.Backend.html" title="interface in com.github.crittscott.somestacks.client.measure">ModelMeasurement.Backend</a>&nbsp;backend)</span></div>
 <div class="block">Installs the loader's part; each loader's client initializer calls this once.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>backend</code> - the loader's implementation</dd>
+</dl>
 </section>
 </li>
 </ul>

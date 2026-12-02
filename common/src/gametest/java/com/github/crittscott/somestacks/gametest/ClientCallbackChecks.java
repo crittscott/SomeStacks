@@ -22,12 +22,24 @@ public final class ClientCallbackChecks {
      */
     public record Result(
             boolean consumed, boolean reportsDenials, boolean blockDenied, boolean itemDenied) {
-        /** A callback that reports only whether it consumed the click. */
+        /**
+         * A callback that reports only whether it consumed the click.
+         *
+         * @param consumed whether the callback consumed the click
+         * @return a result whose {@code reportsDenials} and denial fields are false
+         */
         public static Result consumedOnly(boolean consumed) {
             return new Result(consumed, false, false, false);
         }
 
-        /** A callback that also reports separate block-use and item-use denial. */
+        /**
+         * A callback that also reports separate block-use and item-use denial.
+         *
+         * @param consumed whether the callback consumed the click
+         * @param blockDenied whether the callback denied block use
+         * @param itemDenied whether the callback denied item use
+         * @return a result whose {@code reportsDenials} is true
+         */
         public static Result withDenials(
                 boolean consumed, boolean blockDenied, boolean itemDenied) {
             return new Result(consumed, true, blockDenied, itemDenied);
@@ -43,6 +55,13 @@ public final class ClientCallbackChecks {
      * RenderOverrideChecks#measurementDrawsThroughTheItemRenderer}, which needs the client's item
      * renderer. A translated success/failure message reports the assertions; server GameTests
      * cannot exercise this client-only boundary.
+     *
+     * @param modifierDown whether the client's Stack Modifier is held; the check refuses to run
+     *     while it is
+     * @param callback invokes the loader's local block-use callback for a hand and the aimed hit
+     *     and returns what it reported
+     * @return 1 when every assertion passed, 0 when one failed or the check could not run; the
+     *     outcome is also shown to the player
      */
     public static int run(
             boolean modifierDown, BiFunction<InteractionHand, BlockHitResult, Result> callback) {

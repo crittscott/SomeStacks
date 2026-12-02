@@ -58,6 +58,9 @@ public final class RenderGalleryChecks {
      * minecraft} ingots, which fit one Bar Stack. Accepted jobs are drained through the generator's
      * tick entry point in this scenario; asynchronous construction is covered separately by the
      * queued-gallery test.
+     *
+     * @param helper the GameTest helper running this check
+     * @param player a loader fake player, moved onto the test structure, that runs the commands
      */
     // The player scope only restores the fake player and session state on close; the body never
     // reads it.
@@ -225,6 +228,8 @@ public final class RenderGalleryChecks {
      * To reproduce: enable galleries, run /ss deny item add minecraft:stone, then /ss gallery
      * minecraft on a clear site. The items read in id order and stone does not appear. Restore the
      * deny list afterward.
+     *
+     * @param helper the GameTest helper running this check
      */
     // Common GameTests run on both loaders; Fabric has no ForgeRegistries, so they read
     // the vanilla registry Forge 1.20.1 deprecates.
@@ -370,6 +375,9 @@ public final class RenderGalleryChecks {
      * gallery permission. Set gen_items with /ss gen item add, then run /ss gallery items on a
      * clear site. Watch construction proceed across ticks according to placements_per_tick and
      * inspect the eastward floor and northward rows.
+     *
+     * @param helper the GameTest helper running this check
+     * @param player a loader fake player, moved onto the test structure, that requests the gallery
      */
     public static void queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(
             GameTestHelper helper, ServerPlayer player) {

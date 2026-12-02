@@ -60,6 +60,8 @@ public final class UseFirstGameTests {
      *
      * <p>Internally the clicks run through vanilla's server block use with the probe item, whose
      * hook returns {@code SUCCESS} and would end each click before the stack's own use.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void claimedStackClicksSkipTheHeldItemsUseFirstHook(GameTestHelper helper) {
@@ -98,7 +100,11 @@ public final class UseFirstGameTests {
         helper.succeed();
     }
 
-    /** Registers the probe item in the test mod's namespace. */
+    /**
+     * Registers the probe item in the test mod's namespace.
+     *
+     * @param event the registry event; only its item registry phase registers the probe
+     */
     // Retain the 1.20.1 identifier constructor; Forge's removal warning concerns porting to 1.21.
     @SuppressWarnings("removal")
     @SubscribeEvent

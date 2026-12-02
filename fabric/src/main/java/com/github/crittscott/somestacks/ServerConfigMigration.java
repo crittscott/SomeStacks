@@ -39,6 +39,9 @@ public final class ServerConfigMigration {
      * Migrates {@code json} to {@code toml} and keeps the JSON as an archive. Nothing is migrated
      * when there is no JSON, or when a TOML file exists, which is authoritative.
      *
+     * @param json the legacy JSON policy file, which need not exist
+     * @param toml the TOML policy file to create from it
+     * @param defaults the values used for fields the JSON omits or holds malformed
      * @return false when the JSON remains unmigrated because it could not be read or the TOML could
      *     not be written; a warning naming the file has been logged
      */

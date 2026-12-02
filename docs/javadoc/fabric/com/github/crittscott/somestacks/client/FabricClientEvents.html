@@ -180,6 +180,15 @@ loadScripts(document, 'script');</script>
 <div class="block">Client side: hands a block click to <code>ClientGestures.blockClick(net.minecraft.world.entity.player.Player, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, boolean)</code>. <code>SUCCESS</code> for a
  claimed click suppresses local block and item use while Fabric still sends the block-use
  packet the server acts on.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player clicking the block</dd>
+<dd><code>level</code> - the level the click happens in; on the server side the click is passed through</dd>
+<dd><code>hand</code> - the hand Fabric is offering the click for; the gesture does not depend on it</dd>
+<dd><code>hit</code> - the clicked block, face, and hit location</dd>
+<dt>Returns:</dt>
+<dd><code>SUCCESS</code> when the client claims the click, otherwise <code>PASS</code></dd>
+</dl>
 </section>
 </li>
 </ul>

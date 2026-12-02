@@ -121,6 +121,13 @@ loadScripts(document, 'script');</script>
 <div class="block">Whether the model the item renderer draws for <code>model</code> in <code>context</code> reports
  itself 3-D. A loader seam because Forge's renderer may substitute another model for the
  display context, and the substitute is the one drawn.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>model</code> - the stack's item model, as <code>ItemRenderer.getModel</code> resolves it</dd>
+<dd><code>context</code> - the display context the item is drawn in</dd>
+<dt>Returns:</dt>
+<dd>true when the drawn model reports itself 3-D</dd>
+</dl>
 </section>
 </li>
 </ul>

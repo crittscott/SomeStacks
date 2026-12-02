@@ -53,6 +53,10 @@ public final class ClientGestureChecks {
      * item and on an ordinary block, including one beside a Singles Stack. Claimed clicks neither
      * empty a held bucket nor place a held block; unclaimed clicks keep ordinary use. Toggle
      * Permanent reserves modified clicks against deposit and placement.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory supplies the loader's test player, holding the given stack in its main
+     *     hand
      */
     public static void blockRulesRespectPrecedenceAndHands(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -144,6 +148,10 @@ public final class ClientGestureChecks {
      * eligible item and the Stack Modifier, click the top of an empty, a partly filled, and a full
      * Singles or Bar Stack, and of a full Storage Stack. The held item is never used locally; the
      * server deposits, or places the selected type above.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory supplies the loader's test player, holding the given stack in its main
+     *     hand
      */
     // The scope only restores gesture state and settings on close; the body never reads it.
     @SuppressWarnings("try")
@@ -190,6 +198,10 @@ public final class ClientGestureChecks {
      * block; then select Toggle Permanent and right-click a block without sneaking. Nothing is
      * eaten or drawn, on either loader. Release the modifier and the same clicks eat or draw as
      * usual. An off-hand item use is never claimed.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory supplies the loader's test player, holding the given stack in its main
+     *     hand
      */
     // The scope only restores gesture state and settings on close; the body never reads it.
     @SuppressWarnings("try")
@@ -237,6 +249,8 @@ public final class ClientGestureChecks {
      * at once. To reproduce in-game: cycle through every mode with the Stack Modifier at open air.
      * Then select Storage Stack, have an admin disable Storage Stack and reload: the hotbar shows
      * the next enabled mode, and the next modifier click places that type instead of doing nothing.
+     *
+     * @param helper the GameTest helper running this check
      */
     // The scope only restores gesture state and settings on close; the body never reads it.
     @SuppressWarnings("try")
@@ -298,6 +312,8 @@ public final class ClientGestureChecks {
      *
      * <p>That unchanged state is not resent is visible only to the packet sender, which this test
      * observes.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void gestureSyncSendsChangesAndResets(GameTestHelper helper) {
         try (GestureStateScope scope = new GestureStateScope()) {

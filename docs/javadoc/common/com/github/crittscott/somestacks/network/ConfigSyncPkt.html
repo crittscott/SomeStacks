@@ -97,7 +97,7 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;disabledMods)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Creates an instance of a <code>ConfigSyncPkt</code> record class.</div>
+<div class="block">Creates a snapshot holding unmodifiable copies of both namespace lists.</div>
 </div>
 </div>
 </section>
@@ -194,14 +194,14 @@ loadScripts(document, 'script');</script>
  boolean&nbsp;enableBar,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;disabledMods)</span></div>
-<div class="block">Creates an instance of a <code>ConfigSyncPkt</code> record class.</div>
+<div class="block">Creates a snapshot holding unmodifiable copies of both namespace lists.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>enableStack</code> - the value for the <code>enableStack</code> record component</dd>
-<dd><code>enableSingles</code> - the value for the <code>enableSingles</code> record component</dd>
-<dd><code>enableBar</code> - the value for the <code>enableBar</code> record component</dd>
-<dd><code>genMods</code> - the value for the <code>genMods</code> record component</dd>
-<dd><code>disabledMods</code> - the value for the <code>disabledMods</code> record component</dd>
+<dd><code>enableStack</code> - whether players may place Storage Stacks</dd>
+<dd><code>enableSingles</code> - whether players may place Singles Stacks</dd>
+<dd><code>enableBar</code> - whether players may place Bar Stacks</dd>
+<dd><code>genMods</code> - the mod ids the gallery <code>list</code> form builds</dd>
+<dd><code>disabledMods</code> - the namespaces whose items the server disables</dd>
 </dl>
 </section>
 </li>
@@ -218,6 +218,12 @@ loadScripts(document, 'script');</script>
 <h3>snapshot</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a></span>&nbsp;<span class="element-name">snapshot</span><wbr><span class="parameters">(<a href="../ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;settings)</span></div>
 <div class="block">Copies already prepared policy without changing it or emitting per-login diagnostics.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>settings</code> - the server's current validated settings</dd>
+<dt>Returns:</dt>
+<dd>the snapshot to send to clients</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -226,6 +232,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">encode</span><wbr><span class="parameters">(<a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&nbsp;packet,
  net.minecraft.network.FriendlyByteBuf&nbsp;buf)</span></div>
 <div class="block">Writes the three type flags, then each namespace list as a count and its entries.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>packet</code> - the snapshot to write</dd>
+<dd><code>buf</code> - the buffer to write into</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -233,6 +244,15 @@ loadScripts(document, 'script');</script>
 <h3>decode</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a></span>&nbsp;<span class="element-name">decode</span><wbr><span class="parameters">(net.minecraft.network.FriendlyByteBuf&nbsp;buf)</span></div>
 <div class="block">Validates the entire snapshot on the network thread before any client state is changed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>buf</code> - the buffer holding one encoded snapshot and nothing after it</dd>
+<dt>Returns:</dt>
+<dd>the decoded snapshot</dd>
+<dt>Throws:</dt>
+<dd><code>io.netty.handler.codec.DecoderException</code> - when a count or namespace is invalid, a namespace repeats, or bytes
+     remain after the snapshot</dd>
+</dl>
 </section>
 </li>
 <li>

@@ -213,6 +213,12 @@ loadScripts(document, 'script');</script>
 <h3>consumedOnly</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a></span>&nbsp;<span class="element-name">consumedOnly</span><wbr><span class="parameters">(boolean&nbsp;consumed)</span></div>
 <div class="block">A callback that reports only whether it consumed the click.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>consumed</code> - whether the callback consumed the click</dd>
+<dt>Returns:</dt>
+<dd>a result whose <code>reportsDenials</code> and denial fields are false</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -222,6 +228,14 @@ loadScripts(document, 'script');</script>
  boolean&nbsp;blockDenied,
  boolean&nbsp;itemDenied)</span></div>
 <div class="block">A callback that also reports separate block-use and item-use denial.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>consumed</code> - whether the callback consumed the click</dd>
+<dd><code>blockDenied</code> - whether the callback denied block use</dd>
+<dd><code>itemDenied</code> - whether the callback denied item use</dd>
+<dt>Returns:</dt>
+<dd>a result whose <code>reportsDenials</code> is true</dd>
+</dl>
 </section>
 </li>
 <li>

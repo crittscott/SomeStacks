@@ -45,6 +45,10 @@ public final class BarColumn extends StackRun<BarStackBE> {
     /**
      * Resolves the column containing {@code pos}, or {@code null} when that position holds no Bar
      * Stack or no server run resolves; see {@link StackBlockEntity#itemRun()}.
+     *
+     * @param level the level to look in
+     * @param pos any position in the column
+     * @return the cached column through {@code pos}, or {@code null} when there is none
      */
     @Nullable
     public static BarColumn at(Level level, BlockPos pos) {
@@ -92,7 +96,11 @@ public final class BarColumn extends StackRun<BarStackBE> {
         markDirtyAt(level, pos, BarColumn::at);
     }
 
-    /** The highest occupied position in the column, or -1 when it holds no bars. */
+    /**
+     * Finds the highest occupied position in the column.
+     *
+     * @return the flat slot index of the highest bar, or -1 when the column holds no bars
+     */
     public int topmostOccupied() {
         for (int flatSlot = totalSlots() - 1; flatSlot >= 0; flatSlot--) {
             if (!getSlot(flatSlot).isEmpty()) {

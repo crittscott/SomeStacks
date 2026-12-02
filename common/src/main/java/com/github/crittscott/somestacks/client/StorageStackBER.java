@@ -21,6 +21,11 @@ import net.minecraft.world.item.ItemStack;
 public class StorageStackBER implements BlockEntityRenderer<StorageStackBE> {
     private final BlockRenderDispatcher blockRenderer;
 
+    /**
+     * Creates the renderer, keeping the context's block renderer for {@code block} mode items.
+     *
+     * @param ctx the block entity renderer context supplied at registration
+     */
     public StorageStackBER(BlockEntityRendererProvider.Context ctx) {
         this.blockRenderer = ctx.getBlockRenderDispatcher();
     }

@@ -24,28 +24,37 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ForgeRegistry {
     private ForgeRegistry() {}
 
+    /** Deferred register for the mod's three stack blocks. */
     public static final DeferredRegister<Block> BLOCKS =
             DeferredRegister.create(ForgeRegistries.BLOCKS, SomeStacksCommon.MODID);
+
+    /** Deferred register for the block entity types of the three stack blocks. */
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, SomeStacksCommon.MODID);
+
+    /** Deferred register for the sound events named by {@link CommonRegistry.Sound}. */
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, SomeStacksCommon.MODID);
 
+    /** The Bar Stack block. */
     public static final RegistryObject<Block> BAR_STACK_BLOCK =
             BLOCKS.register(
                     CommonRegistry.BAR_STACK_BLOCK_ID,
                     () -> new BarStackBlock(BarStackBlock.properties()));
 
+    /** The Singles Stack block. */
     public static final RegistryObject<Block> SINGLES_STACK_BLOCK =
             BLOCKS.register(
                     CommonRegistry.SINGLES_STACK_BLOCK_ID,
                     () -> new SinglesStackBlock(SinglesStackBlock.properties()));
 
+    /** The Storage Stack block. */
     public static final RegistryObject<Block> STORAGE_STACK_BLOCK =
             BLOCKS.register(
                     CommonRegistry.STORAGE_STACK_BLOCK_ID,
                     () -> new StorageStackBlock(StorageStackBlock.properties()));
 
+    /** Block entity type of {@link #BAR_STACK_BLOCK}. */
     public static final RegistryObject<BlockEntityType<BarStackBE>> BAR_STACK_BE =
             BLOCK_ENTITIES.register(
                     CommonRegistry.BAR_STACK_BE_ID,
@@ -53,6 +62,7 @@ public final class ForgeRegistry {
                             BlockEntityType.Builder.of(BarStackBE::new, BAR_STACK_BLOCK.get())
                                     .build(null));
 
+    /** Block entity type of {@link #SINGLES_STACK_BLOCK}. */
     public static final RegistryObject<BlockEntityType<SinglesStackBE>> SINGLES_STACK_BE =
             BLOCK_ENTITIES.register(
                     CommonRegistry.SINGLES_STACK_BE_ID,
@@ -61,6 +71,7 @@ public final class ForgeRegistry {
                                             SinglesStackBE::new, SINGLES_STACK_BLOCK.get())
                                     .build(null));
 
+    /** Block entity type of {@link #STORAGE_STACK_BLOCK}. */
     public static final RegistryObject<BlockEntityType<StorageStackBE>> STORAGE_STACK_BE =
             BLOCK_ENTITIES.register(
                     CommonRegistry.STORAGE_STACK_BE_ID,
@@ -87,6 +98,8 @@ public final class ForgeRegistry {
     /**
      * Subscribes the block, block entity type, and sound event registers to the mod bus, where
      * Forge registers their entries later. Runs once from the mod constructor.
+     *
+     * @param modBus the mod's own event bus
      */
     public static void init(IEventBus modBus) {
         BLOCKS.register(modBus);

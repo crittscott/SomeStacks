@@ -33,6 +33,10 @@ public final class SinglesColumn extends StackRun<SinglesStackBE> {
     /**
      * Resolves the column containing {@code pos}, or {@code null} when that position holds no
      * Singles Stack or no server run resolves; see {@link StackBlockEntity#itemRun()}.
+     *
+     * @param level the level to look in
+     * @param pos any position in the column
+     * @return the cached column through {@code pos}, or {@code null} when there is none
      */
     @Nullable
     public static SinglesColumn at(Level level, BlockPos pos) {

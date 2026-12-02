@@ -44,6 +44,10 @@ public final class NetworkPolicyChecks {
      * enable flag or a gallery/mod-deny namespace. Only the latter changes synchronize client
      * policy. Repeating /ss reload with unchanged values sends no policy packet. The callback
      * counts here distinguish an absent update from an update whose contents look unchanged.
+     *
+     * @param helper the GameTest helper running this check
+     * @throws ReflectiveOperationException if the check cannot read or replace {@code
+     *     ServerConfig}'s private client-sync callback
      */
     public static void publicationSyncsOnlyChangedClientPolicy(GameTestHelper helper)
             throws ReflectiveOperationException {
@@ -110,6 +114,9 @@ public final class NetworkPolicyChecks {
      * can. Deny the minecraft mod and both paths refuse it. Existing contents remain extractable.
      * Bar-tagged items go to Bar and Storage, never Singles, including when the exact-item deny
      * list excludes them only for players. This fixture also checks empty inputs for every type.
+     *
+     * @param helper the GameTest helper running this check
+     * @param player a loader fake player whose deposits are checked against the deny lists
      */
     public static void admissionSeparatesPlayersAutomationAndTypes(
             GameTestHelper helper, ServerPlayer player) {
@@ -170,6 +177,8 @@ public final class NetworkPolicyChecks {
      * disable_mods, then reload and inspect both lists. Valid names are lowercased and unique.
      * Reload a list containing 257 distinct names or a valid 257-character name: the previous
      * complete policy stays active. Adding a 257th namespace by command fails without saving it.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void namespacePolicyIsPreparedAndBounded(GameTestHelper helper) {
         ServerConfig.Settings before = ServerConfig.settings();
@@ -253,6 +262,8 @@ public final class NetworkPolicyChecks {
      * injects malformed wire data and checks the maximum legal payload, which ordinary UI cannot
      * send. Applying a snapshot here may also move the client's selected mode off a disabled type;
      * {@link ClientGestureChecks} owns those mode assertions.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void policyPacketsValidateBeforePublication(GameTestHelper helper) {
         ConfigSyncPkt previous = ClientServerSettings.snapshot();
@@ -326,6 +337,8 @@ public final class NetworkPolicyChecks {
      * wire id, and an unknown id or a truncated packet is rejected on the network thread before any
      * gesture state changes. The id table is written out here rather than read from {@link
      * StackMode}, so reordering the enum cannot change it unnoticed.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void gestureStatePacketValidatesOnDecode(GameTestHelper helper) {
         Map<StackMode, Integer> wireIds =

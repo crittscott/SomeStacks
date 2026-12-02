@@ -98,7 +98,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>protected final <a href="../util/StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a></code></div>
 <div class="col-second even-row-color"><code><a href="#items" class="member-name-link">items</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">This block's own slots, one per cell.</div>
+</div>
 </div>
 <div class="inherited-list">
 <h3 id="fields-inherited-from-class-net.minecraft.world.level.block.entity.BlockEntity">Fields inherited from class&nbsp;net.minecraft.world.level.block.entity.BlockEntity</h3>
@@ -338,6 +340,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="items">
 <h3>items</h3>
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="../util/StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a></span>&nbsp;<span class="element-name">items</span></div>
+<div class="block">This block's own slots, one per cell. Changes mark the entity for saving, refresh the
+ comparator contribution and cached shape, and schedule publication unless a batch is open.</div>
 </section>
 </li>
 </ul>
@@ -356,6 +360,13 @@ loadScripts(document, 'script');</script>
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
  int&nbsp;slots)</span></div>
 <div class="block">Creates local storage with subtype admission and a deferred publication callback.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>type</code> - the registered block entity type of the subclass</dd>
+<dd><code>pos</code> - the block's position</dd>
+<dd><code>state</code> - the block state at that position</dd>
+<dd><code>slots</code> - the number of local cells</dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -372,6 +383,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public abstract</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">admits</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">New-item admission for players' and automation's insertions alike, excluding support and
  growth feasibility; saved contents and internal moves bypass this check.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the item offered; not changed</dd>
+<dt>Returns:</dt>
+<dd>whether this stack type may take the item</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -379,6 +396,12 @@ loadScripts(document, 'script');</script>
 <h3>cellBox</h3>
 <div class="member-signature"><span class="modifiers">protected abstract</span>&nbsp;<span class="return-type">net.minecraft.world.phys.AABB</span>&nbsp;<span class="element-name">cellBox</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
 <div class="block">Block-local box of one cell at this block's current layout.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the local cell index</dd>
+<dt>Returns:</dt>
+<dd>the cell's box in block-local coordinates</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -387,6 +410,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">acceptsDepositAlong</span><wbr><span class="parameters">(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</span></div>
 <div class="block">Whether a player's deposit along <code>ray</code> has somewhere to go in this block: the cell the
  ray targets takes an item. A top-face click that has none places a new block above instead.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>ray</code> - the player's view ray</dd>
+<dt>Returns:</dt>
+<dd>whether the targeted cell can take a deposit</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -395,6 +424,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">canDepositAt</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
 <div class="block">Whether cell <code>index</code> takes one deposited item now, admission aside: here, that it is
  empty. A type whose cells rest on one another adds its support rule.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the local cell index</dd>
+<dt>Returns:</dt>
+<dd>whether the cell can take one item now</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -406,6 +441,9 @@ loadScripts(document, 'script');</script>
  and the item is admitted. Refuses rather than redirecting the item elsewhere, so a caller
  walking cells from the bottom fills the supported ones in order.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the local cell index to fill</dd>
+<dd><code>fromHand</code> - the stack to take one item from</dd>
 <dt>Returns:</dt>
 <dd>whether the item moved; the hand shrinks by one only then</dd>
 </dl>
@@ -421,6 +459,10 @@ loadScripts(document, 'script');</script>
  ray targets; see <a href="#depositAt(int,net.minecraft.world.item.ItemStack)"><code>depositAt(int, net.minecraft.world.item.ItemStack)</code></a>. Admission, support, and any growth are checked here; the
  caller has already applied the player's item policy.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>ray</code> - the player's view ray, which picks the cell</dd>
+<dd><code>fromHand</code> - the stack in the player's hand</dd>
+<dd><code>player</code> - the depositing player, responsible for any block the deposit creates</dd>
 <dt>Returns:</dt>
 <dd>how many items moved; <code>fromHand</code> shrinks by that many</dd>
 </dl>
@@ -435,6 +477,10 @@ loadScripts(document, 'script');</script>
 <div class="block">A player's extraction from cell <code>index</code> into a main hand holding <code>hand</code>, taking
  only what that hand can accept and charging any cleanup to <code>player</code>.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the local cell index to take from</dd>
+<dd><code>hand</code> - the stack now in the player's main hand; not changed</dd>
+<dd><code>player</code> - the extracting player</dd>
 <dt>Returns:</dt>
 <dd>what was taken, or empty when nothing moved</dd>
 </dl>
@@ -445,6 +491,12 @@ loadScripts(document, 'script');</script>
 <h3>resolveRun</h3>
 <div class="member-signature"><span class="modifiers">protected abstract</span>&nbsp;<span class="return-type"><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;?&gt;</span>&nbsp;<span class="element-name">resolveRun</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;serverLevel)</span></div>
 <div class="block">Resolves the server run without consulting this entity's per-tick cache.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>serverLevel</code> - the level this block is in</dd>
+<dt>Returns:</dt>
+<dd>the freshly walked run containing this block</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -452,6 +504,12 @@ loadScripts(document, 'script');</script>
 <h3>depositTarget</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">depositTarget</span><wbr><span class="parameters">(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</span></div>
 <div class="block">The cell a deposit along <code>ray</code> targets; see <a href="../util/ViewRay.html#depositTarget(net.minecraft.core.BlockPos,int,java.util.function.IntFunction,java.util.function.IntPredicate)"><code>ViewRay.depositTarget(net.minecraft.core.BlockPos, int, java.util.function.IntFunction&lt;net.minecraft.world.phys.AABB&gt;, java.util.function.IntPredicate)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>ray</code> - the player's view ray</dd>
+<dt>Returns:</dt>
+<dd>the local cell index, or -1 when there is no target</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -459,6 +517,12 @@ loadScripts(document, 'script');</script>
 <h3>extractionTarget</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">extractionTarget</span><wbr><span class="parameters">(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</span></div>
 <div class="block">The cell a player's extraction along <code>ray</code> takes from, or -1 on a miss.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>ray</code> - the player's view ray</dd>
+<dt>Returns:</dt>
+<dd>the nearest occupied local cell index along the ray, or -1</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -466,6 +530,12 @@ loadScripts(document, 'script');</script>
 <h3>isOccupied</h3>
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isOccupied</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
 <div class="block">Whether local cell <code>index</code> holds anything.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the local cell index</dd>
+<dt>Returns:</dt>
+<dd>whether the cell is not empty</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -475,6 +545,10 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;?&gt;</span>&nbsp;<span class="element-name">itemRun</span>()</div>
 <div class="block">Current server run, or null on the client or when the entity is removed. Client levels never
  resolve a run: it is server state, and its bounds come from the server config.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the run cached for this tick, resolved now if needed, or null</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -482,6 +556,10 @@ loadScripts(document, 'script');</script>
 <h3>advertisedItemSlots</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">advertisedItemSlots</span>()</div>
 <div class="block">Run positions including headroom, or local slots when no server run is available.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the number of positions automation may address through this block</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -491,6 +569,12 @@ loadScripts(document, 'script');</script>
 <div class="block">Contents at an advertised position: the run's slot when a server run resolves, otherwise this
  block's own local slot, and empty for headroom or a position outside either. Every loader
  adapter reads positions through this.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the advertised position, flat across the run when one resolves</dd>
+<dt>Returns:</dt>
+<dd>the stack at that position, which callers must not modify, or an empty stack</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -499,6 +583,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">slotLimit</span>()</div>
 <div class="block">Per-position capacity before the item's own stack limit. A limit of one marks a structural
  stack, whose every position holds a single item.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the most items one position may hold</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -507,6 +595,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">loadStackData</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;tag)</span></div>
 <div class="block">Loads subtype metadata and derived state after inventory replacement, without publication.
  Client data has already passed <a href="#isValidClientStackData(net.minecraft.nbt.CompoundTag)"><code>isValidClientStackData(CompoundTag)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>tag</code> - the saved or update tag being loaded</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -514,6 +606,12 @@ loadScripts(document, 'script');</script>
 <h3>isValidClientStackData</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isValidClientStackData</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;tag)</span></div>
 <div class="block">Checks type-specific update data before inventory or metadata is changed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>tag</code> - the client update tag</dd>
+<dt>Returns:</dt>
+<dd>whether the subtype metadata in <code>tag</code> is well formed; true by default</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -522,6 +620,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">saveStackData</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;tag)</span></div>
 <div class="block">Adds subtype metadata to both disk saves and client update tags; private fields are removed
  in <a href="#stripServerOnlyUpdateData(net.minecraft.nbt.CompoundTag)"><code>stripServerOnlyUpdateData(CompoundTag)</code></a> before transmission.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>tag</code> - the tag being written</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -529,6 +631,10 @@ loadScripts(document, 'script');</script>
 <h3>stripServerOnlyUpdateData</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">stripServerOnlyUpdateData</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;tag)</span></div>
 <div class="block">Removes server-only state before a saved tag is sent as a client update.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>tag</code> - the update tag, already holding the saved data</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -536,6 +642,10 @@ loadScripts(document, 'script');</script>
 <h3>isEmpty</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isEmpty</span>()</div>
 <div class="block">Whether all local slots are empty.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true when no local slot holds anything</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -545,6 +655,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Returns the occupied-cell shape at the current layout rotation, rebuilding it only after
  contents, a load, or rotation invalidates the cache. Shape queries occur frequently enough
  that they must not rebuild it unconditionally.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the union of the occupied cells' boxes, empty when no cell is occupied</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -552,6 +666,10 @@ loadScripts(document, 'script');</script>
 <h3>getItems</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="../util/StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a></span>&nbsp;<span class="element-name">getItems</span>()</div>
 <div class="block">Mutable block-local storage; indices exclude all other blocks in the run.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>this block's own slots</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -560,6 +678,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getRotation</span>()</div>
 <div class="block">The block's layout rotation in the grid's counterclockwise quarter turns, read from its
  horizontal facing so structure rotation and mirroring turn the layout with the block.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the rotation, 0 to 3; 0 for a block without a facing</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -568,6 +690,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setRotation</span><wbr><span class="parameters">(int&nbsp;rotation)</span></div>
 <div class="block">Changes a server block's facing; the block-state update performs client synchronization. Only
  Storage and Singles blocks, which have a facing, are rotated.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>rotation</code> - the new layout rotation in counterclockwise quarter turns; any integer,
+     reduced modulo a full turn</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -591,6 +718,10 @@ loadScripts(document, 'script');</script>
 <h3>isBatching</h3>
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isBatching</span>()</div>
 <div class="block">Whether a local mutation batch is active.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true while at least one batch is open</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -629,6 +760,12 @@ loadScripts(document, 'script');</script>
 <div class="block">Applies a server update only with the current data version, a well-formed inventory without
  recovery data, and valid subtype metadata. Unrelated keys are ignored; a rejected tag changes
  nothing.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>tag</code> - the update tag from the server</dd>
+<dt>Returns:</dt>
+<dd>whether the update was applied</dd>
+</dl>
 </section>
 </li>
 <li>

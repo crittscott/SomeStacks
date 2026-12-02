@@ -65,6 +65,8 @@ public final class StoragePileChecks {
      * <p>The fixture seeds the slots directly in the removal tick, so it also checks that an edit
      * still pending at the removal is published at the upper pile's new base. Its contents carry a
      * per-run tag so drops from other tests are excluded.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void middleRemovalSettlesAndPublishesBothSurvivingPiles(GameTestHelper helper) {
         String marker = UUID.randomUUID().toString();
@@ -221,6 +223,8 @@ public final class StoragePileChecks {
      * <p>The nearest real-trigger check is {@link #fullPileGrowsByOneBlock}. To see the visible
      * part, V-deposit 60 stone into Storage, then eight more in Survival: all eight leave the hand,
      * and one full stack and a four-item remainder occupy the pile.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void depositFillsCompatiblePartialBeforeEmptySlot(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
@@ -241,6 +245,10 @@ public final class StoragePileChecks {
      * full dirt stacks, and leave replaceable, unobstructed space above. Select Storage and
      * V-deposit one stone into its side. A second Storage block appears and stores it; the hand is
      * emptied in Survival.
+     *
+     * @param helper the GameTest helper running this check
+     * @param factory supplies the loader's test player, holding the given stack in its main hand
+     * @param click the loader's server block-use click
      */
     public static void fullPileGrowsByOneBlock(
             GameTestHelper helper,
@@ -275,6 +283,10 @@ public final class StoragePileChecks {
      * To reproduce: build a two-block Storage pile, give its base one redstone-torch turn and its
      * top block three, fill both blocks with full dirt stacks, then select Storage and V-deposit
      * one stone into the base. The new third block shows the base's layout, not the top block's.
+     *
+     * @param helper the GameTest helper running this check
+     * @param factory supplies the loader's test player, holding the given stack in its main hand
+     * @param click the loader's server block-use click
      */
     public static void grownBlockTakesTheBaseFacing(
             GameTestHelper helper,
@@ -287,6 +299,10 @@ public final class StoragePileChecks {
     /**
      * The scenario of {@link #grownBlockTakesTheBaseFacing} without its success call, for a loader
      * wrapper that asserts more about the same growth afterward.
+     *
+     * @param helper the GameTest helper running this check
+     * @param factory supplies the loader's test player, holding the given stack in its main hand
+     * @param click the loader's server block-use click
      */
     public static void growThreeBlockPileFromRotatedBase(
             GameTestHelper helper,
@@ -330,6 +346,9 @@ public final class StoragePileChecks {
      * To reproduce: fill a Storage block in Survival, switch to Adventure, and V-deposit again.
      * Existing room accepts items, but a full pile cannot grow and rejected items stay in hand.
      * Switch back to Survival or Creative to permit growth. Automation can still grow the pile.
+     *
+     * @param helper the GameTest helper running this check
+     * @param player a loader fake player whose build abilities the check changes and then restores
      */
     public static void growthRequiresBuildPermission(GameTestHelper helper, ServerPlayer player) {
         boolean mayBuild = player.getAbilities().mayBuild;
@@ -381,6 +400,8 @@ public final class StoragePileChecks {
      * overhanging pile. New joins inherit the adjacent facing and permanence. Water placement keeps
      * waterlogging. A /setblock with an explicit facing keeps that facing even beside another pile.
      * The fixture also checks that a gap between different facings prefers the block below.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void placementChoosesFacingBeforeJoining(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -460,6 +481,8 @@ public final class StoragePileChecks {
      * settlement, matching tags merge into legal stacks, distinct tags stay separate, and occupied
      * cells pack toward the base in that order. The test's initial gaps require direct fixture
      * writes; source counts and independent output NBT are internal ownership checks.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void settleConsolidatesExactIdentityAndPacksDown(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
@@ -526,6 +549,8 @@ public final class StoragePileChecks {
      * seven, and Beta keeps its own cell of two. The test seeds the separated cells directly; that
      * each written cell holds its own stack, and that the already-settled dirt cell is not
      * rewritten, are internal ownership checks.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void settleMergesOnlyIdenticalNames(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
@@ -567,6 +592,10 @@ public final class StoragePileChecks {
      * stone cell with an empty hand. The stone enters the hand, and after the scheduled block
      * update the remaining dirt packs into the base slot. The test directly seeds the initial order
      * and waits two ticks.
+     *
+     * @param helper the GameTest helper running this check
+     * @param factory supplies the loader's test player, holding the given stack in its main hand
+     * @param click the loader's server block-use click
      */
     public static void extractionSettlesOnScheduledBlockTick(
             GameTestHelper helper,
@@ -609,6 +638,8 @@ public final class StoragePileChecks {
      * settlement, the temporary pile disappears while the permanent pile remains empty. The
      * automated fixture starts with empty blocks, invokes settlement directly, and checks that the
      * removed pile reports zero fill and signal and accepts a cleanup request without a base.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void emptyTemporaryPileDisappearsButPermanentPileRemains(GameTestHelper helper) {
         StorageStackBE temporary = placeStorage(helper, ORIGIN);
@@ -644,6 +675,8 @@ public final class StoragePileChecks {
      * <p>To reproduce: create a permanent two-block Storage pile by filling until it grows, then
      * toggling permanence. Extract until exactly 27 full stacks remain, which settle into the lower
      * block. Put outward-facing comparators beside both blocks on solid supports; both output 8.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void comparatorReadsTheWholePileFromEveryBlock(GameTestHelper helper) {
         StorageStackBE lower = placeStorage(helper, ORIGIN);
@@ -668,6 +701,8 @@ public final class StoragePileChecks {
      * toggle permanence, remove the support, and use /setblock to place
      * somestacks:storage_stack_block below it. Ordinary item deposits do not create the test's
      * empty new base.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void ordinaryPlacementBelowPermanentPileRepairsDerivedState(
             GameTestHelper helper) {
@@ -765,6 +800,10 @@ public final class StoragePileChecks {
      * <p>To check manually, use slot-addressing automation to insert into an empty Storage slot,
      * then observe the next settlement pack its contents toward the base. Precise pre-tick
      * placement and dry-run results require an automation probe.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
      */
     public static void capabilityInsertionAnswersForTheSlotItIsGiven(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
@@ -818,6 +857,10 @@ public final class StoragePileChecks {
      * one, and put solid stone directly above. Offer four stone through automation to first
      * headroom slot 27. All four are refused and the obstruction remains. A simulated offer must
      * report the same refusal without modifying input.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
      */
     public static void obstructionPreventsGrowthAndSimulationReportsNoRoom(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
@@ -857,6 +900,10 @@ public final class StoragePileChecks {
      *
      * <p>To reproduce visibly, make a permanent two-block Storage pile, leave twelve stone stored,
      * and attach machines at different heights. Both access the same inventory and capacity.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
      */
     public static void capabilityFromEveryBlockAddressesTheSamePile(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {

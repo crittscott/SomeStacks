@@ -48,6 +48,8 @@ public final class ProtectionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link WorldEditChecks#placementGrowthAndCleanupNotify}; see that
      * method for the scenario and manual check.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void placementGrowthAndCleanupNotify(GameTestHelper helper) {
@@ -55,19 +57,31 @@ public final class ProtectionGameTests implements FabricGameTest {
                 helper, FakePlayer.get(helper.getLevel()), FabricGameTestSupport::click);
     }
 
-    /** Loader entry point for {@link WorldEditChecks#automationUsesSharedIdentity}. */
+    /**
+     * Loader entry point for {@link WorldEditChecks#automationUsesSharedIdentity}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void automationUsesSharedIdentity(GameTestHelper helper) {
         WorldEditChecks.automationUsesSharedIdentity(helper);
     }
 
-    /** Loader entry point for {@link WorldEditChecks#cleanupOfWaterloggedStackKeepsTheWater}. */
+    /**
+     * Loader entry point for {@link WorldEditChecks#cleanupOfWaterloggedStackKeepsTheWater}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void cleanupOfWaterloggedStackKeepsTheWater(GameTestHelper helper) {
         WorldEditChecks.cleanupOfWaterloggedStackKeepsTheWater(helper);
     }
 
-    /** Loader entry point for {@link WorldEditChecks#playerCausedCleanupCarriesThePlayer}. */
+    /**
+     * Loader entry point for {@link WorldEditChecks#playerCausedCleanupCarriesThePlayer}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void playerCausedCleanupCarriesThePlayer(GameTestHelper helper) {
         WorldEditChecks.playerCausedCleanupCarriesThePlayer(
@@ -76,6 +90,8 @@ public final class ProtectionGameTests implements FabricGameTest {
 
     /**
      * Loader entry point for {@link WorldEditChecks#breakingAStackChargesItsCleanupToTheBreaker}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void breakingAStackChargesItsCleanupToTheBreaker(GameTestHelper helper) {
@@ -86,6 +102,8 @@ public final class ProtectionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link
      * WorldEditChecks#checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight(GameTestHelper helper) {
@@ -95,6 +113,8 @@ public final class ProtectionGameTests implements FabricGameTest {
 
     /**
      * Loader entry point for {@link WorldEditChecks#checkedPlacementRejectsAnObstructingEntity}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void checkedPlacementRejectsAnObstructingEntity(GameTestHelper helper) {
@@ -105,6 +125,8 @@ public final class ProtectionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link
      * WorldEditChecks#creativeDepositFillsTheStackWithoutSpendingTheHand}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void creativeDepositFillsTheStackWithoutSpendingTheHand(GameTestHelper helper) {
@@ -112,7 +134,11 @@ public final class ProtectionGameTests implements FabricGameTest {
                 helper, FabricGameTestSupport.players(helper), FabricGameTestSupport::click);
     }
 
-    /** Loader entry point for {@link WorldEditChecks#placementIntoWaterKeepsTheWater}. */
+    /**
+     * Loader entry point for {@link WorldEditChecks#placementIntoWaterKeepsTheWater}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void placementIntoWaterKeepsTheWater(GameTestHelper helper) {
         WorldEditChecks.placementIntoWaterKeepsTheWater(
@@ -122,6 +148,8 @@ public final class ProtectionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link
      * WorldEditChecks#storageGrowthAnswersToProtectionInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void storageGrowthAnswersToProtectionInSimulationAndCommit(GameTestHelper helper) {
@@ -132,6 +160,8 @@ public final class ProtectionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link
      * WorldEditChecks#singlesGrowthAnswersToProtectionInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void singlesGrowthAnswersToProtectionInSimulationAndCommit(GameTestHelper helper) {
@@ -142,6 +172,8 @@ public final class ProtectionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link
      * WorldEditChecks#barGrowthAnswersToProtectionInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void barGrowthAnswersToProtectionInSimulationAndCommit(GameTestHelper helper) {
@@ -152,6 +184,8 @@ public final class ProtectionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link
      * WorldEditChecks#storageGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void storageGrowthRejectsAnObstructingEntityInSimulationAndCommit(
@@ -163,6 +197,8 @@ public final class ProtectionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link
      * WorldEditChecks#singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit(
@@ -174,6 +210,8 @@ public final class ProtectionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link
      * WorldEditChecks#barGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void barGrowthRejectsAnObstructingEntityInSimulationAndCommit(GameTestHelper helper) {
@@ -184,6 +222,8 @@ public final class ProtectionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link
      * WorldEditChecks#completedShapesDistinguishOccupiedCellsFromEmptySpace}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void completedShapesDistinguishOccupiedCellsFromEmptySpace(GameTestHelper helper) {
@@ -242,6 +282,8 @@ public final class ProtectionGameTests implements FabricGameTest {
      * method for the scenario and manual check. The denial is this class's default-phase {@code
      * UseBlockCallback} veto, which returns {@code FAIL} for the fixture player at the gesture's
      * block, so it runs before the mod's own late-phase callback, as a protection mod's would.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void blockUseDenialFreezesStackGestures(GameTestHelper helper) {
@@ -269,6 +311,8 @@ public final class ProtectionGameTests implements FabricGameTest {
      * stays on veto; Fabric listeners receive BEFORE/CANCELED or BEFORE/AFTER with the [SomeStacks]
      * fake player and original block entity. A nearby sculk sensor receives only the accepted
      * destruction vibration.
+     *
+     * @param helper the GameTest helper running this test
      */
     // PMD.UnusedAssignment: the fixture fields assigned here are read by the registered fixture
     // callbacks during the click or removal, which PMD's flow analysis cannot see.
@@ -335,6 +379,8 @@ public final class ProtectionGameTests implements FabricGameTest {
      * InteractionChecks#settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused}; see that method for the
      * scenario and manual check. The refusal is this class's {@code PlayerBlockBreakEvents.BEFORE}
      * fixture, which returns false at the refused position.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(GameTestHelper helper) {
@@ -347,6 +393,8 @@ public final class ProtectionGameTests implements FabricGameTest {
      * Loader entry point for {@link InteractionChecks#refusedRemovalStillLetsTheBarsAboveComeDown};
      * see that method for the scenario and manual check. The refusal is this class's {@code
      * PlayerBlockBreakEvents.BEFORE} fixture, which returns false at the refused position.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void refusedRemovalStillLetsTheBarsAboveComeDown(GameTestHelper helper) {
@@ -363,6 +411,8 @@ public final class ProtectionGameTests implements FabricGameTest {
      * Loader entry point for {@link
      * InteractionChecks#adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction}; see
      * that method for the scenario and manual check.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
@@ -375,6 +425,8 @@ public final class ProtectionGameTests implements FabricGameTest {
      * Loader entry point for {@link
      * InteractionChecks#adventureExtractionLeavesTheEmptiedBlockStanding}; see that method for the
      * scenario and manual check.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void adventureExtractionLeavesTheEmptiedBlockStanding(GameTestHelper helper) {
@@ -413,6 +465,8 @@ public final class ProtectionGameTests implements FabricGameTest {
      * To reproduce: with a protection or logging mod listening to Fabric block breaks, extract the
      * last bar from a Bar Stack. The removal reaches BEFORE and AFTER as the extracting player,
      * with the original block state and block entity.
+     *
+     * @param helper the GameTest helper running this test
      */
     // PMD.UnusedAssignment: the fixture fields assigned here are read by the registered fixture
     // callbacks during the click or removal, which PMD's flow analysis cannot see.
@@ -465,6 +519,8 @@ public final class ProtectionGameTests implements FabricGameTest {
      * block, then only at the destination, then at neither. Only the last configuration deposits;
      * loader-exact callback vetoes require a test listener if the protection mod lacks separate
      * rules.
+     *
+     * @param helper the GameTest helper running this test
      */
     // The player scope only restores the fake player and session state on close; the body never
     // reads it. PMD.UnusedAssignment: the fixture fields assigned here are read by the registered

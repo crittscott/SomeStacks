@@ -163,6 +163,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">claimRotationSound</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
 <div class="block">Claims this player's rotation-sound allowance, returning false while the previous rotation
  sound is still within the pacing interval; the rotation itself has already happened.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player whose rotation would play the sound</dd>
+<dt>Returns:</dt>
+<dd>true when the sound may play now, and the claim is recorded at the current game time;
+     false while the previous sound is within the interval</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -177,6 +184,10 @@ loadScripts(document, 'script');</script>
 <h3>clearRotationSoundPacing</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clearRotationSoundPacing</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerId)</span></div>
 <div class="block">Forgets one player's rotation-sound pacing.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>playerId</code> - the UUID of the player whose pacing is forgotten</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -189,6 +200,13 @@ loadScripts(document, 'script');</script>
 <div class="block">Handles a vanilla use call on an existing stack block. Vanilla has already refused the call
  for a spectator and outside world border and spawn protection before the block's use method
  runs.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player using the stack</dd>
+<dd><code>hand</code> - the hand vanilla's use call is for; only the main hand acts</dd>
+<dd><code>hit</code> - the clicked point, face, and position on the stack block</dd>
+<dd><code>clickedType</code> - the type of the clicked stack block</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -205,6 +223,16 @@ loadScripts(document, 'script');</script>
  itemAllowed</code> carry earlier listeners' verdicts on block and item use; either false refuses.
  The loader events fire before vanilla's own spectator gate, so it and world border and spawn
  protection are checked here. Returns whether a gesture claimed the click.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player clicking</dd>
+<dd><code>hand</code> - the hand the click is for; only the main hand acts</dd>
+<dd><code>hit</code> - the clicked point, face, and position</dd>
+<dd><code>blockAllowed</code> - false when an earlier listener denied block use</dd>
+<dd><code>itemAllowed</code> - false when an earlier listener denied item use</dd>
+<dt>Returns:</dt>
+<dd>true when a gesture claimed the click, whether or not its edit then succeeded</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -214,6 +242,13 @@ loadScripts(document, 'script');</script>
  net.minecraft.world.InteractionHand&nbsp;hand)</span></div>
 <div class="block">Whether the Stack Modifier claims a main-hand item use that reached the server; see <a href="../util/StackGestures.html#modifierClaimsItemUse(net.minecraft.world.InteractionHand,boolean)"><code>StackGestures.modifierClaimsItemUse(net.minecraft.world.InteractionHand, boolean)</code></a>. The client claims the same uses locally but may still
  deliver the ordinary use-item packet.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player using the item</dd>
+<dd><code>hand</code> - the hand the item use is for</dd>
+<dt>Returns:</dt>
+<dd>true when the use is a main-hand use with the player's reported modifier down</dd>
+</dl>
 </section>
 </li>
 </ul>

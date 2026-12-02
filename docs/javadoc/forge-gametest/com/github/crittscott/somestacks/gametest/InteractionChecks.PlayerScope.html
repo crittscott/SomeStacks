@@ -100,7 +100,9 @@ implements <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>final net.minecraft.server.level.ServerPlayer</code></div>
 <div class="col-second even-row-color"><code><a href="#player" class="member-name-link">player</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The player this scope restores on close.</div>
+</div>
 </div>
 </section>
 </li>
@@ -113,7 +115,11 @@ implements <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.minecraft.server.level.ServerPlayer)" class="member-name-link">PlayerScope</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Records <code>player</code>'s position, rotation, sneaking, creative building, and off-hand
+ item for <a href="#close()"><code>close()</code></a>, then releases sneaking, turns off creative building, and clears
+ its gesture state and rotation-sound pacing.</div>
+</div>
 </div>
 </section>
 </li>
@@ -152,6 +158,7 @@ implements <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base
 <section class="detail" id="player">
 <h3>player</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">net.minecraft.server.level.ServerPlayer</span>&nbsp;<span class="element-name">player</span></div>
+<div class="block">The player this scope restores on close.</div>
 </section>
 </li>
 </ul>
@@ -166,6 +173,13 @@ implements <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base
 <section class="detail" id="&lt;init&gt;(net.minecraft.server.level.ServerPlayer)">
 <h3>PlayerScope</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">PlayerScope</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
+<div class="block">Records <code>player</code>'s position, rotation, sneaking, creative building, and off-hand
+ item for <a href="#close()"><code>close()</code></a>, then releases sneaking, turns off creative building, and clears
+ its gesture state and rotation-sound pacing.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the loader's test player the scenario uses</dd>
+</dl>
 </section>
 </li>
 </ul>

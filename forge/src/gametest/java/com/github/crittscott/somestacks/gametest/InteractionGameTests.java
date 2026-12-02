@@ -27,6 +27,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link InteractionChecks#depositExtractAndPlacement}; see that method
      * for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void depositExtractAndPlacement(GameTestHelper helper) {
@@ -37,6 +39,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link InteractionChecks#extractionFollowsHitPoint}; see that method
      * for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void extractionFollowsHitPoint(GameTestHelper helper) {
@@ -47,6 +51,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link InteractionChecks#rotationTargetsAimedItemAndConsumesMiss}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void rotationTargetsAimedItemAndConsumesMiss(GameTestHelper helper) {
@@ -58,6 +64,8 @@ public final class InteractionGameTests {
      * Loader entry point for {@link
      * InteractionChecks#incompatibleAndFullHandsLeaveAllTypesUntouched}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void incompatibleAndFullHandsLeaveAllTypesUntouched(GameTestHelper helper) {
@@ -68,6 +76,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link InteractionChecks#extractionMissConsumesWithoutMutation}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void extractionMissConsumesWithoutMutation(GameTestHelper helper) {
@@ -78,6 +88,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link InteractionChecks#handsSneakingAndRotationPrecedence}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void handsSneakingAndRotationPrecedence(GameTestHelper helper) {
@@ -88,6 +100,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link InteractionChecks#permanenceTogglesWhileSneaking}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void permanenceTogglesWhileSneaking(GameTestHelper helper) {
@@ -98,6 +112,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link InteractionChecks#fullTopFaceUsesSelectedType}; see that method
      * for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void fullTopFaceUsesSelectedType(GameTestHelper helper) {
@@ -108,6 +124,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link InteractionChecks#firstDepositFailureLeavesNoBlock}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void firstDepositFailureLeavesNoBlock(GameTestHelper helper) {
@@ -118,6 +136,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link InteractionChecks#modifierAirUseLeavesItemUnused}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void modifierAirUseLeavesItemUnused(GameTestHelper helper) {
@@ -128,6 +148,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link InteractionChecks#stateAndLogout}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void stateAndLogout(GameTestHelper helper) {
@@ -138,6 +160,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link InteractionChecks#successfulUseEmitsBlockChange}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void successfulUseEmitsBlockChange(GameTestHelper helper) {
@@ -148,6 +172,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link ClientGestureChecks#blockRulesRespectPrecedenceAndHands}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void clientBlockRulesRespectPrecedenceAndHands(GameTestHelper helper) {
@@ -158,6 +184,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link ClientGestureChecks#fullTopFacesFallThroughToPlacement}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void clientFullTopFacesFallThroughToPlacement(GameTestHelper helper) {
@@ -168,6 +196,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link ClientGestureChecks#gestureSyncSendsChangesAndResets}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void clientGestureSyncSendsChangesAndResets(GameTestHelper helper) {
@@ -178,6 +208,8 @@ public final class InteractionGameTests {
      * Loader entry point for {@link
      * InteractionChecks#disabledTypesRefuseNewBlocksButKeepExistingOnes}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void disabledTypesRefuseNewBlocksButKeepExistingOnes(GameTestHelper helper) {
@@ -193,6 +225,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link InteractionChecks#maximumHeightRefusesGrowthAndHidesHeadroom};
      * see that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void maximumHeightRefusesGrowthAndHidesHeadroom(GameTestHelper helper) {
@@ -207,6 +241,8 @@ public final class InteractionGameTests {
      * Loader entry point for {@link
      * InteractionChecks#deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation}; see that method
      * for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(
@@ -223,6 +259,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link InteractionChecks#fullMaxHeightDepositExplainsRefusal}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void fullMaxHeightDepositExplainsRefusal(GameTestHelper helper) {
@@ -235,6 +273,8 @@ public final class InteractionGameTests {
      * Loader entry point for {@link
      * InteractionChecks#adventurePlacementAndGrowthShareTheBuildCheck}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void adventurePlacementAndGrowthShareTheBuildCheck(GameTestHelper helper) {
@@ -245,6 +285,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link InteractionChecks#barGestureDepositRefusesNonIngots}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void barGestureDepositRefusesNonIngots(GameTestHelper helper) {
@@ -255,6 +297,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link ClientGestureChecks#modifierItemUseIsClaimedOnBlocks}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void clientModifierItemUseIsClaimedOnBlocks(GameTestHelper helper) {
@@ -265,6 +309,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link ClientGestureChecks#modeCycleFollowsOrderAndPolicy}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void clientModeCycleFollowsOrderAndPolicy(GameTestHelper helper) {
@@ -274,6 +320,8 @@ public final class InteractionGameTests {
     /**
      * Loader entry point for {@link NetworkPolicyChecks#gestureStatePacketValidatesOnDecode}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void gestureStatePacketValidatesOnDecode(GameTestHelper helper) {

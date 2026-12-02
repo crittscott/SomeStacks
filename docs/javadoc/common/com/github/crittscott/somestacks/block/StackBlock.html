@@ -140,7 +140,9 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 </div>
 <div class="col-first even-row-color"><code>static final net.minecraft.world.level.block.state.properties.BooleanProperty</code></div>
 <div class="col-second even-row-color"><code><a href="#WATERLOGGED" class="member-name-link">WATERLOGGED</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Whether the block holds a water source, as for any <code>SimpleWaterloggedBlock</code>.</div>
+</div>
 </div>
 <div class="inherited-list">
 <h3 id="fields-inherited-from-class-net.minecraft.world.level.block.Block">Fields inherited from class&nbsp;net.minecraft.world.level.block.Block</h3>
@@ -356,6 +358,7 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <section class="detail" id="WATERLOGGED">
 <h3>WATERLOGGED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.properties.BooleanProperty</span>&nbsp;<span class="element-name">WATERLOGGED</span></div>
+<div class="block">Whether the block holds a water source, as for any <code>SimpleWaterloggedBlock</code>.</div>
 </section>
 </li>
 </ul>
@@ -372,6 +375,11 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="element-name">StackBlock</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockBehaviour.Properties&nbsp;props,
  <a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;type)</span></div>
 <div class="block">Registers the shared default state; a subclass adds defaults for its own properties.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>props</code> - the block properties, normally built by the subclass's <code>properties()</code></dd>
+<dd><code>type</code> - the stack type this block places and interacts as</dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -388,6 +396,12 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <div class="member-signature"><span class="modifiers">protected static</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockBehaviour.Properties</span>&nbsp;<span class="element-name">properties</span><wbr><span class="parameters">(net.minecraft.world.level.material.MapColor&nbsp;color)</span></div>
 <div class="block">Shared mining, lighting, collision, piston, and drop settings, with this type's map color. A
  stack block itself drops nothing; its contents drop from its removal hook.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>color</code> - the map color for this stack type</dd>
+<dt>Returns:</dt>
+<dd>new properties a subclass may extend further</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -414,6 +428,16 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
  when a deposit along <code>ray</code> would find no supported cell in it. Changes nothing;
  placement tests obstruction against this shape, since a new block starts empty and takes its
  real shape only with its first deposit.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the block would be placed in</dd>
+<dd><code>pos</code> - the position the block would occupy</dd>
+<dd><code>state</code> - the state the block would be placed with</dd>
+<dd><code>ray</code> - the player's view ray that aims the deposit</dd>
+<dt>Returns:</dt>
+<dd>the planned collision shape in block-local coordinates, or null when no supported
+     cell lies along <code>ray</code></dd>
+</dl>
 </section>
 </li>
 <li>
@@ -427,6 +451,15 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
  holds one item in cell <code>index</code>, or null when that cell would have no support there.
  Changes nothing. A type whose cells need no support and whose collision is the full block
  whatever it holds keeps this default.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the block would be placed in</dd>
+<dd><code>pos</code> - the position the block would occupy</dd>
+<dd><code>index</code> - the local cell index the first item would fill</dd>
+<dt>Returns:</dt>
+<dd>the cell's collision shape in block-local coordinates, or null when the cell would be
+     unsupported; the default is the full block</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -569,6 +602,13 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
  a <code>BlockPlaceContext</code> the mod never builds: every stack block reaches the world through
  a block-use gesture or automation-driven growth instead. This is where those routes ask the
  same question, so that a stack placed in water displaces it no more than a vanilla slab does.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the block is going into</dd>
+<dd><code>pos</code> - the position it will occupy</dd>
+<dt>Returns:</dt>
+<dd>the default state, waterlogged when <code>pos</code> holds water</dd>
+</dl>
 </section>
 </li>
 <li>

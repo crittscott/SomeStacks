@@ -193,6 +193,10 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">To reproduce in-game: deny [SomeStacks] placement in a claim managed through Common
  Protection API, then pipe items into a full Storage pile whose top sits under the claim.
  Growth accepts nothing, the input keeps its items, and no block appears.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -201,6 +205,10 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">placementConsultsProtectionApiBeforePlacing</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">To reproduce in-game: stand outside a claim managed through Common Protection API and place a
  stack against a block whose face points into it. Nothing is placed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -210,6 +218,10 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">To reproduce in-game: deny interaction at a Singles Stack inside a claim managed through
  Common Protection API, then hold the modifier and right-click the neighboring block toward it
  from outside. Nothing is deposited.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -221,6 +233,10 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
  remains. Next allow the API query but deny breaking through a Fabric event listener; it still
  remains. Allow both and empty it again; cleanup removes it and emits destruction. The test
  verifies one cancellation on either denial and the original actor/state/entity.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -232,6 +248,10 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
  block remains. Repeat with the API allowing breaks and a Fabric listener denying them; it
  still remains. Allow both and empty it again; cleanup removes it as your player. The test
  checks callback context and destruction vibrations for all three cases.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 </ul>

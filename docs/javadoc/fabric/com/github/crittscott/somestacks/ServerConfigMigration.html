@@ -125,6 +125,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Migrates <code>json</code> to <code>toml</code> and keeps the JSON as an archive. Nothing is migrated
  when there is no JSON, or when a TOML file exists, which is authoritative.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>json</code> - the legacy JSON policy file, which need not exist</dd>
+<dd><code>toml</code> - the TOML policy file to create from it</dd>
+<dd><code>defaults</code> - the values used for fields the JSON omits or holds malformed</dd>
 <dt>Returns:</dt>
 <dd>false when the JSON remains unmigrated because it could not be read or the TOML could
      not be written; a warning naming the file has been logged</dd>

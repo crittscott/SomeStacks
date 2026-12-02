@@ -162,6 +162,8 @@ public class ItemRenderOverrides
      * client can render, and a dump of a namespace outside it has nothing to write. Built on the
      * first call, which comes after registration for the same reason, and kept: command suggestions
      * read it on every keystroke.
+     *
+     * @return the item registry's namespaces, sorted and unmodifiable
      */
     public static Set<String> installedNamespaces() {
         Set<String> namespaces = cachedNamespaces;
@@ -189,6 +191,9 @@ public class ItemRenderOverrides
     /**
      * Loads the user file if needed, then replaces this item's in-memory user override and
      * invalidates resolved profiles. Does not save to disk.
+     *
+     * @param itemId the item whose override is set
+     * @param config the override entry to store for it
      */
     public static void putUser(ResourceLocation itemId, ItemRenderConfig config) {
         ensureUserFileLoaded();
@@ -200,6 +205,8 @@ public class ItemRenderOverrides
     /**
      * Loads the user file if needed, removes this item's user override, and invalidates resolved
      * profiles. Does not save to disk; resolution falls through according to the remaining layers.
+     *
+     * @param itemId the item whose override is removed; the layer is unchanged when it has none
      */
     public static void removeUser(ResourceLocation itemId) {
         ensureUserFileLoaded();
@@ -219,6 +226,7 @@ public class ItemRenderOverrides
      * different things from one mode to the next; missing scale and offset take plain defaults.
      * Callers pass nonempty stacks.
      *
+     * @param stack the nonempty stack whose item is resolved
      * @return the complete profile
      */
     public static RenderProfile resolve(ItemStack stack) {
@@ -258,6 +266,8 @@ public class ItemRenderOverrides
      *
      * <p>A file that could not be read is read again first, and is not written while it stays
      * unreadable, so a typo in a hand-edited file never costs the player its contents.
+     *
+     * @return whether the file was written, with the success or failure message for the player
      */
     public static WriteResult writeUserFile() {
         if (userFileState == UserFileState.UNREADABLE) {

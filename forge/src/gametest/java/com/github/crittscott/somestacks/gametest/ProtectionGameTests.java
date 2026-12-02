@@ -55,6 +55,8 @@ public final class ProtectionGameTests {
     /**
      * Loader entry point for {@link WorldEditChecks#placementGrowthAndCleanupNotify}; see that
      * method for the scenario and manual check.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void placementGrowthAndCleanupNotify(GameTestHelper helper) {
@@ -64,19 +66,31 @@ public final class ProtectionGameTests {
                 ForgeGameTestSupport::click);
     }
 
-    /** Loader entry point for {@link WorldEditChecks#automationUsesSharedIdentity}. */
+    /**
+     * Loader entry point for {@link WorldEditChecks#automationUsesSharedIdentity}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void automationUsesSharedIdentity(GameTestHelper helper) {
         WorldEditChecks.automationUsesSharedIdentity(helper);
     }
 
-    /** Loader entry point for {@link WorldEditChecks#cleanupOfWaterloggedStackKeepsTheWater}. */
+    /**
+     * Loader entry point for {@link WorldEditChecks#cleanupOfWaterloggedStackKeepsTheWater}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void cleanupOfWaterloggedStackKeepsTheWater(GameTestHelper helper) {
         WorldEditChecks.cleanupOfWaterloggedStackKeepsTheWater(helper);
     }
 
-    /** Loader entry point for {@link WorldEditChecks#playerCausedCleanupCarriesThePlayer}. */
+    /**
+     * Loader entry point for {@link WorldEditChecks#playerCausedCleanupCarriesThePlayer}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void playerCausedCleanupCarriesThePlayer(GameTestHelper helper) {
         WorldEditChecks.playerCausedCleanupCarriesThePlayer(
@@ -85,6 +99,8 @@ public final class ProtectionGameTests {
 
     /**
      * Loader entry point for {@link WorldEditChecks#breakingAStackChargesItsCleanupToTheBreaker}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void breakingAStackChargesItsCleanupToTheBreaker(GameTestHelper helper) {
@@ -95,6 +111,8 @@ public final class ProtectionGameTests {
     /**
      * Loader entry point for {@link
      * WorldEditChecks#checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight(
@@ -105,6 +123,8 @@ public final class ProtectionGameTests {
 
     /**
      * Loader entry point for {@link WorldEditChecks#checkedPlacementRejectsAnObstructingEntity}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void checkedPlacementRejectsAnObstructingEntity(GameTestHelper helper) {
@@ -115,6 +135,8 @@ public final class ProtectionGameTests {
     /**
      * Loader entry point for {@link
      * WorldEditChecks#creativeDepositFillsTheStackWithoutSpendingTheHand}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void creativeDepositFillsTheStackWithoutSpendingTheHand(GameTestHelper helper) {
@@ -127,6 +149,8 @@ public final class ProtectionGameTests {
      * InteractionChecks#settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused}; see that method for the
      * scenario and manual check. The refusal is a {@code BlockEvent.BreakEvent} listener that
      * cancels the break at the refused position.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(GameTestHelper helper) {
@@ -139,6 +163,8 @@ public final class ProtectionGameTests {
      * Loader entry point for {@link InteractionChecks#refusedRemovalStillLetsTheBarsAboveComeDown};
      * see that method for the scenario and manual check. The refusal is a {@code
      * BlockEvent.BreakEvent} listener that cancels the break at the refused position.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void refusedRemovalStillLetsTheBarsAboveComeDown(GameTestHelper helper) {
@@ -155,6 +181,8 @@ public final class ProtectionGameTests {
      * Loader entry point for {@link
      * InteractionChecks#adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction}; see
      * that method for the scenario and manual check.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
@@ -167,6 +195,8 @@ public final class ProtectionGameTests {
      * Loader entry point for {@link
      * InteractionChecks#adventureExtractionLeavesTheEmptiedBlockStanding}; see that method for the
      * scenario and manual check.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void adventureExtractionLeavesTheEmptiedBlockStanding(GameTestHelper helper) {
@@ -174,7 +204,11 @@ public final class ProtectionGameTests {
                 helper, ForgeGameTestSupport.players(helper), ForgeGameTestSupport::click);
     }
 
-    /** Loader entry point for {@link WorldEditChecks#placementIntoWaterKeepsTheWater}. */
+    /**
+     * Loader entry point for {@link WorldEditChecks#placementIntoWaterKeepsTheWater}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void placementIntoWaterKeepsTheWater(GameTestHelper helper) {
         WorldEditChecks.placementIntoWaterKeepsTheWater(
@@ -184,6 +218,8 @@ public final class ProtectionGameTests {
     /**
      * Loader entry point for {@link
      * WorldEditChecks#storageGrowthAnswersToProtectionInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void storageGrowthAnswersToProtectionInSimulationAndCommit(
@@ -195,6 +231,8 @@ public final class ProtectionGameTests {
     /**
      * Loader entry point for {@link
      * WorldEditChecks#singlesGrowthAnswersToProtectionInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void singlesGrowthAnswersToProtectionInSimulationAndCommit(
@@ -206,6 +244,8 @@ public final class ProtectionGameTests {
     /**
      * Loader entry point for {@link
      * WorldEditChecks#barGrowthAnswersToProtectionInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void barGrowthAnswersToProtectionInSimulationAndCommit(GameTestHelper helper) {
@@ -216,6 +256,8 @@ public final class ProtectionGameTests {
     /**
      * Loader entry point for {@link
      * WorldEditChecks#storageGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void storageGrowthRejectsAnObstructingEntityInSimulationAndCommit(
@@ -227,6 +269,8 @@ public final class ProtectionGameTests {
     /**
      * Loader entry point for {@link
      * WorldEditChecks#singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit(
@@ -238,6 +282,8 @@ public final class ProtectionGameTests {
     /**
      * Loader entry point for {@link
      * WorldEditChecks#barGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void barGrowthRejectsAnObstructingEntityInSimulationAndCommit(
@@ -249,6 +295,8 @@ public final class ProtectionGameTests {
     /**
      * Loader entry point for {@link
      * WorldEditChecks#completedShapesDistinguishOccupiedCellsFromEmptySpace}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void completedShapesDistinguishOccupiedCellsFromEmptySpace(
@@ -262,6 +310,8 @@ public final class ProtectionGameTests {
      * the default priority that sets {@code setUseBlock(DENY)} for the fixture player at the
      * gesture's block, so it runs before the mod's own {@code LOWEST} listener, as a protection
      * mod's would.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void blockUseDenialFreezesStackGestures(GameTestHelper helper) {
@@ -302,6 +352,8 @@ public final class ProtectionGameTests {
      *
      * <p>To check manually, use a protection rule or test listener that denies item use at the
      * stack while allowing block use: V-deposit dirt, then release V and extract it; both work.
+     *
+     * @param helper the GameTest helper running this test
      */
     // The player scope only restores the fake player and session state on close; the body never
     // reads it.
@@ -353,6 +405,8 @@ public final class ProtectionGameTests {
      * block, then only at the destination, then at neither. Only the last configuration deposits;
      * loader-exact callback vetoes require a test listener if the protection mod lacks separate
      * rules.
+     *
+     * @param helper the GameTest helper running this test
      */
     // The player scope only restores the fake player and session state on close; the body never
     // reads it.
@@ -418,6 +472,8 @@ public final class ProtectionGameTests {
      * tick, simulation promises the headroom, the commit is refused, and the run then refuses every
      * later headroom offer in that tick, simulated or committed, without posting another placement
      * event. On the next tick, with the listener allowing it, the pile grows.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void vetoedAutomationGrowthIsRememberedForTheTick(GameTestHelper helper) {
@@ -503,6 +559,8 @@ public final class ProtectionGameTests {
      * asserts that no neighbor notification is posted before or after the refusal, no game event is
      * emitted, the air is restored, and no snapshot capture state is left behind; with the listener
      * allowing it, the placement notifies neighbors only after the event accepted it.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void stackPlacementNotifiesNeighborsOnlyOnceAccepted(GameTestHelper helper) {
@@ -567,6 +625,8 @@ public final class ProtectionGameTests {
      * {@code EntityPlaceEvent} listener while the outer placement still succeeds, and that it
      * refuses to run while another party has {@code captureBlockSnapshots} set, leaving that
      * party's capture flag as it was.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void placementRefusesReentrancyAndForeignCapture(GameTestHelper helper) {

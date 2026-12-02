@@ -35,6 +35,8 @@ public final class ClientCallbackGameTests {
      * consumes right-clicks on a block at normal priority, plain-click a stack holding a bucket.
      * That mod's action happens on both sides, the stack is untouched, and the next modifier click
      * still reaches the server with the current mode.
+     *
+     * @param event Forge's client command registration event that receives the command
      */
     @SubscribeEvent
     // spotless:off

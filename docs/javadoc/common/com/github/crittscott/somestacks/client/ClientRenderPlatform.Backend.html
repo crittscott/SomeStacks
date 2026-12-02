@@ -77,6 +77,7 @@ loadScripts(document, 'script');</script>
 </dl>
 <hr>
 <div class="type-signature"><span class="modifiers">public static interface </span><span class="element-name type-name-label">ClientRenderPlatform.Backend</span></div>
+<div class="block">One loader's implementation of the item-rendering services shared code needs.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -129,6 +130,14 @@ loadScripts(document, 'script');</script>
 <div class="block">The sequence of baked models to render for <code>stack</code> in <code>context</code>, resolved
  through the loader's own item renderer so multi-layer items (e.g. a fabulous-graphics
  double pass) render exactly as they would through vanilla's item rendering path.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>model</code> - the stack's item model, as <code>ItemRenderer.getModel</code> resolves it</dd>
+<dd><code>stack</code> - the stack being drawn</dd>
+<dd><code>context</code> - the display context the passes are drawn in</dd>
+<dt>Returns:</dt>
+<dd>the models to draw in order; one entry for an ordinary item</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -140,6 +149,13 @@ loadScripts(document, 'script');</script>
  no color provider. A loader seam because vanilla's <code>Minecraft</code> exposes no item
  colors accessor in common code; each loader supplies its own route to the registered
  providers.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack whose color provider is asked</dd>
+<dd><code>tintIndex</code> - the tint index of the quad being colored</dd>
+<dt>Returns:</dt>
+<dd>the ARGB tint, opaque white when the item has no color provider</dd>
+</dl>
 </section>
 </li>
 </ul>

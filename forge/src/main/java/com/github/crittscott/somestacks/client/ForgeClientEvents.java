@@ -27,6 +27,8 @@ public final class ForgeClientEvents {
     /**
      * Registers the client-local render commands. Forge hands a command to the server when the
      * client tree does not know it, so the server's own {@code ss} forms still reach it.
+     *
+     * @param event Forge's client command registration event whose dispatcher receives them
      */
     @SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
@@ -49,6 +51,8 @@ public final class ForgeClientEvents {
      * Hands an empty-handed click at nothing to {@link ClientGestures#airClick}, which may cycle
      * the mode; there is no item use to cancel. {@code HIGHEST}, like {@link #onRightClickItem}, so
      * the gesture sees the click before any other mod's listener.
+     *
+     * @param evt the empty-handed click, which Forge posts on the client only
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickEmpty(PlayerInteractEvent.RightClickEmpty evt) {
@@ -60,6 +64,8 @@ public final class ForgeClientEvents {
      * Client side: hands an item use to {@link ClientGestures#airClick} and cancels the use with
      * {@code CONSUME} when it claims it (the Stack Modifier is down). {@code HIGHEST} so the
      * cancellation lands before any other mod acts on the item use.
+     *
+     * @param evt the item use; a server-side event is ignored
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem evt) {
@@ -80,6 +86,8 @@ public final class ForgeClientEvents {
      * higher priority that takes the click keeps it. {@code receiveCanceled} because vanilla sends
      * the block-use packet even for a canceled click, and the server must read that packet with the
      * current mode and modifier state, so a canceled click still sends the state.
+     *
+     * @param evt the block click; a server-side event is ignored
      */
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     public static void onRightClick(PlayerInteractEvent.RightClickBlock evt) {
@@ -104,20 +112,32 @@ public final class ForgeClientEvents {
         }
     }
 
-    /** Forgets the state last sent, so the next click sends the new connection current state. */
+    /**
+     * Forgets the state last sent, so the next click sends the new connection current state.
+     *
+     * @param event the client's login to a world or server
+     */
     @SubscribeEvent
     public static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
         ClientGestures.resetSync();
     }
 
-    /** Forgets the state last sent and saves measured profiles when leaving a world or server. */
+    /**
+     * Forgets the state last sent and saves measured profiles when leaving a world or server.
+     *
+     * @param event the client's logout from a world or server
+     */
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientGestures.resetSync();
         AutoRenderProfiles.saveCache();
     }
 
-    /** Saves measured profiles at shutdown, including measurements made outside a world. */
+    /**
+     * Saves measured profiles at shutdown, including measurements made outside a world.
+     *
+     * @param event Forge's game shutdown event
+     */
     @SubscribeEvent
     public static void onGameShuttingDown(GameShuttingDownEvent event) {
         AutoRenderProfiles.saveCache();

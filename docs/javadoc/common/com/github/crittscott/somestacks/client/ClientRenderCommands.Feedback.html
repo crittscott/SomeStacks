@@ -72,6 +72,10 @@ loadScripts(document, 'script');</script>
 </div>
 <section class="class-description" id="class-description">
 <dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><code>S</code> - the loader's client command source type</dd>
+</dl>
+<dl class="notes">
 <dt>Enclosing class:</dt>
 <dd><a href="ClientRenderCommands.html" title="class in com.github.crittscott.somestacks.client">ClientRenderCommands</a></dd>
 </dl>
@@ -95,11 +99,15 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#failure(S,net.minecraft.network.chat.Component)" class="member-name-link">failure</a><wbr>(<a href="ClientRenderCommands.Feedback.html" title="type parameter in ClientRenderCommands.Feedback">S</a>&nbsp;source,
  net.minecraft.network.chat.Component&nbsp;message)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Shows a command's failure message.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#success(S,net.minecraft.network.chat.Component)" class="member-name-link">success</a><wbr>(<a href="ClientRenderCommands.Feedback.html" title="type parameter in ClientRenderCommands.Feedback">S</a>&nbsp;source,
  net.minecraft.network.chat.Component&nbsp;message)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Shows a command's success or progress message.</div>
+</div>
 </div>
 </div>
 </div>
@@ -119,6 +127,12 @@ loadScripts(document, 'script');</script>
 <h3 id="success(java.lang.Object,net.minecraft.network.chat.Component)">success</h3>
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">success</span><wbr><span class="parameters">(<a href="ClientRenderCommands.Feedback.html" title="type parameter in ClientRenderCommands.Feedback">S</a>&nbsp;source,
  net.minecraft.network.chat.Component&nbsp;message)</span></div>
+<div class="block">Shows a command's success or progress message.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>source</code> - the command source that ran the command</dd>
+<dd><code>message</code> - the message to show</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -126,6 +140,12 @@ loadScripts(document, 'script');</script>
 <h3 id="failure(java.lang.Object,net.minecraft.network.chat.Component)">failure</h3>
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">failure</span><wbr><span class="parameters">(<a href="ClientRenderCommands.Feedback.html" title="type parameter in ClientRenderCommands.Feedback">S</a>&nbsp;source,
  net.minecraft.network.chat.Component&nbsp;message)</span></div>
+<div class="block">Shows a command's failure message.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>source</code> - the command source that ran the command</dd>
+<dd><code>message</code> - the message to show</dd>
+</dl>
 </section>
 </li>
 </ul>

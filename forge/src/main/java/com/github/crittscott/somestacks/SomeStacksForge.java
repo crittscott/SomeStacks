@@ -30,6 +30,10 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
  */
 @Mod(SomeStacksCommon.MODID)
 public class SomeStacksForge {
+    /**
+     * Constructed by Forge when it loads the mod; performs the installation and registration the
+     * class description lists, then logs the mod version and network protocol.
+     */
     // Retain the 1.20.1 mod loading context; Forge's removal warning concerns porting to 1.21.
     @SuppressWarnings("removal")
     public SomeStacksForge() {

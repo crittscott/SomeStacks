@@ -90,6 +90,8 @@ public final class RenderOverrideChecks {
      *
      * <p>The handlers' one-time read is reset by reflection before each scenario, standing in for a
      * restart.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries(
             GameTestHelper helper) {
@@ -156,6 +158,8 @@ public final class RenderOverrideChecks {
      * {"mode": "gui", "scale": "big"}} and {@code minecraft:stick} {@code {"mode": "nope", "scale":
      * 2}}, then reload resources. The log warns about each bad field, the apple renders in gui mode
      * at normal size, and the stick renders at double size with its measured mode.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void malformedFieldsKeepTheEntrysValidFields(GameTestHelper helper) {
         JsonObject root =
@@ -204,6 +208,8 @@ public final class RenderOverrideChecks {
      * and nothing else; the iron bars show the gold block texture tinted from the iron ingot, the
      * gold bars are red, the copper bars translucent red, and the netherite bars untinted. A file
      * {@code c.json} whose content is a list is skipped with a warning.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void barMappingFilesParseTintsAndKeepGoodEntries(GameTestHelper helper) {
         Map<ResourceLocation, JsonElement> files = new HashMap<>();
@@ -246,6 +252,8 @@ public final class RenderOverrideChecks {
      * {"mode": "gui", "scale": 1.5}} and reload resources: a stored apple draws in gui mode at one
      * and a half times its size. Run {@code /ss item minecraft:apple 3d 0.5}: it draws in 3d at
      * half size. Run {@code /ss item minecraft:apple reset}: it is back to gui at 1.5.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void userOverrideBeatsPackOverrideUntilReset(GameTestHelper helper) {
         try (UserFileScope scope = new UserFileScope()) {

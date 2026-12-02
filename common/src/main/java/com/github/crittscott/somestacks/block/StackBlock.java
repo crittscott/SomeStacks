@@ -68,6 +68,7 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
     public static final DirectionProperty HORIZONTAL_FACING =
             BlockStateProperties.HORIZONTAL_FACING;
 
+    /** Whether the block holds a water source, as for any {@link SimpleWaterloggedBlock}. */
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     /** Mining time of every stack block. */
@@ -78,7 +79,12 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
 
     private final BlockType type;
 
-    /** Registers the shared default state; a subclass adds defaults for its own properties. */
+    /**
+     * Registers the shared default state; a subclass adds defaults for its own properties.
+     *
+     * @param props the block properties, normally built by the subclass's {@code properties()}
+     * @param type the stack type this block places and interacts as
+     */
     // Block's constructor has already built the state definition these calls read, as in every
     // vanilla block that registers its default state in its constructor.
     @SuppressWarnings("this-escape")
@@ -96,6 +102,9 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
     /**
      * Shared mining, lighting, collision, piston, and drop settings, with this type's map color. A
      * stack block itself drops nothing; its contents drop from its removal hook.
+     *
+     * @param color the map color for this stack type
+     * @return new properties a subclass may extend further
      */
     protected static Properties properties(MapColor color) {
         return Properties.of()
@@ -119,6 +128,13 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
      * when a deposit along {@code ray} would find no supported cell in it. Changes nothing;
      * placement tests obstruction against this shape, since a new block starts empty and takes its
      * real shape only with its first deposit.
+     *
+     * @param level the level the block would be placed in
+     * @param pos the position the block would occupy
+     * @param state the state the block would be placed with
+     * @param ray the player's view ray that aims the deposit
+     * @return the planned collision shape in block-local coordinates, or null when no supported
+     *     cell lies along {@code ray}
      */
     @Nullable
     public abstract VoxelShape firstDepositShape(
@@ -129,6 +145,12 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
      * holds one item in cell {@code index}, or null when that cell would have no support there.
      * Changes nothing. A type whose cells need no support and whose collision is the full block
      * whatever it holds keeps this default.
+     *
+     * @param level the level the block would be placed in
+     * @param pos the position the block would occupy
+     * @param index the local cell index the first item would fill
+     * @return the cell's collision shape in block-local coordinates, or null when the cell would be
+     *     unsupported; the default is the full block
      */
     @Nullable
     public VoxelShape freshCellShape(Level level, BlockPos pos, int index) {
@@ -258,6 +280,10 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
      * a {@code BlockPlaceContext} the mod never builds: every stack block reaches the world through
      * a block-use gesture or automation-driven growth instead. This is where those routes ask the
      * same question, so that a stack placed in water displaces it no more than a vanilla slab does.
+     *
+     * @param level the level the block is going into
+     * @param pos the position it will occupy
+     * @return the default state, waterlogged when {@code pos} holds water
      */
     // Fluids are registered singletons, so identity names the registered water fluid.
     @SuppressWarnings("ReferenceEquality")

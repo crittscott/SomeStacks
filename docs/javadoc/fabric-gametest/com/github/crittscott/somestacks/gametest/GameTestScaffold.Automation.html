@@ -118,7 +118,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#slotLimit(int)" class="member-name-link">slotLimit</a><wbr>(int&nbsp;slot)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">The most items <code>slot</code> holds, as the loader's automation view advertises it.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#slots()" class="member-name-link">slots</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
@@ -126,7 +128,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>net.minecraft.world.item.ItemStack</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#stackAt(int)" class="member-name-link">stackAt</a><wbr>(int&nbsp;slot)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">The contents automation sees in <code>slot</code>.</div>
+</div>
 </div>
 </div>
 </div>
@@ -148,6 +152,14 @@ loadScripts(document, 'script');</script>
  int&nbsp;amount,
  boolean&nbsp;simulate)</span></div>
 <div class="block">Takes up to <code>amount</code> from <code>slot</code>, returning what was taken.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the automation slot index to take from</dd>
+<dd><code>amount</code> - the most items to take</dd>
+<dd><code>simulate</code> - <code>true</code> to report the result without changing the stack</dd>
+<dt>Returns:</dt>
+<dd>the items taken, or an empty stack when nothing could be taken</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -157,6 +169,14 @@ loadScripts(document, 'script');</script>
  net.minecraft.world.item.ItemStack&nbsp;stack,
  boolean&nbsp;simulate)</span></div>
 <div class="block">Offers <code>stack</code> to <code>slot</code>, returning the remainder left over.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the automation slot index to insert into</dd>
+<dd><code>stack</code> - the items offered; not modified</dd>
+<dd><code>simulate</code> - <code>true</code> to report the result without changing the stack</dd>
+<dt>Returns:</dt>
+<dd>the part of <code>stack</code> not accepted, or an empty stack when all was accepted</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -166,12 +186,26 @@ loadScripts(document, 'script');</script>
  boolean&nbsp;simulate)</span></div>
 <div class="block">Offers <code>stack</code> to the whole storage as the loader's own hopper inserts, returning
  the remainder left over.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the items offered; not modified</dd>
+<dd><code>simulate</code> - <code>true</code> to report the result without changing the stack</dd>
+<dt>Returns:</dt>
+<dd>the part of <code>stack</code> not accepted, or an empty stack when all was accepted</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="slotLimit(int)">
 <h3>slotLimit</h3>
 <div class="member-signature"><span class="return-type">int</span>&nbsp;<span class="element-name">slotLimit</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
+<div class="block">The most items <code>slot</code> holds, as the loader's automation view advertises it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the automation slot index</dd>
+<dt>Returns:</dt>
+<dd>the slot's advertised item limit</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -179,12 +213,23 @@ loadScripts(document, 'script');</script>
 <h3>slots</h3>
 <div class="member-signature"><span class="return-type">int</span>&nbsp;<span class="element-name">slots</span>()</div>
 <div class="block">Advertised slot count, including any headroom the run offers above itself.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the number of slots automation sees</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="stackAt(int)">
 <h3>stackAt</h3>
 <div class="member-signature"><span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">stackAt</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
+<div class="block">The contents automation sees in <code>slot</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the automation slot index</dd>
+<dt>Returns:</dt>
+<dd>the slot's contents, or an empty stack when the slot is empty</dd>
+</dl>
 </section>
 </li>
 </ul>

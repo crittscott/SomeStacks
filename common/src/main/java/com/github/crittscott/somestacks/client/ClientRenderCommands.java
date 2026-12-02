@@ -41,10 +41,26 @@ public final class ClientRenderCommands {
 
     private ClientRenderCommands() {}
 
-    /** Loader-specific delivery of command feedback to the local player. */
+    /**
+     * Loader-specific delivery of command feedback to the local player.
+     *
+     * @param <S> the loader's client command source type
+     */
     public interface Feedback<S> {
+        /**
+         * Shows a command's success or progress message.
+         *
+         * @param source the command source that ran the command
+         * @param message the message to show
+         */
         void success(S source, Component message);
 
+        /**
+         * Shows a command's failure message.
+         *
+         * @param source the command source that ran the command
+         * @param message the message to show
+         */
         void failure(S source, Component message);
     }
 
@@ -52,6 +68,10 @@ public final class ClientRenderCommands {
      * Registers the client-local {@code ss item} and {@code ss write} forms on a client command
      * dispatcher; each loader calls it from its client command registration event, delivering
      * feedback through {@code feedback}.
+     *
+     * @param <S> the loader's client command source type
+     * @param dispatcher the loader's client command dispatcher
+     * @param feedback how command messages reach the local player
      */
     // spotless:off
     public static <S> void register(CommandDispatcher<S> dispatcher, Feedback<S> feedback) {

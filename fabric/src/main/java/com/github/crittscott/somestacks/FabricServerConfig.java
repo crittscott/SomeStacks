@@ -31,7 +31,11 @@ import javax.annotation.Nullable;
 public final class FabricServerConfig {
     private final Path file;
 
-    /** The policy file at {@code file}, which need not exist yet. */
+    /**
+     * The policy file at {@code file}, which need not exist yet.
+     *
+     * @param file path of the TOML policy file this instance reads and writes
+     */
     public FabricServerConfig(Path file) {
         this.file = file;
     }
@@ -112,7 +116,9 @@ public final class FabricServerConfig {
     /**
      * Reads the policy; a missing file is created with defaults.
      *
-     * @return empty when the file cannot be read or parsed, after logging which file and why
+     * @param defaults the values used for a missing file and for absent or malformed fields
+     * @return the defaults when the file was missing, otherwise the parsed policy; empty when the
+     *     file cannot be read or parsed, after logging which file and why
      */
     public Optional<Settings> read(Settings defaults) {
         if (createIfMissing(defaults)) return Optional.of(defaults);
@@ -136,6 +142,7 @@ public final class FabricServerConfig {
      * migrated to the world file through {@link ServerConfigMigration}. The selected file becomes
      * the reader and command-save boundary given to {@link ServerConfig#start}.
      *
+     * @param server the starting server whose world folder holds the override and legacy files
      * @throws IllegalStateException when that JSON policy could not be migrated, which stops the
      *     server from starting on a policy the admin did not choose
      */
@@ -201,7 +208,13 @@ public final class FabricServerConfig {
         return null;
     }
 
-    /** Writes every field with its explanation and, for bounded numbers, its range. */
+    /**
+     * Writes every field with its explanation and, for bounded numbers, its range, creating the
+     * parent folder if needed.
+     *
+     * @param settings the policy to write
+     * @return whether the file was written; a failure is logged
+     */
     public boolean write(Settings settings) {
         try {
             Files.createDirectories(file.toAbsolutePath().getParent());

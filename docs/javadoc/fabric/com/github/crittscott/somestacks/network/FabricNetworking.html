@@ -114,7 +114,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.resources.ResourceLocation</code></div>
 <div class="col-second even-row-color"><code><a href="#HANDSHAKE" class="member-name-link">HANDSHAKE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Channel id of the login query and answer that carry the protocol version handshake.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#MISSING_MOD_KEY" class="member-name-link">MISSING_MOD_KEY</a></code></div>
 <div class="col-last odd-row-color">
@@ -174,6 +176,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="HANDSHAKE">
 <h3>HANDSHAKE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.ResourceLocation</span>&nbsp;<span class="element-name">HANDSHAKE</span></div>
+<div class="block">Channel id of the login query and answer that carry the protocol version handshake.</div>
 </section>
 </li>
 <li>
@@ -216,6 +219,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">matchesProtocol</span><wbr><span class="parameters">(net.minecraft.network.FriendlyByteBuf&nbsp;buf)</span></div>
 <div class="block">Whether a received handshake payload is exactly this side's protocol version with nothing
  after it; a malformed payload is a mismatch, not an error.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>buf</code> - the received handshake payload, read from its current position</dd>
+<dt>Returns:</dt>
+<dd>true only when the payload holds exactly this side's protocol version</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -223,6 +232,10 @@ loadScripts(document, 'script');</script>
 <h3>protocolPayload</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.network.FriendlyByteBuf</span>&nbsp;<span class="element-name">protocolPayload</span>()</div>
 <div class="block">A fresh handshake payload holding this side's protocol version, for either direction.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a new buffer holding the protocol version string</dd>
+</dl>
 </section>
 </li>
 </ul>

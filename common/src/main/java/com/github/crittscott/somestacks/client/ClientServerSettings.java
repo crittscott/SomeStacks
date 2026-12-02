@@ -19,6 +19,8 @@ public final class ClientServerSettings {
     /**
      * The last policy the server sent, or everything enabled with empty lists before the first
      * arrives.
+     *
+     * @return the current policy snapshot, never null
      */
     public static ConfigSyncPkt snapshot() {
         return snapshot;
@@ -28,6 +30,9 @@ public final class ClientServerSettings {
      * Installs a received policy snapshot. A selected placement type the new policy disables is
      * advanced at once, with the mode message when a local player exists to show it; the login-time
      * sync can arrive before one does.
+     *
+     * @param packet the validated policy the server sent
+     * @param localPlayer the local player to show a mode change to, or null when none exists yet
      */
     public static void apply(ConfigSyncPkt packet, @Nullable Player localPlayer) {
         snapshot = packet;
@@ -36,7 +41,12 @@ public final class ClientServerSettings {
         }
     }
 
-    /** Whether the server's policy lets players place this stack type. */
+    /**
+     * Whether the server's policy lets players place this stack type.
+     *
+     * @param type the stack block type to check
+     * @return true when the server enables that type
+     */
     public static boolean isBlockTypeEnabled(BlockType type) {
         return switch (type) {
             case STORAGE_STACK -> snapshot.enableStack();
@@ -45,11 +55,21 @@ public final class ClientServerSettings {
         };
     }
 
+    /**
+     * The mod ids the server's gallery {@code list} form builds, in the server's configured order.
+     *
+     * @return the server's {@code gen_mods} list, empty before the first sync or when unset
+     */
     public static List<String> genMods() {
         return snapshot.genMods();
     }
 
-    /** Whether the server's policy disables items from this namespace. */
+    /**
+     * Whether the server's policy disables items from this namespace.
+     *
+     * @param namespace the item namespace (mod id) to check
+     * @return true when the server's {@code disable_mods} list names it
+     */
     public static boolean isDisabled(String namespace) {
         return snapshot.disabledMods().contains(namespace);
     }

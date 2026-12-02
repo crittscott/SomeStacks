@@ -135,7 +135,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.minecraft.world.level.block.state.BlockBehaviour.Properties)" class="member-name-link">StorageStackBlock</a><wbr>(net.minecraft.world.level.block.state.BlockBehaviour.Properties&nbsp;props)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates the Storage Stack block.</div>
+</div>
 </div>
 </section>
 </li>
@@ -257,6 +259,11 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(net.minecraft.world.level.block.state.BlockBehaviour.Properties)">
 <h3>StorageStackBlock</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">StorageStackBlock</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockBehaviour.Properties&nbsp;props)</span></div>
+<div class="block">Creates the Storage Stack block.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>props</code> - the block properties, normally from <a href="#properties()"><code>properties()</code></a></dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -272,6 +279,10 @@ loadScripts(document, 'script');</script>
 <h3>properties</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockBehaviour.Properties</span>&nbsp;<span class="element-name">properties</span>()</div>
 <div class="block">Shared mining, lighting, collision, and piston settings for this stack type.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>new metal-colored stack properties; the shape stays a full block</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -297,6 +308,14 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackBlock.html#firstDepositShape(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,com.github.crittscott.somestacks.util.ViewRay)">firstDepositShape</a></code>&nbsp;in class&nbsp;<code><a href="StackBlock.html" title="class in com.github.crittscott.somestacks.block">StackBlock</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the block would be placed in</dd>
+<dd><code>pos</code> - the position the block would occupy</dd>
+<dd><code>state</code> - the state the block would be placed with</dd>
+<dd><code>ray</code> - the player's view ray that aims the deposit</dd>
+<dt>Returns:</dt>
+<dd>the planned collision shape in block-local coordinates, or null when no supported
+     cell lies along <code>ray</code></dd>
 </dl>
 </section>
 </li>
@@ -372,6 +391,11 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="StackBlock.html#placementState(net.minecraft.world.level.LevelReader,net.minecraft.core.BlockPos)">placementState</a></code>&nbsp;in class&nbsp;<code><a href="StackBlock.html" title="class in com.github.crittscott.somestacks.block">StackBlock</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the block is going into</dd>
+<dd><code>pos</code> - the position it will occupy</dd>
+<dt>Returns:</dt>
+<dd>the default state, waterlogged when <code>pos</code> holds water</dd>
 </dl>
 </section>
 </li>

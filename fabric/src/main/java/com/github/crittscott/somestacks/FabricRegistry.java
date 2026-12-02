@@ -24,32 +24,47 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 public final class FabricRegistry {
     private FabricRegistry() {}
 
+    /** The registered Bar Stack block, registered when this class initializes. */
     public static final Block BAR_STACK_BLOCK =
             registerBlock(
                     CommonRegistry.BAR_STACK_BLOCK_ID,
                     new BarStackBlock(BarStackBlock.properties()));
 
+    /** The registered Singles Stack block, registered when this class initializes. */
     public static final Block SINGLES_STACK_BLOCK =
             registerBlock(
                     CommonRegistry.SINGLES_STACK_BLOCK_ID,
                     new SinglesStackBlock(SinglesStackBlock.properties()));
 
+    /** The registered Storage Stack block, registered when this class initializes. */
     public static final Block STORAGE_STACK_BLOCK =
             registerBlock(
                     CommonRegistry.STORAGE_STACK_BLOCK_ID,
                     new StorageStackBlock(StorageStackBlock.properties()));
 
+    /**
+     * The registered block entity type for Bar Stack blocks, registered when this class
+     * initializes.
+     */
     public static final BlockEntityType<BarStackBE> BAR_STACK_BE =
             registerBlockEntity(
                     CommonRegistry.BAR_STACK_BE_ID,
                     FabricBlockEntityTypeBuilder.create(BarStackBE::new, BAR_STACK_BLOCK).build());
 
+    /**
+     * The registered block entity type for Singles Stack blocks, registered when this class
+     * initializes.
+     */
     public static final BlockEntityType<SinglesStackBE> SINGLES_STACK_BE =
             registerBlockEntity(
                     CommonRegistry.SINGLES_STACK_BE_ID,
                     FabricBlockEntityTypeBuilder.create(SinglesStackBE::new, SINGLES_STACK_BLOCK)
                             .build());
 
+    /**
+     * The registered block entity type for Storage Stack blocks, registered when this class
+     * initializes.
+     */
     public static final BlockEntityType<StorageStackBE> STORAGE_STACK_BE =
             registerBlockEntity(
                     CommonRegistry.STORAGE_STACK_BE_ID,

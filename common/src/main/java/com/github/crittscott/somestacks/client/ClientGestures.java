@@ -26,8 +26,13 @@ import javax.annotation.Nullable;
  * returned claim into its native result.
  */
 public final class ClientGestures {
+    /** The GLFW key code the Stack Modifier key mapping is bound to by default. */
     public static final int DEFAULT_STACK_MODIFIER_KEY = GLFW.GLFW_KEY_V;
+
+    /** Translation key of the Controls category that holds the mod's key mappings. */
     public static final String KEY_CATEGORY = "key.categories.somestacks";
+
+    /** Translation key and name of the Stack Modifier key mapping. */
     public static final String STACK_MODIFIER_KEY_ID = "key.somestacks.stack_mode";
 
     @Nullable private static StackMode lastSentMode;
@@ -41,6 +46,9 @@ public final class ClientGestures {
      * Handles a right-click that reaches no block gesture: an empty-handed click at nothing, or a
      * held-item use. Reads whether the crosshair is on a block from the client.
      *
+     * @param player the local player who clicked
+     * @param hand the hand the click is for
+     * @param modifierDown whether the Stack Modifier key is held
      * @return whether the mod claims the item use, so the loader hook cancels it
      * @see #airClick(Player, InteractionHand, boolean, boolean)
      */
@@ -55,6 +63,9 @@ public final class ClientGestures {
      * to take. The state is sent after the cycle, so the server reads the following click with the
      * new mode.
      *
+     * @param player the local player who clicked
+     * @param hand the hand the click is for
+     * @param modifierDown whether the Stack Modifier key is held
      * @param hittingBlock whether the crosshair is on a block, which makes the click the item use
      *     that follows a block click no gesture claimed rather than a click at open air
      * @return whether the mod claims the item use, so the loader hook cancels it
@@ -75,6 +86,10 @@ public final class ClientGestures {
      * Handles a right-click on a block, for either hand. The state is sent first, because vanilla
      * follows with the block-use packet the server reads with it, whatever this returns.
      *
+     * @param player the local player who clicked
+     * @param level the client level holding the clicked block
+     * @param pos the clicked block's position
+     * @param modifierDown whether the Stack Modifier key is held
      * @return whether the click is a stack gesture (see {@link StackGestures#claimsBlockClick}), so
      *     the loader hook takes it from the block's and the held item's own use
      */
@@ -89,7 +104,11 @@ public final class ClientGestures {
                 BlockType.of(level.getBlockState(pos).getBlock()));
     }
 
-    /** The placement mode the player has selected, which the next state sync sends. */
+    /**
+     * The placement mode the player has selected, which the next state sync sends.
+     *
+     * @return the selected mode, never null
+     */
     public static StackMode currentMode() {
         return stackMode;
     }
@@ -105,7 +124,11 @@ public final class ClientGestures {
         } while (!isSelectable(stackMode));
     }
 
-    /** Shows the selected mode on the player's action bar. */
+    /**
+     * Shows the selected mode on the player's action bar.
+     *
+     * @param player the local player to show the message to
+     */
     public static void displayModeMessage(Player player) {
         Component modeComponent = Component.translatable(stackMode.getTranslationKey());
         player.displayClientMessage(
@@ -158,6 +181,8 @@ public final class ClientGestures {
     /**
      * Sends the mode and modifier state when it differs from what was last sent. Called before the
      * loader lets a use packet proceed, so the server reads that click with this state.
+     *
+     * @param modifierDown whether the Stack Modifier key is held
      */
     // Each loader's client networking setup installs the sender before any use packet can be sent.
     @SuppressWarnings("NullAway")

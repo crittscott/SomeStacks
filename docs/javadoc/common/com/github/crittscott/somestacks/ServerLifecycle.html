@@ -181,6 +181,13 @@ loadScripts(document, 'script');</script>
 <div class="block">Logs saved item stacks a block kept aside because they could not be read, naming the item ids
  the kept entries carry. A location is reported the first time in a session, and again
  whenever a load sets new entries aside.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the block is in</dd>
+<dd><code>pos</code> - the block's position</dd>
+<dd><code>result</code> - the outcome of loading the block's saved inventory</dd>
+<dd><code>setAsideIds</code> - the item ids of every entry the block now keeps aside</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -188,6 +195,10 @@ loadScripts(document, 'script');</script>
 <h3>login</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">login</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
 <div class="block">Sends the current policy snapshot to this player. World policy must already be initialized.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player who logged in</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -195,6 +206,10 @@ loadScripts(document, 'script');</script>
 <h3>logout</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">logout</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerId)</span></div>
 <div class="block">Removes this player's rotation-sound pacing and synchronized mode/modifier state.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>playerId</code> - the UUID of the player who logged out</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -207,6 +222,9 @@ loadScripts(document, 'script');</script>
  changed, and logs the active policy when it changed or <code>logUnchanged</code> asks for it. A
  failed reload keeps the current policy and logs why.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>server</code> - the running server</dd>
+<dd><code>logUnchanged</code> - whether to log the active policy even when the reload did not change it</dd>
 <dt>Returns:</dt>
 <dd>whether the stored policy was published</dd>
 </dl>
@@ -218,6 +236,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">syncAllPlayers</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server)</span></div>
 <div class="block">Broadcasts one encoded snapshot of the current policy to every player; policy files are not
  reread.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>server</code> - the running server</dd>
+<dt>Returns:</dt>
+<dd>the number of players the snapshot was sent to</dd>
+</dl>
 </section>
 </li>
 </ul>

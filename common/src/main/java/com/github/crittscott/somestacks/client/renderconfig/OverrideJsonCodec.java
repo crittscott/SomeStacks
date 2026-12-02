@@ -34,7 +34,10 @@ public final class OverrideJsonCodec {
     /** Inclusive scale bounds shared by authored overrides and automatic measurement. */
     public static final float MAX_SCALE = 20.0f;
 
+    /** Inclusive lower offset bound in cell widths, paired with {@link #MAX_OFFSET}. */
     public static final float MIN_OFFSET = -1.0f;
+
+    /** Inclusive lower scale bound, paired with {@link #MAX_SCALE}. */
     public static final float MIN_SCALE = 0.01f;
 
     /** An offset is one value per axis. */
@@ -51,12 +54,25 @@ public final class OverrideJsonCodec {
     public record Document(
             Map<ResourceLocation, ItemRenderConfig> entries, Map<String, JsonElement> malformed) {}
 
-    /** Whether a value is finite and within the inclusive bounds. */
+    /**
+     * Whether a value is finite and within the inclusive bounds.
+     *
+     * @param value the value to check
+     * @param min the inclusive lower bound
+     * @param max the inclusive upper bound
+     * @return true when {@code value} is finite and {@code min <= value <= max}
+     */
     public static boolean inRange(float value, float min, float max) {
         return Float.isFinite(value) && value >= min && value <= max;
     }
 
-    /** Parses every entry, logging malformed entries and fields with the source and item key. */
+    /**
+     * Parses every entry, logging malformed entries and fields with the source and item key.
+     *
+     * @param root the document's top-level object, keyed by item id
+     * @param sourceName the file or pack name the log messages identify the document by
+     * @return the usable entries and the malformed ones, both sorted by key; either may be empty
+     */
     public static Document parse(JsonObject root, String sourceName) {
         Map<ResourceLocation, ItemRenderConfig> entries = new TreeMap<>();
         Map<String, JsonElement> malformed = new TreeMap<>();
@@ -115,7 +131,12 @@ public final class OverrideJsonCodec {
         return new Document(entries, malformed);
     }
 
-    /** Serializes entries sorted by item id for stable files. */
+    /**
+     * Serializes entries sorted by item id for stable files.
+     *
+     * @param map the entries to write, keyed by item id
+     * @return a new object holding one entry object per item, omitting each entry's absent fields
+     */
     public static JsonObject toJson(Map<ResourceLocation, ItemRenderConfig> map) {
         JsonObject root = new JsonObject();
         new TreeMap<>(map)

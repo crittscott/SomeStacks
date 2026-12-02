@@ -166,6 +166,10 @@ loadScripts(document, 'script');</script>
 
  <p>The handlers' one-time read is reset by reflection before each scenario, standing in for a
  restart.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -177,6 +181,10 @@ loadScripts(document, 'script');</script>
  {"mode": "gui", "scale": "big"}</code> and <code>minecraft:stick</code> <code>{"mode": "nope", "scale":
  2}</code>, then reload resources. The log warns about each bad field, the apple renders in gui mode
  at normal size, and the stick renders at double size with its measured mode.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -193,6 +201,10 @@ loadScripts(document, 'script');</script>
  and nothing else; the iron bars show the gold block texture tinted from the iron ingot, the
  gold bars are red, the copper bars translucent red, and the netherite bars untinted. A file
  <code>c.json</code> whose content is a list is skipped with a warning.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -204,6 +216,10 @@ loadScripts(document, 'script');</script>
  {"mode": "gui", "scale": 1.5}</code> and reload resources: a stored apple draws in gui mode at one
  and a half times its size. Run <code>/ss item minecraft:apple 3d 0.5</code>: it draws in 3d at
  half size. Run <code>/ss item minecraft:apple reset</code>: it is back to gui at 1.5.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>

@@ -35,6 +35,8 @@ public final class FabricTransferGameTests implements FabricGameTest {
     /**
      * No in-game reproduction applies: Fabric automation stages an insertion without publishing it
      * to the block entity, then publishes the complete edit when the transaction commits.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void stagedInsertionIsInvisibleUntilCommit(GameTestHelper helper) {
@@ -63,6 +65,8 @@ public final class FabricTransferGameTests implements FabricGameTest {
      * into an empty Bar Stack. The sticks stay in their hopper and the Bar Stack stays empty; the
      * ingot moves in. The test offers both through the whole-run storage and through one position's
      * view.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void refusedResourceIsTurnedAwayBeforeAnyPosition(GameTestHelper helper) {
@@ -89,6 +93,8 @@ public final class FabricTransferGameTests implements FabricGameTest {
     /**
      * No in-game reproduction applies: this verifies whole-storage Fabric transactions, including
      * nested rollback, commit all mutations together or leave the run unchanged.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void wholeStorageInsertExtractAndNestedRollbackAreAtomic(GameTestHelper helper) {
@@ -138,6 +144,8 @@ public final class FabricTransferGameTests implements FabricGameTest {
     /**
      * No in-game reproduction applies: this verifies one Fabric transaction cannot stage structural
      * extraction from two run positions whose simultaneous gravity updates would conflict.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void transactionAllowsOnlyOneStructuralExtractionPosition(GameTestHelper helper) {
@@ -172,6 +180,8 @@ public final class FabricTransferGameTests implements FabricGameTest {
     /**
      * No in-game reproduction applies: repeated sided lookups and different blocks in a run must
      * observe the same staged contents, including nested rollback and outer abort.
+     *
+     * @param helper the GameTest helper running this test
      */
     // Each check asserts that a lookup returns the very adapter object retained for the entity.
     @SuppressWarnings("ReferenceEquality")
@@ -241,6 +251,8 @@ public final class FabricTransferGameTests implements FabricGameTest {
     /**
      * No in-game reproduction applies: every side retains its block entity's adapter, and
      * Singles/Bar extraction restrictions and nested rollback are shared across run blocks.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void structuralRestrictionsAreSharedAcrossBlocksAndRollBack(GameTestHelper helper) {
@@ -261,6 +273,8 @@ public final class FabricTransferGameTests implements FabricGameTest {
      * To reproduce with automation: leave empty lower slots and a compatible partial stack in an
      * upper Storage block. A whole-run insertion fills that partial before using an empty slot.
      * Transaction-visible reads through both block adapters must agree before commit.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void wholeRunInsertionFillsUpperPartialsBeforeLowerEmpties(GameTestHelper helper) {
@@ -295,6 +309,8 @@ public final class FabricTransferGameTests implements FabricGameTest {
      * No direct player reproduction applies to retained Transfer API views. Acquire an upper
      * block's slot view, remove the base, then use the same view; it must address the upper block's
      * new run and ledger rather than the removed base's inventory.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void retainedSlotViewResolvesTheNewBaseAfterRemoval(GameTestHelper helper) {
@@ -325,6 +341,8 @@ public final class FabricTransferGameTests implements FabricGameTest {
      * Clear the obstruction and repeat; it can grow immediately. The fixture makes both whole-run
      * Transfer calls within one tick, with the failed attempt aborted and the successful one
      * committed.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void wholeRunGrowthRefreshesBetweenCallsInTheSameTick(GameTestHelper helper) {

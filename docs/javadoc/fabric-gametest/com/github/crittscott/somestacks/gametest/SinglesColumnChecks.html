@@ -229,6 +229,10 @@ loadScripts(document, 'script');</script>
  drop; upper items keep their positions and rotations, and both surviving runs update fill and
  light. The fixture drains placement ticks, then inserts an upper glowstone in the same tick
  as removal to test pending publication at the new upper base without invoking gravity.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -238,6 +242,10 @@ loadScripts(document, 'script');</script>
 <div class="block">To reproduce: select Singles, V-place a stick on a floor, then V-deposit into an unsupported
  second-layer cell in another visual column. The bottom cell accepts one stick; the
  unsupported cell refuses it and leaves the hand unchanged.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -246,6 +254,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">upperCellUsesTheCellImmediatelyBelow</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">To reproduce: V-deposit a stick into a bottom-layer Singles cell, then paper directly above
  it in the same visual column. Both deposits succeed; the paper rests on the stick.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -259,6 +271,10 @@ loadScripts(document, 'script');</script>
  it, and Shift-right-click each block with a redstone torch to give them different rotations.
  Deposit into an empty upper bottom cell directly above an occupied lower top cell. Support
  follows the visible column.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -271,6 +287,12 @@ loadScripts(document, 'script');</script>
  column. Shift-right-click paper once and apple three times with a soul torch. Release Shift
  and plain-right-click the bottom stick with an empty hand. Paper and apple each fall one
  layer with their item rotations unchanged; the vacated top cell is empty.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>click</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -287,6 +309,12 @@ loadScripts(document, 'script');</script>
  data pack adding minecraft:stick to the somestacks:ingots item tag and run /reload.
  Plain-click the apple with an empty hand; the stored stick is conserved despite being refused
  for new Singles deposits. Disable the data pack and /reload afterward.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>click</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -304,6 +332,12 @@ loadScripts(document, 'script');</script>
  a stick above the seam, then enable a data pack adding minecraft:stick to the
  somestacks:ingots item tag and run /reload. Plain-click below the seam with an empty hand and
  confirm the stick is conserved. Disable the data pack and /reload afterward.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>click</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -321,6 +355,12 @@ loadScripts(document, 'script');</script>
  {Items:{Items:[{Slot:2,id:"minecraft:stick",Count:1b},{Slot:34,id:"minecraft:paper",Count:1b}]}}
  into its block entity. Plain-right-click the stick; paper moves to the middle cell,
  preserving the gap.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>click</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -336,6 +376,12 @@ loadScripts(document, 'script');</script>
  rotate the upper bottom item with a soul torch, and extract the lower top item with an empty
  hand. The upper item crosses the visible seam with its facing unchanged; an emptied upper
  block disappears.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>click</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -348,6 +394,10 @@ loadScripts(document, 'script');</script>
  <p>To check the visible targeting, deposit a stick at the far side of that bottom row, then
  aim from the north through its empty cells while V-depositing. The nearest empty cell before
  the occupied stick receives the item.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -359,6 +409,10 @@ loadScripts(document, 'script');</script>
 
  <p>To check manually, V-place Singles against a floor while aiming through an empty bottom
  row from the north. The first item appears in the farthest cell along the server view ray.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -372,6 +426,10 @@ loadScripts(document, 'script');</script>
  <p>To check whole-run readings, build two contiguous partly filled Singles blocks and put an
  outward-facing comparator on a solid support beside each. Both report the same fill after
  updates.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -384,6 +442,10 @@ loadScripts(document, 'script');</script>
  <p>To reproduce the visible capacity change, fill a lower Singles block and place one item in
  the supported block above. The comparator reads 8. Extract the upper item; its empty block
  disappears and the remaining full block reads 15.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -398,6 +460,12 @@ loadScripts(document, 'script');</script>
  <p>To check manually, use a slot-addressing machine on an empty Singles fixture: an
  unsupported target must not redirect, and a grounded target stores one stick. A dry-run
  assertion requires automation that exposes simulation or abort.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>automation</code> - gives the loader's automation view of a stack block entity, as a hopper
+     reaches it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -409,6 +477,12 @@ loadScripts(document, 'script');</script>
  bottom-layer cells receive one stick each and nothing stays in the hopper. The test inserts
  all three at once through the loader's own hopper-style insertion, and also asserts that the
  automation view does not mutate its caller-owned offer.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>automation</code> - gives the loader's automation view of a stack block entity, as a hopper
+     reaches it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -420,6 +494,12 @@ loadScripts(document, 'script');</script>
  Automate extraction from the stick's slot. Exactly one stick is extracted and paper shifts
  into its cell. The test also performs a dry run first, which returns a stick without changing
  contents; this requires a machine or probe with simulation/abort support.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>automation</code> - gives the loader's automation view of a stack block entity, as a hopper
+     reaches it</dd>
+</dl>
 </section>
 </li>
 </ul>

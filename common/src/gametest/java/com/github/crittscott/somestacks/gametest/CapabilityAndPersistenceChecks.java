@@ -48,6 +48,8 @@ public final class CapabilityAndPersistenceChecks {
      * in-game: deposit tagged stone, rotate the block with a redstone torch, make the pile
      * permanent, then save and restart the world. Verify the stone and its tag by extraction, the
      * layout by observation, and permanence by emptying the pile and checking that it remains.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void storageDiskSaveRoundTripsItemsRotationAndPermanence(GameTestHelper helper) {
         StorageStackBE source = placeStorage(helper, ORIGIN);
@@ -79,6 +81,8 @@ public final class CapabilityAndPersistenceChecks {
      * in-game: build a supported apple cell, rotate the block twice with a redstone torch and the
      * apple three times with a soul torch, then save and restart the world. Both orientations and
      * the item remain unchanged.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void singlesDiskSaveRoundTripsItemsAndBothRotations(GameTestHelper helper) {
         SinglesStackBE source = placeSingles(helper, ORIGIN);
@@ -103,6 +107,8 @@ public final class CapabilityAndPersistenceChecks {
     /**
      * Bar disk data preserves the item in each position. To reproduce in-game: deposit Bars, save
      * and restart the world, and verify the same Bar positions remain occupied.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void barDiskSaveRoundTripsItems(GameTestHelper helper) {
         BarStackBE source = placeBar(helper, ORIGIN);
@@ -124,6 +130,8 @@ public final class CapabilityAndPersistenceChecks {
      * entries, plus {@code Permanent}), not from the current save code. No in-game form beyond
      * opening a world from the previous release: its Storage Stacks keep their items, and an
      * emptied permanent pile stays.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void releasedStorageFormatLoads(GameTestHelper helper) {
         StorageStackBE loaded = placeStorage(helper, ORIGIN);
@@ -153,6 +161,8 @@ public final class CapabilityAndPersistenceChecks {
      * Items} holding an {@code Items} list, plus a 64-entry {@code CubeRotations} int array), not
      * from the current save code. No in-game form beyond opening a world from the previous release:
      * its Singles Stacks keep their items, each turned as it was.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void releasedSinglesFormatLoads(GameTestHelper helper) {
         SinglesStackBE loaded = placeSingles(helper, ORIGIN);
@@ -181,6 +191,8 @@ public final class CapabilityAndPersistenceChecks {
      * fixture is written from string-literal keys in the released layout ({@code Items} holding an
      * {@code Items} list), not from the current save code. No in-game form beyond opening a world
      * from the previous release: its Bar Stacks keep the same positions occupied.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void releasedBarFormatLoads(GameTestHelper helper) {
         BarStackBE loaded = placeBar(helper, ORIGIN);
@@ -228,6 +240,8 @@ public final class CapabilityAndPersistenceChecks {
      * Singles, and join with another client. Contents and rotations appear. Verifying omission of
      * Permanent and Items.SetAside requires inspecting the update tags; no purely in-game
      * reproduction proves those fields are absent.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void updateTagsCarryRenderStateAndOmitServerOnlyData(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
@@ -286,6 +300,8 @@ public final class CapabilityAndPersistenceChecks {
      * slot. To reproduce in-game: deposit an item from another mod, quit, remove that mod, open and
      * save the world, then restore the mod and open the world again. The item returns instead of
      * having been discarded, and while the mod is absent the server log names the stack's position.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void unreadableSavedItemsAreKeptAsideOnDisk(GameTestHelper helper) {
         StorageStackBE loaded = placeStorage(helper, ORIGIN);
@@ -343,6 +359,8 @@ public final class CapabilityAndPersistenceChecks {
      * To reproduce recovery in-game: deposit an item from another mod, quit, open and save the
      * world with that mod absent, then restore the mod and open the world. The item returns.
      * Occupied-slot and invalid-slot retention require inspecting the saved tag.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void setAsideItemsRecoverIntoFreeSlots(GameTestHelper helper) {
         StorageStackBE loaded = placeStorage(helper, ORIGIN);
@@ -389,6 +407,8 @@ public final class CapabilityAndPersistenceChecks {
     /**
      * A client update replaces local contents only when the whole tag is valid. No in-game
      * reproduction applies: a well-behaved server never sends a malformed update.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void clientUpdatesRejectMalformedDataAtomically(GameTestHelper helper) {
         StackBlockEntity[] blocks = {
@@ -476,6 +496,8 @@ public final class CapabilityAndPersistenceChecks {
     /**
      * Malformed Singles item-rotation metadata invalidates the entire update. No in-game
      * reproduction applies: a well-behaved server never sends one.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void clientSinglesUpdatesValidateRotationBeforeInventory(GameTestHelper helper) {
         SinglesStackBE be = placeSingles(helper, ORIGIN);
@@ -522,6 +544,8 @@ public final class CapabilityAndPersistenceChecks {
      * follows the facing. To reproduce in-game: save a Storage or Singles Stack holding several
      * items in a structure block, then load the structure with a clockwise quarter turn or a
      * mirror; the visible grid turns with the build.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void structureRotationTransformsRotatableStackFacing(GameTestHelper helper) {
         Block storageBlock = CommonRegistry.STORAGE_STACK_BLOCK.get();
@@ -575,6 +599,8 @@ public final class CapabilityAndPersistenceChecks {
      * <p>Nearest manual check: create each type with one item and check collision around its
      * occupied position; after extraction no stale occupied collision should remain. Empty blocks
      * may be removed, so direct cache identity is not observable.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void cachedShapesInvalidateWhenContentsChange(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);

@@ -94,7 +94,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.resources.ResourceLocation</code></div>
 <div class="col-second even-row-color"><code><a href="#STACK_GESTURES_PHASE" class="member-name-link">STACK_GESTURES_PHASE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Block-use phase after the default one, so protection listeners can refuse a gesture first.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.resources.ResourceLocation</code></div>
 <div class="col-second odd-row-color"><code><a href="#STACK_MODIFIER_PHASE" class="member-name-link">STACK_MODIFIER_PHASE</a></code></div>
 <div class="col-last odd-row-color">
@@ -116,7 +118,10 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#init()" class="member-name-link">init</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Registers the Stack Modifier item-use listener and the stack-gesture block-use listener in
+ their phases.</div>
+</div>
 </div>
 </div>
 </div>
@@ -138,6 +143,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="STACK_GESTURES_PHASE">
 <h3>STACK_GESTURES_PHASE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.ResourceLocation</span>&nbsp;<span class="element-name">STACK_GESTURES_PHASE</span></div>
+<div class="block">Block-use phase after the default one, so protection listeners can refuse a gesture first.</div>
 </section>
 </li>
 <li>
@@ -159,6 +165,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="init()">
 <h3>init</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">init</span>()</div>
+<div class="block">Registers the Stack Modifier item-use listener and the stack-gesture block-use listener in
+ their phases. Both act only on the server side; a client-side call passes.</div>
 </section>
 </li>
 </ul>

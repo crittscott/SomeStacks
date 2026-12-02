@@ -43,6 +43,8 @@ public final class FabricEditAuthority implements EditAuthority {
     /**
      * The claim-protection integrations this authority consults, by display name. Presence of
      * Common Protection API does not show that any claim mod has registered a provider with it.
+     *
+     * @return the display names of the loaded integrations, empty when none is loaded
      */
     public static List<String> detectedIntegrations() {
         List<String> names = new ArrayList<>();

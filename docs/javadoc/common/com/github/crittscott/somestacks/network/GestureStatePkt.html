@@ -198,6 +198,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">encode</span><wbr><span class="parameters">(<a href="GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a>&nbsp;packet,
  net.minecraft.network.FriendlyByteBuf&nbsp;buf)</span></div>
 <div class="block">Writes the mode's stable wire id as one byte, then the modifier flag.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>packet</code> - the state to write</dd>
+<dd><code>buf</code> - the buffer to write into</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -206,6 +211,14 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a></span>&nbsp;<span class="element-name">decode</span><wbr><span class="parameters">(net.minecraft.network.FriendlyByteBuf&nbsp;buf)</span></div>
 <div class="block">Reads a packet on the network thread, rejecting an unknown mode id; this is the server's one
  trust boundary for client gesture input.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>buf</code> - the buffer holding one encoded packet</dd>
+<dt>Returns:</dt>
+<dd>the decoded state</dd>
+<dt>Throws:</dt>
+<dd><code>io.netty.handler.codec.DecoderException</code> - when the mode id names no mode</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -215,6 +228,11 @@ loadScripts(document, 'script');</script>
  net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
 <div class="block">Records the sender's mode and modifier on the server thread, ignoring a player who
  disconnected while the packet was queued.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>packet</code> - the received state</dd>
+<dd><code>player</code> - the player who sent it</dd>
+</dl>
 </section>
 </li>
 <li>

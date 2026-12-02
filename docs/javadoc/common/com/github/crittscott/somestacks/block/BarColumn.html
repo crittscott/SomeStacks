@@ -142,7 +142,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#topmostOccupied()" class="member-name-link">topmostOccupied</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">The highest occupied position in the column, or -1 when it holds no bars.</div>
+<div class="block">Finds the highest occupied position in the column.</div>
 </div>
 </div>
 </div>
@@ -172,13 +172,24 @@ loadScripts(document, 'script');</script>
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Resolves the column containing <code>pos</code>, or <code>null</code> when that position holds no Bar
  Stack or no server run resolves; see <a href="StackBlockEntity.html#itemRun()"><code>StackBlockEntity.itemRun()</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level to look in</dd>
+<dd><code>pos</code> - any position in the column</dd>
+<dt>Returns:</dt>
+<dd>the cached column through <code>pos</code>, or <code>null</code> when there is none</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="topmostOccupied()">
 <h3>topmostOccupied</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">topmostOccupied</span>()</div>
-<div class="block">The highest occupied position in the column, or -1 when it holds no bars.</div>
+<div class="block">Finds the highest occupied position in the column.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the flat slot index of the highest bar, or -1 when the column holds no bars</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -196,6 +207,12 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackRun.html#extract(int,int,boolean)">extract</a></code>&nbsp;in class&nbsp;<code><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="BarStackBE.html" title="class in com.github.crittscott.somestacks.block">BarStackBE</a>&gt;</code></dd>
+<dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the flat position across the run</dd>
+<dd><code>amount</code> - the most items to take; a structural run takes at most one</dd>
+<dd><code>simulate</code> - when true, reports what would be taken without changing anything</dd>
+<dt>Returns:</dt>
+<dd>the items taken, or that would be taken when simulating; empty when none</dd>
 </dl>
 </section>
 </li>

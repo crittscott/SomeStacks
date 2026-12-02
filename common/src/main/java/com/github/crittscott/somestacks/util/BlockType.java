@@ -19,11 +19,19 @@ import javax.annotation.Nullable;
  * the sounds player deposits, extractions, and block rotations play.
  */
 public enum BlockType {
+    /** The Storage Stack: item stacks of any kind in a 3 x 3 x 3 grid. */
     STORAGE_STACK,
+    /** The Singles Stack: single items outside the ingots tag in a 4 x 4 x 4 grid. */
     SINGLES_STACK,
+    /** The Bar Stack: items in the ingots tag, laid as bars in alternating layers. */
     BAR_STACK;
 
-    /** The type whose block this is, or null when it names none of the three. */
+    /**
+     * The type whose block this is, or null when it names none of the three.
+     *
+     * @param block the block to identify
+     * @return the stack type registered for {@code block}, or null when it is not a stack block
+     */
     // Blocks are registered singletons, so identity names the registered stack block.
     @Nullable
     @SuppressWarnings("ReferenceEquality")
@@ -36,6 +44,11 @@ public enum BlockType {
         return null;
     }
 
+    /**
+     * The registered block of this type.
+     *
+     * @return the registered stack block for this type
+     */
     public Block getBlock() {
         return switch (this) {
             case STORAGE_STACK -> CommonRegistry.STORAGE_STACK_BLOCK.get();
@@ -44,7 +57,11 @@ public enum BlockType {
         };
     }
 
-    /** The sound a player's deposit into this type plays. */
+    /**
+     * The sound a player's deposit into this type plays.
+     *
+     * @return the registered deposit sound for this type
+     */
     public SoundEvent depositSound() {
         return switch (this) {
             case STORAGE_STACK -> CommonRegistry.Sound.STORAGE_DEPOSIT.get();
@@ -53,7 +70,11 @@ public enum BlockType {
         };
     }
 
-    /** The sound a player's extraction from this type plays. */
+    /**
+     * The sound a player's extraction from this type plays.
+     *
+     * @return the registered extraction sound for this type
+     */
     public SoundEvent extractSound() {
         return switch (this) {
             case STORAGE_STACK -> CommonRegistry.Sound.STORAGE_EXTRACT.get();
@@ -65,6 +86,8 @@ public enum BlockType {
     /**
      * Whether the server's published policy enables placing new blocks of this type. Server side
      * only: a client reads {@code ClientServerSettings.isBlockTypeEnabled} instead.
+     *
+     * @return true when the server settings enable placing this type
      */
     public boolean isEnabled() {
         ServerConfig.Settings settings = ServerConfig.settings();
@@ -78,6 +101,9 @@ public enum BlockType {
     /**
      * The sound a player's block rotation of this type plays. Bar Stacks do not rotate, so asking
      * for theirs is a routing defect.
+     *
+     * @return the registered rotation sound for this type
+     * @throws IllegalStateException when called on {@link #BAR_STACK}
      */
     public SoundEvent rotateSound() {
         return switch (this) {
@@ -90,6 +116,12 @@ public enum BlockType {
     /**
      * Silent admission for simulation/commit; null denotes automation, which ignores exact-item
      * denial.
+     *
+     * @param stack the item stack to admit
+     * @param depositor the player depositing, or null for automation
+     * @return true when the stack is not empty, the item policy allows it, and this type holds its
+     *     item: the ingots tag for a Bar Stack, anything outside it for a Singles Stack, and
+     *     anything for a Storage Stack
      */
     public boolean admits(ItemStack stack, @Nullable ServerPlayer depositor) {
         if (policyDenial(stack, depositor != null) != Denial.NONE) return false;
@@ -103,6 +135,10 @@ public enum BlockType {
     /**
      * Player policy gate before placement-height/support checks. Type admission remains silent and
      * is checked during preflight/commit. Mod denial takes message precedence.
+     *
+     * @param stack the item stack the player would deposit
+     * @param player the player depositing, who is told when the item's mod or the item is disabled
+     * @return true when the stack is not empty and neither its mod nor the item is disabled
      */
     public static boolean permitsPlayerItemAndNotify(ItemStack stack, ServerPlayer player) {
         Denial denial = policyDenial(stack, true);

@@ -22,6 +22,10 @@ import java.util.function.Function;
  * Everything loader-neutral lives in {@link GameTestScaffold}.
  */
 public final class ForgeGameTestSupport {
+    /**
+     * Name of the empty structure every Forge GameTest here starts in. It carries no class prefix
+     * because the test holders are annotated {@code @PrefixGameTestTemplate(false)}.
+     */
     public static final String TEMPLATE = "somestacks_empty";
 
     private ForgeGameTestSupport() {}
@@ -29,6 +33,9 @@ public final class ForgeGameTestSupport {
     /**
      * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s item-handler
      * capability, as a hopper or pipe reaches it.
+     *
+     * @param blockEntity the stack block entity whose capability is wrapped; it must expose one
+     * @return an automation view that forwards every call to that block's {@code IItemHandler}
      */
     public static GameTestScaffold.Automation automation(BlockEntity blockEntity) {
         IItemHandler handler = capability(blockEntity);
@@ -65,6 +72,12 @@ public final class ForgeGameTestSupport {
         };
     }
 
+    /**
+     * Looks up {@code blockEntity}'s item-handler capability, failing the test when it is absent.
+     *
+     * @param blockEntity the block entity to query, from no particular side
+     * @return the block's item handler; never null
+     */
     public static IItemHandler capability(BlockEntity blockEntity) {
         IItemHandler handler =
                 blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
@@ -73,7 +86,14 @@ public final class ForgeGameTestSupport {
         return handler;
     }
 
-    /** Runs vanilla's server block use, which posts Forge's event and then calls the block. */
+    /**
+     * Runs vanilla's server block use, which posts Forge's event and then calls the block.
+     *
+     * @param player the server player clicking, using the stack currently in {@code hand}
+     * @param hand the hand that clicks
+     * @param hit the aimed block face and point
+     * @return whether the use consumed the action
+     */
     public static boolean click(ServerPlayer player, InteractionHand hand, BlockHitResult hit) {
         return player.gameMode
                 .useItemOn(player, player.serverLevel(), player.getItemInHand(hand), hand, hit)
@@ -82,6 +102,10 @@ public final class ForgeGameTestSupport {
 
     /**
      * {@link GameTestScaffold#count} for a real Forge capability, as {@link #capability} returns.
+     *
+     * @param handler the item handler whose slots are summed
+     * @param item the item to count, regardless of the stacks' NBT
+     * @return the total count of {@code item} across all slots; zero when none is held
      */
     public static int count(IItemHandler handler, Item item) {
         int total = 0;
@@ -97,12 +121,20 @@ public final class ForgeGameTestSupport {
     /**
      * Posts Forge's player-logout event for {@code player} on the game bus, as the server does when
      * a player leaves, so the mod's own logout listener runs.
+     *
+     * @param player the player whose logout is posted
      */
     public static void logout(ServerPlayer player) {
         MinecraftForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(player));
     }
 
-    /** Hands out Forge's shared fake player for the level, holding the given main-hand stack. */
+    /**
+     * Hands out Forge's shared fake player for the level, holding the given main-hand stack.
+     *
+     * @param helper the GameTest helper whose level supplies the fake player
+     * @return a function that sets the fake player's main-hand stack and returns that player; every
+     *     call returns the same shared player
+     */
     public static Function<ItemStack, ServerPlayer> players(GameTestHelper helper) {
         return held -> {
             ServerPlayer player = FakePlayerFactory.getMinecraft(helper.getLevel());

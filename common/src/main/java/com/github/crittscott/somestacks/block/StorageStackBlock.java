@@ -30,11 +30,20 @@ import javax.annotation.Nullable;
  * may need to settle or shrink around the gap, belongs to {@link StoragePile}.
  */
 public class StorageStackBlock extends StackBlock {
+    /**
+     * Creates the Storage Stack block.
+     *
+     * @param props the block properties, normally from {@link #properties()}
+     */
     public StorageStackBlock(Properties props) {
         super(props, BlockType.STORAGE_STACK);
     }
 
-    /** Shared mining, lighting, collision, and piston settings for this stack type. */
+    /**
+     * Shared mining, lighting, collision, and piston settings for this stack type.
+     *
+     * @return new metal-colored stack properties; the shape stays a full block
+     */
     public static Properties properties() {
         return properties(MapColor.METAL);
     }

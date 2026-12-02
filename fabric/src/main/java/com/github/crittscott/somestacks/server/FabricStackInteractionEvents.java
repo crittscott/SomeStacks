@@ -17,6 +17,9 @@ import net.minecraft.world.item.ItemStack;
  * phase, and refuses a Stack Modifier item use before any default-phase listener sees it.
  */
 public final class FabricStackInteractionEvents {
+    /**
+     * Block-use phase after the default one, so protection listeners can refuse a gesture first.
+     */
     public static final ResourceLocation STACK_GESTURES_PHASE =
             new ResourceLocation(SomeStacksCommon.MODID, "stack_gestures");
 
@@ -26,6 +29,10 @@ public final class FabricStackInteractionEvents {
 
     private FabricStackInteractionEvents() {}
 
+    /**
+     * Registers the Stack Modifier item-use listener and the stack-gesture block-use listener in
+     * their phases. Both act only on the server side; a client-side call passes.
+     */
     public static void init() {
         UseItemCallback.EVENT.addPhaseOrdering(STACK_MODIFIER_PHASE, Event.DEFAULT_PHASE);
         UseItemCallback.EVENT.register(

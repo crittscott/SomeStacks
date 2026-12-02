@@ -144,6 +144,16 @@ loadScripts(document, 'script');</script>
  vanilla use packet or extract contents. It also runs <a href="RenderOverrideChecks.html#measurementDrawsThroughTheItemRenderer()"><code>RenderOverrideChecks.measurementDrawsThroughTheItemRenderer()</code></a>, which needs the client's item
  renderer. A translated success/failure message reports the assertions; server GameTests
  cannot exercise this client-only boundary.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>modifierDown</code> - whether the client's Stack Modifier is held; the check refuses to run
+     while it is</dd>
+<dd><code>callback</code> - invokes the loader's local block-use callback for a hand and the aimed hit
+     and returns what it reported</dd>
+<dt>Returns:</dt>
+<dd>1 when every assertion passed, 0 when one failed or the check could not run; the
+     outcome is also shown to the player</dd>
+</dl>
 </section>
 </li>
 </ul>

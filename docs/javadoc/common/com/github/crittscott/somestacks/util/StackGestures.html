@@ -184,7 +184,13 @@ loadScripts(document, 'script');</script>
  extraction from a stack.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
+<dd><code>modifierDown</code> - whether the Stack Modifier is held down</dd>
+<dd><code>mode</code> - the selected placement mode</dd>
+<dd><code>sneaking</code> - whether the player is sneaking</dd>
+<dd><code>held</code> - the main-hand item, possibly empty</dd>
 <dd><code>clicked</code> - the clicked block's stack type, or null for any other block</dd>
+<dt>Returns:</dt>
+<dd>true when the click makes any stack gesture</dd>
 </dl>
 </section>
 </li>
@@ -194,6 +200,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">extracts</span><wbr><span class="parameters">(boolean&nbsp;modifierDown,
  boolean&nbsp;sneaking)</span></div>
 <div class="block">An unmodified, nonsneaking click on a stack extracts the targeted contents.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>modifierDown</code> - whether the Stack Modifier is held down</dd>
+<dd><code>sneaking</code> - whether the player is sneaking</dd>
+<dt>Returns:</dt>
+<dd>true when the click, if it is on a stack, extracts</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -205,6 +218,15 @@ loadScripts(document, 'script');</script>
  net.minecraft.world.item.ItemStack&nbsp;held)</span></div>
 <div class="block">A nonsneaking modifier click holding an item, in a placement mode, deposits into the clicked
  stack or places the selected type against the clicked face.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>modifierDown</code> - whether the Stack Modifier is held down</dd>
+<dd><code>mode</code> - the selected placement mode</dd>
+<dd><code>sneaking</code> - whether the player is sneaking</dd>
+<dd><code>held</code> - the main-hand item, possibly empty</dd>
+<dt>Returns:</dt>
+<dd>true when the click is a modified item click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -215,6 +237,13 @@ loadScripts(document, 'script');</script>
 <div class="block">Whether the Stack Modifier claims a main-hand item use. A modifier right-click at air cycles
  the placement mode, and one that no block gesture claimed is no item use either; the held
  item must not then be used (thrown, eaten, drawn).</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>hand</code> - the hand the item use is for</dd>
+<dd><code>modifierDown</code> - whether the Stack Modifier is held down</dd>
+<dt>Returns:</dt>
+<dd>true when the use is a main-hand use with the modifier down</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -225,6 +254,14 @@ loadScripts(document, 'script');</script>
  @Nullable
  <a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;clicked)</span></div>
 <div class="block">A sneaking redstone-torch click rotates a Storage or Singles layout; Bar has none.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>sneaking</code> - whether the player is sneaking</dd>
+<dd><code>held</code> - the main-hand item, possibly empty</dd>
+<dd><code>clicked</code> - the clicked block's stack type, or null for any other block</dd>
+<dt>Returns:</dt>
+<dd>true when the click rotates the clicked block's layout</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -235,6 +272,14 @@ loadScripts(document, 'script');</script>
  @Nullable
  <a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;clicked)</span></div>
 <div class="block">A sneaking soul-torch click rotates one Singles item.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>sneaking</code> - whether the player is sneaking</dd>
+<dd><code>held</code> - the main-hand item, possibly empty</dd>
+<dd><code>clicked</code> - the clicked block's stack type, or null for any other block</dd>
+<dt>Returns:</dt>
+<dd>true when the click rotates an item in a Singles Stack</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -247,6 +292,15 @@ loadScripts(document, 'script');</script>
  <a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;clicked)</span></div>
 <div class="block">An empty-handed modifier click on Storage in Toggle Permanent mode toggles the pile's
  permanence, sneaking or not.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>modifierDown</code> - whether the Stack Modifier is held down</dd>
+<dd><code>mode</code> - the selected placement mode</dd>
+<dd><code>held</code> - the main-hand item, possibly empty</dd>
+<dd><code>clicked</code> - the clicked block's stack type, or null for any other block</dd>
+<dt>Returns:</dt>
+<dd>true when the click toggles the clicked pile's permanence</dd>
+</dl>
 </section>
 </li>
 </ul>

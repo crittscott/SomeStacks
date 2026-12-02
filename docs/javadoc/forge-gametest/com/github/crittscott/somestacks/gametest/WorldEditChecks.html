@@ -254,6 +254,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">automationUsesSharedIdentity</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">To reproduce: have a claim or logging mod report who grows a Storage pile through a hopper.
  Both loaders report the same [SomeStacks] player.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -262,6 +266,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">cleanupOfWaterloggedStackKeepsTheWater</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">To reproduce: V-place a temporary Storage Stack into a water source and extract its only
  item. Settlement removes the empty block and the water source remains.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -275,6 +283,11 @@ loadScripts(document, 'script');</script>
  and logging mods record the player. Extracting one of two Storage items by hand and the other
  by automation before settlement attributes the cleanup to [SomeStacks] instead, so that claim
  keeps the empty block.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>player</code> - a loader fake player, not the automation actor, whose actions cause the cleanup</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -290,6 +303,11 @@ loadScripts(document, 'script');</script>
  remaining stacks settle into the lower block and the emptied top is removed, again under the
  player. Removing the lower block any other way, such as /setblock or an explosion, charges
  the same cleanup to [SomeStacks].</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>player</code> - a loader fake player, not the automation actor, that breaks the stacks</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -302,6 +320,12 @@ loadScripts(document, 'script');</script>
  and have a hopper deposit stone to grow it. Extract the stone and let settlement trim the
  upper block. Each structural edit produces its placement or destruction vibration, subject to
  ordinary sculk filtering. Inventory edits alone do not produce these structural events.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>player</code> - a loader fake player that places, grows, and empties the stack</dd>
+<dd><code>click</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -316,6 +340,11 @@ loadScripts(document, 'script');</script>
  <p>Nearest manual check: select Storage and V-place an admissible item against a floor in
  bounds, then try to grow a stack beyond the world's upper build limit. No out-of-bounds block
  should appear.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>player</code> - a loader fake player the checked placements are made for</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -328,6 +357,11 @@ loadScripts(document, 'script');</script>
 
  <p>Nearest manual check: confine a cow in the destination above a floor, select Storage, and
  V-right-click the floor holding dirt. The obstructed Storage block must not appear.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>player</code> - a loader fake player the checked placement is made for</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -338,6 +372,12 @@ loadScripts(document, 'script');</script>
  <a href="InteractionChecks.LoaderClick.html" title="interface in com.github.crittscott.somestacks.gametest">InteractionChecks.LoaderClick</a>&nbsp;click)</span></div>
 <div class="block">To reproduce: enter Creative, hold 64 dirt, select Storage, and V-right-click an existing
  Storage block. All 64 dirt enter the pile and the hand still holds 64.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>click</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -348,6 +388,12 @@ loadScripts(document, 'script');</script>
  <a href="InteractionChecks.LoaderClick.html" title="interface in com.github.crittscott.somestacks.gametest">InteractionChecks.LoaderClick</a>&nbsp;click)</span></div>
 <div class="block">To reproduce: place source water above a solid floor, select Storage, and V-right-click the
  floor with dirt. The new Storage block is waterlogged and water remains at that position.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>click</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -363,6 +409,12 @@ loadScripts(document, 'script');</script>
  /worldborder set to exclude its prospective growth position. Offer admissible items to first
  headroom through slot-addressing automation. No upper block appears. Restore the original
  border after the check; dry-run results require simulation/abort support.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>automation</code> - gives the loader's automation view of a stack block entity, as a hopper
+     reaches it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -378,6 +430,12 @@ loadScripts(document, 'script');</script>
  and /worldborder set to exclude its prospective growth position. Offer admissible items to
  first headroom through slot-addressing automation. No upper block appears. Restore the
  original border after the check; dry-run results require simulation/abort support.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>automation</code> - gives the loader's automation view of a stack block entity, as a hopper
+     reaches it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -393,6 +451,12 @@ loadScripts(document, 'script');</script>
  /worldborder set to exclude its prospective growth position. Offer admissible items to first
  headroom through slot-addressing automation. No upper block appears. Restore the original
  border after the check; dry-run results require simulation/abort support.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>automation</code> - gives the loader's automation view of a stack block entity, as a hopper
+     reaches it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -405,6 +469,12 @@ loadScripts(document, 'script');</script>
  headroom through automation. Commit refuses them all and creates no block. The automated
  check also asserts dry-run refusal and unchanged caller input; simulation/abort needs an
  automation probe.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>automation</code> - gives the loader's automation view of a stack block entity, as a hopper
+     reaches it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -417,6 +487,12 @@ loadScripts(document, 'script');</script>
  headroom through automation. Commit refuses them all and creates no block. The automated
  check also asserts dry-run refusal and unchanged caller input; simulation/abort needs an
  automation probe.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>automation</code> - gives the loader's automation view of a stack block entity, as a hopper
+     reaches it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -429,6 +505,12 @@ loadScripts(document, 'script');</script>
  headroom through automation. Commit refuses them all and creates no block. The automated
  check also asserts dry-run refusal and unchanged caller input; simulation/abort needs an
  automation probe.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>automation</code> - gives the loader's automation view of a stack block entity, as a hopper
+     reaches it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -442,6 +524,10 @@ loadScripts(document, 'script');</script>
  <p>Nearest manual check: hold a cow at one edge of a destination and attempt first placement
  of Singles or Bar into occupied-edge and clear positions. Only shapes overlapping the cow
  should prevent placement.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -452,6 +538,11 @@ loadScripts(document, 'script');</script>
 <div class="block">Runs <code>action</code> with the world border moved off the test structure, and restores it
  before returning. The border is level-wide state, but the move and the restore both happen
  inside this one synchronous call, so no other test observes it moved.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>action</code> - the check to run while the border excludes the test structure</dd>
+</dl>
 </section>
 </li>
 </ul>

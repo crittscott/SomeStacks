@@ -50,6 +50,8 @@ public final class BarColumnChecks {
      * To reproduce: select Bar with V + right-click air, then V + right-click a floor with two
      * accepted ingots. One bar is placed and one ingot remains in Survival. Offer a stick to a
      * bottom position; it is refused without spending the stick.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void validityAndBottomGroundingAreEnforced(GameTestHelper helper) {
         BarStackBE bars = placeBar(helper, ORIGIN);
@@ -69,6 +71,8 @@ public final class BarColumnChecks {
      * To reproduce: select Bar and V-deposit an iron, gold, copper, and netherite ingot, a brick,
      * and a nether brick; each becomes a bar. V-deposit a stick or an iron nugget; nothing happens.
      * Select Singles and V-deposit an iron ingot; it is refused there too.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void barAdmissionFollowsTheIngotTag(GameTestHelper helper) {
         for (Item item :
@@ -102,6 +106,8 @@ public final class BarColumnChecks {
      * To reproduce: create one bottom-layer Bar with an accepted ingot. Try depositing into a
      * second-layer position with no bar under its footprint, then into a position overlapping the
      * bottom bar. Only the supported position accepts the ingot.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void upperBarRequiresOverlappingSupport(GameTestHelper helper) {
         BarStackBE bars = placeBar(helper, ORIGIN);
@@ -119,6 +125,10 @@ public final class BarColumnChecks {
      * next layer, with no other supports. Release V and plain-right-click the bottom bar with an
      * empty hand. One ingot enters the hand, the unsupported upper bar drops, and the empty block
      * disappears.
+     *
+     * @param helper the GameTest helper running this check
+     * @param factory supplies the loader's test player, holding the given stack in its main hand
+     * @param click the loader's server block-use click
      */
     public static void playerExtractionDropsUnsupportedBars(
             GameTestHelper helper,
@@ -146,6 +156,10 @@ public final class BarColumnChecks {
      * To reproduce: place two neighboring bottom bars and an upper bar overlapping the second.
      * Plain-right-click the first bottom bar with an empty hand. The upper bar remains supported by
      * the second bottom bar and no bar drops.
+     *
+     * @param helper the GameTest helper running this check
+     * @param factory supplies the loader's test player, holding the given stack in its main hand
+     * @param click the loader's server block-use click
      */
     public static void supportedNeighborSurvivesPlayerExtraction(
             GameTestHelper helper,
@@ -183,6 +197,8 @@ public final class BarColumnChecks {
      * <p>To check the visible seam: build a supported Bar column to its top layer, then V-deposit
      * an accepted ingot into an overlapping position in a Bar block above it. The perpendicular
      * layers support the new bar through footprint overlap.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void differentlyOrientedSeamUsesFootprintOverlap(GameTestHelper helper) {
         BarStackBE lower = placeBar(helper, ORIGIN);
@@ -204,6 +220,8 @@ public final class BarColumnChecks {
      * <p>To check manually: build a supported two-block Bar column and break the lower block. Its
      * contents drop and dependent bars above collapse; an emptied upper block disappears. The
      * sparse fixture asserts two total dropped ingots.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void breakingLowerBlockCollapsesDependentUpperBlock(GameTestHelper helper) {
         BarStackBE lower = placeBar(helper, ORIGIN);
@@ -229,6 +247,8 @@ public final class BarColumnChecks {
      * the lower block. Both blocks disappear and all 128 ingots drop. The automated check asserts
      * 64 ingots at each originating block, allowing the container drop helper to split stacks;
      * later vanilla item-entity merging is outside this check.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void breakingFullColumnConsolidatesDrops(GameTestHelper helper) {
         BarStackBE lower = placeBar(helper, ORIGIN);
@@ -280,6 +300,8 @@ public final class BarColumnChecks {
      * To reproduce: set /gamerule doTileDrops false, fill two contiguous Bar blocks with accepted
      * ingots, then break the lower block. All 128 ingots drop from their originating blocks and
      * both blocks disappear. Restore the gamerule afterward.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void breakingFullColumnDropsWithBlockDropsDisabled(GameTestHelper helper) {
         withBlockDropsDisabled(helper, () -> breakingFullColumnConsolidatesDrops(helper));
@@ -290,6 +312,10 @@ public final class BarColumnChecks {
      * layer of two Bar blocks. Extract the lowest bar with an empty hand. One ingot enters the
      * hand, fifteen drop from their originating blocks, and both blocks disappear. Restore the
      * gamerule afterward.
+     *
+     * @param helper the GameTest helper running this check
+     * @param factory supplies the loader's test player, holding the given stack in its main hand
+     * @param click the loader's server block-use click
      */
     public static void playerCascadeDropsWithBlockDropsDisabled(
             GameTestHelper helper,
@@ -316,6 +342,10 @@ public final class BarColumnChecks {
      * overlapping its sole support below. Plain-right-click the lowest bar with an empty hand. One
      * ingot enters the hand and fifteen drop; both empty blocks disappear. The check inspects drops
      * before vanilla merging: seven from below and eight from above.
+     *
+     * @param helper the GameTest helper running this check
+     * @param factory supplies the loader's test player, holding the given stack in its main hand
+     * @param click the loader's server block-use click
      */
     public static void playerCascadeConsolidatesAcrossBlocks(
             GameTestHelper helper,
@@ -389,6 +419,10 @@ public final class BarColumnChecks {
      * second-layer positions supported by a single bottom bar. Extract that support with an empty
      * hand. Both upper bars drop with their original tags and remain distinct stacks; the support
      * goes to the hand.
+     *
+     * @param helper the GameTest helper running this check
+     * @param factory supplies the loader's test player, holding the given stack in its main hand
+     * @param click the loader's server block-use click
      */
     public static void collapseDoesNotMergeDifferentTags(
             GameTestHelper helper,
@@ -435,6 +469,8 @@ public final class BarColumnChecks {
      * <p>For the visible behavior, build two contiguous partly filled Bar blocks and put an
      * outward-facing comparator beside each on a solid support. Both report the same whole-run fill
      * after updates.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
         BarStackBE lower = placeBar(helper, ORIGIN);
@@ -458,6 +494,8 @@ public final class BarColumnChecks {
      * <p>To check the visible capacity change, fill a lower Bar block and add one bar in a
      * supported block above. The comparator reads 8. Extract the upper bar; its empty block
      * disappears and the full remaining block reads 15.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
         BarStackBE lower = placeBar(helper, ORIGIN);
@@ -483,6 +521,10 @@ public final class BarColumnChecks {
      *
      * <p>The fixture inserts all eight through the loader's own hopper-style insertion, then
      * extracts bottom position 0 once and checks that position 0 holds a bar again.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
      */
     public static void automationBackfillsWithoutDropping(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
@@ -517,6 +559,10 @@ public final class BarColumnChecks {
      * <p>To check manually, use slot-addressing automation on an empty Bar fixture. An unsupported
      * target must not redirect to another position; a bottom target stores one bar. Simulation
      * requires a machine or probe exposing that operation.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
      */
     public static void capabilityInsertionAnswersForThePositionItIsGiven(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
@@ -566,6 +612,10 @@ public final class BarColumnChecks {
      * item tag and run /reload. Store an ordinary ingot at bottom position 0 and oak planks at
      * position 1, then disable the data pack and /reload. Automate extraction from position 0; the
      * stored plank remains conserved despite its new refusal.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
      */
     public static void backfillKeepsABarItWouldNoLongerAccept(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
@@ -606,6 +656,10 @@ public final class BarColumnChecks {
      *
      * <p>No player gesture performs this dry run. Use slot-addressing automation or a probe that
      * simulates extraction without committing; the bar should remain visible.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
      */
     public static void capabilitySimulationDoesNotMutateExtraction(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
@@ -644,6 +698,15 @@ public final class BarColumnChecks {
         }
     }
 
+    /**
+     * The first slot in {@code from} (inclusive) through {@code to} (exclusive) that a bar in slot
+     * {@code lowerIndex} alone would support, by {@link #supportedBy}; fails when there is none.
+     *
+     * @param lowerIndex the one occupied Bar slot index, 0 to 63
+     * @param from the first slot index to consider
+     * @param to the slot index after the last one to consider
+     * @return the lowest supported slot index in the range
+     */
     public static int firstSupportedBy(int lowerIndex, int from, int to) {
         int[] supported = supportedBy(lowerIndex, from, to);
         if (supported.length > 0) {
@@ -652,6 +715,16 @@ public final class BarColumnChecks {
         throw new AssertionError("No supported upper bar");
     }
 
+    /**
+     * The slots in {@code from} (inclusive) through {@code to} (exclusive) that have support in a
+     * block whose only bar is in slot {@code lowerIndex}, under {@link BarCubeIdx#isGrounded} with
+     * no Bar Stack beneath, so every bottom-layer slot counts as supported.
+     *
+     * @param lowerIndex the one occupied Bar slot index, 0 to 63
+     * @param from the first slot index to consider
+     * @param to the slot index after the last one to consider
+     * @return the supported slot indices in ascending order; empty when none is supported
+     */
     public static int[] supportedBy(int lowerIndex, int from, int to) {
         boolean[] occupancy = new boolean[64];
         occupancy[lowerIndex] = true;
@@ -665,6 +738,14 @@ public final class BarColumnChecks {
         return Arrays.copyOf(supported, count);
     }
 
+    /**
+     * The first bottom-layer slot that a lower Bar Stack's top layer supports, under {@link
+     * BarCubeIdx#seamSupports}, when that top layer holds only position {@code seamIndex}; fails
+     * when there is none.
+     *
+     * @param seamIndex the occupied position in the lower block's top layer, 0 to 7
+     * @return the lowest supported bottom-layer slot index, 0 to 7
+     */
     public static int firstSeamSupportedBy(int seamIndex) {
         boolean[] seam = new boolean[8];
         seam[seamIndex] = true;

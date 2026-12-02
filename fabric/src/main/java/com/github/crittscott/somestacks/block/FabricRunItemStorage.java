@@ -38,6 +38,12 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
     /** The one Singles or Bar position whose structural extraction this transaction may stage. */
     private int structuralExtractionSlot = -1;
 
+    /**
+     * Creates the Transfer API storage for one stack block entity. Operations resolve the entity's
+     * current run on each call and stage on the run base's storage.
+     *
+     * @param blockEntity the stack block entity this storage is attached to
+     */
     public FabricRunItemStorage(StackBlockEntity blockEntity) {
         this.blockEntity = blockEntity;
     }

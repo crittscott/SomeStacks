@@ -13,9 +13,13 @@ import javax.annotation.Nullable;
  * the constants can be reordered freely.
  */
 public enum StackMode {
+    /** Places a Bar Stack. */
     BAR_STACK(2, "somestacks.mode.bar_stack"),
+    /** Places a Singles Stack. */
     SINGLES_STACK(1, "somestacks.mode.singles_stack"),
+    /** Places a Storage Stack. */
     STORAGE_STACK(0, "somestacks.mode.storage_stack"),
+    /** Toggles a Storage pile's permanence instead of placing. */
     TOGGLE_PERMANENT(3, "somestacks.mode.toggle_permanent");
 
     private final int id;
@@ -26,7 +30,12 @@ public enum StackMode {
         this.translationKey = translationKey;
     }
 
-    /** The mode with wire id {@code id}, or null when no mode has it. */
+    /**
+     * The mode with wire id {@code id}, or null when no mode has it.
+     *
+     * @param id the wire id read from a gesture-state packet
+     * @return the mode with that id, or null when the id is unknown
+     */
     @Nullable
     public static StackMode byId(int id) {
         for (StackMode mode : values()) {
@@ -37,20 +46,38 @@ public enum StackMode {
         return null;
     }
 
+    /**
+     * The translation key of this mode's display name.
+     *
+     * @return the translation key
+     */
     public String getTranslationKey() {
         return translationKey;
     }
 
-    /** The stable id this mode has in the gesture-state packet. */
+    /**
+     * The stable id this mode has in the gesture-state packet.
+     *
+     * @return the wire id
+     */
     public int id() {
         return id;
     }
 
+    /**
+     * Whether this mode places a stack type, so {@link #toBlockType()} accepts it.
+     *
+     * @return true for every mode but Toggle Permanent
+     */
     public boolean isBlockType() {
         return this != TOGGLE_PERMANENT;
     }
 
-    /** The mode after this one in the mode gesture's cycle. */
+    /**
+     * The mode after this one in the mode gesture's cycle.
+     *
+     * @return the next mode: Storage, Singles, Bar, Toggle Permanent, then Storage again
+     */
     public StackMode next() {
         return switch (this) {
             case STORAGE_STACK -> SINGLES_STACK;
@@ -60,6 +87,12 @@ public enum StackMode {
         };
     }
 
+    /**
+     * The stack type this mode places.
+     *
+     * @return the stack type of the same name
+     * @throws IllegalStateException when called on {@link #TOGGLE_PERMANENT}
+     */
     public BlockType toBlockType() {
         return switch (this) {
             case STORAGE_STACK -> BlockType.STORAGE_STACK;

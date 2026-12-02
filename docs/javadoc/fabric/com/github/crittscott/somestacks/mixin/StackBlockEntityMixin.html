@@ -122,7 +122,9 @@ implements <a href="../block/FabricStorageOwner.html" title="interface in com.gi
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../block/FabricRunItemStorage.html" title="class in com.github.crittscott.somestacks.block">FabricRunItemStorage</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#someStacksStorage()" class="member-name-link">someStacksStorage</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns this block entity's Transfer API storage, creating it on first use.</div>
+</div>
 </div>
 </div>
 </div>
@@ -158,9 +160,13 @@ implements <a href="../block/FabricStorageOwner.html" title="interface in com.gi
 <section class="detail" id="someStacksStorage()">
 <h3>someStacksStorage</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../block/FabricRunItemStorage.html" title="class in com.github.crittscott.somestacks.block">FabricRunItemStorage</a></span>&nbsp;<span class="element-name">someStacksStorage</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from interface:&nbsp;<code><a href="../block/FabricStorageOwner.html#someStacksStorage()">FabricStorageOwner</a></code></span></div>
+<div class="block">Returns this block entity's Transfer API storage, creating it on first use.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../block/FabricStorageOwner.html#someStacksStorage()">someStacksStorage</a></code>&nbsp;in interface&nbsp;<code><a href="../block/FabricStorageOwner.html" title="interface in com.github.crittscott.somestacks.block">FabricStorageOwner</a></code></dd>
+<dt>Returns:</dt>
+<dd>the same storage instance for the block entity's whole lifetime</dd>
 </dl>
 </section>
 </li>

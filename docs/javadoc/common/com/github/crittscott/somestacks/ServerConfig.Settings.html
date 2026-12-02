@@ -107,7 +107,8 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genItems)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Creates an instance of a <code>Settings</code> record class.</div>
+<div class="block">Clamps the pile height, gallery placements per tick, and gallery permission level into
+ their accepted ranges, and copies every list into an unmodifiable one.</div>
 </div>
 </div>
 </section>
@@ -240,20 +241,23 @@ loadScripts(document, 'script');</script>
  int&nbsp;galleryPermissionLevel,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genItems)</span></div>
-<div class="block">Creates an instance of a <code>Settings</code> record class.</div>
+<div class="block">Clamps the pile height, gallery placements per tick, and gallery permission level into
+ their accepted ranges, and copies every list into an unmodifiable one.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>maxPileHeight</code> - the value for the <code>maxPileHeight</code> record component</dd>
-<dd><code>enableStorageStackBlock</code> - the value for the <code>enableStorageStackBlock</code> record component</dd>
-<dd><code>enableSinglesStackBlock</code> - the value for the <code>enableSinglesStackBlock</code> record component</dd>
-<dd><code>enableBarStackBlock</code> - the value for the <code>enableBarStackBlock</code> record component</dd>
-<dd><code>disableMods</code> - the value for the <code>disableMods</code> record component</dd>
-<dd><code>disableItems</code> - the value for the <code>disableItems</code> record component</dd>
-<dd><code>renderGalleryPlacementsPerTick</code> - the value for the <code>renderGalleryPlacementsPerTick</code> record component</dd>
-<dd><code>galleryEnabled</code> - the value for the <code>galleryEnabled</code> record component</dd>
-<dd><code>galleryPermissionLevel</code> - the value for the <code>galleryPermissionLevel</code> record component</dd>
-<dd><code>genMods</code> - the value for the <code>genMods</code> record component</dd>
-<dd><code>genItems</code> - the value for the <code>genItems</code> record component</dd>
+<dd><code>maxPileHeight</code> - the tallest a run may grow, in blocks; clamped to <a href="ServerConfig.html#MIN_PILE_HEIGHT"><code>ServerConfig.MIN_PILE_HEIGHT</code></a> through <a href="ServerConfig.html#MAX_PILE_HEIGHT_LIMIT"><code>ServerConfig.MAX_PILE_HEIGHT_LIMIT</code></a></dd>
+<dd><code>enableStorageStackBlock</code> - whether new Storage Stacks may be created</dd>
+<dd><code>enableSinglesStackBlock</code> - whether new Singles Stacks may be created</dd>
+<dd><code>enableBarStackBlock</code> - whether new Bar Stacks may be created</dd>
+<dd><code>disableMods</code> - mod ids whose items may not be put into stacks</dd>
+<dd><code>disableItems</code> - item ids players may not deposit into stacks</dd>
+<dd><code>renderGalleryPlacementsPerTick</code> - stacks a gallery places per server tick; raised to
+     at least <a href="ServerConfig.html#MIN_PLACEMENTS_PER_TICK"><code>ServerConfig.MIN_PLACEMENTS_PER_TICK</code></a></dd>
+<dd><code>galleryEnabled</code> - whether the gallery commands are available</dd>
+<dd><code>galleryPermissionLevel</code> - permission level the gallery commands require; clamped to
+     <a href="ServerConfig.html#MIN_GALLERY_PERMISSION_LEVEL"><code>ServerConfig.MIN_GALLERY_PERMISSION_LEVEL</code></a> through <a href="ServerConfig.html#GALLERY_PERMISSION_LEVEL_MAX"><code>ServerConfig.GALLERY_PERMISSION_LEVEL_MAX</code></a></dd>
+<dd><code>genMods</code> - mod ids the gallery's list form builds</dd>
+<dd><code>genItems</code> - item ids the gallery's items form builds</dd>
 </dl>
 </section>
 </li>
@@ -270,6 +274,13 @@ loadScripts(document, 'script');</script>
 <h3>from</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></span>&nbsp;<span class="element-name">from</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;&nbsp;value)</span></div>
 <div class="block">Builds a policy from one raw value per declared setting, typed by its <a href="ServerConfig.Setting.Kind.html" title="enum class in com.github.crittscott.somestacks"><code>ServerConfig.Setting.Kind</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>value</code> - gives each declared setting's raw value: an Integer, Boolean, or List of
+     String as its kind requires</dd>
+<dt>Returns:</dt>
+<dd>the policy built from those values, clamped and copied by the constructor</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -277,6 +288,10 @@ loadScripts(document, 'script');</script>
 <h3>defaults</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></span>&nbsp;<span class="element-name">defaults</span>()</div>
 <div class="block">The policy a world runs with when its file sets nothing: every field's default.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a new default policy</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -285,6 +300,14 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></span>&nbsp;<span class="element-name">with</span><wbr><span class="parameters">(<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&nbsp;setting,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
 <div class="block">This policy with <code>setting</code> replaced by <code>value</code>, of its kind's type.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>setting</code> - the setting to replace</dd>
+<dd><code>value</code> - the new raw value: an Integer, Boolean, or List of String as the setting's
+     kind requires</dd>
+<dt>Returns:</dt>
+<dd>a new policy; this one is unchanged</dd>
+</dl>
 </section>
 </li>
 <li>

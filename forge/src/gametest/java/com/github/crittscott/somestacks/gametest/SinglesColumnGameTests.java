@@ -21,6 +21,8 @@ public final class SinglesColumnGameTests {
      * Loader entry point for {@link
      * SinglesColumnChecks#standaloneBottomIsGroundedAndFloatingCellIsRejected}; see that method for
      * the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void standaloneBottomIsGroundedAndFloatingCellIsRejected(GameTestHelper helper) {
@@ -30,6 +32,8 @@ public final class SinglesColumnGameTests {
     /**
      * Loader entry point for {@link SinglesColumnChecks#upperCellUsesTheCellImmediatelyBelow}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void upperCellUsesTheCellImmediatelyBelow(GameTestHelper helper) {
@@ -40,6 +44,8 @@ public final class SinglesColumnGameTests {
      * Loader entry point for {@link
      * SinglesColumnChecks#differentlyRotatedBlocksShareVisualSeamColumns}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void differentlyRotatedBlocksShareVisualSeamColumns(GameTestHelper helper) {
@@ -50,6 +56,8 @@ public final class SinglesColumnGameTests {
      * Loader entry point for {@link
      * SinglesColumnChecks#extractionShiftsOneColumnAndCarriesItemRotation}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void extractionShiftsOneColumnAndCarriesItemRotation(GameTestHelper helper) {
@@ -60,6 +68,8 @@ public final class SinglesColumnGameTests {
     /**
      * Loader entry point for {@link SinglesColumnChecks#shiftKeepsAnItemItWouldNoLongerAccept}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void shiftKeepsAnItemItWouldNoLongerAccept(GameTestHelper helper) {
@@ -70,6 +80,8 @@ public final class SinglesColumnGameTests {
     /**
      * Loader entry point for {@link SinglesColumnChecks#drawDownKeepsAnItemItWouldNoLongerAccept};
      * see that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void drawDownKeepsAnItemItWouldNoLongerAccept(GameTestHelper helper) {
@@ -80,6 +92,8 @@ public final class SinglesColumnGameTests {
     /**
      * Loader entry point for {@link SinglesColumnChecks#extractionPreservesAnExistingGap}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void extractionPreservesAnExistingGap(GameTestHelper helper) {
@@ -91,6 +105,8 @@ public final class SinglesColumnGameTests {
      * Loader entry point for {@link
      * SinglesColumnChecks#extractionDrawsAcrossDifferentlyRotatedBlockBoundary}; see that method
      * for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void extractionDrawsAcrossDifferentlyRotatedBlockBoundary(GameTestHelper helper) {
@@ -102,6 +118,8 @@ public final class SinglesColumnGameTests {
      * Loader entry point for {@link
      * SinglesColumnChecks#capabilityInsertionAnswersForTheCellItIsGiven}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void capabilityInsertionAnswersForTheCellItIsGiven(GameTestHelper helper) {
@@ -112,6 +130,8 @@ public final class SinglesColumnGameTests {
     /**
      * Loader entry point for {@link SinglesColumnChecks#capabilityWalkFillsTheColumnFromTheBottom};
      * see that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void capabilityWalkFillsTheColumnFromTheBottom(GameTestHelper helper) {
@@ -123,6 +143,8 @@ public final class SinglesColumnGameTests {
      * Loader entry point for {@link
      * SinglesColumnChecks#capabilityExtractionUsesThePlayerGravityPath}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void capabilityExtractionUsesThePlayerGravityPath(GameTestHelper helper) {
@@ -134,6 +156,8 @@ public final class SinglesColumnGameTests {
      * Loader entry point for {@link
      * SinglesColumnChecks#depositTraceStopsAtLastEmptyBeforeOccupiedCell}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void depositTraceStopsAtLastEmptyBeforeOccupiedCell(GameTestHelper helper) {
@@ -144,6 +168,8 @@ public final class SinglesColumnGameTests {
      * Loader entry point for {@link
      * SinglesColumnChecks#depositTraceUsesFarthestCellWhenNothingIsOccupied}; see that method for
      * the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void depositTraceUsesFarthestCellWhenNothingIsOccupied(GameTestHelper helper) {
@@ -154,6 +180,8 @@ public final class SinglesColumnGameTests {
      * Loader entry point for {@link
      * SinglesColumnChecks#comparatorReadsTheWholeColumnFromEveryBlock}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
@@ -163,6 +191,8 @@ public final class SinglesColumnGameTests {
     /**
      * Loader entry point for {@link SinglesColumnChecks#comparatorFollowsAColumnLosingABlock}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
@@ -172,6 +202,8 @@ public final class SinglesColumnGameTests {
     /**
      * See {@link SinglesColumnChecks#middleRemovalPreservesAndPublishesBothSurvivingColumns} for
      * the split scenario and manual procedure.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void middleRemovalPreservesAndPublishesBothSurvivingColumns(

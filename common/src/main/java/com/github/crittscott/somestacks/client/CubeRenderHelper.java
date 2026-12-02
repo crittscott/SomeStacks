@@ -56,8 +56,11 @@ import javax.annotation.Nullable;
 public final class CubeRenderHelper {
     private CubeRenderHelper() {}
 
+    /** Block-atlas sprite of the background cube behind an item's {@code 2d} art. */
     public static final ResourceLocation STACK_CUBE_TEXTURE =
             new ResourceLocation(SomeStacksCommon.MODID, "block/stack_cube");
+
+    /** Block-atlas sprite of the cube drawn in {@code 2d} mode when an item's art is missing. */
     public static final ResourceLocation STACK_CUBE_ERROR_TEXTURE =
             new ResourceLocation(SomeStacksCommon.MODID, "block/stack_cube_error");
 
@@ -173,6 +176,13 @@ public final class CubeRenderHelper {
      * cell being drawn; this method only pushes/pops the transforms needed for the item's own
      * presentation within it. {@code level} is the block entity's, passed on to the item renderer,
      * which also draws without one.
+     *
+     * @param stack the nonempty stack to draw
+     * @param pose the pose stack, positioned at the cell; left as it was on return
+     * @param buffers the buffers to draw into
+     * @param light the packed light to draw with
+     * @param blockRenderer the block renderer the {@code block} mode draws with
+     * @param level the block entity's level, or null
      */
     public static void renderItemInCube(
             ItemStack stack,

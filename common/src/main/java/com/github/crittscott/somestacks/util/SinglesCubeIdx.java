@@ -45,6 +45,13 @@ public final class SinglesCubeIdx {
      * layer rests on the cell beneath it in the same storage column, read through {@code occupied}.
      * A bottom-layer cell rests on {@code seamBelow}, the top-layer occupancy in visual columns of
      * the Singles Stack underneath, or on the world when that is null.
+     *
+     * @param index the cell's slot index, 0 to {@link #CELLS} - 1
+     * @param occupied whether a slot index in this block holds an item
+     * @param blockRotation this block's layout rotation in quarter turns
+     * @param seamBelow the top-layer occupancy in visual columns of the Singles Stack below, {@link
+     *     #LAYER_SIZE} long, or null when the block rests on something other than a Singles Stack
+     * @return true when the cell at {@code index} is supported
      */
     public static boolean isGrounded(
             int index, IntPredicate occupied, int blockRotation, @Nullable boolean[] seamBelow) {
@@ -66,6 +73,10 @@ public final class SinglesCubeIdx {
      * The storage column a visual column occupies under a block rotation, the inverse of {@link
      * #visualColumnFromStorage}. The four rotations form a cycle, so the inverse of {@code r} is
      * {@code (4 - r) % 4}.
+     *
+     * @param visualColumn the visual column, 0 to {@link #LAYER_SIZE} - 1
+     * @param blockRotation the block's layout rotation in quarter turns
+     * @return the storage column shown at {@code visualColumn}
      */
     public static int storageColumnFromVisual(int visualColumn, int blockRotation) {
         return GRID.visualIndex(
@@ -77,6 +88,11 @@ public final class SinglesCubeIdx {
     /**
      * Returns top-layer occupancy in visual columns, the coordinate system shared across a block
      * boundary even when adjacent blocks have different rotations.
+     *
+     * @param handler the Singles Stack's item storage
+     * @param blockRotation the block's layout rotation in quarter turns
+     * @return a new array indexed by visual column, {@link #LAYER_SIZE} long, true where the top
+     *     layer holds an item
      */
     public static boolean[] topLayerOccupancy(StackItemStorage handler, int blockRotation) {
         boolean[] occupancy = new boolean[LAYER_SIZE];
@@ -91,17 +107,32 @@ public final class SinglesCubeIdx {
     /**
      * The visual column a storage column occupies under a block rotation. Rotation permutes x and z
      * but never y, so columns always map to columns and only their horizontal identity moves.
+     *
+     * @param storageColumn the storage column, 0 to {@link #LAYER_SIZE} - 1
+     * @param blockRotation the block's layout rotation in quarter turns
+     * @return the visual column {@code storageColumn} is shown at
      */
     public static int visualColumnFromStorage(int storageColumn, int blockRotation) {
         return GRID.visualIndex(storageColumn, blockRotation);
     }
 
-    /** The storage column of a slot, the identity a vertical shift works along. */
+    /**
+     * The storage column of a slot, the identity a vertical shift works along.
+     *
+     * @param index the slot index
+     * @return the storage column, 0 to {@link #LAYER_SIZE} - 1
+     */
     public static int columnFromIndex(int index) {
         return index % LAYER_SIZE;
     }
 
-    /** The slot holding the cell at {@code y} in a storage column. */
+    /**
+     * The slot holding the cell at {@code y} in a storage column.
+     *
+     * @param storageColumn the storage column, 0 to {@link #LAYER_SIZE} - 1
+     * @param y the layer, 0 at the bottom
+     * @return the slot index of that cell
+     */
     public static int indexFromColumn(int storageColumn, int y) {
         return y * LAYER_SIZE + storageColumn;
     }

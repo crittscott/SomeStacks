@@ -55,6 +55,8 @@ public final class ForgeStackInteractionEvents {
      * applies to the destination probe {@link WorldEdits#mayUseAdjacent} posts, which must report
      * only other listeners' verdicts. Runs at {@code LOWEST} so protection and other mods'
      * listeners decide first; an already-canceled click never reaches it.
+     *
+     * @param event the block click; client-side events and non-server players are ignored
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
@@ -78,6 +80,8 @@ public final class ForgeStackInteractionEvents {
     /**
      * Refuses the item use a Stack Modifier air click still sends. Runs at {@code HIGHEST} so no
      * other mod acts on an item use the client already treated as consumed by the mode cycle.
+     *
+     * @param event the item use; client-side events and non-server players are ignored
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {

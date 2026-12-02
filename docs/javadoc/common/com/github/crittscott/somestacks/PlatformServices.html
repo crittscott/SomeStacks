@@ -215,6 +215,12 @@ loadScripts(document, 'script');</script>
 <h3>blockReach</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">blockReach</span><wbr><span class="parameters">(net.minecraft.world.entity.player.Player&nbsp;player)</span></div>
 <div class="block">How far, in blocks, this player can reach a block.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player reaching</dd>
+<dt>Returns:</dt>
+<dd>the reach distance in blocks</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -223,6 +229,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">broadcastConfig</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server,
  <a href="network/ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&nbsp;packet)</span></div>
 <div class="block">Sends one encoding of the policy snapshot to every connected player.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>server</code> - the running server</dd>
+<dd><code>packet</code> - the policy snapshot to send</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -230,6 +241,10 @@ loadScripts(document, 'script');</script>
 <h3>configFolder</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name">configFolder</span>()</div>
 <div class="block">The game's config directory.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the loader's config directory path</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -238,6 +253,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="server/EditAuthority.html" title="interface in com.github.crittscott.somestacks.server">EditAuthority</a></span>&nbsp;<span class="element-name">editAuthority</span>()</div>
 <div class="block">The loader's half of world edits: the automation actor, protection vetoes, and how placement
  and removal are reported. <a href="server/WorldEdits.html" title="class in com.github.crittscott.somestacks.server"><code>WorldEdits</code></a> is its consumer.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the installed backend's edit authority</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -246,6 +265,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">install</span><wbr><span class="parameters">(<a href="PlatformServices.Backend.html" title="interface in com.github.crittscott.somestacks">PlatformServices.Backend</a>&nbsp;implementation)</span></div>
 <div class="block">Installs the loader's backend; each loader's entry point calls this once, before common
  client or world logic can run.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>implementation</code> - the loader's services</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -253,6 +276,10 @@ loadScripts(document, 'script');</script>
 <h3>modConfigFolder</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name">modConfigFolder</span>()</div>
 <div class="block">This mod's directory beneath the game's config directory.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the <code>somestacks</code> path inside the config directory</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -260,6 +287,12 @@ loadScripts(document, 'script');</script>
 <h3>modVersion</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">modVersion</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</span></div>
 <div class="block">The installed version of the namespace, or <a href="#UNKNOWN_VERSION"><code>UNKNOWN_VERSION</code></a> when it is not loaded.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>namespace</code> - the mod id to look up</dd>
+<dt>Returns:</dt>
+<dd>the version string, or <a href="#UNKNOWN_VERSION"><code>UNKNOWN_VERSION</code></a></dd>
+</dl>
 </section>
 </li>
 <li>
@@ -268,6 +301,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">sendConfig</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  <a href="network/ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&nbsp;packet)</span></div>
 <div class="block">Sends the policy snapshot to one player, as at login.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player to send to</dd>
+<dd><code>packet</code> - the policy snapshot to send</dd>
+</dl>
 </section>
 </li>
 </ul>

@@ -131,7 +131,10 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState)" class="member-name-link">BarStackBE</a><wbr>(net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.state.BlockState&nbsp;state)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates the block entity for a Bar Stack placed or loaded at <code>pos</code>, with <a href="#SLOTS"><code>SLOTS</code></a>
+ empty positions.</div>
+</div>
 </div>
 </section>
 </li>
@@ -241,6 +244,13 @@ loadScripts(document, 'script');</script>
 <h3>BarStackBE</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">BarStackBE</span><wbr><span class="parameters">(net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.state.BlockState&nbsp;state)</span></div>
+<div class="block">Creates the block entity for a Bar Stack placed or loaded at <code>pos</code>, with <a href="#SLOTS"><code>SLOTS</code></a>
+ empty positions.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>pos</code> - the block's position</dd>
+<dd><code>state</code> - the Bar Stack block state at that position</dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -259,6 +269,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Returns the server column containing this block, or null on the client or when removed.
  Delegates to <a href="StackBlockEntity.html#itemRun()"><code>StackBlockEntity.itemRun()</code></a>, whose per-tick cache is invalidated by
  structural edits.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the column through this block, or null on the client or when this block is removed</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -269,6 +283,10 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="StackBlockEntity.html#canDepositAt(int)">canDepositAt</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>index</code> - the local cell index</dd>
+<dt>Returns:</dt>
+<dd>whether the cell can take one item now</dd>
 </dl>
 </section>
 </li>
@@ -282,6 +300,10 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackBlockEntity.html#extractIntoHand(int,net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)">extractIntoHand</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>index</code> - the local cell index to take from</dd>
+<dd><code>hand</code> - the stack now in the player's main hand; not changed</dd>
+<dd><code>player</code> - the extracting player</dd>
 <dt>Returns:</dt>
 <dd>what was taken, or empty when nothing moved</dd>
 </dl>
@@ -298,8 +320,11 @@ loadScripts(document, 'script');</script>
  backfills instead.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
+<dd><code>index</code> - the local position of the bar to take, which must be occupied</dd>
 <dd><code>actor</code> - the player responsible for any block the cascade empties away, or null for
      automation</dd>
+<dt>Returns:</dt>
+<dd>the bar taken from <code>index</code></dd>
 </dl>
 </section>
 </li>
@@ -313,6 +338,10 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackBlockEntity.html#admits(net.minecraft.world.item.ItemStack)">admits</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the item offered; not changed</dd>
+<dt>Returns:</dt>
+<dd>whether this stack type may take the item</dd>
 </dl>
 </section>
 </li>
@@ -324,6 +353,10 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackBlockEntity.html#cellBox(int)">cellBox</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>index</code> - the local cell index</dd>
+<dt>Returns:</dt>
+<dd>the cell's box in block-local coordinates</dd>
 </dl>
 </section>
 </li>
@@ -336,6 +369,10 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackBlockEntity.html#resolveRun(net.minecraft.server.level.ServerLevel)">resolveRun</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>serverLevel</code> - the level this block is in</dd>
+<dt>Returns:</dt>
+<dd>the freshly walked run containing this block</dd>
 </dl>
 </section>
 </li>
@@ -349,6 +386,8 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="StackBlockEntity.html#slotLimit()">slotLimit</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
+<dt>Returns:</dt>
+<dd>the most items one position may hold</dd>
 </dl>
 </section>
 </li>

@@ -166,6 +166,8 @@ public final class ProtectionApiGameTests implements FabricGameTest {
      * To reproduce in-game: deny [SomeStacks] placement in a claim managed through Common
      * Protection API, then pipe items into a full Storage pile whose top sits under the claim.
      * Growth accepts nothing, the input keeps its items, and no block appears.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void automationGrowthConsultsProtectionApi(GameTestHelper helper) {
@@ -212,6 +214,8 @@ public final class ProtectionApiGameTests implements FabricGameTest {
     /**
      * To reproduce in-game: stand outside a claim managed through Common Protection API and place a
      * stack against a block whose face points into it. Nothing is placed.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void placementConsultsProtectionApiBeforePlacing(GameTestHelper helper) {
@@ -245,6 +249,8 @@ public final class ProtectionApiGameTests implements FabricGameTest {
      * To reproduce in-game: deny interaction at a Singles Stack inside a claim managed through
      * Common Protection API, then hold the modifier and right-click the neighboring block toward it
      * from outside. Nothing is deposited.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void adjacentDepositConsultsProtectionApi(GameTestHelper helper) {
@@ -274,6 +280,8 @@ public final class ProtectionApiGameTests implements FabricGameTest {
      * remains. Next allow the API query but deny breaking through a Fabric event listener; it still
      * remains. Allow both and empty it again; cleanup removes it and emits destruction. The test
      * verifies one cancellation on either denial and the original actor/state/entity.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void automationCleanupConsultsProtectionApi(GameTestHelper helper) {
@@ -286,6 +294,8 @@ public final class ProtectionApiGameTests implements FabricGameTest {
      * block remains. Repeat with the API allowing breaks and a Fabric listener denying them; it
      * still remains. Allow both and empty it again; cleanup removes it as your player. The test
      * checks callback context and destruction vibrations for all three cases.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void playerCleanupConsultsProtectionApi(GameTestHelper helper) {

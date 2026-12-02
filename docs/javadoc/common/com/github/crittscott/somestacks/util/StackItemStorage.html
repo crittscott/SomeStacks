@@ -122,13 +122,19 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#TAG_ITEMS" class="member-name-link">TAG_ITEMS</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Key of the list of stored item entries in serialized storage.</div>
+</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#TAG_SET_ASIDE" class="member-name-link">TAG_SET_ASIDE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Key of the list of retained item entries that could not be loaded.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#TAG_SLOT" class="member-name-link">TAG_SLOT</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Key of the local slot index in each serialized item entry.</div>
+</div>
 </div>
 </section>
 </li>
@@ -258,6 +264,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="TAG_SLOT">
 <h3>TAG_SLOT</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">TAG_SLOT</span></div>
+<div class="block">Key of the local slot index in each serialized item entry.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -272,6 +279,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="TAG_ITEMS">
 <h3>TAG_ITEMS</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">TAG_ITEMS</span></div>
+<div class="block">Key of the list of stored item entries in serialized storage.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -286,6 +294,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="TAG_SET_ASIDE">
 <h3>TAG_SET_ASIDE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">TAG_SET_ASIDE</span></div>
+<div class="block">Key of the list of retained item entries that could not be loaded.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -343,6 +352,10 @@ loadScripts(document, 'script');</script>
 <h3>getSlots</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getSlots</span>()</div>
 <div class="block">Number of local slots, indexed from zero.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the fixed slot count</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -352,6 +365,12 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">getStackInSlot</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block">Returns the stored stack itself, without copying it. Callers must not mutate this reference
  to bypass notifications; use storage mutations or <a href="#setStackInSlot(int,net.minecraft.world.item.ItemStack)"><code>setStackInSlot(int, ItemStack)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the local slot index</dd>
+<dt>Returns:</dt>
+<dd>the stored stack, <code>ItemStack.EMPTY</code> when the slot is empty; never null</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -363,6 +382,11 @@ loadScripts(document, 'script');</script>
 <div class="block">Stores the supplied stack reference without copying or checking admission or stack limits,
  then calls <a href="#onContentsChanged(int)"><code>onContentsChanged(int)</code></a>. The caller transfers ownership and must not
  mutate the stack afterward. Slot indices must be within this inventory's fixed capacity.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the local slot index</dd>
+<dd><code>stack</code> - the stack to store, possibly empty</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -377,6 +401,14 @@ loadScripts(document, 'script');</script>
  <p>A full insertion into an empty slot can retain the supplied stack reference. Callers must
  relinquish an accepted offer or supply a copy before further mutation. A successful insertion
  notifies <a href="#onContentsChanged(int)"><code>onContentsChanged(int)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the local slot index</dd>
+<dd><code>stack</code> - the offered stack</dd>
+<dt>Returns:</dt>
+<dd>the unaccepted remainder: empty when everything was accepted or the offer was empty,
+     the offer itself when nothing was accepted, or a new stack otherwise</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -387,6 +419,15 @@ loadScripts(document, 'script');</script>
  int&nbsp;amount,
  boolean&nbsp;simulate)</span></div>
 <div class="block">Removes up to the requested amount from one slot; simulation leaves contents unchanged.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the local slot index</dd>
+<dd><code>amount</code> - the most items to take; the item's maximum stack size also limits it</dd>
+<dd><code>simulate</code> - true to report what would be taken without changing the slot</dd>
+<dt>Returns:</dt>
+<dd>the taken stack, or <code>ItemStack.EMPTY</code> when the slot is empty or <code>amount</code>
+     is zero</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -394,6 +435,12 @@ loadScripts(document, 'script');</script>
 <h3>getSlotLimit</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getSlotLimit</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block">Capacity of one local slot before the item's own maximum applies.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the local slot index</dd>
+<dt>Returns:</dt>
+<dd>the slot's capacity; <a href="#DEFAULT_SLOT_LIMIT"><code>DEFAULT_SLOT_LIMIT</code></a> unless a subclass overrides it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -403,6 +450,13 @@ loadScripts(document, 'script');</script>
  @Nonnull
  net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">New-item admission for one local slot, independent of capacity.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the local slot index</dd>
+<dd><code>stack</code> - the stack offered for insertion</dd>
+<dt>Returns:</dt>
+<dd>true when the slot admits the stack; always true unless a subclass overrides it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -410,6 +464,10 @@ loadScripts(document, 'script');</script>
 <h3>onContentsChanged</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onContentsChanged</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block">Called after a slot's contents change, including a direct <a href="#setStackInSlot(int,net.minecraft.world.item.ItemStack)"><code>setStackInSlot(int, net.minecraft.world.item.ItemStack)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the local slot index that changed</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -418,6 +476,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.nbt.CompoundTag</span>&nbsp;<span class="element-name">serializeNBT</span>()</div>
 <div class="block">Creates an NBT snapshot containing nonempty <code>Items</code> entries with local slot indices and
  any set-aside tags. Does not mutate the inventory or call change notifications.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a new tag holding <code>Items</code> and, when any are retained, <code>SetAside</code></dd>
+</dl>
 </section>
 </li>
 <li>
@@ -427,6 +489,12 @@ loadScripts(document, 'script');</script>
 <div class="block">Loads slot contents from NBT, setting aside every item tag that cannot be placed. Ordinary
  entries take precedence over retries; loading bypasses admission and does not call <a href="#onContentsChanged(int)"><code>onContentsChanged(int)</code></a>. The caller reports returned retention counts once it knows the
  world location, and refreshes derived fill, shapes, and run caches.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>nbt</code> - the serialized storage to load</dd>
+<dt>Returns:</dt>
+<dd>how many entries this load newly set aside and how many retried entries still failed</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -434,6 +502,13 @@ loadScripts(document, 'script');</script>
 <h3>deserializeClientUpdate</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">deserializeClientUpdate</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;nbt)</span></div>
 <div class="block">Validates a client snapshot completely before replacing any local contents.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>nbt</code> - the serialized storage the server sent</dd>
+<dt>Returns:</dt>
+<dd>true when the snapshot was valid and replaced the contents; false when it was
+     rejected and the contents are unchanged</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -443,6 +518,10 @@ loadScripts(document, 'script');</script>
 <div class="block">The distinct item ids the retained entries name, in the order they are kept, so a report can
  say which items, and so which missing mod, they belong to. An entry without an id reads as an
  empty string.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a new set of the retained entries' item ids; empty when nothing is set aside</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -450,6 +529,10 @@ loadScripts(document, 'script');</script>
 <h3>stripSetAside</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">stripSetAside</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;nbt)</span></div>
 <div class="block">Removes the set-aside tags from serialized storage, which clients have no use for.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>nbt</code> - the serialized storage to edit in place</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -462,6 +545,10 @@ loadScripts(document, 'script');</script>
  of filled containers or books from sending all of their contents to each of them. Data that
  affects appearance stays, including the rest of <code>BlockEntityTag</code>, where banner patterns
  live. Edits only the serialized entries, never the stored stacks.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>nbt</code> - the serialized storage to edit in place</dd>
+</dl>
 </section>
 </li>
 </ul>

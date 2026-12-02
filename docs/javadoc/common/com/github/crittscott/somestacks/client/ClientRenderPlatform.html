@@ -93,7 +93,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static interface&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="ClientRenderPlatform.Backend.html" class="type-name-link" title="interface in com.github.crittscott.somestacks.client">ClientRenderPlatform.Backend</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">One loader's implementation of the item-rendering services shared code needs.</div>
+</div>
 </div>
 </section>
 </li>
@@ -262,6 +264,10 @@ loadScripts(document, 'script');</script>
  degrees of the 225-degree turn of the GUI transform vanilla's block model parent gives. The
  <code>gui</code> render path and both loaders' GUI measurement call this, so an item is fitted at
  the angle it is drawn.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>pose</code> - the pose stack to rotate, before the item is drawn with the GUI display context</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -270,6 +276,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">itemColor</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack,
  int&nbsp;tintIndex)</span></div>
 <div class="block">The loader's tint for layer <code>tintIndex</code> of <code>stack</code>; see <a href="ClientRenderPlatform.Backend.html#itemColor(net.minecraft.world.item.ItemStack,int)"><code>ClientRenderPlatform.Backend.itemColor(net.minecraft.world.item.ItemStack, int)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack whose color provider is asked</dd>
+<dd><code>tintIndex</code> - the tint index of the quad being colored</dd>
+<dt>Returns:</dt>
+<dd>the ARGB tint, opaque white when the item has no color provider</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -281,6 +294,14 @@ loadScripts(document, 'script');</script>
  culled direction groups, then the unculled group, each read with <code>random</code> reseeded to
  <a href="#ITEM_MODEL_SEED"><code>ITEM_MODEL_SEED</code></a>. The <code>2d</code> art, model measurement, and Bar tinting all read an
  item's quads through this walk, so they read the same quads.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>pass</code> - one render pass's baked model</dd>
+<dd><code>random</code> - the random source to reseed before each read; left seeded afterward</dd>
+<dt>Returns:</dt>
+<dd>seven quad lists, the six direction groups in <code>Direction</code> order and then the
+     unculled group; any may be empty</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -290,6 +311,14 @@ loadScripts(document, 'script');</script>
  net.minecraft.world.item.ItemStack&nbsp;stack,
  net.minecraft.world.item.ItemDisplayContext&nbsp;context)</span></div>
 <div class="block">The loader's baked models to render for <code>stack</code>; see <a href="ClientRenderPlatform.Backend.html#renderPasses(net.minecraft.client.resources.model.BakedModel,net.minecraft.world.item.ItemStack,net.minecraft.world.item.ItemDisplayContext)"><code>ClientRenderPlatform.Backend.renderPasses(net.minecraft.client.resources.model.BakedModel, net.minecraft.world.item.ItemStack, net.minecraft.world.item.ItemDisplayContext)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>model</code> - the stack's item model, as <code>ItemRenderer.getModel</code> resolves it</dd>
+<dd><code>stack</code> - the stack being drawn</dd>
+<dd><code>context</code> - the display context the passes are drawn in</dd>
+<dt>Returns:</dt>
+<dd>the models to draw in order; one entry for an ordinary item</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -297,6 +326,10 @@ loadScripts(document, 'script');</script>
 <h3>setBackend</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setBackend</span><wbr><span class="parameters">(<a href="ClientRenderPlatform.Backend.html" title="interface in com.github.crittscott.somestacks.client">ClientRenderPlatform.Backend</a>&nbsp;backend)</span></div>
 <div class="block">Installs the loader-specific implementation; called once during client setup.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>backend</code> - the loader's implementation</dd>
+</dl>
 </section>
 </li>
 </ul>

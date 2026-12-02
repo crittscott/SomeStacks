@@ -109,6 +109,12 @@ public final class FabricClientEvents {
      * Client side: hands a block click to {@link ClientGestures#blockClick}. {@code SUCCESS} for a
      * claimed click suppresses local block and item use while Fabric still sends the block-use
      * packet the server acts on.
+     *
+     * @param player the player clicking the block
+     * @param level the level the click happens in; on the server side the click is passed through
+     * @param hand the hand Fabric is offering the click for; the gesture does not depend on it
+     * @param hit the clicked block, face, and hit location
+     * @return {@code SUCCESS} when the client claims the click, otherwise {@code PASS}
      */
     public static InteractionResult onUseBlock(
             Player player, Level level, InteractionHand hand, BlockHitResult hit) {

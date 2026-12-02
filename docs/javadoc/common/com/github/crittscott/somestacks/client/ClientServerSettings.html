@@ -100,7 +100,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#genMods()" class="member-name-link">genMods</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The mod ids the server's gallery <code>list</code> form builds, in the server's configured order.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isBlockTypeEnabled(com.github.crittscott.somestacks.util.BlockType)" class="member-name-link">isBlockTypeEnabled</a><wbr>(<a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;type)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -140,6 +142,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="../network/ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a></span>&nbsp;<span class="element-name">snapshot</span>()</div>
 <div class="block">The last policy the server sent, or everything enabled with empty lists before the first
  arrives.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the current policy snapshot, never null</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -151,6 +157,11 @@ loadScripts(document, 'script');</script>
 <div class="block">Installs a received policy snapshot. A selected placement type the new policy disables is
  advanced at once, with the mode message when a local player exists to show it; the login-time
  sync can arrive before one does.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>packet</code> - the validated policy the server sent</dd>
+<dd><code>localPlayer</code> - the local player to show a mode change to, or null when none exists yet</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -158,12 +169,23 @@ loadScripts(document, 'script');</script>
 <h3>isBlockTypeEnabled</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isBlockTypeEnabled</span><wbr><span class="parameters">(<a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;type)</span></div>
 <div class="block">Whether the server's policy lets players place this stack type.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>type</code> - the stack block type to check</dd>
+<dt>Returns:</dt>
+<dd>true when the server enables that type</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="genMods()">
 <h3>genMods</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">genMods</span>()</div>
+<div class="block">The mod ids the server's gallery <code>list</code> form builds, in the server's configured order.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the server's <code>gen_mods</code> list, empty before the first sync or when unset</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -171,6 +193,12 @@ loadScripts(document, 'script');</script>
 <h3>isDisabled</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isDisabled</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</span></div>
 <div class="block">Whether the server's policy disables items from this namespace.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>namespace</code> - the item namespace (mod id) to check</dd>
+<dt>Returns:</dt>
+<dd>true when the server's <code>disable_mods</code> list names it</dd>
+</dl>
 </section>
 </li>
 </ul>

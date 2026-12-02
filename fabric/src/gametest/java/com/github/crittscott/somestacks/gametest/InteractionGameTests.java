@@ -23,6 +23,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link InteractionChecks#depositExtractAndPlacement}; see that method
      * for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void depositExtractAndPlacement(GameTestHelper helper) {
@@ -33,6 +35,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link InteractionChecks#extractionFollowsHitPoint}; see that method
      * for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void extractionFollowsHitPoint(GameTestHelper helper) {
@@ -43,6 +47,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link InteractionChecks#rotationTargetsAimedItemAndConsumesMiss}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void rotationTargetsAimedItemAndConsumesMiss(GameTestHelper helper) {
@@ -54,6 +60,8 @@ public final class InteractionGameTests implements FabricGameTest {
      * Loader entry point for {@link
      * InteractionChecks#incompatibleAndFullHandsLeaveAllTypesUntouched}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void incompatibleAndFullHandsLeaveAllTypesUntouched(GameTestHelper helper) {
@@ -64,6 +72,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link InteractionChecks#extractionMissConsumesWithoutMutation}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void extractionMissConsumesWithoutMutation(GameTestHelper helper) {
@@ -74,6 +84,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link InteractionChecks#handsSneakingAndRotationPrecedence}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void handsSneakingAndRotationPrecedence(GameTestHelper helper) {
@@ -84,6 +96,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link InteractionChecks#permanenceTogglesWhileSneaking}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void permanenceTogglesWhileSneaking(GameTestHelper helper) {
@@ -94,6 +108,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link InteractionChecks#fullTopFaceUsesSelectedType}; see that method
      * for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void fullTopFaceUsesSelectedType(GameTestHelper helper) {
@@ -104,6 +120,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link InteractionChecks#firstDepositFailureLeavesNoBlock}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void firstDepositFailureLeavesNoBlock(GameTestHelper helper) {
@@ -114,6 +132,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link InteractionChecks#modifierAirUseLeavesItemUnused}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void modifierAirUseLeavesItemUnused(GameTestHelper helper) {
@@ -124,6 +144,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link InteractionChecks#stateAndLogout}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void stateAndLogout(GameTestHelper helper) {
@@ -134,6 +156,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link InteractionChecks#successfulUseEmitsBlockChange}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void successfulUseEmitsBlockChange(GameTestHelper helper) {
@@ -144,6 +168,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link ClientGestureChecks#blockRulesRespectPrecedenceAndHands}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void clientBlockRulesRespectPrecedenceAndHands(GameTestHelper helper) {
@@ -154,6 +180,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link ClientGestureChecks#fullTopFacesFallThroughToPlacement}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void clientFullTopFacesFallThroughToPlacement(GameTestHelper helper) {
@@ -164,6 +192,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link ClientGestureChecks#gestureSyncSendsChangesAndResets}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void clientGestureSyncSendsChangesAndResets(GameTestHelper helper) {
@@ -174,6 +204,8 @@ public final class InteractionGameTests implements FabricGameTest {
      * Loader entry point for {@link
      * InteractionChecks#disabledTypesRefuseNewBlocksButKeepExistingOnes}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void disabledTypesRefuseNewBlocksButKeepExistingOnes(GameTestHelper helper) {
@@ -189,6 +221,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link InteractionChecks#maximumHeightRefusesGrowthAndHidesHeadroom};
      * see that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void maximumHeightRefusesGrowthAndHidesHeadroom(GameTestHelper helper) {
@@ -203,6 +237,8 @@ public final class InteractionGameTests implements FabricGameTest {
      * Loader entry point for {@link
      * InteractionChecks#deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation}; see that method
      * for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(GameTestHelper helper) {
@@ -218,6 +254,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link InteractionChecks#fullMaxHeightDepositExplainsRefusal}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void fullMaxHeightDepositExplainsRefusal(GameTestHelper helper) {
@@ -230,6 +268,8 @@ public final class InteractionGameTests implements FabricGameTest {
      * Loader entry point for {@link
      * InteractionChecks#adventurePlacementAndGrowthShareTheBuildCheck}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void adventurePlacementAndGrowthShareTheBuildCheck(GameTestHelper helper) {
@@ -240,6 +280,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link InteractionChecks#barGestureDepositRefusesNonIngots}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void barGestureDepositRefusesNonIngots(GameTestHelper helper) {
@@ -250,6 +292,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link ClientGestureChecks#modifierItemUseIsClaimedOnBlocks}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void clientModifierItemUseIsClaimedOnBlocks(GameTestHelper helper) {
@@ -260,6 +304,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link ClientGestureChecks#modeCycleFollowsOrderAndPolicy}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void clientModeCycleFollowsOrderAndPolicy(GameTestHelper helper) {
@@ -269,6 +315,8 @@ public final class InteractionGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link NetworkPolicyChecks#gestureStatePacketValidatesOnDecode}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void gestureStatePacketValidatesOnDecode(GameTestHelper helper) {

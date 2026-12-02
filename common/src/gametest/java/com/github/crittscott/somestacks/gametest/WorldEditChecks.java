@@ -62,6 +62,8 @@ public final class WorldEditChecks {
     /**
      * To reproduce: have a claim or logging mod report who grows a Storage pile through a hopper.
      * Both loaders report the same [SomeStacks] player.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void automationUsesSharedIdentity(GameTestHelper helper) {
         var actual = WorldEdits.automationActor(helper.getLevel()).getGameProfile();
@@ -74,6 +76,8 @@ public final class WorldEditChecks {
     /**
      * To reproduce: V-place a temporary Storage Stack into a water source and extract its only
      * item. Settlement removes the empty block and the water source remains.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void cleanupOfWaterloggedStackKeepsTheWater(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -104,6 +108,9 @@ public final class WorldEditChecks {
      * and logging mods record the player. Extracting one of two Storage items by hand and the other
      * by automation before settlement attributes the cleanup to [SomeStacks] instead, so that claim
      * keeps the empty block.
+     *
+     * @param helper the GameTest helper running this check
+     * @param player a loader fake player, not the automation actor, whose actions cause the cleanup
      */
     public static void playerCausedCleanupCarriesThePlayer(
             GameTestHelper helper, ServerPlayer player) {
@@ -183,6 +190,9 @@ public final class WorldEditChecks {
      * remaining stacks settle into the lower block and the emptied top is removed, again under the
      * player. Removing the lower block any other way, such as /setblock or an explosion, charges
      * the same cleanup to [SomeStacks].
+     *
+     * @param helper the GameTest helper running this check
+     * @param player a loader fake player, not the automation actor, that breaks the stacks
      */
     public static void breakingAStackChargesItsCleanupToTheBreaker(
             GameTestHelper helper, ServerPlayer player) {
@@ -276,6 +286,10 @@ public final class WorldEditChecks {
      * and have a hopper deposit stone to grow it. Extract the stone and let settlement trim the
      * upper block. Each structural edit produces its placement or destruction vibration, subject to
      * ordinary sculk filtering. Inventory edits alone do not produce these structural events.
+     *
+     * @param helper the GameTest helper running this check
+     * @param player a loader fake player that places, grows, and empties the stack
+     * @param click the loader's server block-use click
      */
     // The player scope only restores the fake player and session state on close; the body never
     // reads it.
@@ -342,6 +356,9 @@ public final class WorldEditChecks {
      * <p>Nearest manual check: select Storage and V-place an admissible item against a floor in
      * bounds, then try to grow a stack beyond the world's upper build limit. No out-of-bounds block
      * should appear.
+     *
+     * @param helper the GameTest helper running this check
+     * @param player a loader fake player the checked placements are made for
      */
     public static void checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight(
             GameTestHelper helper, ServerPlayer player) {
@@ -363,6 +380,9 @@ public final class WorldEditChecks {
      *
      * <p>Nearest manual check: confine a cow in the destination above a floor, select Storage, and
      * V-right-click the floor holding dirt. The obstructed Storage block must not appear.
+     *
+     * @param helper the GameTest helper running this check
+     * @param player a loader fake player the checked placement is made for
      */
     public static void checkedPlacementRejectsAnObstructingEntity(
             GameTestHelper helper, ServerPlayer player) {
@@ -394,6 +414,10 @@ public final class WorldEditChecks {
     /**
      * To reproduce: enter Creative, hold 64 dirt, select Storage, and V-right-click an existing
      * Storage block. All 64 dirt enter the pile and the hand still holds 64.
+     *
+     * @param helper the GameTest helper running this check
+     * @param factory supplies the loader's test player, holding the given stack in its main hand
+     * @param click the loader's server block-use click
      */
     public static void creativeDepositFillsTheStackWithoutSpendingTheHand(
             GameTestHelper helper,
@@ -422,6 +446,10 @@ public final class WorldEditChecks {
     /**
      * To reproduce: place source water above a solid floor, select Storage, and V-right-click the
      * floor with dirt. The new Storage block is waterlogged and water remains at that position.
+     *
+     * @param helper the GameTest helper running this check
+     * @param factory supplies the loader's test player, holding the given stack in its main hand
+     * @param click the loader's server block-use click
      */
     public static void placementIntoWaterKeepsTheWater(
             GameTestHelper helper,
@@ -469,6 +497,10 @@ public final class WorldEditChecks {
      * /worldborder set to exclude its prospective growth position. Offer admissible items to first
      * headroom through slot-addressing automation. No upper block appears. Restore the original
      * border after the check; dry-run results require simulation/abort support.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
      */
     public static void storageGrowthAnswersToProtectionInSimulationAndCommit(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
@@ -487,6 +519,10 @@ public final class WorldEditChecks {
      * and /worldborder set to exclude its prospective growth position. Offer admissible items to
      * first headroom through slot-addressing automation. No upper block appears. Restore the
      * original border after the check; dry-run results require simulation/abort support.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
      */
     public static void singlesGrowthAnswersToProtectionInSimulationAndCommit(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
@@ -506,6 +542,10 @@ public final class WorldEditChecks {
      * /worldborder set to exclude its prospective growth position. Offer admissible items to first
      * headroom through slot-addressing automation. No upper block appears. Restore the original
      * border after the check; dry-run results require simulation/abort support.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
      */
     public static void barGrowthAnswersToProtectionInSimulationAndCommit(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
@@ -561,6 +601,10 @@ public final class WorldEditChecks {
      * headroom through automation. Commit refuses them all and creates no block. The automated
      * check also asserts dry-run refusal and unchanged caller input; simulation/abort needs an
      * automation probe.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
      */
     public static void storageGrowthRejectsAnObstructingEntityInSimulationAndCommit(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
@@ -575,6 +619,10 @@ public final class WorldEditChecks {
      * headroom through automation. Commit refuses them all and creates no block. The automated
      * check also asserts dry-run refusal and unchanged caller input; simulation/abort needs an
      * automation probe.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
      */
     public static void singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
@@ -589,6 +637,10 @@ public final class WorldEditChecks {
      * headroom through automation. Commit refuses them all and creates no block. The automated
      * check also asserts dry-run refusal and unchanged caller input; simulation/abort needs an
      * automation probe.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
      */
     public static void barGrowthRejectsAnObstructingEntityInSimulationAndCommit(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
@@ -631,6 +683,8 @@ public final class WorldEditChecks {
      * <p>Nearest manual check: hold a cow at one edge of a destination and attempt first placement
      * of Singles or Bar into occupied-edge and clear positions. Only shapes overlapping the cow
      * should prevent placement.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void completedShapesDistinguishOccupiedCellsFromEmptySpace(
             GameTestHelper helper) {
@@ -696,6 +750,9 @@ public final class WorldEditChecks {
      * Runs {@code action} with the world border moved off the test structure, and restores it
      * before returning. The border is level-wide state, but the move and the restore both happen
      * inside this one synchronous call, so no other test observes it moved.
+     *
+     * @param helper the GameTest helper running this check
+     * @param action the check to run while the border excludes the test structure
      */
     public static void outsideTheBorder(GameTestHelper helper, Runnable action) {
         WorldBorder border = helper.getLevel().getWorldBorder();
@@ -726,6 +783,13 @@ public final class WorldEditChecks {
         private final GameEventListenerRegistry registry;
         private final List<Observed> events = new ArrayList<>();
 
+        /**
+         * Registers a probe for block events at {@code pos} with the game-event listeners of the
+         * chunk section holding it.
+         *
+         * @param level the level holding the position
+         * @param pos the absolute position whose events are recorded
+         */
         public EventProbe(ServerLevel level, BlockPos pos) {
             this.pos = pos.immutable();
             source = new BlockPositionSource(this.pos);
@@ -760,6 +824,15 @@ public final class WorldEditChecks {
             return false;
         }
 
+        /**
+         * Fails unless exactly one event was recorded since the last expectation, and it is {@code
+         * event}, caused by {@code actor}, with {@code state} as its affected state; then forgets
+         * the recorded events.
+         *
+         * @param event the expected placement, destruction, or change event
+         * @param actor the player entity expected as the event's source
+         * @param state the expected affected block state
+         */
         // Game events are registered singletons, and the actor must be the same live player entity.
         @SuppressWarnings("ReferenceEquality")
         public void expectOne(GameEvent event, ServerPlayer actor, BlockState state) {
@@ -771,6 +844,7 @@ public final class WorldEditChecks {
             events.clear();
         }
 
+        /** Fails if any event was recorded since the last expectation. */
         public void expectNone() {
             checkEquals(0, events.size(), "Unexpected block event at " + pos);
         }

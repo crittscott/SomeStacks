@@ -190,6 +190,12 @@ loadScripts(document, 'script');</script>
 <h3>automationActor</h3>
 <div class="member-signature"><span class="return-type">net.minecraft.server.level.ServerPlayer</span>&nbsp;<span class="element-name">automationActor</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level)</span></div>
 <div class="block">The actor automation-driven growth and removal are attributed to.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the automated edit happens in</dd>
+<dt>Returns:</dt>
+<dd>the loader's fake player for <a href="#AUTOMATION_PROFILE"><code>AUTOMATION_PROFILE</code></a> in <code>level</code>; never null</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -200,6 +206,14 @@ loadScripts(document, 'script');</script>
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Side-effect-free placement permission, where the loader offers protection queries. It is the
  loader's part of <a href="WorldEdits.html#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)"><code>WorldEdits.mayPlace(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.core.Direction)</code></a>, which every placement passes before <a href="#place(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction)"><code>place(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.Direction)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>placer</code> - the player, or automation actor, placing the block</dd>
+<dd><code>level</code> - the level the block would be placed in</dd>
+<dd><code>pos</code> - the position the block would occupy</dd>
+<dt>Returns:</dt>
+<dd>true when the loader's protection allows the placement; the default allows it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -212,6 +226,18 @@ loadScripts(document, 'script');</script>
  net.minecraft.core.Direction&nbsp;placedAgainst)</span></div>
 <div class="block">Places a block <a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)"><code>mayPlace(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos)</code></a> has allowed, through any loader-native placement event,
  restoring denied state before publication.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>placer</code> - the player, or automation actor, the placement is attributed to</dd>
+<dd><code>level</code> - the level to place the block in</dd>
+<dd><code>pos</code> - the position the block occupies</dd>
+<dd><code>state</code> - the block state to place</dd>
+<dd><code>placedAgainst</code> - the direction from <code>pos</code> to the block the new one is placed
+     against</dd>
+<dt>Returns:</dt>
+<dd>true when the block was placed and kept; false when placement failed or was denied
+     and the prior state was restored</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -220,6 +246,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">mayUseAdjacent</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Whether a neighboring click may deposit into an existing destination stack.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player whose click would deposit</dd>
+<dd><code>pos</code> - the position of the destination stack</dd>
+<dt>Returns:</dt>
+<dd>true when the loader's protection allows the player to use the destination</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -232,6 +265,16 @@ loadScripts(document, 'script');</script>
  @Nullable
  net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</span></div>
 <div class="block">Whether a claim, protection, or logging mod refuses this removal.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the block is removed from</dd>
+<dd><code>actor</code> - the player, or automation actor, the removal is attributed to</dd>
+<dd><code>pos</code> - the position of the block to remove</dd>
+<dd><code>state</code> - the block state about to be removed</dd>
+<dd><code>blockEntity</code> - the block entity at <code>pos</code>, or null when there is none</dd>
+<dt>Returns:</dt>
+<dd>true when the removal is refused and must not happen</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -244,6 +287,14 @@ loadScripts(document, 'script');</script>
  @Nullable
  net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</span></div>
 <div class="block">Reports a successful removal with the actor, state, and entity captured before the edit.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the block was removed from</dd>
+<dd><code>actor</code> - the player, or automation actor, the removal is attributed to</dd>
+<dd><code>pos</code> - the position the block was removed from</dd>
+<dd><code>state</code> - the block state captured before removal</dd>
+<dd><code>blockEntity</code> - the block entity captured before removal, or null when there was none</dd>
+</dl>
 </section>
 </li>
 </ul>

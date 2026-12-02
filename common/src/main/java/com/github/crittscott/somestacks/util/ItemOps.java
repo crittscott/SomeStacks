@@ -39,7 +39,11 @@ public final class ItemOps {
      * identity. The model is one of the input stacks, not a copy.
      */
     public record Piece(ItemStack model, int count) {
-        /** A new stack holding this piece. */
+        /**
+         * A new stack holding this piece.
+         *
+         * @return a copy of the model with this piece's count
+         */
         public ItemStack toStack() {
             return model.copyWithCount(count);
         }
@@ -49,6 +53,10 @@ public final class ItemOps {
      * Whether an extraction may land in this hand: it must be empty, or hold the same item and tags
      * with room left. This is the rule that keeps a player's hand from being swapped out
      * mid-gesture.
+     *
+     * @param hand the stack currently in the hand, possibly empty
+     * @param offer the stack the extraction would hand over
+     * @return true when {@code offer} is not empty and the hand is empty or can stack more of it
      */
     public static boolean canTakeIntoHand(ItemStack hand, ItemStack offer) {
         if (offer.isEmpty()) return false;
@@ -82,6 +90,9 @@ public final class ItemOps {
      * <p>Identity is vanilla's item-and-tags test, the same one insertion uses to decide whether
      * two stacks merge. No stack is copied: each piece refers to the first input stack of its
      * identity, so the caller must not mutate the inputs while it holds the pieces.
+     *
+     * @param stacks the stacks to total; empty stacks are skipped
+     * @return the pieces in first-seen identity order; empty when every input is empty
      */
     public static List<Piece> consolidate(Iterable<ItemStack> stacks) {
         Object2IntLinkedOpenCustomHashMap<ItemStack> totals =
@@ -107,6 +118,8 @@ public final class ItemOps {
      * Moves as much of {@code incoming} into {@code hand} as it will hold, growing the hand in
      * place. The caller shrinks the source by the amount reported.
      *
+     * @param hand the stack to grow; an empty hand takes nothing
+     * @param incoming the stack to merge from, which this method does not change
      * @return how many items moved, zero when the two do not stack
      */
     public static int mergeIntoStack(ItemStack hand, ItemStack incoming) {
@@ -117,7 +130,13 @@ public final class ItemOps {
         return can;
     }
 
-    /** Drops every nonempty handler slot at the block position without mutating the handler. */
+    /**
+     * Drops every nonempty handler slot at the block position without mutating the handler.
+     *
+     * @param handler the storage whose stacks are dropped
+     * @param level the level to drop the items in
+     * @param pos the block position the items drop at
+     */
     public static void dropAllItems(StackItemStorage handler, Level level, BlockPos pos) {
         for (int i = 0; i < handler.getSlots(); i++) {
             ItemStack stack = handler.getStackInSlot(i);
@@ -130,6 +149,11 @@ public final class ItemOps {
     /**
      * Puts an extracted stack in the player's hand, merging with what is already there, and drops
      * whatever will not fit at their feet.
+     *
+     * @param player the player receiving the stack
+     * @param hand the hand the stack goes into
+     * @param taken the extracted stack; it may be placed in the hand or shrunk, so the caller gives
+     *     it up
      */
     public static void giveToPlayerOrDrop(Player player, InteractionHand hand, ItemStack taken) {
         ItemStack handStack = player.getItemInHand(hand);
@@ -148,7 +172,12 @@ public final class ItemOps {
         }
     }
 
-    /** Whether every slot in the handler is empty. */
+    /**
+     * Whether every slot in the handler is empty.
+     *
+     * @param handler the storage to check
+     * @return true when no slot holds an item
+     */
     public static boolean isHandlerEmpty(StackItemStorage handler) {
         for (int i = 0; i < handler.getSlots(); i++) {
             if (!handler.getStackInSlot(i).isEmpty()) {
@@ -161,6 +190,9 @@ public final class ItemOps {
     /**
      * Adds a quarter of each stored BlockItem's light emission, rounded down per occupied slot,
      * capped at the vanilla maximum of 15.
+     *
+     * @param handler the storage whose items give light
+     * @return the light level, 0 to {@link #MAX_LIGHT_LEVEL}
      */
     public static int calculateLightLevelFromItems(StackItemStorage handler) {
         int totalLight = 0;

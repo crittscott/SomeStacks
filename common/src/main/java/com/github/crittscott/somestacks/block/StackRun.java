@@ -31,12 +31,20 @@ import javax.annotation.Nullable;
  * <p>A run lives at most one tick: block entities cache it for the current tick, and every
  * structural edit replaces it. A growth placement refused to automation is remembered for the tick
  * on the run's base block entity.
+ *
+ * @param <BE> the block entity type of this run's stack type
  */
 public abstract class StackRun<BE extends StackBlockEntity> {
     /** Whether an automation edit is running; see {@link #beginAutomationEdit()}. */
     private static boolean automationEditInProgress;
 
+    /** The server level the run was resolved in. */
     protected final ServerLevel level;
+
+    /**
+     * The run's block entities from bottom to top. Growth appends to it and Storage settlement may
+     * trim it, so a run can end up empty.
+     */
     protected final List<BE> blocks;
 
     private final int slotsPerBlock;
@@ -45,6 +53,11 @@ public abstract class StackRun<BE extends StackBlockEntity> {
     /**
      * Creates a server-only run over a nonempty bottom-to-top list of same-type block entities.
      * Storage settlement can trim this list to empty; publication and scheduling then do nothing.
+     *
+     * @param level the server level the run is in
+     * @param blocks the run's block entities from bottom to top; the run keeps and edits this list
+     * @param slotsPerBlock the number of local slots in each block
+     * @param type the stack type of every block in the run
      */
     protected StackRun(ServerLevel level, List<BE> blocks, int slotsPerBlock, BlockType type) {
         this.level = level;
@@ -92,12 +105,21 @@ public abstract class StackRun<BE extends StackBlockEntity> {
 
     /**
      * Reports whether an automation edit owns the server-wide guard. Use only on the server thread.
+     *
+     * @return true between a successful {@link #beginAutomationEdit()} and its release
      */
     public static boolean isAutomationEditInProgress() {
         return automationEditInProgress;
     }
 
-    /** Extracts from a position, applying structural gravity/backfill only when not simulated. */
+    /**
+     * Extracts from a position, applying structural gravity/backfill only when not simulated.
+     *
+     * @param slot the flat position across the run
+     * @param amount the most items to take; a structural run takes at most one
+     * @param simulate when true, reports what would be taken without changing anything
+     * @return the items taken, or that would be taken when simulating; empty when none
+     */
     public abstract ItemStack extract(int slot, int amount, boolean simulate);
 
     /**
@@ -112,6 +134,9 @@ public abstract class StackRun<BE extends StackBlockEntity> {
      * <p>A commit that grows the run places the block through {@link WorldEdits#placeChecked},
      * which validates the placement afresh. A Storage pile overrides this with its own insertion.
      *
+     * @param flatSlot the advertised flat position across the run, headroom included
+     * @param stack the stack offered; not changed
+     * @param simulate when true, checks without storing or growing
      * @return the accepted item count, or the count currently acceptable when simulating; zero on
      *     refusal
      */
@@ -153,7 +178,16 @@ public abstract class StackRun<BE extends StackBlockEntity> {
         }
     }
 
-    /** Walks the maximal run containing {@code pos}, from its bottom block upward. */
+    /**
+     * Walks the maximal run containing {@code pos}, from its bottom block upward.
+     *
+     * @param <BE> the run's block entity type
+     * @param level the level to walk
+     * @param pos a position in the run
+     * @param blockEntityClass the block entity class that identifies the run's blocks
+     * @return a new mutable list of the run's block entities from bottom to top, empty when {@code
+     *     pos} holds none
+     */
     protected static <BE extends StackBlockEntity> List<BE> resolveBlocks(
             ServerLevel level, BlockPos pos, Class<BE> blockEntityClass) {
         BlockPos base = pos;
@@ -172,7 +206,14 @@ public abstract class StackRun<BE extends StackBlockEntity> {
         return blocks;
     }
 
-    /** Invalidates every cached run a structural change at {@code pos} could have altered. */
+    /**
+     * Invalidates every cached run a structural change at {@code pos} could have altered.
+     *
+     * @param <BE> the run's block entity type
+     * @param level the level the change happened in
+     * @param pos the position that gained or lost a block
+     * @param blockEntityClass the block entity class that identifies the run's blocks
+     */
     protected static <BE extends StackBlockEntity> void invalidateAround(
             Level level, BlockPos pos, Class<BE> blockEntityClass) {
         invalidateRun(level, pos, Direction.UP, blockEntityClass);
@@ -196,6 +237,11 @@ public abstract class StackRun<BE extends StackBlockEntity> {
     /**
      * Resolves and schedules a run's deferred pass; a null resolution, including client use, does
      * nothing.
+     *
+     * @param <R> the run type
+     * @param level the level to look in
+     * @param pos a position in the run
+     * @param resolver finds the run at a position, or null
      */
     protected static <R extends StackRun<?>> void markDirtyAt(
             Level level, BlockPos pos, BiFunction<Level, BlockPos, R> resolver) {
@@ -209,6 +255,11 @@ public abstract class StackRun<BE extends StackBlockEntity> {
      * Publishes comparator changes for runs at and beside a structural edit after cache
      * invalidation. Null resolutions are ignored; this does not publish inventories or settle
      * Storage.
+     *
+     * @param <R> the run type
+     * @param level the level the edit happened in
+     * @param pos the position that gained or lost a block
+     * @param resolver finds the run at a position, or null
      */
     protected static <R extends StackRun<?>> void publishAround(
             Level level, BlockPos pos, BiFunction<Level, BlockPos, R> resolver) {
@@ -230,6 +281,11 @@ public abstract class StackRun<BE extends StackBlockEntity> {
      * form, counting the runs both below and above it, must fit the configured maximum. Testing the
      * whole resulting column rather than one neighboring run is what stops a block placed into the
      * gap between two runs from joining them into an over-tall one.
+     *
+     * @param level the level to check
+     * @param pos the position the new block would occupy
+     * @param type the stack type of the new block
+     * @return whether the resulting column is no taller than the configured maximum pile height
      */
     public static boolean columnHasRoomFor(Level level, BlockPos pos, BlockType type) {
         return 1
@@ -248,27 +304,47 @@ public abstract class StackRun<BE extends StackBlockEntity> {
         return length;
     }
 
-    /** Bottom block position of this resolved run. */
+    /**
+     * Bottom block position of this resolved run.
+     *
+     * @return the base block's position
+     */
     public final BlockPos basePos() {
         return blocks.get(0).getBlockPos();
     }
 
-    /** Top existing block position, excluding advertised headroom. */
+    /**
+     * Top existing block position, excluding advertised headroom.
+     *
+     * @return the top block's position
+     */
     protected final BlockPos topPos() {
         return blocks.get(blocks.size() - 1).getBlockPos();
     }
 
-    /** Number of existing blocks in this resolved run. */
+    /**
+     * Number of existing blocks in this resolved run.
+     *
+     * @return the run's height in blocks
+     */
     public final int height() {
         return blocks.size();
     }
 
-    /** Existing slot count; valid stored flat slots satisfy {@code 0 <= slot < totalSlots()}. */
+    /**
+     * Existing slot count; valid stored flat slots satisfy {@code 0 <= slot < totalSlots()}.
+     *
+     * @return the height times the slots per block
+     */
     public final int totalSlots() {
         return blocks.size() * slotsPerBlock;
     }
 
-    /** Positions visible to automation, including one block of headroom below the height limit. */
+    /**
+     * Positions visible to automation, including one block of headroom below the height limit.
+     *
+     * @return {@link #totalSlots()}, plus one block's slots while the run is below the limit
+     */
     public final int advertisedSlots() {
         int levels = isBelowMaximumHeight() ? blocks.size() + 1 : blocks.size();
         return slotsPerBlock * levels;
@@ -283,6 +359,9 @@ public abstract class StackRun<BE extends StackBlockEntity> {
      * <p>This covers every growth check except a loader place-event veto. On Forge, where no
      * side-effect-free placement query exists, a claim refuses only when the placement itself fires
      * the event, so a simulation can promise growth the commit is then refused.
+     *
+     * @param actor the player who would grow the run, or null for automation
+     * @return whether nothing checkable forbids placing a block on top of the run
      */
     protected final boolean canGrowSpace(@Nullable ServerPlayer actor) {
         return mayGrowTaller()
@@ -297,6 +376,8 @@ public abstract class StackRun<BE extends StackBlockEntity> {
      * rest of the tick, so the headroom positions offered after it do not each place and roll back
      * a block again; growth resumes on a later tick at most one tick late. Asking afresh otherwise
      * keeps a policy, border, or protection change within the tick from leaving a stale answer.
+     *
+     * @return whether automation may try to grow the run now
      */
     protected final boolean automationMayGrow() {
         return blocks.get(0).automationGrowthRefusedTick != level.getGameTime()
@@ -307,6 +388,8 @@ public abstract class StackRun<BE extends StackBlockEntity> {
      * The side-effect-free automation growth check: {@link #canGrowSpace} for the automation
      * identity. A type whose grown block's collision does not depend on the position it is grown
      * for adds its obstruction test.
+     *
+     * @return whether every side-effect-free growth check passes for automation
      */
     protected boolean automationGrowthVerdict() {
         return canGrowSpace(null);
@@ -319,6 +402,9 @@ public abstract class StackRun<BE extends StackBlockEntity> {
      *
      * @param actor the player responsible for the new block, or null for automation, whose refused
      *     placement {@link #automationMayGrow()} then remembers
+     * @param state the block state to place
+     * @param finalCollision the collision shape the new block will have once filled, in block-local
+     *     coordinates, used for the obstruction check
      * @return the new top block entity, or null when the placement was refused
      */
     @Nullable
@@ -341,7 +427,11 @@ public abstract class StackRun<BE extends StackBlockEntity> {
         return grown;
     }
 
-    /** The block this run's type places. */
+    /**
+     * The block this run's type places.
+     *
+     * @return the registered stack block of this run's type
+     */
     protected final StackBlock block() {
         return (StackBlock) type.getBlock();
     }
@@ -354,7 +444,12 @@ public abstract class StackRun<BE extends StackBlockEntity> {
         return isBelowMaximumHeight() && type.isEnabled();
     }
 
-    /** Current contents, or empty for headroom and invalid positions. */
+    /**
+     * Current contents, or empty for headroom and invalid positions.
+     *
+     * @param flatSlot the flat position across the run
+     * @return the stored stack, which callers must not modify, or an empty stack
+     */
     public final ItemStack getSlot(int flatSlot) {
         if (flatSlot < 0 || flatSlot >= totalSlots()) {
             return ItemStack.EMPTY;
@@ -364,22 +459,39 @@ public abstract class StackRun<BE extends StackBlockEntity> {
 
     /**
      * Owning block for a validated stored flat slot; headroom and invalid indices are not accepted.
+     *
+     * @param flatSlot a stored flat position, from 0 below {@link #totalSlots()}
+     * @return the block entity holding that position
      */
     protected final BE blockOf(int flatSlot) {
         return blocks.get(flatSlot / slotsPerBlock);
     }
 
-    /** Mutable local storage for a validated stored flat slot. */
+    /**
+     * Mutable local storage for a validated stored flat slot.
+     *
+     * @param flatSlot a stored flat position, from 0 below {@link #totalSlots()}
+     * @return the owning block's own slots
+     */
     protected final StackItemStorage handlerOf(int flatSlot) {
         return blockOf(flatSlot).getItems();
     }
 
-    /** Local index for an advertised run position, including headroom. */
+    /**
+     * Local index for an advertised run position, including headroom.
+     *
+     * @param flatSlot an advertised flat position
+     * @return the slot index within the block that holds, or would hold, that position
+     */
     protected final int localSlot(int flatSlot) {
         return flatSlot % slotsPerBlock;
     }
 
-    /** Whole-run fill computed from each block's maintained local contribution. */
+    /**
+     * Whole-run fill computed from each block's maintained local contribution.
+     *
+     * @return the fill fraction from 0 to 1; 0 for a run with no blocks
+     */
     public final double fillLevel() {
         double sum = 0.0;
         for (BE blockEntity : blocks) {
@@ -390,6 +502,8 @@ public abstract class StackRun<BE extends StackBlockEntity> {
 
     /**
      * Vanilla-style run-wide comparator strength: zero when empty, otherwise floor(fill * 14) + 1.
+     *
+     * @return the signal strength, 0 to 15
      */
     public final int comparatorSignal() {
         double fill = fillLevel();
@@ -427,7 +541,11 @@ public abstract class StackRun<BE extends StackBlockEntity> {
         }
     }
 
-    /** Publishes changed local contents and derived light, returning whether anything changed. */
+    /**
+     * Publishes changed local contents and derived light, returning whether anything changed.
+     *
+     * @return whether any block had a publication pending
+     */
     protected final boolean publishPendingBlocks() {
         boolean published = false;
         for (BE blockEntity : blocks) {

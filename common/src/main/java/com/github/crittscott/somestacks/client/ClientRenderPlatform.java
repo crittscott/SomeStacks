@@ -47,11 +47,17 @@ public final class ClientRenderPlatform {
 
     private ClientRenderPlatform() {}
 
+    /** One loader's implementation of the item-rendering services shared code needs. */
     public interface Backend {
         /**
          * The sequence of baked models to render for {@code stack} in {@code context}, resolved
          * through the loader's own item renderer so multi-layer items (e.g. a fabulous-graphics
          * double pass) render exactly as they would through vanilla's item rendering path.
+         *
+         * @param model the stack's item model, as {@code ItemRenderer.getModel} resolves it
+         * @param stack the stack being drawn
+         * @param context the display context the passes are drawn in
+         * @return the models to draw in order; one entry for an ordinary item
          */
         List<BakedModel> renderPasses(
                 BakedModel model, ItemStack stack, ItemDisplayContext context);
@@ -61,6 +67,10 @@ public final class ClientRenderPlatform {
          * no color provider. A loader seam because vanilla's {@code Minecraft} exposes no item
          * colors accessor in common code; each loader supplies its own route to the registered
          * providers.
+         *
+         * @param stack the stack whose color provider is asked
+         * @param tintIndex the tint index of the quad being colored
+         * @return the ARGB tint, opaque white when the item has no color provider
          */
         int itemColor(ItemStack stack, int tintIndex);
     }
@@ -71,6 +81,8 @@ public final class ClientRenderPlatform {
      * degrees of the 225-degree turn of the GUI transform vanilla's block model parent gives. The
      * {@code gui} render path and both loaders' GUI measurement call this, so an item is fitted at
      * the angle it is drawn.
+     *
+     * @param pose the pose stack to rotate, before the item is drawn with the GUI display context
      */
     public static void applyGuiCounterRotation(PoseStack pose) {
         pose.mulPose(Axis.YP.rotationDegrees(-45.0f));
@@ -80,6 +92,10 @@ public final class ClientRenderPlatform {
     /**
      * The loader's tint for layer {@code tintIndex} of {@code stack}; see {@link
      * Backend#itemColor}.
+     *
+     * @param stack the stack whose color provider is asked
+     * @param tintIndex the tint index of the quad being colored
+     * @return the ARGB tint, opaque white when the item has no color provider
      */
     public static int itemColor(ItemStack stack, int tintIndex) {
         return backend.itemColor(stack, tintIndex);
@@ -90,6 +106,11 @@ public final class ClientRenderPlatform {
      * culled direction groups, then the unculled group, each read with {@code random} reseeded to
      * {@link #ITEM_MODEL_SEED}. The {@code 2d} art, model measurement, and Bar tinting all read an
      * item's quads through this walk, so they read the same quads.
+     *
+     * @param pass one render pass's baked model
+     * @param random the random source to reseed before each read; left seeded afterward
+     * @return seven quad lists, the six direction groups in {@link Direction} order and then the
+     *     unculled group; any may be empty
      */
     public static List<List<BakedQuad>> quadGroups(BakedModel pass, RandomSource random) {
         List<List<BakedQuad>> groups = new ArrayList<>(DIRECTIONS.length + 1);
@@ -102,13 +123,24 @@ public final class ClientRenderPlatform {
         return groups;
     }
 
-    /** The loader's baked models to render for {@code stack}; see {@link Backend#renderPasses}. */
+    /**
+     * The loader's baked models to render for {@code stack}; see {@link Backend#renderPasses}.
+     *
+     * @param model the stack's item model, as {@code ItemRenderer.getModel} resolves it
+     * @param stack the stack being drawn
+     * @param context the display context the passes are drawn in
+     * @return the models to draw in order; one entry for an ordinary item
+     */
     public static List<BakedModel> renderPasses(
             BakedModel model, ItemStack stack, ItemDisplayContext context) {
         return backend.renderPasses(model, stack, context);
     }
 
-    /** Installs the loader-specific implementation; called once during client setup. */
+    /**
+     * Installs the loader-specific implementation; called once during client setup.
+     *
+     * @param backend the loader's implementation
+     */
     public static void setBackend(Backend backend) {
         ClientRenderPlatform.backend = backend;
     }

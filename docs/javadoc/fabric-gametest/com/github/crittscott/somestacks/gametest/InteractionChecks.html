@@ -92,7 +92,10 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static interface&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="InteractionChecks.LoaderClick.html" class="type-name-link" title="interface in com.github.crittscott.somestacks.gametest">InteractionChecks.LoaderClick</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">One loader's server block-use click: the path a real player's right-click on a block takes on
+ the server, including the loader's own block-use event.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final class&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="InteractionChecks.PlayerScope.html" class="type-name-link" title="class in com.github.crittscott.somestacks.gametest">InteractionChecks.PlayerScope</a></code></div>
 <div class="col-last odd-row-color">
@@ -112,10 +115,14 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.world.InteractionHand</code></div>
 <div class="col-second even-row-color"><code><a href="#HAND" class="member-name-link">HAND</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The hand every check here clicks and holds items with.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.core.BlockPos</code></div>
 <div class="col-second odd-row-color"><code><a href="#TARGET" class="member-name-link">TARGET</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Test-relative position of the stack block most checks here place and click.</div>
+</div>
 </div>
 </section>
 </li>
@@ -360,12 +367,14 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="TARGET">
 <h3>TARGET</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.core.BlockPos</span>&nbsp;<span class="element-name">TARGET</span></div>
+<div class="block">Test-relative position of the stack block most checks here place and click.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="HAND">
 <h3>HAND</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.world.InteractionHand</span>&nbsp;<span class="element-name">HAND</span></div>
+<div class="block">The hand every check here clicks and holds items with.</div>
 </section>
 </li>
 </ul>
@@ -387,6 +396,12 @@ loadScripts(document, 'script');</script>
  holding 60 stone: the hand fills to 64, six stone stay stored, and nothing drops. Then
  modifier-click the top of an ordinary block holding two dirt; a Storage Stack holding the two
  dirt appears there and the hand is empty.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -399,6 +414,12 @@ loadScripts(document, 'script');</script>
  client's click, which a player cannot arrange on purpose. It guards that extraction targets
  the cell under the hit point the client reported (slot 3, dirt) rather than the cell the
  server last saw the player facing (slot 0, stone).</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -411,6 +432,12 @@ loadScripts(document, 'script');</script>
  Holding one soul torch, sneak and right-click the stick: it turns a quarter turn, the stone
  does not, and the hotbar shows the new rotation. Sneak-click an empty spot of the same block:
  nothing turns, and the torch is neither placed nor spent.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -422,6 +449,12 @@ loadScripts(document, 'script');</script>
 <div class="block">To reproduce: store one item in each type, then plain-click each holding dirt, then the same
  item carrying different NBT (for example a renamed copy), then a full stack of the same item.
  No stored items or unsupported bars move, and each hand stays as it was.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -435,6 +468,12 @@ loadScripts(document, 'script');</script>
  near the south edge, away from the stone: the hand stays empty and the stone stays stored.
 
  <p>Internally it also asserts that each click is consumed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -447,6 +486,12 @@ loadScripts(document, 'script');</script>
  deposited. Shift-click it with a redstone torch: the block rotates and the torch is neither
  deposited nor spent. Shift-click it with dirt: the dirt is placed as an ordinary block, not
  deposited.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -457,6 +502,12 @@ loadScripts(document, 'script');</script>
  <a href="InteractionChecks.LoaderClick.html" title="interface in com.github.crittscott.somestacks.gametest">InteractionChecks.LoaderClick</a>&nbsp;callback)</span></div>
 <div class="block">To reproduce: select Toggle Permanent, sneak, and with an empty hand modifier-click a Storage
  Stack. The hotbar says the pile is now Permanent. Click again: it says Temporary.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -467,6 +518,12 @@ loadScripts(document, 'script');</script>
  <a href="InteractionChecks.LoaderClick.html" title="interface in com.github.crittscott.somestacks.gametest">InteractionChecks.LoaderClick</a>&nbsp;callback)</span></div>
 <div class="block">To reproduce: fill Singles, select Storage mode, and modifier-click its top. The new block
  uses the selected type.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -479,6 +536,12 @@ loadScripts(document, 'script');</script>
  stone block: no block appears and the ingot stays in hand. Holding one stone instead,
  modifier-click the same face aimed high on it, so the target cell would float above the
  bottom layer: again no block appears and the stone stays in hand.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -488,6 +551,11 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;factory)</span></div>
 <div class="block">To reproduce: hold snowballs, hold the Stack Modifier, and right-click open air. The mode
  cycles and no snowball is thrown; release the modifier and right-click again to throw one.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -507,6 +575,16 @@ loadScripts(document, 'script');</script>
  existing block and modifier-click its top (for Storage, also its side): it does not grow and
  the hand keeps its items. A hopper feeding a third full block does not grow it either.
  Re-enable the type: the same placement, top click, and hopper each add a block.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>messagePlayer</code> - a loader fake player that adds every message it is shown to <code>
+     messages</code></dd>
+<dd><code>messages</code> - the list <code>messagePlayer</code> records its shown messages in</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+<dd><code>automation</code> - gives the loader's automation view of a stack block entity, as a hopper
+     reaches it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -522,6 +600,14 @@ loadScripts(document, 'script');</script>
  the item stays in hand. Raise max_pile_height by one and reload: the hopper grows the column
  by one block. The advertised slot counts (only the column's own blocks at the cap, one more
  block of headroom below it) need a slot-addressing automation probe to see.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+<dd><code>automation</code> - gives the loader's automation view of a stack block entity, as a hopper
+     reaches it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -539,6 +625,16 @@ loadScripts(document, 'script');</script>
  stack still works. Now clear disable_items and add minecraft to disable_mods instead: the
  dirt deposit is refused with the disabled-mod message and the hopper adds nothing more, but a
  plain click still takes stored items out. Clear disable_mods and the dirt deposit works.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>messagePlayer</code> - a loader fake player that adds every message it is shown to <code>
+     messages</code></dd>
+<dd><code>messages</code> - the list <code>messagePlayer</code> records its shown messages in</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+<dd><code>automation</code> - gives the loader's automation view of a stack block entity, as a hopper
+     reaches it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -551,6 +647,14 @@ loadScripts(document, 'script');</script>
 <div class="block">To reproduce: set max_pile_height to 1, fill a Storage Stack with full stacks of stone, and
  modifier-click it holding dirt. Nothing moves, and the hotbar says the stack is at its
  maximum height. Empty one slot and the same click deposits the dirt.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>messagePlayer</code> - a loader fake player that adds every message it is shown to <code>
+     messages</code></dd>
+<dd><code>messages</code> - the list <code>messagePlayer</code> records its shown messages in</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -564,6 +668,12 @@ loadScripts(document, 'script');</script>
  Stack, and the same click places a Storage Stack holding it. Fill that stack with full stacks
  of stone and modifier-click it holding plain dirt: it does not grow. Holding the CanPlaceOn
  dirt, the same click grows a block above holding that dirt.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -574,6 +684,12 @@ loadScripts(document, 'script');</script>
  <a href="InteractionChecks.LoaderClick.html" title="interface in com.github.crittscott.somestacks.gametest">InteractionChecks.LoaderClick</a>&nbsp;callback)</span></div>
 <div class="block">To reproduce: select Bar and modifier-click the side of an empty Bar Stack holding dirt.
  Nothing moves and the hand keeps the dirt; the same click holding an ingot deposits one.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -595,6 +711,15 @@ loadScripts(document, 'script');</script>
  <p>The torch steps assert the stacks, not the hand: a loader may let a held item act as an
  ordinary item when only block use is denied (Forge's <code>setUseBlock(DENY)</code> leaves the
  torch free to be placed beside the stack).</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+<dd><code>denyBlockUse</code> - makes the loader's block-use event refuse the given player's block use at
+     a position</dd>
+<dd><code>allowBlockUse</code> - lifts the refusal <code>denyBlockUse</code> set</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -610,6 +735,12 @@ loadScripts(document, 'script');</script>
  message appears. Select Storage and modifier-click the Storage Stack holding a stick: the
  stick goes in. Release the modifier and plain-click it empty-handed: the three stone come
  out. Back in Survival, the toggle and both rotations apply.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -622,6 +753,12 @@ loadScripts(document, 'script');</script>
  hand. The item comes out and the emptied block stays, since an Adventure player may not break
  it. In Survival, the same click on another such Singles Stack takes the item and the block
  disappears.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -639,6 +776,13 @@ loadScripts(document, 'script');</script>
  <p>Internally it settles the pile directly, asserts the pile still counts two blocks and no
  destruction event is emitted while the removal is refused, and that the allowed removal is
  attributed to the automation actor.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>denyRemoval</code> - makes the loader's protection hook refuse breaking at a position in a
+     level</dd>
+<dd><code>allowRemoval</code> - lifts the refusal <code>denyRemoval</code> set</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -655,6 +799,15 @@ loadScripts(document, 'script');</script>
  one, plain-click the bottom bar with an empty hand. The bottom bar comes out and the bars it
  held up drop; the emptied lower block stays, and the upper block, with nothing under its bar,
  drops that bar and disappears.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+<dd><code>denyRemoval</code> - makes the loader's protection hook refuse breaking at a position in a
+     level</dd>
+<dd><code>allowRemoval</code> - lifts the refusal <code>denyRemoval</code> set</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -668,6 +821,12 @@ loadScripts(document, 'script');</script>
  server records the mode and modifier a gesture-state packet reports, and that logout removes
  that per-player record so the server falls back to Storage mode with the modifier released.
  <code>logout</code> fires the loader's own player-logout event.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>logout</code> - fires the loader's own player-logout event for a player</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -681,6 +840,12 @@ loadScripts(document, 'script');</script>
  a Singles item with a soul torch. Each successful use vibrates. Extract one of two Singles
  items or bars, then the last: the first vibrates as a change, the last only as the block's
  destruction.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>callback</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -692,6 +857,15 @@ loadScripts(document, 'script');</script>
  double&nbsp;z)</span></div>
 <div class="block">Positions the eye west of the named row and aims east, independently of client hit
  coordinates.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player to move and turn</dd>
+<dd><code>pos</code> - the absolute position of the block aimed at</dd>
+<dd><code>y</code> - the block-local height of the hit point, 0 to 1</dd>
+<dd><code>z</code> - the block-local depth of the hit point from the north edge, 0 to 1</dd>
+<dt>Returns:</dt>
+<dd>a hit on the block's west face at the given height and depth</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -703,6 +877,15 @@ loadScripts(document, 'script');</script>
  double&nbsp;z)</span></div>
 <div class="block">Stands the player two blocks above <code>pos</code> looking straight down and returns a hit on its
  top face at block-local <code>x</code>, <code>z</code>, so the ray continues into the block above.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player to move and turn</dd>
+<dd><code>pos</code> - the absolute position of the block aimed at</dd>
+<dd><code>x</code> - the block-local east offset of the hit point, 0 to 1</dd>
+<dd><code>z</code> - the block-local south offset of the hit point, 0 to 1</dd>
+<dt>Returns:</dt>
+<dd>a hit on the block's top face at the given offsets</dd>
+</dl>
 </section>
 </li>
 </ul>

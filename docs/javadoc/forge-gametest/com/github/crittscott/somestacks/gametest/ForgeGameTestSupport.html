@@ -93,7 +93,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#TEMPLATE" class="member-name-link">TEMPLATE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Name of the empty structure every Forge GameTest here starts in.</div>
+</div>
 </div>
 </section>
 </li>
@@ -116,7 +118,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraftforge.items.IItemHandler</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#capability(net.minecraft.world.level.block.entity.BlockEntity)" class="member-name-link">capability</a><wbr>(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Looks up <code>blockEntity</code>'s item-handler capability, failing the test when it is absent.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#click(net.minecraft.server.level.ServerPlayer,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult)" class="member-name-link">click</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.world.InteractionHand&nbsp;hand,
@@ -162,6 +166,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="TEMPLATE">
 <h3>TEMPLATE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">TEMPLATE</span></div>
+<div class="block">Name of the empty structure every Forge GameTest here starts in. It carries no class prefix
+ because the test holders are annotated <code>@PrefixGameTestTemplate(false)</code>.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -186,12 +192,25 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a></span>&nbsp;<span class="element-name">automation</span><wbr><span class="parameters">(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</span></div>
 <div class="block">The <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold.Automation</code></a> view of <code>blockEntity</code>'s item-handler
  capability, as a hopper or pipe reaches it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockEntity</code> - the stack block entity whose capability is wrapped; it must expose one</dd>
+<dt>Returns:</dt>
+<dd>an automation view that forwards every call to that block's <code>IItemHandler</code></dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="capability(net.minecraft.world.level.block.entity.BlockEntity)">
 <h3>capability</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraftforge.items.IItemHandler</span>&nbsp;<span class="element-name">capability</span><wbr><span class="parameters">(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</span></div>
+<div class="block">Looks up <code>blockEntity</code>'s item-handler capability, failing the test when it is absent.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockEntity</code> - the block entity to query, from no particular side</dd>
+<dt>Returns:</dt>
+<dd>the block's item handler; never null</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -201,6 +220,14 @@ loadScripts(document, 'script');</script>
  net.minecraft.world.InteractionHand&nbsp;hand,
  net.minecraft.world.phys.BlockHitResult&nbsp;hit)</span></div>
 <div class="block">Runs vanilla's server block use, which posts Forge's event and then calls the block.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the server player clicking, using the stack currently in <code>hand</code></dd>
+<dd><code>hand</code> - the hand that clicks</dd>
+<dd><code>hit</code> - the aimed block face and point</dd>
+<dt>Returns:</dt>
+<dd>whether the use consumed the action</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -209,6 +236,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">count</span><wbr><span class="parameters">(net.minecraftforge.items.IItemHandler&nbsp;handler,
  net.minecraft.world.item.Item&nbsp;item)</span></div>
 <div class="block"><a href="GameTestScaffold.html#count(com.github.crittscott.somestacks.util.StackItemStorage,net.minecraft.world.item.Item)"><code>GameTestScaffold.count(com.github.crittscott.somestacks.util.StackItemStorage, net.minecraft.world.item.Item)</code></a> for a real Forge capability, as <a href="#capability(net.minecraft.world.level.block.entity.BlockEntity)"><code>capability(net.minecraft.world.level.block.entity.BlockEntity)</code></a> returns.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>handler</code> - the item handler whose slots are summed</dd>
+<dd><code>item</code> - the item to count, regardless of the stacks' NBT</dd>
+<dt>Returns:</dt>
+<dd>the total count of <code>item</code> across all slots; zero when none is held</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -217,6 +251,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">logout</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
 <div class="block">Posts Forge's player-logout event for <code>player</code> on the game bus, as the server does when
  a player leaves, so the mod's own logout listener runs.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player whose logout is posted</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -224,6 +262,13 @@ loadScripts(document, 'script');</script>
 <h3>players</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;</span>&nbsp;<span class="element-name">players</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">Hands out Forge's shared fake player for the level, holding the given main-hand stack.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper whose level supplies the fake player</dd>
+<dt>Returns:</dt>
+<dd>a function that sets the fake player's main-hand stack and returns that player; every
+     call returns the same shared player</dd>
+</dl>
 </section>
 </li>
 </ul>

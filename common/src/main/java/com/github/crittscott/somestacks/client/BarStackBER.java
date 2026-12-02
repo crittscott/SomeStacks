@@ -66,6 +66,12 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
         SPRITES.clear();
     }
 
+    /**
+     * Creates the Bar renderer. It keeps no per-instance state; sprites and atlas regions are
+     * cached statically until {@link #onResourceReload()}.
+     *
+     * @param ctx the block entity renderer context supplied at registration; unused
+     */
     public BarStackBER(BlockEntityRendererProvider.Context ctx) {}
 
     @Override

@@ -155,6 +155,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onRegisterClientCommands</span><wbr><span class="parameters">(net.minecraftforge.client.event.RegisterClientCommandsEvent&nbsp;event)</span></div>
 <div class="block">Registers the client-local render commands. Forge hands a command to the server when the
  client tree does not know it, so the server's own <code>ss</code> forms still reach it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - Forge's client command registration event whose dispatcher receives them</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -164,6 +168,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Hands an empty-handed click at nothing to <code>ClientGestures.airClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, boolean)</code>, which may cycle
  the mode; there is no item use to cancel. <code>HIGHEST</code>, like <a href="#onRightClickItem(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem)"><code>onRightClickItem(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem)</code></a>, so
  the gesture sees the click before any other mod's listener.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>evt</code> - the empty-handed click, which Forge posts on the client only</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -173,6 +181,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Client side: hands an item use to <code>ClientGestures.airClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, boolean)</code> and cancels the use with
  <code>CONSUME</code> when it claims it (the Stack Modifier is down). <code>HIGHEST</code> so the
  cancellation lands before any other mod acts on the item use.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>evt</code> - the item use; a server-side event is ignored</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -184,6 +196,10 @@ loadScripts(document, 'script');</script>
  higher priority that takes the click keeps it. <code>receiveCanceled</code> because vanilla sends
  the block-use packet even for a canceled click, and the server must read that packet with the
  current mode and modifier state, so a canceled click still sends the state.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>evt</code> - the block click; a server-side event is ignored</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -191,6 +207,10 @@ loadScripts(document, 'script');</script>
 <h3>onLoggingIn</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onLoggingIn</span><wbr><span class="parameters">(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn&nbsp;event)</span></div>
 <div class="block">Forgets the state last sent, so the next click sends the new connection current state.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - the client's login to a world or server</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -198,6 +218,10 @@ loadScripts(document, 'script');</script>
 <h3>onLoggingOut</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onLoggingOut</span><wbr><span class="parameters">(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut&nbsp;event)</span></div>
 <div class="block">Forgets the state last sent and saves measured profiles when leaving a world or server.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - the client's logout from a world or server</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -205,6 +229,10 @@ loadScripts(document, 'script');</script>
 <h3>onGameShuttingDown</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onGameShuttingDown</span><wbr><span class="parameters">(net.minecraftforge.event.GameShuttingDownEvent&nbsp;event)</span></div>
 <div class="block">Saves measured profiles at shutdown, including measurements made outside a world.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - Forge's game shutdown event</dd>
+</dl>
 </section>
 </li>
 </ul>

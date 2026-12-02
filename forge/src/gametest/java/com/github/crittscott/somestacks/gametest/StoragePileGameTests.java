@@ -34,6 +34,8 @@ public final class StoragePileGameTests {
      * Loader entry point for {@link
      * StoragePileChecks#depositFillsCompatiblePartialBeforeEmptySlot}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void depositFillsCompatiblePartialBeforeEmptySlot(GameTestHelper helper) {
@@ -43,6 +45,8 @@ public final class StoragePileGameTests {
     /**
      * Loader entry point for {@link StoragePileChecks#fullPileGrowsByOneBlock}; see that method for
      * the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void fullPileGrowsByOneBlock(GameTestHelper helper) {
@@ -50,14 +54,22 @@ public final class StoragePileGameTests {
                 helper, ForgeGameTestSupport.players(helper), ForgeGameTestSupport::click);
     }
 
-    /** See {@link StoragePileChecks#growthRequiresBuildPermission}. */
+    /**
+     * See {@link StoragePileChecks#growthRequiresBuildPermission}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void growthRequiresBuildPermission(GameTestHelper helper) {
         StoragePileChecks.growthRequiresBuildPermission(
                 helper, FakePlayerFactory.getMinecraft(helper.getLevel()));
     }
 
-    /** See {@link StoragePileChecks#placementChoosesFacingBeforeJoining}. */
+    /**
+     * See {@link StoragePileChecks#placementChoosesFacingBeforeJoining}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void placementChoosesFacingBeforeJoining(GameTestHelper helper) {
         StoragePileChecks.placementChoosesFacingBeforeJoining(helper);
@@ -69,6 +81,8 @@ public final class StoragePileGameTests {
      * BlockEvent.EntityPlaceEvent} exactly once at the new block, and a listener reading the world
      * during that event already sees the base's facing, not an intermediate one. A protection or
      * logging mod listening to placements therefore records the block as it ends up.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void grownBlockTakesTheBaseFacing(GameTestHelper helper) {
@@ -100,6 +114,8 @@ public final class StoragePileGameTests {
      * Loader entry point for {@link
      * StoragePileChecks#capabilityInsertionAnswersForTheSlotItIsGiven}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void capabilityInsertionAnswersForTheSlotItIsGiven(GameTestHelper helper) {
@@ -111,6 +127,8 @@ public final class StoragePileGameTests {
      * Loader entry point for {@link
      * StoragePileChecks#obstructionPreventsGrowthAndSimulationReportsNoRoom}; see that method for
      * the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void obstructionPreventsGrowthAndSimulationReportsNoRoom(GameTestHelper helper) {
@@ -121,13 +139,19 @@ public final class StoragePileGameTests {
     /**
      * Loader entry point for {@link StoragePileChecks#settleConsolidatesExactIdentityAndPacksDown};
      * see that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void settleConsolidatesExactIdentityAndPacksDown(GameTestHelper helper) {
         StoragePileChecks.settleConsolidatesExactIdentityAndPacksDown(helper);
     }
 
-    /** Loader entry point for {@link StoragePileChecks#settleMergesOnlyIdenticalNames}. */
+    /**
+     * Loader entry point for {@link StoragePileChecks#settleMergesOnlyIdenticalNames}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void settleMergesOnlyIdenticalNames(GameTestHelper helper) {
         StoragePileChecks.settleMergesOnlyIdenticalNames(helper);
@@ -136,6 +160,8 @@ public final class StoragePileGameTests {
     /**
      * Loader entry point for {@link StoragePileChecks#extractionSettlesOnScheduledBlockTick}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE, timeoutTicks = 20)
     public static void extractionSettlesOnScheduledBlockTick(GameTestHelper helper) {
@@ -147,6 +173,8 @@ public final class StoragePileGameTests {
      * Loader entry point for {@link
      * StoragePileChecks#emptyTemporaryPileDisappearsButPermanentPileRemains}; see that method for
      * the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void emptyTemporaryPileDisappearsButPermanentPileRemains(GameTestHelper helper) {
@@ -157,6 +185,8 @@ public final class StoragePileGameTests {
      * Loader entry point for {@link
      * StoragePileChecks#capabilityFromEveryBlockAddressesTheSamePile}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void capabilityFromEveryBlockAddressesTheSamePile(GameTestHelper helper) {
@@ -167,6 +197,8 @@ public final class StoragePileGameTests {
     /**
      * Loader entry point for {@link StoragePileChecks#comparatorReadsTheWholePileFromEveryBlock};
      * see that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void comparatorReadsTheWholePileFromEveryBlock(GameTestHelper helper) {
@@ -177,6 +209,8 @@ public final class StoragePileGameTests {
      * Loader entry point for {@link
      * StoragePileChecks#ordinaryPlacementBelowPermanentPileRepairsDerivedState}; see that method
      * for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE, timeoutTicks = 20)
     public static void ordinaryPlacementBelowPermanentPileRepairsDerivedState(
@@ -187,6 +221,8 @@ public final class StoragePileGameTests {
     /**
      * See {@link StoragePileChecks#middleRemovalSettlesAndPublishesBothSurvivingPiles} for the
      * split scenario and manual procedure.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void middleRemovalSettlesAndPublishesBothSurvivingPiles(GameTestHelper helper) {

@@ -53,6 +53,8 @@ public final class CapabilityAndPersistenceGameTests {
      * <p>To check the sided behavior manually, place each type with one admissible item and attach
      * a compatible transfer machine to each face in turn. Each attachment can access contents. The
      * unsided lookup has no direct player gesture.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void itemCapabilityIsAvailableFromEverySide(GameTestHelper helper) {
@@ -86,6 +88,8 @@ public final class CapabilityAndPersistenceGameTests {
     /**
      * See {@link
      * CapabilityAndPersistenceChecks#storageDiskSaveRoundTripsItemsRotationAndPermanence}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void storageDiskSaveRoundTripsItemsRotationAndPermanence(GameTestHelper helper) {
@@ -94,31 +98,49 @@ public final class CapabilityAndPersistenceGameTests {
 
     /**
      * See {@link CapabilityAndPersistenceChecks#singlesDiskSaveRoundTripsItemsAndBothRotations}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void singlesDiskSaveRoundTripsItemsAndBothRotations(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.singlesDiskSaveRoundTripsItemsAndBothRotations(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#barDiskSaveRoundTripsItems}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#barDiskSaveRoundTripsItems}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void barDiskSaveRoundTripsItems(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.barDiskSaveRoundTripsItems(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#releasedStorageFormatLoads}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#releasedStorageFormatLoads}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void releasedStorageFormatLoads(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.releasedStorageFormatLoads(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#releasedSinglesFormatLoads}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#releasedSinglesFormatLoads}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void releasedSinglesFormatLoads(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.releasedSinglesFormatLoads(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#releasedBarFormatLoads}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#releasedBarFormatLoads}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void releasedBarFormatLoads(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.releasedBarFormatLoads(helper);
@@ -126,25 +148,39 @@ public final class CapabilityAndPersistenceGameTests {
 
     /**
      * See {@link CapabilityAndPersistenceChecks#updateTagsCarryRenderStateAndOmitServerOnlyData}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void updateTagsCarryRenderStateAndOmitServerOnlyData(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.updateTagsCarryRenderStateAndOmitServerOnlyData(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#unreadableSavedItemsAreKeptAsideOnDisk}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#unreadableSavedItemsAreKeptAsideOnDisk}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void unreadableSavedItemsAreKeptAsideOnDisk(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.unreadableSavedItemsAreKeptAsideOnDisk(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#setAsideItemsRecoverIntoFreeSlots}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#setAsideItemsRecoverIntoFreeSlots}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void setAsideItemsRecoverIntoFreeSlots(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.setAsideItemsRecoverIntoFreeSlots(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#clientUpdatesRejectMalformedDataAtomically}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#clientUpdatesRejectMalformedDataAtomically}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void clientUpdatesRejectMalformedDataAtomically(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.clientUpdatesRejectMalformedDataAtomically(helper);
@@ -153,6 +189,8 @@ public final class CapabilityAndPersistenceGameTests {
     /**
      * See {@link
      * CapabilityAndPersistenceChecks#clientSinglesUpdatesValidateRotationBeforeInventory}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void clientSinglesUpdatesValidateRotationBeforeInventory(GameTestHelper helper) {
@@ -161,6 +199,8 @@ public final class CapabilityAndPersistenceGameTests {
 
     /**
      * See {@link CapabilityAndPersistenceChecks#structureRotationTransformsRotatableStackFacing}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void structureRotationTransformsRotatableStackFacing(GameTestHelper helper) {
@@ -171,6 +211,8 @@ public final class CapabilityAndPersistenceGameTests {
      * Loader entry point for {@link
      * CapabilityAndPersistenceChecks#cachedShapesInvalidateWhenContentsChange}; see that method for
      * the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void cachedShapesInvalidateWhenContentsChange(GameTestHelper helper) {
@@ -181,6 +223,8 @@ public final class CapabilityAndPersistenceGameTests {
      * Loader entry point for {@link
      * StackFoundationChecks#nestedBatchesPublishOnlyAfterTheOuterBatch}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void nestedBatchesPublishOnlyAfterTheOuterBatch(GameTestHelper helper) {
@@ -191,6 +235,8 @@ public final class CapabilityAndPersistenceGameTests {
      * Loader entry point for {@link
      * StackFoundationChecks#structuralEditsInvalidateRunBoundsWithinTheTick}; see that method for
      * the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void structuralEditsInvalidateRunBoundsWithinTheTick(GameTestHelper helper) {
@@ -201,6 +247,8 @@ public final class CapabilityAndPersistenceGameTests {
      * Loader entry point for {@link
      * StackFoundationChecks#loadedContentsRefreshComparatorFillAndShapes}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void loadedContentsRefreshComparatorFillAndShapes(GameTestHelper helper) {
@@ -211,31 +259,49 @@ public final class CapabilityAndPersistenceGameTests {
      * Loader entry point for {@link
      * StackFoundationChecks#runContractPreservesTypeSpecificMutations}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void runContractPreservesTypeSpecificMutations(GameTestHelper helper) {
         StackFoundationChecks.runContractPreservesTypeSpecificMutations(helper);
     }
 
-    /** See {@link StackFoundationChecks#cachedGeometryPreservesOccupiedUnions}. */
+    /**
+     * See {@link StackFoundationChecks#cachedGeometryPreservesOccupiedUnions}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void cachedGeometryPreservesOccupiedUnions(GameTestHelper helper) {
         StackFoundationChecks.cachedGeometryPreservesOccupiedUnions(helper);
     }
 
-    /** See {@link StackFoundationChecks#storedLightIsPerOccupiedSlotAndCapped}. */
+    /**
+     * See {@link StackFoundationChecks#storedLightIsPerOccupiedSlotAndCapped}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void storedLightIsPerOccupiedSlotAndCapped(GameTestHelper helper) {
         StackFoundationChecks.storedLightIsPerOccupiedSlotAndCapped(helper);
     }
 
-    /** See {@link StackFoundationChecks#contentChangeReachesTheComparator}. */
+    /**
+     * See {@link StackFoundationChecks#contentChangeReachesTheComparator}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void contentChangeReachesTheComparator(GameTestHelper helper) {
         StackFoundationChecks.contentChangeReachesTheComparator(helper);
     }
 
-    /** See {@link StackFoundationChecks#stacksRefusePistonsAndPathfinding}. */
+    /**
+     * See {@link StackFoundationChecks#stacksRefusePistonsAndPathfinding}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void stacksRefusePistonsAndPathfinding(GameTestHelper helper) {
         StackFoundationChecks.stacksRefusePistonsAndPathfinding(helper);
@@ -244,6 +310,8 @@ public final class CapabilityAndPersistenceGameTests {
     /**
      * Loader entry point for {@link ServiceAndConfigChecks#installedServicesAndLogoutResetPacing};
      * see that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void installedServicesAndLogoutResetPacing(GameTestHelper helper) {
@@ -256,51 +324,83 @@ public final class CapabilityAndPersistenceGameTests {
     /**
      * Loader entry point for {@link ServiceAndConfigChecks#listEditsPublishImmutablePolicy}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void listEditsPublishImmutablePolicy(GameTestHelper helper) {
         ServiceAndConfigChecks.listEditsPublishImmutablePolicy(helper);
     }
 
-    /** See {@link NetworkPolicyChecks#publicationSyncsOnlyChangedClientPolicy}. */
+    /**
+     * See {@link NetworkPolicyChecks#publicationSyncsOnlyChangedClientPolicy}.
+     *
+     * @param helper the GameTest helper running this test
+     * @throws ReflectiveOperationException if the check cannot find, read, or replace the
+     *     ServerConfig syncClients callback field by reflection
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void publicationSyncsOnlyChangedClientPolicy(GameTestHelper helper)
             throws ReflectiveOperationException {
         NetworkPolicyChecks.publicationSyncsOnlyChangedClientPolicy(helper);
     }
 
-    /** See {@link NetworkPolicyChecks#admissionSeparatesPlayersAutomationAndTypes}. */
+    /**
+     * See {@link NetworkPolicyChecks#admissionSeparatesPlayersAutomationAndTypes}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void admissionSeparatesPlayersAutomationAndTypes(GameTestHelper helper) {
         NetworkPolicyChecks.admissionSeparatesPlayersAutomationAndTypes(
                 helper, FakePlayerFactory.getMinecraft(helper.getLevel()));
     }
 
-    /** See {@link NetworkPolicyChecks#namespacePolicyIsPreparedAndBounded}. */
+    /**
+     * See {@link NetworkPolicyChecks#namespacePolicyIsPreparedAndBounded}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void namespacePolicyIsPreparedAndBounded(GameTestHelper helper) {
         NetworkPolicyChecks.namespacePolicyIsPreparedAndBounded(helper);
     }
 
-    /** See {@link NetworkPolicyChecks#policyPacketsValidateBeforePublication}. */
+    /**
+     * See {@link NetworkPolicyChecks#policyPacketsValidateBeforePublication}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void policyPacketsValidateBeforePublication(GameTestHelper helper) {
         NetworkPolicyChecks.policyPacketsValidateBeforePublication(helper);
     }
 
-    /** See {@link ServiceAndConfigChecks#numericPolicyRangesAreShared}. */
+    /**
+     * See {@link ServiceAndConfigChecks#numericPolicyRangesAreShared}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void numericPolicyRangesAreShared(GameTestHelper helper) {
         ServiceAndConfigChecks.numericPolicyRangesAreShared(helper);
     }
 
-    /** See {@link ServiceAndConfigChecks#reloadCommandPublishesStoredPolicy}. */
+    /**
+     * See {@link ServiceAndConfigChecks#reloadCommandPublishesStoredPolicy}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void reloadCommandPublishesStoredPolicy(GameTestHelper helper) {
         ServiceAndConfigChecks.reloadCommandPublishesStoredPolicy(helper);
     }
 
-    /** See {@link ServiceAndConfigChecks#commandHelpAnswersEveryTopic}. */
+    /**
+     * See {@link ServiceAndConfigChecks#commandHelpAnswersEveryTopic}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void commandHelpAnswersEveryTopic(GameTestHelper helper) {
         ServiceAndConfigChecks.commandHelpAnswersEveryTopic(helper);
@@ -311,6 +411,9 @@ public final class CapabilityAndPersistenceGameTests {
      * serverconfig/somestacks-server.toml; compatibility.disable_mods lists examplemod. Run /ss
      * deny mod remove examplemod and the entry is gone from the file. Forge's own config value
      * holds the edit as well, which no player can see.
+     *
+     * @param helper the GameTest helper running this test
+     * @throws IOException if the world's somestacks-server.toml cannot be read
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void commandPolicyEditsPersistToNativeForgeConfig(GameTestHelper helper)
@@ -347,6 +450,10 @@ public final class CapabilityAndPersistenceGameTests {
      * common policy are restored on completion or failure. The edit overwrites without truncation
      * to avoid coalescing truncate/write notifications, which NightConfig's watcher skips when
      * their event count exceeds one.
+     *
+     * @param helper the GameTest helper running this test
+     * @throws IOException if the world's somestacks-server.toml cannot be read or the edited file
+     *     cannot be written
      */
     @GameTest(
             template = ForgeGameTestSupport.TEMPLATE,

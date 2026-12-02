@@ -21,7 +21,13 @@ import javax.annotation.Nullable;
 /** Forge's native world policy, published into common gameplay on the server thread. */
 public final class ForgeServerConfig {
     private static final Settings DEFAULTS = Settings.defaults();
+
+    /**
+     * The per-world {@code SERVER} config spec: one section per {@link Section} and one value per
+     * shared {@link Setting}, with that setting's comment and default.
+     */
     public static final ForgeConfigSpec SPEC;
+
     private static final Map<Setting, ForgeConfigSpec.ConfigValue<?>> VALUES =
             new EnumMap<>(Setting.class);
     private static volatile @Nullable MinecraftServer server;
@@ -63,6 +69,8 @@ public final class ForgeServerConfig {
     /**
      * Registers the spec as the per-world {@code SERVER} config and listens for its load and file
      * reload events; runs once from the mod constructor. Publication waits for {@link #start}.
+     *
+     * @param modBus the mod's own event bus, on which Forge posts this config's events
      */
     // Retain the 1.20.1 mod loading context; Forge's removal warning concerns porting to 1.21.
     @SuppressWarnings("removal")
@@ -75,6 +83,9 @@ public final class ForgeServerConfig {
     /**
      * Forge has loaded the world's server config before ServerAboutToStartEvent. A reload reads the
      * values Forge currently holds, which its config lifecycle keeps in step with the file.
+     *
+     * @param startingServer the server about to start; queued config events publish to it until
+     *     {@link #stop}, and its players are sent policy changes
      */
     public static void start(MinecraftServer startingServer) {
         server = startingServer;

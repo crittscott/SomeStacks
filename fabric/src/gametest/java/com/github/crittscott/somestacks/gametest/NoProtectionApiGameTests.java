@@ -21,6 +21,8 @@ public final class NoProtectionApiGameTests implements FabricGameTest {
      * To reproduce in-game without Common Protection API, FTB Chunks, or Open Parties and Claims:
      * place a stack against an ordinary block, then modifier-click a neighboring block toward a
      * Singles Stack. Both the placement and the neighboring deposit work.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void placementAndAdjacentDepositsWorkWithoutProtectionApi(GameTestHelper helper) {

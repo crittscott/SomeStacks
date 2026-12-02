@@ -173,12 +173,18 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#firstSeamSupportedBy(int)" class="member-name-link">firstSeamSupportedBy</a><wbr>(int&nbsp;seamIndex)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The first bottom-layer slot that a lower Bar Stack's top layer supports, under <code>BarCubeIdx.seamSupports(int, boolean[])</code>, when that top layer holds only position <code>seamIndex</code>; fails
+ when there is none.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#firstSupportedBy(int,int,int)" class="member-name-link">firstSupportedBy</a><wbr>(int&nbsp;lowerIndex,
  int&nbsp;from,
  int&nbsp;to)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The first slot in <code>from</code> (inclusive) through <code>to</code> (exclusive) that a bar in slot
+ <code>lowerIndex</code> alone would support, by <a href="#supportedBy(int,int,int)"><code>supportedBy(int, int, int)</code></a>; fails when there is none.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#playerCascadeConsolidatesAcrossBlocks(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,com.github.crittscott.somestacks.gametest.InteractionChecks.LoaderClick)" class="member-name-link">playerCascadeConsolidatesAcrossBlocks</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;factory,
@@ -207,7 +213,11 @@ loadScripts(document, 'script');</script>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#supportedBy(int,int,int)" class="member-name-link">supportedBy</a><wbr>(int&nbsp;lowerIndex,
  int&nbsp;from,
  int&nbsp;to)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The slots in <code>from</code> (inclusive) through <code>to</code> (exclusive) that have support in a
+ block whose only bar is in slot <code>lowerIndex</code>, under <code>BarCubeIdx.isGrounded(int, java.util.function.IntPredicate, boolean[])</code> with
+ no Bar Stack beneath, so every bottom-layer slot counts as supported.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#supportedNeighborSurvivesPlayerExtraction(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,com.github.crittscott.somestacks.gametest.InteractionChecks.LoaderClick)" class="member-name-link">supportedNeighborSurvivesPlayerExtraction</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;factory,
@@ -250,6 +260,10 @@ loadScripts(document, 'script');</script>
 <div class="block">To reproduce: select Bar with V + right-click air, then V + right-click a floor with two
  accepted ingots. One bar is placed and one ingot remains in Survival. Offer a stick to a
  bottom position; it is refused without spending the stick.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -259,6 +273,10 @@ loadScripts(document, 'script');</script>
 <div class="block">To reproduce: select Bar and V-deposit an iron, gold, copper, and netherite ingot, a brick,
  and a nether brick; each becomes a bar. V-deposit a stick or an iron nugget; nothing happens.
  Select Singles and V-deposit an iron ingot; it is refused there too.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -268,6 +286,10 @@ loadScripts(document, 'script');</script>
 <div class="block">To reproduce: create one bottom-layer Bar with an accepted ingot. Try depositing into a
  second-layer position with no bar under its footprint, then into a position overlapping the
  bottom bar. Only the supported position accepts the ingot.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -280,6 +302,12 @@ loadScripts(document, 'script');</script>
  next layer, with no other supports. Release V and plain-right-click the bottom bar with an
  empty hand. One ingot enters the hand, the unsupported upper bar drops, and the empty block
  disappears.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>click</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -291,6 +319,12 @@ loadScripts(document, 'script');</script>
 <div class="block">To reproduce: place two neighboring bottom bars and an upper bar overlapping the second.
  Plain-right-click the first bottom bar with an empty hand. The upper bar remains supported by
  the second bottom bar and no bar drops.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>click</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -303,6 +337,10 @@ loadScripts(document, 'script');</script>
  <p>To check the visible seam: build a supported Bar column to its top layer, then V-deposit
  an accepted ingot into an overlapping position in a Bar block above it. The perpendicular
  layers support the new bar through footprint overlap.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -314,6 +352,10 @@ loadScripts(document, 'script');</script>
  <p>To check manually: build a supported two-block Bar column and break the lower block. Its
  contents drop and dependent bars above collapse; an emptied upper block disappears. The
  sparse fixture asserts two total dropped ingots.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -324,6 +366,10 @@ loadScripts(document, 'script');</script>
  the lower block. Both blocks disappear and all 128 ingots drop. The automated check asserts
  64 ingots at each originating block, allowing the container drop helper to split stacks;
  later vanilla item-entity merging is outside this check.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -333,6 +379,10 @@ loadScripts(document, 'script');</script>
 <div class="block">To reproduce: set /gamerule doTileDrops false, fill two contiguous Bar blocks with accepted
  ingots, then break the lower block. All 128 ingots drop from their originating blocks and
  both blocks disappear. Restore the gamerule afterward.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -345,6 +395,12 @@ loadScripts(document, 'script');</script>
  layer of two Bar blocks. Extract the lowest bar with an empty hand. One ingot enters the
  hand, fifteen drop from their originating blocks, and both blocks disappear. Restore the
  gamerule afterward.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>click</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -357,6 +413,12 @@ loadScripts(document, 'script');</script>
  overlapping its sole support below. Plain-right-click the lowest bar with an empty hand. One
  ingot enters the hand and fifteen drop; both empty blocks disappear. The check inspects drops
  before vanilla merging: seven from below and eight from above.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>click</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -370,6 +432,12 @@ loadScripts(document, 'script');</script>
  second-layer positions supported by a single bottom bar. Extract that support with an empty
  hand. Both upper bars drop with their original tags and remain distinct stacks; the support
  goes to the hand.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>factory</code> - supplies the loader's test player, holding the given stack in its main hand</dd>
+<dd><code>click</code> - the loader's server block-use click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -383,6 +451,10 @@ loadScripts(document, 'script');</script>
  <p>For the visible behavior, build two contiguous partly filled Bar blocks and put an
  outward-facing comparator beside each on a solid support. Both report the same whole-run fill
  after updates.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -395,6 +467,10 @@ loadScripts(document, 'script');</script>
  <p>To check the visible capacity change, fill a lower Bar block and add one bar in a
  supported block above. The comparator reads 8. Extract the upper bar; its empty block
  disappears and the full remaining block reads 15.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -410,6 +486,12 @@ loadScripts(document, 'script');</script>
 
  <p>The fixture inserts all eight through the loader's own hopper-style insertion, then
  extracts bottom position 0 once and checks that position 0 holds a bar again.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>automation</code> - gives the loader's automation view of a stack block entity, as a hopper
+     reaches it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -425,6 +507,12 @@ loadScripts(document, 'script');</script>
  <p>To check manually, use slot-addressing automation on an empty Bar fixture. An unsupported
  target must not redirect to another position; a bottom target stores one bar. Simulation
  requires a machine or probe exposing that operation.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>automation</code> - gives the loader's automation view of a stack block entity, as a hopper
+     reaches it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -441,6 +529,12 @@ loadScripts(document, 'script');</script>
  item tag and run /reload. Store an ordinary ingot at bottom position 0 and oak planks at
  position 1, then disable the data pack and /reload. Automate extraction from position 0; the
  stored plank remains conserved despite its new refusal.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>automation</code> - gives the loader's automation view of a stack block entity, as a hopper
+     reaches it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -454,6 +548,12 @@ loadScripts(document, 'script');</script>
 
  <p>No player gesture performs this dry run. Use slot-addressing automation or a probe that
  simulates extraction without committing; the bar should remain visible.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>automation</code> - gives the loader's automation view of a stack block entity, as a hopper
+     reaches it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -462,6 +562,16 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">firstSupportedBy</span><wbr><span class="parameters">(int&nbsp;lowerIndex,
  int&nbsp;from,
  int&nbsp;to)</span></div>
+<div class="block">The first slot in <code>from</code> (inclusive) through <code>to</code> (exclusive) that a bar in slot
+ <code>lowerIndex</code> alone would support, by <a href="#supportedBy(int,int,int)"><code>supportedBy(int, int, int)</code></a>; fails when there is none.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>lowerIndex</code> - the one occupied Bar slot index, 0 to 63</dd>
+<dd><code>from</code> - the first slot index to consider</dd>
+<dd><code>to</code> - the slot index after the last one to consider</dd>
+<dt>Returns:</dt>
+<dd>the lowest supported slot index in the range</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -470,12 +580,31 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int[]</span>&nbsp;<span class="element-name">supportedBy</span><wbr><span class="parameters">(int&nbsp;lowerIndex,
  int&nbsp;from,
  int&nbsp;to)</span></div>
+<div class="block">The slots in <code>from</code> (inclusive) through <code>to</code> (exclusive) that have support in a
+ block whose only bar is in slot <code>lowerIndex</code>, under <code>BarCubeIdx.isGrounded(int, java.util.function.IntPredicate, boolean[])</code> with
+ no Bar Stack beneath, so every bottom-layer slot counts as supported.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>lowerIndex</code> - the one occupied Bar slot index, 0 to 63</dd>
+<dd><code>from</code> - the first slot index to consider</dd>
+<dd><code>to</code> - the slot index after the last one to consider</dd>
+<dt>Returns:</dt>
+<dd>the supported slot indices in ascending order; empty when none is supported</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="firstSeamSupportedBy(int)">
 <h3>firstSeamSupportedBy</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">firstSeamSupportedBy</span><wbr><span class="parameters">(int&nbsp;seamIndex)</span></div>
+<div class="block">The first bottom-layer slot that a lower Bar Stack's top layer supports, under <code>BarCubeIdx.seamSupports(int, boolean[])</code>, when that top layer holds only position <code>seamIndex</code>; fails
+ when there is none.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>seamIndex</code> - the occupied position in the lower block's top layer, 0 to 7</dd>
+<dt>Returns:</dt>
+<dd>the lowest supported bottom-layer slot index, 0 to 7</dd>
+</dl>
 </section>
 </li>
 </ul>

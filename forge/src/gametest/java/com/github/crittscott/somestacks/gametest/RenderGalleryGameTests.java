@@ -24,6 +24,8 @@ public final class RenderGalleryGameTests {
      * Loader entry point for {@link
      * RenderGalleryChecks#queuedStorageGalleryBuildsFloorRowsAndCompletionTotals}; see that method
      * for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE, timeoutTicks = 100)
     public static void queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(
@@ -35,6 +37,8 @@ public final class RenderGalleryGameTests {
     /**
      * See {@link RenderGalleryChecks#commandsEnforcePolicyAndGalleryPermissions} for permissions
      * and manual checks.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE, batch = "somestacks_commands")
     public static void commandsEnforcePolicyAndGalleryPermissions(GameTestHelper helper) {
@@ -42,19 +46,31 @@ public final class RenderGalleryGameTests {
                 helper, FakePlayerFactory.getMinecraft(helper.getLevel()));
     }
 
-    /** See {@link RenderGalleryChecks#galleryItemsAreInIdOrderWithoutDeniedItems}. */
+    /**
+     * See {@link RenderGalleryChecks#galleryItemsAreInIdOrderWithoutDeniedItems}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE, batch = "somestacks_commands")
     public static void galleryItemsAreInIdOrderWithoutDeniedItems(GameTestHelper helper) {
         RenderGalleryChecks.galleryItemsAreInIdOrderWithoutDeniedItems(helper);
     }
 
-    /** See {@link RenderOverrideChecks#barMappingFilesParseTintsAndKeepGoodEntries}. */
+    /**
+     * See {@link RenderOverrideChecks#barMappingFilesParseTintsAndKeepGoodEntries}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void barMappingFilesParseTintsAndKeepGoodEntries(GameTestHelper helper) {
         RenderOverrideChecks.barMappingFilesParseTintsAndKeepGoodEntries(helper);
     }
 
-    /** See {@link RenderOverrideChecks#malformedFieldsKeepTheEntrysValidFields}. */
+    /**
+     * See {@link RenderOverrideChecks#malformedFieldsKeepTheEntrysValidFields}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void malformedFieldsKeepTheEntrysValidFields(GameTestHelper helper) {
         RenderOverrideChecks.malformedFieldsKeepTheEntrysValidFields(helper);
@@ -63,6 +79,8 @@ public final class RenderGalleryGameTests {
     /**
      * See {@link
      * RenderOverrideChecks#userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void userFileIsNeverOverwrittenWhenUnreadableAndKeepsMalformedEntries(
@@ -71,7 +89,11 @@ public final class RenderGalleryGameTests {
                 helper);
     }
 
-    /** See {@link RenderOverrideChecks#userOverrideBeatsPackOverrideUntilReset}. */
+    /**
+     * See {@link RenderOverrideChecks#userOverrideBeatsPackOverrideUntilReset}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void userOverrideBeatsPackOverrideUntilReset(GameTestHelper helper) {
         RenderOverrideChecks.userOverrideBeatsPackOverrideUntilReset(helper);

@@ -21,6 +21,8 @@ public final class FabricHandshakeChecks {
      * server; the missing handshake is rejected and does not affect the subsequent connection. The
      * fixture checks the payload codec; connection event ordering needs this two-process manual
      * check.
+     *
+     * @param helper the GameTest helper running this test
      */
     public static void loginProtocolPayloadIsBounded(GameTestHelper helper) {
         FriendlyByteBuf supported = FabricNetworking.protocolPayload();

@@ -243,6 +243,10 @@ loadScripts(document, 'script');</script>
  client can render, and a dump of a namespace outside it has nothing to write. Built on the
  first call, which comes after registration for the same reason, and kept: command suggestions
  read it on every keystroke.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the item registry's namespaces, sorted and unmodifiable</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -264,6 +268,11 @@ loadScripts(document, 'script');</script>
  <a href="renderconfig/ItemRenderConfig.html" title="class in com.github.crittscott.somestacks.client.renderconfig">ItemRenderConfig</a>&nbsp;config)</span></div>
 <div class="block">Loads the user file if needed, then replaces this item's in-memory user override and
  invalidates resolved profiles. Does not save to disk.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>itemId</code> - the item whose override is set</dd>
+<dd><code>config</code> - the override entry to store for it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -272,6 +281,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">removeUser</span><wbr><span class="parameters">(net.minecraft.resources.ResourceLocation&nbsp;itemId)</span></div>
 <div class="block">Loads the user file if needed, removes this item's user override, and invalidates resolved
  profiles. Does not save to disk; resolution falls through according to the remaining layers.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>itemId</code> - the item whose override is removed; the layer is unchanged when it has none</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -283,6 +296,8 @@ loadScripts(document, 'script');</script>
  different things from one mode to the next; missing scale and offset take plain defaults.
  Callers pass nonempty stacks.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the nonempty stack whose item is resolved</dd>
 <dt>Returns:</dt>
 <dd>the complete profile</dd>
 </dl>
@@ -306,6 +321,10 @@ loadScripts(document, 'script');</script>
 
  <p>A file that could not be read is read again first, and is not written while it stays
  unreadable, so a typo in a hand-edited file never costs the player its contents.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>whether the file was written, with the success or failure message for the player</dd>
+</dl>
 </section>
 </li>
 <li>

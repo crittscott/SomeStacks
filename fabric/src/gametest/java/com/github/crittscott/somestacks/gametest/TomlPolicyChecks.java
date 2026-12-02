@@ -27,6 +27,12 @@ import java.util.Map;
 public final class TomlPolicyChecks {
     private TomlPolicyChecks() {}
 
+    /**
+     * Runs the policy file checks on scratch TOML and JSON files in the world's serverconfig
+     * folder, deleting them afterwards, and fails the test on the first mismatch.
+     *
+     * @param helper the GameTest helper running this test
+     */
     // The scratch resource only deletes the fixture files on close; the body never reads it.
     @SuppressWarnings("try")
     public static void verify(GameTestHelper helper) {

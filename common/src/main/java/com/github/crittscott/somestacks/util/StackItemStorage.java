@@ -29,9 +29,15 @@ import javax.annotation.Nullable;
  * <p>Subclasses supply slot limits, admission, and content-change notifications.
  */
 public class StackItemStorage {
+    /** Key of the local slot index in each serialized item entry. */
     public static final String TAG_SLOT = "Slot";
+
+    /** Key of the list of stored item entries in serialized storage. */
     public static final String TAG_ITEMS = "Items";
+
+    /** Key of the list of retained item entries that could not be loaded. */
     public static final String TAG_SET_ASIDE = "SetAside";
+
     private static final String TAG_ID = "id";
 
     /** Where vanilla container block entities save their contents. */
@@ -59,7 +65,11 @@ public class StackItemStorage {
         Arrays.fill(stacks, ItemStack.EMPTY);
     }
 
-    /** Number of local slots, indexed from zero. */
+    /**
+     * Number of local slots, indexed from zero.
+     *
+     * @return the fixed slot count
+     */
     public int getSlots() {
         return stacks.length;
     }
@@ -67,6 +77,9 @@ public class StackItemStorage {
     /**
      * Returns the stored stack itself, without copying it. Callers must not mutate this reference
      * to bypass notifications; use storage mutations or {@link #setStackInSlot(int, ItemStack)}.
+     *
+     * @param slot the local slot index
+     * @return the stored stack, {@link ItemStack#EMPTY} when the slot is empty; never null
      */
     @Nonnull
     public ItemStack getStackInSlot(int slot) {
@@ -77,6 +90,9 @@ public class StackItemStorage {
      * Stores the supplied stack reference without copying or checking admission or stack limits,
      * then calls {@link #onContentsChanged(int)}. The caller transfers ownership and must not
      * mutate the stack afterward. Slot indices must be within this inventory's fixed capacity.
+     *
+     * @param slot the local slot index
+     * @param stack the stack to store, possibly empty
      */
     public void setStackInSlot(int slot, @Nonnull ItemStack stack) {
         stacks[slot] = stack;
@@ -89,6 +105,11 @@ public class StackItemStorage {
      * <p>A full insertion into an empty slot can retain the supplied stack reference. Callers must
      * relinquish an accepted offer or supply a copy before further mutation. A successful insertion
      * notifies {@link #onContentsChanged(int)}.
+     *
+     * @param slot the local slot index
+     * @param stack the offered stack
+     * @return the unaccepted remainder: empty when everything was accepted or the offer was empty,
+     *     the offer itself when nothing was accepted, or a new stack otherwise
      */
     @Nonnull
     public ItemStack insertItem(int slot, @Nonnull ItemStack stack) {
@@ -125,7 +146,15 @@ public class StackItemStorage {
         return reachedLimit ? stack.copyWithCount(stack.getCount() - limit) : ItemStack.EMPTY;
     }
 
-    /** Removes up to the requested amount from one slot; simulation leaves contents unchanged. */
+    /**
+     * Removes up to the requested amount from one slot; simulation leaves contents unchanged.
+     *
+     * @param slot the local slot index
+     * @param amount the most items to take; the item's maximum stack size also limits it
+     * @param simulate true to report what would be taken without changing the slot
+     * @return the taken stack, or {@link ItemStack#EMPTY} when the slot is empty or {@code amount}
+     *     is zero
+     */
     @Nonnull
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
         if (amount == 0) {
@@ -155,22 +184,39 @@ public class StackItemStorage {
         return existing.copyWithCount(toExtract);
     }
 
-    /** Capacity of one local slot before the item's own maximum applies. */
+    /**
+     * Capacity of one local slot before the item's own maximum applies.
+     *
+     * @param slot the local slot index
+     * @return the slot's capacity; {@link #DEFAULT_SLOT_LIMIT} unless a subclass overrides it
+     */
     public int getSlotLimit(int slot) {
         return DEFAULT_SLOT_LIMIT;
     }
 
-    /** New-item admission for one local slot, independent of capacity. */
+    /**
+     * New-item admission for one local slot, independent of capacity.
+     *
+     * @param slot the local slot index
+     * @param stack the stack offered for insertion
+     * @return true when the slot admits the stack; always true unless a subclass overrides it
+     */
     public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
         return true;
     }
 
-    /** Called after a slot's contents change, including a direct {@link #setStackInSlot}. */
+    /**
+     * Called after a slot's contents change, including a direct {@link #setStackInSlot}.
+     *
+     * @param slot the local slot index that changed
+     */
     protected void onContentsChanged(int slot) {}
 
     /**
      * Creates an NBT snapshot containing nonempty {@code Items} entries with local slot indices and
      * any set-aside tags. Does not mutate the inventory or call change notifications.
+     *
+     * @return a new tag holding {@code Items} and, when any are retained, {@code SetAside}
      */
     public CompoundTag serializeNBT() {
         ListTag list = new ListTag();
@@ -195,6 +241,9 @@ public class StackItemStorage {
      * entries take precedence over retries; loading bypasses admission and does not call {@link
      * #onContentsChanged(int)}. The caller reports returned retention counts once it knows the
      * world location, and refreshes derived fill, shapes, and run caches.
+     *
+     * @param nbt the serialized storage to load
+     * @return how many entries this load newly set aside and how many retried entries still failed
      */
     public LoadResult deserializeNBT(CompoundTag nbt) {
         Arrays.fill(stacks, ItemStack.EMPTY);
@@ -235,7 +284,13 @@ public class StackItemStorage {
         return stack.isEmpty() ? null : stack;
     }
 
-    /** Validates a client snapshot completely before replacing any local contents. */
+    /**
+     * Validates a client snapshot completely before replacing any local contents.
+     *
+     * @param nbt the serialized storage the server sent
+     * @return true when the snapshot was valid and replaced the contents; false when it was
+     *     rejected and the contents are unchanged
+     */
     public boolean deserializeClientUpdate(CompoundTag nbt) {
         if (nbt.contains(TAG_SET_ASIDE)
                 || !(nbt.get(TAG_ITEMS) instanceof ListTag list)
@@ -265,6 +320,8 @@ public class StackItemStorage {
      * The distinct item ids the retained entries name, in the order they are kept, so a report can
      * say which items, and so which missing mod, they belong to. An entry without an id reads as an
      * empty string.
+     *
+     * @return a new set of the retained entries' item ids; empty when nothing is set aside
      */
     public Set<String> setAsideIds() {
         Set<String> ids = new LinkedHashSet<>();
@@ -274,7 +331,11 @@ public class StackItemStorage {
         return ids;
     }
 
-    /** Removes the set-aside tags from serialized storage, which clients have no use for. */
+    /**
+     * Removes the set-aside tags from serialized storage, which clients have no use for.
+     *
+     * @param nbt the serialized storage to edit in place
+     */
     public static void stripSetAside(CompoundTag nbt) {
         nbt.remove(TAG_SET_ASIDE);
     }
@@ -286,6 +347,8 @@ public class StackItemStorage {
      * of filled containers or books from sending all of their contents to each of them. Data that
      * affects appearance stays, including the rest of {@code BlockEntityTag}, where banner patterns
      * live. Edits only the serialized entries, never the stored stacks.
+     *
+     * @param nbt the serialized storage to edit in place
      */
     public static void stripUndrawnItemData(CompoundTag nbt) {
         ListTag list = nbt.getList(TAG_ITEMS, Tag.TAG_COMPOUND);

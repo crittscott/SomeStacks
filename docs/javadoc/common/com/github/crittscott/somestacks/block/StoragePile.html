@@ -206,6 +206,13 @@ loadScripts(document, 'script');</script>
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Resolves the pile containing <code>pos</code>, or <code>null</code> when that position holds no Storage
  Stack or no server run resolves; see <a href="StackBlockEntity.html#itemRun()"><code>StackBlockEntity.itemRun()</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level to look in</dd>
+<dd><code>pos</code> - any position in the pile</dd>
+<dt>Returns:</dt>
+<dd>the cached pile through <code>pos</code>, or <code>null</code> when there is none</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -214,6 +221,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">markDirtyAt</span><wbr><span class="parameters">(net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Marks the pile at <code>pos</code> for settling, if one is there.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level to look in</dd>
+<dd><code>pos</code> - any position in the pile</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -226,6 +238,12 @@ loadScripts(document, 'script');</script>
  the block below when there is one and otherwise from the block above. Placing a block beneath
  a permanent pile makes it the new base, so without this the pile would silently become
  temporary.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the block was placed in</dd>
+<dd><code>pos</code> - the placed block's position</dd>
+<dd><code>placed</code> - the placed block's entity, which takes the neighbor's mode</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -233,6 +251,10 @@ loadScripts(document, 'script');</script>
 <h3>isPermanent</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isPermanent</span>()</div>
 <div class="block">Whether this pile's blocks survive being emptied. The base block's flag is authoritative.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the base block's permanent flag</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -242,6 +264,11 @@ loadScripts(document, 'script');</script>
  @Nullable
  net.minecraft.server.level.ServerPlayer&nbsp;actor)</span></div>
 <div class="block">Changes permanence and attributes any resulting deferred cleanup to <code>actor</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>permanent</code> - whether every block of the pile should survive being emptied</dd>
+<dd><code>actor</code> - the player responsible for any block the settle removes, or null for automation</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -254,6 +281,12 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackRun.html#extract(int,int,boolean)">extract</a></code>&nbsp;in class&nbsp;<code><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="StorageStackBE.html" title="class in com.github.crittscott.somestacks.block">StorageStackBE</a>&gt;</code></dd>
+<dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the flat position across the run</dd>
+<dd><code>amount</code> - the most items to take; a structural run takes at most one</dd>
+<dd><code>simulate</code> - when true, reports what would be taken without changing anything</dd>
+<dt>Returns:</dt>
+<dd>the items taken, or that would be taken when simulating; empty when none</dd>
 </dl>
 </section>
 </li>
@@ -267,6 +300,7 @@ loadScripts(document, 'script');</script>
  column while items remain and the configured height allows it.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
+<dd><code>fromHand</code> - the stack offered; it is shrunk by the number of items taken</dd>
 <dd><code>placer</code> - the player responsible for any block this deposit creates, or null for
      automation, whose growth is attributed to the automation actor and checked against the
      same protections.</dd>
@@ -292,6 +326,8 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>simulate</code> - when true, evaluates current capacity and growth checks without storing or
      growing</dd>
+<dd><code>flatSlot</code> - the advertised flat position across the run, headroom included</dd>
+<dd><code>stack</code> - the stack offered; not changed</dd>
 <dt>Returns:</dt>
 <dd>the accepted item count, or the count currently acceptable when simulating; zero on
      refusal</dd>
@@ -307,6 +343,8 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="StackRun.html#automationGrowthVerdict()">automationGrowthVerdict</a></code>&nbsp;in class&nbsp;<code><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="StorageStackBE.html" title="class in com.github.crittscott.somestacks.block">StorageStackBE</a>&gt;</code></dd>
+<dt>Returns:</dt>
+<dd>whether every side-effect-free growth check passes for automation</dd>
 </dl>
 </section>
 </li>

@@ -50,6 +50,8 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
      * <p>To check manually, place each type with one admissible item and attach a Transfer API
      * machine to each face in turn. Each attachment can access contents. The unsided lookup is
      * internal.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void itemStorageIsAvailableFromEverySide(GameTestHelper helper) {
@@ -83,6 +85,8 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
     /**
      * See {@link
      * CapabilityAndPersistenceChecks#storageDiskSaveRoundTripsItemsRotationAndPermanence}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void storageDiskSaveRoundTripsItemsRotationAndPermanence(GameTestHelper helper) {
@@ -91,31 +95,49 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
 
     /**
      * See {@link CapabilityAndPersistenceChecks#singlesDiskSaveRoundTripsItemsAndBothRotations}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void singlesDiskSaveRoundTripsItemsAndBothRotations(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.singlesDiskSaveRoundTripsItemsAndBothRotations(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#barDiskSaveRoundTripsItems}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#barDiskSaveRoundTripsItems}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void barDiskSaveRoundTripsItems(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.barDiskSaveRoundTripsItems(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#releasedStorageFormatLoads}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#releasedStorageFormatLoads}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void releasedStorageFormatLoads(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.releasedStorageFormatLoads(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#releasedSinglesFormatLoads}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#releasedSinglesFormatLoads}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void releasedSinglesFormatLoads(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.releasedSinglesFormatLoads(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#releasedBarFormatLoads}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#releasedBarFormatLoads}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void releasedBarFormatLoads(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.releasedBarFormatLoads(helper);
@@ -123,25 +145,39 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
 
     /**
      * See {@link CapabilityAndPersistenceChecks#updateTagsCarryRenderStateAndOmitServerOnlyData}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void updateTagsCarryRenderStateAndOmitServerOnlyData(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.updateTagsCarryRenderStateAndOmitServerOnlyData(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#unreadableSavedItemsAreKeptAsideOnDisk}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#unreadableSavedItemsAreKeptAsideOnDisk}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void unreadableSavedItemsAreKeptAsideOnDisk(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.unreadableSavedItemsAreKeptAsideOnDisk(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#setAsideItemsRecoverIntoFreeSlots}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#setAsideItemsRecoverIntoFreeSlots}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void setAsideItemsRecoverIntoFreeSlots(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.setAsideItemsRecoverIntoFreeSlots(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#clientUpdatesRejectMalformedDataAtomically}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#clientUpdatesRejectMalformedDataAtomically}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void clientUpdatesRejectMalformedDataAtomically(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.clientUpdatesRejectMalformedDataAtomically(helper);
@@ -150,6 +186,8 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
     /**
      * See {@link
      * CapabilityAndPersistenceChecks#clientSinglesUpdatesValidateRotationBeforeInventory}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void clientSinglesUpdatesValidateRotationBeforeInventory(GameTestHelper helper) {
@@ -158,6 +196,8 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
 
     /**
      * See {@link CapabilityAndPersistenceChecks#structureRotationTransformsRotatableStackFacing}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void structureRotationTransformsRotatableStackFacing(GameTestHelper helper) {
@@ -168,6 +208,8 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
      * Loader entry point for {@link
      * CapabilityAndPersistenceChecks#cachedShapesInvalidateWhenContentsChange}; see that method for
      * the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void cachedShapesInvalidateWhenContentsChange(GameTestHelper helper) {
@@ -178,6 +220,8 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
      * Loader entry point for {@link
      * StackFoundationChecks#nestedBatchesPublishOnlyAfterTheOuterBatch}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void nestedBatchesPublishOnlyAfterTheOuterBatch(GameTestHelper helper) {
@@ -188,6 +232,8 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
      * Loader entry point for {@link
      * StackFoundationChecks#structuralEditsInvalidateRunBoundsWithinTheTick}; see that method for
      * the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void structuralEditsInvalidateRunBoundsWithinTheTick(GameTestHelper helper) {
@@ -198,6 +244,8 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
      * Loader entry point for {@link
      * StackFoundationChecks#loadedContentsRefreshComparatorFillAndShapes}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void loadedContentsRefreshComparatorFillAndShapes(GameTestHelper helper) {
@@ -208,31 +256,49 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
      * Loader entry point for {@link
      * StackFoundationChecks#runContractPreservesTypeSpecificMutations}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void runContractPreservesTypeSpecificMutations(GameTestHelper helper) {
         StackFoundationChecks.runContractPreservesTypeSpecificMutations(helper);
     }
 
-    /** See {@link StackFoundationChecks#cachedGeometryPreservesOccupiedUnions}. */
+    /**
+     * See {@link StackFoundationChecks#cachedGeometryPreservesOccupiedUnions}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void cachedGeometryPreservesOccupiedUnions(GameTestHelper helper) {
         StackFoundationChecks.cachedGeometryPreservesOccupiedUnions(helper);
     }
 
-    /** See {@link StackFoundationChecks#storedLightIsPerOccupiedSlotAndCapped}. */
+    /**
+     * See {@link StackFoundationChecks#storedLightIsPerOccupiedSlotAndCapped}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void storedLightIsPerOccupiedSlotAndCapped(GameTestHelper helper) {
         StackFoundationChecks.storedLightIsPerOccupiedSlotAndCapped(helper);
     }
 
-    /** See {@link StackFoundationChecks#contentChangeReachesTheComparator}. */
+    /**
+     * See {@link StackFoundationChecks#contentChangeReachesTheComparator}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void contentChangeReachesTheComparator(GameTestHelper helper) {
         StackFoundationChecks.contentChangeReachesTheComparator(helper);
     }
 
-    /** See {@link StackFoundationChecks#stacksRefusePistonsAndPathfinding}. */
+    /**
+     * See {@link StackFoundationChecks#stacksRefusePistonsAndPathfinding}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void stacksRefusePistonsAndPathfinding(GameTestHelper helper) {
         StackFoundationChecks.stacksRefusePistonsAndPathfinding(helper);
@@ -241,6 +307,8 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link ServiceAndConfigChecks#installedServicesAndLogoutResetPacing};
      * see that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void installedServicesAndLogoutResetPacing(GameTestHelper helper) {
@@ -251,57 +319,93 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
     /**
      * Loader entry point for {@link ServiceAndConfigChecks#listEditsPublishImmutablePolicy}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void listEditsPublishImmutablePolicy(GameTestHelper helper) {
         ServiceAndConfigChecks.listEditsPublishImmutablePolicy(helper);
     }
 
-    /** See {@link FabricHandshakeChecks#loginProtocolPayloadIsBounded}. */
+    /**
+     * See {@link FabricHandshakeChecks#loginProtocolPayloadIsBounded}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void loginProtocolPayloadIsBounded(GameTestHelper helper) {
         FabricHandshakeChecks.loginProtocolPayloadIsBounded(helper);
     }
 
-    /** See {@link NetworkPolicyChecks#publicationSyncsOnlyChangedClientPolicy}. */
+    /**
+     * See {@link NetworkPolicyChecks#publicationSyncsOnlyChangedClientPolicy}.
+     *
+     * @param helper the GameTest helper running this test
+     * @throws ReflectiveOperationException if the check cannot reach the policy's client-sync
+     *     callback by reflection
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void publicationSyncsOnlyChangedClientPolicy(GameTestHelper helper)
             throws ReflectiveOperationException {
         NetworkPolicyChecks.publicationSyncsOnlyChangedClientPolicy(helper);
     }
 
-    /** See {@link NetworkPolicyChecks#admissionSeparatesPlayersAutomationAndTypes}. */
+    /**
+     * See {@link NetworkPolicyChecks#admissionSeparatesPlayersAutomationAndTypes}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void admissionSeparatesPlayersAutomationAndTypes(GameTestHelper helper) {
         NetworkPolicyChecks.admissionSeparatesPlayersAutomationAndTypes(
                 helper, FakePlayer.get(helper.getLevel()));
     }
 
-    /** See {@link NetworkPolicyChecks#namespacePolicyIsPreparedAndBounded}. */
+    /**
+     * See {@link NetworkPolicyChecks#namespacePolicyIsPreparedAndBounded}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void namespacePolicyIsPreparedAndBounded(GameTestHelper helper) {
         NetworkPolicyChecks.namespacePolicyIsPreparedAndBounded(helper);
     }
 
-    /** See {@link NetworkPolicyChecks#policyPacketsValidateBeforePublication}. */
+    /**
+     * See {@link NetworkPolicyChecks#policyPacketsValidateBeforePublication}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void policyPacketsValidateBeforePublication(GameTestHelper helper) {
         NetworkPolicyChecks.policyPacketsValidateBeforePublication(helper);
     }
 
-    /** See {@link ServiceAndConfigChecks#numericPolicyRangesAreShared}. */
+    /**
+     * See {@link ServiceAndConfigChecks#numericPolicyRangesAreShared}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void numericPolicyRangesAreShared(GameTestHelper helper) {
         ServiceAndConfigChecks.numericPolicyRangesAreShared(helper);
     }
 
-    /** See {@link ServiceAndConfigChecks#reloadCommandPublishesStoredPolicy}. */
+    /**
+     * See {@link ServiceAndConfigChecks#reloadCommandPublishesStoredPolicy}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void reloadCommandPublishesStoredPolicy(GameTestHelper helper) {
         ServiceAndConfigChecks.reloadCommandPublishesStoredPolicy(helper);
     }
 
-    /** See {@link ServiceAndConfigChecks#commandHelpAnswersEveryTopic}. */
+    /**
+     * See {@link ServiceAndConfigChecks#commandHelpAnswersEveryTopic}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void commandHelpAnswersEveryTopic(GameTestHelper helper) {
         ServiceAndConfigChecks.commandHelpAnswersEveryTopic(helper);
@@ -322,6 +426,8 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
      *
      * <p>Beyond what a player sees, it asserts that an unparsable TOML file reads as no policy
      * rather than as defaults.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper helper) {
@@ -334,6 +440,9 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
      * run /ss reload. The reply says the server policy was not reloaded and the previous policy
      * remains active, /ss gen mod list still shows minecraft, and the server log names the file it
      * could not read. Repair the file and reload again.
+     *
+     * @param helper the GameTest helper running this test
+     * @throws IOException if the active policy file cannot be read or overwritten
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void unreadablePolicyReloadKeepsActivePolicy(GameTestHelper helper) throws IOException {

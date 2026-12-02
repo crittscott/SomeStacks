@@ -189,6 +189,10 @@ loadScripts(document, 'script');</script>
  in-game: deposit tagged stone, rotate the block with a redstone torch, make the pile
  permanent, then save and restart the world. Verify the stone and its tag by extraction, the
  layout by observation, and permanence by emptying the pile and checking that it remains.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -199,6 +203,10 @@ loadScripts(document, 'script');</script>
  in-game: build a supported apple cell, rotate the block twice with a redstone torch and the
  apple three times with a soul torch, then save and restart the world. Both orientations and
  the item remain unchanged.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -207,6 +215,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">barDiskSaveRoundTripsItems</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">Bar disk data preserves the item in each position. To reproduce in-game: deposit Bars, save
  and restart the world, and verify the same Bar positions remain occupied.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -219,6 +231,10 @@ loadScripts(document, 'script');</script>
  entries, plus <code>Permanent</code>), not from the current save code. No in-game form beyond
  opening a world from the previous release: its Storage Stacks keep their items, and an
  emptied permanent pile stays.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -230,6 +246,10 @@ loadScripts(document, 'script');</script>
  Items</code> holding an <code>Items</code> list, plus a 64-entry <code>CubeRotations</code> int array), not
  from the current save code. No in-game form beyond opening a world from the previous release:
  its Singles Stacks keep their items, each turned as it was.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -240,6 +260,10 @@ loadScripts(document, 'script');</script>
  fixture is written from string-literal keys in the released layout (<code>Items</code> holding an
  <code>Items</code> list), not from the current save code. No in-game form beyond opening a world
  from the previous release: its Bar Stacks keep the same positions occupied.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -251,6 +275,10 @@ loadScripts(document, 'script');</script>
  Singles, and join with another client. Contents and rotations appear. Verifying omission of
  Permanent and Items.SetAside requires inspecting the update tags; no purely in-game
  reproduction proves those fields are absent.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -261,6 +289,10 @@ loadScripts(document, 'script');</script>
  slot. To reproduce in-game: deposit an item from another mod, quit, remove that mod, open and
  save the world, then restore the mod and open the world again. The item returns instead of
  having been discarded, and while the mod is absent the server log names the stack's position.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -271,6 +303,10 @@ loadScripts(document, 'script');</script>
  To reproduce recovery in-game: deposit an item from another mod, quit, open and save the
  world with that mod absent, then restore the mod and open the world. The item returns.
  Occupied-slot and invalid-slot retention require inspecting the saved tag.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -279,6 +315,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clientUpdatesRejectMalformedDataAtomically</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">A client update replaces local contents only when the whole tag is valid. No in-game
  reproduction applies: a well-behaved server never sends a malformed update.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -287,6 +327,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clientSinglesUpdatesValidateRotationBeforeInventory</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">Malformed Singles item-rotation metadata invalidates the entire update. No in-game
  reproduction applies: a well-behaved server never sends one.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -297,6 +341,10 @@ loadScripts(document, 'script');</script>
  follows the facing. To reproduce in-game: save a Storage or Singles Stack holding several
  items in a structure block, then load the structure with a clockwise quarter turn or a
  mirror; the visible grid turns with the build.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -309,6 +357,10 @@ loadScripts(document, 'script');</script>
  <p>Nearest manual check: create each type with one item and check collision around its
  occupied position; after extraction no stale occupied collision should remain. Empty blocks
  may be removed, so direct cache identity is not observable.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 </ul>

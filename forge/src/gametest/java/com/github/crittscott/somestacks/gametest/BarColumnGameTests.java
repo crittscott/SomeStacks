@@ -21,13 +21,19 @@ public final class BarColumnGameTests {
     /**
      * Loader entry point for {@link BarColumnChecks#validityAndBottomGroundingAreEnforced}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void validityAndBottomGroundingAreEnforced(GameTestHelper helper) {
         BarColumnChecks.validityAndBottomGroundingAreEnforced(helper);
     }
 
-    /** See {@link BarColumnChecks#barAdmissionFollowsTheIngotTag}. */
+    /**
+     * See {@link BarColumnChecks#barAdmissionFollowsTheIngotTag}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void barAdmissionFollowsTheIngotTag(GameTestHelper helper) {
         BarColumnChecks.barAdmissionFollowsTheIngotTag(helper);
@@ -36,6 +42,8 @@ public final class BarColumnGameTests {
     /**
      * Loader entry point for {@link BarColumnChecks#upperBarRequiresOverlappingSupport}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void upperBarRequiresOverlappingSupport(GameTestHelper helper) {
@@ -45,6 +53,8 @@ public final class BarColumnGameTests {
     /**
      * Loader entry point for {@link BarColumnChecks#playerExtractionDropsUnsupportedBars}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void playerExtractionDropsUnsupportedBars(GameTestHelper helper) {
@@ -55,6 +65,8 @@ public final class BarColumnGameTests {
     /**
      * Loader entry point for {@link BarColumnChecks#supportedNeighborSurvivesPlayerExtraction}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void supportedNeighborSurvivesPlayerExtraction(GameTestHelper helper) {
@@ -65,6 +77,8 @@ public final class BarColumnGameTests {
     /**
      * Loader entry point for {@link BarColumnChecks#differentlyOrientedSeamUsesFootprintOverlap};
      * see that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void differentlyOrientedSeamUsesFootprintOverlap(GameTestHelper helper) {
@@ -74,6 +88,8 @@ public final class BarColumnGameTests {
     /**
      * Loader entry point for {@link BarColumnChecks#automationBackfillsWithoutDropping}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void automationBackfillsWithoutDropping(GameTestHelper helper) {
@@ -85,6 +101,8 @@ public final class BarColumnGameTests {
      * Loader entry point for {@link
      * BarColumnChecks#capabilityInsertionAnswersForThePositionItIsGiven}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void capabilityInsertionAnswersForThePositionItIsGiven(GameTestHelper helper) {
@@ -95,6 +113,8 @@ public final class BarColumnGameTests {
     /**
      * Loader entry point for {@link BarColumnChecks#backfillKeepsABarItWouldNoLongerAccept}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void backfillKeepsABarItWouldNoLongerAccept(GameTestHelper helper) {
@@ -105,6 +125,8 @@ public final class BarColumnGameTests {
     /**
      * Loader entry point for {@link BarColumnChecks#capabilitySimulationDoesNotMutateExtraction};
      * see that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void capabilitySimulationDoesNotMutateExtraction(GameTestHelper helper) {
@@ -116,6 +138,8 @@ public final class BarColumnGameTests {
      * Loader entry point for {@link
      * BarColumnChecks#breakingLowerBlockCollapsesDependentUpperBlock}; see that method for the
      * scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void breakingLowerBlockCollapsesDependentUpperBlock(GameTestHelper helper) {
@@ -125,6 +149,8 @@ public final class BarColumnGameTests {
     /**
      * Loader entry point for {@link BarColumnChecks#breakingFullColumnConsolidatesDrops}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void breakingFullColumnConsolidatesDrops(GameTestHelper helper) {
@@ -134,6 +160,8 @@ public final class BarColumnGameTests {
     /**
      * Loader entry point for {@link BarColumnChecks#breakingFullColumnDropsWithBlockDropsDisabled};
      * see that method for the scenario and manual check.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void breakingFullColumnDropsWithBlockDropsDisabled(GameTestHelper helper) {
@@ -143,6 +171,8 @@ public final class BarColumnGameTests {
     /**
      * Loader entry point for {@link BarColumnChecks#playerCascadeDropsWithBlockDropsDisabled}; see
      * that method for the scenario and manual check.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void playerCascadeDropsWithBlockDropsDisabled(GameTestHelper helper) {
@@ -153,6 +183,8 @@ public final class BarColumnGameTests {
     /**
      * Loader entry point for {@link BarColumnChecks#playerCascadeConsolidatesAcrossBlocks}; see
      * that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void playerCascadeConsolidatesAcrossBlocks(GameTestHelper helper) {
@@ -163,6 +195,8 @@ public final class BarColumnGameTests {
     /**
      * Loader entry point for {@link BarColumnChecks#collapseDoesNotMergeDifferentTags}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void collapseDoesNotMergeDifferentTags(GameTestHelper helper) {
@@ -173,6 +207,8 @@ public final class BarColumnGameTests {
     /**
      * Loader entry point for {@link BarColumnChecks#comparatorReadsTheWholeColumnFromEveryBlock};
      * see that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
@@ -182,6 +218,8 @@ public final class BarColumnGameTests {
     /**
      * Loader entry point for {@link BarColumnChecks#comparatorFollowsAColumnLosingABlock}; see that
      * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {

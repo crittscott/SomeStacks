@@ -95,13 +95,19 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final int</code></div>
 <div class="col-second even-row-color"><code><a href="#DEFAULT_STACK_MODIFIER_KEY" class="member-name-link">DEFAULT_STACK_MODIFIER_KEY</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The GLFW key code the Stack Modifier key mapping is bound to by default.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#KEY_CATEGORY" class="member-name-link">KEY_CATEGORY</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Translation key of the Controls category that holds the mod's key mappings.</div>
+</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#STACK_MODIFIER_KEY_ID" class="member-name-link">STACK_MODIFIER_KEY_ID</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Translation key and name of the Stack Modifier key mapping.</div>
+</div>
 </div>
 </section>
 </li>
@@ -198,6 +204,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="DEFAULT_STACK_MODIFIER_KEY">
 <h3>DEFAULT_STACK_MODIFIER_KEY</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">DEFAULT_STACK_MODIFIER_KEY</span></div>
+<div class="block">The GLFW key code the Stack Modifier key mapping is bound to by default.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -212,6 +219,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="KEY_CATEGORY">
 <h3>KEY_CATEGORY</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">KEY_CATEGORY</span></div>
+<div class="block">Translation key of the Controls category that holds the mod's key mappings.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -226,6 +234,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="STACK_MODIFIER_KEY_ID">
 <h3>STACK_MODIFIER_KEY_ID</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">STACK_MODIFIER_KEY_ID</span></div>
+<div class="block">Translation key and name of the Stack Modifier key mapping.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -253,6 +262,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Handles a right-click that reaches no block gesture: an empty-handed click at nothing, or a
  held-item use. Reads whether the crosshair is on a block from the client.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the local player who clicked</dd>
+<dd><code>hand</code> - the hand the click is for</dd>
+<dd><code>modifierDown</code> - whether the Stack Modifier key is held</dd>
 <dt>Returns:</dt>
 <dd>whether the mod claims the item use, so the loader hook cancels it</dd>
 <dt>See Also:</dt>
@@ -278,6 +291,9 @@ loadScripts(document, 'script');</script>
  new mode.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
+<dd><code>player</code> - the local player who clicked</dd>
+<dd><code>hand</code> - the hand the click is for</dd>
+<dd><code>modifierDown</code> - whether the Stack Modifier key is held</dd>
 <dd><code>hittingBlock</code> - whether the crosshair is on a block, which makes the click the item use
      that follows a block click no gesture claimed rather than a click at open air</dd>
 <dt>Returns:</dt>
@@ -295,6 +311,11 @@ loadScripts(document, 'script');</script>
 <div class="block">Handles a right-click on a block, for either hand. The state is sent first, because vanilla
  follows with the block-use packet the server reads with it, whatever this returns.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the local player who clicked</dd>
+<dd><code>level</code> - the client level holding the clicked block</dd>
+<dd><code>pos</code> - the clicked block's position</dd>
+<dd><code>modifierDown</code> - whether the Stack Modifier key is held</dd>
 <dt>Returns:</dt>
 <dd>whether the click is a stack gesture (see <a href="../util/StackGestures.html#claimsBlockClick(boolean,com.github.crittscott.somestacks.util.StackMode,boolean,net.minecraft.world.item.ItemStack,com.github.crittscott.somestacks.util.BlockType)"><code>StackGestures.claimsBlockClick(boolean, com.github.crittscott.somestacks.util.StackMode, boolean, net.minecraft.world.item.ItemStack, com.github.crittscott.somestacks.util.BlockType)</code></a>), so
      the loader hook takes it from the block's and the held item's own use</dd>
@@ -306,6 +327,10 @@ loadScripts(document, 'script');</script>
 <h3>currentMode</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="../util/StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></span>&nbsp;<span class="element-name">currentMode</span>()</div>
 <div class="block">The placement mode the player has selected, which the next state sync sends.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the selected mode, never null</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -322,6 +347,10 @@ loadScripts(document, 'script');</script>
 <h3>displayModeMessage</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">displayModeMessage</span><wbr><span class="parameters">(net.minecraft.world.entity.player.Player&nbsp;player)</span></div>
 <div class="block">Shows the selected mode on the player's action bar.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the local player to show the message to</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -364,6 +393,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">syncState</span><wbr><span class="parameters">(boolean&nbsp;modifierDown)</span></div>
 <div class="block">Sends the mode and modifier state when it differs from what was last sent. Called before the
  loader lets a use packet proceed, so the server reads that click with this state.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>modifierDown</code> - whether the Stack Modifier key is held</dd>
+</dl>
 </section>
 </li>
 </ul>

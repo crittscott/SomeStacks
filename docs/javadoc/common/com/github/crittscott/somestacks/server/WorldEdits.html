@@ -184,6 +184,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isProtected</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;sp,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Vanilla's own gate on a block interaction: world border and spawn protection.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>sp</code> - the player interacting</dd>
+<dd><code>pos</code> - the position interacted with</dd>
+<dt>Returns:</dt>
+<dd>true when vanilla forbids the player to interact at <code>pos</code></dd>
+</dl>
 </section>
 </li>
 <li>
@@ -205,6 +212,16 @@ loadScripts(document, 'script');</script>
  mode player's <code>CanPlaceOn</code> item answers to, so a player who may place a stack by
  gesture may also grow one by depositing that item. Automation holds nothing, so only its
  build ability counts.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>actor</code> - the player placing, or null for the level's automation actor</dd>
+<dd><code>level</code> - the level the block would be placed in</dd>
+<dd><code>pos</code> - the position the block would occupy</dd>
+<dd><code>placedAgainst</code> - the direction from <code>pos</code> to the block the new one is placed
+     against</dd>
+<dt>Returns:</dt>
+<dd>true when every check allows the placement</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -212,6 +229,12 @@ loadScripts(document, 'script');</script>
 <h3>automationActor</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.server.level.ServerPlayer</span>&nbsp;<span class="element-name">automationActor</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level)</span></div>
 <div class="block">The actor automation-driven growth and removal are attributed to.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the automated edit happens in</dd>
+<dt>Returns:</dt>
+<dd>the loader's automation fake player in <code>level</code>; never null</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -221,6 +244,13 @@ loadScripts(document, 'script');</script>
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Consults destination protection without allowing the consultation to run a gesture. Its one
  caller is a gesture, which never runs during a consultation, so it is never reentered.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player whose click would deposit</dd>
+<dd><code>pos</code> - the position of the destination stack</dd>
+<dt>Returns:</dt>
+<dd>true when neither vanilla nor the loader's protection forbids using the destination</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -229,6 +259,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isConsultingAdjacent</span>()</div>
 <div class="block">Whether <a href="#mayUseAdjacent(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)"><code>mayUseAdjacent(net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos)</code></a> is consulting destination protection on this thread; every
  gesture entry point refuses while it is, so the probe cannot run a gesture.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true while a <a href="#mayUseAdjacent(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)"><code>mayUseAdjacent(net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos)</code></a> consultation is running on this thread</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -237,6 +271,14 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.phys.BlockHitResult</span>&nbsp;<span class="element-name">adjacentHit</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Destination hit reported to protection listeners for an adjacent deposit.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player whose view ray is traced</dd>
+<dd><code>pos</code> - the position of the destination stack</dd>
+<dt>Returns:</dt>
+<dd>where the player's view ray meets the destination's interaction shape, or, when the
+     ray misses it, a hit at the center of the block that reports the top face; never null</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -246,6 +288,14 @@ loadScripts(document, 'script');</script>
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.phys.shapes.VoxelShape&nbsp;localShape)</span></div>
 <div class="block">Vanilla's placement obstruction test for a block-local collision shape.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level to test in</dd>
+<dd><code>pos</code> - the position the shape would be placed at</dd>
+<dd><code>localShape</code> - the collision shape in block-local coordinates</dd>
+<dt>Returns:</dt>
+<dd>true when no entity obstructs the shape at <code>pos</code></dd>
+</dl>
 </section>
 </li>
 <li>
@@ -264,6 +314,18 @@ loadScripts(document, 'script');</script>
  start empty and acquire its real shape only with its first deposit. <code>placedAgainst</code>
  points from <code>pos</code> to the block the new one is placed against. A null placer uses the
  level's automation identity for both placement and its game event.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>placer</code> - the player placing, or null for the level's automation actor</dd>
+<dd><code>level</code> - the level to place the block in</dd>
+<dd><code>pos</code> - the position the block occupies</dd>
+<dd><code>state</code> - the block state to place</dd>
+<dd><code>placedAgainst</code> - the direction from <code>pos</code> to the block the new one is placed
+     against</dd>
+<dd><code>finalCollision</code> - the completed placement's collision shape, block-local</dd>
+<dt>Returns:</dt>
+<dd>true when the block was placed; false when a check refused it or the loader denied it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -281,6 +343,15 @@ loadScripts(document, 'script');</script>
  does to breaking by hand, so an Adventure mode player whose main-hand item may not break the
  block leaves an emptied stack standing; this is the removal counterpart of the <code>
  CanPlaceOn</code> rule <a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)"><code>mayPlace(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.core.Direction)</code></a> applies. Automation acts in Survival mode.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>actor</code> - the player removing, or null for the level's automation actor</dd>
+<dd><code>level</code> - the level to remove the block from</dd>
+<dd><code>pos</code> - the position of the block to remove</dd>
+<dt>Returns:</dt>
+<dd>true when the block was removed; false when protection, the game-mode restriction, or
+     a loader veto refused it, or the removal itself failed</dd>
+</dl>
 </section>
 </li>
 </ul>

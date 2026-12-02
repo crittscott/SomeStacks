@@ -318,6 +318,15 @@ loadScripts(document, 'script');</script>
  layer rests on the cell beneath it in the same storage column, read through <code>occupied</code>.
  A bottom-layer cell rests on <code>seamBelow</code>, the top-layer occupancy in visual columns of
  the Singles Stack underneath, or on the world when that is null.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the cell's slot index, 0 to <a href="#CELLS"><code>CELLS</code></a> - 1</dd>
+<dd><code>occupied</code> - whether a slot index in this block holds an item</dd>
+<dd><code>blockRotation</code> - this block's layout rotation in quarter turns</dd>
+<dd><code>seamBelow</code> - the top-layer occupancy in visual columns of the Singles Stack below, <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> long, or null when the block rests on something other than a Singles Stack</dd>
+<dt>Returns:</dt>
+<dd>true when the cell at <code>index</code> is supported</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -327,6 +336,13 @@ loadScripts(document, 'script');</script>
  int&nbsp;blockRotation)</span></div>
 <div class="block">The storage column a visual column occupies under a block rotation, the inverse of <a href="#visualColumnFromStorage(int,int)"><code>visualColumnFromStorage(int, int)</code></a>. The four rotations form a cycle, so the inverse of <code>r</code> is
  <code>(4 - r) % 4</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>visualColumn</code> - the visual column, 0 to <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> - 1</dd>
+<dd><code>blockRotation</code> - the block's layout rotation in quarter turns</dd>
+<dt>Returns:</dt>
+<dd>the storage column shown at <code>visualColumn</code></dd>
+</dl>
 </section>
 </li>
 <li>
@@ -336,6 +352,14 @@ loadScripts(document, 'script');</script>
  int&nbsp;blockRotation)</span></div>
 <div class="block">Returns top-layer occupancy in visual columns, the coordinate system shared across a block
  boundary even when adjacent blocks have different rotations.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>handler</code> - the Singles Stack's item storage</dd>
+<dd><code>blockRotation</code> - the block's layout rotation in quarter turns</dd>
+<dt>Returns:</dt>
+<dd>a new array indexed by visual column, <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> long, true where the top
+     layer holds an item</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -345,6 +369,13 @@ loadScripts(document, 'script');</script>
  int&nbsp;blockRotation)</span></div>
 <div class="block">The visual column a storage column occupies under a block rotation. Rotation permutes x and z
  but never y, so columns always map to columns and only their horizontal identity moves.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storageColumn</code> - the storage column, 0 to <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> - 1</dd>
+<dd><code>blockRotation</code> - the block's layout rotation in quarter turns</dd>
+<dt>Returns:</dt>
+<dd>the visual column <code>storageColumn</code> is shown at</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -352,6 +383,12 @@ loadScripts(document, 'script');</script>
 <h3>columnFromIndex</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">columnFromIndex</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
 <div class="block">The storage column of a slot, the identity a vertical shift works along.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the slot index</dd>
+<dt>Returns:</dt>
+<dd>the storage column, 0 to <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> - 1</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -360,6 +397,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">indexFromColumn</span><wbr><span class="parameters">(int&nbsp;storageColumn,
  int&nbsp;y)</span></div>
 <div class="block">The slot holding the cell at <code>y</code> in a storage column.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storageColumn</code> - the storage column, 0 to <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> - 1</dd>
+<dd><code>y</code> - the layer, 0 at the bottom</dd>
+<dt>Returns:</dt>
+<dd>the slot index of that cell</dd>
+</dl>
 </section>
 </li>
 </ul>

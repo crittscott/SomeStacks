@@ -134,6 +134,10 @@ loadScripts(document, 'script');</script>
 
  <p>Internally the clicks run through vanilla's server block use with the probe item, whose
  hook returns <code>SUCCESS</code> and would end each click before the stack's own use.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -141,6 +145,10 @@ loadScripts(document, 'script');</script>
 <h3>registerProbe</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">registerProbe</span><wbr><span class="parameters">(net.minecraftforge.registries.RegisterEvent&nbsp;event)</span></div>
 <div class="block">Registers the probe item in the test mod's namespace.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - the registry event; only its item registry phase registers the probe</dd>
+</dl>
 </section>
 </li>
 </ul>

@@ -37,6 +37,8 @@ public final class ForgeClientSetup {
      * Installs the client render and measurement backends and the client networking, then
      * subscribes the client registration listeners to the mod bus. Runs once, on the physical
      * client only, from the mod constructor.
+     *
+     * @param modBus the mod's own event bus, which receives the client registration listeners
      */
     public static void init(IEventBus modBus) {
         ClientRenderPlatform.setBackend(new ForgeRenderPlatform());

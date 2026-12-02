@@ -148,6 +148,11 @@ loadScripts(document, 'script');</script>
  minecraft</code> ingots, which fit one Bar Stack. Accepted jobs are drained through the generator's
  tick entry point in this scenario; asynchronous construction is covered separately by the
  queued-gallery test.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>player</code> - a loader fake player, moved onto the test structure, that runs the commands</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -157,6 +162,10 @@ loadScripts(document, 'script');</script>
 <div class="block">To reproduce: enable galleries, run /ss deny item add minecraft:stone, then /ss gallery
  minecraft on a clear site. The items read in id order and stone does not appear. Restore the
  deny list afterward.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -173,6 +182,11 @@ loadScripts(document, 'script');</script>
  gallery permission. Set gen_items with /ss gen item add, then run /ss gallery items on a
  clear site. Watch construction proceed across ticks according to placements_per_tick and
  inspect the eastward floor and northward rows.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>player</code> - a loader fake player, moved onto the test structure, that requests the gallery</dd>
+</dl>
 </section>
 </li>
 </ul>

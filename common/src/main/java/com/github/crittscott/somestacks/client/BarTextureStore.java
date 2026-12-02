@@ -64,38 +64,69 @@ public class BarTextureStore extends SimpleJsonResourceReloadListener {
      * valid authored color meaning "no tint," not a sentinel requesting automatic tinting.
      */
     public record BarTextureData(ResourceLocation texture, int color, boolean autoTint) {
+        /** Opaque white, the ARGB tint that leaves the texture's colors unchanged. */
         public static final int WHITE = 0xFFFFFFFF;
 
         /**
          * Creates a mapping whose tint will be derived from the sprite and tint the item draws
          * with.
+         *
+         * @param texture the bar texture id
+         * @return an auto-tinted mapping whose color is {@link #WHITE} until the tint is derived
          */
         public static BarTextureData auto(ResourceLocation texture) {
             return new BarTextureData(texture, WHITE, true);
         }
 
-        /** Creates a mapping with its final authored or computed tint. */
+        /**
+         * Creates a mapping with its final authored or computed tint.
+         *
+         * @param texture the bar texture id
+         * @param color the ARGB tint; {@link #WHITE} draws the texture untinted
+         * @return a mapping that is not automatically tinted
+         */
         public static BarTextureData tinted(ResourceLocation texture, int color) {
             return new BarTextureData(texture, color, false);
         }
 
+        /**
+         * Returns the tint's red channel.
+         *
+         * @return the red channel, 0 to 255
+         */
         public int red() {
             return FastColor.ARGB32.red(color);
         }
 
+        /**
+         * Returns the tint's green channel.
+         *
+         * @return the green channel, 0 to 255
+         */
         public int green() {
             return FastColor.ARGB32.green(color);
         }
 
+        /**
+         * Returns the tint's blue channel.
+         *
+         * @return the blue channel, 0 to 255
+         */
         public int blue() {
             return FastColor.ARGB32.blue(color);
         }
 
+        /**
+         * Returns the tint's alpha channel.
+         *
+         * @return the alpha channel, 0 to 255
+         */
         public int alpha() {
             return FastColor.ARGB32.alpha(color);
         }
     }
 
+    /** Creates the reload listener that reads mapping files from {@code textures/bars}. */
     public BarTextureStore() {
         super(new Gson(), DIRECTORY);
     }
@@ -105,6 +136,9 @@ public class BarTextureStore extends SimpleJsonResourceReloadListener {
      * when two files map one item the later id wins on every reload. A file that is not an object,
      * and an entry that is malformed, is logged and skipped without affecting the rest. Public so
      * headless GameTests can check the parsing rules without a client.
+     *
+     * @param prepared the loaded JSON files, keyed by file id relative to {@code textures/bars}
+     * @return the valid mappings keyed by item id; empty when no file holds a valid entry
      */
     public static Map<ResourceLocation, BarTextureData> parseMappings(
             Map<ResourceLocation, JsonElement> prepared) {
@@ -377,6 +411,9 @@ public class BarTextureStore extends SimpleJsonResourceReloadListener {
      * The bar texture for {@code stack}'s item: its mapping when one exists, otherwise the default
      * bar tinted from the item's own texture, resolved once per item until the next reload. The Bar
      * renderer asks only for nonempty stacks.
+     *
+     * @param stack the nonempty stack whose item needs a bar texture
+     * @return the item's bar texture and tint, never null
      */
     public static BarTextureData getTexture(ItemStack stack) {
         return resolvedTextures.computeIfAbsent(stack.getItem(), BarTextureStore::resolveTexture);

@@ -29,6 +29,8 @@ public final class ServiceAndConfigChecks {
      * To reproduce in-game: without operator permission, run /ss help followed by each of item,
      * write, gallery, ingotgallery, reload, gen, deny, and help. Every topic prints its usage and
      * audience, including the operator-only topics.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void commandHelpAnswersEveryTopic(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
@@ -62,6 +64,10 @@ public final class ServiceAndConfigChecks {
      * player's pacing. It also asserts that the loader installed {@code PlatformServices}: a config
      * folder, the mod's version (not {@link PlatformServices#UNKNOWN_VERSION}), and an edit
      * authority. {@code logout} fires the loader's own player-logout event.
+     *
+     * @param helper the GameTest helper running this check
+     * @param player a loader fake player whose rotation-sound pacing is checked
+     * @param logout fires the loader's own player-logout event for a player
      */
     public static void installedServicesAndLogoutResetPacing(
             GameTestHelper helper, ServerPlayer player, Consumer<ServerPlayer> logout) {
@@ -89,6 +95,8 @@ public final class ServiceAndConfigChecks {
      * and gallery speed to 1 in the world config, then reload and use the affected features.
      * Invalid file values also pass through loader-specific parsing/correction; this fixture
      * isolates the shared policy constructor and does not change the running world's policy.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void numericPolicyRangesAreShared(GameTestHelper helper) {
         ServerConfig.Settings defaults = ServerConfig.Settings.defaults();
@@ -124,6 +132,8 @@ public final class ServiceAndConfigChecks {
      * <p>Beyond what a player sees, it asserts that each edit publishes a new immutable policy
      * snapshot, that admission ignores case, and that adding then removing leaves every other
      * setting unchanged.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void listEditsPublishImmutablePolicy(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
@@ -168,6 +178,10 @@ public final class ServiceAndConfigChecks {
     /**
      * Runs {@code command} through the server dispatcher as an operator at vanilla's gamerule
      * level, the one the list editors require, and returns its result.
+     *
+     * @param server the server whose command dispatcher runs the command
+     * @param command the command line, without a leading slash
+     * @return the result value the command returned
      */
     public static int operatorCommand(MinecraftServer server, String command) {
         try {
@@ -188,6 +202,8 @@ public final class ServiceAndConfigChecks {
      * active somestacks-server.toml, then run /ss reload. The reply counts online players, and /ss
      * gen mod list shows the new entry. The fixture writes the stored policy through the loader's
      * saver without publishing it, and restores both the file and the published policy afterward.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void reloadCommandPublishesStoredPolicy(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();

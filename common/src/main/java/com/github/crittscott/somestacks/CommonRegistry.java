@@ -26,32 +26,47 @@ public final class CommonRegistry {
     /** Registry paths shared by the loader registration mechanisms. */
     public static final String STORAGE_STACK_BLOCK_ID = "storage_stack_block";
 
+    /** Registry path of the Singles Stack block. */
     public static final String SINGLES_STACK_BLOCK_ID = "singles_stack_block";
+
+    /** Registry path of the Bar Stack block. */
     public static final String BAR_STACK_BLOCK_ID = "bar_stack_block";
+
+    /** Registry path of the Storage Stack block entity type. */
     public static final String STORAGE_STACK_BE_ID = "stack_be";
+
+    /** Registry path of the Singles Stack block entity type. */
     public static final String SINGLES_STACK_BE_ID = "singles_stack_be";
+
+    /** Registry path of the Bar Stack block entity type. */
     public static final String BAR_STACK_BE_ID = "bar_stack_be";
 
+    /** The registered Storage Stack block. */
     // Each loader's registration class assigns this during mod setup, before any reader runs.
     @SuppressWarnings("NullAway.Init")
     public static Supplier<Block> STORAGE_STACK_BLOCK;
 
+    /** The registered Singles Stack block. */
     // Each loader's registration class assigns this during mod setup, before any reader runs.
     @SuppressWarnings("NullAway.Init")
     public static Supplier<Block> SINGLES_STACK_BLOCK;
 
+    /** The registered Bar Stack block. */
     // Each loader's registration class assigns this during mod setup, before any reader runs.
     @SuppressWarnings("NullAway.Init")
     public static Supplier<Block> BAR_STACK_BLOCK;
 
+    /** The registered Storage Stack block entity type. */
     // Each loader's registration class assigns this during mod setup, before any reader runs.
     @SuppressWarnings("NullAway.Init")
     public static Supplier<BlockEntityType<StorageStackBE>> STORAGE_STACK_BE;
 
+    /** The registered Singles Stack block entity type. */
     // Each loader's registration class assigns this during mod setup, before any reader runs.
     @SuppressWarnings("NullAway.Init")
     public static Supplier<BlockEntityType<SinglesStackBE>> SINGLES_STACK_BE;
 
+    /** The registered Bar Stack block entity type. */
     // Each loader's registration class assigns this during mod setup, before any reader runs.
     @SuppressWarnings("NullAway.Init")
     public static Supplier<BlockEntityType<BarStackBE>> BAR_STACK_BE;
@@ -62,14 +77,23 @@ public final class CommonRegistry {
      * replace what each plays through {@code assets/somestacks/sounds.json}.
      */
     public enum Sound {
+        /** A bar placed into a Bar Stack. */
         BAR_DEPOSIT("block.bar_stack.deposit"),
+        /** A bar taken from a Bar Stack. */
         BAR_EXTRACT("block.bar_stack.extract"),
+        /** An item placed into a Singles Stack. */
         SINGLES_DEPOSIT("block.singles_stack.deposit"),
+        /** An item taken from a Singles Stack. */
         SINGLES_EXTRACT("block.singles_stack.extract"),
+        /** A Singles Stack's layout rotated. */
         SINGLES_ROTATE("block.singles_stack.rotate"),
+        /** One item in a Singles Stack rotated. */
         SINGLES_ROTATE_ITEM("block.singles_stack.rotate_item"),
+        /** Items deposited into a Storage Stack. */
         STORAGE_DEPOSIT("block.storage_stack.deposit"),
+        /** Items taken from a Storage Stack. */
         STORAGE_EXTRACT("block.storage_stack.extract"),
+        /** A Storage Stack's layout rotated. */
         STORAGE_ROTATE("block.storage_stack.rotate");
 
         private final String path;
@@ -83,17 +107,29 @@ public final class CommonRegistry {
             this.path = path;
         }
 
-        /** Binds the loader's registered event; the loader calls this once per constant. */
+        /**
+         * Binds the loader's registered event; the loader calls this once per constant.
+         *
+         * @param registered supplies the event registered under {@link #path()}
+         */
         public void bind(Supplier<SoundEvent> registered) {
             event = registered;
         }
 
-        /** The registered event. */
+        /**
+         * The registered event.
+         *
+         * @return the sound event bound for this action
+         */
         public SoundEvent get() {
             return event.get();
         }
 
-        /** The registry path under the mod's namespace. */
+        /**
+         * The registry path under the mod's namespace.
+         *
+         * @return the path, such as {@code block.bar_stack.deposit}
+         */
         public String path() {
             return path;
         }

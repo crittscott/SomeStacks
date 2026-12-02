@@ -82,6 +82,8 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="annotations"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/FunctionalInterface.html" title="class or interface in java.lang" class="external-link">@FunctionalInterface</a>
 </span><span class="modifiers">public static interface </span><span class="element-name type-name-label">InteractionChecks.LoaderClick</span></div>
+<div class="block">One loader's server block-use click: the path a real player's right-click on a block takes on
+ the server, including the loader's own block-use event.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -100,7 +102,9 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#click(net.minecraft.server.level.ServerPlayer,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult)" class="member-name-link">click</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.world.InteractionHand&nbsp;hand,
  net.minecraft.world.phys.BlockHitResult&nbsp;hit)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Uses <code>player</code>'s item in <code>hand</code> on the block <code>hit</code> names.</div>
+</div>
 </div>
 </div>
 </div>
@@ -121,6 +125,15 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">click</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.world.InteractionHand&nbsp;hand,
  net.minecraft.world.phys.BlockHitResult&nbsp;hit)</span></div>
+<div class="block">Uses <code>player</code>'s item in <code>hand</code> on the block <code>hit</code> names.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player clicking</dd>
+<dd><code>hand</code> - the hand that clicks</dd>
+<dd><code>hit</code> - the block, face, and point clicked</dd>
+<dt>Returns:</dt>
+<dd><code>true</code> when the click consumed the action</dd>
+</dl>
 </section>
 </li>
 </ul>

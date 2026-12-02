@@ -49,6 +49,8 @@ public final class SinglesColumnChecks {
      * drop; upper items keep their positions and rotations, and both surviving runs update fill and
      * light. The fixture drains placement ticks, then inserts an upper glowstone in the same tick
      * as removal to test pending publication at the new upper base without invoking gravity.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void middleRemovalPreservesAndPublishesBothSurvivingColumns(
             GameTestHelper helper) {
@@ -183,6 +185,8 @@ public final class SinglesColumnChecks {
      * To reproduce: select Singles, V-place a stick on a floor, then V-deposit into an unsupported
      * second-layer cell in another visual column. The bottom cell accepts one stick; the
      * unsupported cell refuses it and leaves the hand unchanged.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void standaloneBottomIsGroundedAndFloatingCellIsRejected(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
@@ -203,6 +207,8 @@ public final class SinglesColumnChecks {
     /**
      * To reproduce: V-deposit a stick into a bottom-layer Singles cell, then paper directly above
      * it in the same visual column. Both deposits succeed; the paper rests on the stick.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void upperCellUsesTheCellImmediatelyBelow(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
@@ -225,6 +231,8 @@ public final class SinglesColumnChecks {
      * it, and Shift-right-click each block with a redstone torch to give them different rotations.
      * Deposit into an empty upper bottom cell directly above an occupied lower top cell. Support
      * follows the visible column.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void differentlyRotatedBlocksShareVisualSeamColumns(GameTestHelper helper) {
         SinglesStackBE lower = placeSingles(helper, ORIGIN);
@@ -252,6 +260,10 @@ public final class SinglesColumnChecks {
      * column. Shift-right-click paper once and apple three times with a soul torch. Release Shift
      * and plain-right-click the bottom stick with an empty hand. Paper and apple each fall one
      * layer with their item rotations unchanged; the vacated top cell is empty.
+     *
+     * @param helper the GameTest helper running this check
+     * @param factory supplies the loader's test player, holding the given stack in its main hand
+     * @param click the loader's server block-use click
      */
     public static void extractionShiftsOneColumnAndCarriesItemRotation(
             GameTestHelper helper,
@@ -297,6 +309,10 @@ public final class SinglesColumnChecks {
      * data pack adding minecraft:stick to the somestacks:ingots item tag and run /reload.
      * Plain-click the apple with an empty hand; the stored stick is conserved despite being refused
      * for new Singles deposits. Disable the data pack and /reload afterward.
+     *
+     * @param helper the GameTest helper running this check
+     * @param factory supplies the loader's test player, holding the given stack in its main hand
+     * @param click the loader's server block-use click
      */
     public static void shiftKeepsAnItemItWouldNoLongerAccept(
             GameTestHelper helper,
@@ -331,6 +347,10 @@ public final class SinglesColumnChecks {
      * a stick above the seam, then enable a data pack adding minecraft:stick to the
      * somestacks:ingots item tag and run /reload. Plain-click below the seam with an empty hand and
      * confirm the stick is conserved. Disable the data pack and /reload afterward.
+     *
+     * @param helper the GameTest helper running this check
+     * @param factory supplies the loader's test player, holding the given stack in its main hand
+     * @param click the loader's server block-use click
      */
     public static void drawDownKeepsAnItemItWouldNoLongerAccept(
             GameTestHelper helper,
@@ -369,6 +389,10 @@ public final class SinglesColumnChecks {
      * {Items:{Items:[{Slot:2,id:"minecraft:stick",Count:1b},{Slot:34,id:"minecraft:paper",Count:1b}]}}
      * into its block entity. Plain-right-click the stick; paper moves to the middle cell,
      * preserving the gap.
+     *
+     * @param helper the GameTest helper running this check
+     * @param factory supplies the loader's test player, holding the given stack in its main hand
+     * @param click the loader's server block-use click
      */
     public static void extractionPreservesAnExistingGap(
             GameTestHelper helper,
@@ -403,6 +427,10 @@ public final class SinglesColumnChecks {
      * rotate the upper bottom item with a soul torch, and extract the lower top item with an empty
      * hand. The upper item crosses the visible seam with its facing unchanged; an emptied upper
      * block disappears.
+     *
+     * @param helper the GameTest helper running this check
+     * @param factory supplies the loader's test player, holding the given stack in its main hand
+     * @param click the loader's server block-use click
      */
     public static void extractionDrawsAcrossDifferentlyRotatedBlockBoundary(
             GameTestHelper helper,
@@ -466,6 +494,8 @@ public final class SinglesColumnChecks {
      * <p>To check the visible targeting, deposit a stick at the far side of that bottom row, then
      * aim from the north through its empty cells while V-depositing. The nearest empty cell before
      * the occupied stick receives the item.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void depositTraceStopsAtLastEmptyBeforeOccupiedCell(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
@@ -484,6 +514,8 @@ public final class SinglesColumnChecks {
      *
      * <p>To check manually, V-place Singles against a floor while aiming through an empty bottom
      * row from the north. The first item appears in the farthest cell along the server view ray.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void depositTraceUsesFarthestCellWhenNothingIsOccupied(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
@@ -514,6 +546,8 @@ public final class SinglesColumnChecks {
      * <p>To check whole-run readings, build two contiguous partly filled Singles blocks and put an
      * outward-facing comparator on a solid support beside each. Both report the same fill after
      * updates.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
         SinglesStackBE lower = placeSingles(helper, ORIGIN);
@@ -535,6 +569,8 @@ public final class SinglesColumnChecks {
      * <p>To reproduce the visible capacity change, fill a lower Singles block and place one item in
      * the supported block above. The comparator reads 8. Extract the upper item; its empty block
      * disappears and the remaining full block reads 15.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
         SinglesStackBE lower = placeSingles(helper, ORIGIN);
@@ -558,6 +594,10 @@ public final class SinglesColumnChecks {
      * <p>To check manually, use a slot-addressing machine on an empty Singles fixture: an
      * unsupported target must not redirect, and a grounded target stores one stick. A dry-run
      * assertion requires automation that exposes simulation or abort.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
      */
     public static void capabilityInsertionAnswersForTheCellItIsGiven(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
@@ -603,6 +643,10 @@ public final class SinglesColumnChecks {
      * bottom-layer cells receive one stick each and nothing stays in the hopper. The test inserts
      * all three at once through the loader's own hopper-style insertion, and also asserts that the
      * automation view does not mutate its caller-owned offer.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
      */
     public static void capabilityWalkFillsTheColumnFromTheBottom(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
@@ -628,6 +672,10 @@ public final class SinglesColumnChecks {
      * Automate extraction from the stick's slot. Exactly one stick is extracted and paper shifts
      * into its cell. The test also performs a dry run first, which returns a stick without changing
      * contents; this requires a machine or probe with simulation/abort support.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
      */
     public static void capabilityExtractionUsesThePlayerGravityPath(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {

@@ -38,6 +38,13 @@ public class StorageStackBE extends StackBlockEntity {
     @Nullable private ServerPlayer pendingCleanupActor;
     private boolean pendingCleanupUsesAutomation;
 
+    /**
+     * Creates the block entity for a Storage Stack placed or loaded at {@code pos}, with {@link
+     * #SLOTS} empty slots, not permanent.
+     *
+     * @param pos the block's position
+     * @param state the Storage Stack block state at that position
+     */
     public StorageStackBE(BlockPos pos, BlockState state) {
         super(CommonRegistry.STORAGE_STACK_BE.get(), pos, state, SLOTS);
     }
@@ -46,13 +53,19 @@ public class StorageStackBE extends StackBlockEntity {
      * Returns the server pile containing this block, or null on the client or when removed.
      * Delegates to {@link StackBlockEntity#itemRun()}, whose per-tick cache is invalidated by
      * structural edits.
+     *
+     * @return the pile through this block, or null on the client or when this block is removed
      */
     @Nullable
     public StoragePile pile() {
         return (StoragePile) itemRun();
     }
 
-    /** Whether this block survives being emptied. The pile's base block is authoritative. */
+    /**
+     * Whether this block survives being emptied. The pile's base block is authoritative.
+     *
+     * @return this block's own permanent flag
+     */
     public boolean isPermanent() {
         return permanent;
     }
@@ -98,8 +111,10 @@ public class StorageStackBE extends StackBlockEntity {
      * Deposits into the pile this block belongs to, filling from its base upward and growing the
      * column if it must. Which block of the pile the items were offered to makes no difference.
      *
+     * @param fromHand the stack offered; it is shrunk by the number of items taken
      * @param placer the player responsible for any block this deposit creates, or null for
      *     automation. See {@link StoragePile#deposit}.
+     * @return how many items were taken from {@code fromHand}; zero when no server pile resolves
      */
     public int deposit(ItemStack fromHand, @Nullable ServerPlayer placer) {
         StoragePile pile = pile();
@@ -129,6 +144,13 @@ public class StorageStackBE extends StackBlockEntity {
      * Takes up to {@code maxCount} from one of this block's own slots, the cell the player
      * targeted, when {@code playerHand} can hold it, and schedules the settle that packs the rest
      * of the pile down over the gap.
+     *
+     * @param index the local slot to take from
+     * @param maxCount the most items to take
+     * @param playerHand the hand the items go into, used only to check it can hold them; it is not
+     *     changed
+     * @param actor the player responsible for any block the settle removes, or null for automation
+     * @return the items taken, or an empty stack when the hand cannot hold the slot's contents
      */
     public ItemStack extractAt(
             int index, int maxCount, ItemStack playerHand, @Nullable ServerPlayer actor) {

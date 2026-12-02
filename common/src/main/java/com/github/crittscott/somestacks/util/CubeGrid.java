@@ -6,7 +6,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Coordinate conversion, rotation, and cell boxes for a regular cubic item grid. */
 public final class CubeGrid {
+    /** Number of distinct quarter-turn rotations; rotation values are taken modulo this. */
     public static final int ROTATIONS = 4;
+
+    /** Degrees in one rotation step. */
     public static final int DEGREES_PER_ROTATION = 90;
 
     private final int edge;
@@ -21,6 +24,10 @@ public final class CubeGrid {
      * Builds an {@code edge}-cubed grid of cells {@code cellPixels} wide, where {@code starts}
      * gives one pixel offset per axis cell (shared by x, y, and z), and precomputes every cell's
      * box, shape, and rotated index.
+     *
+     * @param edge the number of cells along each axis
+     * @param cellPixels the width of one cell in model pixels (1/16 of a block)
+     * @param starts the pixel offset of each cell along an axis, {@code edge} values
      */
     public CubeGrid(int edge, double cellPixels, int... starts) {
         this.edge = edge;
@@ -52,7 +59,12 @@ public final class CubeGrid {
         }
     }
 
-    /** Converts a bottom-up slot index to its x, y, z coordinates. */
+    /**
+     * Converts a bottom-up slot index to its x, y, z coordinates.
+     *
+     * @param index the slot index, from 0 to the grid's cell count - 1
+     * @return a new array of {@code {x, y, z}}
+     */
     public int[] xyzFromIndex(int index) {
         int y = index / layerSize;
         int remainder = index % layerSize;
@@ -61,7 +73,15 @@ public final class CubeGrid {
         return new int[] {x, y, z};
     }
 
-    /** Rotates grid coordinates counterclockwise in quarter turns when viewed from above. */
+    /**
+     * Rotates grid coordinates counterclockwise in quarter turns when viewed from above.
+     *
+     * @param x the X coordinate, 0 to edge - 1
+     * @param y the Y coordinate, which rotation leaves unchanged
+     * @param z the Z coordinate, 0 to edge - 1
+     * @param rotation the number of quarter turns; any value, taken modulo {@link #ROTATIONS}
+     * @return a new array of the rotated {@code {x, y, z}}
+     */
     public int[] rotateXYZ(int x, int y, int z, int rotation) {
         return switch (rotationIndex(rotation)) {
             case 0 -> new int[] {x, y, z};
@@ -72,17 +92,35 @@ public final class CubeGrid {
         };
     }
 
-    /** Maps a stored cell to its visual index without allocating coordinates. */
+    /**
+     * Maps a stored cell to its visual index without allocating coordinates.
+     *
+     * @param storageIndex the cell's storage slot index
+     * @param rotation the layout rotation in quarter turns, taken modulo {@link #ROTATIONS}
+     * @return the index of the cell position the stored cell is shown at
+     */
     public int visualIndex(int storageIndex, int rotation) {
         return rotatedIndices[rotationIndex(rotation)][storageIndex];
     }
 
-    /** Returns the cached block-local bounds for one stored cell at the given layout rotation. */
+    /**
+     * Returns the cached block-local bounds for one stored cell at the given layout rotation.
+     *
+     * @param storageIndex the cell's storage slot index
+     * @param rotation the layout rotation in quarter turns, taken modulo {@link #ROTATIONS}
+     * @return the cell's bounds in block units (0 to 1)
+     */
     public AABB localBox(int storageIndex, int rotation) {
         return localBoxes[visualIndex(storageIndex, rotation)];
     }
 
-    /** Returns the cached block-local shape for one stored cell at the given layout rotation. */
+    /**
+     * Returns the cached block-local shape for one stored cell at the given layout rotation.
+     *
+     * @param storageIndex the cell's storage slot index
+     * @param rotation the layout rotation in quarter turns, taken modulo {@link #ROTATIONS}
+     * @return the cell's cached collision shape
+     */
     public VoxelShape localShape(int storageIndex, int rotation) {
         return localShapes[visualIndex(storageIndex, rotation)];
     }

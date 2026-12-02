@@ -13,7 +13,11 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public final class ClientUpdateGameTests {
     private ClientUpdateGameTests() {}
 
-    /** See {@link ClientUpdateChecks#updateTagOmitsContainerContentsAndBookPages}. */
+    /**
+     * See {@link ClientUpdateChecks#updateTagOmitsContainerContentsAndBookPages}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void updateTagOmitsContainerContentsAndBookPages(GameTestHelper helper) {
         ClientUpdateChecks.updateTagOmitsContainerContentsAndBookPages(helper);

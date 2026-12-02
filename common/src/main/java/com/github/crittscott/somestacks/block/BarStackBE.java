@@ -50,6 +50,13 @@ public class BarStackBE extends StackBlockEntity {
      */
     private boolean removedByCascade = false;
 
+    /**
+     * Creates the block entity for a Bar Stack placed or loaded at {@code pos}, with {@link #SLOTS}
+     * empty positions.
+     *
+     * @param pos the block's position
+     * @param state the Bar Stack block state at that position
+     */
     public BarStackBE(BlockPos pos, BlockState state) {
         super(CommonRegistry.BAR_STACK_BE.get(), pos, state, SLOTS);
     }
@@ -95,6 +102,8 @@ public class BarStackBE extends StackBlockEntity {
      * Returns the server column containing this block, or null on the client or when removed.
      * Delegates to {@link StackBlockEntity#itemRun()}, whose per-tick cache is invalidated by
      * structural edits.
+     *
+     * @return the column through this block, or null on the client or when this block is removed
      */
     @Nullable
     public BarColumn column() {
@@ -121,8 +130,10 @@ public class BarStackBE extends StackBlockEntity {
      * preserving the actor through cleanup. Automation uses {@link BarColumn#extract}, which
      * backfills instead.
      *
+     * @param index the local position of the bar to take, which must be occupied
      * @param actor the player responsible for any block the cascade empties away, or null for
      *     automation
+     * @return the bar taken from {@code index}
      */
     // Extraction runs on the server against a placed stack, whose level is its live ServerLevel.
     @SuppressWarnings("NullAway")

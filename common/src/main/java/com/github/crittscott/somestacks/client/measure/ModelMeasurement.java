@@ -61,6 +61,10 @@ public final class ModelMeasurement {
          * Whether the model the item renderer draws for {@code model} in {@code context} reports
          * itself 3-D. A loader seam because Forge's renderer may substitute another model for the
          * display context, and the substitute is the one drawn.
+         *
+         * @param model the stack's item model, as {@code ItemRenderer.getModel} resolves it
+         * @param context the display context the item is drawn in
+         * @return true when the drawn model reports itself 3-D
          */
         boolean gui3d(BakedModel model, ItemDisplayContext context);
     }
@@ -174,7 +178,12 @@ public final class ModelMeasurement {
         return false;
     }
 
-    /** Measures {@code stack} as the {@code 3d} path draws it: the FIXED display context. */
+    /**
+     * Measures {@code stack} as the {@code 3d} path draws it: the FIXED display context.
+     *
+     * @param stack the nonempty stack to measure
+     * @return what was measured; on a model failure, not flat-projectable and with null bounds
+     */
     public static Result measure(ItemStack stack) {
         return measure(stack, ItemDisplayContext.FIXED, false);
     }
@@ -213,6 +222,9 @@ public final class ModelMeasurement {
      * Measures {@code stack} as the {@code gui} path draws it: the GUI display context behind
      * {@link ClientRenderPlatform#applyGuiCounterRotation}, so the fit accounts for the
      * presentation.
+     *
+     * @param stack the nonempty stack to measure
+     * @return what was measured; on a model failure, not flat-projectable and with null bounds
      */
     public static Result measureGui(ItemStack stack) {
         return measure(stack, ItemDisplayContext.GUI, true);
@@ -235,7 +247,11 @@ public final class ModelMeasurement {
         }
     }
 
-    /** Installs the loader's part; each loader's client initializer calls this once. */
+    /**
+     * Installs the loader's part; each loader's client initializer calls this once.
+     *
+     * @param backend the loader's implementation
+     */
     public static void setBackend(Backend backend) {
         ModelMeasurement.backend = backend;
     }

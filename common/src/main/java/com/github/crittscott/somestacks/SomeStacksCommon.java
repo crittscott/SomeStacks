@@ -13,6 +13,9 @@ public final class SomeStacksCommon {
     /** Wire-format version shared by both loader transports. */
     public static final int PROTOCOL_VERSION = 5;
 
+    /** The mod id, used as the registry namespace and config directory name. */
     public static final String MODID = "somestacks";
+
+    /** The mod's shared logger. */
     public static final Logger LOGGER = LogManager.getLogger(MODID);
 }

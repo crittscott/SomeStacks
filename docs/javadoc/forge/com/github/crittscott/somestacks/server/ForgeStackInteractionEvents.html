@@ -137,6 +137,10 @@ loadScripts(document, 'script');</script>
  applies to the destination probe <code>WorldEdits.mayUseAdjacent(net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos)</code> posts, which must report
  only other listeners' verdicts. Runs at <code>LOWEST</code> so protection and other mods'
  listeners decide first; an already-canceled click never reaches it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - the block click; client-side events and non-server players are ignored</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -145,6 +149,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onRightClickItem</span><wbr><span class="parameters">(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem&nbsp;event)</span></div>
 <div class="block">Refuses the item use a Stack Modifier air click still sends. Runs at <code>HIGHEST</code> so no
  other mod acts on an item use the client already treated as consumed by the mode cycle.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - the item use; client-side events and non-server players are ignored</dd>
+</dl>
 </section>
 </li>
 </ul>

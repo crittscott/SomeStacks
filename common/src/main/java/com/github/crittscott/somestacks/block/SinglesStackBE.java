@@ -38,6 +38,13 @@ public class SinglesStackBE extends StackBlockEntity {
 
     private int[] cubeRotations = new int[SLOTS];
 
+    /**
+     * Creates the block entity for a Singles Stack placed or loaded at {@code pos}, with {@link
+     * #SLOTS} empty, unrotated cells.
+     *
+     * @param pos the block's position
+     * @param state the Singles Stack block state at that position
+     */
     public SinglesStackBE(BlockPos pos, BlockState state) {
         super(CommonRegistry.SINGLES_STACK_BE.get(), pos, state, SLOTS);
     }
@@ -46,13 +53,20 @@ public class SinglesStackBE extends StackBlockEntity {
      * Returns the server column containing this block, or null on the client or when removed.
      * Delegates to {@link StackBlockEntity#itemRun()}, whose per-tick cache is invalidated by
      * structural edits.
+     *
+     * @return the column through this block, or null on the client or when this block is removed
      */
     @Nullable
     public SinglesColumn column() {
         return (SinglesColumn) itemRun();
     }
 
-    /** The rendered rotation of the item in cell {@code index}, in quarter turns. */
+    /**
+     * The rendered rotation of the item in cell {@code index}, in quarter turns.
+     *
+     * @param index the local cell index, which must name a cell
+     * @return the item's rotation, from 0 up to but not including {@link CubeGrid#ROTATIONS}
+     */
     public int getCubeRotation(int index) {
         return cubeRotations[index];
     }
@@ -61,6 +75,9 @@ public class SinglesStackBE extends StackBlockEntity {
      * Sets the rendered rotation of the item in cell {@code index}, which must name a cell, to
      * {@code cubeRot} quarter turns taken modulo a full turn, and marks the block changed. Outside
      * a batch it syncs clients at once; inside one it leaves publication to the batch.
+     *
+     * @param index the local cell index
+     * @param cubeRot the rotation in quarter turns; any integer, reduced modulo a full turn
      */
     public void setCubeRotation(int index, int cubeRot) {
         cubeRotations[index] = Math.floorMod(cubeRot, CubeGrid.ROTATIONS);
@@ -89,8 +106,10 @@ public class SinglesStackBE extends StackBlockEntity {
      * Takes the item out of the occupied cell {@code index} and settles the visual column above it
      * downward, drawing items across block seams as needed so nothing is left unsupported.
      *
+     * @param index the local index of the cell to empty, which must be occupied
      * @param actor the player responsible for any block the extraction empties away, or null for
      *     automation
+     * @return the item taken from {@code index}
      */
     // Extraction runs on the server against a placed stack, whose level is its live ServerLevel.
     @SuppressWarnings("NullAway")
