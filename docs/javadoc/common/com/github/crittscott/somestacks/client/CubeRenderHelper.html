@@ -156,7 +156,10 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.resources.Identifier</code></div>
 <div class="col-second odd-row-color"><code><a href="#RENDER_CACHE_RELOAD_LISTENER_ID" class="member-name-link">RENDER_CACHE_RELOAD_LISTENER_ID</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The id under which the client reload listener that clears this class's render caches is
+ registered.</div>
+</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.resources.Identifier</code></div>
 <div class="col-second even-row-color"><code><a href="#STACK_CUBE_ERROR_TEXTURE" class="member-name-link">STACK_CUBE_ERROR_TEXTURE</a></code></div>
 <div class="col-last even-row-color">
@@ -164,7 +167,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.resources.Identifier</code></div>
 <div class="col-second odd-row-color"><code><a href="#STACK_CUBE_TEXTURE" class="member-name-link">STACK_CUBE_TEXTURE</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The <code>2d</code> background cube's texture, which an item's flat art is drawn on.</div>
+</div>
 <div class="col-first even-row-color"><code>static final float</code></div>
 <div class="col-second even-row-color"><code><a href="#STORAGE_CELL_RENDER_SCALE" class="member-name-link">STORAGE_CELL_RENDER_SCALE</a></code></div>
 <div class="col-last even-row-color">
@@ -240,6 +245,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="STACK_CUBE_TEXTURE">
 <h3>STACK_CUBE_TEXTURE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.Identifier</span>&nbsp;<span class="element-name">STACK_CUBE_TEXTURE</span></div>
+<div class="block">The <code>2d</code> background cube's texture, which an item's flat art is drawn on.</div>
 </section>
 </li>
 <li>
@@ -253,6 +259,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="RENDER_CACHE_RELOAD_LISTENER_ID">
 <h3>RENDER_CACHE_RELOAD_LISTENER_ID</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.Identifier</span>&nbsp;<span class="element-name">RENDER_CACHE_RELOAD_LISTENER_ID</span></div>
+<div class="block">The id under which the client reload listener that clears this class's render caches is
+ registered.</div>
 </section>
 </li>
 <li>
@@ -351,8 +359,22 @@ loadScripts(document, 'script');</script>
  itemRotation</code>'s quarter turns for that slot. Every cell is drawn with the frame light already
  extracted into <code>state</code>.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>previous</code> - the cache this call returned last frame for the same block entity, or null</dd>
+<dd><code>items</code> - the block entity's stored stacks</dd>
+<dd><code>slots</code> - how many slots of <code>items</code> to draw, from slot 0</dd>
+<dd><code>grid</code> - the block's cell layout, mapping a slot to its block-local box</dd>
+<dd><code>blockRotation</code> - the block's layout rotation, as the block entity stores it</dd>
+<dd><code>renderScale</code> - the scale from an item's unit cube to a cell, such as <a href="#CELL_RENDER_SCALE"><code>CELL_RENDER_SCALE</code></a> or <a href="#STORAGE_CELL_RENDER_SCALE"><code>STORAGE_CELL_RENDER_SCALE</code></a></dd>
+<dd><code>itemRotation</code> - gives each slot's item rotation in quarter turns about Y</dd>
+<dd><code>level</code> - the level the block entity is in; null leaves the frame empty and returns <code>
+     previous</code> unchanged</dd>
+<dd><code>blockPos</code> - the block entity's position</dd>
+<dd><code>cameraPos</code> - the camera's world position, which decides the visible <code>2d</code> faces</dd>
+<dd><code>state</code> - the render state to fill, whose light is already extracted</dd>
 <dt>Returns:</dt>
-<dd>the grid cache to hand back on the next frame.</dd>
+<dd>the grid cache to hand back on the next frame; null only when <code>level</code> and
+     <code>previous</code> are both null</dd>
 </dl>
 </section>
 </li>
@@ -363,6 +385,12 @@ loadScripts(document, 'script');</script>
  com.mojang.blaze3d.vertex.PoseStack&nbsp;pose,
  net.minecraft.client.renderer.SubmitNodeCollector&nbsp;collector)</span></div>
 <div class="block">Submits prepared cells without consulting the level or inventories.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>state</code> - the render state the last extraction filled; an empty frame submits nothing</dd>
+<dd><code>pose</code> - the block-local pose to draw the cells in</dd>
+<dd><code>collector</code> - receives this frame's geometry and models</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -374,6 +402,10 @@ loadScripts(document, 'script');</script>
  degrees of the 225-degree turn of the GUI transform vanilla's block model parent gives. The
  <code>gui</code> submission path and GUI measurement both call this, so an item is fitted at the
  angle it is drawn.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>pose</code> - the pose to turn about its current origin, where the item is drawn</dd>
+</dl>
 </section>
 </li>
 <li>

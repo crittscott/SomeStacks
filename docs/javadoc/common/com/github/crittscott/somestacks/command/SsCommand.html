@@ -142,17 +142,23 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#ALL_MODS_DISABLED" class="member-name-link">ALL_MODS_DISABLED</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Messages both this tree and the client tree in <code>ClientRenderCommands</code> send.</div>
+<div class="block">"Every loaded mod is disabled in the server config", taking no arguments.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#GEN_MODS_EMPTY" class="member-name-link">GEN_MODS_EMPTY</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">"The gen mod list is empty", with how to add to it, taking no arguments.</div>
+</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#MOD_DISABLED" class="member-name-link">MOD_DISABLED</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">"A mod is disabled in the server config", taking the namespace.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#SKIPPED_DISABLED_MODS" class="member-name-link">SKIPPED_DISABLED_MODS</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">"Skipped mods disabled in the server config", taking count and list.</div>
+</div>
 </div>
 </section>
 </li>
@@ -170,7 +176,9 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#register(com.mojang.brigadier.CommandDispatcher,net.minecraft.commands.CommandBuildContext)" class="member-name-link">register</a><wbr>(com.mojang.brigadier.CommandDispatcher&lt;net.minecraft.commands.CommandSourceStack&gt;&nbsp;dispatcher,
  net.minecraft.commands.CommandBuildContext&nbsp;buildContext)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Registers the server's <code>/ss</code> command tree.</div>
+</div>
 </div>
 </div>
 </div>
@@ -192,7 +200,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="ALL_MODS_DISABLED">
 <h3>ALL_MODS_DISABLED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">ALL_MODS_DISABLED</span></div>
-<div class="block">Messages both this tree and the client tree in <code>ClientRenderCommands</code> send.</div>
+<div class="block">"Every loaded mod is disabled in the server config", taking no arguments.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -207,6 +215,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="GEN_MODS_EMPTY">
 <h3>GEN_MODS_EMPTY</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">GEN_MODS_EMPTY</span></div>
+<div class="block">"The gen mod list is empty", with how to add to it, taking no arguments.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -221,6 +230,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MOD_DISABLED">
 <h3>MOD_DISABLED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">MOD_DISABLED</span></div>
+<div class="block">"A mod is disabled in the server config", taking the namespace.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -235,6 +245,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="SKIPPED_DISABLED_MODS">
 <h3>SKIPPED_DISABLED_MODS</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">SKIPPED_DISABLED_MODS</span></div>
+<div class="block">"Skipped mods disabled in the server config", taking count and list.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -258,6 +269,12 @@ loadScripts(document, 'script');</script>
 <h3>register</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">register</span><wbr><span class="parameters">(com.mojang.brigadier.CommandDispatcher&lt;net.minecraft.commands.CommandSourceStack&gt;&nbsp;dispatcher,
  net.minecraft.commands.CommandBuildContext&nbsp;buildContext)</span></div>
+<div class="block">Registers the server's <code>/ss</code> command tree.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>dispatcher</code> - the server command dispatcher</dd>
+<dd><code>buildContext</code> - the registry context command arguments resolve against</dd>
+</dl>
 </section>
 </li>
 </ul>

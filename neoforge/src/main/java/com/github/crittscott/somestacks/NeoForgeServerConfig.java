@@ -21,6 +21,7 @@ import javax.annotation.Nullable;
  * built from {@link ServerConfig}'s declaration of sections and settings.
  */
 public final class NeoForgeServerConfig implements ServerConfig.Backend {
+    /** The single server config backend, registered with the loader and installed as common's. */
     public static final NeoForgeServerConfig INSTANCE = new NeoForgeServerConfig();
 
     // The loader's Loading event for this server spec sets it before a running server reads
@@ -29,7 +30,10 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
     private ModConfig loadedConfig;
 
     @Nullable private volatile MinecraftServer runningServer;
+
+    /** The loader config spec built from every shared section and setting. */
     public final ModConfigSpec spec;
+
     private final Map<Setting, ModConfigSpec.ConfigValue<?>> values = new EnumMap<>(Setting.class);
 
     private NeoForgeServerConfig() {
@@ -93,6 +97,8 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
      * Mod-bus listener for the loader loading this spec's file. Records the loaded config and,
      * while a server is running with this backend installed, reapplies the policy and resyncs
      * clients on the server thread.
+     *
+     * @param event the loading event; ignored unless it carries this backend's spec
      */
     public void onLoading(ModConfigEvent.Loading event) {
         onConfigChanged(event.getConfig());
@@ -102,11 +108,18 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
      * Mod-bus listener for an edit to this spec's file. Records the reloaded config and, while a
      * server is running with this backend installed, reapplies the policy and resyncs clients on
      * the server thread.
+     *
+     * @param event the reloading event; ignored unless it carries this backend's spec
      */
     public void onReloading(ModConfigEvent.Reloading event) {
         onConfigChanged(event.getConfig());
     }
 
+    /**
+     * The file the loader read this server config from.
+     *
+     * @return the config file's full path; valid only after the loader has loaded the spec
+     */
     // A server config the loader has loaded is read from its file, so it has a full path.
     @SuppressWarnings("NullAway")
     public Path path() {

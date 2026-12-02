@@ -29,7 +29,11 @@ public final class NeoForgeNetworking {
 
     @Nullable private static BiConsumer<ConfigSyncPkt, Player> clientReceiver;
 
-    /** Installed once by {@code NeoForgeClientSetup} on the physical client. */
+    /**
+     * Installed once by {@code NeoForgeClientSetup} on the physical client.
+     *
+     * @param receiver applies a received config snapshot for the receiving client player; not null
+     */
     public static void setClientReceiver(BiConsumer<ConfigSyncPkt, Player> receiver) {
         clientReceiver = Objects.requireNonNull(receiver);
     }
@@ -37,6 +41,8 @@ public final class NeoForgeNetworking {
     /**
      * Mod-bus listener that registers the gesture-state payload to the server and the config
      * snapshot to the client under the shared protocol version.
+     *
+     * @param event the payload registration event that supplies the registrar
      */
     public static void onRegisterPayloadHandlers(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar =

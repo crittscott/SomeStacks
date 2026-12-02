@@ -46,6 +46,10 @@ public final class GameTestSupport {
     /**
      * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s item-handler
      * capability, as a hopper or pipe reaches it.
+     *
+     * @param blockEntity the stack block entity whose capability the view wraps; the check fails if
+     *     it has none
+     * @return an automation view that forwards each call to the item handler
      */
     public static GameTestScaffold.Automation automation(BlockEntity blockEntity) {
         IItemHandler handler = capability(blockEntity);
@@ -72,6 +76,12 @@ public final class GameTestSupport {
         };
     }
 
+    /**
+     * Fetches {@code blockEntity}'s item-handler capability, failing the check when it is absent.
+     *
+     * @param blockEntity the block entity to query, from no particular side
+     * @return the attached item handler, never null
+     */
     public static IItemHandler capability(BlockEntity blockEntity) {
         // LazyOptional.orElse takes null as the fallback for an absent capability, which the check
         // rejects before the handler is returned.
@@ -88,6 +98,9 @@ public final class GameTestSupport {
      * for the {@code FakePlayerFactory} Forge does not ship. Real clicks and breaks reach vanilla
      * code that writes to {@code player.connection}, so it has a connection that never sends a
      * packet.
+     *
+     * @param level the level the player belongs to
+     * @return the level's cached synthetic player, created on first use
      */
     public static ServerPlayer fakePlayer(ServerLevel level) {
         return FAKE_PLAYERS.computeIfAbsent(level, TestPlayer::new);
@@ -123,6 +136,10 @@ public final class GameTestSupport {
     /**
      * A fake-player factory that gives the player Survival abilities and resets the main hand for
      * each shared check.
+     *
+     * @param helper the GameTest helper whose level the player belongs to
+     * @return a factory that takes the main-hand stack and returns the level's synthetic player in
+     *     Survival with that stack in hand
      */
     public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

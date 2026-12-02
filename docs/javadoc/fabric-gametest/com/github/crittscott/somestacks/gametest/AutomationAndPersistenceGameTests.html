@@ -105,7 +105,10 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">AutomationAndPersistenceGameTests</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates the GameTest holder that Fabric's GameTest API instantiates from the <code>
+ fabric-gametest</code> entrypoint.</div>
+</div>
 </div>
 </section>
 </li>
@@ -232,6 +235,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;()">
 <h3>AutomationAndPersistenceGameTests</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">AutomationAndPersistenceGameTests</span>()</div>
+<div class="block">Creates the GameTest holder that Fabric's GameTest API instantiates from the <code>
+ fabric-gametest</code> entrypoint.</div>
 </section>
 </li>
 </ul>
@@ -250,6 +255,10 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">itemStorageIsAvailableFromEverySide</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">To reproduce in-game: connect sided item automation to each face of every stack type and
  verify every face exposes the same inventory.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -259,6 +268,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">singleBlockStorageAdvertisesConfiguredHeadroom</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="AutomationChecks.html#singleBlocksAdvertiseConfiguredHeadroom(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>AutomationChecks.singleBlocksAdvertiseConfiguredHeadroom(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.level.block.entity.BlockEntity, com.github.crittscott.somestacks.gametest.GameTestScaffold.Automation&gt;)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -268,6 +281,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">storageDiskSaveRoundTripsItemsRotationAndPermanence</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="AutomationAndPersistenceChecks.html#storageDiskSaveRoundTripsItemsRotationAndPermanence(net.minecraft.gametest.framework.GameTestHelper)"><code>AutomationAndPersistenceChecks.storageDiskSaveRoundTripsItemsRotationAndPermanence(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -277,6 +294,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">singlesDiskSaveRoundTripsItemsAndBothRotations</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="AutomationAndPersistenceChecks.html#singlesDiskSaveRoundTripsItemsAndBothRotations(net.minecraft.gametest.framework.GameTestHelper)"><code>AutomationAndPersistenceChecks.singlesDiskSaveRoundTripsItemsAndBothRotations(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -286,6 +307,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">barDiskSaveRoundTripsItems</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="AutomationAndPersistenceChecks.html#barDiskSaveRoundTripsItems(net.minecraft.gametest.framework.GameTestHelper)"><code>AutomationAndPersistenceChecks.barDiskSaveRoundTripsItems(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -295,6 +320,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">updateTagsCarryRenderStateAndOmitServerOnlyData</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="AutomationAndPersistenceChecks.html#updateTagsCarryRenderStateAndOmitServerOnlyData(net.minecraft.gametest.framework.GameTestHelper)"><code>AutomationAndPersistenceChecks.updateTagsCarryRenderStateAndOmitServerOnlyData(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -304,6 +333,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">updateTagOmitsContainerContentsAndBookPages</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="AutomationAndPersistenceChecks.html#updateTagOmitsContainerContentsAndBookPages(net.minecraft.gametest.framework.GameTestHelper)"><code>AutomationAndPersistenceChecks.updateTagOmitsContainerContentsAndBookPages(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -313,6 +346,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">unreadableSavedItemsAreKeptAsideOnDisk</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="AutomationAndPersistenceChecks.html#unreadableSavedItemsAreKeptAsideOnDisk(net.minecraft.gametest.framework.GameTestHelper)"><code>AutomationAndPersistenceChecks.unreadableSavedItemsAreKeptAsideOnDisk(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -322,6 +359,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setAsideItemsRecoverIntoFreeSlots</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="AutomationAndPersistenceChecks.html#setAsideItemsRecoverIntoFreeSlots(net.minecraft.gametest.framework.GameTestHelper)"><code>AutomationAndPersistenceChecks.setAsideItemsRecoverIntoFreeSlots(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -331,6 +372,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">previousReleaseSaveUpgradesOnLoad</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="AutomationAndPersistenceChecks.html#previousReleaseSaveUpgradesOnLoad(net.minecraft.gametest.framework.GameTestHelper)"><code>AutomationAndPersistenceChecks.previousReleaseSaveUpgradesOnLoad(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -340,6 +385,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">releasedSinglesFormatLoads</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="AutomationAndPersistenceChecks.html#releasedSinglesFormatLoads(net.minecraft.gametest.framework.GameTestHelper)"><code>AutomationAndPersistenceChecks.releasedSinglesFormatLoads(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -349,6 +398,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">releasedBarFormatLoads</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="AutomationAndPersistenceChecks.html#releasedBarFormatLoads(net.minecraft.gametest.framework.GameTestHelper)"><code>AutomationAndPersistenceChecks.releasedBarFormatLoads(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -358,6 +411,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">structureRotationTransformsRotatableStackFacing</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="AutomationAndPersistenceChecks.html#structureRotationTransformsRotatableStackFacing(net.minecraft.gametest.framework.GameTestHelper)"><code>AutomationAndPersistenceChecks.structureRotationTransformsRotatableStackFacing(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -367,6 +424,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">cachedShapesInvalidateWhenContentsChange</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="AutomationAndPersistenceChecks.html#cachedShapesInvalidateWhenContentsChange(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>AutomationAndPersistenceChecks.cachedShapesInvalidateWhenContentsChange(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -376,6 +437,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">reentrantStructuralEditIsRefused</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="AutomationChecks.html#reentrantStructuralEditIsRefused(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>AutomationChecks.reentrantStructuralEditIsRefused(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.level.block.entity.BlockEntity, com.github.crittscott.somestacks.gametest.GameTestScaffold.Automation&gt;)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -385,6 +450,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">simulatedInsertionDoesNotMutateAnyStack</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="AutomationChecks.html#singlesSimulationDoesNotMutateAnyStack(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>AutomationChecks.singlesSimulationDoesNotMutateAnyStack(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.level.block.entity.BlockEntity, com.github.crittscott.somestacks.gametest.GameTestScaffold.Automation&gt;)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -394,6 +463,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clientInventoryUpdatesRejectMalformedDataAtomically</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="SynchronizationChecks.html#clientInventoryUpdatesRejectMalformedDataAtomically(net.minecraft.gametest.framework.GameTestHelper)"><code>SynchronizationChecks.clientInventoryUpdatesRejectMalformedDataAtomically(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -403,6 +476,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clientSinglesUpdatesValidateRotationBeforeInventory</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="SynchronizationChecks.html#clientSinglesUpdatesValidateRotationBeforeInventory(net.minecraft.gametest.framework.GameTestHelper)"><code>SynchronizationChecks.clientSinglesUpdatesValidateRotationBeforeInventory(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 </ul>

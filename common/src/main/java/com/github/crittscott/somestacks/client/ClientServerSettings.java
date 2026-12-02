@@ -26,6 +26,9 @@ public final class ClientServerSettings {
     /**
      * Publishes a snapshot the server sent, then moves the selected placement mode off a block type
      * it disables and, when a local player exists, shows the new mode.
+     *
+     * @param snapshot the complete policy the server sent
+     * @param localPlayer the player to show a changed mode to, or null when none exists yet
      */
     public static void apply(ConfigSyncPkt snapshot, @Nullable Player localPlayer) {
         publish(snapshot);
@@ -42,6 +45,9 @@ public final class ClientServerSettings {
      * Whether the server enables a stack type. It decides only which modes the placement-mode
      * gesture may select; the server enforces the setting itself, so a stale copy here cannot
      * create a block the server has disabled.
+     *
+     * @param type the stack type to check
+     * @return whether the current policy enables {@code type}
      */
     public static boolean isBlockTypeEnabled(BlockType type) {
         ConfigSyncPkt snapshot = policy.snapshot();
@@ -52,7 +58,12 @@ public final class ClientServerSettings {
         };
     }
 
-    /** Changes a flag through the same complete publication used by received snapshots. */
+    /**
+     * Changes a flag through the same complete publication used by received snapshots.
+     *
+     * @param type the stack type whose flag changes
+     * @param enabled whether that type is now enabled
+     */
     public static void setBlockEnabled(BlockType type, boolean enabled) {
         ConfigSyncPkt previous = policy.snapshot();
         publish(
@@ -64,19 +75,40 @@ public final class ClientServerSettings {
                         previous.disabledMods()));
     }
 
+    /**
+     * The mod ids the server's gallery {@code list} form builds, in configured order.
+     *
+     * @return the namespaces, empty when the server sent none or the client is disconnected
+     */
     public static List<String> genMods() {
         return policy.snapshot().genMods();
     }
 
+    /**
+     * The mod ids whose items the server keeps out of stacks.
+     *
+     * @return the disabled namespaces, empty when the server disables none
+     */
     public static Set<String> disabledMods() {
         return policy.denied();
     }
 
+    /**
+     * Whether the server keeps a mod's items out of stacks.
+     *
+     * @param namespace the item namespace to check
+     * @return true when {@code namespace} is on the server's disabled list
+     */
     public static boolean isDisabled(String namespace) {
         return policy.denied().contains(namespace);
     }
 
-    /** Replaces authoring lists without changing the enabled stack types. */
+    /**
+     * Replaces authoring lists without changing the enabled stack types.
+     *
+     * @param genMods the mod ids the gallery {@code list} form builds
+     * @param disabledMods the mod ids whose items the server keeps out of stacks
+     */
     public static void replace(List<String> genMods, List<String> disabledMods) {
         ConfigSyncPkt previous = policy.snapshot();
         publish(
@@ -88,6 +120,10 @@ public final class ClientServerSettings {
                         disabledMods));
     }
 
+    /**
+     * Returns to the default policy, every stack type enabled and both lists empty, and restarts
+     * the client block-update diagnostic for the next connection.
+     */
     public static void clear() {
         policy = defaults();
         StackBlockEntity.resetClientUpdateDiagnostic();

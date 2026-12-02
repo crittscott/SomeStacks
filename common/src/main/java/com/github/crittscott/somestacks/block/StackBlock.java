@@ -46,12 +46,26 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
     /** Blast resistance, shared by every stack type. */
     private static final float EXPLOSION_RESISTANCE = 6.0F;
 
+    /** The light level the block emits, from 0 to the engine's maximum; 0 by default. */
     public static final IntegerProperty LIGHT_LEVEL =
             IntegerProperty.create("light", 0, LightEngine.MAX_LEVEL);
+
+    /** Whether the block holds water; false by default. */
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+
+    /**
+     * The layout rotation of Storage and Singles stacks, defaulting to north. Bar Stacks have no
+     * facing.
+     */
     public static final EnumProperty<Direction> HORIZONTAL_FACING =
             BlockStateProperties.HORIZONTAL_FACING;
 
+    /**
+     * Creates a stack block whose default state emits no light, is not waterlogged, and, except for
+     * a Bar Stack, faces north.
+     *
+     * @param properties the block properties it registers with
+     */
     // Block's constructor has already built the state definition these calls read, and each
     // subclass's type() returns a constant without reading its own state.
     @SuppressWarnings("this-escape")
@@ -66,6 +80,12 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
 
     /**
      * State shared by player placement and automatic growth, including Storage facing inheritance.
+     *
+     * @param block the stack block being placed
+     * @param level the level it is placed in
+     * @param pos the position it is placed at
+     * @return the block's default state, waterlogged when {@code pos} holds water and, for a
+     *     Storage Stack, facing as the Storage Stack below or else above it does
      */
     public static BlockState placementState(Block block, LevelReader level, BlockPos pos) {
         // Fluids are registered singletons, so identity names the registered water fluid.
@@ -94,20 +114,36 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
         return placementState(this, context.getLevel(), context.getClickedPos());
     }
 
-    /** The stack behavior registered by this block. */
+    /**
+     * The stack behavior registered by this block.
+     *
+     * @return this block's stack type
+     */
     public abstract BlockType type();
 
-    /** Shared properties for the Bar Stack's dynamic occupied shape. */
+    /**
+     * Shared properties for the Bar Stack's dynamic occupied shape.
+     *
+     * @return new properties for registering the Bar Stack block
+     */
     public static BlockBehaviour.Properties barProperties() {
         return commonProperties(MapColor.METAL).dynamicShape();
     }
 
-    /** Shared properties for the Singles Stack's dynamic occupied shape. */
+    /**
+     * Shared properties for the Singles Stack's dynamic occupied shape.
+     *
+     * @return new properties for registering the Singles Stack block
+     */
     public static BlockBehaviour.Properties singlesProperties() {
         return commonProperties(MapColor.WOOD).dynamicShape();
     }
 
-    /** Shared properties for the Storage Stack's full-block shape. */
+    /**
+     * Shared properties for the Storage Stack's full-block shape.
+     *
+     * @return new properties for registering the Storage Stack block
+     */
     public static BlockBehaviour.Properties storageProperties() {
         return commonProperties(MapColor.METAL);
     }
@@ -165,6 +201,13 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
         if (run != null) tickRun(run, pos);
     }
 
+    /**
+     * Handles the scheduled tick for the run containing the ticked block. The default publishes the
+     * run's deferred block changes and then its comparator signal.
+     *
+     * @param run the run containing the ticked block
+     * @param tickPos the position of the ticked block
+     */
     protected void tickRun(StackRun<?> run, BlockPos tickPos) {
         run.publishPending();
     }
@@ -179,6 +222,14 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
         }
     }
 
+    /**
+     * Runs after this block is placed where it was not before and the runs around it are
+     * invalidated. The default publishes the comparator signal of the runs at, below, and above
+     * {@code pos}.
+     *
+     * @param level the level the block was placed in
+     * @param pos the placed block's position
+     */
     protected void afterRunAdded(Level level, BlockPos pos) {
         StackRun.publishAround(level, pos, this::runAt);
     }
@@ -194,6 +245,13 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
         StackRun.markDirtyAt(level, pos.above(), this::runAt);
     }
 
+    /**
+     * Runs after this block is removed and the runs around it are invalidated. The default
+     * publishes the comparator signal of the runs at, below, and above {@code pos}.
+     *
+     * @param level the level the block was removed from
+     * @param pos the removed block's position
+     */
     protected void afterRunRemoved(ServerLevel level, BlockPos pos) {
         StackRun.publishAround(level, pos, this::runAt);
     }

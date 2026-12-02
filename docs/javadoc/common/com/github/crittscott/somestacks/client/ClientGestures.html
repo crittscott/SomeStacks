@@ -106,10 +106,14 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.resources.Identifier</code></div>
 <div class="col-second even-row-color"><code><a href="#KEY_CATEGORY_ID" class="member-name-link">KEY_CATEGORY_ID</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Id of the controls-screen key category holding this mod's key bindings.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#STACK_MODE_KEY_TRANSLATION_KEY" class="member-name-link">STACK_MODE_KEY_TRANSLATION_KEY</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Translation key naming the stack-mode key binding in the controls screen.</div>
+</div>
 </div>
 </section>
 </li>
@@ -126,7 +130,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="../util/StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#currentMode()" class="member-name-link">currentMode</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The placement mode the player has selected on this client.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#cycleMode()" class="member-name-link">cycleMode</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -135,7 +141,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#displayModeMessage(net.minecraft.world.entity.player.Player)" class="member-name-link">displayModeMessage</a><wbr>(net.minecraft.world.entity.player.Player&nbsp;player)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Shows the selected mode in the player's action bar.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isEmptyMainHandAirClick(net.minecraft.world.entity.player.Player,net.minecraft.world.phys.HitResult)" class="member-name-link">isEmptyMainHandAirClick</a><wbr>(net.minecraft.world.entity.player.Player&nbsp;player,
  net.minecraft.world.phys.HitResult&nbsp;hit)</code></div>
@@ -198,6 +206,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="STACK_MODE_KEY_TRANSLATION_KEY">
 <h3>STACK_MODE_KEY_TRANSLATION_KEY</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">STACK_MODE_KEY_TRANSLATION_KEY</span></div>
+<div class="block">Translation key naming the stack-mode key binding in the controls screen.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -212,6 +221,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="KEY_CATEGORY_ID">
 <h3>KEY_CATEGORY_ID</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.Identifier</span>&nbsp;<span class="element-name">KEY_CATEGORY_ID</span></div>
+<div class="block">Id of the controls-screen key category holding this mod's key bindings.</div>
 </section>
 </li>
 </ul>
@@ -229,12 +239,23 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.network.protocol.common.custom.CustomPacketPayload&gt;</span>&nbsp;<span class="element-name">setSender</span><wbr><span class="parameters">(@Nullable
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.network.protocol.common.custom.CustomPacketPayload&gt;&nbsp;sender)</span></div>
 <div class="block">Replaces the loader sender and returns its predecessor; null detaches the sender.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>sender</code> - sends a payload to the server, or null to detach</dd>
+<dt>Returns:</dt>
+<dd>the sender installed before this call, or null if none was</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="currentMode()">
 <h3>currentMode</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="../util/StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></span>&nbsp;<span class="element-name">currentMode</span>()</div>
+<div class="block">The placement mode the player has selected on this client.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the selected mode</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -250,6 +271,11 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="displayModeMessage(net.minecraft.world.entity.player.Player)">
 <h3>displayModeMessage</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">displayModeMessage</span><wbr><span class="parameters">(net.minecraft.world.entity.player.Player&nbsp;player)</span></div>
+<div class="block">Shows the selected mode in the player's action bar.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the local player to show it to</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -269,6 +295,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">syncState</span><wbr><span class="parameters">(boolean&nbsp;modifierDown)</span></div>
 <div class="block">Sends only state that changed since the last interaction on this connection, through the
  sender the loader's client initializer installed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>modifierDown</code> - whether the stack-mode modifier key is held now</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -287,7 +317,19 @@ loadScripts(document, 'script');</script>
  <a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;clicked,
  boolean&nbsp;hittingBlock,
  boolean&nbsp;modifier)</span></div>
-<div class="block">Recognizes client intent and performs the client-owned air-cycle action.</div>
+<div class="block">Recognizes client intent and performs the client-owned air-cycle action. A cycle also sends
+ the new mode and shows it to the player.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the local player clicking</dd>
+<dd><code>hand</code> - the hand the click uses; only the main hand makes a gesture</dd>
+<dd><code>clicked</code> - the Some Stacks block type under the crosshair, or null when the target is not
+     one or there is no block target</dd>
+<dd><code>hittingBlock</code> - whether the click targets a block rather than air</dd>
+<dd><code>modifier</code> - whether the stack-mode modifier key is held</dd>
+<dt>Returns:</dt>
+<dd>the recognized gesture, <a href="../util/StackGesture.html#NONE"><code>StackGesture.NONE</code></a> when the click is not one</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -297,6 +339,13 @@ loadScripts(document, 'script');</script>
  @Nullable
  net.minecraft.world.phys.HitResult&nbsp;hit)</span></div>
 <div class="block">Whether an input is the main-hand air click used for empty-hand placement-mode cycling.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the local player clicking</dd>
+<dd><code>hit</code> - the crosshair hit, or null when there is none</dd>
+<dt>Returns:</dt>
+<dd>true when the main hand is empty and the hit is a miss</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -305,6 +354,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isHittingBlock</span><wbr><span class="parameters">(@Nullable
  net.minecraft.world.phys.HitResult&nbsp;hit)</span></div>
 <div class="block">Classifies the loader's current crosshair hit without consulting the client singleton.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>hit</code> - the crosshair hit, or null when there is none</dd>
+<dt>Returns:</dt>
+<dd>true when the hit targets a block</dd>
+</dl>
 </section>
 </li>
 </ul>

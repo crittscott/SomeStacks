@@ -150,7 +150,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.resources.Identifier</code></div>
 <div class="col-second odd-row-color"><code><a href="#RELOAD_LISTENER_ID" class="member-name-link">RELOAD_LISTENER_ID</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The id this class is registered under as a client resource reload listener.</div>
+</div>
 </div>
 </section>
 </li>
@@ -163,7 +165,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">ItemRenderOverrides</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates the reload listener each loader registers with the client resources.</div>
+</div>
 </div>
 </section>
 </li>
@@ -251,6 +255,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="RELOAD_LISTENER_ID">
 <h3>RELOAD_LISTENER_ID</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.Identifier</span>&nbsp;<span class="element-name">RELOAD_LISTENER_ID</span></div>
+<div class="block">The id this class is registered under as a client resource reload listener.</div>
 </section>
 </li>
 <li>
@@ -272,6 +277,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;()">
 <h3>ItemRenderOverrides</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">ItemRenderOverrides</span>()</div>
+<div class="block">Creates the reload listener each loader registers with the client resources. The override
+ layers are static, so every instance reads and writes the same data.</div>
 </section>
 </li>
 </ul>
@@ -300,6 +307,10 @@ loadScripts(document, 'script');</script>
 <div class="block">The namespaces represented in the item registry, in id order. Client resource reloads run
  after item registration, so a bundled override file outside this set covers nothing the
  client can render, and a dump of a namespace outside it has nothing to write.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a new sorted set of the item registry's namespaces</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -320,6 +331,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">putUser</span><wbr><span class="parameters">(net.minecraft.resources.Identifier&nbsp;itemId,
  <a href="../renderconfig/ItemRenderConfig.html" title="class in com.github.crittscott.somestacks.renderconfig">ItemRenderConfig</a>&nbsp;config)</span></div>
 <div class="block">Changes one in-memory user override; <a href="#writeUserFile()"><code>writeUserFile()</code></a> persists the layer.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>itemId</code> - the item to override</dd>
+<dd><code>config</code> - its new user override, replacing any earlier one</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -328,6 +344,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="annotations">@Nullable
 </span><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="../renderconfig/ItemRenderConfig.html" title="class in com.github.crittscott.somestacks.renderconfig">ItemRenderConfig</a></span>&nbsp;<span class="element-name">userOverride</span><wbr><span class="parameters">(net.minecraft.resources.Identifier&nbsp;itemId)</span></div>
 <div class="block">The user's own override for one item, or null when the user layer has none.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>itemId</code> - the item to look up</dd>
+<dt>Returns:</dt>
+<dd>its user override, or null when the user layer has none</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -335,6 +357,11 @@ loadScripts(document, 'script');</script>
 <h3>removeUser</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">removeUser</span><wbr><span class="parameters">(net.minecraft.resources.Identifier&nbsp;itemId)</span></div>
 <div class="block">Removes one in-memory user override; <a href="#writeUserFile()"><code>writeUserFile()</code></a> persists the layer.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>itemId</code> - the item whose user override is removed; nothing changes in the layer when it
+     has none, but the item still counts as edited this session</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -346,6 +373,8 @@ loadScripts(document, 'script');</script>
  owns the presentation: only a missing mode is measured, because scale and offset mean
  different things from one mode to the next; missing scale and offset take plain defaults.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack to resolve; only its item matters, and the profile is cached per item</dd>
 <dt>Returns:</dt>
 <dd>the complete profile, or null for an empty stack.</dd>
 </dl>
@@ -362,6 +391,10 @@ loadScripts(document, 'script');</script>
 
  <p>A file that could not be read is read again first, and is not written while it stays
  unreadable, so a typo in a hand-edited file never costs the player its contents.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>whether the file was written, with the message reporting the outcome</dd>
+</dl>
 </section>
 </li>
 <li>

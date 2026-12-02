@@ -138,7 +138,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.resources.Identifier</code></div>
 <div class="col-second even-row-color"><code><a href="#RELOAD_LISTENER_ID" class="member-name-link">RELOAD_LISTENER_ID</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The id this store is registered under as a client resource reload listener.</div>
+</div>
 </div>
 </section>
 </li>
@@ -151,7 +153,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">BarTextureStore</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates the reload listener each loader registers with the client resources.</div>
+</div>
 </div>
 </section>
 </li>
@@ -207,6 +211,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="RELOAD_LISTENER_ID">
 <h3>RELOAD_LISTENER_ID</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.Identifier</span>&nbsp;<span class="element-name">RELOAD_LISTENER_ID</span></div>
+<div class="block">The id this store is registered under as a client resource reload listener.</div>
 </section>
 </li>
 </ul>
@@ -221,6 +226,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;()">
 <h3>BarTextureStore</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">BarTextureStore</span>()</div>
+<div class="block">Creates the reload listener each loader registers with the client resources. The mapping
+ tables are static, so every instance reads and writes the same data.</div>
 </section>
 </li>
 </ul>
@@ -261,6 +268,12 @@ loadScripts(document, 'script');</script>
 <div class="block">Resolves an explicit bar mapping or the default texture. Automatic tints are derived and
  cached on first render, when reloaded item models and atlas sprites are ready. Empty stacks
  use the fallback mapping.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the item whose bar is drawn; may be empty</dd>
+<dt>Returns:</dt>
+<dd>the mapping to draw with, never null and never with automatic tint pending</dd>
+</dl>
 </section>
 </li>
 </ul>

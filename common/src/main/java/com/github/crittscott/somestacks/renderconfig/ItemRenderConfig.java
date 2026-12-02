@@ -13,9 +13,15 @@ import javax.annotation.Nullable;
  * item's presentation, so fields it omits take plain defaults ({@link
  * OverrideJsonCodec#DEFAULT_SCALE} and {@link RenderOffset#ZERO}) rather than measured values. An
  * omitted mode is the sole exception and is measured.
+ *
+ * @param mode how the item is drawn, or null to use the measured mode
+ * @param scale the item's scale within its cell, or null for {@link
+ *     OverrideJsonCodec#DEFAULT_SCALE}
+ * @param offset the item's offset within its cell, or null for {@link RenderOffset#ZERO}
  */
 public record ItemRenderConfig(
         @Nullable RenderMode mode, @Nullable Float scale, @Nullable RenderOffset offset) {
+    /** Encodes a render mode as its string id; decoding an unknown id fails. */
     public static final Codec<RenderMode> MODE_CODEC =
             Codec.STRING.comapFlatMap(
                     id -> {
@@ -26,6 +32,7 @@ public record ItemRenderConfig(
                     },
                     RenderMode::getId);
 
+    /** Encodes a scale as a number; decoding rejects values outside the scale bounds. */
     public static final Codec<Float> SCALE_CODEC =
             Codec.floatRange(OverrideJsonCodec.MIN_SCALE, OverrideJsonCodec.MAX_SCALE);
 

@@ -21,6 +21,7 @@ import javax.annotation.Nullable;
  * built from {@link ServerConfig}'s declaration of sections and settings.
  */
 public final class ForgeServerConfig implements ServerConfig.Backend {
+    /** The single backend, whose spec the mod entry point registers and installs. */
     public static final ForgeServerConfig INSTANCE = new ForgeServerConfig();
 
     // The loader's Loading event for this server spec sets it before a running server reads
@@ -29,7 +30,10 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
     private ModConfig loadedConfig;
 
     @Nullable private volatile MinecraftServer runningServer;
+
+    /** The Forge config spec built from {@link ServerConfig}'s sections and settings. */
     public final ForgeConfigSpec spec;
+
     private final Map<Setting, ForgeConfigSpec.ConfigValue<?>> values =
             new EnumMap<>(Setting.class);
 
@@ -93,6 +97,8 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
      * Mod-bus listener for the loader loading this spec's file. Records the loaded config and,
      * while a server is running with this backend installed, reapplies the policy and resyncs
      * clients on the server thread.
+     *
+     * @param event the loading event; ignored unless it carries this backend's spec
      */
     public void onLoading(ModConfigEvent.Loading event) {
         onConfigChanged(event.getConfig());
@@ -102,11 +108,18 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
      * Mod-bus listener for an edit to this spec's file. Records the reloaded config and, while a
      * server is running with this backend installed, reapplies the policy and resyncs clients on
      * the server thread.
+     *
+     * @param event the reloading event; ignored unless it carries this backend's spec
      */
     public void onReloading(ModConfigEvent.Reloading event) {
         onConfigChanged(event.getConfig());
     }
 
+    /**
+     * Returns the file the loader loaded this spec from.
+     *
+     * @return the full path of the loaded server config file
+     */
     public Path path() {
         return loadedConfig.getFullPath();
     }

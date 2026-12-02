@@ -153,6 +153,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">broadcastConfig</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server,
  <a href="network/ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&nbsp;packet)</span></div>
 <div class="block">Sends one packet object to every connected player through the loader's broadcast.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>server</code> - the running server whose players receive the packet</dd>
+<dd><code>packet</code> - the config snapshot to send</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -160,6 +165,10 @@ loadScripts(document, 'script');</script>
 <h3>configFolder</h3>
 <div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name">configFolder</span>()</div>
 <div class="block">The game's config directory.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the loader's config directory path</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -167,6 +176,12 @@ loadScripts(document, 'script');</script>
 <h3>modVersion</h3>
 <div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">modVersion</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</span></div>
 <div class="block">The loaded version of the mod with this namespace, or "unknown" when none is loaded.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>namespace</code> - the mod ID to look up</dd>
+<dt>Returns:</dt>
+<dd>the mod's version string, or <code>"unknown"</code> when no such mod is loaded</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -175,6 +190,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">sendConfig</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  <a href="network/ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&nbsp;packet)</span></div>
 <div class="block">Sends one config packet to one player on the loader's play channel.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the connected player to receive the packet</dd>
+<dd><code>packet</code> - the config snapshot to send</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -182,6 +202,10 @@ loadScripts(document, 'script');</script>
 <h3>editAuthority</h3>
 <div class="member-signature"><span class="return-type"><a href="server/EditAuthority.html" title="interface in com.github.crittscott.somestacks.server">EditAuthority</a></span>&nbsp;<span class="element-name">editAuthority</span>()</div>
 <div class="block">The loader's placement, removal, and protection queries for world edits.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the loader's edit authority</dd>
+</dl>
 </section>
 </li>
 </ul>

@@ -25,6 +25,12 @@ import javax.annotation.Nullable;
 public final class TomlPolicyFile {
     private final Path file;
 
+    /**
+     * Creates a handle on one TOML policy file; nothing is read or written until a method is
+     * called.
+     *
+     * @param file the TOML file's path, which need not exist yet
+     */
     public TomlPolicyFile(Path file) {
         this.file = file;
     }
@@ -73,7 +79,8 @@ public final class TomlPolicyFile {
     /**
      * Writes documented defaults when the file is absent, so an admin finds every field explained.
      *
-     * @return whether the file was absent
+     * @param defaults the settings to write when the file is absent
+     * @return whether the file was absent, even when writing the defaults failed
      */
     public boolean createIfMissing(Settings defaults) {
         if (Files.exists(file)) return false;
@@ -102,7 +109,14 @@ public final class TomlPolicyFile {
         return fallback;
     }
 
-    /** A missing file is created with defaults; a syntax error uses the complete default policy. */
+    /**
+     * A missing file is created with defaults; a syntax error uses the complete default policy.
+     *
+     * @param defaults the settings that replace a missing or unreadable file and supply each
+     *     malformed field
+     * @return the file's policy, with malformed fields replaced by defaults and out-of-range
+     *     numbers clamped, or {@code defaults} when the file was missing or unreadable
+     */
     public Settings read(Settings defaults) {
         if (createIfMissing(defaults)) return defaults;
         try {
@@ -148,7 +162,12 @@ public final class TomlPolicyFile {
         return null;
     }
 
-    /** Writes every field with its explanation and, for bounded numbers, its range. */
+    /**
+     * Writes every field with its explanation and, for bounded numbers, its range.
+     *
+     * @param settings the policy values to write
+     * @return whether the file was written; false when it could not be, after logging a warning
+     */
     public boolean write(Settings settings) {
         try {
             Files.createDirectories(file.toAbsolutePath().getParent());

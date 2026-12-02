@@ -20,11 +20,14 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
  * and presentation state it is responsible for.
  */
 public final class AutomationAndPersistenceGameTests {
+    /** Creates a holder instance; the tests themselves are static methods. */
     public AutomationAndPersistenceGameTests() {}
 
     /**
      * To reproduce in-game: connect sided item automation to each face of every stack type and
      * verify every face exposes the same inventory.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void itemCapabilityIsAvailableFromEverySide(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
@@ -54,7 +57,11 @@ public final class AutomationAndPersistenceGameTests {
         helper.succeed();
     }
 
-    /** See {@link AutomationChecks#singleBlocksAdvertiseConfiguredHeadroom}. */
+    /**
+     * See {@link AutomationChecks#singleBlocksAdvertiseConfiguredHeadroom}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     public static void singleBlockCapabilitiesAdvertiseConfiguredHeadroom(GameTestHelper helper) {
         AutomationChecks.singleBlocksAdvertiseConfiguredHeadroom(
                 helper, GameTestSupport::automation);
@@ -63,6 +70,8 @@ public final class AutomationAndPersistenceGameTests {
     /**
      * See {@link
      * AutomationAndPersistenceChecks#storageDiskSaveRoundTripsItemsRotationAndPermanence}.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void storageDiskSaveRoundTripsItemsRotationAndPermanence(GameTestHelper helper) {
         AutomationAndPersistenceChecks.storageDiskSaveRoundTripsItemsRotationAndPermanence(helper);
@@ -70,83 +79,137 @@ public final class AutomationAndPersistenceGameTests {
 
     /**
      * See {@link AutomationAndPersistenceChecks#singlesDiskSaveRoundTripsItemsAndBothRotations}.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void singlesDiskSaveRoundTripsItemsAndBothRotations(GameTestHelper helper) {
         AutomationAndPersistenceChecks.singlesDiskSaveRoundTripsItemsAndBothRotations(helper);
     }
 
-    /** See {@link AutomationAndPersistenceChecks#barDiskSaveRoundTripsItems}. */
+    /**
+     * See {@link AutomationAndPersistenceChecks#barDiskSaveRoundTripsItems}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     public static void barDiskSaveRoundTripsItems(GameTestHelper helper) {
         AutomationAndPersistenceChecks.barDiskSaveRoundTripsItems(helper);
     }
 
     /**
      * See {@link AutomationAndPersistenceChecks#updateTagsCarryRenderStateAndOmitServerOnlyData}.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void updateTagsCarryRenderStateAndOmitServerOnlyData(GameTestHelper helper) {
         AutomationAndPersistenceChecks.updateTagsCarryRenderStateAndOmitServerOnlyData(helper);
     }
 
-    /** See {@link AutomationAndPersistenceChecks#updateTagOmitsContainerContentsAndBookPages}. */
+    /**
+     * See {@link AutomationAndPersistenceChecks#updateTagOmitsContainerContentsAndBookPages}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     public static void updateTagOmitsContainerContentsAndBookPages(GameTestHelper helper) {
         AutomationAndPersistenceChecks.updateTagOmitsContainerContentsAndBookPages(helper);
     }
 
-    /** See {@link AutomationAndPersistenceChecks#unreadableSavedItemsAreKeptAsideOnDisk}. */
+    /**
+     * See {@link AutomationAndPersistenceChecks#unreadableSavedItemsAreKeptAsideOnDisk}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     public static void unreadableSavedItemsAreKeptAsideOnDisk(GameTestHelper helper) {
         AutomationAndPersistenceChecks.unreadableSavedItemsAreKeptAsideOnDisk(helper);
     }
 
-    /** See {@link AutomationAndPersistenceChecks#setAsideItemsRecoverIntoFreeSlots}. */
+    /**
+     * See {@link AutomationAndPersistenceChecks#setAsideItemsRecoverIntoFreeSlots}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     public static void setAsideItemsRecoverIntoFreeSlots(GameTestHelper helper) {
         AutomationAndPersistenceChecks.setAsideItemsRecoverIntoFreeSlots(helper);
     }
 
-    /** See {@link AutomationAndPersistenceChecks#previousReleaseSaveUpgradesOnLoad}. */
+    /**
+     * See {@link AutomationAndPersistenceChecks#previousReleaseSaveUpgradesOnLoad}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     public static void previousReleaseSaveUpgradesOnLoad(GameTestHelper helper) {
         AutomationAndPersistenceChecks.previousReleaseSaveUpgradesOnLoad(helper);
     }
 
-    /** See {@link AutomationAndPersistenceChecks#releasedSinglesFormatLoads}. */
+    /**
+     * See {@link AutomationAndPersistenceChecks#releasedSinglesFormatLoads}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     public static void releasedSinglesFormatLoads(GameTestHelper helper) {
         AutomationAndPersistenceChecks.releasedSinglesFormatLoads(helper);
     }
 
-    /** See {@link AutomationAndPersistenceChecks#releasedBarFormatLoads}. */
+    /**
+     * See {@link AutomationAndPersistenceChecks#releasedBarFormatLoads}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     public static void releasedBarFormatLoads(GameTestHelper helper) {
         AutomationAndPersistenceChecks.releasedBarFormatLoads(helper);
     }
 
     /**
      * See {@link AutomationAndPersistenceChecks#structureRotationTransformsRotatableStackFacing}.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void structureRotationTransformsRotatableStackFacing(GameTestHelper helper) {
         AutomationAndPersistenceChecks.structureRotationTransformsRotatableStackFacing(helper);
     }
 
-    /** See {@link AutomationAndPersistenceChecks#cachedShapesInvalidateWhenContentsChange}. */
+    /**
+     * See {@link AutomationAndPersistenceChecks#cachedShapesInvalidateWhenContentsChange}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     public static void cachedShapesInvalidateWhenContentsChange(GameTestHelper helper) {
         AutomationAndPersistenceChecks.cachedShapesInvalidateWhenContentsChange(
                 helper, GameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link AutomationChecks#reentrantStructuralEditIsRefused}. */
+    /**
+     * See {@link AutomationChecks#reentrantStructuralEditIsRefused}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     public static void reentrantStructuralEditIsRefused(GameTestHelper helper) {
         AutomationChecks.reentrantStructuralEditIsRefused(helper, GameTestSupport::automation);
     }
 
-    /** See {@link AutomationChecks#singlesSimulationDoesNotMutateAnyStack}. */
+    /**
+     * See {@link AutomationChecks#singlesSimulationDoesNotMutateAnyStack}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     public static void capabilitySimulationDoesNotMutateAnyStack(GameTestHelper helper) {
         AutomationChecks.singlesSimulationDoesNotMutateAnyStack(
                 helper, GameTestSupport::automation);
     }
 
-    /** See {@link SynchronizationChecks#clientInventoryUpdatesRejectMalformedDataAtomically}. */
+    /**
+     * See {@link SynchronizationChecks#clientInventoryUpdatesRejectMalformedDataAtomically}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     public static void clientInventoryUpdatesRejectMalformedDataAtomically(GameTestHelper helper) {
         SynchronizationChecks.clientInventoryUpdatesRejectMalformedDataAtomically(helper);
     }
 
-    /** See {@link SynchronizationChecks#clientSinglesUpdatesValidateRotationBeforeInventory}. */
+    /**
+     * See {@link SynchronizationChecks#clientSinglesUpdatesValidateRotationBeforeInventory}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     public static void clientSinglesUpdatesValidateRotationBeforeInventory(GameTestHelper helper) {
         SynchronizationChecks.clientSinglesUpdatesValidateRotationBeforeInventory(helper);
     }

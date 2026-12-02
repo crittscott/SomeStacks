@@ -27,6 +27,11 @@ public class BarStackBlock extends ShapedStackBlock {
         return BlockType.BAR_STACK;
     }
 
+    /**
+     * Creates the Bar Stack block.
+     *
+     * @param props the block properties it registers with
+     */
     public BarStackBlock(Properties props) {
         super(props);
     }

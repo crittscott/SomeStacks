@@ -165,6 +165,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Positions visible to automation, numbered from the bottom block upward. Below the height
  limit this includes one block of headroom; insertion still decides whether growth is
  currently possible.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the number of advertised positions</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -174,6 +178,12 @@ loadScripts(document, 'script');</script>
 <div class="block">The current stack in a run position, or empty for headroom or an invalid position. The result
  is the live stored object: callers must not modify it, and must copy it before keeping or
  editing it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the flat run position</dd>
+<dt>Returns:</dt>
+<dd>the live stack at <code>slot</code>, or an empty stack</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -186,6 +196,14 @@ loadScripts(document, 'script');</script>
  position held what <code>contents</code> reports for it. Transaction adapters pass their staged
  view so that one transaction's earlier changes count; whether the run can grow into headroom
  is always read from the live world.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the advertised position to insert at</dd>
+<dd><code>stack</code> - the items offered; not modified</dd>
+<dd><code>contents</code> - the contents to assume at each run position</dd>
+<dt>Returns:</dt>
+<dd>how many items of <code>stack</code> would be accepted, from 0 to its count</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -197,6 +215,14 @@ loadScripts(document, 'script');</script>
 <div class="block">Returns how many items the named advertised position accepts. When <code>simulate</code> is true,
  reports the same answer without changing the run or growing it. A committed insertion may
  keep <code>stack</code> itself as the stored object, so the caller must give it up or pass a copy.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the advertised position to insert at</dd>
+<dd><code>stack</code> - the items offered</dd>
+<dd><code>simulate</code> - true to report the answer without changing the run</dd>
+<dt>Returns:</dt>
+<dd>how many items of <code>stack</code> were, or would be, accepted</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -208,6 +234,14 @@ loadScripts(document, 'script');</script>
 <div class="block">Extracts up to <code>amount</code> from the named current position, or only reports the result
  when <code>simulate</code> is true. Structural runs perform their normal gravity or backfill on a
  committed extraction. The returned stack belongs to the caller.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the run position to extract from</dd>
+<dd><code>amount</code> - the most items to extract</dd>
+<dd><code>simulate</code> - true to report the result without changing the run</dd>
+<dt>Returns:</dt>
+<dd>the items extracted, or that would be; empty when none can be</dd>
+</dl>
 </section>
 </li>
 <li>

@@ -9,6 +9,12 @@ import javax.annotation.Nonnull;
 public final class RunItemHandler implements IItemHandler {
     private final StackBlockEntity blockEntity;
 
+    /**
+     * Creates the view for one attached stack block entity.
+     *
+     * @param blockEntity the stack block entity the capability is attached to, whose run this view
+     *     reads and edits
+     */
     public RunItemHandler(StackBlockEntity blockEntity) {
         this.blockEntity = blockEntity;
     }

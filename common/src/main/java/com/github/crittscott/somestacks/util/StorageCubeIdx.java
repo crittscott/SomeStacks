@@ -16,6 +16,7 @@ public final class StorageCubeIdx {
     /** Cell width in model pixels, shared by targeting and rendering. */
     public static final double CELL_PIXELS = 4.5;
 
+    /** The Storage Stack's 3 x 3 x 3 cell grid, giving each cell's box at any layout rotation. */
     public static final CubeGrid GRID = new CubeGrid(3, CELL_PIXELS, 1, 6, 11);
 
     /** Cells along one axis of the grid. */

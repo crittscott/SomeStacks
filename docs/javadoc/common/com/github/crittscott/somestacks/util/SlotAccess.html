@@ -136,6 +136,10 @@ loadScripts(document, 'script');</script>
 <h3>getSlots</h3>
 <div class="member-signature"><span class="return-type">int</span>&nbsp;<span class="element-name">getSlots</span>()</div>
 <div class="block">The number of slots, indexed <code>[0, getSlots())</code>.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the slot count</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -146,6 +150,12 @@ loadScripts(document, 'script');</script>
 <div class="block">The stack in <code>slot</code>, or <code>ItemStack.EMPTY</code> if the slot is empty; never null. The
  result is the live stored object: callers must not modify it, and must copy it before keeping
  or editing it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index, from 0 to <code>getSlots() - 1</code></dd>
+<dt>Returns:</dt>
+<dd>the stored stack, or <code>ItemStack.EMPTY</code></dd>
+</dl>
 </section>
 </li>
 </ul>

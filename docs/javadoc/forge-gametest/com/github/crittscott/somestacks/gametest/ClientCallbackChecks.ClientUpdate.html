@@ -114,7 +114,10 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#load(com.github.crittscott.somestacks.block.StackBlockEntity,net.minecraft.nbt.CompoundTag,boolean)" class="member-name-link">load</a><wbr>(com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;blockEntity,
  net.minecraft.nbt.CompoundTag&nbsp;tag,
  boolean&nbsp;initial)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Feeds <code>tag</code> to <code>blockEntity</code> through the loader's native client update
+ handling.</div>
+</div>
 </div>
 </div>
 </div>
@@ -135,6 +138,15 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">load</span><wbr><span class="parameters">(com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;blockEntity,
  net.minecraft.nbt.CompoundTag&nbsp;tag,
  boolean&nbsp;initial)</span></div>
+<div class="block">Feeds <code>tag</code> to <code>blockEntity</code> through the loader's native client update
+ handling.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockEntity</code> - the client-side stack block entity receiving the update</dd>
+<dd><code>tag</code> - the update data, valid or malformed</dd>
+<dd><code>initial</code> - true for the initial chunk-load data, false for a later block entity
+     update packet</dd>
+</dl>
 </section>
 </li>
 </ul>

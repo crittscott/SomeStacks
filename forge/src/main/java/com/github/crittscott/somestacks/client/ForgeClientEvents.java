@@ -38,7 +38,11 @@ public final class ForgeClientEvents {
                 payload -> ForgeNetworking.CHANNEL.send(payload, PacketDistributor.SERVER.noArg()));
     }
 
-    /** Registers the client-side {@code /ss} subcommands. */
+    /**
+     * Registers the client-side {@code /ss} subcommands.
+     *
+     * @param event the client command registration event, whose dispatcher receives the commands
+     */
     @SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
         ClientRenderCommands.register(
@@ -59,6 +63,8 @@ public final class ForgeClientEvents {
     /**
      * Classifies an empty-hand air click and syncs gesture state. {@code HIGHEST}, like the item
      * click, so the gesture sees the click before any other mod's listener.
+     *
+     * @param evt the empty-hand air click event
      */
     @SubscribeEvent(priority = Priority.HIGHEST)
     public static void onRightClickEmpty(PlayerInteractEvent.RightClickEmpty evt) {
@@ -78,6 +84,10 @@ public final class ForgeClientEvents {
      * Classifies an air click with a held item, syncs gesture state, and cancels the item use when
      * the gesture claims the click. {@code HIGHEST}, so another mod's listener does not use the
      * item before a claiming gesture cancels it.
+     *
+     * @param evt the held-item air click event
+     * @return true to cancel the event because the gesture claims the click; false on the logical
+     *     server, when the crosshair is on a block, or when the gesture leaves the item use alone
      */
     @SubscribeEvent(priority = Priority.HIGHEST)
     public static boolean onRightClickItem(PlayerInteractEvent.RightClickItem evt) {
@@ -100,6 +110,8 @@ public final class ForgeClientEvents {
      * cancels, because the vanilla block-use packet that follows still carries the action to the
      * server. Forge's event bus does not deliver a canceled event to later listeners, so this runs
      * apart from {@link #onRightClick}, first and without cancelling.
+     *
+     * @param evt the block click event, acted on only on the logical client
      */
     @SubscribeEvent(priority = Priority.HIGHEST)
     public static void onRightClickSync(PlayerInteractEvent.RightClickBlock evt) {
@@ -111,6 +123,10 @@ public final class ForgeClientEvents {
     /**
      * Runs last, as the server listener and Fabric's gesture phase do, so a listener that handles
      * the click earlier keeps it.
+     *
+     * @param evt the block click event, acted on only on the logical client
+     * @return true to cancel the event after denying the block and item use because the gesture
+     *     claims the click; false on the logical server or when the gesture leaves the click alone
      */
     @SubscribeEvent(priority = Priority.LOWEST)
     public static boolean onRightClick(PlayerInteractEvent.RightClickBlock evt) {

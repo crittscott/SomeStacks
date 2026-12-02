@@ -36,7 +36,10 @@ public final class OverrideJsonCodec {
     /** Inclusive scale bounds shared by authored overrides and automatic measurement. */
     public static final float MAX_SCALE = 20.0f;
 
+    /** Inclusive lower offset bound in cell widths. */
     public static final float MIN_OFFSET = -1.0f;
+
+    /** Inclusive lower scale bound shared by authored overrides and automatic measurement. */
     public static final float MIN_SCALE = 0.01f;
 
     private OverrideJsonCodec() {}
@@ -46,11 +49,21 @@ public final class OverrideJsonCodec {
      * a partly malformed one. {@code malformed} holds, verbatim and under its original key, every
      * entry with a key, value, or field that could not be used, so that a writer of a player's own
      * file can put it back unchanged.
+     *
+     * @param entries the usable entries by item id
+     * @param malformed the unusable entries' original JSON by original key
      */
     public record Document(
             Map<Identifier, ItemRenderConfig> entries, Map<String, JsonElement> malformed) {}
 
-    /** Whether a value is finite and within the inclusive bounds. */
+    /**
+     * Whether a value is finite and within the inclusive bounds.
+     *
+     * @param value the value to check
+     * @param min the inclusive lower bound
+     * @param max the inclusive upper bound
+     * @return true when the value is finite and between the bounds
+     */
     public static boolean inRange(float value, float min, float max) {
         return Float.isFinite(value) && value >= min && value <= max;
     }
@@ -58,6 +71,9 @@ public final class OverrideJsonCodec {
     /**
      * Applies the file-format bounds to an override, dropping invalid fields. Serialization may
      * receive measured data rather than parsed data, so it validates through here.
+     *
+     * @param config the override to check
+     * @return a copy of the override with an out-of-range scale or offset set to null
      */
     public static ItemRenderConfig sanitize(ItemRenderConfig config) {
         Float scale = config.scale();
@@ -76,7 +92,13 @@ public final class OverrideJsonCodec {
         return new ItemRenderConfig(config.mode(), scale, offset);
     }
 
-    /** Parses every entry, logging malformed entries and fields with the source and item key. */
+    /**
+     * Parses every entry, logging malformed entries and fields with the source and item key.
+     *
+     * @param root the document's top-level JSON object, keyed by item id
+     * @param sourceName the document's name for log messages
+     * @return the usable entries and the malformed ones
+     */
     public static Document parse(JsonObject root, String sourceName) {
         Map<Identifier, ItemRenderConfig> entries = new TreeMap<>();
         Map<String, JsonElement> malformed = new TreeMap<>();
@@ -153,7 +175,12 @@ public final class OverrideJsonCodec {
         return new Document(entries, malformed);
     }
 
-    /** Serializes entries sorted by item id for stable files. */
+    /**
+     * Serializes entries sorted by item id for stable files.
+     *
+     * @param map the overrides to write, by item id
+     * @return a JSON object keyed by item id, each value holding the entry's sanitized fields
+     */
     public static JsonObject toJson(Map<Identifier, ItemRenderConfig> map) {
         JsonObject root = new JsonObject();
         new TreeMap<>(map)

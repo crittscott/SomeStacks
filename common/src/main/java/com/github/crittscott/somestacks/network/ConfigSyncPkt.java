@@ -14,7 +14,17 @@ import net.minecraft.resources.Identifier;
 import java.util.LinkedHashSet;
 import java.util.List;
 
-/** Complete client policy snapshot, sent by every loader as one bounded play payload. */
+/**
+ * Complete client policy snapshot, sent by every loader as one bounded play payload.
+ *
+ * @param enableStorage whether the server allows placing Storage stacks
+ * @param enableSingles whether the server allows placing Singles stacks
+ * @param enableBar whether the server allows placing Bar stacks
+ * @param genMods the distinct mod namespaces the gallery's list form builds, at most {@link
+ *     #MAX_NAMESPACES}
+ * @param disabledMods the distinct mod namespaces whose items may not go into stacks, at most
+ *     {@link #MAX_NAMESPACES}
+ */
 public record ConfigSyncPkt(
         boolean enableStorage,
         boolean enableSingles,
@@ -25,9 +35,14 @@ public record ConfigSyncPkt(
     /** ASCII namespaces: both lists together encode to at most about 130 KiB. */
     public static final int MAX_NAMESPACES = 256;
 
+    /** The longest namespace, in characters, either list may carry. */
     public static final int MAX_NAMESPACE_LENGTH = 256;
+
+    /** The payload type, identifying this packet on the mod's config sync channel. */
     public static final Type<ConfigSyncPkt> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "config_sync"));
+
+    /** Encodes and decodes the snapshot, rejecting lists longer than {@link #MAX_NAMESPACES}. */
     public static final StreamCodec<RegistryFriendlyByteBuf, ConfigSyncPkt> STREAM_CODEC =
             StreamCodec.composite(
                     ByteBufCodecs.BOOL,
@@ -44,6 +59,12 @@ public record ConfigSyncPkt(
                     ConfigSyncPkt::disabledMods,
                     ConfigSyncPkt::new);
 
+    /**
+     * Validates both namespace lists and keeps immutable copies.
+     *
+     * @throws DecoderException when a list is too long or holds an empty, overlong, invalid, or
+     *     duplicate namespace
+     */
     public ConfigSyncPkt {
         genMods = validated(genMods);
         disabledMods = validated(disabledMods);
@@ -64,7 +85,13 @@ public record ConfigSyncPkt(
         return List.copyOf(namespaces);
     }
 
-    /** Normalizes the published policy into the client snapshot. */
+    /**
+     * Normalizes the published policy into the client snapshot.
+     *
+     * @param settings the server policy to publish
+     * @return the snapshot of the client-facing values, with namespaces normalized, deduplicated,
+     *     and invalid or over-limit entries dropped
+     */
     public static ConfigSyncPkt fromSettings(ServerConfig.Settings settings) {
         return new ConfigSyncPkt(
                 settings.enableStorageStackBlock(),

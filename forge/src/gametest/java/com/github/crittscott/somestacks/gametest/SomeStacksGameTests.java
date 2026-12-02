@@ -11,7 +11,9 @@ import java.util.function.Consumer;
 /** Development-only test functions; datapack test instances supply their structure and timing. */
 @Mod(SomeStacksGameTests.MOD_ID)
 public final class SomeStacksGameTests {
+    /** The test mod's id, under which Forge loads this class and its client registrations. */
     public static final String MOD_ID = "somestacks_gametest";
+
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "somestacks");
 
@@ -462,6 +464,12 @@ public final class SomeStacksGameTests {
                 () -> StoragePileGameTests::storedLightIsPerOccupiedSlotAndCapped);
     }
 
+    /**
+     * Subscribes the test function register to the mod bus, so the tests above are registered under
+     * the {@code somestacks} namespace.
+     *
+     * @param context the loading context Forge supplies to the test mod, which provides the mod bus
+     */
     public SomeStacksGameTests(FMLJavaModLoadingContext context) {
         TEST_FUNCTIONS.register(context.getModBusGroup());
     }

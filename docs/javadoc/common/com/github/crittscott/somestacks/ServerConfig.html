@@ -151,13 +151,19 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color"><code>static final int</code></div>
 <div class="col-second odd-row-color"><code><a href="#DEFAULT_GALLERY_PERMISSION_LEVEL" class="member-name-link">DEFAULT_GALLERY_PERMISSION_LEVEL</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Default gallery permission level: the index of vanilla's admin check.</div>
+</div>
 <div class="col-first even-row-color"><code>static final int</code></div>
 <div class="col-second even-row-color"><code><a href="#DEFAULT_GALLERY_PLACEMENTS_PER_TICK" class="member-name-link">DEFAULT_GALLERY_PLACEMENTS_PER_TICK</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Default number of stacks a render gallery places per server tick.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final int</code></div>
 <div class="col-second odd-row-color"><code><a href="#DEFAULT_MAX_PILE_HEIGHT" class="member-name-link">DEFAULT_MAX_PILE_HEIGHT</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Default tallest run of one stack type, in blocks.</div>
+</div>
 <div class="col-first even-row-color"><code>static final int</code></div>
 <div class="col-second even-row-color"><code><a href="#MAX_GALLERY_PERMISSION_LEVEL" class="member-name-link">MAX_GALLERY_PERMISSION_LEVEL</a></code></div>
 <div class="col-last even-row-color">
@@ -165,22 +171,34 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color"><code>static final int</code></div>
 <div class="col-second odd-row-color"><code><a href="#MAX_NAMESPACE_ENTRIES" class="member-name-link">MAX_NAMESPACE_ENTRIES</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Most distinct namespaces accepted in <code>disable_mods</code> or <code>gen_mods</code>.</div>
+</div>
 <div class="col-first even-row-color"><code>static final int</code></div>
 <div class="col-second even-row-color"><code><a href="#MAX_NAMESPACE_LENGTH" class="member-name-link">MAX_NAMESPACE_LENGTH</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Longest namespace accepted in <code>disable_mods</code> or <code>gen_mods</code>, in characters.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final int</code></div>
 <div class="col-second odd-row-color"><code><a href="#MAX_PILE_HEIGHT_LIMIT" class="member-name-link">MAX_PILE_HEIGHT_LIMIT</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Largest accepted <code>piles.max_pile_height</code>, in blocks.</div>
+</div>
 <div class="col-first even-row-color"><code>static final int</code></div>
 <div class="col-second even-row-color"><code><a href="#MIN_GALLERY_PERMISSION_LEVEL" class="member-name-link">MIN_GALLERY_PERMISSION_LEVEL</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Lowest gallery permission level, which lets everyone run the gallery commands.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final int</code></div>
 <div class="col-second odd-row-color"><code><a href="#MIN_GALLERY_PLACEMENTS_PER_TICK" class="member-name-link">MIN_GALLERY_PLACEMENTS_PER_TICK</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Smallest accepted <code>render_gallery.placements_per_tick</code>.</div>
+</div>
 <div class="col-first even-row-color"><code>static final int</code></div>
 <div class="col-second even-row-color"><code><a href="#MIN_PILE_HEIGHT" class="member-name-link">MIN_PILE_HEIGHT</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Smallest accepted <code>piles.max_pile_height</code>, in blocks.</div>
+</div>
 </div>
 </section>
 </li>
@@ -213,10 +231,16 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#bakeServerLists()" class="member-name-link">bakeServerLists</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Rebuilds the admission lookup sets from the current <code>disable_mods</code> and <code>
+ disable_items</code> lists.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#defaults()" class="member-name-link">defaults</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The built-in policy: default pile height and gallery limits, every stack type enabled,
+ galleries off, the default barred items, and empty namespace and generation lists.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.server.permissions.PermissionCheck</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#galleryPermission()" class="member-name-link">galleryPermission</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -296,6 +320,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="DEFAULT_MAX_PILE_HEIGHT">
 <h3>DEFAULT_MAX_PILE_HEIGHT</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">DEFAULT_MAX_PILE_HEIGHT</span></div>
+<div class="block">Default tallest run of one stack type, in blocks.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -310,6 +335,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MIN_PILE_HEIGHT">
 <h3>MIN_PILE_HEIGHT</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MIN_PILE_HEIGHT</span></div>
+<div class="block">Smallest accepted <code>piles.max_pile_height</code>, in blocks.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -324,6 +350,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MAX_PILE_HEIGHT_LIMIT">
 <h3>MAX_PILE_HEIGHT_LIMIT</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MAX_PILE_HEIGHT_LIMIT</span></div>
+<div class="block">Largest accepted <code>piles.max_pile_height</code>, in blocks.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -338,6 +365,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="DEFAULT_GALLERY_PLACEMENTS_PER_TICK">
 <h3>DEFAULT_GALLERY_PLACEMENTS_PER_TICK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">DEFAULT_GALLERY_PLACEMENTS_PER_TICK</span></div>
+<div class="block">Default number of stacks a render gallery places per server tick.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -352,6 +380,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MIN_GALLERY_PLACEMENTS_PER_TICK">
 <h3>MIN_GALLERY_PLACEMENTS_PER_TICK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MIN_GALLERY_PLACEMENTS_PER_TICK</span></div>
+<div class="block">Smallest accepted <code>render_gallery.placements_per_tick</code>.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -366,12 +395,14 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="DEFAULT_GALLERY_PERMISSION_LEVEL">
 <h3>DEFAULT_GALLERY_PERMISSION_LEVEL</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">DEFAULT_GALLERY_PERMISSION_LEVEL</span></div>
+<div class="block">Default gallery permission level: the index of vanilla's admin check.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="MIN_GALLERY_PERMISSION_LEVEL">
 <h3>MIN_GALLERY_PERMISSION_LEVEL</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MIN_GALLERY_PERMISSION_LEVEL</span></div>
+<div class="block">Lowest gallery permission level, which lets everyone run the gallery commands.</div>
 </section>
 </li>
 <li>
@@ -398,6 +429,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MAX_NAMESPACE_LENGTH">
 <h3>MAX_NAMESPACE_LENGTH</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MAX_NAMESPACE_LENGTH</span></div>
+<div class="block">Longest namespace accepted in <code>disable_mods</code> or <code>gen_mods</code>, in characters.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -412,6 +444,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MAX_NAMESPACE_ENTRIES">
 <h3>MAX_NAMESPACE_ENTRIES</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MAX_NAMESPACE_ENTRIES</span></div>
+<div class="block">Most distinct namespaces accepted in <code>disable_mods</code> or <code>gen_mods</code>.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -436,6 +469,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">install</span><wbr><span class="parameters">(<a href="ServerConfig.Backend.html" title="interface in com.github.crittscott.somestacks">ServerConfig.Backend</a>&nbsp;implementation)</span></div>
 <div class="block">Installs loader persistence; each loader entry point calls this once, before any server
  starts. Does not load or apply policy.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>implementation</code> - the loader's persistence backend</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -443,6 +480,10 @@ loadScripts(document, 'script');</script>
 <h3>backend</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ServerConfig.Backend.html" title="interface in com.github.crittscott.somestacks">ServerConfig.Backend</a></span>&nbsp;<span class="element-name">backend</span>()</div>
 <div class="block">Installed loader persistence.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the backend passed to <a href="#install(com.github.crittscott.somestacks.ServerConfig.Backend)"><code>install(com.github.crittscott.somestacks.ServerConfig.Backend)</code></a></dd>
+</dl>
 </section>
 </li>
 <li>
@@ -450,6 +491,10 @@ loadScripts(document, 'script');</script>
 <h3>settings</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></span>&nbsp;<span class="element-name">settings</span>()</div>
 <div class="block">Current immutable in-memory policy.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the policy last applied</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -457,13 +502,26 @@ loadScripts(document, 'script');</script>
 <h3>apply</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">apply</span><wbr><span class="parameters">(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;policy)</span></div>
 <div class="block">Validates namespace lists and rebuilds admission sets; does not save or synchronize clients.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>policy</code> - the policy to make current; its namespace lists are normalized, malformed
+     entries dropped</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - when a namespace list holds an overlong namespace or too
+     many entries</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="loadFor(net.minecraft.server.MinecraftServer)">
 <h3>loadFor</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">loadFor</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server)</span></div>
-<div class="block">Loads and applies this world's policy using the installed backend before world activity.</div>
+<div class="block">Loads and applies this world's policy using the installed backend before world activity.
+ Defaults stay in effect when the loaded policy is rejected.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>server</code> - the server whose world is starting</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -472,6 +530,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">reload</span>()</div>
 <div class="block">Refreshes policy without saving or sending packets; rejected namespaces preserve active
  policy.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true if the reloaded policy was applied; false if it was rejected and the previous
+     policy kept</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -479,12 +542,22 @@ loadScripts(document, 'script');</script>
 <h3>save</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">save</span>()</div>
 <div class="block">Persists policy through the installed backend; false means persistence failed.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true if the current policy was saved</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="defaults()">
 <h3>defaults</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></span>&nbsp;<span class="element-name">defaults</span>()</div>
+<div class="block">The built-in policy: default pile height and gallery limits, every stack type enabled,
+ galleries off, the default barred items, and empty namespace and generation lists.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a new default policy</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -492,6 +565,10 @@ loadScripts(document, 'script');</script>
 <h3>galleryPermission</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.server.permissions.PermissionCheck</span>&nbsp;<span class="element-name">galleryPermission</span>()</div>
 <div class="block">The vanilla permission check the configured gallery permission level names.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the check a source must pass to run the gallery commands</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -499,12 +576,21 @@ loadScripts(document, 'script');</script>
 <h3>normalizeNamespace</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">normalizeNamespace</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</span></div>
 <div class="block">Canonical spelling for configured item namespaces.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>namespace</code> - a namespace as written in the policy or a command</dd>
+<dt>Returns:</dt>
+<dd><code>namespace</code> trimmed and lowercased; empty if it was blank</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="bakeServerLists()">
 <h3>bakeServerLists</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">bakeServerLists</span>()</div>
+<div class="block">Rebuilds the admission lookup sets from the current <code>disable_mods</code> and <code>
+ disable_items</code> lists. Blank namespaces are skipped and malformed item ids are logged and
+ skipped.</div>
 </section>
 </li>
 <li>
@@ -512,6 +598,12 @@ loadScripts(document, 'script');</script>
 <h3>isValidNamespace</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isValidNamespace</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</span></div>
 <div class="block">Validates namespace syntax using the platform's public identifier parser.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>namespace</code> - an already normalized namespace</dd>
+<dt>Returns:</dt>
+<dd>true if <code>namespace</code> is non-empty and forms a valid identifier namespace</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -521,6 +613,10 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</span></div>
 <div class="block">Adds an entry to one of the server's text lists, re-bakes the lookup sets, and saves.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>list</code> - the list to add to</dd>
+<dd><code>entry</code> - the namespace or item id to add; namespaces are normalized first, and a
+     case-insensitive duplicate is not added</dd>
 <dt>Returns:</dt>
 <dd>whether the entry was added; false when the list already contains it. A failed save
      does not change the result.</dd>
@@ -536,6 +632,9 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</span></div>
 <div class="block">Removes an entry from one of the server's text lists, re-bakes the lookup sets, and saves.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>list</code> - the list to remove from</dd>
+<dd><code>entry</code> - the entry to remove, matched ignoring case</dd>
 <dt>Returns:</dt>
 <dd>whether an entry was removed; false when the list does not contain it</dd>
 </dl>
@@ -546,6 +645,12 @@ loadScripts(document, 'script');</script>
 <h3>isModDisabled</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isModDisabled</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</span></div>
 <div class="block">Whether items from <code>namespace</code>, in any case, are barred from stacks.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>namespace</code> - an item's namespace</dd>
+<dt>Returns:</dt>
+<dd>true if the namespace is in <code>disable_mods</code></dd>
+</dl>
 </section>
 </li>
 <li>
@@ -553,6 +658,12 @@ loadScripts(document, 'script');</script>
 <h3>isItemDisabled</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isItemDisabled</span><wbr><span class="parameters">(net.minecraft.resources.Identifier&nbsp;itemId)</span></div>
 <div class="block">Whether the item registered as <code>itemId</code> is barred from stacks.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>itemId</code> - the item's registry id</dd>
+<dt>Returns:</dt>
+<dd>true if the item is in <code>disable_items</code></dd>
+</dl>
 </section>
 </li>
 </ul>

@@ -213,6 +213,10 @@ loadScripts(document, 'script');</script>
 <div class="block">The bottom layer stands on the world, while an unsupported higher cell rejects a deposit. To
  reproduce in-game: aim at an empty bottom cell and deposit, then aim at a higher cell with
  nothing beneath it. Only the bottom deposit succeeds.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -221,6 +225,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">upperCellUsesTheCellImmediatelyBelow</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">A Singles item is supported by the cell directly beneath it. To reproduce in-game: deposit
  into a bottom cell, then the same visual column one layer higher. Both items remain stacked.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -230,6 +238,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Support across a block seam follows visual columns despite different block rotations. To
  reproduce in-game: rotate two stacked Singles blocks differently, fill a top cell of the
  lower block, then deposit into the visually aligned bottom cell above. The deposit succeeds.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -240,6 +252,11 @@ loadScripts(document, 'script');</script>
 <div class="block">Extraction shifts only the aimed visual column down one layer and carries item rotations. To
  reproduce in-game: make a three-item vertical Singles column, rotate the upper two items, and
  extract the bottom item. The other two descend with their orientations unchanged.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - makes the loader's test player, holding the given stack in its main hand</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -255,6 +272,11 @@ loadScripts(document, 'script');</script>
  <p>To reproduce in-game: store an item in Singles, change the ingot list so Singles would now
  reject it, place another item below it, and extract the lower item. The newly rejected stored
  item moves down rather than being lost.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - makes the loader's test player, holding the given stack in its main hand</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -268,6 +290,11 @@ loadScripts(document, 'script');</script>
  <p>To reproduce in-game: store an item in the bottom cell of an upper Singles block, change
  the ingot list so Singles rejects it, and extract the aligned top item below. The stored item
  crosses the seam rather than being lost.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - makes the loader's test player, holding the given stack in its main hand</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -278,6 +305,11 @@ loadScripts(document, 'script');</script>
 <div class="block">Singles gravity shifts occupied cells exactly one layer and does not compact a preexisting
  gap. To reproduce in-game: use automation to leave a gap between two items in one column,
  then extract the bottom item. The gap remains and the upper item descends only one layer.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - makes the loader's test player, holding the given stack in its main hand</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -289,6 +321,11 @@ loadScripts(document, 'script');</script>
  reproduce in-game: rotate two stacked Singles blocks differently, put items across one visual
  seam column, rotate the upper item, and extract the lower item. The upper item crosses the
  seam with its item rotation intact and its emptied block disappears.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - makes the loader's test player, holding the given stack in its main hand</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -298,6 +335,10 @@ loadScripts(document, 'script');</script>
 <div class="block">A deposit ray stops at the last empty cell before an occupied cell. To reproduce in-game:
  place an item deeper in a Singles row and aim through the empty cells toward it. The new item
  occupies the empty cell immediately in front of the stored item.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -307,6 +348,10 @@ loadScripts(document, 'script');</script>
 <div class="block">An unobstructed deposit ray selects its farthest supported cell. To reproduce in-game: aim
  through an entirely empty supported Singles row and deposit. The item appears in the farthest
  cell on that ray.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -317,6 +362,10 @@ loadScripts(document, 'script');</script>
  block through the new gap. To reproduce in-game: put one distinct item in the same column of
  each block in a three-block Singles run and break the middle block. Its item drops and the
  upper item stays in the upper block.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -328,6 +377,10 @@ loadScripts(document, 'script');</script>
 
  <p>To reproduce in-game: compare an empty Singles column, the same column with one item, and
  a full column. Their comparator outputs are 0, at least 1, and 15 respectively.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -337,6 +390,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Every block in a Singles column reports the same whole-column fill. To reproduce in-game:
  make a two-block column with one block's cells full and the other empty, then place
  comparators against both blocks. Both report the half-full value.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -349,6 +406,10 @@ loadScripts(document, 'script');</script>
  <p>To reproduce in-game: fill the lower half of a two-block Singles column, read its
  comparator, then remove the empty upper block. The lower block's output rises from half full
  to full.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 </ul>

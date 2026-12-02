@@ -71,11 +71,18 @@ public final class SsCommand {
     private static final String ARG_ITEM = ClientRenderCommandSyntax.ARG_ITEM;
     private static final String ARG_MODID = ClientRenderCommandSyntax.ARG_MODID;
 
-    /** Messages both this tree and the client tree in {@code ClientRenderCommands} send. */
+    // Messages both this tree and the client tree in ClientRenderCommands send.
+
+    /** "Every loaded mod is disabled in the server config", taking no arguments. */
     public static final String ALL_MODS_DISABLED = "somestacks.command.all_mods_disabled";
 
+    /** "The gen mod list is empty", with how to add to it, taking no arguments. */
     public static final String GEN_MODS_EMPTY = "somestacks.command.gen_mods_empty";
+
+    /** "A mod is disabled in the server config", taking the namespace. */
     public static final String MOD_DISABLED = "somestacks.command.mod_disabled";
+
+    /** "Skipped mods disabled in the server config", taking count and list. */
     public static final String SKIPPED_DISABLED_MODS = "somestacks.command.skipped.disabled_mods";
 
     /**
@@ -92,6 +99,12 @@ public final class SsCommand {
     private SsCommand() {}
 
     // spotless:off
+    /**
+     * Registers the server's {@code /ss} command tree.
+     *
+     * @param dispatcher the server command dispatcher
+     * @param buildContext the registry context command arguments resolve against
+     */
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher,
                                 CommandBuildContext buildContext) {
         dispatcher.register(
@@ -237,9 +250,17 @@ public final class SsCommand {
     /**
      * Entries a bulk form left out for one reason. {@code key} is a whole sentence taking the count
      * and the comma-separated entries.
+     *
+     * @param key the translation key of the sentence reporting these skips
+     * @param entries the entries left out, in the order reported; empty when none were
      */
     public record Skips(String key, List<String> entries) {
-        /** Sends one sentence for each reason that left anything out. */
+        /**
+         * Sends one sentence for each reason that left anything out.
+         *
+         * @param skips each reason with the entries it left out; reasons with none send nothing
+         * @param send delivers one message to the player
+         */
         public static void report(List<Skips> skips, Consumer<Component> send) {
             for (Skips skip : skips) {
                 if (!skip.entries().isEmpty()) {

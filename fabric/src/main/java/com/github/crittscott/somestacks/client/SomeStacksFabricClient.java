@@ -16,6 +16,12 @@ import net.minecraft.network.chat.Component;
  * callbacks, and the client {@code /ss} subcommands with pass-through of the server's forms.
  */
 public final class SomeStacksFabricClient implements ClientModInitializer {
+    /**
+     * Creates the client entry point that Fabric Loader instantiates from the {@code client}
+     * entrypoint.
+     */
+    public SomeStacksFabricClient() {}
+
     @Override
     public void onInitializeClient() {
         FabricClientRendering.init();

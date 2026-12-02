@@ -204,6 +204,14 @@ loadScripts(document, 'script');</script>
 <div class="block">Resolves the column containing <code>pos</code>, or <code>null</code> when that position holds no
  Singles Stack. Client-side levels never resolve a column: its bounds come from the server
  config.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level to look in; only a server level resolves a column</dd>
+<dd><code>pos</code> - any block position in the column</dd>
+<dt>Returns:</dt>
+<dd>the column holding <code>pos</code>, or <code>null</code> on the client or when <code>pos</code>
+     holds no Singles Stack</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -224,6 +232,8 @@ loadScripts(document, 'script');</script>
  by the time the walk arrives there.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the advertised position to insert at</dd>
+<dd><code>stack</code> - the items offered</dd>
 <dd><code>simulate</code> - when true, nothing is placed</dd>
 <dt>Returns:</dt>
 <dd>how many items were, or would be, taken from <code>stack</code></dd>
@@ -243,6 +253,14 @@ loadScripts(document, 'script');</script>
 
  <p>A cell in the block above the column is checked against the block growth would put there —
  unrotated as a player's own placement is — and against the side-effect-free checks in <code>canGrow(VoxelShape)</code>. A simulation therefore cannot promise a cell the commit would refuse.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the advertised position to insert at</dd>
+<dd><code>stack</code> - the items offered; not modified</dd>
+<dd><code>contents</code> - the contents to assume at each run position</dd>
+<dt>Returns:</dt>
+<dd>how many items of <code>stack</code> would be accepted, from 0 to its count</dd>
+</dl>
 </section>
 </li>
 <li>

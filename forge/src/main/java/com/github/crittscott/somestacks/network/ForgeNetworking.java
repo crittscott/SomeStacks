@@ -21,6 +21,7 @@ import net.minecraftforge.network.SimpleChannel;
 public final class ForgeNetworking {
     private ForgeNetworking() {}
 
+    /** The mod's network channel, carrying the gesture-state and config-sync payloads. */
     // init() builds it from the mod constructor, before any packet is sent or received.
     @SuppressWarnings("NullAway.Init")
     public static SimpleChannel CHANNEL;

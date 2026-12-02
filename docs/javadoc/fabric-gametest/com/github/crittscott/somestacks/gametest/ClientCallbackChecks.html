@@ -175,6 +175,17 @@ loadScripts(document, 'script');</script>
  initial/subsequent updates through each loader's native client entry point on scratch
  entities, checking inventory and inherited components. Ordinary clients cannot reproduce
  malformed wire data through player actions.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>modifierDown</code> - whether the Stack Modifier key is held; the checks refuse to run while it
+     is</dd>
+<dd><code>callback</code> - invokes the loader's local use-block callback for a hand and the aimed hit</dd>
+<dd><code>update</code> - feeds a block entity update through the loader's native client entry point</dd>
+<dd><code>loaderChecks</code> - the loader's own additional checks, run against the aimed hit</dd>
+<dt>Returns:</dt>
+<dd>1 when every check passed, or 0 when a check failed or the client was not set up for
+     the run; either way a message reports the outcome to the player</dd>
+</dl>
 </section>
 </li>
 </ul>

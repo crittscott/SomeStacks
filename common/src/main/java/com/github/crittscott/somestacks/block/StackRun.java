@@ -26,9 +26,17 @@ import javax.annotation.Nullable;
  * Mechanics shared by every maximal vertical run of one stack type, including the one gate on
  * growing a run one block taller. Concrete runs retain their distinct insertion, extraction,
  * settlement, and collapse rules, and what a grown block must hold clear.
+ *
+ * @param <BE> the block entity type of the run's blocks
  */
 public abstract class StackRun<BE extends StackBlockEntity> implements StackRunItemAccess {
+    /** The server level the run is in. */
     protected final ServerLevel level;
+
+    /**
+     * The run's block entities, from the bottom block upward; nonempty when resolved, but removing
+     * emptied top blocks can leave it empty.
+     */
     protected final List<BE> blocks;
 
     private final Block block;
@@ -49,7 +57,11 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
         }
     }
 
-    /** Coalesces automation permission queries without caching collision or staged support. */
+    /**
+     * Coalesces automation permission queries without caching collision or staged support.
+     *
+     * @return a query scope to close when the bulk query ends; scopes may nest
+     */
     public final GrowthQuery growthQuery() {
         return new GrowthQuery();
     }
@@ -60,6 +72,9 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
      * height, replaceability, and {@link WorldEdits#mayPlace} for the space above, checked against
      * {@code actor} or, when null, the automation identity. Player authority is always queried
      * afresh; automation's is shared within one {@link GrowthQuery}.
+     *
+     * @param actor the player the growth would be attributed to, or null for automation
+     * @return true if those checks allow growing the run by one block
      */
     protected final boolean canGrowBlock(@Nullable ServerPlayer actor) {
         if (!isBelowMaximumHeight() || !type.isEnabled()) return false;
@@ -76,7 +91,14 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
         return allowed;
     }
 
-    /** Creates a server-only run over a nonempty bottom-to-top list of same-type block entities. */
+    /**
+     * Creates a server-only run over a nonempty bottom-to-top list of same-type block entities.
+     *
+     * @param level the server level the run is in
+     * @param blocks the run's block entities, bottom first; the run keeps and may extend this list
+     * @param slotsPerBlock the number of local slots in each block
+     * @param type the stack type of every block in the run
+     */
     // cacheRun only stores the reference; members hand it out after construction returns, on the
     // same server thread.
     @SuppressWarnings("this-escape")
@@ -91,7 +113,15 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
         }
     }
 
-    /** Walks the maximal run containing {@code pos}, from its bottom block upward. */
+    /**
+     * Walks the maximal run containing {@code pos}, from its bottom block upward.
+     *
+     * @param <BE> the block entity type of the run's blocks
+     * @param level the level to walk
+     * @param pos a position in the run
+     * @param blockEntityClass the block entity class that marks a run member
+     * @return the run's block entities, bottom first; empty when {@code pos} is not a member
+     */
     protected static <BE extends StackBlockEntity> List<BE> resolveBlocks(
             ServerLevel level, BlockPos pos, Class<BE> blockEntityClass) {
         BlockPos base = pos;
@@ -108,7 +138,13 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
         return blocks;
     }
 
-    /** Invalidates every cached same-type run a structural change at the position could alter. */
+    /**
+     * Invalidates every cached same-type run a structural change at the position could alter.
+     *
+     * @param level the level the change happened in
+     * @param pos the position that changed
+     * @param block the stack block whose runs are invalidated
+     */
     protected static void invalidateAround(Level level, BlockPos pos, Block block) {
         invalidateRun(level, pos, Direction.UP, block);
         invalidateRun(level, pos.above(), Direction.UP, block);
@@ -128,6 +164,12 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
     /**
      * Installs checked headroom; subclasses retain collision rules and batching policy. Returns
      * null when the placement is refused.
+     *
+     * @param actor the player the placement is attributed to, or null for automation
+     * @param finalCollision the new block's block-local collision shape once its placement is
+     *     complete
+     * @param entityClass the block entity class of the new block
+     * @return the new top block's entity, now part of this run, or null when refused
      */
     @Nullable
     protected final BE growBlock(
@@ -145,7 +187,12 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
         return grown;
     }
 
-    /** Removes only empty top blocks, stopping at a kept block or a permission refusal. */
+    /**
+     * Removes only empty top blocks, stopping at a kept block or a permission refusal.
+     *
+     * @param actor the player the removals are attributed to, or null for automation
+     * @param keep selects empty blocks that must stay, which stops the trim
+     */
     protected final void trimEmptyTop(@Nullable ServerPlayer actor, Predicate<BE> keep) {
         int remaining = blocks.size();
         while (remaining > 0) {
@@ -161,6 +208,11 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
     /**
      * Resolves and schedules a run's deferred pass; a null resolution, including client use, does
      * nothing.
+     *
+     * @param <R> the run type {@code resolver} returns
+     * @param level the level to look in
+     * @param pos a position in the run
+     * @param resolver finds the run at a position, or returns null
      */
     protected static <R extends StackRunItemAccess> void markDirtyAt(
             Level level, BlockPos pos, BiFunction<Level, BlockPos, R> resolver) {
@@ -174,6 +226,11 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
      * Publishes comparator changes for runs at and beside a structural edit after cache
      * invalidation. Null resolutions are ignored; this does not publish inventories or settle
      * Storage.
+     *
+     * @param <R> the run type {@code resolver} returns
+     * @param level the level the edit happened in
+     * @param pos the edited position; the runs at, below, and above it are published
+     * @param resolver finds the run at a position, or returns null
      */
     protected static <R extends StackRun<?>> void publishAround(
             Level level, BlockPos pos, BiFunction<Level, BlockPos, R> resolver) {
@@ -195,6 +252,11 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
      * form, counting the runs both below and above it, must fit the configured maximum. Testing the
      * whole resulting column rather than one neighboring run is what stops a block placed into the
      * gap between two runs from joining them into an over-tall one.
+     *
+     * @param level the level to place in
+     * @param pos the position the new block would occupy
+     * @param type the stack type of the new block
+     * @return true if the resulting column would be no taller than the configured maximum
      */
     public static boolean columnHasRoomFor(Level level, BlockPos pos, BlockType type) {
         Block block = type.getBlock();
@@ -214,27 +276,47 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
         return length;
     }
 
-    /** The member that owns the loader's shared transaction journal. */
+    /**
+     * The member that owns the loader's shared transaction journal.
+     *
+     * @return the bottom block's entity
+     */
     public final BE baseBlockEntity() {
         return blocks.get(0);
     }
 
-    /** Bottom block position of this resolved run. */
+    /**
+     * Bottom block position of this resolved run.
+     *
+     * @return the bottom block's position
+     */
     public final BlockPos basePos() {
         return blocks.get(0).getBlockPos();
     }
 
-    /** Top existing block position, excluding advertised headroom. */
+    /**
+     * Top existing block position, excluding advertised headroom.
+     *
+     * @return the top block's position
+     */
     protected final BlockPos topPos() {
         return blocks.get(blocks.size() - 1).getBlockPos();
     }
 
-    /** Number of existing blocks in this resolved run. */
+    /**
+     * Number of existing blocks in this resolved run.
+     *
+     * @return the run's height, in blocks
+     */
     public final int height() {
         return blocks.size();
     }
 
-    /** Existing slot count; valid stored flat slots satisfy {@code 0 <= slot < totalSlots()}. */
+    /**
+     * Existing slot count; valid stored flat slots satisfy {@code 0 <= slot < totalSlots()}.
+     *
+     * @return the height times the slots per block
+     */
     public final int totalSlots() {
         return blocks.size() * slotsPerBlock;
     }
@@ -260,22 +342,39 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
 
     /**
      * Owning block for a validated stored flat slot; headroom and invalid indices are not accepted.
+     *
+     * @param flatSlot a run slot in {@code [0, totalSlots())}
+     * @return the block entity holding that slot
      */
     protected final BE blockOf(int flatSlot) {
         return blocks.get(flatSlot / slotsPerBlock);
     }
 
-    /** Mutable local storage for a validated stored flat slot. */
+    /**
+     * Mutable local storage for a validated stored flat slot.
+     *
+     * @param flatSlot a run slot in {@code [0, totalSlots())}
+     * @return the storage of the block holding that slot
+     */
     protected final StackItemStorage handlerOf(int flatSlot) {
         return blockOf(flatSlot).getItems();
     }
 
-    /** Local index for a validated stored flat slot, with blocks ordered from the base upward. */
+    /**
+     * Local index for a validated stored flat slot, with blocks ordered from the base upward.
+     *
+     * @param flatSlot a run slot in {@code [0, totalSlots())}
+     * @return the slot's index within its block
+     */
     protected final int localSlot(int flatSlot) {
         return flatSlot % slotsPerBlock;
     }
 
-    /** Whole-run fill computed from each block's maintained local contribution. */
+    /**
+     * Whole-run fill computed from each block's maintained local contribution.
+     *
+     * @return the run's fill fraction, from 0 when empty to 1 when full
+     */
     public final double fillLevel() {
         double sum = 0.0;
         for (BE blockEntity : blocks) {
@@ -288,6 +387,8 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
 
     /**
      * Vanilla-style run-wide comparator strength: zero when empty, otherwise floor(fill * 14) + 1.
+     *
+     * @return the comparator signal, from 0 to 15
      */
     public final int comparatorSignal() {
         double fill = fillLevel();
@@ -326,7 +427,11 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
         }
     }
 
-    /** Publishes changed local contents and derived light, returning whether anything changed. */
+    /**
+     * Publishes changed local contents and derived light, returning whether anything changed.
+     *
+     * @return true if any block had pending changes to publish
+     */
     protected final boolean publishPendingBlocks() {
         boolean published = false;
         for (BE blockEntity : blocks) {

@@ -16,19 +16,42 @@ import javax.annotation.Nullable;
 public final class PlatformServices {
     /** All required services supplied together by the selected loader. */
     public interface Backend {
-        /** Sends one packet object to every connected player through the loader's broadcast. */
+        /**
+         * Sends one packet object to every connected player through the loader's broadcast.
+         *
+         * @param server the running server whose players receive the packet
+         * @param packet the config snapshot to send
+         */
         void broadcastConfig(MinecraftServer server, ConfigSyncPkt packet);
 
-        /** The game's config directory. */
+        /**
+         * The game's config directory.
+         *
+         * @return the loader's config directory path
+         */
         Path configFolder();
 
-        /** The loaded version of the mod with this namespace, or "unknown" when none is loaded. */
+        /**
+         * The loaded version of the mod with this namespace, or "unknown" when none is loaded.
+         *
+         * @param namespace the mod ID to look up
+         * @return the mod's version string, or {@code "unknown"} when no such mod is loaded
+         */
         String modVersion(String namespace);
 
-        /** Sends one config packet to one player on the loader's play channel. */
+        /**
+         * Sends one config packet to one player on the loader's play channel.
+         *
+         * @param player the connected player to receive the packet
+         * @param packet the config snapshot to send
+         */
         void sendConfig(ServerPlayer player, ConfigSyncPkt packet);
 
-        /** The loader's placement, removal, and protection queries for world edits. */
+        /**
+         * The loader's placement, removal, and protection queries for world edits.
+         *
+         * @return the loader's edit authority
+         */
         EditAuthority editAuthority();
     }
 
@@ -39,6 +62,8 @@ public final class PlatformServices {
     /**
      * Installs the loader's backend; each loader entry point calls this once, before common client
      * or world logic can run.
+     *
+     * @param implementation the loader's services, used by every later call in this class
      */
     public static void install(Backend implementation) {
         backend = implementation;
@@ -48,17 +73,30 @@ public final class PlatformServices {
         return Objects.requireNonNull(backend, "Platform services have not been installed");
     }
 
-    /** Sends one config packet to every connected player as a single broadcast. */
+    /**
+     * Sends one config packet to every connected player as a single broadcast.
+     *
+     * @param server the running server whose players receive the packet
+     * @param packet the config snapshot to send
+     */
     public static void broadcastConfig(MinecraftServer server, ConfigSyncPkt packet) {
         backend().broadcastConfig(server, packet);
     }
 
-    /** The game's config directory. */
+    /**
+     * The game's config directory.
+     *
+     * @return the installed loader's config directory path
+     */
     public static Path configFolder() {
         return backend().configFolder();
     }
 
-    /** This mod's directory beneath the game's config directory. */
+    /**
+     * This mod's directory beneath the game's config directory.
+     *
+     * @return the config directory resolved against the mod ID; it may not exist yet
+     */
     public static Path modConfigFolder() {
         return configFolder().resolve(SomeStacksCommon.MODID);
     }
@@ -66,6 +104,8 @@ public final class PlatformServices {
     /**
      * Logs that the loader entry point finished, with the mod version and network protocol, and the
      * protection mods the edit authority queries directly. Call once, last in the entry point.
+     *
+     * @param loader the loader's display name for the log line
      */
     public static void logStartup(String loader) {
         SomeStacksCommon.LOGGER.info(
@@ -79,17 +119,31 @@ public final class PlatformServices {
                 integrations.isEmpty() ? "none detected" : String.join(", ", integrations));
     }
 
-    /** The installed version of the namespace, or "unknown" when it is not loaded. */
+    /**
+     * The installed version of the namespace, or "unknown" when it is not loaded.
+     *
+     * @param namespace the mod ID to look up
+     * @return the mod's version string, or {@code "unknown"} when no such mod is loaded
+     */
     public static String modVersion(String namespace) {
         return backend().modVersion(namespace);
     }
 
-    /** Sends one config packet to one player. */
+    /**
+     * Sends one config packet to one player.
+     *
+     * @param player the connected player to receive the packet
+     * @param packet the config snapshot to send
+     */
     public static void sendConfig(ServerPlayer player, ConfigSyncPkt packet) {
         backend().sendConfig(player, packet);
     }
 
-    /** The installed loader's world-edit authority. */
+    /**
+     * The installed loader's world-edit authority.
+     *
+     * @return the edit authority supplied by the installed backend
+     */
     public static EditAuthority editAuthority() {
         return backend().editAuthority();
     }

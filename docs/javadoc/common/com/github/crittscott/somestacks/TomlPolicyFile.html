@@ -105,7 +105,10 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.nio.file.Path)" class="member-name-link">TomlPolicyFile</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;file)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates a handle on one TOML policy file; nothing is read or written until a method is
+ called.</div>
+</div>
 </div>
 </section>
 </li>
@@ -156,6 +159,12 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(java.nio.file.Path)">
 <h3>TomlPolicyFile</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">TomlPolicyFile</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;file)</span></div>
+<div class="block">Creates a handle on one TOML policy file; nothing is read or written until a method is
+ called.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>file</code> - the TOML file's path, which need not exist yet</dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -172,8 +181,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">createIfMissing</span><wbr><span class="parameters">(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;defaults)</span></div>
 <div class="block">Writes documented defaults when the file is absent, so an admin finds every field explained.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>defaults</code> - the settings to write when the file is absent</dd>
 <dt>Returns:</dt>
-<dd>whether the file was absent</dd>
+<dd>whether the file was absent, even when writing the defaults failed</dd>
 </dl>
 </section>
 </li>
@@ -182,6 +193,14 @@ loadScripts(document, 'script');</script>
 <h3>read</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></span>&nbsp;<span class="element-name">read</span><wbr><span class="parameters">(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;defaults)</span></div>
 <div class="block">A missing file is created with defaults; a syntax error uses the complete default policy.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>defaults</code> - the settings that replace a missing or unreadable file and supply each
+     malformed field</dd>
+<dt>Returns:</dt>
+<dd>the file's policy, with malformed fields replaced by defaults and out-of-range
+     numbers clamped, or <code>defaults</code> when the file was missing or unreadable</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -189,6 +208,12 @@ loadScripts(document, 'script');</script>
 <h3>write</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">write</span><wbr><span class="parameters">(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;settings)</span></div>
 <div class="block">Writes every field with its explanation and, for bounded numbers, its range.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>settings</code> - the policy values to write</dd>
+<dt>Returns:</dt>
+<dd>whether the file was written; false when it could not be, after logging a warning</dd>
+</dl>
 </section>
 </li>
 </ul>

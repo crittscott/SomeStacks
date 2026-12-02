@@ -57,6 +57,12 @@ public class BarStackBE extends StackBlockEntity {
      */
     private boolean removedByCascade = false;
 
+    /**
+     * Creates an empty Bar Stack block entity.
+     *
+     * @param pos the block's position
+     * @param state the Bar Stack block state at that position
+     */
     public BarStackBE(BlockPos pos, BlockState state) {
         super(CommonRegistry.barStackBe(), pos, state, SLOTS);
     }
@@ -159,7 +165,12 @@ public class BarStackBE extends StackBlockEntity {
                     Registries.ITEM,
                     Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "ingots"));
 
-    /** Accepts nonempty tagged items whose namespaces are not disabled by server policy. */
+    /**
+     * Accepts nonempty tagged items whose namespaces are not disabled by server policy.
+     *
+     * @param stack the item to test; not modified
+     * @return true if {@code stack} is nonempty, in {@link #INGOTS}, and from an enabled namespace
+     */
     public static boolean isValidBarItem(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
@@ -176,6 +187,8 @@ public class BarStackBE extends StackBlockEntity {
      * <p>Resolved once a tick and held, because a machine reading this block's automation view
      * resolves the column once per slot it walks. See {@link StorageStackBE#pile()} for the full
      * reasoning.
+     *
+     * @return the column containing this block, or null on the client
      */
     @Nullable
     public BarColumn column() {
@@ -192,7 +205,11 @@ public class BarStackBE extends StackBlockEntity {
         return BarCubeIdx.localBox(slot);
     }
 
-    /** Builds the union of the occupied bars' boxes. */
+    /**
+     * Builds the union of the occupied bars' boxes.
+     *
+     * @return the optimized shape of every occupied position; empty when no bar is held
+     */
     public VoxelShape computeShape() {
         VoxelShape shape = Shapes.empty();
 
@@ -224,6 +241,7 @@ public class BarStackBE extends StackBlockEntity {
      * elsewhere, so a caller walking positions from the bottom fills the supported ones in order.
      *
      * @param index the position to fill, in {@code [0, SLOTS)}
+     * @param fromHand the stack to take one bar from; shrunk by one on success
      * @return whether the bar moved; the hand shrinks by one only then
      */
     public boolean depositAt(int index, ItemStack fromHand) {
@@ -247,6 +265,7 @@ public class BarStackBE extends StackBlockEntity {
      *
      * @param index the position to empty, in {@code [0, SLOTS)}
      * @param actor the player responsible for cleanup, or null for automation
+     * @return the extracted bar, or an empty stack when the position was empty
      */
     // Extraction runs on the server against a placed stack, whose level is its live ServerLevel.
     @SuppressWarnings("NullAway")
@@ -286,7 +305,12 @@ public class BarStackBE extends StackBlockEntity {
         items.setStackInSlot(index, bar);
     }
 
-    /** Whether this local position is empty and supported by the layer or seam below. */
+    /**
+     * Whether this local position is empty and supported by the layer or seam below.
+     *
+     * @param index the local position, in {@code [0, SLOTS)}
+     * @return true if a bar may be deposited at {@code index}
+     */
     // Deposit checks query a placed stack, whose level is set.
     @SuppressWarnings("NullAway")
     public boolean canDepositAt(int index) {
@@ -302,6 +326,11 @@ public class BarStackBE extends StackBlockEntity {
     /**
      * Top-layer occupancy of the Bar Stack below {@code pos}, or null when no Bar Stack is beneath
      * it. A null seam grounds a bottom-layer deposit directly on the world.
+     *
+     * @param level the level holding {@code pos}
+     * @param pos the block whose support is wanted
+     * @return the occupancy of each top-layer position of the Bar Stack below, or null when the
+     *     block below is not a Bar Stack
      */
     @Nullable
     public static boolean[] supportSeamBeneath(Level level, BlockPos pos) {

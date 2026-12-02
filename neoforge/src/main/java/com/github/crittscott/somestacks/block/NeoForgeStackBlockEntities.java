@@ -15,7 +15,17 @@ public final class NeoForgeStackBlockEntities {
         }
     }
 
+    /**
+     * The NeoForge {@link StorageStackBE} type, whose client update tag and update packet load only
+     * after the whole snapshot validates.
+     */
     public static final class Storage extends StorageStackBE {
+        /**
+         * Creates the block entity for a Storage Stack block.
+         *
+         * @param pos the block's position
+         * @param state the block's state
+         */
         public Storage(BlockPos pos, BlockState state) {
             super(pos, state);
         }
@@ -31,7 +41,17 @@ public final class NeoForgeStackBlockEntities {
         }
     }
 
+    /**
+     * The NeoForge {@link SinglesStackBE} type, whose client update tag and update packet load only
+     * after the whole snapshot validates.
+     */
     public static final class Singles extends SinglesStackBE {
+        /**
+         * Creates the block entity for a Singles Stack block.
+         *
+         * @param pos the block's position
+         * @param state the block's state
+         */
         public Singles(BlockPos pos, BlockState state) {
             super(pos, state);
         }
@@ -47,7 +67,17 @@ public final class NeoForgeStackBlockEntities {
         }
     }
 
+    /**
+     * The NeoForge {@link BarStackBE} type, whose client update tag and update packet load only
+     * after the whole snapshot validates.
+     */
     public static final class Bar extends BarStackBE {
+        /**
+         * Creates the block entity for a Bar Stack block.
+         *
+         * @param pos the block's position
+         * @param state the block's state
+         */
         public Bar(BlockPos pos, BlockState state) {
             super(pos, state);
         }

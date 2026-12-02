@@ -15,19 +15,37 @@ import net.minecraft.server.permissions.LevelBasedPermissionSet;
 public final class ConfigurationGameTests {
     private static final String TEMPLATE = FabricGameTestSupport.TEMPLATE;
 
-    /** See {@link PolicyParityChecks#commandHelpAndNamespaceLimits}. */
+    /**
+     * Creates the GameTest holder that Fabric's GameTest API instantiates from the {@code
+     * fabric-gametest} entrypoint.
+     */
+    public ConfigurationGameTests() {}
+
+    /**
+     * See {@link PolicyParityChecks#commandHelpAndNamespaceLimits}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void commandHelpAndNamespaceLimits(GameTestHelper helper) {
         PolicyParityChecks.commandHelpAndNamespaceLimits(helper);
     }
 
-    /** See {@link ConfigurationChecks#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes}. */
+    /**
+     * See {@link ConfigurationChecks#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(GameTestHelper helper) {
         ConfigurationChecks.overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(helper);
     }
 
-    /** See {@link ConfigurationChecks#overrideJsonUsesInclusiveBounds}. */
+    /**
+     * See {@link ConfigurationChecks#overrideJsonUsesInclusiveBounds}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void overrideJsonUsesInclusiveBounds(GameTestHelper helper) {
         ConfigurationChecks.overrideJsonUsesInclusiveBounds(helper);
@@ -36,6 +54,8 @@ public final class ConfigurationGameTests {
     /**
      * To reproduce in-game: use /ss deny item add minecraft:diamond as an operator and inspect the
      * active {@code somestacks-server.toml}. The denial is already saved there.
+     *
+     * @param helper the GameTest helper running this check
      */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void tomlServerPolicyPersistsCommandLists(GameTestHelper helper) {
@@ -65,7 +85,11 @@ public final class ConfigurationGameTests {
         helper.succeed();
     }
 
-    /** See {@link ConfigurationChecks#denyPoliciesRespectPlayerAutomationAndExistingContents}. */
+    /**
+     * See {@link ConfigurationChecks#denyPoliciesRespectPlayerAutomationAndExistingContents}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void denyPoliciesRespectPlayerAutomationAndExistingContents(GameTestHelper helper) {
         ConfigurationChecks.denyPoliciesRespectPlayerAutomationAndExistingContents(
@@ -75,6 +99,8 @@ public final class ConfigurationGameTests {
     /**
      * See {@link
      * ConfigurationChecks#disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically}.
+     *
+     * @param helper the GameTest helper running this check
      */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(
@@ -83,20 +109,32 @@ public final class ConfigurationGameTests {
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link ConfigurationChecks#serverCommandsEnforcePermissionsAndPersistEdits}. */
+    /**
+     * See {@link ConfigurationChecks#serverCommandsEnforcePermissionsAndPersistEdits}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper helper) {
         ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link ConfigurationChecks#ingotTagControlsBarAndSinglesAdmission}. */
+    /**
+     * See {@link ConfigurationChecks#ingotTagControlsBarAndSinglesAdmission}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void ingotTagControlsBarAndSinglesAdmission(GameTestHelper helper) {
         ConfigurationChecks.ingotTagControlsBarAndSinglesAdmission(helper);
     }
 
-    /** See {@link TomlPolicyChecks#tomlPolicyParsesRoundTripsAndMigrates}. */
+    /**
+     * See {@link TomlPolicyChecks#tomlPolicyParsesRoundTripsAndMigrates}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper helper) {
         TomlPolicyChecks.tomlPolicyParsesRoundTripsAndMigrates(helper);

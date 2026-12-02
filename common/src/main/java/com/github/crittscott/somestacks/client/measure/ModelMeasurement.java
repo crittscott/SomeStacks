@@ -30,7 +30,12 @@ public final class ModelMeasurement {
     public record Result(
             boolean flatProjectionAvailable, @Nullable AABB bounds, @Nullable String failure) {}
 
-    /** Measures as the {@code 3d} path draws: the FIXED display context. */
+    /**
+     * Measures as the {@code 3d} path draws: the FIXED display context.
+     *
+     * @param stack the item to measure
+     * @return the measured bounds, or a failure reason when none could be measured
+     */
     public static Result measure(ItemStack stack) {
         return measure(stack, ItemDisplayContext.FIXED, false);
     }
@@ -38,6 +43,9 @@ public final class ModelMeasurement {
     /**
      * Measures as the {@code gui} path draws: the GUI display context behind the same
      * counter-rotation that path applies, so the fit accounts for the tilted presentation.
+     *
+     * @param stack the item to measure
+     * @return the measured bounds, or a failure reason when none could be measured
      */
     public static Result measureGui(ItemStack stack) {
         return measure(stack, ItemDisplayContext.GUI, true);

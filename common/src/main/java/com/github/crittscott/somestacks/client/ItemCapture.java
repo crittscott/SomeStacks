@@ -33,6 +33,10 @@ public final class ItemCapture {
     /**
      * A baked quad together with its resolved layer tint and the render type the item submitted it
      * with, which binds the atlas holding the quad's sprite. Baked model geometry is immutable.
+     *
+     * @param quad the baked quad as the model holds it, untransformed by the capture pose
+     * @param color the ARGB tint of the quad's tint layer, or -1 (opaque white) when it has none
+     * @param renderType the render type the item submitted the quad with
      */
     public record TintedQuad(BakedQuad quad, int color, RenderType renderType) {}
 
@@ -49,13 +53,29 @@ public final class ItemCapture {
 
     private ItemCapture() {}
 
-    /** Captures model extents under the supplied pose, including the item's display transform. */
+    /**
+     * Captures model extents under the supplied pose, including the item's display transform.
+     *
+     * @param stack the item to resolve
+     * @param context the display context to resolve the model for
+     * @param level the level supplying model context, or null outside one
+     * @param pose the pose the extents are transformed by and the item is submitted under
+     * @return the capture, holding bounds, quads, and the special-geometry flag
+     */
     public static ItemCapture capture(
             ItemStack stack, ItemDisplayContext context, @Nullable Level level, PoseStack pose) {
         return capture(stack, context, level, pose, true);
     }
 
-    /** Captures baked quads and tints without visiting unused bounds. */
+    /**
+     * Captures baked quads and tints without visiting unused bounds.
+     *
+     * @param stack the item to resolve
+     * @param context the display context to resolve the model for
+     * @param level the level supplying model context, or null outside one
+     * @param pose the pose the item is submitted under
+     * @return the capture, whose {@link #bounds()} is always null
+     */
     public static ItemCapture captureQuads(
             ItemStack stack, ItemDisplayContext context, @Nullable Level level, PoseStack pose) {
         return capture(stack, context, level, pose, false);
@@ -93,20 +113,37 @@ public final class ItemCapture {
     /**
      * Whether the resolved render state has no layers to draw; layers that declare no extents show
      * as null bounds instead.
+     *
+     * @return true when the item resolved to no layers
      */
     public boolean isEmpty() {
         return renderState.isEmpty();
     }
 
+    /**
+     * The baked quads the item submitted, in submission order.
+     *
+     * @return an unmodifiable copy; empty when the item submitted no baked quads
+     */
     public List<TintedQuad> quads() {
         return List.copyOf(quads);
     }
 
+    /**
+     * Whether the item submitted anything other than baked quads, such as a special model or entity
+     * geometry, which cannot be projected as flat art.
+     *
+     * @return true when some submission was not a baked item model
+     */
     public boolean hasSpecialGeometry() {
         return specialGeometry;
     }
 
-    /** The model's declared extents under the capture pose, or null when none were supplied. */
+    /**
+     * The model's declared extents under the capture pose, or null when none were supplied.
+     *
+     * @return the extents' bounding box, or null when no extents were visited
+     */
     @Nullable
     public AABB bounds() {
         return bounded ? new AABB(minX, minY, minZ, maxX, maxY, maxZ) : null;

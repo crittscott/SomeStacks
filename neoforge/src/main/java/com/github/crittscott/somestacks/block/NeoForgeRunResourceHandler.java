@@ -31,6 +31,12 @@ public final class NeoForgeRunResourceHandler
     private int offerDepth;
     @Nullable private BlockPos refusedGrowth;
 
+    /**
+     * Creates the transfer view attached to one block entity; operations address the whole run that
+     * block belongs to.
+     *
+     * @param blockEntity the stack block entity this handler is attached to
+     */
     public NeoForgeRunResourceHandler(StackBlockEntity blockEntity) {
         this.blockEntity = blockEntity;
     }

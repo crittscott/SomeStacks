@@ -16,7 +16,17 @@ public final class ForgeStackBlockEntities {
         }
     }
 
+    /**
+     * The Storage stack block entity Forge creates, whose client update entry points validate the
+     * snapshot before loading it.
+     */
     public static final class Storage extends StorageStackBE {
+        /**
+         * Creates the block entity for a Storage stack block.
+         *
+         * @param pos the block's position
+         * @param state the block's state
+         */
         public Storage(BlockPos pos, BlockState state) {
             super(pos, state);
         }
@@ -33,7 +43,17 @@ public final class ForgeStackBlockEntities {
         }
     }
 
+    /**
+     * The Singles stack block entity Forge creates, whose client update entry points validate the
+     * snapshot before loading it.
+     */
     public static final class Singles extends SinglesStackBE {
+        /**
+         * Creates the block entity for a Singles stack block.
+         *
+         * @param pos the block's position
+         * @param state the block's state
+         */
         public Singles(BlockPos pos, BlockState state) {
             super(pos, state);
         }
@@ -50,7 +70,17 @@ public final class ForgeStackBlockEntities {
         }
     }
 
+    /**
+     * The Bar stack block entity Forge creates, whose client update entry points validate the
+     * snapshot before loading it.
+     */
     public static final class Bar extends BarStackBE {
+        /**
+         * Creates the block entity for a Bar stack block.
+         *
+         * @param pos the block's position
+         * @param state the block's state
+         */
         public Bar(BlockPos pos, BlockState state) {
             super(pos, state);
         }

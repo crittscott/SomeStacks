@@ -76,6 +76,7 @@ import javax.annotation.Nullable;
 public final class CubeRenderHelper {
     private CubeRenderHelper() {}
 
+    /** The {@code 2d} background cube's texture, which an item's flat art is drawn on. */
     public static final Identifier STACK_CUBE_TEXTURE =
             Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "block/stack_cube");
 
@@ -83,6 +84,10 @@ public final class CubeRenderHelper {
     public static final Identifier STACK_CUBE_ERROR_TEXTURE =
             Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "block/stack_cube_error");
 
+    /**
+     * The id under which the client reload listener that clears this class's render caches is
+     * registered.
+     */
     public static final Identifier RENDER_CACHE_RELOAD_LISTENER_ID =
             Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "render_caches");
 
@@ -191,6 +196,9 @@ public final class CubeRenderHelper {
     /** One frame's prepared grid; submission never reads the level or inventory. */
     public static final class GridRenderState extends BlockEntityRenderState {
         private Frame frame = Frame.EMPTY;
+
+        /** Creates a state with an empty frame, filled in by each extraction. */
+        public GridRenderState() {}
     }
 
     /**
@@ -306,7 +314,21 @@ public final class CubeRenderHelper {
      * itemRotation}'s quarter turns for that slot. Every cell is drawn with the frame light already
      * extracted into {@code state}.
      *
-     * @return the grid cache to hand back on the next frame.
+     * @param previous the cache this call returned last frame for the same block entity, or null
+     * @param items the block entity's stored stacks
+     * @param slots how many slots of {@code items} to draw, from slot 0
+     * @param grid the block's cell layout, mapping a slot to its block-local box
+     * @param blockRotation the block's layout rotation, as the block entity stores it
+     * @param renderScale the scale from an item's unit cube to a cell, such as {@link
+     *     #CELL_RENDER_SCALE} or {@link #STORAGE_CELL_RENDER_SCALE}
+     * @param itemRotation gives each slot's item rotation in quarter turns about Y
+     * @param level the level the block entity is in; null leaves the frame empty and returns {@code
+     *     previous} unchanged
+     * @param blockPos the block entity's position
+     * @param cameraPos the camera's world position, which decides the visible {@code 2d} faces
+     * @param state the render state to fill, whose light is already extracted
+     * @return the grid cache to hand back on the next frame; null only when {@code level} and
+     *     {@code previous} are both null
      */
     @Nullable
     public static GridCache extractGridItems(
@@ -470,7 +492,13 @@ public final class CubeRenderHelper {
         return mask;
     }
 
-    /** Submits prepared cells without consulting the level or inventories. */
+    /**
+     * Submits prepared cells without consulting the level or inventories.
+     *
+     * @param state the render state the last extraction filled; an empty frame submits nothing
+     * @param pose the block-local pose to draw the cells in
+     * @param collector receives this frame's geometry and models
+     */
     public static void submitGridItems(
             GridRenderState state, PoseStack pose, SubmitNodeCollector collector) {
         Frame frame = state.frame;
@@ -553,6 +581,8 @@ public final class CubeRenderHelper {
      * degrees of the 225-degree turn of the GUI transform vanilla's block model parent gives. The
      * {@code gui} submission path and GUI measurement both call this, so an item is fitted at the
      * angle it is drawn.
+     *
+     * @param pose the pose to turn about its current origin, where the item is drawn
      */
     public static void applyGuiCounterRotation(PoseStack pose) {
         pose.mulPose(Axis.YP.rotationDegrees(GUI_Y_COUNTER_ROTATION_DEGREES));

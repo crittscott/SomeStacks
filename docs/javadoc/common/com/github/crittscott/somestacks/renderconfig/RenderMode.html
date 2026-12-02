@@ -121,13 +121,22 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Enum Constant</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#BLOCK" class="member-name-link">BLOCK</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The default state of a block item's block, drawn as a block model; other items fall back to
+ their fixed item model.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#GUI" class="member-name-link">GUI</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The item's model in its GUI display context, as drawn in inventory slots.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#THREE_D" class="member-name-link">THREE_D</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The item's model in its fixed (item frame) display context.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#TWO_D" class="member-name-link">TWO_D</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The item's flat art, drawn on each face of the cell.</div>
+</div>
 </div>
 </section>
 </li>
@@ -149,7 +158,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getId()" class="member-name-link">getId</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The mode's stable string id.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#valueOf(java.lang.String)" class="member-name-link">valueOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -185,24 +196,29 @@ the order they are declared.</div>
 <section class="detail" id="TWO_D">
 <h3>TWO_D</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a></span>&nbsp;<span class="element-name">TWO_D</span></div>
+<div class="block">The item's flat art, drawn on each face of the cell.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="THREE_D">
 <h3>THREE_D</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a></span>&nbsp;<span class="element-name">THREE_D</span></div>
+<div class="block">The item's model in its fixed (item frame) display context.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="BLOCK">
 <h3>BLOCK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a></span>&nbsp;<span class="element-name">BLOCK</span></div>
+<div class="block">The default state of a block item's block, drawn as a block model; other items fall back to
+ their fixed item model.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="GUI">
 <h3>GUI</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a></span>&nbsp;<span class="element-name">GUI</span></div>
+<div class="block">The item's model in its GUI display context, as drawn in inventory slots.</div>
 </section>
 </li>
 </ul>
@@ -248,6 +264,11 @@ not permitted.)</div>
 <section class="detail" id="getId()">
 <h3>getId</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getId</span>()</div>
+<div class="block">The mode's stable string id.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the id used in override JSON, the measured cache, and commands</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -256,6 +277,12 @@ not permitted.)</div>
 <div class="member-signature"><span class="annotations">@Nullable
 </span><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a></span>&nbsp;<span class="element-name">fromString</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;s)</span></div>
 <div class="block">The mode with this id, or null when the id names none.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>s</code> - the string id to look up, compared exactly</dd>
+<dt>Returns:</dt>
+<dd>the mode with that id, or null when none has it</dd>
+</dl>
 </section>
 </li>
 </ul>

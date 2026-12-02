@@ -31,6 +31,13 @@ public class SomeStacksForge {
 
     private final ForgePlatformServices platform = new ForgePlatformServices();
 
+    /**
+     * Wires the mod into Forge: installs the platform services and server config, registers the
+     * deferred registers, network channel, and server-side listeners, and on the client hands the
+     * mod bus to {@link ForgeClientSetup}.
+     *
+     * @param context the loading context Forge supplies to the mod, which provides the mod bus
+     */
     // Forge 61 still offers DistExecutor for the side-gated client setup call, whose nested
     // supplier keeps ForgeClientSetup unloaded on a dedicated server.
     @SuppressWarnings("removal")

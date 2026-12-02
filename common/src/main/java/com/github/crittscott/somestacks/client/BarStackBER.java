@@ -79,11 +79,20 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE, BarStackBER.
         SPRITE_REGIONS.clear();
     }
 
+    /**
+     * Creates the renderer. It keeps no per-instance state; textures and UV regions come from
+     * {@link BarTextureStore} and a static sprite cache.
+     *
+     * @param ctx the renderer provider context the loader supplies; unused
+     */
     public BarStackBER(BlockEntityRendererProvider.Context ctx) {}
 
     /** Prepared bars have resolved UVs and tints; submission never reads the level or inventory. */
     public static final class BarRenderState extends BlockEntityRenderState {
         private List<BarRenderData> bars = List.of();
+
+        /** Creates an empty state with no bars, filled in by each extraction. */
+        public BarRenderState() {}
     }
 
     // The regions array is the per-sprite cache entry, only read when the bar is drawn; no bar data

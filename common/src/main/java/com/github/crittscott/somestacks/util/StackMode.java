@@ -17,9 +17,13 @@ import net.minecraft.network.codec.StreamCodec;
  * the constants can be reordered freely.
  */
 public enum StackMode {
+    /** Places or deposits into a Bar Stack. */
     BAR_STACK(2, "somestacks.mode.bar_stack"),
+    /** Places or deposits into a Singles Stack. */
     SINGLES_STACK(1, "somestacks.mode.singles_stack"),
+    /** Places or deposits into a Storage Stack. */
     STORAGE_STACK(0, "somestacks.mode.storage_stack"),
+    /** Toggles a Storage Stack pile's permanence instead of placing anything. */
     TOGGLE_PERMANENT(3, "somestacks.mode.toggle_permanent");
 
     /** Encodes {@link #id()}; decoding an id no mode has fails. */
@@ -43,20 +47,38 @@ public enum StackMode {
         throw new DecoderException("Invalid stack mode: " + id);
     }
 
+    /**
+     * The translation key of this mode's display name.
+     *
+     * @return the translation key
+     */
     public String getTranslationKey() {
         return translationKey;
     }
 
-    /** The stable id this mode has in the gesture-state packet. */
+    /**
+     * The stable id this mode has in the gesture-state packet.
+     *
+     * @return the wire id
+     */
     public int id() {
         return id;
     }
 
+    /**
+     * Whether this mode places a stack type, so {@link #toBlockType()} accepts it.
+     *
+     * @return false only for {@link #TOGGLE_PERMANENT}
+     */
     public boolean isBlockType() {
         return this != TOGGLE_PERMANENT;
     }
 
-    /** The mode after this one in the mode gesture's cycle. */
+    /**
+     * The mode after this one in the mode gesture's cycle.
+     *
+     * @return the next mode, wrapping from the last back to the first
+     */
     public StackMode next() {
         return switch (this) {
             case STORAGE_STACK -> SINGLES_STACK;
@@ -66,6 +88,12 @@ public enum StackMode {
         };
     }
 
+    /**
+     * The stack type this mode places.
+     *
+     * @return the matching block type
+     * @throws IllegalStateException for {@link #TOGGLE_PERMANENT}, which places nothing
+     */
     public BlockType toBlockType() {
         return switch (this) {
             case STORAGE_STACK -> BlockType.STORAGE_STACK;

@@ -90,12 +90,23 @@ loadScripts(document, 'script');</script>
 </div>
 <section class="class-description" id="class-description">
 <dl class="notes">
+<dt>Record Components:</dt>
+<dd><code><span id="param-result">result</span></code> - the result the probe answers with; <code>PASS</code> allows the action and anything
+     else denies it</dd>
+<dd><code><span id="param-invoked">invoked</span></code> - set once a protection consultation reaches the probe</dd>
+<dd><code><span id="param-sawAir">sawAir</span></code> - set to whether the position was air when the consultation ran</dd>
+<dd><code><span id="param-actor">actor</span></code> - set to the player the last consultation was for, or null when none was known</dd>
+<dd><code><span id="param-syntheticClick">syntheticClick</span></code> - set once a block-use callback fires at the position</dd>
+</dl>
+<dl class="notes">
 <dt>Enclosing class:</dt>
 <dd><code><a href="ProtectionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">ProtectionGameTests</a></code></dd>
 </dl>
 <hr>
 <div class="type-signature"><span class="modifiers">static record </span><span class="element-name type-name-label">ProtectionGameTests.PlacementProbe</span>(net.minecraft.world.InteractionResult&nbsp;result, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicBoolean.html" title="class or interface in java.util.concurrent.atomic" class="external-link">AtomicBoolean</a>&nbsp;invoked, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicBoolean.html" title="class or interface in java.util.concurrent.atomic" class="external-link">AtomicBoolean</a>&nbsp;sawAir, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicReference.html" title="class or interface in java.util.concurrent.atomic" class="external-link">AtomicReference</a>&lt;net.minecraft.world.entity.player.Player&gt;&nbsp;actor, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicBoolean.html" title="class or interface in java.util.concurrent.atomic" class="external-link">AtomicBoolean</a>&nbsp;syntheticClick)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
+<div class="block">A test's answer to protection consultations at one position, with what the consultation and
+ block-use callback observed there.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -132,7 +143,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicReference.html" title="class or interface in java.util.concurrent.atomic" class="external-link">AtomicReference</a><wbr>&lt;net.minecraft.world.entity.player.Player&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#actor()" class="member-name-link">actor</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>actor</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-actor"><code>actor</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
@@ -147,22 +158,22 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicBoolean.html" title="class or interface in java.util.concurrent.atomic" class="external-link">AtomicBoolean</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#invoked()" class="member-name-link">invoked</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>invoked</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-invoked"><code>invoked</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.InteractionResult</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#result()" class="member-name-link">result</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>result</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-result"><code>result</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicBoolean.html" title="class or interface in java.util.concurrent.atomic" class="external-link">AtomicBoolean</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#sawAir()" class="member-name-link">sawAir</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>sawAir</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-sawAir"><code>sawAir</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicBoolean.html" title="class or interface in java.util.concurrent.atomic" class="external-link">AtomicBoolean</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#syntheticClick()" class="member-name-link">syntheticClick</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>syntheticClick</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-syntheticClick"><code>syntheticClick</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
@@ -197,11 +208,11 @@ loadScripts(document, 'script');</script>
 <div class="block">Creates an instance of a <code>PlacementProbe</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>result</code> - the value for the <code>result</code> record component</dd>
-<dd><code>invoked</code> - the value for the <code>invoked</code> record component</dd>
-<dd><code>sawAir</code> - the value for the <code>sawAir</code> record component</dd>
-<dd><code>actor</code> - the value for the <code>actor</code> record component</dd>
-<dd><code>syntheticClick</code> - the value for the <code>syntheticClick</code> record component</dd>
+<dd><code>result</code> - the value for the <a href="#param-result"><code>result</code></a> record component</dd>
+<dd><code>invoked</code> - the value for the <a href="#param-invoked"><code>invoked</code></a> record component</dd>
+<dd><code>sawAir</code> - the value for the <a href="#param-sawAir"><code>sawAir</code></a> record component</dd>
+<dd><code>actor</code> - the value for the <a href="#param-actor"><code>actor</code></a> record component</dd>
+<dd><code>syntheticClick</code> - the value for the <a href="#param-syntheticClick"><code>syntheticClick</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -258,10 +269,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="result()">
 <h3>result</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.InteractionResult</span>&nbsp;<span class="element-name">result</span>()</div>
-<div class="block">Returns the value of the <code>result</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-result"><code>result</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>result</code> record component</dd>
+<dd>the value of the <a href="#param-result"><code>result</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -269,10 +280,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="invoked()">
 <h3>invoked</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicBoolean.html" title="class or interface in java.util.concurrent.atomic" class="external-link">AtomicBoolean</a></span>&nbsp;<span class="element-name">invoked</span>()</div>
-<div class="block">Returns the value of the <code>invoked</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-invoked"><code>invoked</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>invoked</code> record component</dd>
+<dd>the value of the <a href="#param-invoked"><code>invoked</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -280,10 +291,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="sawAir()">
 <h3>sawAir</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicBoolean.html" title="class or interface in java.util.concurrent.atomic" class="external-link">AtomicBoolean</a></span>&nbsp;<span class="element-name">sawAir</span>()</div>
-<div class="block">Returns the value of the <code>sawAir</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-sawAir"><code>sawAir</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>sawAir</code> record component</dd>
+<dd>the value of the <a href="#param-sawAir"><code>sawAir</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -291,10 +302,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="actor()">
 <h3>actor</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicReference.html" title="class or interface in java.util.concurrent.atomic" class="external-link">AtomicReference</a>&lt;net.minecraft.world.entity.player.Player&gt;</span>&nbsp;<span class="element-name">actor</span>()</div>
-<div class="block">Returns the value of the <code>actor</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-actor"><code>actor</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>actor</code> record component</dd>
+<dd>the value of the <a href="#param-actor"><code>actor</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -302,10 +313,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="syntheticClick()">
 <h3>syntheticClick</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicBoolean.html" title="class or interface in java.util.concurrent.atomic" class="external-link">AtomicBoolean</a></span>&nbsp;<span class="element-name">syntheticClick</span>()</div>
-<div class="block">Returns the value of the <code>syntheticClick</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-syntheticClick"><code>syntheticClick</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>syntheticClick</code> record component</dd>
+<dd>the value of the <a href="#param-syntheticClick"><code>syntheticClick</code></a> record component</dd>
 </dl>
 </section>
 </li>

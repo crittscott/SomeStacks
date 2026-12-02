@@ -268,6 +268,10 @@ not permitted.)</div>
 <h3>genModsUnusableKey</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">genModsUnusableKey</span>()</div>
 <div class="block">"No namespace of the gen mod list can be shown", taking the two skip counts.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the translation key for this kind</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -277,6 +281,14 @@ not permitted.)</div>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;subject)</span></div>
 <div class="block">Gallery progress sentence for one phase (<code>building</code>, <code>created</code>, or <code>
  created_partial</code>) and subject (<code>mod</code>, <code>mods</code>, or <code>list</code>).</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>phase</code> - the gallery's progress: <code>building</code>, <code>created</code>, or <code>
+     created_partial</code></dd>
+<dd><code>subject</code> - what the gallery covers: <code>mod</code>, <code>mods</code>, or <code>list</code></dd>
+<dt>Returns:</dt>
+<dd>the translation key for this kind, phase, and subject</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -284,6 +296,10 @@ not permitted.)</div>
 <h3>skippedUnusableModsKey</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">skippedUnusableModsKey</span>()</div>
 <div class="block">"Skipped namespaces not loaded or with nothing to show", taking count and list.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the translation key for this kind</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -291,6 +307,10 @@ not permitted.)</div>
 <h3>unusableModKey</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">unusableModKey</span>()</div>
 <div class="block">"A namespace is not loaded or has nothing to show", taking the namespace.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the translation key for this kind</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -298,6 +318,10 @@ not permitted.)</div>
 <h3>modIds</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">modIds</span>()</div>
 <div class="block">Namespaces holding at least one item this kind can show.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the namespaces in id order; empty when no loaded item qualifies</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -306,6 +330,12 @@ not permitted.)</div>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;net.minecraft.world.item.Item&gt;</span>&nbsp;<span class="element-name">itemsIn</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;modId)</span></div>
 <div class="block">The items of one namespace this kind can show, in id order. Items the server disabled by
  id are left out, so a gallery never hands players an item barred from stacks.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>modId</code> - the namespace to list</dd>
+<dt>Returns:</dt>
+<dd>the namespace's showable items; empty when it is not loaded or has none</dd>
+</dl>
 </section>
 </li>
 </ul>

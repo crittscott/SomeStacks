@@ -11,14 +11,35 @@ import javax.annotation.Nullable;
  * callers.
  */
 public enum StackGesture {
+    /** No stack gesture; the click is left to vanilla handling. */
     NONE,
+    /** Advances the selected {@link StackMode}: a modifier click that hits no block. */
     CYCLE_MODE,
+    /** Toggles the permanence of the clicked Storage Stack pile. */
     TOGGLE_PERMANENT,
+    /** Rotates the layout of the clicked Storage or Singles Stack a quarter turn. */
     ROTATE_BLOCK,
+    /** Rotates the targeted item in the clicked Singles Stack. */
     ROTATE_ITEM,
+    /** Deposits the held item, into the clicked stack or a new one of the selected mode's type. */
     DEPOSIT,
+    /** Takes an item out of the clicked stack. */
     EXTRACT;
 
+    /**
+     * Decides what a click means from the player's input state and what it hits. Only main-hand
+     * clicks gesture: modifier clicks deposit, toggle, or cycle the mode; shift clicks holding a
+     * redstone or soul torch rotate; and a plain click on a stack extracts.
+     *
+     * @param clicked the stack type of the clicked block, or null when it is not a stack block
+     * @param mode the player's selected stack mode
+     * @param modifier whether the stack-mode modifier key is held
+     * @param shift whether the player is sneaking
+     * @param held the item in the player's main hand
+     * @param hittingBlock whether the click targets a block at all
+     * @param hand the hand the click is for
+     * @return the gesture, or {@link #NONE} when the click is not a stack gesture
+     */
     public static StackGesture classify(
             @Nullable BlockType clicked,
             StackMode mode,
@@ -44,7 +65,13 @@ public enum StackGesture {
         return !modifier && !shift && clicked != null ? EXTRACT : NONE;
     }
 
-    /** Empty-hand air cycling has no local item use to suppress. */
+    /**
+     * Whether the client should suppress the held item's own use for this gesture. Empty-hand air
+     * cycling has no local item use to suppress.
+     *
+     * @param held the item in the player's main hand
+     * @return true if the local item use must be suppressed
+     */
     public boolean consumesLocalUse(ItemStack held) {
         return this != NONE && (this != CYCLE_MODE || !held.isEmpty());
     }
