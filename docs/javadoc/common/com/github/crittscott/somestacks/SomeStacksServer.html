@@ -171,6 +171,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Starts session accounting, loads world policy, then builds the login snapshot. Loader
  backends and networking must be installed before this server-thread callback, which runs
  before world loading and player joins.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>server</code> - the starting server</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -186,13 +190,29 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">reloadPolicy</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server)</span></div>
 <div class="block">Rereads policy on the server thread and publishes it. Returns the number of players re-sent
  client settings (0 when no client-facing value changed), or -1 when the policy is rejected.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>server</code> - the running server whose players receive any change</dd>
+<dt>Returns:</dt>
+<dd>the number of players re-sent client settings, or -1 when the reloaded policy was
+     rejected and the previous policy stays active</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="publishPolicy(net.minecraft.server.MinecraftServer)">
 <h3>publishPolicy</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">publishPolicy</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server)</span></div>
-<div class="block">Publishes policy changes from file reloads and persisted command edits exactly once.</div>
+<div class="block">Publishes policy changes from file reloads and persisted command edits exactly once. When
+ gallery access changed, every player's command tree is re-sent; when a client-facing value
+ changed, every player is re-sent client settings.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>server</code> - the running server whose players receive any change</dd>
+<dt>Returns:</dt>
+<dd>the number of players re-sent client settings; 0 when the policy or its client-facing
+     values are unchanged</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -200,6 +220,10 @@ loadScripts(document, 'script');</script>
 <h3>onPlayerJoined</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onPlayerJoined</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
 <div class="block">Sends the startup/reload snapshot on the server thread after play networking is ready.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player who joined</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -207,6 +231,10 @@ loadScripts(document, 'script');</script>
 <h3>onPlayerLeft</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onPlayerLeft</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerId)</span></div>
 <div class="block">Clears gesture and sound state when this player disconnects, before a later reconnect.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>playerId</code> - the UUID of the player who left</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -222,6 +250,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">registerCommands</span><wbr><span class="parameters">(com.mojang.brigadier.CommandDispatcher&lt;net.minecraft.commands.CommandSourceStack&gt;&nbsp;dispatcher,
  net.minecraft.commands.CommandBuildContext&nbsp;buildContext)</span></div>
 <div class="block">Registers server commands with the loader's dispatcher and current registry context.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>dispatcher</code> - the dispatcher the commands are added to</dd>
+<dd><code>buildContext</code> - the registry context command arguments resolve against</dd>
+</dl>
 </section>
 </li>
 </ul>

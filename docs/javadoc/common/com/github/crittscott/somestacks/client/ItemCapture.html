@@ -196,6 +196,15 @@ loadScripts(document, 'script');</script>
  left as it was handed in; the display transform and the renderer's -0.5 origin shift that
  vanilla applies are reflected in <a href="#bounds()"><code>bounds()</code></a> but not in the quads, which stay in model
  space.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack to capture</dd>
+<dd><code>context</code> - the display context to resolve and draw the stack in</dd>
+<dd><code>level</code> - the level for model resolution, or null when there is none</dd>
+<dd><code>pose</code> - the pose the stack is drawn under</dd>
+<dt>Returns:</dt>
+<dd>the shared capture, whose contents last until the next capture</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -207,6 +216,16 @@ loadScripts(document, 'script');</script>
  net.minecraft.world.level.Level&nbsp;level,
  com.mojang.blaze3d.vertex.PoseStack&nbsp;pose)</span></div>
 <div class="block">Captures baked quads and tints without transforming vertices for unused bounds.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack to capture</dd>
+<dd><code>context</code> - the display context to resolve and draw the stack in</dd>
+<dd><code>level</code> - the level for model resolution, or null when there is none</dd>
+<dd><code>pose</code> - the pose the stack is drawn under</dd>
+<dt>Returns:</dt>
+<dd>the shared capture, whose contents last until the next capture; its <a href="#bounds()"><code>bounds()</code></a>
+     is always null</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -215,6 +234,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isEmpty</span>()</div>
 <div class="block">Whether the resolved render state has no layers to draw; layers that draw nothing show as
  null bounds instead.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>whether the render state has no layers</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -222,6 +245,10 @@ loadScripts(document, 'script');</script>
 <h3>quads</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ItemCapture.TintedQuad.html" title="class in com.github.crittscott.somestacks.client">ItemCapture.TintedQuad</a>&gt;</span>&nbsp;<span class="element-name">quads</span>()</div>
 <div class="block">The baked quads drawn, in drawing order.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the captured quads; the list is reused by the next capture</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -229,6 +256,10 @@ loadScripts(document, 'script');</script>
 <h3>hasVertexGeometry</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">hasVertexGeometry</span>()</div>
 <div class="block">Whether any geometry was written vertex by vertex rather than as baked quads.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true when some geometry arrived as loose vertices</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -238,6 +269,10 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.AABB</span>&nbsp;<span class="element-name">bounds</span>()</div>
 <div class="block">The bounds of everything drawn, in the coordinates of the capture's pose, or null if nothing
  was.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the drawn bounds, or null when nothing was drawn or bounds were not recorded</dd>
+</dl>
 </section>
 </li>
 </ul>

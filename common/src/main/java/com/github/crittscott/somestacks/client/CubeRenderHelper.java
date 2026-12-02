@@ -68,6 +68,7 @@ import javax.annotation.Nullable;
 public final class CubeRenderHelper {
     private CubeRenderHelper() {}
 
+    /** The {@code 2d} background cube texture drawn behind captured item art. */
     public static final ResourceLocation STACK_CUBE_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "block/stack_cube");
 
@@ -75,6 +76,10 @@ public final class CubeRenderHelper {
     public static final ResourceLocation STACK_CUBE_ERROR_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "block/stack_cube_error");
 
+    /**
+     * The id of the client reload listener that calls {@link #onResourceReload()} to drop render
+     * caches tied to the replaced resources.
+     */
     public static final ResourceLocation RENDER_CACHE_RELOAD_LISTENER_ID =
             ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "render_caches");
 
@@ -161,6 +166,18 @@ public final class CubeRenderHelper {
      * the block origin; each cell is placed at its corner for {@code blockRotation}, scaled by
      * {@code renderScale}, and turned by {@code itemRotation}'s quarter turns for that slot. Every
      * cell is drawn with {@code cubeLight}.
+     *
+     * @param items the block's slots
+     * @param slots how many slots, starting at 0, to draw
+     * @param grid the cell layout of the block
+     * @param blockRotation the block's quarter turns, which select each slot's cell
+     * @param renderScale the scale applied to each cell's contents
+     * @param itemRotation each slot's own quarter turns about the vertical axis, by slot index
+     * @param level the level the block is in, used when an item's model is prepared
+     * @param cubeLight the packed light every cell is drawn with
+     * @param pose the pose at the block origin
+     * @param buffers the buffers to draw into
+     * @param blockRenderer the dispatcher that draws items in their block form
      */
     public static void renderGridItems(
             SlotAccess items,
@@ -356,6 +373,8 @@ public final class CubeRenderHelper {
      * degrees of the 225-degree turn of the GUI transform vanilla's block model parent gives. The
      * {@code gui} render path and GUI measurement both call this, so an item is fitted at the angle
      * it is drawn.
+     *
+     * @param pose the pose to turn
      */
     public static void applyGuiCounterRotation(PoseStack pose) {
         pose.mulPose(Axis.YP.rotationDegrees(GUI_Y_COUNTER_ROTATION_DEGREES));

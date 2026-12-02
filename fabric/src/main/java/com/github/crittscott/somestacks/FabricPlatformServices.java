@@ -14,6 +14,9 @@ import java.nio.file.Path;
 public final class FabricPlatformServices implements PlatformServices.Backend {
     private final FabricEditAuthority editAuthority = new FabricEditAuthority();
 
+    /** Creates the Fabric services, each with its own {@link FabricEditAuthority}. */
+    public FabricPlatformServices() {}
+
     /** Builds one vanilla packet for the payload and sends that same packet to every player. */
     @Override
     public void broadcastConfig(MinecraftServer server, ConfigSyncPkt packet) {

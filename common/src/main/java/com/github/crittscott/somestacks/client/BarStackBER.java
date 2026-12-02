@@ -84,6 +84,11 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
     /** Prepared bars for one block's contents, valid until its contents or resources change. */
     private record BarCache(int generation, List<BarRenderData> bars) {}
 
+    /**
+     * Creates the renderer; it keeps no state from the provider context.
+     *
+     * @param ctx the renderer provider context, unused
+     */
     public BarStackBER(BlockEntityRendererProvider.Context ctx) {}
 
     @Override

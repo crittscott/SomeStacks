@@ -174,6 +174,10 @@ loadScripts(document, 'script');</script>
 <h3>onRegisterClientCommands</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onRegisterClientCommands</span><wbr><span class="parameters">(net.minecraftforge.client.event.RegisterClientCommandsEvent&nbsp;event)</span></div>
 <div class="block">Registers the client-side <code>/ss</code> subcommands.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - the client command registration event</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -182,6 +186,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onRightClickEmpty</span><wbr><span class="parameters">(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickEmpty&nbsp;evt)</span></div>
 <div class="block">Classifies an empty-hand air click and syncs gesture state. <code>HIGHEST</code>, like the item
  click, so the gesture sees the click before any other mod's listener.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>evt</code> - the empty-hand click event</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -191,6 +199,13 @@ loadScripts(document, 'script');</script>
 <div class="block">Classifies an air click with a held item, syncs gesture state, and cancels the item use when
  the gesture claims the click. <code>HIGHEST</code>, so another mod's listener does not use the
  item before a claiming gesture cancels it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>evt</code> - the item click event</dd>
+<dt>Returns:</dt>
+<dd>true to cancel the event when the gesture claims the click; false otherwise, and
+     always on the server side</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -201,6 +216,10 @@ loadScripts(document, 'script');</script>
  cancels, because the vanilla block-use packet that follows still carries the action to the
  server. Forge's event bus does not deliver a canceled event to later listeners, so this runs
  apart from <a href="#onRightClick(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock)"><code>onRightClick(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock)</code></a>, first and without cancelling.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>evt</code> - the block click event</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -209,6 +228,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">onRightClick</span><wbr><span class="parameters">(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock&nbsp;evt)</span></div>
 <div class="block">Runs last, as the server listener and Fabric's gesture phase do, so a listener that handles
  the click earlier keeps it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>evt</code> - the block click event</dd>
+<dt>Returns:</dt>
+<dd>true to cancel the event, after denying the block and item use, when the gesture
+     claims the click; false otherwise, and always on the server side</dd>
+</dl>
 </section>
 </li>
 </ul>

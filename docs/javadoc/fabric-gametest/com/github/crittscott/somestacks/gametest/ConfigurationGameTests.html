@@ -103,7 +103,10 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">ConfigurationGameTests</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates the test holder; Fabric Loader instantiates it as a <code>fabric-gametest</code>
+ entrypoint.</div>
+</div>
 </div>
 </section>
 </li>
@@ -185,6 +188,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;()">
 <h3>ConfigurationGameTests</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">ConfigurationGameTests</span>()</div>
+<div class="block">Creates the test holder; Fabric Loader instantiates it as a <code>fabric-gametest</code>
+ entrypoint.</div>
 </section>
 </li>
 </ul>
@@ -202,6 +207,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">commandHelpAndNamespaceLimits</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="PolicyParityChecks.html#commandHelpAndNamespaceLimits(net.minecraft.gametest.framework.GameTestHelper)"><code>PolicyParityChecks.commandHelpAndNamespaceLimits(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -211,6 +220,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="ConfigurationChecks.html#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -220,6 +233,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">overrideJsonUsesInclusiveBounds</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="ConfigurationChecks.html#overrideJsonUsesInclusiveBounds(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.overrideJsonUsesInclusiveBounds(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -230,6 +247,10 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">tomlServerPolicyPersistsCommandLists</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">To reproduce in-game: use /ss deny item add minecraft:diamond as an operator and inspect the
  active <code>somestacks-server.toml</code>. The denial is already saved there.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -239,6 +260,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">denyPoliciesRespectPlayerAutomationAndExistingContents</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="ConfigurationChecks.html#denyPoliciesRespectPlayerAutomationAndExistingContents(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ConfigurationChecks.denyPoliciesRespectPlayerAutomationAndExistingContents(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -248,6 +273,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="ConfigurationChecks.html#disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ConfigurationChecks.disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -257,6 +286,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">serverCommandsEnforcePermissionsAndPersistEdits</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="ConfigurationChecks.html#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -266,6 +299,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">ingotTagControlsBarAndSinglesAdmission</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="ConfigurationChecks.html#ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -275,6 +312,10 @@ loadScripts(document, 'script');</script>
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">tomlPolicyParsesRoundTripsAndMigrates</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="TomlPolicyChecks.html#tomlPolicyParsesRoundTripsAndMigrates(net.minecraft.gametest.framework.GameTestHelper)"><code>TomlPolicyChecks.tomlPolicyParsesRoundTripsAndMigrates(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 </ul>

@@ -150,6 +150,11 @@ loadScripts(document, 'script');</script>
 <h3>begin</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">begin</span>()</div>
 <div class="block">Claims the right to edit, or reports that an edit is already running.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd><code>true</code> when the guard was claimed and must be released with <a href="#end()"><code>end()</code></a>;
+     <code>false</code> when another edit already holds it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -157,6 +162,10 @@ loadScripts(document, 'script');</script>
 <h3>isInProgress</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isInProgress</span>()</div>
 <div class="block">Whether an outer automation mutation currently owns the structural-edit guard.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd><code>true</code> between a successful <a href="#begin()"><code>begin()</code></a> and its <a href="#end()"><code>end()</code></a></dd>
+</dl>
 </section>
 </li>
 <li>

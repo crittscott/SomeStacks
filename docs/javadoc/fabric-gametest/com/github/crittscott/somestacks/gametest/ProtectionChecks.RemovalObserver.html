@@ -115,7 +115,9 @@ loadScripts(document, 'script');</script>
  net.minecraft.core.BlockPos&nbsp;pos,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.world.entity.player.Player&gt;&nbsp;observed,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Predicate.html" title="class or interface in java.util.function" class="external-link">Predicate</a>&lt;net.minecraft.world.entity.player.Player&gt;&nbsp;allowed)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Hooks the loader's native block-removal check at <code>pos</code>.</div>
+</div>
 </div>
 </div>
 </div>
@@ -137,6 +139,17 @@ loadScripts(document, 'script');</script>
  net.minecraft.core.BlockPos&nbsp;pos,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.world.entity.player.Player&gt;&nbsp;observed,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Predicate.html" title="class or interface in java.util.function" class="external-link">Predicate</a>&lt;net.minecraft.world.entity.player.Player&gt;&nbsp;allowed)</span></div>
+<div class="block">Hooks the loader's native block-removal check at <code>pos</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level to observe</dd>
+<dd><code>pos</code> - the observed block position, in world coordinates</dd>
+<dd><code>observed</code> - receives the acting player of each removal attempt at <code>pos</code></dd>
+<dd><code>allowed</code> - decides whether that player's removal may proceed; a refused removal is
+     cancelled through the loader's hook</dd>
+<dt>Returns:</dt>
+<dd>an action that unregisters the hook</dd>
+</dl>
 </section>
 </li>
 </ul>

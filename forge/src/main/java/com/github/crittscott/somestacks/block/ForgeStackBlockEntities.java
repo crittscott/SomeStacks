@@ -16,7 +16,14 @@ public final class ForgeStackBlockEntities {
         }
     }
 
+    /** The Storage pile block entity, validating client updates before loading them. */
     public static final class Storage extends StorageStackBE {
+        /**
+         * Creates the block entity; its block entity type's factory calls this.
+         *
+         * @param pos the block position
+         * @param state the block state at that position
+         */
         public Storage(BlockPos pos, BlockState state) {
             super(pos, state);
         }
@@ -33,7 +40,14 @@ public final class ForgeStackBlockEntities {
         }
     }
 
+    /** The Singles column block entity, validating client updates before loading them. */
     public static final class Singles extends SinglesStackBE {
+        /**
+         * Creates the block entity; its block entity type's factory calls this.
+         *
+         * @param pos the block position
+         * @param state the block state at that position
+         */
         public Singles(BlockPos pos, BlockState state) {
             super(pos, state);
         }
@@ -50,7 +64,14 @@ public final class ForgeStackBlockEntities {
         }
     }
 
+    /** The Bar column block entity, validating client updates before loading them. */
     public static final class Bar extends BarStackBE {
+        /**
+         * Creates the block entity; its block entity type's factory calls this.
+         *
+         * @param pos the block position
+         * @param state the block state at that position
+         */
         public Bar(BlockPos pos, BlockState state) {
             super(pos, state);
         }

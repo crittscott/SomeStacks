@@ -125,13 +125,19 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 </div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#TAG_ITEMS" class="member-name-link">TAG_ITEMS</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The key of the list of stored item entries in the saved form.</div>
+</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#TAG_SET_ASIDE" class="member-name-link">TAG_SET_ASIDE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The key of the retained entries that could not be placed on load.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#TAG_SLOT" class="member-name-link">TAG_SLOT</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The key of an item entry's slot index in the saved form.</div>
+</div>
 </div>
 </section>
 </li>
@@ -144,7 +150,9 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(int)" class="member-name-link">StackItemStorage</a><wbr>(int&nbsp;size)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates storage with every slot empty.</div>
+</div>
 </div>
 </section>
 </li>
@@ -222,7 +230,9 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.nbt.CompoundTag</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#save(net.minecraft.core.HolderLookup.Provider)" class="member-name-link">save</a><wbr>(net.minecraft.core.HolderLookup.Provider&nbsp;registries)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The saved form: every nonempty slot, plus the retained set-aside entries.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.nbt.CompoundTag</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveClientUpdate(net.minecraft.core.HolderLookup.Provider)" class="member-name-link">saveClientUpdate</a><wbr>(net.minecraft.core.HolderLookup.Provider&nbsp;registries)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -261,6 +271,7 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <section class="detail" id="TAG_SLOT">
 <h3>TAG_SLOT</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">TAG_SLOT</span></div>
+<div class="block">The key of an item entry's slot index in the saved form.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -275,6 +286,7 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <section class="detail" id="TAG_ITEMS">
 <h3>TAG_ITEMS</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">TAG_ITEMS</span></div>
+<div class="block">The key of the list of stored item entries in the saved form.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -289,6 +301,7 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <section class="detail" id="TAG_SET_ASIDE">
 <h3>TAG_SET_ASIDE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">TAG_SET_ASIDE</span></div>
+<div class="block">The key of the retained entries that could not be placed on load.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -326,6 +339,11 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <section class="detail" id="&lt;init&gt;(int)">
 <h3>StackItemStorage</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">StackItemStorage</span><wbr><span class="parameters">(int&nbsp;size)</span></div>
+<div class="block">Creates storage with every slot empty.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>size</code> - the number of slots</dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -341,6 +359,12 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <h3>storageSlotLimit</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">storageSlotLimit</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">Storage capacity after applying the item's own maximum.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack whose item sets the maximum</dd>
+<dt>Returns:</dt>
+<dd>the smaller of <a href="#STORAGE_SLOT_LIMIT"><code>STORAGE_SLOT_LIMIT</code></a> and the item's max stack size</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -352,6 +376,8 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="SlotAccess.html#getSlots()">getSlots</a></code>&nbsp;in interface&nbsp;<code><a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a></code></dd>
+<dt>Returns:</dt>
+<dd>the slot count</dd>
 </dl>
 </section>
 </li>
@@ -367,6 +393,10 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="SlotAccess.html#getStackInSlot(int)">getStackInSlot</a></code>&nbsp;in interface&nbsp;<code><a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index, from 0 to <a href="SlotAccess.html#getSlots()"><code>SlotAccess.getSlots()</code></a> - 1</dd>
+<dt>Returns:</dt>
+<dd>the live stored stack, or <code>ItemStack.EMPTY</code></dd>
 </dl>
 </section>
 </li>
@@ -379,6 +409,11 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <div class="block">Replaces a slot directly and reports the change, bypassing admission and capacity checks.
  Internal relocation and settlement use this only for already-stored contents. The slot keeps
  <code>stack</code> itself, so the caller must give it up or pass a copy.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index</dd>
+<dd><code>stack</code> - the stack to store, or <code>ItemStack.EMPTY</code> to clear the slot</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -389,6 +424,14 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
  @Nonnull
  net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">Inserts up to the legal capacity, returning the remainder; an accepted stack may be retained.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index</dd>
+<dd><code>stack</code> - the offered stack; when it fits whole into an empty slot, the slot keeps it</dd>
+<dt>Returns:</dt>
+<dd>what was not inserted: <code>ItemStack.EMPTY</code> when all of it fit, or <code>stack</code>
+     itself when none did</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -398,6 +441,14 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">extractItem</span><wbr><span class="parameters">(int&nbsp;slot,
  int&nbsp;amount)</span></div>
 <div class="block">Removes up to the requested amount and returns an owned stack, notifying on mutation.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index</dd>
+<dd><code>amount</code> - the most items to remove; also capped at the item's max stack size</dd>
+<dt>Returns:</dt>
+<dd>the removed items, or <code>ItemStack.EMPTY</code> when the slot is empty or <code>
+     amount</code> is zero</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -405,6 +456,12 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <h3>getSlotLimit</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getSlotLimit</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block">Per-position admission capacity, before the item's own maximum.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index</dd>
+<dt>Returns:</dt>
+<dd>the most items the slot admits; <a href="#STORAGE_SLOT_LIMIT"><code>STORAGE_SLOT_LIMIT</code></a> unless overridden</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -414,6 +471,13 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
  @Nonnull
  net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">Admission for a newly offered item; internal relocation bypasses it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index</dd>
+<dd><code>stack</code> - the offered stack</dd>
+<dt>Returns:</dt>
+<dd>true when the slot accepts the item; always true unless overridden</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -421,6 +485,10 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <h3>onContentsChanged</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onContentsChanged</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block">Called after a slot's contents change, including a direct <a href="#setStackInSlot(int,net.minecraft.world.item.ItemStack)"><code>setStackInSlot(int, net.minecraft.world.item.ItemStack)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index that changed</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -428,12 +496,25 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <h3>codec</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.mojang.serialization.Codec&lt;<a href="StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a>&gt;</span>&nbsp;<span class="element-name">codec</span><wbr><span class="parameters">(int&nbsp;slots)</span></div>
 <div class="block">Uses the value output's registry context for item components, retaining the disk envelope.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slots</code> - the number of slots a decoded storage has</dd>
+<dt>Returns:</dt>
+<dd>a codec that encodes and decodes the saved form</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="save(net.minecraft.core.HolderLookup.Provider)">
 <h3>save</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.nbt.CompoundTag</span>&nbsp;<span class="element-name">save</span><wbr><span class="parameters">(net.minecraft.core.HolderLookup.Provider&nbsp;registries)</span></div>
+<div class="block">The saved form: every nonempty slot, plus the retained set-aside entries.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>registries</code> - the registry context for encoding item components</dd>
+<dt>Returns:</dt>
+<dd>a new tag holding the saved form</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -442,6 +523,12 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.nbt.CompoundTag</span>&nbsp;<span class="element-name">saveClientUpdate</span><wbr><span class="parameters">(net.minecraft.core.HolderLookup.Provider&nbsp;registries)</span></div>
 <div class="block">The client update form: every nonempty slot without its <code>UNDRAWN_COMPONENTS</code>, and no
  set-aside data, which clients have no use for. Stored stacks are not changed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>registries</code> - the registry context for encoding item components</dd>
+<dt>Returns:</dt>
+<dd>a new tag holding the client update form</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -453,6 +540,13 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
  must already be in the running game's format. Ordinary entries take precedence over retries;
  loading bypasses admission and does not call contents-change hooks. The caller reports
  returned retention counts once it knows the world location.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>registries</code> - the registry context for decoding item components</dd>
+<dd><code>nbt</code> - the saved form</dd>
+<dt>Returns:</dt>
+<dd>the counts of newly set-aside entries and failed retries</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -461,6 +555,14 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isValidClientUpdate</span><wbr><span class="parameters">(net.minecraft.core.HolderLookup.Provider&nbsp;registries,
  net.minecraft.nbt.CompoundTag&nbsp;nbt)</span></div>
 <div class="block">Checks a wire inventory without changing live slots or retained disk entries.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>registries</code> - the registry context for decoding item components</dd>
+<dd><code>nbt</code> - the client update form</dd>
+<dt>Returns:</dt>
+<dd>true when every entry decodes to a nonempty stack in a distinct in-range slot and
+     there is no set-aside data</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -468,7 +570,15 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <h3>deserializeClientUpdate</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">deserializeClientUpdate</span><wbr><span class="parameters">(net.minecraft.core.HolderLookup.Provider&nbsp;registries,
  net.minecraft.nbt.CompoundTag&nbsp;nbt)</span></div>
-<div class="block">Validates a current-format client snapshot before replacing any local contents.</div>
+<div class="block">Validates a current-format client snapshot before replacing any local contents. On success
+ every slot is replaced and the retained set-aside entries are cleared.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>registries</code> - the registry context for decoding item components</dd>
+<dd><code>nbt</code> - the client update form</dd>
+<dt>Returns:</dt>
+<dd>true when the snapshot was valid and applied; false when nothing changed</dd>
+</dl>
 </section>
 </li>
 </ul>

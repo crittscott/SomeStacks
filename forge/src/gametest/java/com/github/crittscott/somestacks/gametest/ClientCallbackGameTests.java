@@ -33,7 +33,11 @@ import java.util.function.Predicate;
 public final class ClientCallbackGameTests {
     private ClientCallbackGameTests() {}
 
-    /** Registers the local /ssclienttest smoke command in a client running the test mod. */
+    /**
+     * Registers the local /ssclienttest smoke command in a client running the test mod.
+     *
+     * @param event the client command registration event that receives /ssclienttest
+     */
     // spotless:off
     @SubscribeEvent
     public static void register(RegisterClientCommandsEvent event) {

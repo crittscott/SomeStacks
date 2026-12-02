@@ -30,6 +30,12 @@ public final class ForgeCapabilityAttachment {
 
     private ForgeCapabilityAttachment() {}
 
+    /**
+     * Attaches the item-handler provider to a stack block entity; other block entities are left
+     * alone.
+     *
+     * @param event the capability-attachment event for one block entity
+     */
     @SubscribeEvent
     public static void onAttachCapabilities(AttachCapabilitiesEvent.BlockEntities event) {
         if (event.getObject() instanceof StackBlockEntity stack) {

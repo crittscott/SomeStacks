@@ -115,7 +115,9 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#syncPlayer(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">syncPlayer</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
  <a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&nbsp;snapshot)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Sends the snapshot to one player.</div>
+</div>
 </div>
 </div>
 </div>
@@ -138,6 +140,12 @@ loadScripts(document, 'script');</script>
 <h3>syncPlayer</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">syncPlayer</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  <a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&nbsp;snapshot)</span></div>
+<div class="block">Sends the snapshot to one player.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the connected player to receive the snapshot</dd>
+<dd><code>snapshot</code> - the client policy snapshot to send</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -146,6 +154,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">syncAllPlayers</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server,
  <a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&nbsp;snapshot)</span></div>
 <div class="block">Broadcasts the snapshot once to all connected players; returns the connected player count.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>server</code> - the running server whose players receive the snapshot</dd>
+<dd><code>snapshot</code> - the client policy snapshot to send</dd>
+<dt>Returns:</dt>
+<dd>the number of players connected when the snapshot was broadcast</dd>
+</dl>
 </section>
 </li>
 </ul>

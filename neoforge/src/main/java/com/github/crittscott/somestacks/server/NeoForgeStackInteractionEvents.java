@@ -20,6 +20,8 @@ public final class NeoForgeStackInteractionEvents {
      * passing on the block and item denials earlier listeners set. Runs at {@code LOWEST} so
      * protection mods and other listeners decide first; a click an earlier listener cancels never
      * arrives.
+     *
+     * @param event the block click event
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {

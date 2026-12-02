@@ -213,6 +213,14 @@ loadScripts(document, 'script');</script>
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Resolves the column containing <code>pos</code>, or <code>null</code> when that position holds no Bar
  Stack. Client-side levels never resolve a column: its bounds come from the server config.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level to look in; anything other than a server level yields <code>null</code></dd>
+<dd><code>pos</code> - the position of a block in the column</dd>
+<dt>Returns:</dt>
+<dd>the column containing <code>pos</code>, or <code>null</code> on the client or when no Bar Stack
+     is at <code>pos</code></dd>
+</dl>
 </section>
 </li>
 <li>
@@ -234,6 +242,8 @@ loadScripts(document, 'script');</script>
  it by the time the walk arrives there.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the advertised position</dd>
+<dd><code>stack</code> - the offered stack</dd>
 <dd><code>simulate</code> - when true, nothing is placed</dd>
 <dt>Returns:</dt>
 <dd>how many bars were, or would be, taken from <code>stack</code></dd>
@@ -254,6 +264,14 @@ loadScripts(document, 'script');</script>
  <p>A position in the block above the column is checked against the side-effect-free checks in
  <code>canGrow(VoxelShape)</code>. A simulation therefore cannot promise a position the commit
  would refuse.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the advertised position</dd>
+<dd><code>stack</code> - the offered stack</dd>
+<dd><code>contents</code> - the stack each run position is taken to hold, by position</dd>
+<dt>Returns:</dt>
+<dd>how many items of <code>stack</code> the position would accept; 0 when it would refuse</dd>
+</dl>
 </section>
 </li>
 <li>

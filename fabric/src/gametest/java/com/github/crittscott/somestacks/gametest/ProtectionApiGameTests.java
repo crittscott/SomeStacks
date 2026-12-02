@@ -71,25 +71,47 @@ public final class ProtectionApiGameTests {
                 });
     }
 
-    /** See {@link ProtectionGameTests#automationGrowthConsultsProtectionWithoutSyntheticClick}. */
+    /**
+     * Creates the test holder; Fabric Loader instantiates it as a {@code fabric-gametest}
+     * entrypoint.
+     */
+    public ProtectionApiGameTests() {}
+
+    /**
+     * See {@link ProtectionGameTests#automationGrowthConsultsProtectionWithoutSyntheticClick}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void automationGrowthConsultsProtectionWithoutSyntheticClick(GameTestHelper helper) {
         new ProtectionGameTests().automationGrowthConsultsProtectionWithoutSyntheticClick(helper);
     }
 
-    /** See {@link ProtectionGameTests#destinationConsultationRunsBeforePlacement}. */
+    /**
+     * See {@link ProtectionGameTests#destinationConsultationRunsBeforePlacement}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void destinationConsultationRunsBeforePlacement(GameTestHelper helper) {
         new ProtectionGameTests().destinationConsultationRunsBeforePlacement(helper);
     }
 
-    /** See {@link ProtectionGameTests#adjacentConsultationHonorsProtectionQuery}. */
+    /**
+     * See {@link ProtectionGameTests#adjacentConsultationHonorsProtectionQuery}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void adjacentConsultationHonorsProtectionQuery(GameTestHelper helper) {
         new ProtectionGameTests().adjacentConsultationHonorsProtectionQuery(helper);
     }
 
-    /** See {@link ProtectionGameTests#allowedAdjacentDepositUsesProtectionQuery}. */
+    /**
+     * See {@link ProtectionGameTests#allowedAdjacentDepositUsesProtectionQuery}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void allowedAdjacentDepositUsesProtectionQuery(GameTestHelper helper) {
         new ProtectionGameTests().allowedAdjacentDepositUsesProtectionQuery(helper);
@@ -99,6 +121,8 @@ public final class ProtectionApiGameTests {
      * To reproduce in-game outside any claim: place a stack against an ordinary block, then
      * modifier-click through empty grounded cells at their support. Both placement and neighboring
      * deposits work when no protection provider objects.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void placementAndAdjacentDepositsWorkWithoutClaims(GameTestHelper helper) {

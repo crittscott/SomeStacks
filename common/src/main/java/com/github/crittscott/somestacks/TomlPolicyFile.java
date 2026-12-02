@@ -25,6 +25,11 @@ import javax.annotation.Nullable;
 public final class TomlPolicyFile {
     private final Path file;
 
+    /**
+     * A policy file at {@code file}; nothing is read or written until a method is called.
+     *
+     * @param file the TOML file's path
+     */
     public TomlPolicyFile(Path file) {
         this.file = file;
     }
@@ -73,6 +78,7 @@ public final class TomlPolicyFile {
     /**
      * Writes documented defaults when the file is absent, so an admin finds every field explained.
      *
+     * @param defaults the policy written into a new file
      * @return whether the file was absent
      */
     public boolean createIfMissing(Settings defaults) {
@@ -102,7 +108,14 @@ public final class TomlPolicyFile {
         return fallback;
     }
 
-    /** A missing file is created with defaults; a syntax error uses the complete default policy. */
+    /**
+     * A missing file is created with defaults; a syntax error uses the complete default policy.
+     * Malformed fields use their defaults and out-of-range numbers are clamped to their bounds.
+     *
+     * @param defaults the policy used for a missing file, an unreadable file, or a malformed field
+     * @return the policy read from the file, or {@code defaults} when the file was missing or could
+     *     not be read
+     */
     public Settings read(Settings defaults) {
         if (createIfMissing(defaults)) return defaults;
         try {
@@ -148,7 +161,13 @@ public final class TomlPolicyFile {
         return null;
     }
 
-    /** Writes every field with its explanation and, for bounded numbers, its range. */
+    /**
+     * Writes every field with its explanation and, for bounded numbers, its range. Missing parent
+     * directories are created.
+     *
+     * @param settings the policy to write
+     * @return true when the file was written; false when writing failed, which is logged
+     */
     public boolean write(Settings settings) {
         try {
             Files.createDirectories(file.toAbsolutePath().getParent());

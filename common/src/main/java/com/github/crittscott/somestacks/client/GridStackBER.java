@@ -24,6 +24,8 @@ import java.util.function.ToIntFunction;
  * block's layout, and applies the item's own render profile. Singles items also carry a rotation of
  * their own, applied on top of the block's; rotations are read from the entity being rendered each
  * frame.
+ *
+ * @param <T> the block entity type rendered
  */
 public final class GridStackBER<T extends StackBlockEntity> implements BlockEntityRenderer<T> {
     private final BlockRenderDispatcher blockRenderer;
@@ -48,6 +50,12 @@ public final class GridStackBER<T extends StackBlockEntity> implements BlockEnti
         this.itemRotation = itemRotation;
     }
 
+    /**
+     * Creates the Storage cube renderer, whose items carry no rotation of their own.
+     *
+     * @param context the renderer provider context
+     * @return a renderer for Storage stacks
+     */
     public static GridStackBER<StorageStackBE> storage(
             BlockEntityRendererProvider.Context context) {
         return new GridStackBER<>(
@@ -59,6 +67,12 @@ public final class GridStackBER<T extends StackBlockEntity> implements BlockEnti
                 be -> index -> 0);
     }
 
+    /**
+     * Creates the Singles cube renderer, which applies each item's own rotation.
+     *
+     * @param context the renderer provider context
+     * @return a renderer for Singles stacks
+     */
     public static GridStackBER<SinglesStackBE> singles(
             BlockEntityRendererProvider.Context context) {
         return new GridStackBER<>(

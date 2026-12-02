@@ -31,6 +31,14 @@ public class SomeStacksForge {
 
     private final ForgePlatformServices platform = new ForgePlatformServices();
 
+    /**
+     * Installs the platform services and the server config, registers content and the network
+     * channel, subscribes the server lifecycle, player, command, tick, and level-unload listeners,
+     * and on the physical client runs {@link ForgeClientSetup#init}. Forge constructs this once
+     * from the {@code @Mod} annotation.
+     *
+     * @param context the loading context, which supplies the mod bus group and registers the config
+     */
     // Forge for 1.21.8 still ships DistExecutor; the client-only setup stays behind it.
     @SuppressWarnings("removal")
     public SomeStacksForge(FMLJavaModLoadingContext context) {

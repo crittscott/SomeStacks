@@ -233,6 +233,14 @@ loadScripts(document, 'script');</script>
 <div class="block">Resolves the pile containing <code>pos</code>, or <code>null</code> when that position holds no Storage
  Stack. Client-side levels never resolve a pile: the pile is server state, and reading its
  bounds would consult the server config.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level to look in; anything other than a server level yields <code>null</code></dd>
+<dd><code>pos</code> - the position of a block in the pile</dd>
+<dt>Returns:</dt>
+<dd>the pile containing <code>pos</code>, or <code>null</code> on the client or when no Storage
+     Stack is at <code>pos</code></dd>
+</dl>
 </section>
 </li>
 <li>
@@ -245,6 +253,12 @@ loadScripts(document, 'script');</script>
  the block below when there is one and otherwise from the block above. Placing a block beneath
  a permanent pile makes it the new base, so without this the pile would silently become
  temporary.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the block was placed in</dd>
+<dd><code>pos</code> - the placed block's position</dd>
+<dd><code>placed</code> - the placed block's entity, whose permanence is set from its neighbor</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -252,6 +266,10 @@ loadScripts(document, 'script');</script>
 <h3>isPermanent</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isPermanent</span>()</div>
 <div class="block">Whether this pile's blocks survive being emptied. The base block's flag is authoritative.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the base block's permanence</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -262,6 +280,11 @@ loadScripts(document, 'script');</script>
  net.minecraft.server.level.ServerPlayer&nbsp;actor)</span></div>
 <div class="block">Changes permanence and attributes any resulting deferred cleanup to <code>actor</code>; null means
  automation.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>permanent</code> - the new permanence, set on every block in the pile</dd>
+<dd><code>actor</code> - the player the change acts for, or <code>null</code> for automation</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -276,6 +299,7 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>flatSlot</code> - the pile slot to extract, numbered from the bottom block upward</dd>
 <dd><code>amount</code> - the requested maximum</dd>
+<dd><code>simulate</code> - whether to only report the result without changing anything</dd>
 <dt>Returns:</dt>
 <dd>the extracted items, or an empty stack when the slot is invalid or empty</dd>
 </dl>
@@ -291,6 +315,7 @@ loadScripts(document, 'script');</script>
  column while items remain and the configured height allows it.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
+<dd><code>fromHand</code> - the stack to deposit from; shrunk by what moved</dd>
 <dd><code>placer</code> - the player responsible for any block this deposit creates, or null for
      automation, whose growth is attributed to the automation actor and checked against the
      same protections</dd>
@@ -314,6 +339,8 @@ loadScripts(document, 'script');</script>
  insertion carries no player.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the advertised position</dd>
+<dd><code>stack</code> - the offered stack</dd>
 <dd><code>simulate</code> - when true, nothing is stored and the pile does not grow</dd>
 <dt>Returns:</dt>
 <dd>how many items were, or would be, taken from <code>stack</code></dd>
@@ -330,6 +357,14 @@ loadScripts(document, 'script');</script>
  <code>contents</code> reports. A slot in the block above the pile is offered only where growth
  would actually be permitted, which <code>canGrow(net.minecraft.server.level.ServerPlayer)</code> evaluates without side effects, so a
  simulation cannot promise a slot the commit would refuse.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the advertised position</dd>
+<dd><code>stack</code> - the offered stack</dd>
+<dd><code>contents</code> - the stack each run position is taken to hold, by position</dd>
+<dt>Returns:</dt>
+<dd>how many items of <code>stack</code> the position would accept; 0 when it would refuse</dd>
+</dl>
 </section>
 </li>
 <li>

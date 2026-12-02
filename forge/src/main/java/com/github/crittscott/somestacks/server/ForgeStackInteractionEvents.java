@@ -20,6 +20,10 @@ public final class ForgeStackInteractionEvents {
      * passing on the block and item denials earlier listeners set. Runs at {@code LOWEST} so
      * protection mods and other listeners decide first; a click an earlier listener cancels never
      * arrives.
+     *
+     * @param event the block click event
+     * @return true to cancel the event when a rotation or neighboring-block click was handled;
+     *     false otherwise, and always on the client side
      */
     @SubscribeEvent(priority = Priority.LOWEST)
     public static boolean onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {

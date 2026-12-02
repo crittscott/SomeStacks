@@ -103,7 +103,10 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">FabricTransferGameTests</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates the test holder; Fabric Loader instantiates it as a <code>fabric-gametest</code>
+ entrypoint.</div>
+</div>
 </div>
 </section>
 </li>
@@ -201,6 +204,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;()">
 <h3>FabricTransferGameTests</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">FabricTransferGameTests</span>()</div>
+<div class="block">Creates the test holder; Fabric Loader instantiates it as a <code>fabric-gametest</code>
+ entrypoint.</div>
 </section>
 </li>
 </ul>
@@ -219,6 +224,10 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">stagedInsertionIsInvisibleUntilCommit</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">No in-game reproduction applies: Fabric automation stages an insertion without publishing it
  to the block entity, then publishes the complete edit when the transaction commits.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -229,6 +238,10 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">wholeStorageInsertExtractAndNestedRollbackAreAtomic</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">No in-game reproduction applies: this verifies whole-storage Fabric transactions, including
  nested rollback, commit all mutations together or leave the run unchanged.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -239,6 +252,10 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">storageUtilMovesItemsFromChestIntoRun</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">To reproduce in-game: connect Fabric Transfer API automation between a chest and a SomeStacks
  run; moving an item removes it from the chest and inserts it into the run.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -249,6 +266,10 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">transactionAllowsOnlyOneStructuralExtractionPosition</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">No in-game reproduction applies: this verifies one Fabric transaction cannot stage structural
  extraction from two run positions whose simultaneous gravity updates would conflict.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -259,6 +280,10 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">repeatedLookupsShareOneRunLedger</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">No in-game reproduction applies: repeated sided lookups and different blocks in a run must
  observe the same staged contents, including nested rollback and outer abort.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -270,6 +295,10 @@ loadScripts(document, 'script');</script>
 <div class="block">No in-game reproduction applies: staging an insertion into a run's headroom leaves the water
  there untouched when the transaction aborts, and committing it grows a waterlogged block of
  the run's own type for Storage, Singles, and Bar alike.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -281,6 +310,10 @@ loadScripts(document, 'script');</script>
 <div class="block">No in-game reproduction applies: one transaction fills every Singles cell and Bar position of
  a block bottom-up and then the bottom layer of its headroom, each placement standing on ones
  staged earlier in the same transaction.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -292,6 +325,10 @@ loadScripts(document, 'script');</script>
 <div class="block">No in-game reproduction applies: a staged Singles or Bar extraction refuses insertion while
  it is pending, leaves the run unchanged on abort, and on commit performs the run's own
  movement: Singles shifts the column down, Bar backfills from its topmost bar.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -302,6 +339,10 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">storageSlotReplacementUsesStagedCapacity</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">No in-game reproduction applies: one transaction empties a Storage slot and refills it with a
  different item, judging the second step against the slot's staged contents.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -312,6 +353,10 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">refusedResourceIsTurnedAwayBeforeAnyPosition</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">To reproduce in-game: point a hopper holding sticks into a Bar Stack. Nothing moves and the
  stack stays empty; a hopper holding an ingot fills the first bottom position.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 </ul>

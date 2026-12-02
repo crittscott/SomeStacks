@@ -42,12 +42,37 @@ import java.util.stream.Collectors;
 public final class ClientRenderCommands {
     private ClientRenderCommands() {}
 
+    /**
+     * How a loader shows command results to the player who ran the command.
+     *
+     * @param <S> the loader's client command source type
+     */
     public interface Feedback<S> {
+        /**
+         * Shows a message reporting that the command, or a step of it, succeeded.
+         *
+         * @param source the source the command ran from
+         * @param message the message to show
+         */
         void success(S source, Component message);
 
+        /**
+         * Shows a message reporting why the command failed.
+         *
+         * @param source the source the command ran from
+         * @param message the message to show
+         */
         void failure(S source, Component message);
     }
 
+    /**
+     * Registers the client {@code /ss item} and {@code /ss write} commands, which edit the user
+     * render-override layer and write render-override dumps.
+     *
+     * @param <S> the loader's client command source type
+     * @param dispatcher the loader's client command dispatcher
+     * @param feedback how results are shown to the player
+     */
     // spotless:off
     public static <S> void register(CommandDispatcher<S> dispatcher, Feedback<S> feedback) {
         ClientRenderCommandSyntax.register(dispatcher, action -> ctx -> switch (action) {

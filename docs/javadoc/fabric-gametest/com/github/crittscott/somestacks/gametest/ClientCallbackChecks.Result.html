@@ -90,6 +90,16 @@ loadScripts(document, 'script');</script>
 </div>
 <section class="class-description" id="class-description">
 <dl class="notes">
+<dt>Record Components:</dt>
+<dd><code><span id="param-consumed">consumed</span></code> - whether the callback consumed the click</dd>
+<dd><code><span id="param-denialsReported">denialsReported</span></code> - whether the loader's callback reports block-use and item-use denial
+     separately</dd>
+<dd><code><span id="param-blockDenied">blockDenied</span></code> - whether the callback denied block use; meaningful only when <code>
+     denialsReported</code> is true</dd>
+<dd><code><span id="param-itemDenied">itemDenied</span></code> - whether the callback denied item use; meaningful only when <code>
+     denialsReported</code> is true</dd>
+</dl>
+<dl class="notes">
 <dt>Enclosing class:</dt>
 <dd><code><a href="ClientCallbackChecks.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks</a></code></dd>
 </dl>
@@ -134,12 +144,12 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#blockDenied()" class="member-name-link">blockDenied</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>blockDenied</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-blockDenied"><code>blockDenied</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#consumed()" class="member-name-link">consumed</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>consumed</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-consumed"><code>consumed</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#consumedOnly(boolean)" class="member-name-link">consumedOnly</a><wbr>(boolean&nbsp;consumed)</code></div>
@@ -149,7 +159,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#denialsReported()" class="member-name-link">denialsReported</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>denialsReported</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-denialsReported"><code>denialsReported</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
@@ -164,7 +174,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#itemDenied()" class="member-name-link">itemDenied</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>itemDenied</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-itemDenied"><code>itemDenied</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
@@ -205,10 +215,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Creates an instance of a <code>Result</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>consumed</code> - the value for the <code>consumed</code> record component</dd>
-<dd><code>denialsReported</code> - the value for the <code>denialsReported</code> record component</dd>
-<dd><code>blockDenied</code> - the value for the <code>blockDenied</code> record component</dd>
-<dd><code>itemDenied</code> - the value for the <code>itemDenied</code> record component</dd>
+<dd><code>consumed</code> - the value for the <a href="#param-consumed"><code>consumed</code></a> record component</dd>
+<dd><code>denialsReported</code> - the value for the <a href="#param-denialsReported"><code>denialsReported</code></a> record component</dd>
+<dd><code>blockDenied</code> - the value for the <a href="#param-blockDenied"><code>blockDenied</code></a> record component</dd>
+<dd><code>itemDenied</code> - the value for the <a href="#param-itemDenied"><code>itemDenied</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -225,6 +235,12 @@ loadScripts(document, 'script');</script>
 <h3>consumedOnly</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a></span>&nbsp;<span class="element-name">consumedOnly</span><wbr><span class="parameters">(boolean&nbsp;consumed)</span></div>
 <div class="block">A callback that reports only whether it consumed the click.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>consumed</code> - whether the callback consumed the click</dd>
+<dt>Returns:</dt>
+<dd>a result with <code>denialsReported</code> and both denials false</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -234,6 +250,14 @@ loadScripts(document, 'script');</script>
  boolean&nbsp;blockDenied,
  boolean&nbsp;itemDenied)</span></div>
 <div class="block">A callback that also reports whether it denied block use and item use.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>consumed</code> - whether the callback consumed the click</dd>
+<dd><code>blockDenied</code> - whether the callback denied block use</dd>
+<dd><code>itemDenied</code> - whether the callback denied item use</dd>
+<dt>Returns:</dt>
+<dd>a result with <code>denialsReported</code> set</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -281,10 +305,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="consumed()">
 <h3>consumed</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">consumed</span>()</div>
-<div class="block">Returns the value of the <code>consumed</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-consumed"><code>consumed</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>consumed</code> record component</dd>
+<dd>the value of the <a href="#param-consumed"><code>consumed</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -292,10 +316,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="denialsReported()">
 <h3>denialsReported</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">denialsReported</span>()</div>
-<div class="block">Returns the value of the <code>denialsReported</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-denialsReported"><code>denialsReported</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>denialsReported</code> record component</dd>
+<dd>the value of the <a href="#param-denialsReported"><code>denialsReported</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -303,10 +327,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="blockDenied()">
 <h3>blockDenied</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">blockDenied</span>()</div>
-<div class="block">Returns the value of the <code>blockDenied</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-blockDenied"><code>blockDenied</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>blockDenied</code> record component</dd>
+<dd>the value of the <a href="#param-blockDenied"><code>blockDenied</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -314,10 +338,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="itemDenied()">
 <h3>itemDenied</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">itemDenied</span>()</div>
-<div class="block">Returns the value of the <code>itemDenied</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-itemDenied"><code>itemDenied</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>itemDenied</code> record component</dd>
+<dd>the value of the <a href="#param-itemDenied"><code>itemDenied</code></a> record component</dd>
 </dl>
 </section>
 </li>

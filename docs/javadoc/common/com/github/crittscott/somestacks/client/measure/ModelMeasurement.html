@@ -158,6 +158,12 @@ loadScripts(document, 'script');</script>
 <h3>measure</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ModelMeasurement.Result.html" title="class in com.github.crittscott.somestacks.client.measure">ModelMeasurement.Result</a></span>&nbsp;<span class="element-name">measure</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">Measures as the <code>3d</code> path draws: the FIXED display context.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack to measure</dd>
+<dt>Returns:</dt>
+<dd>the measured bounds, or the reason none could be measured</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -166,6 +172,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ModelMeasurement.Result.html" title="class in com.github.crittscott.somestacks.client.measure">ModelMeasurement.Result</a></span>&nbsp;<span class="element-name">measureGui</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">Measures as the <code>gui</code> path draws: the GUI display context behind the same
  counter-rotation that path applies, so the fit accounts for the tilted presentation.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack to measure</dd>
+<dt>Returns:</dt>
+<dd>the measured bounds, or the reason none could be measured</dd>
+</dl>
 </section>
 </li>
 </ul>

@@ -8,7 +8,11 @@ import javax.annotation.Nonnull;
 public abstract class RunItemHandlerBase {
     private final StackBlockEntity blockEntity;
 
-    /** Creates a view whose run is resolved from this block entity on each access. */
+    /**
+     * Creates a view whose run is resolved from this block entity on each access.
+     *
+     * @param blockEntity the stack block entity this view is attached to
+     */
     protected RunItemHandlerBase(StackBlockEntity blockEntity) {
         this.blockEntity = blockEntity;
     }
@@ -16,6 +20,8 @@ public abstract class RunItemHandlerBase {
     /**
      * Bottom-up run positions, including one prospective block while growth is advertised. Without
      * a server run, returns only this block's local slot count.
+     *
+     * @return the number of positions this view advertises
      */
     public int getSlots() {
         return blockEntity.advertisedSlots();
@@ -24,6 +30,10 @@ public abstract class RunItemHandlerBase {
     /**
      * Returns read-only live contents, or local contents without a run; headroom and invalid
      * positions are empty.
+     *
+     * @param slot the bottom-up run position
+     * @return the stack at {@code slot}, not to be modified; empty for headroom or an invalid
+     *     position
      */
     @Nonnull
     public ItemStack getStackInSlot(int slot) {
@@ -34,6 +44,11 @@ public abstract class RunItemHandlerBase {
      * Inserts at one bottom-up run position, leaving the offered stack unchanged and returning its
      * remainder. Simulation changes nothing and cannot promise acceptance by later event hooks.
      * Unavailable runs and reentrant committed edits return the complete offer.
+     *
+     * @param slot the bottom-up run position to insert at
+     * @param stack the offered stack
+     * @param simulate whether to only compute the result without changing anything
+     * @return the part of {@code stack} not accepted; empty when all of it was accepted
      */
     @Nonnull
     public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
@@ -67,6 +82,11 @@ public abstract class RunItemHandlerBase {
      * Extracts from a bottom-up run position, returning the removed contents; simulation changes
      * nothing. Unavailable runs and reentrant committed edits return empty. Structural movement
      * follows the concrete run's extraction rules.
+     *
+     * @param slot the bottom-up run position to extract from
+     * @param amount the most items to remove
+     * @param simulate whether to only compute the result without changing anything
+     * @return the removed (or, when simulating, removable) items; empty when nothing was taken
      */
     @Nonnull
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
@@ -90,6 +110,9 @@ public abstract class RunItemHandlerBase {
     /**
      * Per-position capacity before the offered item's own stack limit, independent of slot
      * occupancy.
+     *
+     * @param slot the bottom-up run position; every position has the same limit
+     * @return the most items one position holds
      */
     public int getSlotLimit(int slot) {
         return blockEntity.slotLimit();
@@ -98,6 +121,10 @@ public abstract class RunItemHandlerBase {
     /**
      * Admission only: ignores position, capacity, support, enablement for growth, and edit
      * authority.
+     *
+     * @param slot the bottom-up run position; ignored
+     * @param stack the stack to test
+     * @return whether this kind of stack block admits {@code stack}
      */
     public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
         return blockEntity.admits(stack);

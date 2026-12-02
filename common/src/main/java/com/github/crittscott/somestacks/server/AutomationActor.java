@@ -8,6 +8,11 @@ import java.util.UUID;
 
 /** The loader-independent identity attributed to Some Stacks automation. */
 public final class AutomationActor {
+    /**
+     * The game profile each loader's automation actor uses: the name {@code [SomeStacks]} and a
+     * name-based UUID derived from the UTF-8 bytes of {@code somestacks:automation}, the same in
+     * every world and session.
+     */
     public static final GameProfile PROFILE =
             new GameProfile(
                     UUID.nameUUIDFromBytes(

@@ -42,6 +42,8 @@ public final class ForgeClientSetup {
      * Runs once from the mod constructor on the physical client: installs the gesture-state sender,
      * subscribes the renderer, key, and reload-listener registrations to the mod bus, and hands
      * join, disconnect, and shutdown to {@link SomeStacksClient}.
+     *
+     * @param modBus the mod's event bus group
      */
     public static void init(BusGroup modBus) {
         ForgeClientEvents.init();

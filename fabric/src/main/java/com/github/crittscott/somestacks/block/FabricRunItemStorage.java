@@ -44,6 +44,11 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
     /** The one Singles or Bar position whose structural extraction this transaction may stage. */
     private int structuralExtractionSlot = -1;
 
+    /**
+     * Creates the view for one block entity's run, with nothing staged.
+     *
+     * @param blockEntity the block entity this adapter is attached to; any block of the run
+     */
     public FabricRunItemStorage(StackBlockEntity blockEntity) {
         this.blockEntity = blockEntity;
     }

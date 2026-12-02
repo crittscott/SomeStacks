@@ -16,6 +16,11 @@ public final class FabricServerConfig implements ServerConfig.Backend {
     private final Path configDirectory;
     @Nullable private Path file;
 
+    /**
+     * Creates the backend; no file is selected until {@link #loadFor} runs.
+     *
+     * @param configDirectory the instance config directory that holds the instance-wide file
+     */
     public FabricServerConfig(Path configDirectory) {
         this.configDirectory = configDirectory;
     }

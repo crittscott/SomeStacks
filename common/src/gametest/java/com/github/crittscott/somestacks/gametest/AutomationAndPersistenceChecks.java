@@ -86,6 +86,8 @@ public final class AutomationAndPersistenceChecks {
      * world. Verify the item and its components by extraction, the layout by observation, and
      * permanence by emptying the pile and checking that it remains. Also checks a literal 1.21.5
      * development-format fixture and failure without partial saves.
+     *
+     * @param helper the GameTest helper running this test
      */
     public static void storageDiskSaveRoundTripsItemsRotationAndPermanence(GameTestHelper helper) {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();
@@ -264,6 +266,8 @@ public final class AutomationAndPersistenceChecks {
      * block-state and per-item rotations. To reproduce in-game: deposit an item, rotate its block
      * and the item itself, then unload and revisit the chunk after it has saved and unloaded, or
      * restart the world. Both orientations and the item remain unchanged.
+     *
+     * @param helper the GameTest helper running this test
      */
     public static void singlesDiskSaveRoundTripsItemsAndBothRotations(GameTestHelper helper) {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();
@@ -306,6 +310,8 @@ public final class AutomationAndPersistenceChecks {
      * Bar disk data from the current format, 1.21.4, and 1.21.5 preserves the item in each
      * position. To reproduce in-game: deposit Bars, save and restart the world, and verify the same
      * Bar positions remain occupied.
+     *
+     * @param helper the GameTest helper running this test
      */
     public static void barDiskSaveRoundTripsItems(GameTestHelper helper) {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();
@@ -344,6 +350,8 @@ public final class AutomationAndPersistenceChecks {
      * Singles, and join with another client. Contents and rotations appear. Verifying omission of
      * Permanent and Items.SetAside requires inspecting the update tags; no purely in-game
      * reproduction proves those fields are absent.
+     *
+     * @param helper the GameTest helper running this test
      */
     public static void updateTagsCarryRenderStateAndOmitServerOnlyData(GameTestHelper helper) {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();
@@ -413,6 +421,8 @@ public final class AutomationAndPersistenceChecks {
      * and quill with writing, and a bundle holding sticks in a Storage Stack, walk out of range and
      * back: all three still render. Save, reopen the world, and take them out: the box still holds
      * its diamonds and the book its page. What the update omits is visible only in network traffic.
+     *
+     * @param helper the GameTest helper running this test
      */
     public static void updateTagOmitsContainerContentsAndBookPages(GameTestHelper helper) {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();
@@ -490,6 +500,8 @@ public final class AutomationAndPersistenceChecks {
      * Unreadable and unplaceable saved entries remain byte-for-byte in disk data and never enter a
      * live slot. To reproduce in-game: remove an item-providing mod, open and save the world, then
      * restore the mod. Its stored item returns instead of having been discarded.
+     *
+     * @param helper the GameTest helper running this test
      */
     public static void unreadableSavedItemsAreKeptAsideOnDisk(GameTestHelper helper) {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();
@@ -564,6 +576,8 @@ public final class AutomationAndPersistenceChecks {
      * reopen and save the world with that item mod absent, then restore the mod and reopen the
      * world. The item returns. Occupied-slot and invalid-slot retention require inspecting the
      * saved tag.
+     *
+     * @param helper the GameTest helper running this test
      */
     public static void setAsideItemsRecoverIntoFreeSlots(GameTestHelper helper) {
         var registries = helper.getLevel().registryAccess();
@@ -630,6 +644,8 @@ public final class AutomationAndPersistenceChecks {
      * and quit; open the world with this version and extract the stone. It is still there, and is
      * still fire resistant through the {@code damage_resistant} component that replaced {@code
      * fire_resistant} in 1.21.2.
+     *
+     * @param helper the GameTest helper running this test
      */
     public static void unversionedSaveUpgradesItemsOnLoad(GameTestHelper helper) {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();
@@ -697,6 +713,8 @@ public final class AutomationAndPersistenceChecks {
      * stick[custom_data={released_marker:true}]} into a Singles Stack, turn the block and each
      * item, and quit; open the world with this version. Both items are still in their cells, the
      * stick keeps its data, and the block and each item face as before.
+     *
+     * @param helper the GameTest helper running this test
      */
     public static void releasedSinglesFormatLoads(GameTestHelper helper) {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();
@@ -738,6 +756,8 @@ public final class AutomationAndPersistenceChecks {
      * {@code Slot}/{@code id}/int {@code count} entries), not from the current save code. To
      * reproduce in-game: in a 1.21.4 world, deposit an iron ingot and a gold ingot into a Bar Stack
      * and quit; open the world with this version. The same two positions hold the same ingots.
+     *
+     * @param helper the GameTest helper running this test
      */
     public static void releasedBarFormatLoads(GameTestHelper helper) {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();
@@ -789,6 +809,8 @@ public final class AutomationAndPersistenceChecks {
      * Structure rotation transforms the outer facing of Storage and Singles while leaving their
      * internal slot identities intact. To reproduce in-game: save either block in a structure and
      * place the structure with a clockwise quarter turn; the visible grid turns with the build.
+     *
+     * @param helper the GameTest helper running this test
      */
     public static void structureRotationTransformsRotatableStackFacing(GameTestHelper helper) {
         StorageStackBlock storageBlock = (StorageStackBlock) CommonRegistry.storageStackBlock();
@@ -833,6 +855,9 @@ public final class AutomationAndPersistenceChecks {
      * empty space at an occupied cell in another stack behind it to target that stack. Empty blocks
      * have no outline, collision, or camera fog. Mobs avoid both types. Exact shape and path-type
      * assertions require the GameTest.
+     *
+     * @param helper the GameTest helper running this test
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void cachedShapesInvalidateWhenContentsChange(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {

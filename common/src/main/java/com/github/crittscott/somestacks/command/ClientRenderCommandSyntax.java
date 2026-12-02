@@ -19,31 +19,69 @@ import java.util.function.Function;
 
 /** Render command syntax without client implementation dependencies. */
 public final class ClientRenderCommandSyntax {
+    /** The root literal of the client render commands. */
     public static final String ROOT = "ss";
+
+    /** The literal of the subcommand that sets or resets one item's render override. */
     public static final String ITEM = "item";
+
+    /** The literal of the subcommand that writes override files. */
     public static final String WRITE = "write";
+
+    /** Argument name of the item id. */
     public static final String ARG_ITEM = "item";
+
+    /** Argument name of the render mode id. */
     public static final String ARG_MODE = "mode";
+
+    /** Argument name of the render scale. */
     public static final String ARG_SCALE = "scale";
+
+    /** Argument name of the X render offset. */
     public static final String ARG_X = "x";
+
+    /** Argument name of the Y render offset. */
     public static final String ARG_Y = "y";
+
+    /** Argument name of the Z render offset. */
     public static final String ARG_Z = "z";
+
+    /** Argument name of the namespace to dump. */
     public static final String ARG_MODID = "modid";
 
+    /** The operation a parsed render command performs. */
     public enum Action {
+        /** Set an item's mode with the default scale and no offset. */
         ITEM_DEFAULT,
+        /** Set an item's mode and scale with no offset. */
         ITEM_SCALE,
+        /** Set an item's mode, scale, and X and Y offset, with zero Z offset. */
         ITEM_XY,
+        /** Set an item's mode, scale, and X, Y, and Z offset. */
         ITEM_XYZ,
+        /** Remove an item's user override. */
         RESET,
+        /** Save the user override layer. */
         WRITE_CHANGED,
+        /** Dump every installed namespace the server does not disable. */
         WRITE_ALL,
+        /** Dump the namespaces on the server's generation list. */
         WRITE_LIST,
+        /** Dump one named namespace. */
         WRITE_NAMESPACE
     }
 
     private ClientRenderCommandSyntax() {}
 
+    /**
+     * Registers the {@code /ss item} and {@code /ss write} command trees.
+     *
+     * @param <S> the command source type
+     * @param dispatcher the dispatcher to register into
+     * @param commandFor the command that runs each action
+     * @param itemSuggestions suggestions for the item id argument
+     * @param namespaceSuggestions suggestions for the namespace argument
+     */
     public static <S> void register(
             CommandDispatcher<S> dispatcher,
             Function<Action, Command<S>> commandFor,

@@ -143,10 +143,14 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color"><code>static final float</code></div>
 <div class="col-second odd-row-color"><code><a href="#MIN_OFFSET" class="member-name-link">MIN_OFFSET</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Inclusive lower offset bound in cell widths.</div>
+</div>
 <div class="col-first even-row-color"><code>static final float</code></div>
 <div class="col-second even-row-color"><code><a href="#MIN_SCALE" class="member-name-link">MIN_SCALE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Inclusive lower scale bound shared by authored overrides and automatic measurement.</div>
+</div>
 </div>
 </section>
 </li>
@@ -250,6 +254,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MIN_OFFSET">
 <h3>MIN_OFFSET</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">float</span>&nbsp;<span class="element-name">MIN_OFFSET</span></div>
+<div class="block">Inclusive lower offset bound in cell widths.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -264,6 +269,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MIN_SCALE">
 <h3>MIN_SCALE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">float</span>&nbsp;<span class="element-name">MIN_SCALE</span></div>
+<div class="block">Inclusive lower scale bound shared by authored overrides and automatic measurement.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -289,6 +295,14 @@ loadScripts(document, 'script');</script>
  float&nbsp;min,
  float&nbsp;max)</span></div>
 <div class="block">Whether a value is finite and within the inclusive bounds.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>value</code> - the value to check</dd>
+<dd><code>min</code> - the inclusive lower bound</dd>
+<dd><code>max</code> - the inclusive upper bound</dd>
+<dt>Returns:</dt>
+<dd>true when <code>value</code> is finite and between <code>min</code> and <code>max</code></dd>
+</dl>
 </section>
 </li>
 <li>
@@ -297,6 +311,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ItemRenderConfig.html" title="class in com.github.crittscott.somestacks.renderconfig">ItemRenderConfig</a></span>&nbsp;<span class="element-name">sanitize</span><wbr><span class="parameters">(<a href="ItemRenderConfig.html" title="class in com.github.crittscott.somestacks.renderconfig">ItemRenderConfig</a>&nbsp;config)</span></div>
 <div class="block">Applies the file-format bounds to an override, dropping invalid fields. Serialization may
  receive measured data rather than parsed data, so it validates through here.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>config</code> - the override to check</dd>
+<dt>Returns:</dt>
+<dd>a copy of <code>config</code> with any out-of-range scale or offset set to null</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -305,6 +325,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="OverrideJsonCodec.Document.html" title="class in com.github.crittscott.somestacks.renderconfig">OverrideJsonCodec.Document</a></span>&nbsp;<span class="element-name">parse</span><wbr><span class="parameters">(com.google.gson.JsonObject&nbsp;root,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;sourceName)</span></div>
 <div class="block">Parses every entry, logging malformed entries and fields with the source and item key.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>root</code> - the document's JSON object, keyed by item id</dd>
+<dd><code>sourceName</code> - the name of the document's source, used in log messages</dd>
+<dt>Returns:</dt>
+<dd>the usable entries and the malformed ones</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -312,6 +339,12 @@ loadScripts(document, 'script');</script>
 <h3>toJson</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.google.gson.JsonObject</span>&nbsp;<span class="element-name">toJson</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.ResourceLocation,<wbr><a href="ItemRenderConfig.html" title="class in com.github.crittscott.somestacks.renderconfig">ItemRenderConfig</a>&gt;&nbsp;map)</span></div>
 <div class="block">Serializes entries sorted by item id for stable files.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>map</code> - the entries to write, by item id</dd>
+<dt>Returns:</dt>
+<dd>a JSON object holding each sanitized entry under its item id</dd>
+</dl>
 </section>
 </li>
 </ul>

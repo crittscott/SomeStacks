@@ -108,7 +108,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">SavedItems</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates an empty holder with no retained entries.</div>
+</div>
 </div>
 </section>
 </li>
@@ -125,15 +127,22 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#clear()" class="member-name-link">clear</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Discards every retained entry.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;T&gt;&nbsp;<a href="StackDataMigration.LoadResult.html" title="class in com.github.crittscott.somestacks.block">StackDataMigration.LoadResult</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#load(com.mojang.serialization.DynamicOps,net.minecraft.nbt.CompoundTag,net.minecraft.world.item.ItemStack%5B%5D)" class="member-name-link">load</a><wbr>(com.mojang.serialization.DynamicOps&lt;T&gt;&nbsp;ops,
  net.minecraft.nbt.CompoundTag&nbsp;tag,
  net.minecraft.world.item.ItemStack[]&nbsp;slots)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Replaces <code>slots</code> and the retained entries with what <code>tag</code> holds.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveTo(net.minecraft.nbt.CompoundTag)" class="member-name-link">saveTo</a><wbr>(net.minecraft.nbt.CompoundTag&nbsp;tag)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Writes a copy of the retained entries under the set-aside key, writing nothing when none
+ are retained.</div>
+</div>
 </div>
 </div>
 </div>
@@ -155,6 +164,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;()">
 <h3>SavedItems</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">SavedItems</span>()</div>
+<div class="block">Creates an empty holder with no retained entries.</div>
 </section>
 </li>
 </ul>
@@ -169,12 +179,19 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="saveTo(net.minecraft.nbt.CompoundTag)">
 <h3>saveTo</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">saveTo</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;tag)</span></div>
+<div class="block">Writes a copy of the retained entries under the set-aside key, writing nothing when none
+ are retained.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>tag</code> - the inventory tag being saved, edited in place</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="clear()">
 <h3>clear</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clear</span>()</div>
+<div class="block">Discards every retained entry.</div>
 </section>
 </li>
 <li>
@@ -183,6 +200,19 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="StackDataMigration.LoadResult.html" title="class in com.github.crittscott.somestacks.block">StackDataMigration.LoadResult</a></span>&nbsp;<span class="element-name">load</span><wbr><span class="parameters">(com.mojang.serialization.DynamicOps&lt;T&gt;&nbsp;ops,
  net.minecraft.nbt.CompoundTag&nbsp;tag,
  net.minecraft.world.item.ItemStack[]&nbsp;slots)</span></div>
+<div class="block">Replaces <code>slots</code> and the retained entries with what <code>tag</code> holds. Each saved
+ and previously set-aside entry fills its named slot when it parses to a nonempty stack
+ and that slot is in range and still empty; every other entry is retained unchanged.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><code>T</code> - the data format <code>ops</code> reads</dd>
+<dt>Parameters:</dt>
+<dd><code>ops</code> - the operations used to parse item stacks, carrying the registry context</dd>
+<dd><code>tag</code> - the inventory tag being loaded</dd>
+<dd><code>slots</code> - the local slots, all emptied and then filled in place</dd>
+<dt>Returns:</dt>
+<dd>how many entries were newly set aside and how many set-aside entries still failed</dd>
+</dl>
 </section>
 </li>
 </ul>

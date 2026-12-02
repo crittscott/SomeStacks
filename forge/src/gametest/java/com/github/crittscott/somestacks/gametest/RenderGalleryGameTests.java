@@ -8,22 +8,35 @@ import net.minecraft.server.level.ServerPlayer;
  * and reports the totals it finished with, spread across ticks by the configured placement limit.
  */
 public final class RenderGalleryGameTests {
+    /** Creates an instance of this holder; its test functions are static. */
     public RenderGalleryGameTests() {}
 
-    /** See {@link RenderGalleryChecks#queuedStorageGalleryBuildsFloorRowsAndCompletionTotals}. */
+    /**
+     * See {@link RenderGalleryChecks#queuedStorageGalleryBuildsFloorRowsAndCompletionTotals}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     public static void queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(
             GameTestHelper helper) {
         ServerPlayer player = GameTestSupport.fakePlayer(helper.getLevel());
         RenderGalleryChecks.queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(helper, player);
     }
 
-    /** See {@link RenderGalleryChecks#queuedStorageGallerySpreadsWorkAcrossTicks}. */
+    /**
+     * See {@link RenderGalleryChecks#queuedStorageGallerySpreadsWorkAcrossTicks}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     public static void queuedStorageGallerySpreadsWorkAcrossTicks(GameTestHelper helper) {
         ServerPlayer player = GameTestSupport.fakePlayer(helper.getLevel());
         RenderGalleryChecks.queuedStorageGallerySpreadsWorkAcrossTicks(helper, player);
     }
 
-    /** See {@link RenderGalleryChecks#queuedBarGalleryBuildsRowsAndFillsBars}. */
+    /**
+     * See {@link RenderGalleryChecks#queuedBarGalleryBuildsRowsAndFillsBars}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     public static void queuedBarGalleryBuildsRowsAndFillsBars(GameTestHelper helper) {
         ServerPlayer player = GameTestSupport.fakePlayer(helper.getLevel());
         RenderGalleryChecks.queuedBarGalleryBuildsRowsAndFillsBars(helper, player);

@@ -147,7 +147,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>protected </code></div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.minecraft.world.level.block.state.BlockBehaviour.Properties)" class="member-name-link">ShapedStackBlock</a><wbr>(net.minecraft.world.level.block.state.BlockBehaviour.Properties&nbsp;properties)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates a shaped stack block.</div>
+</div>
 </div>
 </section>
 </li>
@@ -234,6 +236,11 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(net.minecraft.world.level.block.state.BlockBehaviour.Properties)">
 <h3>ShapedStackBlock</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="element-name">ShapedStackBlock</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockBehaviour.Properties&nbsp;properties)</span></div>
+<div class="block">Creates a shaped stack block.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>properties</code> - the block properties it is registered with</dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -251,6 +258,13 @@ loadScripts(document, 'script');</script>
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Current local contents' collision shape on either side. Return an empty shape when the block
  entity is absent or empty.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level or region holding the block</dd>
+<dd><code>pos</code> - the block's position</dd>
+<dt>Returns:</dt>
+<dd>the occupied contents' shape, or an empty shape when there is nothing to collide with</dd>
+</dl>
 </section>
 </li>
 <li>

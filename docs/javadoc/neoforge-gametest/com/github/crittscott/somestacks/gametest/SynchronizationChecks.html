@@ -151,6 +151,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Complete snapshots publish flags and both lists in one operation. To reproduce in-game:
  configure disabled types and namespace lists, join, and inspect mode cycling and /ss write
  list. Repeat after a policy edit without reconnecting.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -159,6 +163,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">configDecoderRejectsMalformedCountsAndNamespaces</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">No in-game reproduction applies: hostile list counts, names, and duplicate entries must fail
  decoding.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -167,6 +175,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clientInventoryUpdatesRejectMalformedDataAtomically</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">No in-game reproduction applies: malformed server NBT must leave the displayed inventory
  untouched rather than run saved-world recovery or retain rejected entries.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -174,6 +186,10 @@ loadScripts(document, 'script');</script>
 <h3>clientSinglesUpdatesValidateRotationBeforeInventory</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clientSinglesUpdatesValidateRotationBeforeInventory</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">No in-game reproduction applies: malformed rotation metadata invalidates the entire update.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </section>
 </li>
 </ul>

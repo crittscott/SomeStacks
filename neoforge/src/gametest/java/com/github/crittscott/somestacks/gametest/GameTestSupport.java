@@ -27,6 +27,10 @@ public final class GameTestSupport {
     /**
      * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s item-handler
      * capability, as a hopper or pipe reaches it.
+     *
+     * @param blockEntity the block entity whose item handler is wrapped
+     * @return an automation view delegating to that item handler; the test fails if the block
+     *     entity exposes none
      */
     public static GameTestScaffold.Automation automation(BlockEntity blockEntity) {
         IItemHandler handler = capability(blockEntity);
@@ -53,6 +57,12 @@ public final class GameTestSupport {
         };
     }
 
+    /**
+     * The sideless item handler of {@code blockEntity}, failing the test when it exposes none.
+     *
+     * @param blockEntity the block entity to query
+     * @return the item handler, never {@code null}
+     */
     public static IItemHandler capability(BlockEntity blockEntity) {
         IItemHandler handler = handlerOn(blockEntity, null);
         GameTestScaffold.check(
@@ -64,6 +74,10 @@ public final class GameTestSupport {
     /**
      * Whether the whole-run item handler is exposed on {@code side}; {@code null} is the sideless
      * query.
+     *
+     * @param blockEntity the block entity to query
+     * @param side the face to query, or {@code null} for the sideless query
+     * @return {@code true} if an item handler is exposed for that query
      */
     public static boolean capabilityPresent(BlockEntity blockEntity, @Nullable Direction side) {
         return handlerOn(blockEntity, side) != null;
@@ -86,12 +100,21 @@ public final class GameTestSupport {
      * The level's shared fake player, standing in for automation. This is the same actor {@link
      * com.github.crittscott.somestacks.server.NeoForgeEditAuthority} uses, and NeoForge still ships
      * {@code FakePlayerFactory}, so there is nothing to reconstruct by hand.
+     *
+     * @param level the level whose fake player is returned
+     * @return NeoForge's shared Minecraft fake player for {@code level}
      */
     public static ServerPlayer fakePlayer(ServerLevel level) {
         return FakePlayerFactory.getMinecraft(level);
     }
 
-    /** A fake-player factory that resets the main hand for each shared check. */
+    /**
+     * A fake-player factory that resets the main hand for each shared check.
+     *
+     * @param helper the GameTest helper whose level the player belongs to
+     * @return a function that puts its argument in the fake player's main hand and returns that
+     *     player
+     */
     public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         return mainHand -> {

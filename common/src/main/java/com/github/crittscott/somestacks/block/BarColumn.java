@@ -50,6 +50,11 @@ public final class BarColumn extends StackRun<BarStackBE> {
     /**
      * Resolves the column containing {@code pos}, or {@code null} when that position holds no Bar
      * Stack. Client-side levels never resolve a column: its bounds come from the server config.
+     *
+     * @param level the level to look in; anything other than a server level yields {@code null}
+     * @param pos the position of a block in the column
+     * @return the column containing {@code pos}, or {@code null} on the client or when no Bar Stack
+     *     is at {@code pos}
      */
     @Nullable
     public static BarColumn at(Level level, BlockPos pos) {

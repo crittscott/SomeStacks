@@ -57,6 +57,7 @@ import javax.annotation.Nullable;
  */
 public class ItemRenderOverrides
         extends SimplePreparableReloadListener<Map<ResourceLocation, ItemRenderConfig>> {
+    /** The id this class registers under as a client resource reload listener. */
     public static final ResourceLocation RELOAD_LISTENER_ID =
             ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "item_render_overrides");
 
@@ -102,8 +103,16 @@ public class ItemRenderOverrides
         UNREADABLE
     }
 
-    /** Whether {@link #writeUserFile} wrote the file, and the message reporting it. */
+    /**
+     * Whether {@link #writeUserFile} wrote the file, and the message reporting it.
+     *
+     * @param written whether the user file was written
+     * @param message the message for the player, reporting success or why nothing was written
+     */
     public record WriteResult(boolean written, Component message) {}
+
+    /** Creates a reload listener; every instance loads into the same shared bundled layer. */
+    public ItemRenderOverrides() {}
 
     static void clearResolvedProfiles() {
         RESOLVED_PROFILES.clear();
@@ -135,6 +144,12 @@ public class ItemRenderOverrides
 
         // The override layers are process-wide, so a sandbox redirects them for its lifetime and
         // close restores the paths it saved.
+        /**
+         * Redirects the user file and generated dumps into {@code directory} and starts with empty
+         * bundled and user layers.
+         *
+         * @param directory the scratch directory that holds the sandboxed files
+         */
         @SuppressWarnings("StaticAssignmentInConstructor")
         public Sandbox(Path directory) {
             userFile = directory.resolve("item_overrides.json");
@@ -143,7 +158,11 @@ public class ItemRenderOverrides
             reloadUserFile();
         }
 
-        /** The user file the sandboxed layer reads and writes. */
+        /**
+         * The user file the sandboxed layer reads and writes.
+         *
+         * @return the path of the sandboxed user override file
+         */
         public Path userFile() {
             return userFile;
         }
@@ -230,6 +249,8 @@ public class ItemRenderOverrides
      * The namespaces represented in the item registry, in id order. Client resource reloads run
      * after item registration, so a bundled override file outside this set covers nothing the
      * client can render, and a dump of a namespace outside it has nothing to write.
+     *
+     * @return a new sorted set of the item registry's namespaces
      */
     public static Set<String> installedNamespaces() {
         Set<String> namespaces = new TreeSet<>();
@@ -249,7 +270,12 @@ public class ItemRenderOverrides
         clearResolvedProfiles();
     }
 
-    /** Changes one in-memory user override; {@link #writeUserFile()} persists the layer. */
+    /**
+     * Changes one in-memory user override; {@link #writeUserFile()} persists the layer.
+     *
+     * @param itemId the item whose override is set
+     * @param config the override that replaces any user override the item had
+     */
     public static void putUser(ResourceLocation itemId, ItemRenderConfig config) {
         ensureUserFileLoaded();
         USER_OVERRIDES.put(itemId, config);
@@ -257,7 +283,11 @@ public class ItemRenderOverrides
         clearResolvedProfiles();
     }
 
-    /** Removes one in-memory user override; {@link #writeUserFile()} persists the layer. */
+    /**
+     * Removes one in-memory user override; {@link #writeUserFile()} persists the layer.
+     *
+     * @param itemId the item whose user override is removed
+     */
     public static void removeUser(ResourceLocation itemId) {
         ensureUserFileLoaded();
         USER_OVERRIDES.remove(itemId);
@@ -276,6 +306,7 @@ public class ItemRenderOverrides
      * owns the presentation: only a missing mode is measured, because scale and offset mean
      * different things from one mode to the next; missing scale and offset take plain defaults.
      *
+     * @param stack the stack to resolve; only its item is used
      * @return the complete profile, or null for an empty stack.
      */
     @Nullable
@@ -314,6 +345,8 @@ public class ItemRenderOverrides
      *
      * <p>A file that could not be read is read again first, and is not written while it stays
      * unreadable, so a typo in a hand-edited file never costs the player its contents.
+     *
+     * @return whether the file was written, with the message reporting the outcome
      */
     public static WriteResult writeUserFile() {
         if (userFileState == UserFileState.UNREADABLE) {

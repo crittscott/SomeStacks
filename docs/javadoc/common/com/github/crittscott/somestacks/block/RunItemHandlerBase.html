@@ -185,6 +185,10 @@ loadScripts(document, 'script');</script>
 <h3>RunItemHandlerBase</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="element-name">RunItemHandlerBase</span><wbr><span class="parameters">(<a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a>&nbsp;blockEntity)</span></div>
 <div class="block">Creates a view whose run is resolved from this block entity on each access.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockEntity</code> - the stack block entity this view is attached to</dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -201,6 +205,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getSlots</span>()</div>
 <div class="block">Bottom-up run positions, including one prospective block while growth is advertised. Without
  a server run, returns only this block's local slot count.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the number of positions this view advertises</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -210,6 +218,13 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">getStackInSlot</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block">Returns read-only live contents, or local contents without a run; headroom and invalid
  positions are empty.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the bottom-up run position</dd>
+<dt>Returns:</dt>
+<dd>the stack at <code>slot</code>, not to be modified; empty for headroom or an invalid
+     position</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -223,6 +238,14 @@ loadScripts(document, 'script');</script>
 <div class="block">Inserts at one bottom-up run position, leaving the offered stack unchanged and returning its
  remainder. Simulation changes nothing and cannot promise acceptance by later event hooks.
  Unavailable runs and reentrant committed edits return the complete offer.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the bottom-up run position to insert at</dd>
+<dd><code>stack</code> - the offered stack</dd>
+<dd><code>simulate</code> - whether to only compute the result without changing anything</dd>
+<dt>Returns:</dt>
+<dd>the part of <code>stack</code> not accepted; empty when all of it was accepted</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -235,6 +258,14 @@ loadScripts(document, 'script');</script>
 <div class="block">Extracts from a bottom-up run position, returning the removed contents; simulation changes
  nothing. Unavailable runs and reentrant committed edits return empty. Structural movement
  follows the concrete run's extraction rules.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the bottom-up run position to extract from</dd>
+<dd><code>amount</code> - the most items to remove</dd>
+<dd><code>simulate</code> - whether to only compute the result without changing anything</dd>
+<dt>Returns:</dt>
+<dd>the removed (or, when simulating, removable) items; empty when nothing was taken</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -243,6 +274,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getSlotLimit</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block">Per-position capacity before the offered item's own stack limit, independent of slot
  occupancy.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the bottom-up run position; every position has the same limit</dd>
+<dt>Returns:</dt>
+<dd>the most items one position holds</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -253,6 +290,13 @@ loadScripts(document, 'script');</script>
  net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">Admission only: ignores position, capacity, support, enablement for growth, and edit
  authority.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the bottom-up run position; ignored</dd>
+<dd><code>stack</code> - the stack to test</dd>
+<dt>Returns:</dt>
+<dd>whether this kind of stack block admits <code>stack</code></dd>
+</dl>
 </section>
 </li>
 </ul>

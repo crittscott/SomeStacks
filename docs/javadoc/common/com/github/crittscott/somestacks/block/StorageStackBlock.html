@@ -146,7 +146,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.minecraft.world.level.block.state.BlockBehaviour.Properties)" class="member-name-link">StorageStackBlock</a><wbr>(net.minecraft.world.level.block.state.BlockBehaviour.Properties&nbsp;props)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates the Storage Stack block.</div>
+</div>
 </div>
 </section>
 </li>
@@ -164,11 +166,17 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#afterRunAdded(net.minecraft.world.level.Level,net.minecraft.core.BlockPos)" class="member-name-link">afterRunAdded</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Reacts to this block being placed where it was not before, after the affected run caches are
+ invalidated; this publishes the comparator signal of the runs at and beside <code>pos</code>.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#afterRunRemoved(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)" class="member-name-link">afterRunRemoved</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Reacts to this block being removed, after the affected run caches are invalidated and
+ neighbors are notified; this publishes the comparator signal of the runs beside <code>pos</code>.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getLightBlock(net.minecraft.world.level.block.state.BlockState)" class="member-name-link">getLightBlock</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
@@ -187,7 +195,10 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tickRun(com.github.crittscott.somestacks.block.StackRun,net.minecraft.core.BlockPos)" class="member-name-link">tickRun</a><wbr>(<a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;?&gt;&nbsp;run,
  net.minecraft.core.BlockPos&nbsp;tickPos)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Runs the deferred pass a scheduled tick asks for; this publishes the run's pending contents,
+ light, and comparator signal.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#type()" class="member-name-link">type</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -232,6 +243,11 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(net.minecraft.world.level.block.state.BlockBehaviour.Properties)">
 <h3>StorageStackBlock</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">StorageStackBlock</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockBehaviour.Properties&nbsp;props)</span></div>
+<div class="block">Creates the Storage Stack block.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>props</code> - the block properties it is registered with</dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -251,6 +267,8 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackBlock.html#type()">type</a></code>&nbsp;in class&nbsp;<code><a href="StackBlock.html" title="class in com.github.crittscott.somestacks.block">StackBlock</a></code></dd>
+<dt>Returns:</dt>
+<dd>this block's stack type, a constant for each subclass</dd>
 </dl>
 </section>
 </li>
@@ -299,9 +317,15 @@ loadScripts(document, 'script');</script>
 <h3>tickRun</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">tickRun</span><wbr><span class="parameters">(<a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;?&gt;&nbsp;run,
  net.minecraft.core.BlockPos&nbsp;tickPos)</span></div>
+<div class="block"><span class="description-from-type-label">Description copied from class:&nbsp;<code><a href="StackBlock.html#tickRun(com.github.crittscott.somestacks.block.StackRun,net.minecraft.core.BlockPos)">StackBlock</a></code></span></div>
+<div class="block">Runs the deferred pass a scheduled tick asks for; this publishes the run's pending contents,
+ light, and comparator signal.</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="StackBlock.html#tickRun(com.github.crittscott.somestacks.block.StackRun,net.minecraft.core.BlockPos)">tickRun</a></code>&nbsp;in class&nbsp;<code><a href="StackBlock.html" title="class in com.github.crittscott.somestacks.block">StackBlock</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>run</code> - the run containing the ticked block</dd>
+<dd><code>tickPos</code> - the position of the block the tick was scheduled on</dd>
 </dl>
 </section>
 </li>
@@ -310,9 +334,15 @@ loadScripts(document, 'script');</script>
 <h3>afterRunAdded</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">afterRunAdded</span><wbr><span class="parameters">(net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
+<div class="block"><span class="description-from-type-label">Description copied from class:&nbsp;<code><a href="StackBlock.html#afterRunAdded(net.minecraft.world.level.Level,net.minecraft.core.BlockPos)">StackBlock</a></code></span></div>
+<div class="block">Reacts to this block being placed where it was not before, after the affected run caches are
+ invalidated; this publishes the comparator signal of the runs at and beside <code>pos</code>.</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="StackBlock.html#afterRunAdded(net.minecraft.world.level.Level,net.minecraft.core.BlockPos)">afterRunAdded</a></code>&nbsp;in class&nbsp;<code><a href="StackBlock.html" title="class in com.github.crittscott.somestacks.block">StackBlock</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the block was placed in, on either side</dd>
+<dd><code>pos</code> - the placed block's position</dd>
 </dl>
 </section>
 </li>
@@ -321,9 +351,15 @@ loadScripts(document, 'script');</script>
 <h3>afterRunRemoved</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">afterRunRemoved</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
+<div class="block"><span class="description-from-type-label">Description copied from class:&nbsp;<code><a href="StackBlock.html#afterRunRemoved(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)">StackBlock</a></code></span></div>
+<div class="block">Reacts to this block being removed, after the affected run caches are invalidated and
+ neighbors are notified; this publishes the comparator signal of the runs beside <code>pos</code>.</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="StackBlock.html#afterRunRemoved(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)">afterRunRemoved</a></code>&nbsp;in class&nbsp;<code><a href="StackBlock.html" title="class in com.github.crittscott.somestacks.block">StackBlock</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>level</code> - the server level the block was removed from</dd>
+<dd><code>pos</code> - the removed block's position</dd>
 </dl>
 </section>
 </li>

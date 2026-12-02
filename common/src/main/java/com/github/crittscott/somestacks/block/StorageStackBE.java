@@ -34,12 +34,20 @@ public class StorageStackBE extends StackBlockEntity {
     /** Slots in one block. The pile's flat slot range is this times its height. */
     public static final int SLOTS = StorageCubeIdx.CELLS;
 
+    /** Saved-data key of the permanence flag; it is stripped from client updates. */
     public static final String TAG_PERMANENT = "Permanent";
 
     private boolean permanent = false;
     @Nullable private ServerPlayer pendingCleanupActor;
     private boolean pendingCleanupUsesAutomation;
 
+    /**
+     * Creates the block entity for a Storage Stack block, with {@link #SLOTS} empty slots and
+     * temporary.
+     *
+     * @param pos the block's position
+     * @param state the block's state
+     */
     public StorageStackBE(BlockPos pos, BlockState state) {
         super(CommonRegistry.storageStackBe(), pos, state, SLOTS);
     }
@@ -47,6 +55,9 @@ public class StorageStackBE extends StackBlockEntity {
     /**
      * Whether Storage accepts this item: anything nonempty from a namespace the server has not
      * disabled. The per-item deny list applies to player deposits only.
+     *
+     * @param stack the stack to test
+     * @return whether {@code stack} is nonempty and from an enabled mod
      */
     public static boolean isValidStorageItem(ItemStack stack) {
         if (stack.isEmpty()) {
@@ -85,6 +96,8 @@ public class StorageStackBE extends StackBlockEntity {
      * network, and the run cannot change between two of those reads without passing through the
      * block's own place or remove hook. Those hooks drop the cache; the tick it was taken on is
      * what drops it for anything that edits the world without them.
+     *
+     * @return the pile containing this block, or {@code null} on the client
      */
     @Nullable
     public StoragePile pile() {
@@ -101,11 +114,20 @@ public class StorageStackBE extends StackBlockEntity {
         return StorageCubeIdx.GRID.localBox(slot, getRotation());
     }
 
+    /**
+     * The layout rotation of the grid, read from the block state's horizontal facing.
+     *
+     * @return the rotation in quarter turns, in {@code [0, 4)}
+     */
     public int getRotation() {
         return blockRotation();
     }
 
-    /** Sets the outer block's rendered layout rotation modulo four. */
+    /**
+     * Sets the outer block's rendered layout rotation modulo four.
+     *
+     * @param rotation the new layout rotation in quarter turns; changes nothing off a server level
+     */
     public void setRotation(int rotation) {
         if (level instanceof ServerLevel) {
             level.setBlock(
@@ -118,7 +140,11 @@ public class StorageStackBE extends StackBlockEntity {
         }
     }
 
-    /** Whether this block survives being emptied. The pile's base block is authoritative. */
+    /**
+     * Whether this block survives being emptied. The pile's base block is authoritative.
+     *
+     * @return this block's own permanence flag
+     */
     public boolean isPermanent() {
         return permanent;
     }
@@ -189,8 +215,10 @@ public class StorageStackBE extends StackBlockEntity {
      * Deposits into the pile this block belongs to, filling from its base upward and growing the
      * column if it must. Which block of the pile the items were offered to makes no difference.
      *
+     * @param fromHand the stack to deposit from; shrunk by what moved
      * @param placer the player responsible for any block this deposit creates, or null for
      *     automation. See {@link StoragePile#deposit}.
+     * @return how many items moved; 0 when no pile resolves, as on the client
      */
     public int deposit(ItemStack fromHand, @Nullable ServerPlayer placer) {
         StoragePile pile = pile();
@@ -201,6 +229,14 @@ public class StorageStackBE extends StackBlockEntity {
      * Takes from one of this block's own slots, the cell the player targeted, and schedules the
      * settle that packs the rest of the pile down over the gap. A null actor selects automation
      * cleanup.
+     *
+     * @param index the local slot to take from
+     * @param maxCount the most items to take
+     * @param playerHand the stack in the receiving hand, which must be able to hold the slot's
+     *     item; not modified
+     * @param actor the player responsible for the settle's cleanup, or {@code null} for automation
+     * @return the items taken, or an empty stack when the slot is empty or the hand cannot hold its
+     *     item
      */
     public ItemStack extractAt(
             int index, int maxCount, ItemStack playerHand, @Nullable ServerPlayer actor) {

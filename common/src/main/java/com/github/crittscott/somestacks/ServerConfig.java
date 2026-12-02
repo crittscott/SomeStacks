@@ -31,28 +31,51 @@ public final class ServerConfig {
         /**
          * Loads validated policy for this world after loader installation and before world
          * activity.
+         *
+         * @param server the server whose world is starting
+         * @return the world's validated policy
          */
         Settings loadFor(MinecraftServer server);
 
         /**
          * Returns validated policy from disk or the loader's published values; parsing fallback is
          * backend-owned.
+         *
+         * @return the reloaded validated policy
          */
         Settings reload();
 
         /**
          * Persists the supplied policy; returns whether saving succeeded, without applying it here.
+         *
+         * @param settings the policy to write
+         * @return true when the policy was saved, false when saving failed
          */
         boolean save(Settings settings);
     }
 
+    /** Default {@code max_pile_height}: the tallest run of one stack type, in blocks. */
     public static final int DEFAULT_MAX_PILE_HEIGHT = 8;
+
+    /** Smallest accepted {@code max_pile_height}, in blocks. */
     public static final int MIN_PILE_HEIGHT = 1;
+
+    /** Largest accepted {@code max_pile_height}, in blocks. */
     public static final int MAX_PILE_HEIGHT_LIMIT = 64;
+
+    /** Default number of stacks a gallery places per server tick. */
     public static final int DEFAULT_GALLERY_PLACEMENTS_PER_TICK = 64;
+
+    /** Smallest accepted number of stacks a gallery places per server tick. */
     public static final int MIN_GALLERY_PLACEMENTS_PER_TICK = 1;
+
+    /** Default permission level for the gallery commands: the admin level. */
     public static final int DEFAULT_GALLERY_PERMISSION_LEVEL = Commands.LEVEL_ADMINS;
+
+    /** Lowest accepted gallery permission level, which lets everyone run the commands. */
     public static final int MIN_GALLERY_PERMISSION_LEVEL = Commands.LEVEL_ALL;
+
+    /** Highest accepted gallery permission level, which limits the commands to owners. */
     public static final int MAX_GALLERY_PERMISSION_LEVEL = Commands.LEVEL_OWNERS;
 
     /**
@@ -67,7 +90,10 @@ public final class ServerConfig {
      */
     public static final List<String> DEFAULT_DISABLE_ITEMS = List.of("evilcraft:broom_part");
 
+    /** Longest namespace accepted in {@code disable_mods} or {@code gen_mods}, in characters. */
     public static final int MAX_NAMESPACE_LENGTH = 256;
+
+    /** Most distinct namespaces {@code disable_mods} or {@code gen_mods} may hold. */
     public static final int MAX_NAMESPACE_ENTRIES = 256;
 
     // Set by each loader entry point's install call before any server starts.
@@ -81,23 +107,37 @@ public final class ServerConfig {
     /**
      * Installs loader persistence; each loader entry point calls this once, before any server
      * starts. Does not load or apply policy.
+     *
+     * @param implementation the loader's persistence backend
      */
     public static void install(Backend implementation) {
         backend = implementation;
     }
 
-    /** Installed loader persistence. */
+    /**
+     * Installed loader persistence.
+     *
+     * @return the backend passed to {@link #install}
+     */
     public static Backend backend() {
         return backend;
     }
 
-    /** Current immutable in-memory policy. */
+    /**
+     * Current immutable in-memory policy.
+     *
+     * @return the active policy
+     */
     public static Settings settings() {
         return settings;
     }
 
     /**
      * Validates namespace lists and rebuilds admission sets; does not save or synchronize clients.
+     *
+     * @param policy the policy to make active; malformed namespaces are dropped with a warning
+     * @throws IllegalArgumentException when a namespace list holds an overlong namespace or too
+     *     many entries; the active policy is then unchanged
      */
     public static void apply(Settings policy) {
         settings =
@@ -110,7 +150,12 @@ public final class ServerConfig {
         bakeServerLists();
     }
 
-    /** Loads and applies this world's policy using the installed backend before world activity. */
+    /**
+     * Loads and applies this world's policy using the installed backend before world activity. When
+     * the loaded policy is rejected, the defaults stay active.
+     *
+     * @param server the server whose world is starting
+     */
     public static void loadFor(MinecraftServer server) {
         apply(defaults());
         try {
@@ -124,6 +169,9 @@ public final class ServerConfig {
     /**
      * Refreshes policy without saving or sending packets; rejected namespaces preserve active
      * policy.
+     *
+     * @return true when the reloaded policy was applied; false when it was rejected and the
+     *     previous policy stays active
      */
     public static boolean reload() {
         try {
@@ -136,7 +184,11 @@ public final class ServerConfig {
         }
     }
 
-    /** Persists policy through the installed backend; false means persistence failed. */
+    /**
+     * Persists policy through the installed backend; false means persistence failed.
+     *
+     * @return true when the active policy was saved, false when persistence failed
+     */
     public static boolean save() {
         return backend.save(settings);
     }
@@ -145,6 +197,18 @@ public final class ServerConfig {
      * Immutable policy values. Lists are defensively copied; backends and other callers must
      * validate numeric ranges and list entries before application. This record does not validate
      * them.
+     *
+     * @param maxPileHeight the tallest run of one stack type, in blocks
+     * @param enableStorageStackBlock whether players and automation may create storage stacks
+     * @param enableSinglesStackBlock whether players and automation may create singles stacks
+     * @param enableBarStackBlock whether players and automation may create bar stacks
+     * @param disableMods mod ids whose items players and automation may not put into stacks
+     * @param disableItems item ids players may not deposit into stacks
+     * @param renderGalleryPlacementsPerTick stacks a gallery places per server tick
+     * @param galleryEnabled whether the gallery commands are available
+     * @param galleryPermissionLevel the permission level needed to run the gallery commands
+     * @param genMods mod ids the gallery {@code list} form builds
+     * @param genItems item ids the gallery {@code items} form builds
      */
     public record Settings(
             int maxPileHeight,
@@ -158,6 +222,21 @@ public final class ServerConfig {
             int galleryPermissionLevel,
             List<String> genMods,
             List<String> genItems) {
+        /**
+         * Stores the components, replacing each list with an unmodifiable copy.
+         *
+         * @param maxPileHeight the tallest run of one stack type, in blocks
+         * @param enableStorageStackBlock whether players and automation may create storage stacks
+         * @param enableSinglesStackBlock whether players and automation may create singles stacks
+         * @param enableBarStackBlock whether players and automation may create bar stacks
+         * @param disableMods mod ids whose items players and automation may not put into stacks
+         * @param disableItems item ids players may not deposit into stacks
+         * @param renderGalleryPlacementsPerTick stacks a gallery places per server tick
+         * @param galleryEnabled whether the gallery commands are available
+         * @param galleryPermissionLevel the permission level needed to run the gallery commands
+         * @param genMods mod ids the gallery {@code list} form builds
+         * @param genItems item ids the gallery {@code items} form builds
+         */
         public Settings {
             disableMods = List.copyOf(disableMods);
             disableItems = List.copyOf(disableItems);
@@ -168,6 +247,9 @@ public final class ServerConfig {
         /**
          * Builds a policy from one raw value per declared setting, typed by its {@link
          * Setting.Kind}: an Integer, a Boolean, or a List of String.
+         *
+         * @param value supplies the raw value for each declared setting
+         * @return the policy holding those values
          */
         @SuppressWarnings("unchecked")
         public static Settings from(Function<Setting, Object> value) {
@@ -185,12 +267,24 @@ public final class ServerConfig {
                     (List<String>) value.apply(Setting.GEN_ITEMS));
         }
 
-        /** This policy with one setting replaced by {@code value}, typed as in {@link #from}. */
+        /**
+         * This policy with one setting replaced by {@code value}, typed as in {@link #from}.
+         *
+         * @param changed the setting to replace
+         * @param value the setting's new raw value
+         * @return a new policy that differs from this one only in {@code changed}
+         */
         public Settings with(Setting changed, Object value) {
             return from(setting -> setting == changed ? value : setting.get(this));
         }
     }
 
+    /**
+     * The built-in policy: every stack type enabled, galleries off, and only {@link
+     * #DEFAULT_DISABLE_ITEMS} barred.
+     *
+     * @return a new policy holding the default value of every setting
+     */
     public static Settings defaults() {
         return new Settings(
                 DEFAULT_MAX_PILE_HEIGHT,
@@ -208,14 +302,18 @@ public final class ServerConfig {
 
     /** A table of the server policy file; its declaration order is the order in the file. */
     public enum Section {
+        /** The {@code piles} table: how tall a pile may grow. */
         PILES("piles", "Stack piles: vertical runs of one stack type that share one inventory."),
+        /** The {@code stacks} table: which stack types may be created. */
         STACKS(
                 "stacks",
                 "Which stack types players and automation may create.",
                 "Turning a type off blocks new placement and growth only; existing stacks keep working and their contents stay extractable."),
+        /** The {@code compatibility} table: mods and items refused by stacks. */
         COMPATIBILITY(
                 "compatibility",
                 "Items refused by stacks. Disabling never removes or ejects existing contents."),
+        /** The {@code render_gallery} table: the gallery commands and their limits. */
         RENDER_GALLERY(
                 "render_gallery",
                 "Render galleries: /ss gallery and /ss ingotgallery build rows of stacks showing every item of chosen mods,",
@@ -232,17 +330,29 @@ public final class ServerConfig {
             this.comment = List.of(comment);
         }
 
-        /** Explanation lines written above the table. */
+        /**
+         * Explanation lines written above the table.
+         *
+         * @return the table's explanation lines, unmodifiable
+         */
         public List<String> comment() {
             return comment;
         }
 
-        /** The table name in the file. */
+        /**
+         * The table name in the file.
+         *
+         * @return the table name
+         */
         public String key() {
             return key;
         }
 
-        /** This table's settings, in file order. */
+        /**
+         * This table's settings, in file order.
+         *
+         * @return the settings declared in this table, in declaration order
+         */
         public List<Setting> settings() {
             return Arrays.stream(Setting.values()).filter(s -> s.section == this).toList();
         }
@@ -254,6 +364,7 @@ public final class ServerConfig {
      * from these; declaration order within a table is the order in the file.
      */
     public enum Setting {
+        /** {@code piles.max_pile_height}: the tallest run of one stack type, in blocks. */
         MAX_PILE_HEIGHT(
                 Section.PILES,
                 "max_pile_height",
@@ -261,6 +372,7 @@ public final class ServerConfig {
                 MIN_PILE_HEIGHT,
                 MAX_PILE_HEIGHT_LIMIT,
                 "Tallest a run of one stack type may grow, in blocks. Player deposits and automation stop growing a run at this height."),
+        /** {@code stacks.enable_storage_stack_block}: whether storage stacks may be created. */
         ENABLE_STORAGE_STACK_BLOCK(
                 Section.STACKS,
                 "enable_storage_stack_block",
@@ -268,6 +380,7 @@ public final class ServerConfig {
                 Settings::enableStorageStackBlock,
                 "Storage Stack: %d item stacks per block that merge, sort, and pack down."
                         .formatted(StorageCubeIdx.CELLS)),
+        /** {@code stacks.enable_singles_stack_block}: whether singles stacks may be created. */
         ENABLE_SINGLES_STACK_BLOCK(
                 Section.STACKS,
                 "enable_singles_stack_block",
@@ -278,6 +391,7 @@ public final class ServerConfig {
                                 SinglesCubeIdx.GRID_EDGE,
                                 SinglesCubeIdx.GRID_EDGE,
                                 SinglesCubeIdx.GRID_EDGE)),
+        /** {@code stacks.enable_bar_stack_block}: whether bar stacks may be created. */
         ENABLE_BAR_STACK_BLOCK(
                 Section.STACKS,
                 "enable_bar_stack_block",
@@ -288,6 +402,7 @@ public final class ServerConfig {
                                 BarCubeIdx.CELLS,
                                 BarCubeIdx.CELLS / BarCubeIdx.LAYER_SIZE,
                                 BarStackBE.INGOTS.location())),
+        /** {@code compatibility.disable_mods}: mod ids whose items stacks refuse. */
         DISABLE_MODS(
                 Section.COMPATIBILITY,
                 "disable_mods",
@@ -295,6 +410,7 @@ public final class ServerConfig {
                 Settings::disableMods,
                 "Mod ids (item namespaces) whose items players and automation may not put into stacks, e.g. [\"examplemod\"].",
                 "Galleries skip these mods. Edit in game with /ss deny."),
+        /** {@code compatibility.disable_items}: item ids players may not deposit. */
         DISABLE_ITEMS(
                 Section.COMPATIBILITY,
                 "disable_items",
@@ -302,12 +418,17 @@ public final class ServerConfig {
                 Settings::disableItems,
                 "Item ids players may not deposit into stacks, e.g. [\"minecraft:stone\"]. Automation is not affected.",
                 "Galleries skip these items. The default lists items known to crash clients when drawn. Edit in game with /ss deny."),
+        /** {@code render_gallery.enabled}: whether the gallery commands are available. */
         GALLERY_ENABLED(
                 Section.RENDER_GALLERY,
                 "enabled",
                 Kind.BOOLEAN,
                 Settings::galleryEnabled,
                 "Whether /ss gallery and /ss ingotgallery are available."),
+        /**
+         * {@code render_gallery.required_permission_level}: the permission level the gallery
+         * commands require.
+         */
         REQUIRED_PERMISSION_LEVEL(
                 Section.RENDER_GALLERY,
                 "required_permission_level",
@@ -316,6 +437,7 @@ public final class ServerConfig {
                 MAX_GALLERY_PERMISSION_LEVEL,
                 "Permission level needed to run the gallery commands (%d = everyone, %d = owner)."
                         .formatted(MIN_GALLERY_PERMISSION_LEVEL, MAX_GALLERY_PERMISSION_LEVEL)),
+        /** {@code render_gallery.placements_per_tick}: stacks a gallery places per server tick. */
         PLACEMENTS_PER_TICK(
                 Section.RENDER_GALLERY,
                 "placements_per_tick",
@@ -323,12 +445,14 @@ public final class ServerConfig {
                 MIN_GALLERY_PLACEMENTS_PER_TICK,
                 Integer.MAX_VALUE,
                 "Stacks a gallery places per server tick; lower values spread the work over more ticks."),
+        /** {@code render_gallery.gen_mods}: mod ids the gallery {@code list} form builds. */
         GEN_MODS(
                 Section.RENDER_GALLERY,
                 "gen_mods",
                 Kind.STRINGS,
                 Settings::genMods,
                 "Mod ids the gallery 'list' form builds, one column per mod. Edit in game with /ss gen."),
+        /** {@code render_gallery.gen_items}: item ids the gallery {@code items} form builds. */
         GEN_ITEMS(
                 Section.RENDER_GALLERY,
                 "gen_items",
@@ -390,45 +514,85 @@ public final class ServerConfig {
 
         /** The value type a loader stores for a setting. */
         public enum Kind {
+            /** A true/false value, held as a Boolean. */
             BOOLEAN,
+
+            /** A bounded whole number, held as an Integer. */
             INTEGER,
+
+            /** A list of text entries, held as a List of String. */
             STRINGS
         }
 
-        /** Explanation lines written above the field, without any range line. */
+        /**
+         * Explanation lines written above the field, without any range line.
+         *
+         * @return the field's explanation lines, unmodifiable
+         */
         public List<String> comment() {
             return comment;
         }
 
-        /** This setting's value in {@code policy}: an Integer, Boolean, or List of String. */
+        /**
+         * This setting's value in {@code policy}: an Integer, Boolean, or List of String.
+         *
+         * @param policy the policy to read
+         * @return the value of this setting's component in {@code policy}
+         */
         public Object get(Settings policy) {
             return component.apply(policy);
         }
 
-        /** The field name within its table. */
+        /**
+         * The field name within its table.
+         *
+         * @return the field name
+         */
         public String key() {
             return key;
         }
 
+        /**
+         * The value type a loader stores for this setting.
+         *
+         * @return this setting's kind
+         */
         public Kind kind() {
             return kind;
         }
 
-        /** Largest accepted value of an {@link Kind#INTEGER} setting. */
+        /**
+         * Largest accepted value of an {@link Kind#INTEGER} setting.
+         *
+         * @return the inclusive upper bound; 0 for a setting of another kind
+         */
         public int max() {
             return max;
         }
 
-        /** Smallest accepted value of an {@link Kind#INTEGER} setting. */
+        /**
+         * Smallest accepted value of an {@link Kind#INTEGER} setting.
+         *
+         * @return the inclusive lower bound; 0 for a setting of another kind
+         */
         public int min() {
             return min;
         }
 
-        /** The dotted {@code table.field} path. */
+        /**
+         * The dotted {@code table.field} path.
+         *
+         * @return the table name and field name joined by a dot
+         */
         public String path() {
             return section.key + "." + key;
         }
 
+        /**
+         * The table this setting belongs to.
+         *
+         * @return this setting's table
+         */
         public Section section() {
             return section;
         }
@@ -436,9 +600,16 @@ public final class ServerConfig {
 
     /** A command-editable policy list. */
     public enum ListSetting {
+        /** The {@link Setting#DISABLE_MODS} list. */
         DISABLE_MODS(Setting.DISABLE_MODS),
+
+        /** The {@link Setting#DISABLE_ITEMS} list. */
         DISABLE_ITEMS(Setting.DISABLE_ITEMS),
+
+        /** The {@link Setting#GEN_MODS} list. */
         GEN_MODS(Setting.GEN_MODS),
+
+        /** The {@link Setting#GEN_ITEMS} list. */
         GEN_ITEMS(Setting.GEN_ITEMS);
 
         private final Setting setting;
@@ -447,6 +618,11 @@ public final class ServerConfig {
             this.setting = setting;
         }
 
+        /**
+         * The list's entries in the active policy.
+         *
+         * @return the list's current entries, unmodifiable
+         */
         @SuppressWarnings("unchecked")
         public List<String> get() {
             return (List<String>) setting.get(settings);
@@ -457,11 +633,20 @@ public final class ServerConfig {
         }
     }
 
-    /** Canonical spelling for configured item namespaces. */
+    /**
+     * Canonical spelling for configured item namespaces.
+     *
+     * @param namespace the namespace as written
+     * @return the namespace trimmed and lowercased
+     */
     public static String normalizeNamespace(String namespace) {
         return namespace.trim().toLowerCase(Locale.ROOT);
     }
 
+    /**
+     * Rebuilds the disabled-mod and disabled-item lookup sets from the active policy. Blank mod
+     * entries are skipped; malformed item ids are skipped with a warning.
+     */
     public static void bakeServerLists() {
         Set<String> mods = new HashSet<>();
         for (String entry : ListSetting.DISABLE_MODS.get()) {
@@ -487,7 +672,12 @@ public final class ServerConfig {
         disabledItems = Set.copyOf(items);
     }
 
-    /** Validates namespace syntax using the platform's public identifier parser. */
+    /**
+     * Validates namespace syntax using the platform's public identifier parser.
+     *
+     * @param namespace the namespace to check, already trimmed and lowercased
+     * @return true when the namespace is non-empty and a valid identifier namespace
+     */
     public static boolean isValidNamespace(String namespace) {
         return !namespace.isEmpty() && ResourceLocation.tryParse(namespace + ":_") != null;
     }
@@ -516,6 +706,8 @@ public final class ServerConfig {
     /**
      * Adds an entry to one of the server's text lists, re-bakes the lookup sets, and saves.
      *
+     * @param list the list to add to
+     * @param entry the entry to add; for a mod list it is trimmed and lowercased first
      * @return whether the entry was added; false when the list already contains it. A failed save
      *     does not change the result.
      * @throws IllegalArgumentException for an invalid or overlong namespace, or a full list
@@ -543,6 +735,8 @@ public final class ServerConfig {
     /**
      * Removes an entry from one of the server's text lists, re-bakes the lookup sets, and saves.
      *
+     * @param list the list to remove from
+     * @param entry the entry to remove, matched ignoring case
      * @return whether an entry was removed; false when the list does not contain it
      */
     public static boolean removeListEntry(ListSetting list, String entry) {
@@ -556,12 +750,22 @@ public final class ServerConfig {
         return true;
     }
 
-    /** Whether items from {@code namespace}, in any case, are barred from stacks. */
+    /**
+     * Whether items from {@code namespace}, in any case, are barred from stacks.
+     *
+     * @param namespace the item namespace to check
+     * @return true when {@code disable_mods} lists the namespace
+     */
     public static boolean isModDisabled(String namespace) {
         return disabledMods.contains(namespace.toLowerCase(Locale.ROOT));
     }
 
-    /** Whether the item registered as {@code itemId} is barred from stacks. */
+    /**
+     * Whether the item registered as {@code itemId} is barred from stacks.
+     *
+     * @param itemId the item's registry id
+     * @return true when {@code disable_items} lists the item
+     */
     public static boolean isItemDisabled(ResourceLocation itemId) {
         return disabledItems.contains(itemId);
     }
