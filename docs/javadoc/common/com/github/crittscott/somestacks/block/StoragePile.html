@@ -216,6 +216,13 @@ loadScripts(document, 'script');</script>
 <div class="block">Resolves the pile containing <code>pos</code>, or <code>null</code> when that position holds no Storage
  Stack. Client-side levels never resolve a pile: the pile is server state, and reading its
  bounds would consult the server config.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level to look in; anything but a server level yields <code>null</code></dd>
+<dd><code>pos</code> - any position within the pile</dd>
+<dt>Returns:</dt>
+<dd>the pile, or <code>null</code> on the client or when <code>pos</code> holds no Storage Stack</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -228,6 +235,12 @@ loadScripts(document, 'script');</script>
  the block below when there is one and otherwise from the block above. Placing a block beneath
  a permanent pile makes it the new base, so without this the pile would silently become
  temporary.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the block was placed in</dd>
+<dd><code>pos</code> - the placed block's position</dd>
+<dd><code>placed</code> - the placed block's entity, which takes the neighbor's mode and rotation</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -235,6 +248,10 @@ loadScripts(document, 'script');</script>
 <h3>isPermanent</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isPermanent</span>()</div>
 <div class="block">Whether this pile's blocks survive being emptied. The base block's flag is authoritative.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd><code>true</code> if the pile is permanent; the pile must not be empty</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -245,6 +262,11 @@ loadScripts(document, 'script');</script>
  net.minecraft.server.level.ServerPlayer&nbsp;actor)</span></div>
 <div class="block">Changes permanence and attributes any resulting deferred cleanup to <code>actor</code>; null means
  automation.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>permanent</code> - <code>true</code> to make every block in the pile survive being emptied</dd>
+<dd><code>actor</code> - the player responsible for any resulting cleanup, or <code>null</code> for automation</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -259,6 +281,7 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>flatSlot</code> - the pile slot to extract, numbered from the bottom block upward</dd>
 <dd><code>amount</code> - the requested maximum</dd>
+<dd><code>simulate</code> - <code>true</code> to report the result without changing the world</dd>
 <dt>Returns:</dt>
 <dd>the extracted items, or an empty stack when the slot is invalid or empty</dd>
 </dl>
@@ -274,6 +297,7 @@ loadScripts(document, 'script');</script>
  column while items remain and the configured height allows it.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
+<dd><code>fromHand</code> - the stack to deposit from; it shrinks by the amount taken</dd>
 <dd><code>placer</code> - the player responsible for any block this deposit creates, or null for
      automation, whose growth is attributed to the automation actor and checked against the
      same protections</dd>
@@ -303,6 +327,8 @@ loadScripts(document, 'script');</script>
  automation actor that would place the block.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the bottom-up run position to insert at</dd>
+<dd><code>stack</code> - the offered stack; it is not modified</dd>
 <dd><code>simulate</code> - when true, nothing is stored and the pile does not grow</dd>
 <dt>Returns:</dt>
 <dd>how many items were, or would be, taken from <code>stack</code></dd>

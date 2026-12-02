@@ -126,13 +126,19 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#cells()" class="member-name-link">cells</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Cells in the whole grid, and therefore the number of slot indexes.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#edge()" class="member-name-link">edge</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Cells along one axis of the grid.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#layerSize()" class="member-name-link">layerSize</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Cells in one horizontal layer of the grid.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.phys.AABB</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#localBox(int,int)" class="member-name-link">localBox</a><wbr>(int&nbsp;storageIndex,
  int&nbsp;rotation)</code></div>
@@ -191,6 +197,13 @@ loadScripts(document, 'script');</script>
 <div class="block">Creates an <code>edge</code>-cell grid along each axis, precomputing every cell's box and shape,
  and its index under each quarter turn. Cell width and axis starts are model pixels (16 per
  block); <code>starts</code> holds one start per cell and is used on all three axes.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>edge</code> - cells along each axis</dd>
+<dd><code>cellPixels</code> - the width of one cell in model pixels</dd>
+<dd><code>starts</code> - the start of each cell along an axis in model pixels, one per cell, in
+     coordinate order</dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -205,18 +218,33 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="edge()">
 <h3>edge</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">edge</span>()</div>
+<div class="block">Cells along one axis of the grid.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the edge length in cells</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="layerSize()">
 <h3>layerSize</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">layerSize</span>()</div>
+<div class="block">Cells in one horizontal layer of the grid.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the edge length squared</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="cells()">
 <h3>cells</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">cells</span>()</div>
+<div class="block">Cells in the whole grid, and therefore the number of slot indexes.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the edge length cubed</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -224,6 +252,12 @@ loadScripts(document, 'script');</script>
 <h3>xyzFromIndex</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int[]</span>&nbsp;<span class="element-name">xyzFromIndex</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
 <div class="block">Converts a bottom-up slot index to its x, y, z coordinates.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the slot index, from 0 to <a href="#cells()"><code>cells()</code></a> - 1</dd>
+<dt>Returns:</dt>
+<dd>a new array of x, y, and z, in that order</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -234,6 +268,15 @@ loadScripts(document, 'script');</script>
  int&nbsp;z,
  int&nbsp;rotation)</span></div>
 <div class="block">Rotates grid coordinates counterclockwise in quarter turns when viewed from above.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>x</code> - the x coordinate</dd>
+<dd><code>y</code> - the y coordinate, which the rotation leaves unchanged</dd>
+<dd><code>z</code> - the z coordinate</dd>
+<dd><code>rotation</code> - the number of counterclockwise quarter turns; any integer, normalized</dd>
+<dt>Returns:</dt>
+<dd>a new array of the rotated x, y, and z, in that order</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -243,6 +286,14 @@ loadScripts(document, 'script');</script>
  int&nbsp;rotation,
  net.minecraft.core.BlockPos&nbsp;blockPos)</span></div>
 <div class="block"><a href="#localBox(int,int)"><code>localBox(int, int)</code></a> moved to the block at <code>blockPos</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storageIndex</code> - the cell's slot index in storage order</dd>
+<dd><code>rotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
+<dd><code>blockPos</code> - the position of the block holding the grid</dd>
+<dt>Returns:</dt>
+<dd>the cell's box in world coordinates</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -251,6 +302,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.AABB</span>&nbsp;<span class="element-name">localBox</span><wbr><span class="parameters">(int&nbsp;storageIndex,
  int&nbsp;rotation)</span></div>
 <div class="block">Returns the cached block-local bounds for one stored cell at the given layout rotation.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storageIndex</code> - the cell's slot index in storage order</dd>
+<dd><code>rotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
+<dt>Returns:</dt>
+<dd>the cached box, in block coordinates from 0 to 1</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -259,6 +317,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">localShape</span><wbr><span class="parameters">(int&nbsp;storageIndex,
  int&nbsp;rotation)</span></div>
 <div class="block">The cached block-local voxel shape of one stored cell at the given layout rotation.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storageIndex</code> - the cell's slot index in storage order</dd>
+<dd><code>rotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
+<dt>Returns:</dt>
+<dd>the cached shape, in block coordinates from 0 to 1</dd>
+</dl>
 </section>
 </li>
 </ul>

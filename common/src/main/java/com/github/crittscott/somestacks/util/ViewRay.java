@@ -19,9 +19,18 @@ import javax.annotation.Nullable;
  * of the block they are looking at.
  *
  * <p>{@link ViewRays} defines the segment's length and reach allowance.
+ *
+ * @param eye the start of the segment, the player's eye position
+ * @param end the far end of the segment
  */
 public record ViewRay(Vec3 eye, Vec3 end) {
-    /** Nearest occupied hit; equal distances retain ascending slot order. */
+    /**
+     * Nearest occupied hit; equal distances retain ascending slot order.
+     *
+     * @param slots the slots to test; only occupied slots are candidates
+     * @param boxAt the world-space box of each slot index
+     * @return the slot whose box the segment enters nearest the eye, or -1 when it hits none
+     */
     public int nearestOccupied(SlotAccess slots, IntFunction<AABB> boxAt) {
         double closest = Double.MAX_VALUE;
         int selected = -1;
@@ -39,7 +48,15 @@ public record ViewRay(Vec3 eye, Vec3 end) {
         return selected;
     }
 
-    /** Last empty hit before the first occupied hit; null slots describe a prospective block. */
+    /**
+     * Last empty hit before the first occupied hit; null slots describe a prospective block.
+     *
+     * @param count the number of slots to test, indexed from 0
+     * @param slots the slots' contents, or null to treat every slot as empty
+     * @param boxAt the world-space box of each slot index
+     * @return the farthest empty slot the segment enters before any occupied one, or -1 when no
+     *     empty slot comes first
+     */
     public int lastEmptyBeforeOccupied(
             int count, @Nullable SlotAccess slots, IntFunction<AABB> boxAt) {
         var hits = new ArrayList<Hit>();

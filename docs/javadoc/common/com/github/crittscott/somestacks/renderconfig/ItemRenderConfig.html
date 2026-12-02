@@ -90,6 +90,12 @@ loadScripts(document, 'script');</script>
 </div>
 </div>
 <section class="class-description" id="class-description">
+<dl class="notes">
+<dt>Record Components:</dt>
+<dd><code><span id="param-mode">mode</span></code> - how the item is drawn, or null to use the measured mode</dd>
+<dd><code><span id="param-scale">scale</span></code> - the item's draw scale, or null for <a href="OverrideJsonCodec.html#DEFAULT_SCALE"><code>OverrideJsonCodec.DEFAULT_SCALE</code></a></dd>
+<dd><code><span id="param-offset">offset</span></code> - the item's offset in cell widths, or null for <a href="RenderOffset.html#ZERO"><code>RenderOffset.ZERO</code></a></dd>
+</dl>
 <hr>
 <div class="type-signature"><span class="modifiers">public record </span><span class="element-name type-name-label">ItemRenderConfig</span>(@Nullable <a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a>&nbsp;mode, @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Float.html" title="class or interface in java.lang" class="external-link">Float</a>&nbsp;scale, @Nullable <a href="RenderOffset.html" title="class in com.github.crittscott.somestacks.renderconfig">RenderOffset</a>&nbsp;offset)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
@@ -115,10 +121,14 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color"><code>static final com.mojang.serialization.Codec<wbr>&lt;<a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a>&gt;</code></div>
 <div class="col-second odd-row-color"><code><a href="#MODE_CODEC" class="member-name-link">MODE_CODEC</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Codec for a render mode as its string id; an unknown id is an error.</div>
+</div>
 <div class="col-first even-row-color"><code>static final com.mojang.serialization.Codec<wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Float.html" title="class or interface in java.lang" class="external-link">Float</a>&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#SCALE_CODEC" class="member-name-link">SCALE_CODEC</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Codec for a scale within the inclusive file-format bounds.</div>
+</div>
 </div>
 </section>
 </li>
@@ -163,17 +173,17 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#mode()" class="member-name-link">mode</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>mode</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-mode"><code>mode</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="RenderOffset.html" title="class in com.github.crittscott.somestacks.renderconfig">RenderOffset</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#offset()" class="member-name-link">offset</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>offset</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-offset"><code>offset</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Float.html" title="class or interface in java.lang" class="external-link">Float</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#scale()" class="member-name-link">scale</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>scale</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-scale"><code>scale</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
@@ -201,12 +211,14 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MODE_CODEC">
 <h3>MODE_CODEC</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">com.mojang.serialization.Codec&lt;<a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a>&gt;</span>&nbsp;<span class="element-name">MODE_CODEC</span></div>
+<div class="block">Codec for a render mode as its string id; an unknown id is an error.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="SCALE_CODEC">
 <h3>SCALE_CODEC</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">com.mojang.serialization.Codec&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Float.html" title="class or interface in java.lang" class="external-link">Float</a>&gt;</span>&nbsp;<span class="element-name">SCALE_CODEC</span></div>
+<div class="block">Codec for a scale within the inclusive file-format bounds.</div>
 </section>
 </li>
 <li>
@@ -237,9 +249,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Creates an instance of a <code>ItemRenderConfig</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>mode</code> - the value for the <code>mode</code> record component</dd>
-<dd><code>scale</code> - the value for the <code>scale</code> record component</dd>
-<dd><code>offset</code> - the value for the <code>offset</code> record component</dd>
+<dd><code>mode</code> - the value for the <a href="#param-mode"><code>mode</code></a> record component</dd>
+<dd><code>scale</code> - the value for the <a href="#param-scale"><code>scale</code></a> record component</dd>
+<dd><code>offset</code> - the value for the <a href="#param-offset"><code>offset</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -297,10 +309,10 @@ loadScripts(document, 'script');</script>
 <h3>mode</h3>
 <div class="member-signature"><span class="annotations">@Nullable
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a></span>&nbsp;<span class="element-name">mode</span>()</div>
-<div class="block">Returns the value of the <code>mode</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-mode"><code>mode</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>mode</code> record component</dd>
+<dd>the value of the <a href="#param-mode"><code>mode</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -309,10 +321,10 @@ loadScripts(document, 'script');</script>
 <h3>scale</h3>
 <div class="member-signature"><span class="annotations">@Nullable
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Float.html" title="class or interface in java.lang" class="external-link">Float</a></span>&nbsp;<span class="element-name">scale</span>()</div>
-<div class="block">Returns the value of the <code>scale</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-scale"><code>scale</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>scale</code> record component</dd>
+<dd>the value of the <a href="#param-scale"><code>scale</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -321,10 +333,10 @@ loadScripts(document, 'script');</script>
 <h3>offset</h3>
 <div class="member-signature"><span class="annotations">@Nullable
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="RenderOffset.html" title="class in com.github.crittscott.somestacks.renderconfig">RenderOffset</a></span>&nbsp;<span class="element-name">offset</span>()</div>
-<div class="block">Returns the value of the <code>offset</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-offset"><code>offset</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>offset</code> record component</dd>
+<dd>the value of the <a href="#param-offset"><code>offset</code></a> record component</dd>
 </dl>
 </section>
 </li>

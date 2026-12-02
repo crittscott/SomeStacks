@@ -14,6 +14,9 @@ public interface InteractionRule {
     /**
      * Whether this rule claims the gesture. Called on each rule in turn until one returns true, so
      * it reads state and changes none.
+     *
+     * @param ctx the click being classified
+     * @return whether this rule claims the click
      */
     boolean matches(InteractionContext ctx);
 
@@ -21,6 +24,8 @@ public interface InteractionRule {
      * Acts on the claimed gesture, normally by calling {@link InteractionContext#cancelEvent()} to
      * stop duplicate local block or item use. A matched rule ends the walk whether or not it
      * cancels.
+     *
+     * @param ctx the claimed click
      */
     void execute(InteractionContext ctx);
 }

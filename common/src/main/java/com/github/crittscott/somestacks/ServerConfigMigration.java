@@ -31,6 +31,7 @@ public final class ServerConfigMigration {
     /**
      * Converts the world policy before the loader selects its TOML override.
      *
+     * @param server the server whose world directory holds the policy files
      * @return the world's TOML override path, which may not exist
      * @throws IllegalStateException when a JSON policy exists but could not be converted
      */
@@ -49,6 +50,10 @@ public final class ServerConfigMigration {
     /**
      * Converts the JSON and keeps it as an archive. An existing TOML file is authoritative; a JSON
      * retained beside it is only inspected for custom ingot entries.
+     *
+     * @param json the JSON policy file to convert; nothing happens when it does not exist
+     * @param toml the TOML policy file to write
+     * @param defaults the policy supplying values for fields the JSON lacks or holds invalidly
      */
     public static void convertJson(Path json, Path toml, ServerConfig.Settings defaults) {
         if (!Files.exists(json)) return;

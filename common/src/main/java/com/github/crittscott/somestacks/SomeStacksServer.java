@@ -41,6 +41,8 @@ public final class SomeStacksServer {
      * Starts session accounting, loads world policy, then builds the login snapshot. Loader
      * backends and networking must be installed before this server-thread callback, which runs
      * before world loading and player joins.
+     *
+     * @param server the starting server
      */
     public static synchronized void onServerStarting(MinecraftServer server) {
         reportedSavedItems.clear();
@@ -63,6 +65,10 @@ public final class SomeStacksServer {
     /**
      * Reports newly retained disk entries on each occurrence, and failed persisted retries once per
      * dimension and block position per server session. Call only for server disk loads.
+     *
+     * @param level the level holding the stack
+     * @param pos the stack's block position
+     * @param result the outcome of loading the stack's saved items
      */
     public static synchronized void reportSavedItems(
             ServerLevel level, BlockPos pos, StackItemStorage.LoadResult result) {
@@ -83,13 +89,22 @@ public final class SomeStacksServer {
     /**
      * Rereads policy on the server thread and publishes it. Returns the number of players re-sent
      * client settings (0 when no client-facing value changed), or -1 when the policy is rejected.
+     *
+     * @param server the running server
+     * @return the number of players re-sent client settings, or -1 when the policy is rejected
      */
     public static int reloadPolicy(MinecraftServer server) {
         if (!ServerConfig.reload()) return -1;
         return publishPolicy(server);
     }
 
-    /** Publishes changed policy and sends client settings only when their values change. */
+    /**
+     * Publishes changed policy and sends client settings only when their values change. When the
+     * gallery settings change, every player's command tree is re-sent.
+     *
+     * @param server the running server
+     * @return the number of players re-sent client settings; 0 when no client-facing value changed
+     */
     public static int publishPolicy(MinecraftServer server) {
         ServerConfig.Settings previous = publishedPolicy;
         ServerConfig.Settings current = ServerConfig.settings();
@@ -113,18 +128,30 @@ public final class SomeStacksServer {
         return ConfigSyncNetwork.syncAllPlayers(server);
     }
 
-    /** Sends the startup/reload snapshot on the server thread after play networking is ready. */
+    /**
+     * Sends the startup/reload snapshot on the server thread after play networking is ready.
+     *
+     * @param player the player who joined
+     */
     public static void onPlayerJoined(ServerPlayer player) {
         ConfigSyncNetwork.syncPlayer(player);
     }
 
-    /** Clears gesture and sound state when this player disconnects, before a later reconnect. */
+    /**
+     * Clears gesture and sound state when this player disconnects, before a later reconnect.
+     *
+     * @param playerId the disconnecting player's UUID
+     */
     public static void onPlayerLeft(UUID playerId) {
         ServerGestureState.clear(playerId);
         StackInteractions.clearRotationSoundPacing(playerId);
     }
 
-    /** Defers migration publication until the block entity's chunk is attached. */
+    /**
+     * Defers migration publication until the block entity's chunk is attached.
+     *
+     * @param blockEntity the migrated stack to finish at the end of a later server tick
+     */
     public static void queueBlockMigration(StackBlockEntity blockEntity) {
         pendingBlockMigrations.add(blockEntity);
     }
@@ -135,7 +162,12 @@ public final class SomeStacksServer {
         RenderGalleryGenerator.onServerTick();
     }
 
-    /** Registers server commands with the loader's dispatcher and current registry context. */
+    /**
+     * Registers server commands with the loader's dispatcher and current registry context.
+     *
+     * @param dispatcher the server command dispatcher
+     * @param buildContext the registry context for command arguments
+     */
     public static void registerCommands(
             CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
         SsCommand.register(dispatcher, buildContext);

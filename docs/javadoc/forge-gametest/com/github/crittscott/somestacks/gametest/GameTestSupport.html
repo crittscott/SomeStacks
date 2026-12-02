@@ -132,7 +132,10 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraftforge.items.IItemHandler</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#capability(net.minecraft.world.level.block.entity.BlockEntity)" class="member-name-link">capability</a><wbr>(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The item-handler capability <code>blockEntity</code> exposes on its unsided face, failing the
+ running GameTest when it has none.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.server.level.ServerPlayer</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fakePlayer(net.minecraft.server.level.ServerLevel)" class="member-name-link">fakePlayer</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -191,12 +194,26 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a></span>&nbsp;<span class="element-name">automation</span><wbr><span class="parameters">(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</span></div>
 <div class="block">The <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold.Automation</code></a> view of <code>blockEntity</code>'s item-handler
  capability, as a hopper or pipe reaches it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockEntity</code> - the stack block entity whose capability to wrap</dd>
+<dt>Returns:</dt>
+<dd>an automation view that delegates every call to that item handler</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="capability(net.minecraft.world.level.block.entity.BlockEntity)">
 <h3>capability</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraftforge.items.IItemHandler</span>&nbsp;<span class="element-name">capability</span><wbr><span class="parameters">(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</span></div>
+<div class="block">The item-handler capability <code>blockEntity</code> exposes on its unsided face, failing the
+ running GameTest when it has none.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockEntity</code> - the block entity to query</dd>
+<dt>Returns:</dt>
+<dd>the block entity's item handler, never null</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -205,6 +222,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.server.level.ServerPlayer</span>&nbsp;<span class="element-name">fakePlayer</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level)</span></div>
 <div class="block">A synthetic <code>ServerPlayer</code> for <code>level</code>, one per level for the run, standing in
  for the <code>FakePlayerFactory</code> Forge does not ship. Built the same way <code>ForgeEditAuthority</code> builds its automation actor.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the server level the player belongs to</dd>
+<dt>Returns:</dt>
+<dd>the level's synthetic player, created on first request</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -212,6 +235,13 @@ loadScripts(document, 'script');</script>
 <h3>playerFactory</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;</span>&nbsp;<span class="element-name">playerFactory</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">A fake-player factory that resets the main hand for each shared check.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper whose level supplies the player</dd>
+<dt>Returns:</dt>
+<dd>a function that puts its argument in the level's synthetic player's main hand and
+     returns that player</dd>
+</dl>
 </section>
 </li>
 </ul>

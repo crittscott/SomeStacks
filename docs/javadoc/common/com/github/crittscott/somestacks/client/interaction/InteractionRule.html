@@ -144,6 +144,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">matches</span><wbr><span class="parameters">(<a href="InteractionContext.html" title="class in com.github.crittscott.somestacks.client.interaction">InteractionContext</a>&nbsp;ctx)</span></div>
 <div class="block">Whether this rule claims the gesture. Called on each rule in turn until one returns true, so
  it reads state and changes none.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>ctx</code> - the click being classified</dd>
+<dt>Returns:</dt>
+<dd>whether this rule claims the click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -153,6 +159,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Acts on the claimed gesture, normally by calling <a href="InteractionContext.html#cancelEvent()"><code>InteractionContext.cancelEvent()</code></a> to
  stop duplicate local block or item use. A matched rule ends the walk whether or not it
  cancels.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>ctx</code> - the claimed click</dd>
+</dl>
 </section>
 </li>
 </ul>

@@ -110,11 +110,16 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isBlockTypeEnabled(com.github.crittscott.somestacks.util.BlockType)" class="member-name-link">isBlockTypeEnabled</a><wbr>(<a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;blockType)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Tells whether the server has enabled a stack type, as last synced; true until a sync says
+ otherwise.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setBlockEnabled(com.github.crittscott.somestacks.util.BlockType,boolean)" class="member-name-link">setBlockEnabled</a><wbr>(<a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;blockType,
  boolean&nbsp;enabled)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Records whether the server has enabled a stack type.</div>
+</div>
 </div>
 </div>
 </div>
@@ -137,12 +142,26 @@ loadScripts(document, 'script');</script>
 <h3>setBlockEnabled</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setBlockEnabled</span><wbr><span class="parameters">(<a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;blockType,
  boolean&nbsp;enabled)</span></div>
+<div class="block">Records whether the server has enabled a stack type.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockType</code> - the stack type</dd>
+<dd><code>enabled</code> - whether the server allows placing that type</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="isBlockTypeEnabled(com.github.crittscott.somestacks.util.BlockType)">
 <h3>isBlockTypeEnabled</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isBlockTypeEnabled</span><wbr><span class="parameters">(<a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;blockType)</span></div>
+<div class="block">Tells whether the server has enabled a stack type, as last synced; true until a sync says
+ otherwise.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockType</code> - the stack type</dd>
+<dt>Returns:</dt>
+<dd>whether the placement-mode gesture may select that type</dd>
+</dl>
 </section>
 </li>
 </ul>

@@ -36,7 +36,11 @@ import java.util.function.Predicate;
 public final class ProtectionGameTests {
     private ProtectionGameTests() {}
 
-    /** See {@link ProtectionChecks#automationUsesSharedIdentity}. */
+    /**
+     * See {@link ProtectionChecks#automationUsesSharedIdentity}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void automationUsesSharedIdentity(GameTestHelper helper) {
         ProtectionChecks.automationUsesSharedIdentity(helper);
@@ -45,6 +49,8 @@ public final class ProtectionGameTests {
     /**
      * No in-game reproduction applies: a protection listener may message the Forge automation actor
      * even though it has no client connection, and that message must be discarded safely.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void automationActorDiscardsClientMessages(GameTestHelper helper) {
@@ -56,7 +62,11 @@ public final class ProtectionGameTests {
         helper.succeed();
     }
 
-    /** See {@link ProtectionChecks#checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight}. */
+    /**
+     * See {@link ProtectionChecks#checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight(
             GameTestHelper helper) {
@@ -64,14 +74,22 @@ public final class ProtectionGameTests {
                 helper, GameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link ProtectionChecks#checkedPlacementRejectsAnObstructingEntity}. */
+    /**
+     * See {@link ProtectionChecks#checkedPlacementRejectsAnObstructingEntity}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void checkedPlacementRejectsAnObstructingEntity(GameTestHelper helper) {
         ProtectionChecks.checkedPlacementRejectsAnObstructingEntity(
                 helper, GameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link ProtectionChecks#creativeDepositFillsTheStackWithoutSpendingTheHand}. */
+    /**
+     * See {@link ProtectionChecks#creativeDepositFillsTheStackWithoutSpendingTheHand}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void creativeDepositFillsTheStackWithoutSpendingTheHand(GameTestHelper helper) {
         ProtectionChecks.creativeDepositFillsTheStackWithoutSpendingTheHand(
@@ -83,21 +101,33 @@ public final class ProtectionGameTests {
     // An unattended settle has no player actor, so it uses the level's automation player exactly
     // as growth does. A refusal must leave the block and the run model in step.
 
-    /** See {@link ProtectionChecks#settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused}. */
+    /**
+     * See {@link ProtectionChecks#settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(GameTestHelper helper) {
         ProtectionChecks.settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(
                 helper, ProtectionGameTests::observeRemoval);
     }
 
-    /** See {@link ProtectionChecks#playerExtractionUsesPlayerForCleanup}. */
+    /**
+     * See {@link ProtectionChecks#playerExtractionUsesPlayerForCleanup}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void playerExtractionUsesPlayerForCleanup(GameTestHelper helper) {
         ProtectionChecks.playerExtractionUsesPlayerForCleanup(
                 helper, GameTestSupport.playerFactory(helper), ProtectionGameTests::observeRemoval);
     }
 
-    /** See {@link ProtectionChecks#playerStorageSettlementUsesPlayerForCleanup}. */
+    /**
+     * See {@link ProtectionChecks#playerStorageSettlementUsesPlayerForCleanup}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 20)
     public static void playerStorageSettlementUsesPlayerForCleanup(GameTestHelper helper) {
         ProtectionChecks.playerStorageSettlementUsesPlayerForCleanup(
@@ -106,7 +136,11 @@ public final class ProtectionGameTests {
 
     // Waterlogging
 
-    /** See {@link ProtectionChecks#placementIntoWaterKeepsTheWater}. */
+    /**
+     * See {@link ProtectionChecks#placementIntoWaterKeepsTheWater}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void placementIntoWaterKeepsTheWater(GameTestHelper helper) {
         ProtectionChecks.placementIntoWaterKeepsTheWater(
@@ -117,6 +151,8 @@ public final class ProtectionGameTests {
      * Neighbor deposits consult protection at the destination and honor cancellation or either use
      * denial. To reproduce in-game: hold the modifier and click the support beneath an empty
      * Singles cell; it fills when allowed and preserves the held item when a claim denies use.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void adjacentStackConsultsDestinationProtection(GameTestHelper helper) {
@@ -162,7 +198,11 @@ public final class ProtectionGameTests {
         helper.succeed();
     }
 
-    /** See {@link ProtectionChecks#adjacentDepositsFillGroundedCells}. */
+    /**
+     * See {@link ProtectionChecks#adjacentDepositsFillGroundedCells}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void adjacentDepositsFillGroundedCells(GameTestHelper helper) {
         ProtectionChecks.adjacentDepositsFillGroundedCells(
@@ -170,7 +210,11 @@ public final class ProtectionGameTests {
         helper.succeed();
     }
 
-    /** See {@link ProtectionChecks#placementPublicationAnswersToVeto}. */
+    /**
+     * See {@link ProtectionChecks#placementPublicationAnswersToVeto}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 30)
     public static void placementPublicationAnswersToVeto(GameTestHelper helper) {
         BlockPos pos = helper.absolutePos(ORIGIN);
@@ -185,14 +229,22 @@ public final class ProtectionGameTests {
                 () -> MinecraftForge.EVENT_BUS.unregister(deny));
     }
 
-    /** See {@link ProtectionChecks#playerBarExtractionUsesPlayerForCleanup}. */
+    /**
+     * See {@link ProtectionChecks#playerBarExtractionUsesPlayerForCleanup}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void playerBarExtractionUsesPlayerForCleanup(GameTestHelper helper) {
         ProtectionChecks.playerBarExtractionUsesPlayerForCleanup(
                 helper, GameTestSupport.playerFactory(helper), ProtectionGameTests::observeRemoval);
     }
 
-    /** See {@link ProtectionChecks#mixedStorageSettlementUsesAutomationForCleanup}. */
+    /**
+     * See {@link ProtectionChecks#mixedStorageSettlementUsesAutomationForCleanup}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void mixedStorageSettlementUsesAutomationForCleanup(GameTestHelper helper) {
         ProtectionChecks.mixedStorageSettlementUsesAutomationForCleanup(
@@ -202,7 +254,11 @@ public final class ProtectionGameTests {
                 ProtectionGameTests::observeRemoval);
     }
 
-    /** See {@link ProtectionChecks#breakingAStackChargesItsCleanupToTheBreaker}. */
+    /**
+     * See {@link ProtectionChecks#breakingAStackChargesItsCleanupToTheBreaker}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void breakingAStackChargesItsCleanupToTheBreaker(GameTestHelper helper) {
         ProtectionChecks.breakingAStackChargesItsCleanupToTheBreaker(
@@ -240,7 +296,11 @@ public final class ProtectionGameTests {
         return () -> MinecraftForge.EVENT_BUS.unregister(listener);
     }
 
-    /** See {@link ProtectionChecks#vetoedPlacementRestoresBlockEntity}. */
+    /**
+     * See {@link ProtectionChecks#vetoedPlacementRestoresBlockEntity}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void vetoedPlacementRestoresBlockEntity(GameTestHelper helper) {
         BlockPos pos = helper.absolutePos(ORIGIN);
@@ -257,7 +317,11 @@ public final class ProtectionGameTests {
                 () -> MinecraftForge.EVENT_BUS.unregister(listener));
     }
 
-    /** See {@link ProtectionChecks#storageGrowthAnswersToProtectionInSimulationAndCommit}. */
+    /**
+     * See {@link ProtectionChecks#storageGrowthAnswersToProtectionInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void storageGrowthAnswersToProtectionInSimulationAndCommit(
             GameTestHelper helper) {
@@ -265,7 +329,11 @@ public final class ProtectionGameTests {
                 helper, GameTestSupport::automation);
     }
 
-    /** See {@link ProtectionChecks#singlesGrowthAnswersToProtectionInSimulationAndCommit}. */
+    /**
+     * See {@link ProtectionChecks#singlesGrowthAnswersToProtectionInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void singlesGrowthAnswersToProtectionInSimulationAndCommit(
             GameTestHelper helper) {
@@ -273,7 +341,11 @@ public final class ProtectionGameTests {
                 helper, GameTestSupport::automation);
     }
 
-    /** See {@link ProtectionChecks#barGrowthAnswersToProtectionInSimulationAndCommit}. */
+    /**
+     * See {@link ProtectionChecks#barGrowthAnswersToProtectionInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void barGrowthAnswersToProtectionInSimulationAndCommit(GameTestHelper helper) {
         ProtectionChecks.barGrowthAnswersToProtectionInSimulationAndCommit(
@@ -282,6 +354,8 @@ public final class ProtectionGameTests {
 
     /**
      * See {@link ProtectionChecks#storageGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void storageGrowthRejectsAnObstructingEntityInSimulationAndCommit(
@@ -292,6 +366,8 @@ public final class ProtectionGameTests {
 
     /**
      * See {@link ProtectionChecks#singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit(
@@ -300,7 +376,11 @@ public final class ProtectionGameTests {
                 helper, GameTestSupport::automation);
     }
 
-    /** See {@link ProtectionChecks#barGrowthRejectsAnObstructingEntityInSimulationAndCommit}. */
+    /**
+     * See {@link ProtectionChecks#barGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void barGrowthRejectsAnObstructingEntityInSimulationAndCommit(
             GameTestHelper helper) {
@@ -308,21 +388,33 @@ public final class ProtectionGameTests {
                 helper, GameTestSupport::automation);
     }
 
-    /** See {@link InteractionChecks#deniedCleanupEmitsOnlyBlockChange}. */
+    /**
+     * See {@link InteractionChecks#deniedCleanupEmitsOnlyBlockChange}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void deniedCleanupEmitsOnlyBlockChange(GameTestHelper helper) {
         InteractionChecks.deniedCleanupEmitsOnlyBlockChange(
                 helper, GameTestSupport.playerFactory(helper), ProtectionGameTests::observeRemoval);
     }
 
-    /** See {@link ProtectionChecks#refusedRemovalStillLetsTheBarsAboveComeDown}. */
+    /**
+     * See {@link ProtectionChecks#refusedRemovalStillLetsTheBarsAboveComeDown}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void refusedRemovalStillLetsTheBarsAboveComeDown(GameTestHelper helper) {
         ProtectionChecks.refusedRemovalStillLetsTheBarsAboveComeDown(
                 helper, GameTestSupport.playerFactory(helper), ProtectionGameTests::observeRemoval);
     }
 
-    /** See {@link InteractionChecks#blockUseDenialFreezesStackGestures}. */
+    /**
+     * See {@link InteractionChecks#blockUseDenialFreezesStackGestures}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void blockUseDenialFreezesStackGestures(GameTestHelper helper) {
         InteractionChecks.blockUseDenialFreezesStackGestures(

@@ -16,7 +16,20 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 
-/** One byte-bounded chunk of the server settings synchronized to clients. */
+/**
+ * One byte-bounded chunk of the server settings synchronized to clients.
+ *
+ * @param generation positive id of the snapshot this chunk belongs to
+ * @param first whether this is the snapshot's first chunk
+ * @param last whether this is the snapshot's last chunk
+ * @param enableStack whether storage stacks may be created
+ * @param enableSingles whether singles stacks may be created
+ * @param enableBar whether bar stacks may be created
+ * @param totalGenMods number of gallery mod namespaces across the whole snapshot
+ * @param totalDisabledMods number of disabled mod namespaces across the whole snapshot
+ * @param genMods this chunk's share of the gallery mod namespaces
+ * @param disabledMods this chunk's share of the disabled mod namespaces
+ */
 public record ConfigSyncPkt(
         int generation,
         boolean first,
@@ -30,9 +43,12 @@ public record ConfigSyncPkt(
         List<String> disabledMods)
         implements CustomPacketPayload {
 
+    /** The payload type, identified by {@code somestacks:config_sync}. */
     public static final Type<ConfigSyncPkt> TYPE =
             new Type<>(
                     ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "config_sync"));
+
+    /** Wire codec; decoding rejects out-of-range counts and invalid namespaces. */
     public static final StreamCodec<RegistryFriendlyByteBuf, ConfigSyncPkt> STREAM_CODEC =
             StreamCodec.ofMember(ConfigSyncPkt::encode, ConfigSyncPkt::decode);
 
@@ -62,6 +78,22 @@ public record ConfigSyncPkt(
     private static volatile List<ConfigSyncPkt> currentPackets = List.of();
     private static int nextGeneration;
 
+    /**
+     * Creates a chunk, copying both lists and validating totals, namespaces, and encoded size.
+     *
+     * @param generation positive id of the snapshot this chunk belongs to
+     * @param first whether this is the snapshot's first chunk
+     * @param last whether this is the snapshot's last chunk
+     * @param enableStack whether storage stacks may be created
+     * @param enableSingles whether singles stacks may be created
+     * @param enableBar whether bar stacks may be created
+     * @param totalGenMods number of gallery mod namespaces across the whole snapshot
+     * @param totalDisabledMods number of disabled mod namespaces across the whole snapshot
+     * @param genMods this chunk's share of the gallery mod namespaces
+     * @param disabledMods this chunk's share of the disabled mod namespaces
+     * @throws DecoderException if the generation is not positive, a total is out of range, a list
+     *     exceeds its total, a namespace is invalid, or the chunk exceeds {@link #MAX_PACKET_BYTES}
+     */
     public ConfigSyncPkt {
         genMods = List.copyOf(genMods);
         disabledMods = List.copyOf(disabledMods);
@@ -107,7 +139,11 @@ public record ConfigSyncPkt(
                         disabledMods);
     }
 
-    /** The packet sequence {@link #rebuildCurrent} most recently built. */
+    /**
+     * The packet sequence {@link #rebuildCurrent} most recently built.
+     *
+     * @return the immutable chunk sequence in send order; empty before the first rebuild
+     */
     public static List<ConfigSyncPkt> currentPackets() {
         return currentPackets;
     }
@@ -233,7 +269,11 @@ public record ConfigSyncPkt(
                 disabledMods);
     }
 
-    /** Conservative encoded size, including bounded metadata overhead. */
+    /**
+     * Conservative encoded size, including bounded metadata overhead.
+     *
+     * @return an upper bound, in bytes, on this chunk's encoded body
+     */
     public int budgetBytes() {
         return budgetBytes(genMods, disabledMods);
     }

@@ -54,7 +54,12 @@ public final class ItemCapture {
     /** Vertices in one baked quad. */
     static final int QUAD_VERTICES = 4;
 
-    /** A baked quad together with the color vanilla multiplies into it. */
+    /**
+     * A baked quad together with the color vanilla multiplies into it.
+     *
+     * @param quad the baked quad, in model space
+     * @param color the ARGB tint vanilla multiplies into the quad
+     */
     public record TintedQuad(BakedQuad quad, int color) {}
 
     private static final ItemCapture INSTANCE = new ItemCapture();
@@ -78,13 +83,28 @@ public final class ItemCapture {
      * left as it was handed in; the display transform and the renderer's -0.5 origin shift that
      * vanilla applies are reflected in {@link #bounds()} but not in the quads, which stay in model
      * space.
+     *
+     * @param stack the item to capture
+     * @param context the display context to draw it in
+     * @param level the level used to resolve the item's model, or null for none
+     * @param pose the pose the item is drawn under; it is not changed
+     * @return the shared capture, valid until the next capture replaces its contents
      */
     public static ItemCapture capture(
             ItemStack stack, ItemDisplayContext context, @Nullable Level level, PoseStack pose) {
         return capture(stack, context, level, pose, true);
     }
 
-    /** Captures baked quads and tints without transforming vertices for unused bounds. */
+    /**
+     * Captures baked quads and tints without transforming vertices for unused bounds.
+     *
+     * @param stack the item to capture
+     * @param context the display context to draw it in
+     * @param level the level used to resolve the item's model, or null for none
+     * @param pose the pose the item is drawn under; it is not changed
+     * @return the shared capture, whose {@link #bounds()} is null; valid until the next capture
+     *     replaces its contents
+     */
     public static ItemCapture captureQuads(
             ItemStack stack, ItemDisplayContext context, @Nullable Level level, PoseStack pose) {
         return capture(stack, context, level, pose, false);
@@ -126,22 +146,38 @@ public final class ItemCapture {
         return capture;
     }
 
-    /** Whether no item model was resolved; geometry that draws nothing shows as null bounds. */
+    /**
+     * Whether no item model was resolved; geometry that draws nothing shows as null bounds.
+     *
+     * @return true when no model was resolved
+     */
     public boolean isEmpty() {
         return model == null;
     }
 
-    /** The resolved model's own dimensionality signal. */
+    /**
+     * The resolved model's own dimensionality signal.
+     *
+     * @return the model's {@code isGui3d()}; true when no model was resolved
+     */
     public boolean gui3d() {
         return gui3d;
     }
 
-    /** The baked quads drawn, in drawing order. */
+    /**
+     * The baked quads drawn, in drawing order.
+     *
+     * @return the capture's own live list, emptied by the next capture
+     */
     public List<TintedQuad> quads() {
         return quads;
     }
 
-    /** Whether any geometry was written vertex by vertex rather than as baked quads. */
+    /**
+     * Whether any geometry was written vertex by vertex rather than as baked quads.
+     *
+     * @return true when loose vertices were written
+     */
     public boolean hasVertexGeometry() {
         return vertexGeometry;
     }
@@ -149,6 +185,9 @@ public final class ItemCapture {
     /**
      * The bounds of everything drawn, in the coordinates of the capture's pose, or null if nothing
      * was.
+     *
+     * @return a new box of the drawn bounds, or null when nothing was drawn or bounds were not
+     *     recorded
      */
     @Nullable
     public AABB bounds() {

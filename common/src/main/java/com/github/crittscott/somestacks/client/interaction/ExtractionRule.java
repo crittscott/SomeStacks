@@ -7,6 +7,9 @@ import com.github.crittscott.somestacks.util.StackGestures;
  * block. The server takes from the nearest occupied cell along the player's reach ray, if any.
  */
 public final class ExtractionRule implements InteractionRule {
+    /** Creates the rule; {@link InteractionRuleRegistry} holds one in its block rule list. */
+    public ExtractionRule() {}
+
     @Override
     public boolean matches(InteractionContext ctx) {
         return ctx.getClickedType() != null

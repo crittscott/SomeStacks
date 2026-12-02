@@ -5,10 +5,18 @@ import com.mojang.serialization.DataResult;
 
 import java.util.List;
 
-/** Immutable three-axis render offset, expressed in cell widths. */
+/**
+ * Immutable three-axis render offset, expressed in cell widths.
+ *
+ * @param x offset along the x axis, in cell widths
+ * @param y offset along the y axis, in cell widths
+ * @param z offset along the z axis, in cell widths
+ */
 public record RenderOffset(float x, float y, float z) {
+    /** No offset. */
     public static final RenderOffset ZERO = new RenderOffset(0.0f, 0.0f, 0.0f);
 
+    /** Codec for a list of exactly three components, each within the offset bounds. */
     public static final Codec<RenderOffset> CODEC =
             Codec.floatRange(OverrideJsonCodec.MIN_OFFSET, OverrideJsonCodec.MAX_OFFSET)
                     .listOf()
@@ -25,6 +33,11 @@ public record RenderOffset(float x, float y, float z) {
                                                             + values.size()),
                             offset -> List.of(offset.x, offset.y, offset.z));
 
+    /**
+     * Whether every component is finite and within the inclusive offset bounds.
+     *
+     * @return true when this offset is valid in the file format
+     */
     public boolean isValid() {
         return OverrideJsonCodec.inRange(
                         x, OverrideJsonCodec.MIN_OFFSET, OverrideJsonCodec.MAX_OFFSET)

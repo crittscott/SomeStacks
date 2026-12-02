@@ -20,6 +20,7 @@ import javax.annotation.Nullable;
 
 /** Loader-managed server configuration exposed as one immutable common policy snapshot. */
 public final class NeoForgeServerConfig implements ServerConfig.Backend {
+    /** The single backend instance, built with its spec when this class loads. */
     public static final NeoForgeServerConfig INSTANCE = new NeoForgeServerConfig();
 
     // Set by the loader's Loading event for this spec, which precedes every path() read.
@@ -28,11 +29,18 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
 
     @Nullable private volatile MinecraftServer runningServer;
 
+    /**
+     * Returns the server config file the loader loaded for this spec.
+     *
+     * @return the full path of the loaded config file
+     */
     public Path path() {
         return loadedConfig.getFullPath();
     }
 
+    /** The loader config spec declaring every shared server setting, grouped by section. */
     public final ModConfigSpec spec;
+
     private final Map<Setting, ModConfigSpec.ConfigValue<?>> values = new EnumMap<>(Setting.class);
 
     private NeoForgeServerConfig() {
@@ -71,6 +79,8 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
      * Mod-bus listener for the loader loading this spec's file. Records the loaded config and,
      * while a server is running with this backend installed, reapplies the policy and resyncs
      * clients on the server thread.
+     *
+     * @param event the loader's loading event; ignored unless it is for this backend's spec
      */
     // The loader's event carries the very spec instance this backend built and registered.
     @SuppressWarnings("ReferenceEquality")
@@ -86,6 +96,8 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
      * Mod-bus listener for an edit to this spec's file. Records the reloaded config and, while a
      * server is running with this backend installed, reapplies the policy and resyncs clients on
      * the server thread.
+     *
+     * @param event the loader's reloading event; ignored unless it is for this backend's spec
      */
     // The loader's event carries the very spec instance this backend built and registered.
     @SuppressWarnings("ReferenceEquality")

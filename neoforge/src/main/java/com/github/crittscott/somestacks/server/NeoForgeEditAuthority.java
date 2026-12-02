@@ -61,6 +61,9 @@ public final class NeoForgeEditAuthority implements EditAuthority {
 
     private boolean placing;
 
+    /** Creates the authority; the NeoForge platform services hold one for the mod's lifetime. */
+    public NeoForgeEditAuthority() {}
+
     /**
      * Places under NeoForge's snapshot capture, the way NeoForge's own item placement does, rather
      * than with the shorter snapshot, {@code setBlock}, place event, restore-on-veto pattern.

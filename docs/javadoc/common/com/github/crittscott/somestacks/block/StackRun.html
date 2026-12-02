@@ -89,6 +89,10 @@ loadScripts(document, 'script');</script>
 </div>
 <section class="class-description" id="class-description">
 <dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><code>BE</code> - the block entity type of this run's blocks</dd>
+</dl>
+<dl class="notes">
 <dt>All Implemented Interfaces:</dt>
 <dd><code><a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a></code></dd>
 </dl>
@@ -117,10 +121,14 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="StackRun.html" title="type parameter in StackRun">BE</a>&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#blocks" class="member-name-link">blocks</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The run's block entities as resolved, ordered from the bottom block upward.</div>
+</div>
 <div class="col-first odd-row-color"><code>protected final net.minecraft.server.level.ServerLevel</code></div>
 <div class="col-second odd-row-color"><code><a href="#level" class="member-name-link">level</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The server level the run is in.</div>
+</div>
 </div>
 </section>
 </li>
@@ -303,12 +311,14 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
 <section class="detail" id="level">
 <h3>level</h3>
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">net.minecraft.server.level.ServerLevel</span>&nbsp;<span class="element-name">level</span></div>
+<div class="block">The server level the run is in.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="blocks">
 <h3>blocks</h3>
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="StackRun.html" title="type parameter in StackRun">BE</a> extends <a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a>&gt;</span>&nbsp;<span class="element-name">blocks</span></div>
+<div class="block">The run's block entities as resolved, ordered from the bottom block upward.</div>
 </section>
 </li>
 </ul>
@@ -328,6 +338,13 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
  <a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;type)</span></div>
 <div class="block">Creates a server-only run over a bottom-to-top list of same-type block entities, empty when
  the resolving block's entity is gone.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the server level the run is in</dd>
+<dd><code>blocks</code> - the run's block entities, bottom to top; may be empty</dd>
+<dd><code>slotsPerBlock</code> - the number of local slots each block holds</dd>
+<dd><code>type</code> - the stack type of every block in the run</dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -346,6 +363,16 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
  net.minecraft.core.BlockPos&nbsp;pos,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;BE&gt;&nbsp;blockEntityClass)</span></div>
 <div class="block">Walks the maximal run containing <code>pos</code>, from its bottom block upward.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><code>BE</code> - the block entity type of the run</dd>
+<dt>Parameters:</dt>
+<dd><code>level</code> - the server level to walk</dd>
+<dd><code>pos</code> - a position within the run</dd>
+<dd><code>blockEntityClass</code> - the block entity class that makes a block part of the run</dd>
+<dt>Returns:</dt>
+<dd>the run's block entities, bottom to top; empty when <code>pos</code> holds none</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -355,6 +382,14 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
  net.minecraft.core.BlockPos&nbsp;pos,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;BE&gt;&nbsp;blockEntityClass)</span></div>
 <div class="block">Invalidates every cached run a structural change at <code>pos</code> could have altered.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><code>BE</code> - the block entity type of the runs</dd>
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the change happened in</dd>
+<dd><code>pos</code> - the position that was placed, removed, or changed</dd>
+<dd><code>blockEntityClass</code> - the block entity class that makes a block part of a run</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -366,6 +401,14 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html" title="class or interface in java.util.function" class="external-link">BiFunction</a>&lt;net.minecraft.world.level.Level,<wbr>net.minecraft.core.BlockPos,<wbr>R&gt;&nbsp;resolver)</span></div>
 <div class="block">Resolves and schedules a run's deferred pass; a null resolution, including client use, does
  nothing.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><code>R</code> - the run type</dd>
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level holding the run</dd>
+<dd><code>pos</code> - a position within the run</dd>
+<dd><code>resolver</code> - resolves the run at a position, or returns <code>null</code> for none</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -377,6 +420,14 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
 <div class="block">Publishes comparator changes for runs at and beside a structural edit after cache
  invalidation. Null resolutions are ignored; this does not publish inventories or settle
  Storage.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><code>R</code> - the run type</dd>
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the edit happened in</dd>
+<dd><code>pos</code> - the edited position; the runs at it and directly above and below are published</dd>
+<dd><code>resolver</code> - resolves the run at a position, or returns <code>null</code> for none</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -389,6 +440,14 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
  form, counting the runs both below and above it, must fit the configured maximum. Testing the
  whole resulting column rather than one neighboring run is what stops a block placed into the
  gap between two runs from joining them into an over-tall one.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the block would be created in</dd>
+<dd><code>pos</code> - the position the new block would occupy</dd>
+<dd><code>type</code> - the stack type of the new block</dd>
+<dt>Returns:</dt>
+<dd><code>true</code> if the resulting column stays within the configured maximum height</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -396,6 +455,10 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
 <h3>basePos</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">net.minecraft.core.BlockPos</span>&nbsp;<span class="element-name">basePos</span>()</div>
 <div class="block">Bottom block position of this resolved run.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the position of the run's lowest block; the run must not be empty</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -403,6 +466,10 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
 <h3>topPos</h3>
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">net.minecraft.core.BlockPos</span>&nbsp;<span class="element-name">topPos</span>()</div>
 <div class="block">Top existing block position, excluding advertised headroom.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the position of the run's highest block; the run must not be empty</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -410,6 +477,10 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
 <h3>height</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">height</span>()</div>
 <div class="block">Number of existing blocks in this resolved run.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the run's height in blocks</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -417,6 +488,10 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
 <h3>totalSlots</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">totalSlots</span>()</div>
 <div class="block">Existing slot count; valid stored flat slots satisfy <code>0 &lt;= slot &lt; totalSlots()</code>.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the number of slots across the run's existing blocks, excluding headroom</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -430,6 +505,8 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackRunItemAccess.html#advertisedSlots()">advertisedSlots</a></code>&nbsp;in interface&nbsp;<code><a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a></code></dd>
+<dt>Returns:</dt>
+<dd>the number of advertised positions</dd>
 </dl>
 </section>
 </li>
@@ -443,6 +520,12 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
  checked against <code>actor</code> or, when null, the automation identity. Simulating and
  committing share this predicate with <a href="#placeOnTop(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape)"><code>placeOnTop(net.minecraft.server.level.ServerPlayer, net.minecraft.world.phys.shapes.VoxelShape)</code></a>, so a simulated insertion cannot
  promise a block the insertion itself would refuse.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>actor</code> - the player responsible for the growth, or <code>null</code> for automation</dd>
+<dt>Returns:</dt>
+<dd><code>true</code> if a block may be placed on top of the run</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -457,6 +540,10 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>actor</code> - the player responsible for the new block, or null for automation</dd>
+<dd><code>finalCollision</code> - the completed placement's collision shape, which entities in the space
+     must not obstruct</dd>
+<dt>Returns:</dt>
+<dd><code>true</code> if the block was placed</dd>
 </dl>
 </section>
 </li>
@@ -469,6 +556,10 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackRunItemAccess.html#getSlot(int)">getSlot</a></code>&nbsp;in interface&nbsp;<code><a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the bottom-up run position</dd>
+<dt>Returns:</dt>
+<dd>the live stack at that position, or <code>ItemStack.EMPTY</code></dd>
 </dl>
 </section>
 </li>
@@ -477,6 +568,12 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
 <h3>blockOf</h3>
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="StackRun.html" title="type parameter in StackRun">BE</a></span>&nbsp;<span class="element-name">blockOf</span><wbr><span class="parameters">(int&nbsp;flatSlot)</span></div>
 <div class="block">Owning block for a validated stored flat slot; headroom and invalid indices are not accepted.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the run-wide slot index, <code>0 &lt;= flatSlot &lt; totalSlots()</code></dd>
+<dt>Returns:</dt>
+<dd>the block entity holding that slot</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -484,6 +581,12 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
 <h3>handlerOf</h3>
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="../util/SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a></span>&nbsp;<span class="element-name">handlerOf</span><wbr><span class="parameters">(int&nbsp;flatSlot)</span></div>
 <div class="block">Mutable local storage for a validated stored flat slot.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the run-wide slot index, <code>0 &lt;= flatSlot &lt; totalSlots()</code></dd>
+<dt>Returns:</dt>
+<dd>the owning block's local storage</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -491,6 +594,12 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
 <h3>localSlot</h3>
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">localSlot</span><wbr><span class="parameters">(int&nbsp;flatSlot)</span></div>
 <div class="block">Local index for a validated stored flat slot, with blocks ordered from the base upward.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the run-wide slot index, <code>0 &lt;= flatSlot &lt; totalSlots()</code></dd>
+<dt>Returns:</dt>
+<dd>the slot's index within its owning block</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -498,6 +607,10 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
 <h3>fillLevel</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">fillLevel</span>()</div>
 <div class="block">Whole-run fill computed from each block's maintained local contribution.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the fill fraction, 0 to 1; 0 for an empty run</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -505,6 +618,10 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
 <h3>comparatorSignal</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">comparatorSignal</span>()</div>
 <div class="block">Vanilla-style run-wide comparator strength: zero when empty, otherwise floor(fill * 14) + 1.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the comparator signal, 0 to 15</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -524,6 +641,10 @@ implements <a href="StackRunItemAccess.html" title="interface in com.github.crit
 <h3>publishPendingBlocks</h3>
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">publishPendingBlocks</span>()</div>
 <div class="block">Publishes changed local contents and derived light, returning whether anything changed.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd><code>true</code> if any block had pending changes to publish</dd>
+</dl>
 </section>
 </li>
 <li>

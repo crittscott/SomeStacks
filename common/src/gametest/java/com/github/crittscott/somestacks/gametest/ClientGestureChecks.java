@@ -56,6 +56,9 @@ public final class ClientGestureChecks {
      * extraction, modified deposit, Shift torch rotation, and empty-hand permanence on each stack
      * type, then repeat with an off-hand item and on an ordinary block. Unclaimed clicks retain
      * ordinary use. Toggle Permanent reserves modified clicks against deposit and placement.
+     *
+     * @param helper the GameTest helper running this test
+     * @param playerFactory puts its argument in a fake player's main hand and returns that player
      */
     public static void blockRulesRespectPrecedenceAndHands(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -152,6 +155,9 @@ public final class ClientGestureChecks {
      * occupied, or full; the server deposits or places the selected type above. To reproduce
      * in-game: modifier-click the top face of each stack type while holding an eligible item, with
      * its cells empty and then full. The held item is never used against the block.
+     *
+     * @param helper the GameTest helper running this test
+     * @param playerFactory puts its argument in a fake player's main hand and returns that player
      */
     public static void topFaceModifiedClicksAreConsumed(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -202,6 +208,9 @@ public final class ClientGestureChecks {
      * holding an off-hand item. Modes cycle only from the main hand, and disabled types are
      * skipped. Clicking a block must not cycle the mode. Then select Storage, have an operator
      * disable Storage and run /ss reload: the hotbar shows Singles mode.
+     *
+     * @param helper the GameTest helper running this test
+     * @param playerFactory puts its argument in a fake player's main hand and returns that player
      */
     // The scope only restores gesture state and block-type flags on close; the body never reads it.
     @SuppressWarnings("try")
@@ -288,6 +297,8 @@ public final class ClientGestureChecks {
      * reproduce in-game: cycle mode and use modified/unmodified gestures, reconnect, and use the
      * same mode again. The server interprets the first new click correctly. Packet suppression
      * itself requires observing the sender, as this test does.
+     *
+     * @param helper the GameTest helper running this test
      */
     public static void gestureSyncSendsChangesAndResets(GameTestHelper helper) {
         try (GestureStateScope scope = new GestureStateScope()) {

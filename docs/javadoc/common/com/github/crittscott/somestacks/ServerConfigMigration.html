@@ -142,6 +142,8 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name">prepareWorld</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server)</span></div>
 <div class="block">Converts the world policy before the loader selects its TOML override.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>server</code> - the server whose world directory holds the policy files</dd>
 <dt>Returns:</dt>
 <dd>the world's TOML override path, which may not exist</dd>
 <dt>Throws:</dt>
@@ -157,6 +159,12 @@ loadScripts(document, 'script');</script>
  <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;defaults)</span></div>
 <div class="block">Converts the JSON and keeps it as an archive. An existing TOML file is authoritative; a JSON
  retained beside it is only inspected for custom ingot entries.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>json</code> - the JSON policy file to convert; nothing happens when it does not exist</dd>
+<dd><code>toml</code> - the TOML policy file to write</dd>
+<dd><code>defaults</code> - the policy supplying values for fields the JSON lacks or holds invalidly</dd>
+</dl>
 </section>
 </li>
 </ul>

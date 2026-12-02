@@ -7,6 +7,9 @@ import com.github.crittscott.somestacks.util.StackGestures;
  * The server switches automatic removal for the whole pile.
  */
 public final class TogglePermanentRule implements InteractionRule {
+    /** Creates the rule; {@link InteractionRuleRegistry} holds one in its block rule list. */
+    public TogglePermanentRule() {}
+
     @Override
     public boolean matches(InteractionContext ctx) {
         return StackGestures.togglesPermanence(

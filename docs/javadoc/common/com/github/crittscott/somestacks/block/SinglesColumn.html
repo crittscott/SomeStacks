@@ -187,6 +187,13 @@ loadScripts(document, 'script');</script>
 <div class="block">Resolves the column containing <code>pos</code>, or <code>null</code> when that position holds no
  Singles Stack. Client-side levels never resolve a column: its bounds come from the server
  config.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level to look in; anything but a server level yields <code>null</code></dd>
+<dd><code>pos</code> - any position within the column</dd>
+<dt>Returns:</dt>
+<dd>the column, or <code>null</code> on the client or when <code>pos</code> holds no Singles Stack</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -207,6 +214,8 @@ loadScripts(document, 'script');</script>
  by the time the walk arrives there.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the bottom-up run position to insert at</dd>
+<dd><code>stack</code> - the offered stack; it is not modified</dd>
 <dd><code>simulate</code> - when true, nothing is placed</dd>
 <dt>Returns:</dt>
 <dd>how many items were, or would be, taken from <code>stack</code></dd>

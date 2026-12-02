@@ -30,28 +30,37 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModRegistry {
     private ModRegistry() {}
 
+    /** The deferred register for the mod's stack blocks. */
     public static final DeferredRegister<Block> BLOCKS =
             DeferredRegister.create(ForgeRegistries.BLOCKS, SomeStacks.MODID);
+
+    /** The deferred register for the stack blocks' block entity types. */
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, SomeStacks.MODID);
+
+    /** The deferred register for the mod's sounds, filled by {@link #init}. */
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, SomeStacks.MODID);
 
+    /** The Bar stack block, holding ingots and bricks in alternating layers of bars. */
     public static final RegistryObject<Block> BAR_STACK_BLOCK =
             BLOCKS.register(
                     CommonRegistry.BAR_STACK_BLOCK.getPath(),
                     () -> new BarStackBlock(StackBlock.barProperties()));
 
+    /** The Singles stack block, displaying one item per cell of its grid. */
     public static final RegistryObject<Block> SINGLES_STACK_BLOCK =
             BLOCKS.register(
                     CommonRegistry.SINGLES_STACK_BLOCK.getPath(),
                     () -> new SinglesStackBlock(StackBlock.singlesProperties()));
 
+    /** The Storage stack block, bulk storage that merges and sorts the item stacks it holds. */
     public static final RegistryObject<Block> STORAGE_STACK_BLOCK =
             BLOCKS.register(
                     CommonRegistry.STORAGE_STACK_BLOCK.getPath(),
                     () -> new StorageStackBlock(StackBlock.storageProperties()));
 
+    /** The block entity type of {@link #BAR_STACK_BLOCK}. */
     public static final RegistryObject<BlockEntityType<BarStackBE>> BAR_STACK_BE =
             BLOCK_ENTITIES.register(
                     CommonRegistry.BAR_STACK_BE.getPath(),
@@ -59,6 +68,7 @@ public final class ModRegistry {
                             BlockEntityType.Builder.of(BarStackBE::new, BAR_STACK_BLOCK.get())
                                     .build(null));
 
+    /** The block entity type of {@link #SINGLES_STACK_BLOCK}. */
     public static final RegistryObject<BlockEntityType<SinglesStackBE>> SINGLES_STACK_BE =
             BLOCK_ENTITIES.register(
                     CommonRegistry.SINGLES_STACK_BE.getPath(),
@@ -67,6 +77,7 @@ public final class ModRegistry {
                                             SinglesStackBE::new, SINGLES_STACK_BLOCK.get())
                                     .build(null));
 
+    /** The block entity type of {@link #STORAGE_STACK_BLOCK}. */
     public static final RegistryObject<BlockEntityType<StorageStackBE>> STORAGE_STACK_BE =
             BLOCK_ENTITIES.register(
                     CommonRegistry.STORAGE_STACK_BE.getPath(),
@@ -78,6 +89,8 @@ public final class ModRegistry {
     /**
      * Subscribes the block, block entity, and sound registers (after adding every sound) to the mod
      * bus. Runs once from the mod constructor.
+     *
+     * @param modBus the mod's event bus
      */
     public static void init(IEventBus modBus) {
         BLOCKS.register(modBus);

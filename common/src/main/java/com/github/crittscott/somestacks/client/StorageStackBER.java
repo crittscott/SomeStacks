@@ -19,6 +19,11 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 public class StorageStackBER implements BlockEntityRenderer<StorageStackBE> {
     private final BlockRenderDispatcher blockRenderer;
 
+    /**
+     * Creates the Storage Stack renderer; the loader's block entity renderer registration calls it.
+     *
+     * @param ctx the renderer provider context, which supplies the block render dispatcher
+     */
     public StorageStackBER(BlockEntityRendererProvider.Context ctx) {
         this.blockRenderer = ctx.getBlockRenderDispatcher();
     }

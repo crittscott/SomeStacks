@@ -111,10 +111,14 @@ implements com.github.crittscott.somestacks.ServerConfig.Backend</span></div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final <a href="ForgeServerConfig.html" title="class in com.github.crittscott.somestacks">ForgeServerConfig</a></code></div>
 <div class="col-second even-row-color"><code><a href="#INSTANCE" class="member-name-link">INSTANCE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The single server-config backend, registered with Forge by the mod constructor.</div>
+</div>
 <div class="col-first odd-row-color"><code>final net.minecraftforge.common.ForgeConfigSpec</code></div>
 <div class="col-second odd-row-color"><code><a href="#spec" class="member-name-link">spec</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The Forge config spec declaring every shared server setting, by section.</div>
+</div>
 </div>
 </section>
 </li>
@@ -144,7 +148,9 @@ implements com.github.crittscott.somestacks.ServerConfig.Backend</span></div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#path()" class="member-name-link">path</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The file the loader loaded this spec from.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>com.github.crittscott.somestacks.ServerConfig.Settings</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#reload()" class="member-name-link">reload</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -180,12 +186,14 @@ implements com.github.crittscott.somestacks.ServerConfig.Backend</span></div>
 <section class="detail" id="INSTANCE">
 <h3>INSTANCE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ForgeServerConfig.html" title="class in com.github.crittscott.somestacks">ForgeServerConfig</a></span>&nbsp;<span class="element-name">INSTANCE</span></div>
+<div class="block">The single server-config backend, registered with Forge by the mod constructor.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="spec">
 <h3>spec</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">net.minecraftforge.common.ForgeConfigSpec</span>&nbsp;<span class="element-name">spec</span></div>
+<div class="block">The Forge config spec declaring every shared server setting, by section.</div>
 </section>
 </li>
 </ul>
@@ -200,6 +208,11 @@ implements com.github.crittscott.somestacks.ServerConfig.Backend</span></div>
 <section class="detail" id="path()">
 <h3>path</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name">path</span>()</div>
+<div class="block">The file the loader loaded this spec from.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the full path of the loaded server config file</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -209,6 +222,10 @@ implements com.github.crittscott.somestacks.ServerConfig.Backend</span></div>
 <div class="block">Mod-bus listener for the loader loading this spec's file. Records the loaded config and,
  while a server is running with this backend installed, reapplies the policy and resyncs
  clients on the server thread.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - the loading event; ignored unless it is for this backend's spec</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -218,6 +235,10 @@ implements com.github.crittscott.somestacks.ServerConfig.Backend</span></div>
 <div class="block">Mod-bus listener for an edit to this spec's file. Records the reloaded config and, while a
  server is running with this backend installed, reapplies the policy and resyncs clients on
  the server thread.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - the reloading event; ignored unless it is for this backend's spec</dd>
+</dl>
 </section>
 </li>
 <li>

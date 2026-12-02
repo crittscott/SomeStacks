@@ -42,6 +42,9 @@ public final class GameTestSupport {
     /**
      * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s item-handler
      * capability, as a hopper or pipe reaches it.
+     *
+     * @param blockEntity the stack block entity whose capability to wrap
+     * @return an automation view that delegates every call to that item handler
      */
     public static GameTestScaffold.Automation automation(BlockEntity blockEntity) {
         IItemHandler handler = capability(blockEntity);
@@ -68,6 +71,13 @@ public final class GameTestSupport {
         };
     }
 
+    /**
+     * The item-handler capability {@code blockEntity} exposes on its unsided face, failing the
+     * running GameTest when it has none.
+     *
+     * @param blockEntity the block entity to query
+     * @return the block entity's item handler, never null
+     */
     public static IItemHandler capability(BlockEntity blockEntity) {
         IItemHandler handler =
                 blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
@@ -80,13 +90,22 @@ public final class GameTestSupport {
      * A synthetic {@link ServerPlayer} for {@code level}, one per level for the run, standing in
      * for the {@code FakePlayerFactory} Forge does not ship. Built the same way {@link
      * com.github.crittscott.somestacks.server.ForgeEditAuthority} builds its automation actor.
+     *
+     * @param level the server level the player belongs to
+     * @return the level's synthetic player, created on first request
      */
     public static ServerPlayer fakePlayer(ServerLevel level) {
         return FAKE_PLAYERS.computeIfAbsent(
                 level, key -> new SyntheticPlayer(key, FAKE_PLAYER_PROFILE));
     }
 
-    /** A fake-player factory that resets the main hand for each shared check. */
+    /**
+     * A fake-player factory that resets the main hand for each shared check.
+     *
+     * @param helper the GameTest helper whose level supplies the player
+     * @return a function that puts its argument in the level's synthetic player's main hand and
+     *     returns that player
+     */
     public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         return mainHand -> {

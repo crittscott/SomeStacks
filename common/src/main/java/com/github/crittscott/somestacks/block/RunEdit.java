@@ -24,7 +24,12 @@ public final class RunEdit {
 
     private RunEdit() {}
 
-    /** Claims the right to edit, or reports that an edit is already running. */
+    /**
+     * Claims the right to edit, or reports that an edit is already running.
+     *
+     * @return {@code true} if the guard was claimed and the caller must {@link #end()} it; {@code
+     *     false} if another edit already holds it and the caller must refuse its operation
+     */
     public static boolean begin() {
         if (inProgress) {
             return false;
@@ -33,7 +38,11 @@ public final class RunEdit {
         return true;
     }
 
-    /** Whether an outer automation mutation currently owns the structural-edit guard. */
+    /**
+     * Whether an outer automation mutation currently owns the structural-edit guard.
+     *
+     * @return {@code true} while an edit claimed by {@link #begin()} has not yet ended
+     */
     public static boolean isInProgress() {
         return inProgress;
     }

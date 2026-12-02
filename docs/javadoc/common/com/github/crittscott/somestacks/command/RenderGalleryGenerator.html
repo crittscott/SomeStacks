@@ -181,6 +181,15 @@ loadScripts(document, 'script');</script>
  one group per mod, and a gallery of hand-picked items passes a single group. The gallery is
  built over the following ticks; <code>onComplete</code> runs on the server thread once the last
  stack is placed, and not at all if the player disconnects first.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player who requested the gallery; it is built east of their position</dd>
+<dd><code>kind</code> - the kind of stacks to build</dd>
+<dd><code>groups</code> - the items of each column, in column order</dd>
+<dd><code>onComplete</code> - receives the placement totals once the gallery is finished</dd>
+<dt>Returns:</dt>
+<dd>the gallery's planned size</dd>
+</dl>
 </section>
 </li>
 <li>

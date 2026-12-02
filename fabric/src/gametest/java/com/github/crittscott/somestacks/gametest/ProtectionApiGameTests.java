@@ -18,6 +18,9 @@ import javax.annotation.Nullable;
 
 /** Provider-backed checks loaded only in development runs with Common Protection API installed. */
 public final class ProtectionApiGameTests implements FabricGameTest {
+    /** Creates the test holder; Fabric instantiates it from its fabric-gametest entrypoint. */
+    public ProtectionApiGameTests() {}
+
     static {
         CommonProtection.register(
                 ResourceLocation.fromNamespaceAndPath("somestacks", "test_protection"),
@@ -52,25 +55,41 @@ public final class ProtectionApiGameTests implements FabricGameTest {
                 });
     }
 
-    /** See {@link ProtectionGameTests#automationGrowthConsultsProtectionWithoutSyntheticClick}. */
+    /**
+     * See {@link ProtectionGameTests#automationGrowthConsultsProtectionWithoutSyntheticClick}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void automationGrowthConsultsProtectionWithoutSyntheticClick(GameTestHelper helper) {
         new ProtectionGameTests().automationGrowthConsultsProtectionWithoutSyntheticClick(helper);
     }
 
-    /** See {@link ProtectionGameTests#destinationConsultationRunsBeforePlacement}. */
+    /**
+     * See {@link ProtectionGameTests#destinationConsultationRunsBeforePlacement}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void destinationConsultationRunsBeforePlacement(GameTestHelper helper) {
         new ProtectionGameTests().destinationConsultationRunsBeforePlacement(helper);
     }
 
-    /** See {@link ProtectionGameTests#adjacentConsultationHonorsProtectionQuery}. */
+    /**
+     * See {@link ProtectionGameTests#adjacentConsultationHonorsProtectionQuery}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void adjacentConsultationHonorsProtectionQuery(GameTestHelper helper) {
         new ProtectionGameTests().adjacentConsultationHonorsProtectionQuery(helper);
     }
 
-    /** See {@link ProtectionGameTests#allowedAdjacentDepositUsesProtectionQuery}. */
+    /**
+     * See {@link ProtectionGameTests#allowedAdjacentDepositUsesProtectionQuery}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void allowedAdjacentDepositUsesProtectionQuery(GameTestHelper helper) {
         new ProtectionGameTests().allowedAdjacentDepositUsesProtectionQuery(helper);

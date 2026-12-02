@@ -28,9 +28,14 @@ import javax.annotation.Nullable;
  * contents and presentation state it is responsible for.
  */
 public final class StorageAndPersistenceGameTests implements FabricGameTest {
+    /** Creates the test holder; Fabric instantiates it from its fabric-gametest entrypoint. */
+    public StorageAndPersistenceGameTests() {}
+
     /**
      * To reproduce in-game: connect sided item automation to each face of every stack type and
      * verify every face exposes the same inventory.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void itemStorageIsAvailableFromEverySide(GameTestHelper helper) {
@@ -60,7 +65,11 @@ public final class StorageAndPersistenceGameTests implements FabricGameTest {
                 side);
     }
 
-    /** See {@link AutomationChecks#singleBlocksAdvertiseConfiguredHeadroom}. */
+    /**
+     * See {@link AutomationChecks#singleBlocksAdvertiseConfiguredHeadroom}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void singleBlockStorageAdvertisesConfiguredHeadroom(GameTestHelper helper) {
         AutomationChecks.singleBlocksAdvertiseConfiguredHeadroom(
@@ -70,6 +79,8 @@ public final class StorageAndPersistenceGameTests implements FabricGameTest {
     /**
      * See {@link
      * CapabilityAndPersistenceChecks#storageDiskSaveRoundTripsItemsRotationAndPermanence}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void storageDiskSaveRoundTripsItemsRotationAndPermanence(GameTestHelper helper) {
@@ -78,13 +89,19 @@ public final class StorageAndPersistenceGameTests implements FabricGameTest {
 
     /**
      * See {@link CapabilityAndPersistenceChecks#singlesDiskSaveRoundTripsItemsAndBothRotations}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void singlesDiskSaveRoundTripsItemsAndBothRotations(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.singlesDiskSaveRoundTripsItemsAndBothRotations(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#barDiskSaveRoundTripsItems}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#barDiskSaveRoundTripsItems}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void barDiskSaveRoundTripsItems(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.barDiskSaveRoundTripsItems(helper);
@@ -92,31 +109,49 @@ public final class StorageAndPersistenceGameTests implements FabricGameTest {
 
     /**
      * See {@link CapabilityAndPersistenceChecks#updateTagsCarryRenderStateAndOmitServerOnlyData}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void updateTagsCarryRenderStateAndOmitServerOnlyData(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.updateTagsCarryRenderStateAndOmitServerOnlyData(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#unreadableSavedItemsAreKeptAsideOnDisk}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#unreadableSavedItemsAreKeptAsideOnDisk}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void unreadableSavedItemsAreKeptAsideOnDisk(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.unreadableSavedItemsAreKeptAsideOnDisk(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#setAsideItemsRecoverIntoFreeSlots}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#setAsideItemsRecoverIntoFreeSlots}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void setAsideItemsRecoverIntoFreeSlots(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.setAsideItemsRecoverIntoFreeSlots(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#unversionedSaveUpgradesItemsOnLoad}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#unversionedSaveUpgradesItemsOnLoad}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void unversionedSaveUpgradesItemsOnLoad(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.unversionedSaveUpgradesItemsOnLoad(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#migrationDefersUntilChunkAttachment}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#migrationDefersUntilChunkAttachment}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void migrationDefersUntilChunkAttachment(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.migrationDefersUntilChunkAttachment(helper);
@@ -124,64 +159,102 @@ public final class StorageAndPersistenceGameTests implements FabricGameTest {
 
     /**
      * See {@link CapabilityAndPersistenceChecks#structureRotationTransformsRotatableStackFacing}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void structureRotationTransformsRotatableStackFacing(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.structureRotationTransformsRotatableStackFacing(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#cachedShapesInvalidateWhenContentsChange}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#cachedShapesInvalidateWhenContentsChange}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void cachedShapesInvalidateWhenContentsChange(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.cachedShapesInvalidateWhenContentsChange(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link AutomationChecks#reentrantStructuralEditIsRefused}. */
+    /**
+     * See {@link AutomationChecks#reentrantStructuralEditIsRefused}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void reentrantStructuralEditIsRefused(GameTestHelper helper) {
         AutomationChecks.reentrantStructuralEditIsRefused(
                 helper, FabricGameTestSupport::automation);
     }
 
-    /** See {@link AutomationChecks#singlesSimulationDoesNotMutateAnyStack}. */
+    /**
+     * See {@link AutomationChecks#singlesSimulationDoesNotMutateAnyStack}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void simulatedInsertionDoesNotMutateAnyStack(GameTestHelper helper) {
         AutomationChecks.singlesSimulationDoesNotMutateAnyStack(
                 helper, FabricGameTestSupport::automation);
     }
 
-    /** See {@link SynchronizationChecks#clientInventoryUpdatesRejectMalformedDataAtomically}. */
+    /**
+     * See {@link SynchronizationChecks#clientInventoryUpdatesRejectMalformedDataAtomically}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void clientInventoryUpdatesRejectMalformedDataAtomically(GameTestHelper helper) {
         SynchronizationChecks.clientInventoryUpdatesRejectMalformedDataAtomically(helper);
     }
 
-    /** See {@link SynchronizationChecks#clientSinglesUpdatesValidateRotationBeforeInventory}. */
+    /**
+     * See {@link SynchronizationChecks#clientSinglesUpdatesValidateRotationBeforeInventory}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void clientSinglesUpdatesValidateRotationBeforeInventory(GameTestHelper helper) {
         SynchronizationChecks.clientSinglesUpdatesValidateRotationBeforeInventory(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#legacyNbtAndComponentItemsMigrateTogether}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#legacyNbtAndComponentItemsMigrateTogether}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void legacyNbtAndComponentItemsMigrateTogether(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.legacyNbtAndComponentItemsMigrateTogether(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#releasedSinglesFormatLoads}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#releasedSinglesFormatLoads}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void releasedSinglesFormatLoads(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.releasedSinglesFormatLoads(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#releasedBarFormatLoads}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#releasedBarFormatLoads}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void releasedBarFormatLoads(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.releasedBarFormatLoads(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#updateTagOmitsContainerContentsAndBookPages}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#updateTagOmitsContainerContentsAndBookPages}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void updateTagOmitsContainerContentsAndBookPages(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.updateTagOmitsContainerContentsAndBookPages(helper);

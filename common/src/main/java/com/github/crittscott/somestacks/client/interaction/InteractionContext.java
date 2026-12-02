@@ -44,11 +44,21 @@ public final class InteractionContext {
         this.hittingBlock = hittingBlock;
     }
 
+    /** Marks the click to be taken from vanilla, so local block and item use do not run. */
     public void cancelEvent() {
         shouldCancel = true;
     }
 
-    /** Builds an air/item event context with the loader's explicit crosshair classification. */
+    /**
+     * Builds an air/item event context with the loader's explicit crosshair classification.
+     *
+     * @param player the clicking player
+     * @param hand the hand the click came from
+     * @param currentMode the locally selected placement mode
+     * @param modifierDown whether the Stack Modifier key is held
+     * @param hittingBlock whether the crosshair is on a block
+     * @return a context with no clicked stack type
+     */
     public static InteractionContext forAirClick(
             Player player,
             InteractionHand hand,
@@ -58,7 +68,17 @@ public final class InteractionContext {
         return new InteractionContext(player, hand, null, currentMode, modifierDown, hittingBlock);
     }
 
-    /** Builds a block context from the clicked position; its hit classification is always block. */
+    /**
+     * Builds a block context from the clicked position; its hit classification is always block.
+     *
+     * @param player the clicking player
+     * @param level the level holding the clicked block
+     * @param hand the hand the click came from
+     * @param pos the clicked block's position
+     * @param currentMode the locally selected placement mode
+     * @param modifierDown whether the Stack Modifier key is held
+     * @return a context whose clicked type is the block's stack type, or null for another block
+     */
     public static InteractionContext forBlockClick(
             Player player,
             Level level,
@@ -75,25 +95,48 @@ public final class InteractionContext {
                 true);
     }
 
-    /** The clicked block's stack type, or null for an ordinary block or an air click. */
+    /**
+     * The clicked block's stack type, or null for an ordinary block or an air click.
+     *
+     * @return the clicked stack type, or null
+     */
     @Nullable
     public BlockType getClickedType() {
         return clickedType;
     }
 
+    /**
+     * The placement mode in force for this click.
+     *
+     * @return the locally selected placement mode
+     */
     public StackMode getCurrentMode() {
         return currentMode;
     }
 
-    /** The main-hand item, which every gesture reads whichever hand the click came from. */
+    /**
+     * The main-hand item, which every gesture reads whichever hand the click came from.
+     *
+     * @return the player's main-hand stack, possibly empty
+     */
     public ItemStack getHeld() {
         return player.getMainHandItem();
     }
 
+    /**
+     * The clicking player.
+     *
+     * @return the player
+     */
     public Player getPlayer() {
         return player;
     }
 
+    /**
+     * Whether the player holds an item in the main hand.
+     *
+     * @return true when the main-hand stack is not empty
+     */
     public boolean hasItemInHand() {
         return !player.getMainHandItem().isEmpty();
     }
@@ -101,23 +144,45 @@ public final class InteractionContext {
     /**
      * Whether the player's crosshair is on a block. Distinguishes a click at open air, which cycles
      * the placement mode, from one that merely missed the block-click event.
+     *
+     * @return true when the crosshair is on a block; always true for a block-click context
      */
     public boolean isHittingBlock() {
         return hittingBlock;
     }
 
+    /**
+     * Whether the click came from the main hand.
+     *
+     * @return true for a main-hand click
+     */
     public boolean isMainHand() {
         return hand == InteractionHand.MAIN_HAND;
     }
 
+    /**
+     * Whether the Stack Modifier key was held for this click.
+     *
+     * @return true when the modifier is held
+     */
     public boolean isModifierDown() {
         return modifierDown;
     }
 
+    /**
+     * Whether the player is sneaking now.
+     *
+     * @return the player's current shift-key state
+     */
     public boolean isShift() {
         return player.isShiftKeyDown();
     }
 
+    /**
+     * Whether a rule called {@link #cancelEvent()}, so the click is taken from vanilla.
+     *
+     * @return true when the click is to be canceled
+     */
     public boolean shouldCancel() {
         return shouldCancel;
     }

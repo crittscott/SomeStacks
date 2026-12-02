@@ -17,96 +17,156 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class StoragePileGameTests {
     private StoragePileGameTests() {}
 
-    /** See {@link StoragePileChecks#depositFillsCompatiblePartialBeforeEmptySlot}. */
+    /**
+     * See {@link StoragePileChecks#depositFillsCompatiblePartialBeforeEmptySlot}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void depositFillsCompatiblePartialBeforeEmptySlot(GameTestHelper helper) {
         StoragePileChecks.depositFillsCompatiblePartialBeforeEmptySlot(helper);
     }
 
-    /** See {@link StoragePileChecks#fullPileGrowsByOneBlock}. */
+    /**
+     * See {@link StoragePileChecks#fullPileGrowsByOneBlock}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void fullPileGrowsByOneBlock(GameTestHelper helper) {
         StoragePileChecks.fullPileGrowsByOneBlock(helper, GameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link AutomationChecks#storageInsertionAnswersForTheSlotItIsGiven}. */
+    /**
+     * See {@link AutomationChecks#storageInsertionAnswersForTheSlotItIsGiven}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 20)
     public static void capabilityInsertionAnswersForTheSlotItIsGiven(GameTestHelper helper) {
         AutomationChecks.storageInsertionAnswersForTheSlotItIsGiven(
                 helper, GameTestSupport::automation);
     }
 
-    /** See {@link AutomationChecks#storageObstructionPreventsGrowthAndSimulationReportsNoRoom}. */
+    /**
+     * See {@link AutomationChecks#storageObstructionPreventsGrowthAndSimulationReportsNoRoom}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void obstructionPreventsGrowthAndSimulationReportsNoRoom(GameTestHelper helper) {
         AutomationChecks.storageObstructionPreventsGrowthAndSimulationReportsNoRoom(
                 helper, GameTestSupport::automation);
     }
 
-    /** See {@link StoragePileChecks#settleConsolidatesExactIdentityAndPacksDown}. */
+    /**
+     * See {@link StoragePileChecks#settleConsolidatesExactIdentityAndPacksDown}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void settleConsolidatesExactIdentityAndPacksDown(GameTestHelper helper) {
         StoragePileChecks.settleConsolidatesExactIdentityAndPacksDown(helper);
     }
 
-    /** See {@link StoragePileChecks#settleWritesOnlyChangedCellsWithFreshStacks}. */
+    /**
+     * See {@link StoragePileChecks#settleWritesOnlyChangedCellsWithFreshStacks}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void settleWritesOnlyChangedCellsWithFreshStacks(GameTestHelper helper) {
         StoragePileChecks.settleWritesOnlyChangedCellsWithFreshStacks(helper);
     }
 
-    /** See {@link StoragePileChecks#storedLightIsPerOccupiedSlotAndCapped}. */
+    /**
+     * See {@link StoragePileChecks#storedLightIsPerOccupiedSlotAndCapped}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 20)
     public static void storedLightIsPerOccupiedSlotAndCapped(GameTestHelper helper) {
         StoragePileChecks.storedLightIsPerOccupiedSlotAndCapped(helper);
     }
 
-    /** See {@link StoragePileChecks#extractionSettlesOnScheduledBlockTick}. */
+    /**
+     * See {@link StoragePileChecks#extractionSettlesOnScheduledBlockTick}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 20)
     public static void extractionSettlesOnScheduledBlockTick(GameTestHelper helper) {
         StoragePileChecks.extractionSettlesOnScheduledBlockTick(
                 helper, GameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link StoragePileChecks#emptyTemporaryPileDisappearsButPermanentPileRemains}. */
+    /**
+     * See {@link StoragePileChecks#emptyTemporaryPileDisappearsButPermanentPileRemains}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void emptyTemporaryPileDisappearsButPermanentPileRemains(GameTestHelper helper) {
         StoragePileChecks.emptyTemporaryPileDisappearsButPermanentPileRemains(helper);
     }
 
-    /** See {@link AutomationChecks#storageFromEveryBlockAddressesTheSamePile}. */
+    /**
+     * See {@link AutomationChecks#storageFromEveryBlockAddressesTheSamePile}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void capabilityFromEveryBlockAddressesTheSamePile(GameTestHelper helper) {
         AutomationChecks.storageFromEveryBlockAddressesTheSamePile(
                 helper, GameTestSupport::automation);
     }
 
-    /** See {@link StoragePileChecks#comparatorReadsTheWholePileFromEveryBlock}. */
+    /**
+     * See {@link StoragePileChecks#comparatorReadsTheWholePileFromEveryBlock}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void comparatorReadsTheWholePileFromEveryBlock(GameTestHelper helper) {
         StoragePileChecks.comparatorReadsTheWholePileFromEveryBlock(helper);
     }
 
-    /** See {@link StoragePileChecks#ordinaryPlacementBelowPermanentPileRepairsDerivedState}. */
+    /**
+     * See {@link StoragePileChecks#ordinaryPlacementBelowPermanentPileRepairsDerivedState}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 20)
     public static void ordinaryPlacementBelowPermanentPileRepairsDerivedState(
             GameTestHelper helper) {
         StoragePileChecks.ordinaryPlacementBelowPermanentPileRepairsDerivedState(helper);
     }
 
-    /** See {@link StoragePileChecks#breakingMiddleBlockDropsItsContentsAndSplitsThePile}. */
+    /**
+     * See {@link StoragePileChecks#breakingMiddleBlockDropsItsContentsAndSplitsThePile}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 20)
     public static void breakingMiddleBlockDropsItsContentsAndSplitsThePile(GameTestHelper helper) {
         StoragePileChecks.breakingMiddleBlockDropsItsContentsAndSplitsThePile(helper);
     }
 
-    /** See {@link StoragePileChecks#comparatorReservesZeroForAnEmptyPile}. */
+    /**
+     * See {@link StoragePileChecks#comparatorReservesZeroForAnEmptyPile}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void comparatorReservesZeroForAnEmptyPile(GameTestHelper helper) {
         StoragePileChecks.comparatorReservesZeroForAnEmptyPile(helper);
     }
 
-    /** See {@link StoragePileChecks#comparatorContributionLoadsAndTracksMutations}. */
+    /**
+     * See {@link StoragePileChecks#comparatorContributionLoadsAndTracksMutations}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void comparatorContributionLoadsAndTracksMutations(GameTestHelper helper) {
         StoragePileChecks.comparatorContributionLoadsAndTracksMutations(helper);

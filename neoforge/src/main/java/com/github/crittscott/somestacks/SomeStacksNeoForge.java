@@ -26,8 +26,16 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  */
 @Mod(SomeStacksNeoForge.MODID)
 public class SomeStacksNeoForge {
+    /** The mod id, shared with common code. */
     public static final String MODID = SomeStacksCommon.MODID;
 
+    /**
+     * Creates the mod and registers everything it needs; NeoForge constructs it from the {@link
+     * Mod} annotation.
+     *
+     * @param modBus the mod's event bus
+     * @param container the mod's container, used to register the server config
+     */
     public SomeStacksNeoForge(IEventBus modBus, ModContainer container) {
         PlatformServices.install(new NeoForgePlatformServices());
         NeoForgeServerConfig config = NeoForgeServerConfig.INSTANCE;

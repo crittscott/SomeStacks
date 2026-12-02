@@ -90,6 +90,11 @@ loadScripts(document, 'script');</script>
 </div>
 </div>
 <section class="class-description" id="class-description">
+<dl class="notes">
+<dt>Record Components:</dt>
+<dd><code><span id="param-eye">eye</span></code> - the start of the segment, the player's eye position</dd>
+<dd><code><span id="param-end">end</span></code> - the far end of the segment</dd>
+</dl>
 <hr>
 <div class="type-signature"><span class="modifiers">public record </span><span class="element-name type-name-label">ViewRay</span>(net.minecraft.world.phys.Vec3&nbsp;eye, net.minecraft.world.phys.Vec3&nbsp;end)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
@@ -135,7 +140,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.phys.Vec3</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#end()" class="member-name-link">end</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>end</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-end"><code>end</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
@@ -145,7 +150,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.phys.Vec3</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#eye()" class="member-name-link">eye</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>eye</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-eye"><code>eye</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hashCode()" class="member-name-link">hashCode</a>()</code></div>
@@ -195,8 +200,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Creates an instance of a <code>ViewRay</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>eye</code> - the value for the <code>eye</code> record component</dd>
-<dd><code>end</code> - the value for the <code>end</code> record component</dd>
+<dd><code>eye</code> - the value for the <a href="#param-eye"><code>eye</code></a> record component</dd>
+<dd><code>end</code> - the value for the <a href="#param-end"><code>end</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -214,6 +219,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">nearestOccupied</span><wbr><span class="parameters">(<a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;slots,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntFunction.html" title="class or interface in java.util.function" class="external-link">IntFunction</a>&lt;net.minecraft.world.phys.AABB&gt;&nbsp;boxAt)</span></div>
 <div class="block">Nearest occupied hit; equal distances retain ascending slot order.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slots</code> - the slots to test; only occupied slots are candidates</dd>
+<dd><code>boxAt</code> - the world-space box of each slot index</dd>
+<dt>Returns:</dt>
+<dd>the slot whose box the segment enters nearest the eye, or -1 when it hits none</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -224,6 +236,15 @@ loadScripts(document, 'script');</script>
  <a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;slots,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntFunction.html" title="class or interface in java.util.function" class="external-link">IntFunction</a>&lt;net.minecraft.world.phys.AABB&gt;&nbsp;boxAt)</span></div>
 <div class="block">Last empty hit before the first occupied hit; null slots describe a prospective block.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>count</code> - the number of slots to test, indexed from 0</dd>
+<dd><code>slots</code> - the slots' contents, or null to treat every slot as empty</dd>
+<dd><code>boxAt</code> - the world-space box of each slot index</dd>
+<dt>Returns:</dt>
+<dd>the farthest empty slot the segment enters before any occupied one, or -1 when no
+     empty slot comes first</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -271,10 +292,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="eye()">
 <h3>eye</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.Vec3</span>&nbsp;<span class="element-name">eye</span>()</div>
-<div class="block">Returns the value of the <code>eye</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-eye"><code>eye</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>eye</code> record component</dd>
+<dd>the value of the <a href="#param-eye"><code>eye</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -282,10 +303,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="end()">
 <h3>end</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.Vec3</span>&nbsp;<span class="element-name">end</span>()</div>
-<div class="block">Returns the value of the <code>end</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-end"><code>end</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>end</code> record component</dd>
+<dd>the value of the <a href="#param-end"><code>end</code></a> record component</dd>
 </dl>
 </section>
 </li>

@@ -101,6 +101,9 @@ public final class StackInteractions {
     /**
      * Claims the player's next rotation sound: true at most once per {@link
      * #ROTATION_SOUND_INTERVAL_TICKS}.
+     *
+     * @param player the rotating player
+     * @return whether the caller should play the rotation sound now
      */
     public static boolean claimRotationSound(ServerPlayer player) {
         UUID id = player.getUUID();
@@ -113,7 +116,11 @@ public final class StackInteractions {
         return true;
     }
 
-    /** Forgets a player's rotation sound pacing when that player disconnects. */
+    /**
+     * Forgets a player's rotation sound pacing when that player disconnects.
+     *
+     * @param playerId the disconnecting player's UUID
+     */
     public static void clearRotationSoundPacing(UUID playerId) {
         lastRotationSoundTick.remove(playerId);
     }
@@ -185,6 +192,13 @@ public final class StackInteractions {
      * places the selected type. {@code blockAllowed} and {@code itemAllowed} carry earlier
      * listeners' verdicts; either false refuses. Returns true when the click is consumed, including
      * a deposit the destination's own interaction checks refused.
+     *
+     * @param player the clicking player
+     * @param hand the hand the click came from; only the main hand is handled
+     * @param hit the hit on the clicked non-stack block
+     * @param blockAllowed whether earlier listeners allow using the clicked block
+     * @param itemAllowed whether earlier listeners allow using the held item
+     * @return whether the click is consumed
      */
     public static boolean handleAdjacentClick(
             ServerPlayer player,
@@ -231,6 +245,12 @@ public final class StackInteractions {
     /**
      * Handles a vanilla use call on an existing stack block. Returns true when the click is a
      * recognized gesture, which consumes it even when the action is refused.
+     *
+     * @param player the clicking player
+     * @param hand the hand the click came from; only the main hand is handled
+     * @param hit the hit on the stack block
+     * @param clickedType the clicked block's stack type
+     * @return whether the click is a recognized gesture
      */
     public static boolean handleExistingStack(
             ServerPlayer player, InteractionHand hand, BlockHitResult hit, BlockType clickedType) {
@@ -249,6 +269,13 @@ public final class StackInteractions {
      * Handles the sneaking torch gestures before vanilla bypasses the block's use methods. {@code
      * blockAllowed} and {@code itemAllowed} carry earlier listeners' verdicts; either false
      * refuses. Returns true when a rotation gesture was recognized and the click is consumed.
+     *
+     * @param player the clicking player
+     * @param hand the hand the click came from; only the main hand is handled
+     * @param hit the hit on the clicked block
+     * @param blockAllowed whether earlier listeners allow using the clicked block
+     * @param itemAllowed whether earlier listeners allow using the held item
+     * @return whether the click is a consumed rotation gesture
      */
     public static boolean handleSneakingRotation(
             ServerPlayer player,

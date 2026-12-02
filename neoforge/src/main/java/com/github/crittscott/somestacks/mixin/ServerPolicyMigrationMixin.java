@@ -12,6 +12,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Migrates world JSON before the loader reads its native world TOML override. */
 @Mixin(targets = "net.neoforged.neoforge.server.ServerLifecycleHooks", remap = false)
 public abstract class ServerPolicyMigrationMixin {
+    /** Creates the mixin; Mixin applies it from the mixin config and never instantiates it. */
+    public ServerPolicyMigrationMixin() {}
+
     // Mixin invokes this injector in NeoForge's handleServerAboutToStart; the callback parameter is
     // its required signature.
     @SuppressWarnings({"UnusedMethod", "UnusedVariable", "PMD.UnusedPrivateMethod"})

@@ -91,6 +91,13 @@ loadScripts(document, 'script');</script>
 </div>
 <section class="class-description" id="class-description">
 <dl class="notes">
+<dt>Record Components:</dt>
+<dd><code><span id="param-texture">texture</span></code> - the bar texture's location</dd>
+<dd><code><span id="param-color">color</span></code> - the ARGB tint multiplied into the texture; white leaves it unchanged</dd>
+<dd><code><span id="param-autoTint">autoTint</span></code> - whether the tint is still to be derived from the item's own sprite, in which
+     case <code>color</code> is not used</dd>
+</dl>
+<dl class="notes">
 <dt>Enclosing class:</dt>
 <dd><code><a href="BarTextureStore.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore</a></code></dd>
 </dl>
@@ -113,7 +120,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final int</code></div>
 <div class="col-second even-row-color"><code><a href="#WHITE" class="member-name-link">WHITE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Opaque white in ARGB, the tint that leaves a texture unchanged.</div>
+</div>
 </div>
 </section>
 </li>
@@ -147,7 +156,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#alpha()" class="member-name-link">alpha</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the tint's alpha channel.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="BarTextureStore.BarTextureData.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore.BarTextureData</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#auto(net.minecraft.resources.ResourceLocation)" class="member-name-link">auto</a><wbr>(net.minecraft.resources.ResourceLocation&nbsp;texture)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -157,15 +168,17 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#autoTint()" class="member-name-link">autoTint</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>autoTint</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-autoTint"><code>autoTint</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#blue()" class="member-name-link">blue</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the tint's blue channel.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#color()" class="member-name-link">color</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>color</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-color"><code>color</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
@@ -174,7 +187,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#green()" class="member-name-link">green</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the tint's green channel.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hashCode()" class="member-name-link">hashCode</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -182,11 +197,13 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#red()" class="member-name-link">red</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the tint's red channel.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.resources.ResourceLocation</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#texture()" class="member-name-link">texture</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>texture</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-texture"><code>texture</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="BarTextureStore.BarTextureData.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore.BarTextureData</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#tinted(net.minecraft.resources.ResourceLocation,int)" class="member-name-link">tinted</a><wbr>(net.minecraft.resources.ResourceLocation&nbsp;texture,
@@ -220,6 +237,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="WHITE">
 <h3>WHITE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">WHITE</span></div>
+<div class="block">Opaque white in ARGB, the tint that leaves a texture unchanged.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -247,9 +265,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Creates an instance of a <code>BarTextureData</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>texture</code> - the value for the <code>texture</code> record component</dd>
-<dd><code>color</code> - the value for the <code>color</code> record component</dd>
-<dd><code>autoTint</code> - the value for the <code>autoTint</code> record component</dd>
+<dd><code>texture</code> - the value for the <a href="#param-texture"><code>texture</code></a> record component</dd>
+<dd><code>color</code> - the value for the <a href="#param-color"><code>color</code></a> record component</dd>
+<dd><code>autoTint</code> - the value for the <a href="#param-autoTint"><code>autoTint</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -267,6 +285,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="BarTextureStore.BarTextureData.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore.BarTextureData</a></span>&nbsp;<span class="element-name">auto</span><wbr><span class="parameters">(net.minecraft.resources.ResourceLocation&nbsp;texture)</span></div>
 <div class="block">Creates a mapping whose tint will be derived from the sprite and tint the item draws
  with.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>texture</code> - the bar texture's location</dd>
+<dt>Returns:</dt>
+<dd>an auto-tinted mapping for that texture</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -275,30 +299,57 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="BarTextureStore.BarTextureData.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore.BarTextureData</a></span>&nbsp;<span class="element-name">tinted</span><wbr><span class="parameters">(net.minecraft.resources.ResourceLocation&nbsp;texture,
  int&nbsp;color)</span></div>
 <div class="block">Creates a mapping with its final authored or computed tint.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>texture</code> - the bar texture's location</dd>
+<dd><code>color</code> - the ARGB tint</dd>
+<dt>Returns:</dt>
+<dd>a mapping with that texture and tint</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="red()">
 <h3>red</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">red</span>()</div>
+<div class="block">Returns the tint's red channel.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the red channel of <code>color</code>, 0 to 255</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="green()">
 <h3>green</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">green</span>()</div>
+<div class="block">Returns the tint's green channel.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the green channel of <code>color</code>, 0 to 255</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="blue()">
 <h3>blue</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">blue</span>()</div>
+<div class="block">Returns the tint's blue channel.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the blue channel of <code>color</code>, 0 to 255</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="alpha()">
 <h3>alpha</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">alpha</span>()</div>
+<div class="block">Returns the tint's alpha channel.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the alpha channel of <code>color</code>, 0 to 255</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -346,10 +397,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="texture()">
 <h3>texture</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.resources.ResourceLocation</span>&nbsp;<span class="element-name">texture</span>()</div>
-<div class="block">Returns the value of the <code>texture</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-texture"><code>texture</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>texture</code> record component</dd>
+<dd>the value of the <a href="#param-texture"><code>texture</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -357,10 +408,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="color()">
 <h3>color</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">color</span>()</div>
-<div class="block">Returns the value of the <code>color</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-color"><code>color</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>color</code> record component</dd>
+<dd>the value of the <a href="#param-color"><code>color</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -368,10 +419,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="autoTint()">
 <h3>autoTint</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">autoTint</span>()</div>
-<div class="block">Returns the value of the <code>autoTint</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-autoTint"><code>autoTint</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>autoTint</code> record component</dd>
+<dd>the value of the <a href="#param-autoTint"><code>autoTint</code></a> record component</dd>
 </dl>
 </section>
 </li>

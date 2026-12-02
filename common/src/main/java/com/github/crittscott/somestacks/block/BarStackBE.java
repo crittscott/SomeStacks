@@ -56,6 +56,12 @@ public class BarStackBE extends StackBlockEntity {
      */
     private boolean removedByCascade = false;
 
+    /**
+     * Creates an empty Bar Stack block entity.
+     *
+     * @param pos the block's position
+     * @param state the block's state
+     */
     public BarStackBE(BlockPos pos, BlockState state) {
         super(CommonRegistry.barStackBe(), pos, state, SLOTS);
     }
@@ -111,7 +117,12 @@ public class BarStackBE extends StackBlockEntity {
             TagKey.create(
                     Registries.ITEM, ResourceLocation.fromNamespaceAndPath("somestacks", "ingots"));
 
-    /** Accepts nonempty tagged items whose namespaces are not disabled by server policy. */
+    /**
+     * Accepts nonempty tagged items whose namespaces are not disabled by server policy.
+     *
+     * @param stack the stack to test
+     * @return {@code true} if the item belongs in a Bar Stack
+     */
     public static boolean isValidBarItem(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
@@ -128,6 +139,8 @@ public class BarStackBE extends StackBlockEntity {
      * <p>Resolved once a tick and held, because a machine reading this block's item handler
      * resolves the column once per slot it walks. See {@link StorageStackBE#pile()} for the full
      * reasoning.
+     *
+     * @return the column, or {@code null} on the client
      */
     @Nullable
     public BarColumn column() {
@@ -144,7 +157,11 @@ public class BarStackBE extends StackBlockEntity {
         return BarCubeIdx.localBox(slot);
     }
 
-    /** Builds the union of the occupied bars' boxes. */
+    /**
+     * Builds the union of the occupied bars' boxes.
+     *
+     * @return the block-local shape of the occupied bars; empty when none are occupied
+     */
     public VoxelShape computeShape() {
         VoxelShape shape = Shapes.empty();
 
@@ -161,6 +178,8 @@ public class BarStackBE extends StackBlockEntity {
     /**
      * Returns the occupied-bar shape, rebuilding it only after contents invalidate the cache. Shape
      * queries occur frequently enough that they must not rebuild it unconditionally.
+     *
+     * @return the block-local shape of the occupied bars; empty when none are occupied
      */
     public VoxelShape getCachedShape() {
         if (cachedShape == null) {
@@ -196,6 +215,7 @@ public class BarStackBE extends StackBlockEntity {
      * elsewhere, so a caller walking positions from the bottom fills the supported ones in order.
      *
      * @param index the position to fill, in {@code [0, SLOTS)}
+     * @param fromHand the stack the bar comes from
      * @return whether the bar moved; the hand shrinks by one only then
      */
     public boolean depositAt(int index, ItemStack fromHand) {
@@ -219,6 +239,7 @@ public class BarStackBE extends StackBlockEntity {
      *
      * @param index the position to empty, in {@code [0, SLOTS)}
      * @param actor the player responsible for cleanup, or null for automation
+     * @return the extracted bar, or an empty stack when the position was empty
      */
     // Extraction runs on the server against a placed stack, whose level is its live ServerLevel.
     @SuppressWarnings("NullAway")
@@ -258,7 +279,12 @@ public class BarStackBE extends StackBlockEntity {
         items.setStackInSlot(index, bar);
     }
 
-    /** Whether this local position is empty and supported by the layer or seam below. */
+    /**
+     * Whether this local position is empty and supported by the layer or seam below.
+     *
+     * @param index the local position, in {@code [0, SLOTS)}
+     * @return {@code true} if a bar may be deposited there
+     */
     // Deposit checks query a placed stack, whose level is set.
     @SuppressWarnings("NullAway")
     public boolean canDepositAt(int index) {
@@ -274,6 +300,10 @@ public class BarStackBE extends StackBlockEntity {
     /**
      * Top-layer occupancy of the Bar Stack below {@code pos}, or null when no Bar Stack is beneath
      * it. A null seam grounds a bottom-layer deposit directly on the world.
+     *
+     * @param level the level to look in
+     * @param pos the position whose seam beneath is wanted
+     * @return the occupancy of the top layer below, indexed by layer position, or {@code null}
      */
     @Nullable
     public static boolean[] supportSeamBeneath(Level level, BlockPos pos) {

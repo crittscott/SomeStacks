@@ -17,7 +17,11 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class RenderGalleryGameTests {
     private RenderGalleryGameTests() {}
 
-    /** See {@link RenderGalleryChecks#queuedStorageGalleryBuildsFloorRowsAndCompletionTotals}. */
+    /**
+     * See {@link RenderGalleryChecks#queuedStorageGalleryBuildsFloorRowsAndCompletionTotals}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 100)
     public static void queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(
             GameTestHelper helper) {
@@ -25,14 +29,22 @@ public final class RenderGalleryGameTests {
         RenderGalleryChecks.queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(helper, player);
     }
 
-    /** See {@link RenderGalleryChecks#queuedStorageGallerySpreadsWorkAcrossTicks}. */
+    /**
+     * See {@link RenderGalleryChecks#queuedStorageGallerySpreadsWorkAcrossTicks}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(batch = "somestacks_gallery_budget", template = GameTestSupport.TEMPLATE)
     public static void queuedStorageGallerySpreadsWorkAcrossTicks(GameTestHelper helper) {
         ServerPlayer player = GameTestSupport.fakePlayer(helper.getLevel());
         RenderGalleryChecks.queuedStorageGallerySpreadsWorkAcrossTicks(helper, player);
     }
 
-    /** See {@link RenderGalleryChecks#queuedBarGalleryBuildsRowsAndFillsBars}. */
+    /**
+     * See {@link RenderGalleryChecks#queuedBarGalleryBuildsRowsAndFillsBars}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void queuedBarGalleryBuildsRowsAndFillsBars(GameTestHelper helper) {
         ServerPlayer player = GameTestSupport.fakePlayer(helper.getLevel());

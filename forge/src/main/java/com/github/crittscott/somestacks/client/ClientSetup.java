@@ -43,6 +43,8 @@ public final class ClientSetup {
      * Runs once from the mod constructor on the physical client: installs the gesture-state sender,
      * subscribes the renderer, key, and reload-listener registrations to the mod bus, and on
      * leaving a world clears gesture sync and staged config and saves the measured cache.
+     *
+     * @param modBus the mod's event bus
      */
     public static void init(IEventBus modBus) {
         ClientEvents.init();

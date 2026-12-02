@@ -52,7 +52,11 @@ public final class ForgeEditAuthority implements EditAuthority {
                 level.dimension(), key -> new SyntheticPlayer(level, AutomationActor.PROFILE));
     }
 
-    /** Releases the actor that retains an unloading level. */
+    /**
+     * Releases the actor that retains an unloading level.
+     *
+     * @param level the level being unloaded
+     */
     public void unload(ServerLevel level) {
         actors.remove(level.dimension());
     }
@@ -66,6 +70,9 @@ public final class ForgeEditAuthority implements EditAuthority {
     private static final int UPDATE_RECURSION_LIMIT = 512;
 
     private boolean placing;
+
+    /** Creates an edit authority with no cached automation actors. */
+    public ForgeEditAuthority() {}
 
     /**
      * Places under Forge's snapshot capture, the way Forge's own item placement does, rather than

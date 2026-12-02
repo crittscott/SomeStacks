@@ -36,9 +36,14 @@ import java.util.Objects;
 
 /** Fabric-native transaction behavior exercised through the complete Transfer API storage. */
 public final class FabricTransferGameTests implements FabricGameTest {
+    /** Creates the test holder; Fabric instantiates it from its fabric-gametest entrypoint. */
+    public FabricTransferGameTests() {}
+
     /**
      * No in-game reproduction applies: Fabric automation stages an insertion without publishing it
      * to the block entity, then publishes the complete edit when the transaction commits.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void stagedInsertionIsInvisibleUntilCommit(GameTestHelper helper) {
@@ -65,6 +70,8 @@ public final class FabricTransferGameTests implements FabricGameTest {
     /**
      * No in-game reproduction applies: this verifies whole-storage Fabric transactions, including
      * nested rollback, commit all mutations together or leave the run unchanged.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void wholeStorageInsertExtractAndNestedRollbackAreAtomic(GameTestHelper helper) {
@@ -114,6 +121,8 @@ public final class FabricTransferGameTests implements FabricGameTest {
     /**
      * To reproduce in-game: connect Fabric Transfer API automation between a chest and a SomeStacks
      * run; moving an item removes it from the chest and inserts it into the run.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void storageUtilMovesItemsFromChestIntoRun(GameTestHelper helper) {
@@ -152,6 +161,8 @@ public final class FabricTransferGameTests implements FabricGameTest {
     /**
      * No in-game reproduction applies: this verifies one Fabric transaction cannot stage structural
      * extraction from two run positions whose simultaneous gravity updates would conflict.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void transactionAllowsOnlyOneStructuralExtractionPosition(GameTestHelper helper) {
@@ -186,6 +197,8 @@ public final class FabricTransferGameTests implements FabricGameTest {
     /**
      * No in-game reproduction applies: repeated sided lookups and different blocks in a run must
      * observe the same staged contents, including nested rollback and outer abort.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void repeatedLookupsShareOneRunLedger(GameTestHelper helper) {
@@ -238,6 +251,8 @@ public final class FabricTransferGameTests implements FabricGameTest {
     /**
      * To reproduce in-game: point a hopper holding sticks into a Bar Stack. Nothing moves and the
      * stack stays empty; a hopper holding an ingot fills the first bottom position.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void refusedResourceIsTurnedAwayBeforeAnyPosition(GameTestHelper helper) {

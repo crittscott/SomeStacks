@@ -157,6 +157,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Positions visible to automation, numbered from the bottom block upward. Below the height
  limit this includes one block of headroom; insertion still decides whether growth is
  currently possible.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the number of advertised positions</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -164,6 +168,12 @@ loadScripts(document, 'script');</script>
 <h3>getSlot</h3>
 <div class="member-signature"><span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">getSlot</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block">The current stack in a run position, or empty for headroom or an invalid position.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the bottom-up run position</dd>
+<dt>Returns:</dt>
+<dd>the live stack at that position, or <code>ItemStack.EMPTY</code></dd>
+</dl>
 </section>
 </li>
 <li>
@@ -174,6 +184,14 @@ loadScripts(document, 'script');</script>
  boolean&nbsp;simulate)</span></div>
 <div class="block">Returns how many items the named advertised position accepts. When <code>simulate</code> is true,
  reports the same answer without changing the run or growing it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the bottom-up run position to insert at</dd>
+<dd><code>stack</code> - the offered stack; it is not modified</dd>
+<dd><code>simulate</code> - <code>true</code> to report the result without changing the world</dd>
+<dt>Returns:</dt>
+<dd>the number of items accepted, zero when none</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -185,6 +203,14 @@ loadScripts(document, 'script');</script>
 <div class="block">Extracts up to <code>amount</code> from the named current position, or only reports the result
  when <code>simulate</code> is true. Structural runs perform their normal gravity or backfill on a
  committed extraction.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the bottom-up run position to extract from</dd>
+<dd><code>amount</code> - the maximum number of items to extract</dd>
+<dd><code>simulate</code> - <code>true</code> to report the result without changing the world</dd>
+<dt>Returns:</dt>
+<dd>the extracted items, or <code>ItemStack.EMPTY</code> when none</dd>
+</dl>
 </section>
 </li>
 <li>

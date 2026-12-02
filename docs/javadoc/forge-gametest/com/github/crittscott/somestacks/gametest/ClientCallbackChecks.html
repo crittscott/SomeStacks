@@ -160,6 +160,15 @@ loadScripts(document, 'script');</script>
  contents. A translated success/failure message reports the assertions; server GameTests
  cannot exercise this client-only boundary. Then runs the loader's own checks against the same
  hit, and checks render-profile precedence and invalidation through <a href="RenderProfileChecks.html#run()"><code>RenderProfileChecks.run()</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>modifierDown</code> - whether the client's Stack Modifier key is held</dd>
+<dd><code>callback</code> - invokes the loader's use-block callback for a hand and the aimed hit and
+     reports its outputs</dd>
+<dd><code>loaderChecks</code> - the loader's own client checks, run against the aimed hit</dd>
+<dt>Returns:</dt>
+<dd>1 when every check passed, 0 when one failed or the setup was wrong</dd>
+</dl>
 </section>
 </li>
 </ul>

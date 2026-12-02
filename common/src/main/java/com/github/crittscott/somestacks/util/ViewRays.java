@@ -16,14 +16,26 @@ public final class ViewRays {
 
     private ViewRays() {}
 
-    /** Builds a reach-length ray along the player's look direction. */
+    /**
+     * Builds a reach-length ray along the player's look direction.
+     *
+     * @param player the player looking
+     * @return a ray from the player's eye
+     */
     public static ViewRay of(Player player) {
         Vec3 eye = player.getEyePosition(1.0f);
         double length = player.blockInteractionRange() + BLOCK_CROSSING;
         return new ViewRay(eye, eye.add(player.getLookAngle().scale(length)));
     }
 
-    /** Builds a reach-length ray through the exact point carried by a vanilla block interaction. */
+    /**
+     * Builds a reach-length ray through the exact point carried by a vanilla block interaction.
+     *
+     * @param player the player interacting
+     * @param hitLocation the world-space point the interaction hit; when it coincides with the eye,
+     *     the look direction is used
+     * @return a ray from the player's eye
+     */
     public static ViewRay through(Player player, Vec3 hitLocation) {
         Vec3 eye = player.getEyePosition(1.0f);
         Vec3 direction = hitLocation.subtract(eye);

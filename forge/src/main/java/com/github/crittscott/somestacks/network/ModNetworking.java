@@ -22,6 +22,7 @@ import net.minecraftforge.network.SimpleChannel;
 public final class ModNetworking {
     private ModNetworking() {}
 
+    /** The mod's network channel, carrying gesture state to the server and config to clients. */
     // Built by init(), which the mod constructor runs before any packet is sent.
     @SuppressWarnings("NullAway.Init")
     public static SimpleChannel CHANNEL;

@@ -31,7 +31,13 @@ public final class WorldEdits {
 
     private WorldEdits() {}
 
-    /** Vanilla's own gate on a block interaction: world border and spawn protection. */
+    /**
+     * Vanilla's own gate on a block interaction: world border and spawn protection.
+     *
+     * @param sp the player interacting
+     * @param pos the position interacted with
+     * @return true when vanilla forbids the player to interact at {@code pos}
+     */
     public static boolean isProtected(ServerPlayer sp, BlockPos pos) {
         return !sp.serverLevel().mayInteract(sp, pos);
     }
@@ -49,8 +55,12 @@ public final class WorldEdits {
      * gesture may also grow one by depositing that item. Automation holds nothing, so only its
      * build ability counts. Spawn protection exempts operators, so the answer depends on the actor.
      *
+     * @param actor the player placing the block, or null for automation
+     * @param level the level being edited
+     * @param pos the position the block would go
      * @param placedAgainst the direction from {@code pos} to the block the new one is placed
      *     against
+     * @return whether the placement passes the gate
      */
     public static boolean mayPlace(
             @Nullable ServerPlayer actor,
@@ -65,7 +75,14 @@ public final class WorldEdits {
                 && PlatformServices.editAuthority().mayPlace(editor, level, pos);
     }
 
-    /** Consults destination protection without allowing the consultation to execute gestures. */
+    /**
+     * Consults destination protection without allowing the consultation to execute gestures.
+     *
+     * @param player the clicking player
+     * @param pos the destination stack's position
+     * @return whether vanilla and the loader's protection listeners allow using {@code pos}; false
+     *     when already consulting
+     */
     public static boolean mayUseAdjacent(ServerPlayer player, BlockPos pos) {
         if (isConsultingAdjacent() || isProtected(player, pos)) {
             return false;
@@ -82,12 +99,21 @@ public final class WorldEdits {
      * Whether this thread is inside {@link #mayUseAdjacent}'s consultation of other listeners.
      * Every gesture entry point refuses while it is set, so a consulted listener cannot start a
      * gesture.
+     *
+     * @return true while a consultation runs on this thread
      */
     public static boolean isConsultingAdjacent() {
         return consultingAdjacent.get();
     }
 
-    /** Destination hit used by loader protection listeners for a neighboring deposit. */
+    /**
+     * Destination hit used by loader protection listeners for a neighboring deposit.
+     *
+     * @param player the depositing player, whose view ray is clipped against the destination
+     * @param pos the destination block's position
+     * @return where the player's view ray hits the destination's interaction shape, or a hit at its
+     *     center facing up when the ray misses it
+     */
     public static BlockHitResult adjacentHit(ServerPlayer player, BlockPos pos) {
         var level = player.serverLevel();
         var ray = ViewRays.of(player);
@@ -100,12 +126,24 @@ public final class WorldEdits {
                 : new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
     }
 
-    /** The actor automation-driven growth and removal are attributed to. */
+    /**
+     * The actor automation-driven growth and removal are attributed to.
+     *
+     * @param level the level the automation edits
+     * @return the loader's automation player for that level
+     */
     public static ServerPlayer automationActor(ServerLevel level) {
         return PlatformServices.editAuthority().automationActor(level);
     }
 
-    /** Vanilla's placement obstruction test for a block-local collision shape. */
+    /**
+     * Vanilla's placement obstruction test for a block-local collision shape.
+     *
+     * @param level the level to test in
+     * @param pos the block position the shape is placed at
+     * @param localShape the collision shape in block-local coordinates
+     * @return whether no entity obstructs the shape; always true for an empty shape
+     */
     public static boolean isUnobstructed(ServerLevel level, BlockPos pos, VoxelShape localShape) {
         return localShape.isEmpty()
                 || level.isUnobstructed(null, localShape.move(pos.getX(), pos.getY(), pos.getZ()));
@@ -114,6 +152,14 @@ public final class WorldEdits {
     /**
      * {@link #placeChecked(ServerPlayer, ServerLevel, BlockPos, BlockState, Direction, VoxelShape)}
      * using {@code state}'s own collision shape.
+     *
+     * @param placer the player placing the block
+     * @param level the level being edited
+     * @param pos the position the block goes
+     * @param state the block state to place
+     * @param placedAgainst the direction from {@code pos} to the block the new one is placed
+     *     against
+     * @return whether the block was placed
      */
     public static boolean placeChecked(
             ServerPlayer placer,
@@ -132,6 +178,15 @@ public final class WorldEdits {
      * the completed placement's collision shape, since a block-entity stack can start empty and
      * acquire its real shape only with its first deposit. A null placer uses the level's automation
      * identity.
+     *
+     * @param placer the player placing the block, or null for automation
+     * @param level the level being edited
+     * @param pos the position the block goes
+     * @param state the block state to place
+     * @param placedAgainst the direction from {@code pos} to the block the new one is placed
+     *     against
+     * @param finalCollision the completed placement's block-local collision shape
+     * @return whether the block was placed
      */
     public static boolean placeChecked(
             @Nullable ServerPlayer placer,
@@ -161,6 +216,9 @@ public final class WorldEdits {
      * protection, loader-native removal events, and the emitted game event. A null actor uses the
      * level's automation identity. Refuses a stack that still holds set-aside saved items.
      *
+     * @param actor the player removing the block, or null for automation
+     * @param level the level being edited
+     * @param pos the position of the block to remove
      * @return whether the block was removed
      */
     public static boolean removeChecked(

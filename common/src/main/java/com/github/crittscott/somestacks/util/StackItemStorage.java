@@ -30,8 +30,13 @@ import javax.annotation.Nonnull;
  * {@link #getSlotLimit(int)} to specialize notification, admission, and capacity.
  */
 public class StackItemStorage implements SlotAccess {
+    /** NBT key of an item entry's slot index. */
     public static final String TAG_SLOT = "Slot";
+
+    /** NBT key of the list of stored item entries. */
     public static final String TAG_ITEMS = "Items";
+
+    /** NBT key of the list of item entries set aside on load. */
     public static final String TAG_SET_ASIDE = "SetAside";
 
     /**
@@ -50,9 +55,19 @@ public class StackItemStorage implements SlotAccess {
     private final ItemStack[] stacks;
     private final ListTag setAside = new ListTag();
 
-    /** Counts of newly retained entries and persisted entries that still could not be restored. */
+    /**
+     * Counts of newly retained entries and persisted entries that still could not be restored.
+     *
+     * @param newlySetAside how many ordinary entries this load set aside
+     * @param failedRetries how many previously set-aside entries still could not be restored
+     */
     public record LoadResult(int newlySetAside, int failedRetries) {}
 
+    /**
+     * Creates storage with every slot empty and nothing set aside.
+     *
+     * @param size the number of slots
+     */
     public StackItemStorage(int size) {
         stacks = new ItemStack[size];
         Arrays.fill(stacks, ItemStack.EMPTY);
@@ -72,6 +87,9 @@ public class StackItemStorage implements SlotAccess {
     /**
      * Replaces a slot directly and reports the change, bypassing admission and capacity checks.
      * Internal relocation and settlement use this only for already-stored contents.
+     *
+     * @param slot the slot index
+     * @param stack the stack to store, kept as this instance
      */
     public void setStackInSlot(int slot, @Nonnull ItemStack stack) {
         stacks[slot] = stack;
@@ -156,10 +174,19 @@ public class StackItemStorage implements SlotAccess {
         return true;
     }
 
-    /** Called after a slot's contents change, including a direct {@link #setStackInSlot}. */
+    /**
+     * Called after a slot's contents change, including a direct {@link #setStackInSlot}.
+     *
+     * @param slot the index of the changed slot
+     */
     protected void onContentsChanged(int slot) {}
 
-    /** The saved form: every nonempty slot, plus {@code SetAside} when anything is set aside. */
+    /**
+     * The saved form: every nonempty slot, plus {@code SetAside} when anything is set aside.
+     *
+     * @param registries the registry access used to encode the stacks
+     * @return a new tag holding the saved form
+     */
     public CompoundTag serializeNBT(HolderLookup.Provider registries) {
         CompoundTag nbt = serializeSlots(registries, UnaryOperator.identity());
         if (!setAside.isEmpty()) {
@@ -171,6 +198,9 @@ public class StackItemStorage implements SlotAccess {
     /**
      * The client update form: every nonempty slot without its {@code UNDRAWN_COMPONENTS}, and no
      * set-aside data, which clients have no use for. Stored stacks are not changed.
+     *
+     * @param registries the registry access used to encode the stacks
+     * @return a new tag holding the client update form
      */
     public CompoundTag serializeClientUpdate(HolderLookup.Provider registries) {
         return serializeSlots(registries, StackItemStorage::withoutUndrawnData);
@@ -209,6 +239,10 @@ public class StackItemStorage implements SlotAccess {
      * must already be in the running game's format. Ordinary entries take precedence over retries;
      * loading bypasses admission and does not call contents-change hooks. The caller reports
      * returned retention counts once it knows the world location.
+     *
+     * @param registries the registry access used to decode the stacks
+     * @param nbt the saved form
+     * @return the counts of entries set aside by this load
      */
     public LoadResult deserializeNBT(HolderLookup.Provider registries, CompoundTag nbt) {
         Arrays.fill(stacks, ItemStack.EMPTY);
@@ -235,7 +269,14 @@ public class StackItemStorage implements SlotAccess {
         }
     }
 
-    /** Validates a current-format client snapshot before replacing any local contents. */
+    /**
+     * Validates a current-format client snapshot before replacing any local contents.
+     *
+     * @param registries the registry access used to decode the stacks
+     * @param nbt the client update form
+     * @return true when the snapshot was valid and replaced the contents, false when it was
+     *     rejected and nothing changed
+     */
     public boolean deserializeClientUpdate(HolderLookup.Provider registries, CompoundTag nbt) {
         if (nbt.contains(TAG_SET_ASIDE)
                 || !(nbt.get(TAG_ITEMS) instanceof ListTag list)
@@ -262,7 +303,11 @@ public class StackItemStorage implements SlotAccess {
         return true;
     }
 
-    /** Whether disk recovery data still needs this block entity to remain in the world. */
+    /**
+     * Whether disk recovery data still needs this block entity to remain in the world.
+     *
+     * @return true when any item entry is set aside
+     */
     public boolean hasRetainedItems() {
         return !setAside.isEmpty();
     }

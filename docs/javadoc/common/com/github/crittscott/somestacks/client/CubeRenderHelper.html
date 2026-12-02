@@ -133,7 +133,10 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.resources.ResourceLocation</code></div>
 <div class="col-second odd-row-color"><code><a href="#RENDER_CACHE_RELOAD_LISTENER_ID" class="member-name-link">RENDER_CACHE_RELOAD_LISTENER_ID</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The id that identifies the reload listener clearing this class's and the measured profiles'
+ render caches to loaders that require one.</div>
+</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.resources.ResourceLocation</code></div>
 <div class="col-second even-row-color"><code><a href="#STACK_CUBE_ERROR_TEXTURE" class="member-name-link">STACK_CUBE_ERROR_TEXTURE</a></code></div>
 <div class="col-last even-row-color">
@@ -141,7 +144,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.resources.ResourceLocation</code></div>
 <div class="col-second odd-row-color"><code><a href="#STACK_CUBE_TEXTURE" class="member-name-link">STACK_CUBE_TEXTURE</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The <code>2d</code> background cube texture drawn behind an item's projected art.</div>
+</div>
 <div class="col-first even-row-color"><code>static final float</code></div>
 <div class="col-second even-row-color"><code><a href="#STORAGE_CELL_RENDER_SCALE" class="member-name-link">STORAGE_CELL_RENDER_SCALE</a></code></div>
 <div class="col-last even-row-color">
@@ -211,6 +216,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="STACK_CUBE_TEXTURE">
 <h3>STACK_CUBE_TEXTURE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.ResourceLocation</span>&nbsp;<span class="element-name">STACK_CUBE_TEXTURE</span></div>
+<div class="block">The <code>2d</code> background cube texture drawn behind an item's projected art.</div>
 </section>
 </li>
 <li>
@@ -224,6 +230,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="RENDER_CACHE_RELOAD_LISTENER_ID">
 <h3>RENDER_CACHE_RELOAD_LISTENER_ID</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.ResourceLocation</span>&nbsp;<span class="element-name">RENDER_CACHE_RELOAD_LISTENER_ID</span></div>
+<div class="block">The id that identifies the reload listener clearing this class's and the measured profiles'
+ render caches to loaders that require one.</div>
 </section>
 </li>
 <li>
@@ -317,6 +325,21 @@ loadScripts(document, 'script');</script>
  the block origin; each cell is placed at its corner for <code>blockRotation</code>, scaled by
  <code>renderScale</code>, and turned by <code>itemRotation</code>'s quarter turns for that slot. Light
  is sampled once, at <code>blockPos</code>, for every cell.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>items</code> - the block's stored items, indexed in storage order</dd>
+<dd><code>slots</code> - how many slots, from index 0, to draw</dd>
+<dd><code>grid</code> - the cell layout mapping each slot to its position in the block</dd>
+<dd><code>blockRotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
+<dd><code>renderScale</code> - the scale from an item's unit cube to its cell, in blocks</dd>
+<dd><code>itemRotation</code> - maps a slot index to that item's own quarter turns about the vertical
+     axis; 0 leaves it unturned</dd>
+<dd><code>level</code> - the level the block is in, for light and item models</dd>
+<dd><code>blockPos</code> - the block's position, where light is sampled</dd>
+<dd><code>pose</code> - the pose stack, at the block origin</dd>
+<dd><code>buffers</code> - the buffers to draw into</dd>
+<dd><code>blockRenderer</code> - the dispatcher used to draw items rendered as blocks</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -328,6 +351,10 @@ loadScripts(document, 'script');</script>
  degrees of the 225-degree turn of the GUI transform vanilla's block model parent gives. The
  <code>gui</code> render path and GUI measurement both call this, so an item is fitted at the angle
  it is drawn.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>pose</code> - the pose stack whose top pose is turned</dd>
+</dl>
 </section>
 </li>
 <li>

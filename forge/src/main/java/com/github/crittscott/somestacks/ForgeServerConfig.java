@@ -20,6 +20,7 @@ import javax.annotation.Nullable;
 
 /** Loader-managed server configuration exposed as one immutable common policy snapshot. */
 public final class ForgeServerConfig implements ServerConfig.Backend {
+    /** The single server-config backend, registered with Forge by the mod constructor. */
     public static final ForgeServerConfig INSTANCE = new ForgeServerConfig();
 
     // Set by the loader's Loading event for this spec, which precedes every path() read.
@@ -28,11 +29,18 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
 
     @Nullable private volatile MinecraftServer runningServer;
 
+    /**
+     * The file the loader loaded this spec from.
+     *
+     * @return the full path of the loaded server config file
+     */
     public Path path() {
         return loadedConfig.getFullPath();
     }
 
+    /** The Forge config spec declaring every shared server setting, by section. */
     public final ForgeConfigSpec spec;
+
     private final Map<Setting, ForgeConfigSpec.ConfigValue<?>> values =
             new EnumMap<>(Setting.class);
 
@@ -71,6 +79,8 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
      * Mod-bus listener for the loader loading this spec's file. Records the loaded config and,
      * while a server is running with this backend installed, reapplies the policy and resyncs
      * clients on the server thread.
+     *
+     * @param event the loading event; ignored unless it is for this backend's spec
      */
     // The loader's event carries the very spec instance this backend built and registered.
     @SuppressWarnings("ReferenceEquality")
@@ -86,6 +96,8 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
      * Mod-bus listener for an edit to this spec's file. Records the reloaded config and, while a
      * server is running with this backend installed, reapplies the policy and resyncs clients on
      * the server thread.
+     *
+     * @param event the reloading event; ignored unless it is for this backend's spec
      */
     // The loader's event carries the very spec instance this backend built and registered.
     @SuppressWarnings("ReferenceEquality")

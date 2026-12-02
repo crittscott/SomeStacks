@@ -57,6 +57,7 @@ import javax.annotation.Nullable;
  */
 public class ItemRenderOverrides
         extends SimplePreparableReloadListener<Map<ResourceLocation, ItemRenderConfig>> {
+    /** The id that identifies this reload listener to loaders that require one. */
     public static final ResourceLocation RELOAD_LISTENER_ID =
             ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "item_render_overrides");
 
@@ -93,6 +94,12 @@ public class ItemRenderOverrides
     private static UserFileState userFileState = UserFileState.UNREAD;
 
     /**
+     * Creates the bundled-override reload listener; each loader's client setup instantiates it and
+     * registers it for client resource reloads.
+     */
+    public ItemRenderOverrides() {}
+
+    /**
      * Whether the user file has been read. An unreadable file is never overwritten: rendering does
      * not retry it, and each write retries it so a fixed file is picked up.
      */
@@ -102,7 +109,12 @@ public class ItemRenderOverrides
         UNREADABLE
     }
 
-    /** Whether {@link #writeUserFile} wrote the file, and the message reporting it. */
+    /**
+     * Whether {@link #writeUserFile} wrote the file, and the message reporting it.
+     *
+     * @param written whether the user override file was written
+     * @param message the chat message reporting the outcome to the player
+     */
     public record WriteResult(boolean written, Component message) {}
 
     static void clearResolvedProfiles() {
@@ -170,6 +182,8 @@ public class ItemRenderOverrides
      * The namespaces represented in the item registry, in id order. Client resource reloads run
      * after item registration, so a bundled override file outside this set covers nothing the
      * client can render, and a dump of a namespace outside it has nothing to write.
+     *
+     * @return a new mutable sorted set of the item registry's namespaces
      */
     public static Set<String> installedNamespaces() {
         Set<String> namespaces = new TreeSet<>();
@@ -189,7 +203,12 @@ public class ItemRenderOverrides
         clearResolvedProfiles();
     }
 
-    /** Changes one in-memory user override; {@link #writeUserFile()} persists the layer. */
+    /**
+     * Changes one in-memory user override; {@link #writeUserFile()} persists the layer.
+     *
+     * @param itemId the item's registry id
+     * @param config the override that replaces any user entry for that item
+     */
     public static void putUser(ResourceLocation itemId, ItemRenderConfig config) {
         ensureUserFileLoaded();
         USER_OVERRIDES.put(itemId, config);
@@ -197,7 +216,11 @@ public class ItemRenderOverrides
         clearResolvedProfiles();
     }
 
-    /** Removes one in-memory user override; {@link #writeUserFile()} persists the layer. */
+    /**
+     * Removes one in-memory user override; {@link #writeUserFile()} persists the layer.
+     *
+     * @param itemId the item's registry id
+     */
     public static void removeUser(ResourceLocation itemId) {
         ensureUserFileLoaded();
         USER_OVERRIDES.remove(itemId);
@@ -216,6 +239,7 @@ public class ItemRenderOverrides
      * owns the presentation: only a missing mode is measured, because scale and offset mean
      * different things from one mode to the next; missing scale and offset take plain defaults.
      *
+     * @param stack the item to resolve; only its item type matters
      * @return the complete profile, or null for an empty stack.
      */
     @Nullable
@@ -254,6 +278,8 @@ public class ItemRenderOverrides
      *
      * <p>A file that could not be read is read again first, and is not written while it stays
      * unreadable, so a typo in a hand-edited file never costs the player its contents.
+     *
+     * @return whether the file was written, with the message reporting the outcome
      */
     public static WriteResult writeUserFile() {
         if (userFileState == UserFileState.UNREADABLE) {

@@ -142,6 +142,14 @@ loadScripts(document, 'script');</script>
  a <code>BlockPlaceContext</code> the mod never builds: a stack block reaches the world through a
  player gesture or an automation-driven growth instead. This is where those routes ask the
  same question, so that a stack placed in water displaces it no more than a vanilla slab does.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>block</code> - the stack block being placed</dd>
+<dd><code>level</code> - the level it is placed in</dd>
+<dd><code>pos</code> - the position it will occupy</dd>
+<dt>Returns:</dt>
+<dd>the default state with waterlogged set from the fluid at <code>pos</code></dd>
+</dl>
 </section>
 </li>
 </ul>

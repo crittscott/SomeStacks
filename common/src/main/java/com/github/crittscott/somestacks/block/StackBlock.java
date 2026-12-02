@@ -39,12 +39,25 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
     /** Blast resistance, shared by every stack type. */
     private static final float EXPLOSION_RESISTANCE = 6.0F;
 
+    /** Light the block emits, 0 to 15, derived from the light levels of the items it holds. */
     public static final IntegerProperty LIGHT_LEVEL =
             IntegerProperty.create("light", 0, LightEngine.MAX_LEVEL);
+
+    /** Whether the block holds water, as for any vanilla waterloggable block. */
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+
+    /**
+     * Horizontal direction the block faces; added to the state only by the Singles and Storage
+     * blocks.
+     */
     public static final EnumProperty<Direction> HORIZONTAL_FACING =
             BlockStateProperties.HORIZONTAL_FACING;
 
+    /**
+     * Creates a stack block whose default state is unlit and dry.
+     *
+     * @param properties the block properties, from one of this class's property factories
+     */
     // Block's constructor has already built the state definition these calls read, as in every
     // vanilla block that registers its default state in its constructor.
     @SuppressWarnings("this-escape")
@@ -54,17 +67,29 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
                 defaultBlockState().setValue(LIGHT_LEVEL, 0).setValue(WATERLOGGED, false));
     }
 
-    /** Shared properties for the Bar Stack's dynamic occupied shape. */
+    /**
+     * Shared properties for the Bar Stack's dynamic occupied shape.
+     *
+     * @return new properties for registering the Bar Stack block
+     */
     public static BlockBehaviour.Properties barProperties() {
         return commonProperties(MapColor.METAL).dynamicShape();
     }
 
-    /** Shared properties for the Singles Stack's dynamic occupied shape. */
+    /**
+     * Shared properties for the Singles Stack's dynamic occupied shape.
+     *
+     * @return new properties for registering the Singles Stack block
+     */
     public static BlockBehaviour.Properties singlesProperties() {
         return commonProperties(MapColor.WOOD).dynamicShape();
     }
 
-    /** Shared properties for the Storage Stack's full-block shape. */
+    /**
+     * Shared properties for the Storage Stack's full-block shape.
+     *
+     * @return new properties for registering the Storage Stack block
+     */
     public static BlockBehaviour.Properties storageProperties() {
         return commonProperties(MapColor.METAL);
     }

@@ -62,6 +62,11 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
         SPRITE_REGIONS.clear();
     }
 
+    /**
+     * Creates the Bar Stack renderer; the loader's block entity renderer registration calls it.
+     *
+     * @param ctx the renderer provider context, which this renderer does not use
+     */
     public BarStackBER(BlockEntityRendererProvider.Context ctx) {}
 
     @Override

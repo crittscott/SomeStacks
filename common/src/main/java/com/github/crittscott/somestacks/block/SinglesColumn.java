@@ -38,6 +38,10 @@ public final class SinglesColumn extends StackRun<SinglesStackBE> {
      * Resolves the column containing {@code pos}, or {@code null} when that position holds no
      * Singles Stack. Client-side levels never resolve a column: its bounds come from the server
      * config.
+     *
+     * @param level the level to look in; anything but a server level yields {@code null}
+     * @param pos any position within the column
+     * @return the column, or {@code null} on the client or when {@code pos} holds no Singles Stack
      */
     @Nullable
     public static SinglesColumn at(Level level, BlockPos pos) {

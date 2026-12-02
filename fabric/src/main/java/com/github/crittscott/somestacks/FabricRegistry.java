@@ -43,22 +43,26 @@ public final class FabricRegistry {
             AttachmentRegistry.create(
                     ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "item_storage"));
 
+    /** The registered Bar stack block. */
     public static final Block BAR_STACK_BLOCK =
             registerBlock(
                     CommonRegistry.BAR_STACK_BLOCK, BarStackBlock::new, StackBlock.barProperties());
 
+    /** The registered Singles stack block. */
     public static final Block SINGLES_STACK_BLOCK =
             registerBlock(
                     CommonRegistry.SINGLES_STACK_BLOCK,
                     SinglesStackBlock::new,
                     StackBlock.singlesProperties());
 
+    /** The registered Storage stack block. */
     public static final Block STORAGE_STACK_BLOCK =
             registerBlock(
                     CommonRegistry.STORAGE_STACK_BLOCK,
                     StorageStackBlock::new,
                     StackBlock.storageProperties());
 
+    /** The registered block entity type of the Bar stack block. */
     // Fabric API for 1.21.1 deprecates FabricBlockEntityTypeBuilder; this checkout keeps it for its
     // fixed Fabric API version.
     @SuppressWarnings("deprecation")
@@ -67,6 +71,7 @@ public final class FabricRegistry {
                     CommonRegistry.BAR_STACK_BE,
                     FabricBlockEntityTypeBuilder.create(BarStackBE::new, BAR_STACK_BLOCK).build());
 
+    /** The registered block entity type of the Singles stack block. */
     // Fabric API for 1.21.1 deprecates FabricBlockEntityTypeBuilder; this checkout keeps it for its
     // fixed Fabric API version.
     @SuppressWarnings("deprecation")
@@ -76,6 +81,7 @@ public final class FabricRegistry {
                     FabricBlockEntityTypeBuilder.create(SinglesStackBE::new, SINGLES_STACK_BLOCK)
                             .build());
 
+    /** The registered block entity type of the Storage stack block. */
     // Fabric API for 1.21.1 deprecates FabricBlockEntityTypeBuilder; this checkout keeps it for its
     // fixed Fabric API version.
     @SuppressWarnings("deprecation")
@@ -108,6 +114,9 @@ public final class FabricRegistry {
     /**
      * The block entity's one Transfer API adapter, created on first use. A whole-run view:
      * whichever block a caller asks, it reads and stages edits against the complete run.
+     *
+     * @param blockEntity any stack block entity of the run
+     * @return the entity's attached adapter, the same instance on every call for that entity
      */
     public static FabricRunItemStorage itemStorage(StackBlockEntity blockEntity) {
         return ((AttachmentTarget) blockEntity)

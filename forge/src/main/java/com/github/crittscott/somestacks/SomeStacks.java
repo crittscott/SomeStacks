@@ -29,10 +29,17 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
  */
 @Mod(SomeStacks.MODID)
 public class SomeStacks {
+    /** The mod id, shared with common code. */
     public static final String MODID = SomeStacksCommon.MODID;
 
     private final ForgePlatformServices platform = new ForgePlatformServices();
 
+    /**
+     * Creates the mod and wires its registrations and listeners; Forge instantiates it from
+     * {@code @Mod}.
+     *
+     * @param context the Forge loading context supplying the mod event bus and config registration
+     */
     public SomeStacks(FMLJavaModLoadingContext context) {
         IEventBus modBus = context.getModEventBus();
         PlatformServices.install(platform);
