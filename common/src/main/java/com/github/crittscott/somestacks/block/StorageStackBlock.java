@@ -26,6 +26,11 @@ public class StorageStackBlock extends StackBlock {
         return BlockType.STORAGE_STACK;
     }
 
+    /**
+     * Creates the Storage Stack block.
+     *
+     * @param props the block properties, normally {@link StackBlock#storageProperties()}
+     */
     public StorageStackBlock(Properties props) {
         super(props);
     }

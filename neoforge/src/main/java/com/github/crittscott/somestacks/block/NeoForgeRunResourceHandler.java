@@ -31,6 +31,11 @@ public final class NeoForgeRunResourceHandler
     private int offerDepth;
     @Nullable private BlockPos refusedGrowth;
 
+    /**
+     * Creates the handler for one block entity, with nothing staged.
+     *
+     * @param blockEntity the block entity whose run this handler views
+     */
     public NeoForgeRunResourceHandler(StackBlockEntity blockEntity) {
         this.blockEntity = blockEntity;
     }

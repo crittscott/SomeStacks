@@ -78,6 +78,9 @@ public final class AutoRenderProfiles {
     /**
      * The measured render profile for {@code stack}'s item, computing and caching it on first
      * request. Later calls for the same item return the cached profile without re-measuring.
+     *
+     * @param stack the item to profile
+     * @return the item's measured profile
      */
     public static RenderProfile get(ItemStack stack) {
         loadCacheOnce();

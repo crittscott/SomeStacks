@@ -16,6 +16,11 @@ import java.util.function.BiConsumer;
 public final class NeoForgeNetworking {
     private NeoForgeNetworking() {}
 
+    /**
+     * Registers the gesture-state payload, client to server, under the network protocol version.
+     *
+     * @param event the loader's payload registration event
+     */
     public static void onRegisterPayloadHandlers(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar =
                 event.registrar(Integer.toString(SomeStacksCommon.PROTOCOL_VERSION));

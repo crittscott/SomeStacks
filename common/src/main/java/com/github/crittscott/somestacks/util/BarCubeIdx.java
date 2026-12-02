@@ -113,6 +113,9 @@ public final class BarCubeIdx {
     /**
      * The block-local positions whose bars can hold up {@code index}: overlapping positions in the
      * layer beneath, which for the bottom layer is the top layer of the Bar Stack below.
+     *
+     * @param index a slot index, in {@code [0, BarStackBE.SLOTS)}
+     * @return the supporting slot indexes; shared, so callers must not modify it
      */
     public static int[] supportersOf(int index) {
         return SUPPORTERS[index];
@@ -122,6 +125,10 @@ public final class BarCubeIdx {
      * Whether a prospective Bar Stack could support a bar at {@code index}. Since all of its slots
      * are still empty, only the bottom layer can be supported. It is grounded when there is no Bar
      * Stack below; otherwise its footprint must overlap {@code seamBelow}.
+     *
+     * @param index a slot index
+     * @param seamBelow the top-layer occupancy of the Bar Stack below, or null when there is none
+     * @return whether a bar at {@code index} would be supported in an empty block
      */
     public static boolean freshBlockSupports(int index, @Nullable boolean[] seamBelow) {
         return isGrounded(index, slot -> false, seamBelow);
@@ -143,18 +150,39 @@ public final class BarCubeIdx {
      * Whether a bar has support. Layers above the bottom consult the layer beneath them in the same
      * block. The bottom layer consults {@code seamBelow}, the top-layer occupancy of the Bar Stack
      * underneath. A null seam means there is no Bar Stack below, so the bottom layer is grounded.
+     *
+     * @param index a slot index
+     * @param handler the block's slots, read for occupancy
+     * @param seamBelow the top-layer occupancy of the Bar Stack below, or null when there is none
+     * @return whether a bar at {@code index} has support
      */
     public static boolean isGrounded(int index, SlotAccess handler, @Nullable boolean[] seamBelow) {
         return isGrounded(index, slot -> !handler.getStackInSlot(slot).isEmpty(), seamBelow);
     }
 
-    /** Evaluates live or proposed local occupancy using the same seam rule. */
+    /**
+     * Evaluates live or proposed local occupancy using the same seam rule.
+     *
+     * @param index a slot index
+     * @param occupied tests whether a local slot holds a bar
+     * @param seamBelow the top-layer occupancy of the Bar Stack below, or null when there is none
+     * @return whether a bar at {@code index} has support
+     */
     public static boolean isGrounded(
             int index, IntPredicate occupied, @Nullable boolean[] seamBelow) {
         return isSupported(index, occupied, seamBelow == null ? null : slot -> seamBelow[slot]);
     }
 
-    /** Footprint support from local slots and the lower block's top layer. */
+    /**
+     * Footprint support from local slots and the lower block's top layer.
+     *
+     * @param index a slot index
+     * @param occupied tests whether a local slot holds a bar
+     * @param seamBelow tests whether a top-layer position of the Bar Stack below holds a bar, or
+     *     null when there is none
+     * @return whether some overlapping position beneath holds a bar, or {@code index} is in the
+     *     bottom layer with no Bar Stack below
+     */
     // The loop reads seamBelow only for a bottom-layer index, which returned above when it is null.
     @SuppressWarnings("NullAway")
     public static boolean isSupported(
@@ -172,6 +200,11 @@ public final class BarCubeIdx {
      * Whether the top layer beneath a block overlaps the footprint of {@code index}. Layer 7 runs
      * north-south and layer 0 east-west, so the alternating pattern continues across a block
      * boundary and uses the same footprint test as support within a block.
+     *
+     * @param index a bottom-layer slot index
+     * @param seamBelow the top-layer occupancy of the Bar Stack below, or null when there is none
+     * @return whether the seam supports a bar at {@code index}; true when there is no Bar Stack
+     *     below
      */
     public static boolean seamSupports(int index, @Nullable boolean[] seamBelow) {
         if (seamBelow == null) {
@@ -180,18 +213,31 @@ public final class BarCubeIdx {
         return isSupported(index % LAYER_SIZE, slot -> false, slot -> seamBelow[slot]);
     }
 
-    /** Returns the block-local collision shape of one bar slot. */
+    /**
+     * Returns the block-local collision shape of one bar slot.
+     *
+     * @param index a slot index
+     * @return the slot's cached shape
+     */
     public static VoxelShape shapeFor(int index) {
         return LOCAL_SHAPES[index];
     }
 
-    /** Returns the cached block-local bounds used by collision, targeting, and rendering. */
+    /**
+     * Returns the cached block-local bounds used by collision, targeting, and rendering.
+     *
+     * @param index a slot index
+     * @return the slot's bounds in block-local coordinates
+     */
     public static AABB localBox(int index) {
         return LOCAL_BOXES[index];
     }
 
     /**
      * Converts a slot index to its within-layer X and Z indexes and its bottom-based layer index.
+     *
+     * @param idx a slot index
+     * @return a new array of {x, y, z}
      */
     public static int[] xyzFromIndex(int idx) {
         int y = idx / LAYER_SIZE;
@@ -204,7 +250,12 @@ public final class BarCubeIdx {
         return new int[] {x, y, z};
     }
 
-    /** Returns the bar's Z span in model pixels for layer {@code y}. */
+    /**
+     * Returns the bar's Z span in model pixels for layer {@code y}.
+     *
+     * @param y a layer index, from the bottom
+     * @return the Z span in model pixels
+     */
     public static double barDepth(int y) {
         return isEWLayer(y) ? EW_DEPTH : NS_DEPTH;
     }
@@ -212,17 +263,29 @@ public final class BarCubeIdx {
     /**
      * Returns a bar's constant Y span in model pixels; {@code y} keeps all span helpers
      * layer-indexed.
+     *
+     * @param y a layer index, from the bottom
+     * @return the Y span in model pixels
      */
     public static double barHeight(int y) {
         return BAR_HEIGHT;
     }
 
-    /** Returns the bar's X span in model pixels for layer {@code y}. */
+    /**
+     * Returns the bar's X span in model pixels for layer {@code y}.
+     *
+     * @param y a layer index, from the bottom
+     * @return the X span in model pixels
+     */
     public static double barWidth(int y) {
         return isEWLayer(y) ? EW_WIDTH : NS_WIDTH;
     }
 
-    /** Returns an empty seam used to continue a support cascade after a Bar Stack is removed. */
+    /**
+     * Returns an empty seam used to continue a support cascade after a Bar Stack is removed.
+     *
+     * @return a new all-false top-layer occupancy
+     */
     public static boolean[] emptySeam() {
         return new boolean[LAYER_SIZE];
     }
@@ -230,12 +293,20 @@ public final class BarCubeIdx {
     /**
      * Whether layer {@code y} lays its bars east-west, along X; the other layers lay them
      * north-south, along Z.
+     *
+     * @param y a layer index, from the bottom
+     * @return whether that layer runs east-west
      */
     public static boolean isEWLayer(int y) {
         return y % 2 == 0;
     }
 
-    /** Returns a snapshot of which slots in a block contain bars. */
+    /**
+     * Returns a snapshot of which slots in a block contain bars.
+     *
+     * @param handler the block's slots
+     * @return a new array, true for each occupied slot
+     */
     public static boolean[] occupancyOf(SlotAccess handler) {
         boolean[] occupancy = new boolean[BarStackBE.SLOTS];
         for (int i = 0; i < BarStackBE.SLOTS; i++) {
@@ -244,17 +315,34 @@ public final class BarCubeIdx {
         return occupancy;
     }
 
-    /** Returns a bar's X origin in model pixels from its within-layer X index and layer. */
+    /**
+     * Returns a bar's X origin in model pixels from its within-layer X index and layer.
+     *
+     * @param x the bar's within-layer X index
+     * @param y the layer index, from the bottom
+     * @return the X origin in model pixels
+     */
     public static double startPixelX(int x, int y) {
         return isEWLayer(y) ? EW_STARTS_X[x] : NS_STARTS_X[x];
     }
 
-    /** Returns a layer's Y origin in model pixels. */
+    /**
+     * Returns a layer's Y origin in model pixels.
+     *
+     * @param y the layer index, from the bottom
+     * @return the Y origin in model pixels
+     */
     public static double startPixelY(int y) {
         return STARTS_Y[y];
     }
 
-    /** Returns a bar's Z origin in model pixels from its within-layer Z index and layer. */
+    /**
+     * Returns a bar's Z origin in model pixels from its within-layer Z index and layer.
+     *
+     * @param z the bar's within-layer Z index
+     * @param y the layer index, from the bottom
+     * @return the Z origin in model pixels
+     */
     public static double startPixelZ(int z, int y) {
         return isEWLayer(y) ? EW_STARTS_Z[z] : NS_STARTS_Z[z];
     }
@@ -263,6 +351,9 @@ public final class BarCubeIdx {
      * Returns the top layer's occupancy, which is the supporting seam for the Bar Stack above. The
      * snapshot lets a support cascade retain the seam after its source block has been emptied and
      * removed from the world.
+     *
+     * @param handler the block's slots
+     * @return a new array, true for each occupied top-layer position
      */
     public static boolean[] topLayerOccupancy(SlotAccess handler) {
         boolean[] occupancy = new boolean[LAYER_SIZE];

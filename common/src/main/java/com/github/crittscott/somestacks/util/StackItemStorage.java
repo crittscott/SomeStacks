@@ -38,8 +38,13 @@ import javax.annotation.Nullable;
  * {@link #getSlotLimit(int)} to specialize notification, admission, and capacity.
  */
 public class StackItemStorage implements SlotAccess {
+    /** Key of a saved item entry's slot index. */
     public static final String TAG_SLOT = "Slot";
+
+    /** Key of the saved item list. */
     public static final String TAG_ITEMS = "Items";
+
+    /** Key of the list of saved entries kept aside because they could not be loaded. */
     public static final String TAG_SET_ASIDE = "SetAside";
 
     /** Per-slot max-stack-size cap advertised to automation. */
@@ -55,7 +60,12 @@ public class StackItemStorage implements SlotAccess {
                     DataComponents.WRITABLE_BOOK_CONTENT,
                     DataComponents.WRITTEN_BOOK_CONTENT);
 
-    /** Storage capacity after applying the item's own maximum. */
+    /**
+     * Storage capacity after applying the item's own maximum.
+     *
+     * @param stack the item whose capacity is wanted
+     * @return the most of that item one Storage slot holds
+     */
     public static int storageSlotLimit(ItemStack stack) {
         return Math.min(STORAGE_SLOT_LIMIT, stack.getMaxStackSize());
     }
@@ -63,6 +73,11 @@ public class StackItemStorage implements SlotAccess {
     private final ItemStack[] stacks;
     private final StackDataMigration.SavedItems savedItems = new StackDataMigration.SavedItems();
 
+    /**
+     * Creates storage with every slot empty and nothing set aside.
+     *
+     * @param size the number of slots
+     */
     public StackItemStorage(int size) {
         stacks = new ItemStack[size];
         Arrays.fill(stacks, ItemStack.EMPTY);
@@ -83,6 +98,9 @@ public class StackItemStorage implements SlotAccess {
      * Replaces a slot directly and reports the change, bypassing admission and capacity checks.
      * Internal relocation and settlement use this only for already-stored contents. The slot keeps
      * {@code stack} itself, so the caller must give up the object or pass a copy.
+     *
+     * @param slot the slot index
+     * @param stack the stack the slot keeps
      */
     public void setStackInSlot(int slot, @Nonnull ItemStack stack) {
         stacks[slot] = stack;
@@ -91,6 +109,10 @@ public class StackItemStorage implements SlotAccess {
 
     /**
      * Inserts up to the legal capacity, returning the remainder; an accepted stack may be retained.
+     *
+     * @param slot the slot index
+     * @param stack the stack offered
+     * @return what did not fit, or an empty stack when everything was accepted
      */
     @Nonnull
     public ItemStack insertItem(int slot, @Nonnull ItemStack stack) {
@@ -127,7 +149,13 @@ public class StackItemStorage implements SlotAccess {
         return reachedLimit ? stack.copyWithCount(stack.getCount() - limit) : ItemStack.EMPTY;
     }
 
-    /** Removes up to the requested amount and returns an owned stack, notifying on mutation. */
+    /**
+     * Removes up to the requested amount and returns an owned stack, notifying on mutation.
+     *
+     * @param slot the slot index
+     * @param amount the most items to remove
+     * @return the removed items, or an empty stack
+     */
     @Nonnull
     public ItemStack extractItem(int slot, int amount) {
         if (amount == 0) {
@@ -151,21 +179,39 @@ public class StackItemStorage implements SlotAccess {
         return existing.copyWithCount(toExtract);
     }
 
-    /** Per-position admission capacity, before the item's own maximum. */
+    /**
+     * Per-position admission capacity, before the item's own maximum.
+     *
+     * @param slot the slot index
+     * @return the most items the slot admits
+     */
     protected int getSlotLimit(int slot) {
         return STORAGE_SLOT_LIMIT;
     }
 
-    /** Admission for a newly offered item; internal relocation bypasses it. */
+    /**
+     * Admission for a newly offered item; internal relocation bypasses it.
+     *
+     * @param slot the slot index
+     * @param stack the item offered
+     * @return whether the slot admits the item
+     */
     protected boolean isItemValid(int slot, @Nonnull ItemStack stack) {
         return true;
     }
 
-    /** Called after a slot's contents change, including a direct {@link #setStackInSlot}. */
+    /**
+     * Called after a slot's contents change, including a direct {@link #setStackInSlot}.
+     *
+     * @param slot the slot that changed
+     */
     protected void onContentsChanged(int slot) {}
 
     /**
      * Uses the value output's registry context for item components, retaining the disk envelope.
+     *
+     * @param slots the slot count of decoded storage
+     * @return a codec for storage of that size
      */
     public static Codec<StackItemStorage> codec(int slots) {
         return new Codec<>() {
@@ -188,6 +234,12 @@ public class StackItemStorage implements SlotAccess {
         };
     }
 
+    /**
+     * The saved form: every nonempty slot, plus the retained set-aside entries.
+     *
+     * @param registries the registry lookup used to encode item components
+     * @return a new inventory tag
+     */
     public CompoundTag save(HolderLookup.Provider registries) {
         return save(RegistryOps.create(NbtOps.INSTANCE, registries));
     }
@@ -202,6 +254,9 @@ public class StackItemStorage implements SlotAccess {
     /**
      * The client update form: every nonempty slot without its {@code UNDRAWN_COMPONENTS}, and no
      * set-aside data, which clients have no use for. Stored stacks are not changed.
+     *
+     * @param registries the registry lookup used to encode item components
+     * @return a new inventory tag
      */
     public CompoundTag saveClientUpdate(HolderLookup.Provider registries) {
         return saveSlots(
@@ -253,6 +308,10 @@ public class StackItemStorage implements SlotAccess {
      * must already be in the running game's format. Ordinary entries take precedence over retries;
      * loading bypasses admission and does not call contents-change hooks. The caller reports
      * returned retention counts once it knows the world location.
+     *
+     * @param registries the registry lookup used to decode item components
+     * @param nbt the saved inventory tag
+     * @return how many entries were newly set aside and how many retries failed
      */
     public StackDataMigration.LoadResult load(HolderLookup.Provider registries, CompoundTag nbt) {
         return load(RegistryOps.create(NbtOps.INSTANCE, registries), nbt);
@@ -262,12 +321,24 @@ public class StackItemStorage implements SlotAccess {
         return savedItems.load(ops, nbt, stacks);
     }
 
-    /** Checks a wire inventory without changing live slots or retained disk entries. */
+    /**
+     * Checks a wire inventory without changing live slots or retained disk entries.
+     *
+     * @param registries the registry lookup used to decode item components
+     * @param nbt the received inventory tag
+     * @return whether the inventory is well formed
+     */
     public boolean isValidClientUpdate(HolderLookup.Provider registries, CompoundTag nbt) {
         return decodeClientUpdate(registries, nbt) != null;
     }
 
-    /** Validates a current-format client snapshot before replacing any local contents. */
+    /**
+     * Validates a current-format client snapshot before replacing any local contents.
+     *
+     * @param registries the registry lookup used to decode item components
+     * @param nbt the received inventory tag
+     * @return whether the snapshot was valid and replaced the contents; false changes nothing
+     */
     public boolean deserializeClientUpdate(HolderLookup.Provider registries, CompoundTag nbt) {
         ItemStack[] decoded = decodeClientUpdate(registries, nbt);
         if (decoded == null) return false;

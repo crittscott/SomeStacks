@@ -194,6 +194,14 @@ above it.</div>
 <div class="block">Resolves the column containing <code>pos</code>, or <code>null</code> when that position holds no
 Singles Stack. Client-side levels never resolve a column: its bounds come from the server
 config.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level to look in; only a server level can resolve a column</dd>
+<dd><code>pos</code> - any position in the column</dd>
+<dt>Returns:</dt>
+<dd>the column's cached run, or <code>null</code> on the client or when no Singles Stack is at
+    <code>pos</code></dd>
+</dl>
 </div>
 </section>
 </li>
@@ -216,6 +224,8 @@ placement stands before the next cell is offered: a filled layer supports the la
 by the time the walk arrives there.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the advertised position to insert at</dd>
+<dd><code>stack</code> - the items offered; not shrunk by this call</dd>
 <dd><code>simulate</code> - when true, nothing is placed</dd>
 <dt>Returns:</dt>
 <dd>how many items were, or would be, taken from <code>stack</code></dd>
@@ -239,6 +249,14 @@ the world.
 unrotated as a player's own placement is, standing on the column's top layer — and against
 the side-effect-free checks in <code>canGrow(VoxelShape)</code>. A simulation therefore cannot
 promise a cell the commit would refuse.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the advertised position to test</dd>
+<dd><code>stack</code> - the items offered</dd>
+<dd><code>contents</code> - what each run position holds in the view being tested</dd>
+<dt>Returns:</dt>
+<dd>how many items of <code>stack</code> the position would take</dd>
+</dl>
 </div>
 </section>
 </li>

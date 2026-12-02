@@ -171,6 +171,9 @@ public final class StackDataMigration {
 
     /**
      * Disk recovery counts; failed persisted retries are reported once per location and session.
+     *
+     * @param newlySetAside saved entries from the item list that could not be loaded this time
+     * @param failedRetries previously set-aside entries that still could not be loaded
      */
     public record LoadResult(int newlySetAside, int failedRetries) {}
 
@@ -186,14 +189,33 @@ public final class StackDataMigration {
     public static final class SavedItems {
         private final ListTag retained = new ListTag();
 
+        /** Creates an empty set-aside list. */
+        public SavedItems() {}
+
+        /**
+         * Writes the retained entries under the set-aside key; writes nothing when there are none.
+         *
+         * @param tag the inventory tag to write into
+         */
         public void saveTo(CompoundTag tag) {
             if (!retained.isEmpty()) tag.put(StackItemStorage.TAG_SET_ASIDE, retained.copy());
         }
 
+        /** Discards every retained entry. */
         public void clear() {
             retained.clear();
         }
 
+        /**
+         * Replaces {@code slots} with the saved items and the retained list with every entry that
+         * could not be loaded, retrying previously set-aside entries into slots still empty.
+         *
+         * @param <T> the ops' value type
+         * @param ops the registry-aware ops used to decode item stacks
+         * @param tag the saved inventory tag
+         * @param slots the local slots to fill; every slot is cleared first
+         * @return how many entries were newly set aside and how many retries failed
+         */
         public <T> LoadResult load(DynamicOps<T> ops, CompoundTag tag, ItemStack[] slots) {
             Arrays.fill(slots, ItemStack.EMPTY);
             retained.clear();
@@ -242,6 +264,14 @@ public final class StackDataMigration {
         return new LoadOutcome(changed, items.load(registries, inventory));
     }
 
+    /**
+     * Logs set-aside saved items at a block: always when entries were newly set aside, and failed
+     * retries only the first time this session at that location.
+     *
+     * @param level the level holding the block
+     * @param pos the block's position
+     * @param result the block's load counts
+     */
     public static synchronized void reportSavedItems(
             ServerLevel level, BlockPos pos, LoadResult result) {
         if (result.newlySetAside() == 0 && result.failedRetries() == 0) return;

@@ -32,6 +32,9 @@ public final class GameTestSupport {
      * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s item-resource
      * capability, as a hopper or pipe reaches it; each call runs in its own outer transaction,
      * committed unless it simulates.
+     *
+     * @param blockEntity the stack block entity to reach
+     * @return automation access through the block entity's sideless capability
      */
     public static GameTestScaffold.Automation automation(BlockEntity blockEntity) {
         ResourceHandler<ItemResource> handler = capability(blockEntity);
@@ -71,6 +74,12 @@ public final class GameTestSupport {
         };
     }
 
+    /**
+     * The block entity's sideless item-resource capability, failing the test when it is missing.
+     *
+     * @param blockEntity the stack block entity to query
+     * @return the whole-run item handler
+     */
     public static ResourceHandler<ItemResource> capability(BlockEntity blockEntity) {
         ResourceHandler<ItemResource> handler = handlerOn(blockEntity, null);
         String missing = "Missing item-resource capability at " + blockEntity.getBlockPos();
@@ -81,6 +90,10 @@ public final class GameTestSupport {
     /**
      * Whether the whole-run item handler is exposed on {@code side}; {@code null} is the sideless
      * query.
+     *
+     * @param blockEntity the stack block entity to query
+     * @param side the queried side, or null for the sideless query
+     * @return whether the capability is present
      */
     public static boolean capabilityPresent(BlockEntity blockEntity, @Nullable Direction side) {
         return handlerOn(blockEntity, side) != null;
@@ -106,6 +119,10 @@ public final class GameTestSupport {
     /**
      * {@link GameTestScaffold#count} for a real NeoForge capability, as {@link #capability}
      * returns.
+     *
+     * @param handler the item handler to count
+     * @param item the item to count
+     * @return the total amount of {@code item} across the handler's slots
      */
     public static int count(ResourceHandler<ItemResource> handler, Item item) {
         int total = 0;
@@ -118,7 +135,15 @@ public final class GameTestSupport {
         return total;
     }
 
-    /** Offers through the native transaction API; an uncommitted offer is rolled back on close. */
+    /**
+     * Offers through the native transaction API; an uncommitted offer is rolled back on close.
+     *
+     * @param handler the item handler to insert into
+     * @param slot the slot to insert into
+     * @param stack the items offered; not changed
+     * @param commit whether to commit the transaction
+     * @return how many items the handler accepted
+     */
     public static int offer(
             ResourceHandler<ItemResource> handler, int slot, ItemStack stack, boolean commit) {
         try (Transaction transaction = Transaction.open(null)) {
@@ -130,9 +155,14 @@ public final class GameTestSupport {
     }
 
     /**
-     * The level's shared fake player, standing in for automation. This is the same actor {@link
-     * com.github.crittscott.somestacks.server.NeoForgeEditAuthority} uses, and NeoForge still ships
-     * {@code FakePlayerFactory}, so there is nothing to reconstruct by hand.
+     * NeoForge's shared Minecraft fake player for the level, which checks use as their test player.
+     * NeoForge ships {@code FakePlayerFactory}, so there is nothing to reconstruct by hand. It is
+     * not the automation actor {@link
+     * com.github.crittscott.somestacks.server.NeoForgeEditAuthority} uses, which has its own
+     * profile.
+     *
+     * @param level the level the fake player belongs to
+     * @return NeoForge's shared fake player for that level
      */
     public static ServerPlayer fakePlayer(ServerLevel level) {
         return FakePlayerFactory.getMinecraft(level);
@@ -141,6 +171,9 @@ public final class GameTestSupport {
     /**
      * A fake-player factory that puts the player in Survival and resets the main hand for each
      * shared check.
+     *
+     * @param helper the GameTest helper running the check
+     * @return a factory that returns the Survival fake player holding the given main-hand stack
      */
     public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

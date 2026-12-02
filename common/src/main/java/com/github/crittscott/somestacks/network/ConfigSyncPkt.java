@@ -14,7 +14,15 @@ import net.minecraft.resources.Identifier;
 import java.util.LinkedHashSet;
 import java.util.List;
 
-/** Complete client policy snapshot, sent by every loader as one bounded play payload. */
+/**
+ * Complete client policy snapshot, sent by every loader as one bounded play payload.
+ *
+ * @param enableStorage whether new Storage Stacks may be created
+ * @param enableSingles whether new Singles Stacks may be created
+ * @param enableBar whether new Bar Stacks may be created
+ * @param genMods namespaces the gallery {@code list} form builds
+ * @param disabledMods item namespaces barred from stacks
+ */
 public record ConfigSyncPkt(
         boolean enableStorage,
         boolean enableSingles,
@@ -25,9 +33,14 @@ public record ConfigSyncPkt(
     /** ASCII namespaces: both lists together encode to at most about 130 KiB. */
     public static final int MAX_NAMESPACES = 256;
 
+    /** Longest namespace either list may carry, in characters. */
     public static final int MAX_NAMESPACE_LENGTH = 256;
+
+    /** The payload type, {@code somestacks:config_sync}. */
     public static final Type<ConfigSyncPkt> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "config_sync"));
+
+    /** Wire codec; decoding enforces the list size and namespace length bounds. */
     public static final StreamCodec<RegistryFriendlyByteBuf, ConfigSyncPkt> STREAM_CODEC =
             StreamCodec.composite(
                     ByteBufCodecs.BOOL,
@@ -44,6 +57,17 @@ public record ConfigSyncPkt(
                     ConfigSyncPkt::disabledMods,
                     ConfigSyncPkt::new);
 
+    /**
+     * Validates both namespace lists and copies them.
+     *
+     * @param enableStorage whether new Storage Stacks may be created
+     * @param enableSingles whether new Singles Stacks may be created
+     * @param enableBar whether new Bar Stacks may be created
+     * @param genMods namespaces the gallery {@code list} form builds
+     * @param disabledMods item namespaces barred from stacks
+     * @throws DecoderException when a list is too long or holds an empty, overlong, invalid, or
+     *     duplicate namespace
+     */
     public ConfigSyncPkt {
         genMods = validated(genMods);
         disabledMods = validated(disabledMods);
@@ -64,7 +88,12 @@ public record ConfigSyncPkt(
         return List.copyOf(namespaces);
     }
 
-    /** Normalizes the published policy into the client snapshot. */
+    /**
+     * Normalizes the published policy into the client snapshot.
+     *
+     * @param settings the server policy being published
+     * @return the snapshot clients receive
+     */
     public static ConfigSyncPkt fromSettings(ServerConfig.Settings settings) {
         return new ConfigSyncPkt(
                 settings.enableStorageStackBlock(),

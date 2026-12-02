@@ -23,6 +23,9 @@ import javax.annotation.Nullable;
  * edits.
  */
 public final class FabricEditAuthority implements EditAuthority {
+    /** Creates the Fabric edit authority; it holds no state of its own. */
+    public FabricEditAuthority() {}
+
     @Override
     public ServerPlayer automationActor(ServerLevel level) {
         return FakePlayer.get(level, AutomationActor.PROFILE);

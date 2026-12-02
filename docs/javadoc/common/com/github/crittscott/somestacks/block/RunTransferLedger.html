@@ -105,7 +105,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="RunTransferLedger.State.html" class="type-name-link" title="class in com.github.crittscott.somestacks.block">RunTransferLedger.State</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">A snapshot of a ledger, taken for transaction rollback.</div>
+</div>
 </div>
 </section>
 </li>
@@ -118,7 +120,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">RunTransferLedger</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates an empty ledger with nothing staged and no structural extraction.</div>
+</div>
 </div>
 </section>
 </li>
@@ -135,20 +139,34 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#allowsInsertion()" class="member-name-link">allowsInsertion</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether this transaction may still insert.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.item.ItemStack</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#current(int,com.github.crittscott.somestacks.block.StackRunItemAccess)" class="member-name-link">current</a><wbr>(int&nbsp;slot,
  <a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a>&nbsp;run)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The stack a run position holds as this ledger sees it: the staged result if one is staged,
+otherwise the run's live contents.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#growsBeyond(int)" class="member-name-link">growsBeyond</a><wbr>(int&nbsp;slots)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether a staged change puts an item at or beyond <code>slots</code>, that is, in a block the run
+must grow to hold.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#mayExtract(int)" class="member-name-link">mayExtract</a><wbr>(int&nbsp;slot)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether a structural run may stage an extraction at <code>slot</code>: no structural extraction is
+noted at another position, and no other position has a staged change.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#noteStructuralExtraction(int)" class="member-name-link">noteStructuralExtraction</a><wbr>(int&nbsp;slot)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Marks <code>slot</code> as the position of this transaction's structural extraction, after which
+<a href="#allowsInsertion()"><code>allowsInsertion()</code></a> is false and <a href="#mayExtract(int)"><code>mayExtract(int)</code></a> admits only that position.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#replay(java.util.function.Supplier,net.minecraft.core.BlockPos)" class="member-name-link">replay</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;? extends <a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a>&gt;&nbsp;run,
  net.minecraft.core.BlockPos&nbsp;where)</code></div>
@@ -157,15 +175,22 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#restore(com.github.crittscott.somestacks.block.RunTransferLedger.State)" class="member-name-link">restore</a><wbr>(<a href="RunTransferLedger.State.html" title="class in com.github.crittscott.somestacks.block">RunTransferLedger.State</a>&nbsp;state)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the ledger to a state <a href="#snapshot()"><code>snapshot()</code></a> captured.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="RunTransferLedger.State.html" title="class in com.github.crittscott.somestacks.block">RunTransferLedger.State</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#snapshot()" class="member-name-link">snapshot</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Captures the ledger for a transaction rollback.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#stage(int,net.minecraft.world.item.ItemStack,com.github.crittscott.somestacks.block.StackRunItemAccess)" class="member-name-link">stage</a><wbr>(int&nbsp;slot,
  net.minecraft.world.item.ItemStack&nbsp;result,
  <a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a>&nbsp;run)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Records <code>result</code> as the pending contents of <code>slot</code>, remembering the run's live
+contents there the first time the position is staged.</div>
+</div>
 </div>
 </div>
 </div>
@@ -188,6 +213,7 @@ loadScripts(document, 'script');</script>
 <h3>RunTransferLedger</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">RunTransferLedger</span>()</div>
+<div class="block">Creates an empty ledger with nothing staged and no structural extraction.</div>
 </div>
 </section>
 </li>
@@ -205,6 +231,16 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">current</span><wbr><span class="parameters">(int&nbsp;slot,
  <a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a>&nbsp;run)</span></div>
+<div class="block">The stack a run position holds as this ledger sees it: the staged result if one is staged,
+otherwise the run's live contents.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the run position, numbered from the bottom block upward</dd>
+<dd><code>run</code> - the live run to read unstaged positions from, or <code>null</code> when there is none</dd>
+<dt>Returns:</dt>
+<dd>the staged stack, the run's live stack, or empty when nothing is staged and there is
+    no run</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -213,6 +249,12 @@ loadScripts(document, 'script');</script>
 <h3>allowsInsertion</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">allowsInsertion</span>()</div>
+<div class="block">Whether this transaction may still insert. A structural extraction rearranges the run on
+commit, so once one is staged no insertion may join it.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true while no structural extraction has been noted</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -221,6 +263,14 @@ loadScripts(document, 'script');</script>
 <h3>mayExtract</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">mayExtract</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
+<div class="block">Whether a structural run may stage an extraction at <code>slot</code>: no structural extraction is
+noted at another position, and no other position has a staged change.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the run position to extract from</dd>
+<dt>Returns:</dt>
+<dd>true when an extraction there would be the transaction's only change</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -231,6 +281,14 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">stage</span><wbr><span class="parameters">(int&nbsp;slot,
  net.minecraft.world.item.ItemStack&nbsp;result,
  <a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a>&nbsp;run)</span></div>
+<div class="block">Records <code>result</code> as the pending contents of <code>slot</code>, remembering the run's live
+contents there the first time the position is staged.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the run position, numbered from the bottom block upward</dd>
+<dd><code>result</code> - the stack the position should hold on commit; kept, not copied</dd>
+<dd><code>run</code> - the live run the position's original contents are copied from</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -239,6 +297,12 @@ loadScripts(document, 'script');</script>
 <h3>noteStructuralExtraction</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">noteStructuralExtraction</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
+<div class="block">Marks <code>slot</code> as the position of this transaction's structural extraction, after which
+<a href="#allowsInsertion()"><code>allowsInsertion()</code></a> is false and <a href="#mayExtract(int)"><code>mayExtract(int)</code></a> admits only that position.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the run position being extracted</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -247,6 +311,14 @@ loadScripts(document, 'script');</script>
 <h3>growsBeyond</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">growsBeyond</span><wbr><span class="parameters">(int&nbsp;slots)</span></div>
+<div class="block">Whether a staged change puts an item at or beyond <code>slots</code>, that is, in a block the run
+must grow to hold.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slots</code> - the run's current slot count</dd>
+<dt>Returns:</dt>
+<dd>true when some non-empty stack is staged at a position of at least <code>slots</code></dd>
+</dl>
 </div>
 </section>
 </li>
@@ -255,6 +327,11 @@ loadScripts(document, 'script');</script>
 <h3>snapshot</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="RunTransferLedger.State.html" title="class in com.github.crittscott.somestacks.block">RunTransferLedger.State</a></span>&nbsp;<span class="element-name">snapshot</span>()</div>
+<div class="block">Captures the ledger for a transaction rollback.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>an independent copy of the originals, staged stacks and structural extraction slot</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -263,6 +340,11 @@ loadScripts(document, 'script');</script>
 <h3>restore</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">restore</span><wbr><span class="parameters">(<a href="RunTransferLedger.State.html" title="class in com.github.crittscott.somestacks.block">RunTransferLedger.State</a>&nbsp;state)</span></div>
+<div class="block">Returns the ledger to a state <a href="#snapshot()"><code>snapshot()</code></a> captured.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>state</code> - the snapshot to restore; copied, so it stays reusable</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -273,6 +355,14 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">replay</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;? extends <a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a>&gt;&nbsp;run,
  net.minecraft.core.BlockPos&nbsp;where)</span></div>
 <div class="block">Clears staged state, then removes before inserting bottom-up, resolving after each edit.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>run</code> - supplies the run fresh for each edit, since an edit can change its bounds</dd>
+<dd><code>where</code> - the block position named in the exception message</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - when the run accepts or yields a different count on commit than
+    was staged</dd>
+</dl>
 </div>
 </section>
 </li>

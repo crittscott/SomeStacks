@@ -71,11 +71,22 @@ public final class SsCommand {
     private static final String ARG_ITEM = ClientRenderCommandSyntax.ARG_ITEM;
     private static final String ARG_MODID = ClientRenderCommandSyntax.ARG_MODID;
 
-    /** Messages both this tree and the client tree in {@code ClientRenderCommands} send. */
+    /**
+     * Messages both this tree and the client tree in {@code ClientRenderCommands} send. This one
+     * says every loaded namespace is disabled by the server config.
+     */
     public static final String ALL_MODS_DISABLED = "somestacks.command.all_mods_disabled";
 
+    /** Shared message saying the gen mod list is empty. */
     public static final String GEN_MODS_EMPTY = "somestacks.command.gen_mods_empty";
+
+    /** Shared message saying a namespace is disabled by the server config, taking the namespace. */
     public static final String MOD_DISABLED = "somestacks.command.mod_disabled";
+
+    /**
+     * Shared {@link Skips} sentence for namespaces left out because the server config disables
+     * them, taking the count and the namespace list.
+     */
     public static final String SKIPPED_DISABLED_MODS = "somestacks.command.skipped.disabled_mods";
 
     /**
@@ -91,6 +102,13 @@ public final class SsCommand {
 
     private SsCommand() {}
 
+    /**
+     * Registers the server side of {@code /ss}: the galleries, reload, the gen and deny lists, and
+     * help.
+     *
+     * @param dispatcher the server command dispatcher
+     * @param buildContext registry access for the item arguments of the list subcommands
+     */
     // spotless:off
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher,
                                 CommandBuildContext buildContext) {
@@ -237,9 +255,17 @@ public final class SsCommand {
     /**
      * Entries a bulk form left out for one reason. {@code key} is a whole sentence taking the count
      * and the comma-separated entries.
+     *
+     * @param key translation key of the sentence reporting this reason
+     * @param entries what was left out for this reason, possibly empty
      */
     public record Skips(String key, List<String> entries) {
-        /** Sends one sentence for each reason that left anything out. */
+        /**
+         * Sends one sentence for each reason that left anything out.
+         *
+         * @param skips the reasons, in the order their sentences are sent
+         * @param send receives each sentence
+         */
         public static void report(List<Skips> skips, Consumer<Component> send) {
             for (Skips skip : skips) {
                 if (!skip.entries().isEmpty()) {

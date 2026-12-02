@@ -26,6 +26,11 @@ public class SinglesStackBlock extends ShapedStackBlock {
         return BlockType.SINGLES_STACK;
     }
 
+    /**
+     * Creates the Singles Stack block.
+     *
+     * @param props the block properties, normally {@link StackBlock#singlesProperties()}
+     */
     public SinglesStackBlock(Properties props) {
         super(props);
     }

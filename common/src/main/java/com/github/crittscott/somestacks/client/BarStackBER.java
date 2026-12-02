@@ -79,11 +79,19 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE, BarStackBER.
         SPRITE_REGIONS.clear();
     }
 
+    /**
+     * Creates the renderer for bar stacks; it keeps no per-instance state.
+     *
+     * @param ctx the renderer provider context, which this renderer does not use
+     */
     public BarStackBER(BlockEntityRendererProvider.Context ctx) {}
 
     /** Prepared bars have resolved UVs and tints; submission never reads the level or inventory. */
     public static final class BarRenderState extends BlockEntityRenderState {
         private List<BarRenderData> bars = List.of();
+
+        /** Creates a render state with no prepared bars. */
+        public BarRenderState() {}
     }
 
     // regions is the shared per-sprite array from SPRITE_REGIONS that emitBar only reads; render

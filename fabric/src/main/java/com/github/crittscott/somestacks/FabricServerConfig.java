@@ -17,6 +17,11 @@ public final class FabricServerConfig implements ServerConfig.Backend {
     @SuppressWarnings("NullAway.Init")
     private Path file;
 
+    /**
+     * Creates the backend; no file is chosen until a world loads.
+     *
+     * @param configDirectory the game's config directory, which holds the instance policy file
+     */
     public FabricServerConfig(Path configDirectory) {
         this.configDirectory = configDirectory;
     }

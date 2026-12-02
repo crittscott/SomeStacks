@@ -137,7 +137,9 @@ differently if their resource packs differ.</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.resources.Identifier</code></div>
 <div class="col-second even-row-color"><code><a href="#RELOAD_LISTENER_ID" class="member-name-link">RELOAD_LISTENER_ID</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The id this store is registered under as a client resource reload listener.</div>
+</div>
 </div>
 </section>
 </li>
@@ -150,7 +152,9 @@ differently if their resource packs differ.</div>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">BarTextureStore</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates the reload listener each loader registers for client resource reloads.</div>
+</div>
 </div>
 </section>
 </li>
@@ -208,6 +212,7 @@ models are ready.</div>
 <h3>RELOAD_LISTENER_ID</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.Identifier</span>&nbsp;<span class="element-name">RELOAD_LISTENER_ID</span></div>
+<div class="block">The id this store is registered under as a client resource reload listener.</div>
 </div>
 </section>
 </li>
@@ -224,6 +229,7 @@ models are ready.</div>
 <h3>BarTextureStore</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">BarTextureStore</span>()</div>
+<div class="block">Creates the reload listener each loader registers for client resource reloads.</div>
 </div>
 </section>
 </li>
@@ -269,6 +275,12 @@ models are ready.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="BarTextureStore.BarTextureData.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore.BarTextureData</a></span>&nbsp;<span class="element-name">getTexture</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">Resolves authored colors directly and derives automatic tints on first render, when item
 models are ready. Unmapped items use the default texture. Empty stacks use the fallback.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the item stack the bar shows</dd>
+<dt>Returns:</dt>
+<dd>the texture and final tint for the stack's bar; never null and never auto-tinted</dd>
+</dl>
 </div>
 </section>
 </li>

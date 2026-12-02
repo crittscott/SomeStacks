@@ -131,6 +131,12 @@ backend-owned.</div>
 <div class="member-signature"><span class="return-type"><a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></span>&nbsp;<span class="element-name">loadFor</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server)</span></div>
 <div class="block">Loads validated policy for this world after loader installation and before world
 activity.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>server</code> - the server whose world the policy belongs to</dd>
+<dt>Returns:</dt>
+<dd>the validated policy to apply</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -141,6 +147,10 @@ activity.</div>
 <div class="member-signature"><span class="return-type"><a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></span>&nbsp;<span class="element-name">reload</span>()</div>
 <div class="block">Returns validated policy from disk or the loader's published values; parsing fallback is
 backend-owned.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the validated policy to apply</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -150,6 +160,12 @@ backend-owned.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">save</span><wbr><span class="parameters">(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;settings)</span></div>
 <div class="block">Persists the supplied policy; returns whether saving succeeded, without applying it here.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>settings</code> - the policy to write</dd>
+<dt>Returns:</dt>
+<dd>whether the policy was written</dd>
+</dl>
 </div>
 </section>
 </li>

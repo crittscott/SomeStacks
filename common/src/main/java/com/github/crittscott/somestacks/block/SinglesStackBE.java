@@ -40,12 +40,19 @@ public class SinglesStackBE extends StackBlockEntity {
     /** Cells in one block. The column's flat range is this times its height. */
     public static final int SLOTS = SinglesCubeIdx.CELLS;
 
+    /** Saved-data key of the per-cell item rotations. */
     public static final String TAG_CUBE_ROTATIONS = "CubeRotations";
 
     @Nullable private VoxelShape cachedShape = null;
     private int cachedShapeRotation = -1;
     private int[] cubeRotations = new int[SLOTS];
 
+    /**
+     * Creates an empty Singles Stack block entity with every item rotation at zero.
+     *
+     * @param pos the block's position
+     * @param state the block's state
+     */
     public SinglesStackBE(BlockPos pos, BlockState state) {
         super(CommonRegistry.singlesStackBe(), pos, state, SLOTS);
     }
@@ -92,6 +99,8 @@ public class SinglesStackBE extends StackBlockEntity {
      * <p>Resolved once a tick and held, because a machine reading this block's automation view
      * resolves the column once per slot it walks. See {@link StorageStackBE#pile()} for the full
      * reasoning.
+     *
+     * @return the column containing this block, or null on the client
      */
     @Nullable
     public SinglesColumn column() {
@@ -107,6 +116,9 @@ public class SinglesStackBE extends StackBlockEntity {
      * Whether Singles accepts this item. Items from disabled namespaces and items accepted by Bar
      * are excluded, so widening the reloadable {@code somestacks:ingots} item tag narrows what
      * Singles accepts.
+     *
+     * @param stack the item offered for insertion
+     * @return whether Singles accepts the item
      */
     public static boolean isValidSinglesItem(ItemStack stack) {
         if (stack.isEmpty()) {
@@ -123,11 +135,20 @@ public class SinglesStackBE extends StackBlockEntity {
         return SinglesCubeIdx.GRID.localBox(slot, getRotation());
     }
 
+    /**
+     * The block's layout rotation.
+     *
+     * @return the rotation in quarter turns
+     */
     public int getRotation() {
         return blockRotation();
     }
 
-    /** Invalidates the local shape and changes the native facing on a server level. */
+    /**
+     * Invalidates the local shape and changes the native facing on a server level.
+     *
+     * @param rotation the new layout rotation in quarter turns, taken modulo four
+     */
     public void setRotation(int rotation) {
         cachedShape = null;
         if (level instanceof ServerLevel) {
@@ -141,7 +162,12 @@ public class SinglesStackBE extends StackBlockEntity {
         }
     }
 
-    /** The rendered rotation of the item at {@code index}, which must be in {@code [0, SLOTS)}. */
+    /**
+     * The rendered rotation of the item at {@code index}, which must be in {@code [0, SLOTS)}.
+     *
+     * @param index the cell index
+     * @return the item's rotation in quarter turns, 0 to 3
+     */
     public int getCubeRotation(int index) {
         return cubeRotations[index];
     }
@@ -149,6 +175,9 @@ public class SinglesStackBE extends StackBlockEntity {
     /**
      * Sets the rendered item rotation at {@code index} modulo four and publishes immediately unless
      * a batch is open. The index must be in {@code [0, SLOTS)}.
+     *
+     * @param index the cell index
+     * @param cubeRot the item's rotation in quarter turns, taken modulo four
      */
     public void setCubeRotation(int index, int cubeRot) {
         cubeRotations[index] = QuarterTurns.normalize(cubeRot);
@@ -158,7 +187,11 @@ public class SinglesStackBE extends StackBlockEntity {
         }
     }
 
-    /** Builds the union of the occupied cells' boxes at the current layout rotation. */
+    /**
+     * Builds the union of the occupied cells' boxes at the current layout rotation.
+     *
+     * @return the occupied cells' shape, empty when no cell is occupied
+     */
     public VoxelShape computeShape() {
         VoxelShape shape = Shapes.empty();
         int blockRotation = getRotation();
@@ -196,6 +229,7 @@ public class SinglesStackBE extends StackBlockEntity {
      * walking cells from the bottom fills the supported ones in order.
      *
      * @param index the cell to fill, in {@code [0, SLOTS)}
+     * @param fromHand the stack to take one item from
      * @return whether the item moved; the hand shrinks by one only then
      */
     public boolean depositAt(int index, ItemStack fromHand) {
@@ -224,7 +258,13 @@ public class SinglesStackBE extends StackBlockEntity {
         return extractAt(index, null);
     }
 
-    /** Player-facing extraction variant that preserves the actor through structural cleanup. */
+    /**
+     * Player-facing extraction variant that preserves the actor through structural cleanup.
+     *
+     * @param index the cell to take from, in {@code [0, SLOTS)}
+     * @param actor the player responsible for structural cleanup, or null for automation
+     * @return the item taken, or an empty stack when the cell was empty
+     */
     // Extraction runs on the server against a placed stack, whose level is its live ServerLevel.
     @SuppressWarnings("NullAway")
     public ItemStack extractAt(int index, @Nullable ServerPlayer actor) {
@@ -251,6 +291,9 @@ public class SinglesStackBE extends StackBlockEntity {
     /**
      * Whether the index names an empty cell supported in its visual column, including across the
      * rotation-aware seam with the Singles block below.
+     *
+     * @param index the cell index, in {@code [0, SLOTS)}
+     * @return whether a deposit may fill that cell
      */
     // Deposit checks and extraction query a placed stack, whose level is set.
     @SuppressWarnings("NullAway")
@@ -260,7 +303,14 @@ public class SinglesStackBE extends StackBlockEntity {
                         index, items, getRotation(), supportSeamBeneath(level, getBlockPos()));
     }
 
-    /** The visual-column occupancy supporting the bottom layer at {@code pos}. */
+    /**
+     * The visual-column occupancy supporting the bottom layer at {@code pos}.
+     *
+     * @param level the level to read
+     * @param pos the position of the block whose support is wanted
+     * @return the top-layer occupancy of the Singles block below, by visual column, or null when
+     *     the block below is not a Singles Stack
+     */
     @Nullable
     public static boolean[] supportSeamBeneath(Level level, BlockPos pos) {
         if (level.getBlockEntity(pos.below()) instanceof SinglesStackBE below) {

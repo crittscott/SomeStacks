@@ -9,12 +9,22 @@ import net.minecraft.server.level.ServerPlayer;
 public final class ConfigSyncNetwork {
     private ConfigSyncNetwork() {}
 
+    /**
+     * Sends the snapshot to one player.
+     *
+     * @param player the receiving player
+     * @param snapshot the client policy snapshot
+     */
     public static void syncPlayer(ServerPlayer player, ConfigSyncPkt snapshot) {
         PlatformServices.sendConfig(player, snapshot);
     }
 
     /**
      * Broadcasts the snapshot once to all connected players; returns the connected player count.
+     *
+     * @param server the server whose players receive the snapshot
+     * @param snapshot the client policy snapshot
+     * @return the number of connected players
      */
     public static int syncAllPlayers(MinecraftServer server, ConfigSyncPkt snapshot) {
         PlatformServices.broadcastConfig(server, snapshot);

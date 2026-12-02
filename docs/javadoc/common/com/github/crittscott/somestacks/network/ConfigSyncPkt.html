@@ -98,6 +98,14 @@ loadScripts(document, 'script');</script>
 </div>
 <section class="class-description" id="class-description">
 <dl class="notes">
+<dt>Record Components:</dt>
+<dd><code><span id="param-enableStorage">enableStorage</span></code> - whether new Storage Stacks may be created</dd>
+<dd><code><span id="param-enableSingles">enableSingles</span></code> - whether new Singles Stacks may be created</dd>
+<dd><code><span id="param-enableBar">enableBar</span></code> - whether new Bar Stacks may be created</dd>
+<dd><code><span id="param-genMods">genMods</span></code> - namespaces the gallery <code>list</code> form builds</dd>
+<dd><code><span id="param-disabledMods">disabledMods</span></code> - item namespaces barred from stacks</dd>
+</dl>
+<dl class="notes">
 <dt>All Implemented Interfaces:</dt>
 <dd><code>net.minecraft.network.protocol.common.custom.CustomPacketPayload</code></dd>
 </dl>
@@ -131,7 +139,9 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final int</code></div>
 <div class="col-second even-row-color"><code><a href="#MAX_NAMESPACE_LENGTH" class="member-name-link">MAX_NAMESPACE_LENGTH</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Longest namespace either list may carry, in characters.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final int</code></div>
 <div class="col-second odd-row-color"><code><a href="#MAX_NAMESPACES" class="member-name-link">MAX_NAMESPACES</a></code></div>
 <div class="col-last odd-row-color">
@@ -139,10 +149,14 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 </div>
 <div class="col-first even-row-color"><code>static final net.minecraft.network.codec.StreamCodec<wbr>&lt;net.minecraft.network.RegistryFriendlyByteBuf, <a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#STREAM_CODEC" class="member-name-link">STREAM_CODEC</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Wire codec; decoding enforces the list size and namespace length bounds.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<wbr>&lt;<a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&gt;</code></div>
 <div class="col-second odd-row-color"><code><a href="#TYPE" class="member-name-link">TYPE</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The payload type, <code>somestacks:config_sync</code>.</div>
+</div>
 </div>
 </section>
 </li>
@@ -160,7 +174,7 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;disabledMods)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Creates an instance of a <code>ConfigSyncPkt</code> record class.</div>
+<div class="block">Validates both namespace lists and copies them.</div>
 </div>
 </div>
 </section>
@@ -179,22 +193,22 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#disabledMods()" class="member-name-link">disabledMods</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>disabledMods</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-disabledMods"><code>disabledMods</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#enableBar()" class="member-name-link">enableBar</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>enableBar</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-enableBar"><code>enableBar</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#enableSingles()" class="member-name-link">enableSingles</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>enableSingles</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-enableSingles"><code>enableSingles</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#enableStorage()" class="member-name-link">enableStorage</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>enableStorage</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-enableStorage"><code>enableStorage</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
@@ -209,7 +223,7 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#genMods()" class="member-name-link">genMods</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>genMods</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-genMods"><code>genMods</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hashCode()" class="member-name-link">hashCode</a>()</code></div>
@@ -263,6 +277,7 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <h3>MAX_NAMESPACE_LENGTH</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MAX_NAMESPACE_LENGTH</span></div>
+<div class="block">Longest namespace either list may carry, in characters.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -279,6 +294,7 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <h3>TYPE</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type&lt;<a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&gt;</span>&nbsp;<span class="element-name">TYPE</span></div>
+<div class="block">The payload type, <code>somestacks:config_sync</code>.</div>
 </div>
 </section>
 </li>
@@ -287,6 +303,7 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <h3>STREAM_CODEC</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.network.codec.StreamCodec&lt;net.minecraft.network.RegistryFriendlyByteBuf, <a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&gt;</span>&nbsp;<span class="element-name">STREAM_CODEC</span></div>
+<div class="block">Wire codec; decoding enforces the list size and namespace length bounds.</div>
 </div>
 </section>
 </li>
@@ -307,14 +324,17 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
  boolean&nbsp;enableBar,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;disabledMods)</span></div>
-<div class="block">Creates an instance of a <code>ConfigSyncPkt</code> record class.</div>
+<div class="block">Validates both namespace lists and copies them.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>enableStorage</code> - the value for the <code>enableStorage</code> record component</dd>
-<dd><code>enableSingles</code> - the value for the <code>enableSingles</code> record component</dd>
-<dd><code>enableBar</code> - the value for the <code>enableBar</code> record component</dd>
-<dd><code>genMods</code> - the value for the <code>genMods</code> record component</dd>
-<dd><code>disabledMods</code> - the value for the <code>disabledMods</code> record component</dd>
+<dd><code>enableStorage</code> - whether new Storage Stacks may be created</dd>
+<dd><code>enableSingles</code> - whether new Singles Stacks may be created</dd>
+<dd><code>enableBar</code> - whether new Bar Stacks may be created</dd>
+<dd><code>genMods</code> - namespaces the gallery <code>list</code> form builds</dd>
+<dd><code>disabledMods</code> - item namespaces barred from stacks</dd>
+<dt>Throws:</dt>
+<dd><code>io.netty.handler.codec.DecoderException</code> - when a list is too long or holds an empty, overlong, invalid, or
+    duplicate namespace</dd>
 </dl>
 </div>
 </section>
@@ -333,6 +353,12 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a></span>&nbsp;<span class="element-name">fromSettings</span><wbr><span class="parameters">(<a href="../ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;settings)</span></div>
 <div class="block">Normalizes the published policy into the client snapshot.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>settings</code> - the server policy being published</dd>
+<dt>Returns:</dt>
+<dd>the snapshot clients receive</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -400,10 +426,10 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <h3>enableStorage</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">enableStorage</span>()</div>
-<div class="block">Returns the value of the <code>enableStorage</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-enableStorage"><code>enableStorage</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>enableStorage</code> record component</dd>
+<dd>the value of the <a href="#param-enableStorage"><code>enableStorage</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -413,10 +439,10 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <h3>enableSingles</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">enableSingles</span>()</div>
-<div class="block">Returns the value of the <code>enableSingles</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-enableSingles"><code>enableSingles</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>enableSingles</code> record component</dd>
+<dd>the value of the <a href="#param-enableSingles"><code>enableSingles</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -426,10 +452,10 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <h3>enableBar</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">enableBar</span>()</div>
-<div class="block">Returns the value of the <code>enableBar</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-enableBar"><code>enableBar</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>enableBar</code> record component</dd>
+<dd>the value of the <a href="#param-enableBar"><code>enableBar</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -439,10 +465,10 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <h3>genMods</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">genMods</span>()</div>
-<div class="block">Returns the value of the <code>genMods</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-genMods"><code>genMods</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>genMods</code> record component</dd>
+<dd>the value of the <a href="#param-genMods"><code>genMods</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -452,10 +478,10 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <h3>disabledMods</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">disabledMods</span>()</div>
-<div class="block">Returns the value of the <code>disabledMods</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-disabledMods"><code>disabledMods</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>disabledMods</code> record component</dd>
+<dd>the value of the <a href="#param-disabledMods"><code>disabledMods</code></a> record component</dd>
 </dl>
 </div>
 </section>

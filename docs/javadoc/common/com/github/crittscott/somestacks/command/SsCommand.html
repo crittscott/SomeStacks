@@ -140,13 +140,20 @@ are declared here.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#GEN_MODS_EMPTY" class="member-name-link">GEN_MODS_EMPTY</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Shared message saying the gen mod list is empty.</div>
+</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#MOD_DISABLED" class="member-name-link">MOD_DISABLED</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Shared message saying a namespace is disabled by the server config, taking the namespace.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#SKIPPED_DISABLED_MODS" class="member-name-link">SKIPPED_DISABLED_MODS</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Shared <a href="SsCommand.Skips.html" title="class in com.github.crittscott.somestacks.command"><code>SsCommand.Skips</code></a> sentence for namespaces left out because the server config disables
+them, taking the count and the namespace list.</div>
+</div>
 </div>
 </section>
 </li>
@@ -164,7 +171,10 @@ are declared here.</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#register(com.mojang.brigadier.CommandDispatcher,net.minecraft.commands.CommandBuildContext)" class="member-name-link">register</a><wbr>(com.mojang.brigadier.CommandDispatcher&lt;net.minecraft.commands.CommandSourceStack&gt;&nbsp;dispatcher,
  net.minecraft.commands.CommandBuildContext&nbsp;buildContext)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Registers the server side of <code>/ss</code>: the galleries, reload, the gen and deny lists, and
+help.</div>
+</div>
 </div>
 </div>
 </div>
@@ -187,7 +197,8 @@ are declared here.</div>
 <h3>ALL_MODS_DISABLED</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">ALL_MODS_DISABLED</span></div>
-<div class="block">Messages both this tree and the client tree in <code>ClientRenderCommands</code> send.</div>
+<div class="block">Messages both this tree and the client tree in <code>ClientRenderCommands</code> send. This one
+says every loaded namespace is disabled by the server config.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -204,6 +215,7 @@ are declared here.</div>
 <h3>GEN_MODS_EMPTY</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">GEN_MODS_EMPTY</span></div>
+<div class="block">Shared message saying the gen mod list is empty.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -220,6 +232,7 @@ are declared here.</div>
 <h3>MOD_DISABLED</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">MOD_DISABLED</span></div>
+<div class="block">Shared message saying a namespace is disabled by the server config, taking the namespace.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -236,6 +249,8 @@ are declared here.</div>
 <h3>SKIPPED_DISABLED_MODS</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">SKIPPED_DISABLED_MODS</span></div>
+<div class="block">Shared <a href="SsCommand.Skips.html" title="class in com.github.crittscott.somestacks.command"><code>SsCommand.Skips</code></a> sentence for namespaces left out because the server config disables
+them, taking the count and the namespace list.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -261,6 +276,13 @@ are declared here.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">register</span><wbr><span class="parameters">(com.mojang.brigadier.CommandDispatcher&lt;net.minecraft.commands.CommandSourceStack&gt;&nbsp;dispatcher,
  net.minecraft.commands.CommandBuildContext&nbsp;buildContext)</span></div>
+<div class="block">Registers the server side of <code>/ss</code>: the galleries, reload, the gen and deny lists, and
+help.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>dispatcher</code> - the server command dispatcher</dd>
+<dd><code>buildContext</code> - registry access for the item arguments of the list subcommands</dd>
+</dl>
 </div>
 </section>
 </li>
