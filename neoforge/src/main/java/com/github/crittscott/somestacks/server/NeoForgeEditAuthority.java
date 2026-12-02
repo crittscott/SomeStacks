@@ -25,6 +25,12 @@ import javax.annotation.Nullable;
  * and break events.
  */
 public final class NeoForgeEditAuthority implements EditAuthority {
+    /**
+     * Creates the authority; its only state is the reentrancy guard {@link #place} sets while a
+     * placement runs.
+     */
+    public NeoForgeEditAuthority() {}
+
     @Override
     public boolean mayUseAdjacent(ServerPlayer player, BlockPos pos) {
         var event =

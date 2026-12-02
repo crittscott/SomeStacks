@@ -123,13 +123,19 @@ and its index under each quarter turn.</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#cells()" class="member-name-link">cells</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the total number of cells in the grid.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#edge()" class="member-name-link">edge</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the number of cells along each axis.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#layerSize()" class="member-name-link">layerSize</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the number of cells in one horizontal layer.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.phys.AABB</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#localBox(int,int)" class="member-name-link">localBox</a><wbr>(int&nbsp;storageIndex,
  int&nbsp;rotation)</code></div>
@@ -189,6 +195,13 @@ and its index under each quarter turn.</div>
 <div class="block">Creates an <code>edge</code>-cell grid along each axis, precomputing every cell's box and shape,
 and its index under each quarter turn. Cell width and axis starts are model pixels (16 per
 block); <code>starts</code> holds one start per cell and is used on all three axes.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>edge</code> - the number of cells along each axis</dd>
+<dd><code>cellPixels</code> - the width of one cell, in model pixels</dd>
+<dd><code>starts</code> - each cell's start along an axis, in model pixels, indexed by coordinate; at
+    least <code>edge</code> values</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -205,6 +218,11 @@ block); <code>starts</code> holds one start per cell and is used on all three ax
 <h3>edge</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">edge</span>()</div>
+<div class="block">Returns the number of cells along each axis.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the number of cells along each axis</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -213,6 +231,11 @@ block); <code>starts</code> holds one start per cell and is used on all three ax
 <h3>layerSize</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">layerSize</span>()</div>
+<div class="block">Returns the number of cells in one horizontal layer.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the number of cells in one horizontal layer</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -221,6 +244,11 @@ block); <code>starts</code> holds one start per cell and is used on all three ax
 <h3>cells</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">cells</span>()</div>
+<div class="block">Returns the total number of cells in the grid.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the total number of cells in the grid</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -230,6 +258,12 @@ block); <code>starts</code> holds one start per cell and is used on all three ax
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int[]</span>&nbsp;<span class="element-name">xyzFromIndex</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
 <div class="block">Converts a bottom-up slot index to its x, y, z coordinates.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the slot index, from 0 to <a href="#cells()"><code>cells()</code></a> minus one</dd>
+<dt>Returns:</dt>
+<dd>a new three-element array holding x, y, and z</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -242,6 +276,15 @@ block); <code>starts</code> holds one start per cell and is used on all three ax
  int&nbsp;z,
  int&nbsp;rotation)</span></div>
 <div class="block">Rotates grid coordinates counterclockwise in quarter turns when viewed from above.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>x</code> - the cell's x coordinate</dd>
+<dd><code>y</code> - the cell's y coordinate, unchanged by rotation</dd>
+<dd><code>z</code> - the cell's z coordinate</dd>
+<dd><code>rotation</code> - the number of quarter turns; any value, normalized to 0 through 3</dd>
+<dt>Returns:</dt>
+<dd>a new three-element array holding the rotated x, y, and z</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -253,6 +296,14 @@ block); <code>starts</code> holds one start per cell and is used on all three ax
  int&nbsp;rotation,
  net.minecraft.core.BlockPos&nbsp;blockPos)</span></div>
 <div class="block"><a href="#localBox(int,int)"><code>localBox(int, int)</code></a> moved to the block at <code>blockPos</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storageIndex</code> - the stored cell's slot index</dd>
+<dd><code>rotation</code> - the layout rotation in quarter turns</dd>
+<dd><code>blockPos</code> - the position of the block holding the cell</dd>
+<dt>Returns:</dt>
+<dd>the cell's box in world coordinates</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -263,6 +314,13 @@ block); <code>starts</code> holds one start per cell and is used on all three ax
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.AABB</span>&nbsp;<span class="element-name">localBox</span><wbr><span class="parameters">(int&nbsp;storageIndex,
  int&nbsp;rotation)</span></div>
 <div class="block">Returns the cached block-local bounds for one stored cell at the given layout rotation.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storageIndex</code> - the stored cell's slot index</dd>
+<dd><code>rotation</code> - the layout rotation in quarter turns</dd>
+<dt>Returns:</dt>
+<dd>the cell's cached box in block-local coordinates</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -273,6 +331,13 @@ block); <code>starts</code> holds one start per cell and is used on all three ax
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">localShape</span><wbr><span class="parameters">(int&nbsp;storageIndex,
  int&nbsp;rotation)</span></div>
 <div class="block">The cached block-local voxel shape of one stored cell at the given layout rotation.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storageIndex</code> - the stored cell's slot index</dd>
+<dd><code>rotation</code> - the layout rotation in quarter turns</dd>
+<dt>Returns:</dt>
+<dd>the cell's cached shape in block-local coordinates</dd>
+</dl>
 </div>
 </section>
 </li>

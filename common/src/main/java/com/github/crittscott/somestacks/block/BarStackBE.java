@@ -57,6 +57,12 @@ public class BarStackBE extends StackBlockEntity {
      */
     private boolean removedByCascade = false;
 
+    /**
+     * Creates the block entity for a Bar Stack block, with every position empty.
+     *
+     * @param pos the block's position
+     * @param state the block's state
+     */
     public BarStackBE(BlockPos pos, BlockState state) {
         super(CommonRegistry.barStackBe(), pos, state, SLOTS);
     }
@@ -159,7 +165,12 @@ public class BarStackBE extends StackBlockEntity {
                     Registries.ITEM,
                     Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "ingots"));
 
-    /** Accepts nonempty tagged items whose namespaces are not disabled by server policy. */
+    /**
+     * Accepts nonempty tagged items whose namespaces are not disabled by server policy.
+     *
+     * @param stack the stack to test; an empty stack is never valid
+     * @return whether the item is in {@link #INGOTS} and a Bar Stack may store it
+     */
     public static boolean isValidBarItem(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
@@ -176,6 +187,8 @@ public class BarStackBE extends StackBlockEntity {
      * <p>Resolved once a tick and held, because a machine reading this block's automation view
      * resolves the column once per slot it walks. See {@link StorageStackBE#pile()} for the full
      * reasoning.
+     *
+     * @return the resolved column holding this block, or null on the client
      */
     @Nullable
     public BarColumn column() {
@@ -192,7 +205,11 @@ public class BarStackBE extends StackBlockEntity {
         return BarCubeIdx.localBox(slot);
     }
 
-    /** Builds the union of the occupied bars' boxes. */
+    /**
+     * Builds the union of the occupied bars' boxes.
+     *
+     * @return the optimized shape of the occupied positions; empty when every position is empty
+     */
     public VoxelShape computeShape() {
         VoxelShape shape = Shapes.empty();
 
@@ -224,6 +241,7 @@ public class BarStackBE extends StackBlockEntity {
      * elsewhere, so a caller walking positions from the bottom fills the supported ones in order.
      *
      * @param index the position to fill, in {@code [0, SLOTS)}
+     * @param fromHand the stack to take one bar from
      * @return whether the bar moved; the hand shrinks by one only then
      */
     public boolean depositAt(int index, ItemStack fromHand) {
@@ -247,6 +265,7 @@ public class BarStackBE extends StackBlockEntity {
      *
      * @param index the position to empty, in {@code [0, SLOTS)}
      * @param actor the player responsible for cleanup, or null for automation
+     * @return the extracted bar, or empty when the position held nothing
      */
     // Extraction runs on the server against a placed stack, whose level is its live ServerLevel.
     @SuppressWarnings("NullAway")
@@ -286,7 +305,12 @@ public class BarStackBE extends StackBlockEntity {
         items.setStackInSlot(index, bar);
     }
 
-    /** Whether this local position is empty and supported by the layer or seam below. */
+    /**
+     * Whether this local position is empty and supported by the layer or seam below.
+     *
+     * @param index the position to test, in {@code [0, SLOTS)}
+     * @return whether the position is empty and supported
+     */
     // Deposit checks and extraction query a placed stack, whose level is set.
     @SuppressWarnings("NullAway")
     public boolean canDepositAt(int index) {
@@ -304,6 +328,10 @@ public class BarStackBE extends StackBlockEntity {
      * of the Bar Stack directly below, one entry per position in that top layer, reporting whether
      * a bar is there; {@link BarCubeIdx#seamSupports} matches footprints across it. Null means no
      * Bar Stack is below, so the bottom layer rests on the world and is always grounded.
+     *
+     * @param level the level holding the block
+     * @param pos the position of the Bar Stack whose bottom layer is supported
+     * @return the top-layer occupancy of the Bar Stack below, or null when there is none
      */
     @Nullable
     public static boolean[] supportSeamBeneath(Level level, BlockPos pos) {

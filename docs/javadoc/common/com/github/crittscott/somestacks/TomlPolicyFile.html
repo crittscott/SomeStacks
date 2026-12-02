@@ -97,7 +97,9 @@ and writes its policy through it; on every loader, world JSON migration writes i
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.nio.file.Path)" class="member-name-link">TomlPolicyFile</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;file)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates a handle on a policy file; nothing is read or written until asked.</div>
+</div>
 </div>
 </section>
 </li>
@@ -149,6 +151,11 @@ and writes its policy through it; on every loader, world JSON migration writes i
 <h3>TomlPolicyFile</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">TomlPolicyFile</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;file)</span></div>
+<div class="block">Creates a handle on a policy file; nothing is read or written until asked.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>file</code> - the path of the TOML policy file, which need not exist yet</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -167,8 +174,10 @@ and writes its policy through it; on every loader, world JSON migration writes i
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">createIfMissing</span><wbr><span class="parameters">(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;defaults)</span></div>
 <div class="block">Writes documented defaults when the file is absent, so an admin finds every field explained.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>defaults</code> - the settings to write</dd>
 <dt>Returns:</dt>
-<dd>whether the file was absent</dd>
+<dd>whether the file was absent, even if writing it then failed</dd>
 </dl>
 </div>
 </section>
@@ -179,6 +188,14 @@ and writes its policy through it; on every loader, world JSON migration writes i
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></span>&nbsp;<span class="element-name">read</span><wbr><span class="parameters">(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;defaults)</span></div>
 <div class="block">A missing file is created with defaults; a syntax error uses the complete default policy.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>defaults</code> - the settings used for a missing file, for an unreadable file, and for each
+    malformed field</dd>
+<dt>Returns:</dt>
+<dd>the settings read from the file, or <code>defaults</code> when it was missing or could not
+    be read or parsed</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -188,6 +205,12 @@ and writes its policy through it; on every loader, world JSON migration writes i
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">write</span><wbr><span class="parameters">(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;settings)</span></div>
 <div class="block">Writes every field with its explanation and, for bounded numbers, its range.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>settings</code> - the settings to write, replacing the file's contents</dd>
+<dt>Returns:</dt>
+<dd>whether the file was written; a failure is logged</dd>
+</dl>
 </div>
 </section>
 </li>

@@ -150,7 +150,10 @@ block through <a href="StackBlockEntity.html#itemRun()"><code>StackBlockEntity.i
 </div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#TAG_PERMANENT" class="member-name-link">TAG_PERMANENT</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Saved-data key of the server-only <a href="#isPermanent()"><code>isPermanent()</code></a> flag, which is stripped from client
+updates.</div>
+</div>
 </div>
 <div class="inherited-list">
 <h3 id="fields-inherited-from-class-com.github.crittscott.somestacks.block.StackBlockEntity">Fields inherited from class&nbsp;<a href="StackBlockEntity.html#field-summary" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></h3>
@@ -170,7 +173,9 @@ block through <a href="StackBlockEntity.html#itemRun()"><code>StackBlockEntity.i
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState)" class="member-name-link">StorageStackBE</a><wbr>(net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.state.BlockState&nbsp;state)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates the block entity of a Storage Stack block.</div>
+</div>
 </div>
 </section>
 </li>
@@ -238,7 +243,9 @@ settle that packs the rest of the pile down over the gap.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRotation()" class="member-name-link">getRotation</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the block's layout rotation in quarter turns, taken from its horizontal facing.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isPermanent()" class="member-name-link">isPermanent</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -320,6 +327,8 @@ disabled.</div>
 <h3>TAG_PERMANENT</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">TAG_PERMANENT</span></div>
+<div class="block">Saved-data key of the server-only <a href="#isPermanent()"><code>isPermanent()</code></a> flag, which is stripped from client
+updates.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -345,6 +354,12 @@ disabled.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">StorageStackBE</span><wbr><span class="parameters">(net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.state.BlockState&nbsp;state)</span></div>
+<div class="block">Creates the block entity of a Storage Stack block.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>pos</code> - the block's position</dd>
+<dd><code>state</code> - the block's state</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -363,6 +378,12 @@ disabled.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isValidStorageItem</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">Whether Storage accepts this item: anything nonempty from a namespace the server has not
 disabled. The per-item deny list applies to player deposits only.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the offered stack</dd>
+<dt>Returns:</dt>
+<dd>true when Storage may hold the stack's item</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -378,6 +399,10 @@ neither support nor growth authority.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackBlockEntity.html#admits(net.minecraft.world.item.ItemStack)">admits</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack offered for insertion</dd>
+<dt>Returns:</dt>
+<dd>whether this stack type would take the stack</dd>
 </dl>
 </div>
 </section>
@@ -393,6 +418,9 @@ the piles above and below are noted as that player's cleanup; see <code>StorageP
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="StackBlockEntity.html#dropContentsOnRemoval(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)">dropContentsOnRemoval</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>serverLevel</code> - the level the block is being removed from</dd>
+<dd><code>pos</code> - the position of the block being removed</dd>
 </dl>
 </div>
 </section>
@@ -410,6 +438,10 @@ pile once per slot it walks, which is hundreds of times a tick for one attached 
 network, and the run cannot change between two of those reads without passing through the
 block's own place or remove hook. Those hooks drop the cache; the tick it was taken on is
 what drops it for anything that edits the world without them.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the pile this block belongs to, or null on the client</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -423,6 +455,10 @@ what drops it for anything that edits the world without them.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackBlockEntity.html#resolveRun(net.minecraft.server.level.ServerLevel)">resolveRun</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>serverLevel</code> - the server level this block is attached to</dd>
+<dt>Returns:</dt>
+<dd>the run this block currently belongs to</dd>
 </dl>
 </div>
 </section>
@@ -437,6 +473,10 @@ what drops it for anything that edits the world without them.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackBlockEntity.html#cellBox(int)">cellBox</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>slot</code> - a local slot index</dd>
+<dt>Returns:</dt>
+<dd>the cell's box in block-local coordinates</dd>
 </dl>
 </div>
 </section>
@@ -446,6 +486,11 @@ what drops it for anything that edits the world without them.</div>
 <h3>getRotation</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getRotation</span>()</div>
+<div class="block">Returns the block's layout rotation in quarter turns, taken from its horizontal facing.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the block's layout rotation in quarter turns, taken from its horizontal facing</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -454,7 +499,12 @@ what drops it for anything that edits the world without them.</div>
 <h3>setRotation</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setRotation</span><wbr><span class="parameters">(int&nbsp;rotation)</span></div>
-<div class="block">Sets the outer block's rendered layout rotation modulo four.</div>
+<div class="block">Sets the outer block's rendered layout rotation modulo four. Only a server-side block
+changes; on the client this does nothing.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>rotation</code> - the rotation in quarter turns</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -464,6 +514,10 @@ what drops it for anything that edits the world without them.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isPermanent</span>()</div>
 <div class="block">Whether this block survives being emptied. The pile's base block is authoritative.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true when this block keeps standing once empty</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -476,6 +530,10 @@ what drops it for anything that edits the world without them.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackBlockEntity.html#acceptsDepositAlong(com.github.crittscott.somestacks.util.ViewRay)">acceptsDepositAlong</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>ray</code> - the player's view ray</dd>
+<dt>Returns:</dt>
+<dd>true when the click deposits into this block</dd>
 </dl>
 </div>
 </section>
@@ -491,6 +549,10 @@ what drops it for anything that edits the world without them.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackBlockEntity.html#depositFromHand(com.github.crittscott.somestacks.util.ViewRay,net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)">depositFromHand</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>ray</code> - the player's view ray, which selects the target cell</dd>
+<dd><code>hand</code> - the stack in the player's hand, shrunk by what moved</dd>
+<dd><code>player</code> - the depositing player</dd>
 <dt>Returns:</dt>
 <dd>how many items moved</dd>
 </dl>
@@ -508,6 +570,10 @@ what drops it for anything that edits the world without them.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackBlockEntity.html#extractIntoHand(int,net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)">extractIntoHand</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>index</code> - the local index of the occupied cell to extract from</dd>
+<dd><code>hand</code> - the stack currently in the player's hand, which limits what can be taken</dd>
+<dd><code>player</code> - the extracting player</dd>
 <dt>Returns:</dt>
 <dd>what was taken, or an empty stack</dd>
 </dl>
@@ -525,8 +591,11 @@ what drops it for anything that edits the world without them.</div>
 column if it must. Which block of the pile the items were offered to makes no difference.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
+<dd><code>fromHand</code> - the offered stack, shrunk by the amount deposited</dd>
 <dd><code>placer</code> - the player responsible for any block this deposit creates, or null for
     automation. See <a href="StoragePile.html#deposit(net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)"><code>StoragePile.deposit(ItemStack, ServerPlayer)</code></a>.</dd>
+<dt>Returns:</dt>
+<dd>how many items were deposited; 0 on the client</dd>
 </dl>
 </div>
 </section>
@@ -543,6 +612,16 @@ column if it must. Which block of the pile the items were offered to makes no di
 <div class="block">Takes from one of this block's own slots, the cell the player targeted, and schedules the
 settle that packs the rest of the pile down over the gap. The settle is attributed to <code>
 actor</code>, or to automation when it is null.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - this block's slot to take from</dd>
+<dd><code>maxCount</code> - the most items to take</dd>
+<dd><code>playerHand</code> - the stack in the taker's hand, which the taken items must be able to join</dd>
+<dd><code>actor</code> - the player responsible for the settle, or null for automation</dd>
+<dt>Returns:</dt>
+<dd>the items taken, or an empty stack when the slot is empty or the hand cannot take
+    them</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -557,6 +636,8 @@ already migrated; client data is already validated. Runs on either side without 
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="StackBlockEntity.html#loadStackData(net.minecraft.world.level.storage.ValueInput)">loadStackData</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>input</code> - the saved or client-update data being loaded</dd>
 </dl>
 </div>
 </section>
@@ -573,6 +654,8 @@ transmission.</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="StackBlockEntity.html#saveStackData(net.minecraft.world.level.storage.ValueOutput)">saveStackData</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>output</code> - the output being saved to</dd>
 </dl>
 </div>
 </section>
@@ -587,6 +670,8 @@ transmission.</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="StackBlockEntity.html#stripServerOnlyUpdateData(net.minecraft.nbt.CompoundTag)">stripServerOnlyUpdateData</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>tag</code> - the saved tag, edited in place</dd>
 </dl>
 </div>
 </section>

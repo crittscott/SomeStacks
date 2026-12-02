@@ -17,9 +17,13 @@ import net.minecraft.network.codec.StreamCodec;
  * the constants can be reordered freely.
  */
 public enum StackMode {
+    /** Place a Bar Stack. */
     BAR_STACK(2, "somestacks.mode.bar_stack"),
+    /** Place a Singles Stack. */
     SINGLES_STACK(1, "somestacks.mode.singles_stack"),
+    /** Place a Storage Stack. */
     STORAGE_STACK(0, "somestacks.mode.storage_stack"),
+    /** Toggle whether a Storage pile is permanent instead of placing a stack. */
     TOGGLE_PERMANENT(3, "somestacks.mode.toggle_permanent");
 
     /** Encodes {@link #id()}; decoding an id no mode has fails. */
@@ -43,20 +47,38 @@ public enum StackMode {
         throw new DecoderException("Invalid stack mode: " + id);
     }
 
+    /**
+     * The lang key of this mode's player-facing name.
+     *
+     * @return the translation key, such as {@code somestacks.mode.bar_stack}
+     */
     public String getTranslationKey() {
         return translationKey;
     }
 
-    /** The stable id this mode has in the gesture-state packet. */
+    /**
+     * The stable id this mode has in the gesture-state packet.
+     *
+     * @return this mode's wire id
+     */
     public int id() {
         return id;
     }
 
+    /**
+     * Whether this mode places a stack block, so {@link #toBlockType()} may be called.
+     *
+     * @return true for the three placing modes, false for Toggle Permanent
+     */
     public boolean isBlockType() {
         return this != TOGGLE_PERMANENT;
     }
 
-    /** The mode after this one in the mode gesture's cycle. */
+    /**
+     * The mode after this one in the mode gesture's cycle.
+     *
+     * @return the next mode, wrapping from Toggle Permanent back to Storage Stack
+     */
     public StackMode next() {
         return switch (this) {
             case STORAGE_STACK -> SINGLES_STACK;
@@ -66,6 +88,12 @@ public enum StackMode {
         };
     }
 
+    /**
+     * The stack type this mode places.
+     *
+     * @return the matching block type
+     * @throws IllegalStateException for Toggle Permanent, which places no block
+     */
     public BlockType toBlockType() {
         return switch (this) {
             case STORAGE_STACK -> BlockType.STORAGE_STACK;

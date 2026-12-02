@@ -83,6 +83,12 @@ loadScripts(document, 'script');</script>
 </div>
 </div>
 <section class="class-description" id="class-description">
+<dl class="notes">
+<dt>Record Components:</dt>
+<dd><code><span id="param-mode">mode</span></code> - how the item is drawn in its cell</dd>
+<dd><code><span id="param-scale">scale</span></code> - the render scale applied to the item in its cell</dd>
+<dd><code><span id="param-offset">offset</span></code> - the item's offset within its cell, in cell widths</dd>
+</dl>
 <hr>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public record </span><span class="element-name type-name-label">RenderProfile</span>(<a href="../renderconfig/RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a>&nbsp;mode, float&nbsp;scale, <a href="../renderconfig/RenderOffset.html" title="class in com.github.crittscott.somestacks.renderconfig">RenderOffset</a>&nbsp;offset)
@@ -134,17 +140,17 @@ layers, or of measuring the item's model when no layer configures it.</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../renderconfig/RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#mode()" class="member-name-link">mode</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>mode</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-mode"><code>mode</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../renderconfig/RenderOffset.html" title="class in com.github.crittscott.somestacks.renderconfig">RenderOffset</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#offset()" class="member-name-link">offset</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>offset</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-offset"><code>offset</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>float</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#scale()" class="member-name-link">scale</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>scale</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-scale"><code>scale</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
@@ -178,9 +184,9 @@ layers, or of measuring the item's model when no layer configures it.</div>
 <div class="block">Creates an instance of a <code>RenderProfile</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>mode</code> - the value for the <code>mode</code> record component</dd>
-<dd><code>scale</code> - the value for the <code>scale</code> record component</dd>
-<dd><code>offset</code> - the value for the <code>offset</code> record component</dd>
+<dd><code>mode</code> - the value for the <a href="#param-mode"><code>mode</code></a> record component</dd>
+<dd><code>scale</code> - the value for the <a href="#param-scale"><code>scale</code></a> record component</dd>
+<dd><code>offset</code> - the value for the <a href="#param-offset"><code>offset</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -245,10 +251,10 @@ layers, or of measuring the item's model when no layer configures it.</div>
 <h3>mode</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../renderconfig/RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a></span>&nbsp;<span class="element-name">mode</span>()</div>
-<div class="block">Returns the value of the <code>mode</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-mode"><code>mode</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>mode</code> record component</dd>
+<dd>the value of the <a href="#param-mode"><code>mode</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -258,10 +264,10 @@ layers, or of measuring the item's model when no layer configures it.</div>
 <h3>scale</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">float</span>&nbsp;<span class="element-name">scale</span>()</div>
-<div class="block">Returns the value of the <code>scale</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-scale"><code>scale</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>scale</code> record component</dd>
+<dd>the value of the <a href="#param-scale"><code>scale</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -271,10 +277,10 @@ layers, or of measuring the item's model when no layer configures it.</div>
 <h3>offset</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../renderconfig/RenderOffset.html" title="class in com.github.crittscott.somestacks.renderconfig">RenderOffset</a></span>&nbsp;<span class="element-name">offset</span>()</div>
-<div class="block">Returns the value of the <code>offset</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-offset"><code>offset</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>offset</code> record component</dd>
+<dd>the value of the <a href="#param-offset"><code>offset</code></a> record component</dd>
 </dl>
 </div>
 </section>

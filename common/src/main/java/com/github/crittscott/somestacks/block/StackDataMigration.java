@@ -171,6 +171,10 @@ public final class StackDataMigration {
 
     /**
      * Disk recovery counts; failed persisted retries are reported once per location and session.
+     *
+     * @param newlySetAside how many entries from the main item list could not be loaded and were
+     *     set aside on this load
+     * @param failedRetries how many previously set-aside entries still could not be loaded
      */
     public record LoadResult(int newlySetAside, int failedRetries) {}
 
@@ -186,14 +190,36 @@ public final class StackDataMigration {
     public static final class SavedItems {
         private final ListTag retained = new ListTag();
 
+        /** Creates an empty holder with no retained entries. */
+        public SavedItems() {}
+
+        /**
+         * Writes a copy of the retained entries into the set-aside list of {@code tag}; writes
+         * nothing when none are retained.
+         *
+         * @param tag the inventory tag being saved
+         */
         public void saveTo(CompoundTag tag) {
             if (!retained.isEmpty()) tag.put(StackItemStorage.TAG_SET_ASIDE, retained.copy());
         }
 
+        /** Discards every retained entry. */
         public void clear() {
             retained.clear();
         }
 
+        /**
+         * Replaces {@code slots} and the retained entries with what {@code tag} holds: each item
+         * entry with a free, in-range slot and a parseable, non-empty stack fills that slot, and
+         * every other entry, from the item list or the set-aside list, is retained raw.
+         *
+         * @param <T> the data format {@code ops} converts to
+         * @param ops the dynamic ops, carrying registry access, used to parse item stacks
+         * @param tag the inventory tag to read
+         * @param slots the slot array to fill; every slot is cleared first
+         * @return how many item-list entries were newly retained and how many set-aside entries
+         *     stayed retained
+         */
         public <T> LoadResult load(DynamicOps<T> ops, CompoundTag tag, ItemStack[] slots) {
             Arrays.fill(slots, ItemStack.EMPTY);
             retained.clear();
@@ -242,6 +268,14 @@ public final class StackDataMigration {
         return new LoadOutcome(changed, items.load(registries, inventory));
     }
 
+    /**
+     * Logs a warning when a block's load set saved items aside: always when entries were newly set
+     * aside, and for entries that only failed again, once per location per server session.
+     *
+     * @param level the level holding the block
+     * @param pos the block's position
+     * @param result the counts from loading the block's items
+     */
     public static synchronized void reportSavedItems(
             ServerLevel level, BlockPos pos, LoadResult result) {
         if (result.newlySetAside() == 0 && result.failedRetries() == 0) return;

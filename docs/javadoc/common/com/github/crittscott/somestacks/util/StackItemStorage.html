@@ -138,13 +138,19 @@ and retried on every load, so contents from a temporarily missing mod return whe
 </div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#TAG_ITEMS" class="member-name-link">TAG_ITEMS</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Key of the list of saved item tags, one per nonempty slot.</div>
+</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#TAG_SET_ASIDE" class="member-name-link">TAG_SET_ASIDE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Key of the list of item tags kept verbatim because they could not be placed on load.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#TAG_SLOT" class="member-name-link">TAG_SLOT</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Key of the slot index inside each saved item tag.</div>
+</div>
 </div>
 </section>
 </li>
@@ -157,7 +163,9 @@ and retried on every load, so contents from a temporarily missing mod return whe
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(int)" class="member-name-link">StackItemStorage</a><wbr>(int&nbsp;size)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates a storage with every slot empty.</div>
+</div>
 </div>
 </section>
 </li>
@@ -235,7 +243,10 @@ and retried on every load, so contents from a temporarily missing mod return whe
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.nbt.CompoundTag</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#save(net.minecraft.core.HolderLookup.Provider)" class="member-name-link">save</a><wbr>(net.minecraft.core.HolderLookup.Provider&nbsp;registries)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Saves the storage in its disk form: every nonempty slot under <a href="#TAG_ITEMS"><code>TAG_ITEMS</code></a>, plus any
+retained set-aside entries under <a href="#TAG_SET_ASIDE"><code>TAG_SET_ASIDE</code></a>.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.nbt.CompoundTag</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveClientUpdate(net.minecraft.core.HolderLookup.Provider)" class="member-name-link">saveClientUpdate</a><wbr>(net.minecraft.core.HolderLookup.Provider&nbsp;registries)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -275,6 +286,7 @@ set-aside data, which clients have no use for.</div>
 <h3>TAG_SLOT</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">TAG_SLOT</span></div>
+<div class="block">Key of the slot index inside each saved item tag.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -291,6 +303,7 @@ set-aside data, which clients have no use for.</div>
 <h3>TAG_ITEMS</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">TAG_ITEMS</span></div>
+<div class="block">Key of the list of saved item tags, one per nonempty slot.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -307,6 +320,7 @@ set-aside data, which clients have no use for.</div>
 <h3>TAG_SET_ASIDE</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">TAG_SET_ASIDE</span></div>
+<div class="block">Key of the list of item tags kept verbatim because they could not be placed on load.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -348,6 +362,11 @@ set-aside data, which clients have no use for.</div>
 <h3>StackItemStorage</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">StackItemStorage</span><wbr><span class="parameters">(int&nbsp;size)</span></div>
+<div class="block">Creates a storage with every slot empty.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>size</code> - the fixed number of slots</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -365,6 +384,13 @@ set-aside data, which clients have no use for.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">storageSlotLimit</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">Storage capacity after applying the item's own maximum.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the item whose maximum stack size caps the slot; only its item and components
+    matter, not its count</dd>
+<dt>Returns:</dt>
+<dd>the smaller of <a href="#STORAGE_SLOT_LIMIT"><code>STORAGE_SLOT_LIMIT</code></a> and the item's maximum stack size</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -378,6 +404,8 @@ set-aside data, which clients have no use for.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="SlotAccess.html#getSlots()">getSlots</a></code>&nbsp;in interface&nbsp;<code><a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a></code></dd>
+<dt>Returns:</dt>
+<dd>the slot count</dd>
 </dl>
 </div>
 </section>
@@ -395,6 +423,10 @@ must not modify it and must copy it before keeping or editing it.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="SlotAccess.html#getStackInSlot(int)">getStackInSlot</a></code>&nbsp;in interface&nbsp;<code><a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index, in <code>[0, getSlots())</code></dd>
+<dt>Returns:</dt>
+<dd>the live stack in the slot, or <code>ItemStack.EMPTY</code></dd>
 </dl>
 </div>
 </section>
@@ -409,6 +441,11 @@ must not modify it and must copy it before keeping or editing it.</div>
 <div class="block">Replaces a slot directly and reports the change, bypassing admission and capacity checks.
 Internal relocation and settlement use this only for already-stored contents. The slot keeps
 <code>stack</code> itself, so the caller must give up the object or pass a copy.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index, in <code>[0, getSlots())</code></dd>
+<dd><code>stack</code> - the new contents, or <code>ItemStack.EMPTY</code> to clear the slot</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -421,6 +458,15 @@ Internal relocation and settlement use this only for already-stored contents. Th
  @Nonnull
  net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">Inserts up to the legal capacity, returning the remainder; an accepted stack may be retained.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index, in <code>[0, getSlots())</code></dd>
+<dd><code>stack</code> - the offered items; when the slot is empty and all of them fit, the slot keeps
+    this object</dd>
+<dt>Returns:</dt>
+<dd>the items not inserted: <code>ItemStack.EMPTY</code> when all were accepted, <code>stack</code>
+    itself when none were, otherwise a new stack holding the excess</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -432,6 +478,15 @@ Internal relocation and settlement use this only for already-stored contents. Th
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">extractItem</span><wbr><span class="parameters">(int&nbsp;slot,
  int&nbsp;amount)</span></div>
 <div class="block">Removes up to the requested amount and returns an owned stack, notifying on mutation.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index, in <code>[0, getSlots())</code></dd>
+<dd><code>amount</code> - the most items to remove; at most the stored item's maximum stack size is
+    removed at once</dd>
+<dt>Returns:</dt>
+<dd>the removed items, or <code>ItemStack.EMPTY</code> when the slot is empty or <code>
+    amount</code> is zero</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -441,6 +496,12 @@ Internal relocation and settlement use this only for already-stored contents. Th
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getSlotLimit</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block">Per-position admission capacity, before the item's own maximum.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index, in <code>[0, getSlots())</code></dd>
+<dt>Returns:</dt>
+<dd>the most items the slot admits; <a href="#STORAGE_SLOT_LIMIT"><code>STORAGE_SLOT_LIMIT</code></a> unless overridden</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -452,6 +513,13 @@ Internal relocation and settlement use this only for already-stored contents. Th
  @Nonnull
  net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">Admission for a newly offered item; internal relocation bypasses it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index the item is offered to</dd>
+<dd><code>stack</code> - the offered item, not empty</dd>
+<dt>Returns:</dt>
+<dd>whether the slot may accept the item; always <code>true</code> unless overridden</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -461,6 +529,10 @@ Internal relocation and settlement use this only for already-stored contents. Th
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onContentsChanged</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block">Called after a slot's contents change, including a direct <a href="#setStackInSlot(int,net.minecraft.world.item.ItemStack)"><code>setStackInSlot(int, ItemStack)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the index of the slot that changed</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -470,6 +542,13 @@ Internal relocation and settlement use this only for already-stored contents. Th
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.mojang.serialization.Codec&lt;<a href="StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a>&gt;</span>&nbsp;<span class="element-name">codec</span><wbr><span class="parameters">(int&nbsp;slots)</span></div>
 <div class="block">Uses the value output's registry context for item components, retaining the disk envelope.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slots</code> - the slot count of each decoded storage</dd>
+<dt>Returns:</dt>
+<dd>a codec that encodes a storage in its saved form and decodes into a new <code>
+    StackItemStorage</code>, setting aside item tags that cannot be placed</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -478,6 +557,16 @@ Internal relocation and settlement use this only for already-stored contents. Th
 <h3>save</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.nbt.CompoundTag</span>&nbsp;<span class="element-name">save</span><wbr><span class="parameters">(net.minecraft.core.HolderLookup.Provider&nbsp;registries)</span></div>
+<div class="block">Saves the storage in its disk form: every nonempty slot under <a href="#TAG_ITEMS"><code>TAG_ITEMS</code></a>, plus any
+retained set-aside entries under <a href="#TAG_SET_ASIDE"><code>TAG_SET_ASIDE</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>registries</code> - the registry access used to encode item components</dd>
+<dt>Returns:</dt>
+<dd>a new tag holding the saved contents</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if a stored item cannot be encoded</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -488,6 +577,14 @@ Internal relocation and settlement use this only for already-stored contents. Th
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.nbt.CompoundTag</span>&nbsp;<span class="element-name">saveClientUpdate</span><wbr><span class="parameters">(net.minecraft.core.HolderLookup.Provider&nbsp;registries)</span></div>
 <div class="block">The client update form: every nonempty slot without its <code>UNDRAWN_COMPONENTS</code>, and no
 set-aside data, which clients have no use for. Stored stacks are not changed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>registries</code> - the registry access used to encode item components</dd>
+<dt>Returns:</dt>
+<dd>a new tag holding the client view of the contents</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if a stored item cannot be encoded</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -501,6 +598,13 @@ set-aside data, which clients have no use for. Stored stacks are not changed.</d
 must already be in the running game's format. Ordinary entries take precedence over retries;
 loading bypasses admission and does not call contents-change hooks. The caller reports
 returned retention counts once it knows the world location.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>registries</code> - the registry access used to decode item components</dd>
+<dd><code>nbt</code> - the saved storage tag, in the running game's format</dd>
+<dt>Returns:</dt>
+<dd>the counts of entries newly set aside and of set-aside entries that failed again</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -511,6 +615,14 @@ returned retention counts once it knows the world location.</div>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isValidClientUpdate</span><wbr><span class="parameters">(net.minecraft.core.HolderLookup.Provider&nbsp;registries,
  net.minecraft.nbt.CompoundTag&nbsp;nbt)</span></div>
 <div class="block">Checks a wire inventory without changing live slots or retained disk entries.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>registries</code> - the registry access used to decode item components</dd>
+<dd><code>nbt</code> - the client update tag received from the server</dd>
+<dt>Returns:</dt>
+<dd>whether every entry decodes to a nonempty item in a distinct in-range slot and the
+    tag carries no set-aside data</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -520,7 +632,16 @@ returned retention counts once it knows the world location.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">deserializeClientUpdate</span><wbr><span class="parameters">(net.minecraft.core.HolderLookup.Provider&nbsp;registries,
  net.minecraft.nbt.CompoundTag&nbsp;nbt)</span></div>
-<div class="block">Validates a current-format client snapshot before replacing any local contents.</div>
+<div class="block">Validates a current-format client snapshot before replacing any local contents. On success
+every slot is replaced and retained set-aside entries are cleared, without calling
+contents-change hooks.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>registries</code> - the registry access used to decode item components</dd>
+<dd><code>nbt</code> - the client update tag received from the server</dd>
+<dt>Returns:</dt>
+<dd>whether the snapshot was valid and applied; on <code>false</code> nothing changed</dd>
+</dl>
 </div>
 </section>
 </li>

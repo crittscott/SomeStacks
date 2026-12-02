@@ -159,6 +159,10 @@ when <code>simulate</code> is true.</div>
 <div class="block">Positions visible to automation, numbered from the bottom block upward. Below the height
 limit this includes one block of headroom; insertion still decides whether growth is
 currently possible.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the number of advertised positions, headroom included</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -169,6 +173,12 @@ currently possible.</div>
 <div class="member-signature"><span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">getSlot</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block">The current live stack in a run position, or empty for headroom or an invalid position. The
 caller must not modify it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the run position, numbered from the bottom block upward</dd>
+<dt>Returns:</dt>
+<dd>the live stored stack, or <code>ItemStack.EMPTY</code> for headroom or an invalid position</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -183,6 +193,14 @@ caller must not modify it.</div>
 held what <code>contents</code> reports for it. Transactional adapters pass their staged view so
 that support and capacity follow uncommitted changes; growth into headroom is still checked
 against the live world.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the advertised run position, numbered from the bottom block upward</dd>
+<dd><code>stack</code> - the stack offered; not modified</dd>
+<dd><code>contents</code> - the stack each run position holds in the view being checked, by position</dd>
+<dt>Returns:</dt>
+<dd>how many items the position would accept, 0 when it accepts none</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -196,6 +214,14 @@ against the live world.</div>
 <div class="block">Returns how many items the named advertised position accepts. When <code>simulate</code> is true,
 reports the same answer without changing the run or growing it. A committed insertion may
 keep <code>stack</code> itself, so the caller must give it up or pass a copy.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the advertised run position, numbered from the bottom block upward</dd>
+<dd><code>stack</code> - the stack offered</dd>
+<dd><code>simulate</code> - true to only report the answer, false to commit the insertion</dd>
+<dt>Returns:</dt>
+<dd>how many items were (or would be) inserted, 0 when none</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -209,6 +235,14 @@ keep <code>stack</code> itself, so the caller must give it up or pass a copy.</d
 <div class="block">Extracts up to <code>amount</code> from the named current position, or only reports the result
 when <code>simulate</code> is true. Structural runs perform their normal gravity or backfill on a
 committed extraction. The returned stack belongs to the caller.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the current run position, numbered from the bottom block upward</dd>
+<dd><code>amount</code> - the most items to extract</dd>
+<dd><code>simulate</code> - true to only report the result, false to commit the extraction</dd>
+<dt>Returns:</dt>
+<dd>the items extracted (or that would be), empty when none</dd>
+</dl>
 </div>
 </section>
 </li>

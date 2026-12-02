@@ -21,11 +21,15 @@ import javax.annotation.Nullable;
  * built from {@link ServerConfig}'s declaration of sections and settings.
  */
 public final class NeoForgeServerConfig implements ServerConfig.Backend {
+    /** The single backend, registered with NeoForge and installed as the server config backend. */
     public static final NeoForgeServerConfig INSTANCE = new NeoForgeServerConfig();
 
     @Nullable private ModConfig loadedConfig;
     @Nullable private volatile MinecraftServer runningServer;
+
+    /** The server config spec, with one section and value per {@link ServerConfig} declaration. */
     public final ModConfigSpec spec;
+
     private final Map<Setting, ModConfigSpec.ConfigValue<?>> values = new EnumMap<>(Setting.class);
 
     private NeoForgeServerConfig() {
@@ -89,6 +93,8 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
      * Mod-bus listener for the loader loading this spec's file. Records the loaded config and,
      * while a server is running with this backend installed, reapplies the policy and resyncs
      * clients on the server thread.
+     *
+     * @param event the loading event; configs other than this spec's are ignored
      */
     public void onLoading(ModConfigEvent.Loading event) {
         onConfigChanged(event.getConfig());
@@ -98,6 +104,8 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
      * Mod-bus listener for an edit to this spec's file. Records the reloaded config and, while a
      * server is running with this backend installed, reapplies the policy and resyncs clients on
      * the server thread.
+     *
+     * @param event the reloading event; configs other than this spec's are ignored
      */
     public void onReloading(ModConfigEvent.Reloading event) {
         onConfigChanged(event.getConfig());
@@ -105,8 +113,14 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
 
     // Only the configuration GameTests call this, on a running server whose server config NeoForge
     // has loaded from its file.
+    /**
+     * The file NeoForge loaded this server config from.
+     *
+     * @return the config file's full path
+     */
     @SuppressWarnings("NullAway")
     public Path path() {
+
         return loadedConfig.getFullPath();
     }
 

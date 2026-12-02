@@ -126,8 +126,8 @@ the ordinary rules would not produce and check what happens next.</div>
 <div class="col-first even-row-color"><code>static interface&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="GameTestScaffold.Automation.html" class="type-name-link" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">A stack block's inventory as a hopper or pipe reaches it through the loader: Forge's and
-NeoForge's <code>IItemHandler</code> capability or Fabric's Transfer API storage.</div>
+<div class="block">A stack block's inventory as a hopper or pipe reaches it through the loader: NeoForge's item
+<code>ResourceHandler</code> capability or Fabric's Transfer API storage.</div>
 </div>
 </div>
 </section>
@@ -143,7 +143,9 @@ NeoForge's <code>IItemHandler</code> capability or Fabric's Transfer API storage
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.core.BlockPos</code></div>
 <div class="col-second even-row-color"><code><a href="#ORIGIN" class="member-name-link">ORIGIN</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The template-relative position where a test places its first stack block.</div>
+</div>
 </div>
 </section>
 </li>
@@ -168,12 +170,16 @@ it out.</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#check(boolean,java.lang.String)" class="member-name-link">check</a><wbr>(boolean&nbsp;condition,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;message)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Fails the GameTest with <code>message</code> unless <code>condition</code> holds.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#checkEquals(java.lang.Object,java.lang.Object,java.lang.String)" class="member-name-link">checkEquals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;expected,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;actual,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;message)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Fails the GameTest unless <code>expected</code> and <code>actual</code> are equal, reporting both.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#checkStateUpdatesPreserveContents(net.minecraft.gametest.framework.GameTestHelper,com.github.crittscott.somestacks.block.StackBlockEntity)" class="member-name-link">checkStateUpdatesPreserveContents</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;entity)</code></div>
@@ -183,7 +189,9 @@ it out.</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#count(com.github.crittscott.somestacks.util.SlotAccess,net.minecraft.world.item.Item)" class="member-name-link">count</a><wbr>(com.github.crittscott.somestacks.util.SlotAccess&nbsp;handler,
  net.minecraft.world.item.Item&nbsp;item)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Counts the items of <code>item</code> across every slot of <code>handler</code>.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;net.minecraft.world.entity.item.ItemEntity&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#droppedInColumn(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos,net.minecraft.core.BlockPos)" class="member-name-link">droppedInColumn</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;bottom,
@@ -206,7 +214,10 @@ it out.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.item.Item</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#firstBarItem()" class="member-name-link">firstBarItem</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The first registered item that is currently valid for a Bar Stack, failing the check if none
+is.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#heldAt(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos,net.minecraft.world.item.Item)" class="member-name-link">heldAt</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;absolutePos,
@@ -216,7 +227,9 @@ it out.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#occupied(com.github.crittscott.somestacks.util.SlotAccess)" class="member-name-link">occupied</a><wbr>(com.github.crittscott.somestacks.util.SlotAccess&nbsp;handler)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Counts the non-empty slots of <code>handler</code>.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#outsideWorldBorder(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos,java.lang.Runnable)" class="member-name-link">outsideWorldBorder</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;relative,
@@ -234,19 +247,28 @@ it out.</div>
  net.minecraft.core.BlockPos&nbsp;relative,
  net.minecraft.world.level.block.Block&nbsp;block,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;T&gt;&nbsp;type)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Places the default state of <code>block</code> at <code>relative</code> and returns its block entity,
+failing the check if placement fails or the entity is not a <code>type</code>.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.github.crittscott.somestacks.block.BarStackBE</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#placeBar(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" class="member-name-link">placeBar</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;relative)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Places a Bar Stack block at <code>relative</code> and returns its block entity.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.github.crittscott.somestacks.block.SinglesStackBE</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#placeSingles(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" class="member-name-link">placeSingles</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;relative)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Places a Singles Stack block at <code>relative</code> and returns its block entity.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.github.crittscott.somestacks.block.StorageStackBE</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#placeStorage(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" class="member-name-link">placeStorage</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;relative)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Places a Storage Stack block at <code>relative</code> and returns its block entity.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.github.crittscott.somestacks.ServerConfig.Settings</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#policy(com.github.crittscott.somestacks.ServerConfig.Settings,java.util.Map)" class="member-name-link">policy</a><wbr>(com.github.crittscott.somestacks.ServerConfig.Settings&nbsp;base,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;com.github.crittscott.somestacks.ServerConfig.Setting, ?&gt;&nbsp;changes)</code></div>
@@ -306,6 +328,7 @@ previous policy again, including when <code>body</code> fails.</div>
 <h3>ORIGIN</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.core.BlockPos</span>&nbsp;<span class="element-name">ORIGIN</span></div>
+<div class="block">The template-relative position where a test places its first stack block.</div>
 </div>
 </section>
 </li>
@@ -323,6 +346,14 @@ previous policy again, including when <code>body</code> fails.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.github.crittscott.somestacks.block.StorageStackBE</span>&nbsp;<span class="element-name">placeStorage</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;relative)</span></div>
+<div class="block">Places a Storage Stack block at <code>relative</code> and returns its block entity.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>relative</code> - the template-relative position to place at</dd>
+<dt>Returns:</dt>
+<dd>the placed block's entity</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -332,6 +363,12 @@ previous policy again, including when <code>body</code> fails.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.github.crittscott.somestacks.block.StoragePile</span>&nbsp;<span class="element-name">pileOf</span><wbr><span class="parameters">(com.github.crittscott.somestacks.block.StorageStackBE&nbsp;storage)</span></div>
 <div class="block">The pile <code>storage</code> belongs to, which a placed server-side fixture block resolves.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storage</code> - a placed server-side Storage Stack block entity</dd>
+<dt>Returns:</dt>
+<dd>its pile; the check fails if it has none</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -341,6 +378,14 @@ previous policy again, including when <code>body</code> fails.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.github.crittscott.somestacks.block.SinglesStackBE</span>&nbsp;<span class="element-name">placeSingles</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;relative)</span></div>
+<div class="block">Places a Singles Stack block at <code>relative</code> and returns its block entity.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>relative</code> - the template-relative position to place at</dd>
+<dt>Returns:</dt>
+<dd>the placed block's entity</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -350,6 +395,14 @@ previous policy again, including when <code>body</code> fails.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.github.crittscott.somestacks.block.BarStackBE</span>&nbsp;<span class="element-name">placeBar</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;relative)</span></div>
+<div class="block">Places a Bar Stack block at <code>relative</code> and returns its block entity.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>relative</code> - the template-relative position to place at</dd>
+<dt>Returns:</dt>
+<dd>the placed block's entity</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -362,6 +415,11 @@ previous policy again, including when <code>body</code> fails.</div>
 <div class="block">State-only changes preserve the entity and contents without drops. To reproduce in-game:
 rotate a filled Storage/Singles block, waterlog it, or change its stored light source; no
 contents should fall out and supported Bars above it must remain in place.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>entity</code> - a placed, filled stack block entity whose state is toggled and restored</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -374,6 +432,19 @@ contents should fall out and supported Bars above it must remain in place.</div>
  net.minecraft.core.BlockPos&nbsp;relative,
  net.minecraft.world.level.block.Block&nbsp;block,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;T&gt;&nbsp;type)</span></div>
+<div class="block">Places the default state of <code>block</code> at <code>relative</code> and returns its block entity,
+failing the check if placement fails or the entity is not a <code>type</code>.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="place(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos,net.minecraft.world.level.block.Block,java.lang.Class)-type-param-T"><code>T</code> - the expected block entity class</span></dd>
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>relative</code> - the template-relative position to place at</dd>
+<dd><code>block</code> - the block to place</dd>
+<dd><code>type</code> - the block entity class the placed block must have</dd>
+<dt>Returns:</dt>
+<dd>the placed block's entity</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -385,6 +456,13 @@ contents should fall out and supported Bars above it must remain in place.</div>
  int&nbsp;slot)</span></div>
 <div class="block">The unrotated block-local box of cell <code>slot</code> of <code>type</code>, where a fresh block lays
 it out.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>type</code> - the stack block type whose layout to use</dd>
+<dd><code>slot</code> - the cell index within that layout</dd>
+<dt>Returns:</dt>
+<dd>the cell's box in block-local coordinates</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -395,6 +473,11 @@ it out.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">fill</span><wbr><span class="parameters">(com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;block,
  net.minecraft.world.item.Item&nbsp;item)</span></div>
 <div class="block">Puts a full stack of <code>item</code> in every slot of <code>block</code>, bypassing admission.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>block</code> - the stack block entity to fill</dd>
+<dd><code>item</code> - the item to fill it with, at the block's slot limit per slot</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -403,6 +486,12 @@ it out.</div>
 <h3>firstBarItem</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.item.Item</span>&nbsp;<span class="element-name">firstBarItem</span>()</div>
+<div class="block">The first registered item that is currently valid for a Bar Stack, failing the check if none
+is.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a valid Bar item</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -412,6 +501,14 @@ it out.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">count</span><wbr><span class="parameters">(com.github.crittscott.somestacks.util.SlotAccess&nbsp;handler,
  net.minecraft.world.item.Item&nbsp;item)</span></div>
+<div class="block">Counts the items of <code>item</code> across every slot of <code>handler</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>handler</code> - the slots to count</dd>
+<dd><code>item</code> - the item to count</dd>
+<dt>Returns:</dt>
+<dd>the total count, zero if no slot holds it</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -420,6 +517,13 @@ it out.</div>
 <h3>occupied</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">occupied</span><wbr><span class="parameters">(com.github.crittscott.somestacks.util.SlotAccess&nbsp;handler)</span></div>
+<div class="block">Counts the non-empty slots of <code>handler</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>handler</code> - the slots to count</dd>
+<dt>Returns:</dt>
+<dd>the number of slots holding anything</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -432,6 +536,13 @@ it out.</div>
 <div class="block"><code>base</code> with only the named settings replaced. Each value has its setting's <code>ServerConfig.Setting.Kind</code> type (<code>Integer</code>, <code>Boolean</code>, or <code>List&lt;String&gt;</code>);
 naming settings rather than listing every record component keeps a swapped pair of same-typed
 values from compiling into the wrong policy.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>base</code> - the policy to start from</dd>
+<dd><code>changes</code> - the settings to replace, each mapped to its new value</dd>
+<dt>Returns:</dt>
+<dd>a new policy with those settings replaced</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -444,6 +555,11 @@ values from compiling into the wrong policy.</div>
 <div class="block">Runs <code>body</code> with the applied policy changed only by <code>changes</code>, then applies the
 previous policy again, including when <code>body</code> fails. The body runs synchronously on the
 server thread, so tests sharing the batch never observe the pinned policy.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>changes</code> - the settings to replace, each mapped to its new value</dd>
+<dd><code>body</code> - the work to run under the changed policy</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -461,6 +577,12 @@ leaves behind: contents a block holds and must keep handing back, which that sam
 refuse from a deposit today. Validity gates insertion only, so the stored side of that rule
 has to be set up without going through insertion. <code>StorageStackBE.setSlotIfChanged(int, StackKey.Piece)</code> takes the same route
 for the same reason.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>handler</code> - the block's item storage</dd>
+<dd><code>slot</code> - the slot index to write</dd>
+<dd><code>stack</code> - the stack to store there, replacing what the slot held</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -470,6 +592,12 @@ for the same reason.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.item.Item</span>&nbsp;<span class="element-name">sampleItem</span><wbr><span class="parameters">(com.github.crittscott.somestacks.util.BlockType&nbsp;type)</span></div>
 <div class="block">An item <code>type</code> admits, for a scenario that needs only some valid content.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>type</code> - the stack block type the item must suit</dd>
+<dt>Returns:</dt>
+<dd>an item that type accepts</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -483,6 +611,14 @@ for the same reason.</div>
 <div class="block">Items of <code>item</code> still held by the stack block at <code>absolutePos</code>. A position the
 block has removed itself from holds none, which is what a caller counting whether an
 operation conserved its contents wants to see.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>absolutePos</code> - the world position to read</dd>
+<dd><code>item</code> - the item to count</dd>
+<dt>Returns:</dt>
+<dd>the count held there, zero if no stack block is there</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -494,6 +630,14 @@ operation conserved its contents wants to see.</div>
  net.minecraft.core.BlockPos&nbsp;center,
  net.minecraft.world.item.Item&nbsp;item)</span></div>
 <div class="block">Items of <code>item</code> lying on the ground around <code>center</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>center</code> - the world position to search around, within two blocks</dd>
+<dd><code>item</code> - the item to count</dd>
+<dt>Returns:</dt>
+<dd>the total count of matching dropped items</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -505,6 +649,14 @@ operation conserved its contents wants to see.</div>
  net.minecraft.core.BlockPos&nbsp;bottom,
  net.minecraft.core.BlockPos&nbsp;top)</span></div>
 <div class="block">Item entities around the vertical span from <code>bottom</code> through <code>top</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>bottom</code> - one world-position corner of the span</dd>
+<dd><code>top</code> - the opposite world-position corner of the span</dd>
+<dt>Returns:</dt>
+<dd>the item entities within two blocks of the span, possibly empty</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -516,6 +668,13 @@ operation conserved its contents wants to see.</div>
  net.minecraft.core.BlockPos&nbsp;relative)</span></div>
 <div class="block">The comparator output at <code>relative</code>, read the way a comparator against it reads. Stack
 signals do not depend on the side a comparator reads from, so one side stands for all.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>relative</code> - the template-relative position to read</dd>
+<dt>Returns:</dt>
+<dd>the analog signal strength, 0 to 15</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -526,6 +685,11 @@ signals do not depend on the side a comparator reads from, so one side stands fo
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">putCowIn</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;relative)</span></div>
 <div class="block">Puts a living placement-blocking entity across the center of <code>relative</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>relative</code> - the template-relative position to obstruct</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -537,6 +701,12 @@ signals do not depend on the side a comparator reads from, so one side stands fo
  net.minecraft.core.BlockPos&nbsp;relative,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;action)</span></div>
 <div class="block">Runs <code>action</code> while <code>relative</code> lies outside the world border, then restores it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>relative</code> - the template-relative position to put outside the border</dd>
+<dd><code>action</code> - the work to run while it is outside</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -546,6 +716,12 @@ signals do not depend on the side a comparator reads from, so one side stands fo
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">check</span><wbr><span class="parameters">(boolean&nbsp;condition,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;message)</span></div>
+<div class="block">Fails the GameTest with <code>message</code> unless <code>condition</code> holds.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>condition</code> - the condition that must be true</dd>
+<dd><code>message</code> - the failure message</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -558,6 +734,13 @@ signals do not depend on the side a comparator reads from, so one side stands fo
  @Nullable
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;actual,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;message)</span></div>
+<div class="block">Fails the GameTest unless <code>expected</code> and <code>actual</code> are equal, reporting both.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>expected</code> - the expected value, possibly null</dd>
+<dd><code>actual</code> - the observed value, possibly null</dd>
+<dd><code>message</code> - the failure message, followed by both values</dd>
+</dl>
 </div>
 </section>
 </li>

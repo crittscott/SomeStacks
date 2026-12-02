@@ -212,6 +212,10 @@ the pile's deposit directly to pin which slot fills first, which a click cannot 
 by slot; <a href="#fullPileGrowsByOneBlock(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>fullPileGrowsByOneBlock(GameTestHelper, Function)</code></a> is the nearest real-click check. To reproduce
 in-game: leave a partial stack of one item in Storage, then deposit more of that item. The
 partial reaches its limit before any remainder appears in another cube.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -225,6 +229,12 @@ partial reaches its limit before any remainder appears in another cube.</div>
 <code>max_pile_height</code> at 2 or more, fill every slot in one Storage block, then
 modifier-click it in Storage mode holding one more allowed item. A second Storage block
 appears above and holds the item.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - creates the Survival fake player that acts, holding the given stack in
+    its main hand</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -239,6 +249,10 @@ in-game: put scattered dirt, plain stone, compatible and component-distinct ston
 damaged pickaxes in a Storage pile through automation, then let it settle. Dirt comes first
 and plain stone before the other stone; compatible items merge while distinct component or
 damage variants remain separate in stable order.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -251,6 +265,10 @@ damage variants remain separate in stable order.</div>
 own stack, leaving the stacks it read from untouched. No in-game form: this guards against
 two cells sharing one stack, which would make an edit to one cell change the other, and
 against resyncing cells that already hold what they should.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -263,6 +281,10 @@ against resyncing cells that already hold what they should.</div>
 and independent of the stack's count, and the total caps at full light. To reproduce in-game:
 deposit a full stack of glowstone into a Storage Stack in a dark room and read its light
 level with F3 (3); deposit five more full stacks of glowstone and read it again (15, not 18).</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -275,6 +297,12 @@ level with F3 (3); deposit five more full stacks of glowstone and read it again 
 <div class="block">Extraction schedules settlement instead of leaving a lasting gap. To reproduce in-game: store
 two different stacks, plain-click the first one out with an empty hand, and wait a moment.
 The remaining stack packs into the first Storage position.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - creates the Survival fake player that acts, holding the given stack in
+    its main hand</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -286,6 +314,10 @@ The remaining stack packs into the first Storage position.</div>
 <div class="block">Empty temporary piles disappear while permanent piles retain their blocks. To reproduce
 in-game: empty one ordinary Storage pile, then toggle another permanent with an empty hand in
 permanence mode and empty it. Only the permanent block remains.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -297,6 +329,10 @@ permanence mode and empty it. Only the permanent block remains.</div>
 <div class="block">Every block in a Storage pile reports the same whole-pile fill. To reproduce in-game: make a
 two-block pile, fill the lower block with full stacks and leave the upper empty, then place
 comparators against both blocks. Both report the half-full value.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -310,6 +346,10 @@ base, and republishes comparator output. To reproduce in-game: make a full one-b
 permanent pile with a comparator, place another Storage block beneath it, and wait. The
 joined pile stays permanent, moves contents downward, and the comparator changes to the
 two-block fill value.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -322,6 +362,10 @@ two-block fill value.</div>
 runs above and below. To reproduce in-game: put different items in each block of a
 three-block pile and break the middle block. Its items drop, while the other two blocks keep
 their own contents and settle independently.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -336,6 +380,10 @@ reserved value is what makes an emptiness circuit read a pile correctly.
 
 <p>To reproduce in-game: compare an empty Storage pile, the same pile with one item, and a
 full pile. Their comparator outputs are 0, at least 1, and 15 respectively.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -347,6 +395,10 @@ full pile. Their comparator outputs are 0, at least 1, and 15 respectively.</div
 <div class="block">To reproduce in-game: fill a Storage pile with mixed stack limits, save and reopen the world,
 then extract an item. Comparators match the contents immediately after loading and again
 after extraction, before the deferred settlement runs.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -359,6 +411,11 @@ after extraction, before the deferred settlement runs.</div>
 <div class="block">To reproduce in-game: use an item with max_stack_size=99, fill Storage by hand and through
 automation, then let it settle. Every slot holds at most 64 and a fully filled pile gives
 comparator strength 15. An item with a smaller maximum still uses that smaller capacity.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>automation</code> - builds the loader's automation view of a placed stack block entity</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -370,6 +427,10 @@ comparator strength 15. An item with a smaller maximum still uses that smaller c
 <div class="block">To reproduce in-game: load a preceding-release Storage block containing stacks above 64.
 Spare cubes take the excess. When every cube is occupied, excess remains saved in SetAside
 and returns after freeing its original cube and loading the block again.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>

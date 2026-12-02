@@ -101,12 +101,16 @@ loadScripts(document, 'script');</script>
 <main role="main">
 <!-- ======== START OF CLASS DATA ======== -->
 <div class="header">
-<h1 title="Class StackRun" class="title">Class StackRun&lt;<span id="type-param-BE">BE extends <a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></span>&gt;</h1>
+<h1 title="Class StackRun" class="title">Class StackRun&lt;BE extends <a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a>&gt;</h1>
 </div>
 <div class="inheritance" title="Inheritance Tree"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">java.lang.Object</a>
 <div class="inheritance">com.github.crittscott.somestacks.block.StackRun&lt;BE&gt;</div>
 </div>
 <section class="class-description" id="class-description">
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="type-param-BE"><code>BE</code> - the block entity type of every member block in the run</span></dd>
+</dl>
 <dl class="notes">
 <dt>All Implemented Interfaces:</dt>
 <dd><code><a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a></code></dd>
@@ -155,10 +159,15 @@ settlement, and collapse rules, and what a grown block must hold clear.</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="#type-param-BE" title="type parameter in StackRun">BE</a>&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#blocks" class="member-name-link">blocks</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The run's member block entities, ordered bottom to top; growth appends and trimming removes
+from the top.</div>
+</div>
 <div class="col-first odd-row-color"><code>protected final net.minecraft.server.level.ServerLevel</code></div>
 <div class="col-second odd-row-color"><code><a href="#level" class="member-name-link">level</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The server level the run's blocks are in.</div>
+</div>
 </div>
 </section>
 </li>
@@ -359,6 +368,7 @@ invalidation.</div>
 <h3>level</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">net.minecraft.server.level.ServerLevel</span>&nbsp;<span class="element-name">level</span></div>
+<div class="block">The server level the run's blocks are in.</div>
 </div>
 </section>
 </li>
@@ -367,6 +377,8 @@ invalidation.</div>
 <h3>blocks</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="#type-param-BE" title="type parameter in StackRun">BE</a> extends <a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a>&gt;</span>&nbsp;<span class="element-name">blocks</span></div>
+<div class="block">The run's member block entities, ordered bottom to top; growth appends and trimming removes
+from the top.</div>
 </div>
 </section>
 </li>
@@ -387,6 +399,14 @@ invalidation.</div>
  int&nbsp;slotsPerBlock,
  <a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;type)</span></div>
 <div class="block">Creates a server-only run over a nonempty bottom-to-top list of same-type block entities.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the server level holding the blocks</dd>
+<dd><code>blocks</code> - the run's member block entities, bottom first; the run keeps and mutates this
+    list</dd>
+<dd><code>slotsPerBlock</code> - the number of storage slots each member block holds</dd>
+<dd><code>type</code> - the stack type of every member block</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -404,6 +424,10 @@ invalidation.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="#type-param-BE" title="type parameter in StackRun">BE</a>&gt;.<a href="StackRun.GrowthQuery.html" title="class in com.github.crittscott.somestacks.block">GrowthQuery</a></span>&nbsp;<span class="element-name">growthQuery</span>()</div>
 <div class="block">Coalesces automation permission queries without caching collision or staged support.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a query scope the caller must close; nested scopes share the outermost one's answer</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -418,6 +442,12 @@ independent of the new block's shape can tell: the height limit, the type's enab
 height, replaceability, and <a href="../server/WorldEdits.html#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)"><code>WorldEdits.mayPlace(ServerPlayer, ServerLevel, BlockPos, Direction)</code></a> for the space above, checked against
 <code>actor</code> or, when null, the automation identity. Player authority is always queried
 afresh; automation's is shared within one <code><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="#type-param-BE" title="type parameter in StackRun">BE</a> extends <a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a>&gt;.<a href="StackRun.GrowthQuery.html" title="class in com.github.crittscott.somestacks.block">GrowthQuery</a></code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>actor</code> - the player growing the run, or null for automation</dd>
+<dt>Returns:</dt>
+<dd>true when nothing checked so far refuses a block above the current top</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -430,6 +460,16 @@ afresh; automation's is shared within one <code><a href="StackRun.html" title="c
  net.minecraft.core.BlockPos&nbsp;pos,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;BE&gt;&nbsp;blockEntityClass)</span></div>
 <div class="block">Walks the maximal run containing <code>pos</code>, from its bottom block upward.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="resolveBlocks(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,java.lang.Class)-type-param-BE"><code>BE</code> - the member block entity type</span></dd>
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level to walk</dd>
+<dd><code>pos</code> - a position in the run; it must hold a member</dd>
+<dd><code>blockEntityClass</code> - the block entity class that marks a member</dd>
+<dt>Returns:</dt>
+<dd>a new mutable list of the members, bottom first</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -441,6 +481,12 @@ afresh; automation's is shared within one <code><a href="StackRun.html" title="c
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.Block&nbsp;block)</span></div>
 <div class="block">Invalidates every cached same-type run a structural change at the position could alter.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level that changed</dd>
+<dd><code>pos</code> - the position whose block was placed, removed, or replaced</dd>
+<dd><code>block</code> - the stack block whose runs are invalidated</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -455,6 +501,15 @@ afresh; automation's is shared within one <code><a href="StackRun.html" title="c
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;<a href="#type-param-BE" title="type parameter in StackRun">BE</a>&gt;&nbsp;entityClass)</span></div>
 <div class="block">Installs checked headroom, or returns null when the placement is refused; subclasses retain
 collision rules and batching policy.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>actor</code> - the player growing the run, or null for automation</dd>
+<dd><code>finalCollision</code> - the collision shape the new block will have once filled, which must be
+    clear of entities</dd>
+<dd><code>entityClass</code> - the member block entity class, used to cast the placed block's entity</dd>
+<dt>Returns:</dt>
+<dd>the new top block entity, already appended to the run, or null when refused</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -466,6 +521,11 @@ collision rules and batching policy.</div>
  net.minecraft.server.level.ServerPlayer&nbsp;actor,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Predicate.html" title="class or interface in java.util.function" class="external-link">Predicate</a>&lt;<a href="#type-param-BE" title="type parameter in StackRun">BE</a>&gt;&nbsp;keep)</span></div>
 <div class="block">Removes only empty top blocks, stopping at a kept block or a permission refusal.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>actor</code> - the player whose removal checks apply, or null for automation</dd>
+<dd><code>keep</code> - tests an empty top block that must stay</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -479,6 +539,14 @@ collision rules and batching policy.</div>
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/BiFunction.html" title="class or interface in java.util.function" class="external-link">BiFunction</a>&lt;net.minecraft.world.level.Level, net.minecraft.core.BlockPos, R&gt;&nbsp;resolver)</span></div>
 <div class="block">Resolves and schedules a run's deferred pass; a null resolution, including client use, does
 nothing.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="markDirtyAt(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)-type-param-R"><code>R</code> - the run type the resolver returns</span></dd>
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level holding the position</dd>
+<dd><code>pos</code> - a position in the run</dd>
+<dd><code>resolver</code> - resolves the run at a position, or returns null</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -492,6 +560,14 @@ nothing.</div>
 <div class="block">Publishes comparator changes for runs at and beside a structural edit after cache
 invalidation. Null resolutions are ignored; this does not publish inventories or settle
 Storage.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="publishAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)-type-param-R"><code>R</code> - the run type the resolver returns</span></dd>
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level that changed</dd>
+<dd><code>pos</code> - the position of the structural edit</dd>
+<dd><code>resolver</code> - resolves the run at a position, or returns null</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -506,6 +582,14 @@ Storage.</div>
 form, counting the runs both below and above it, must fit the configured maximum. Testing the
 whole resulting column rather than one neighboring run is what stops a block placed into the
 gap between two runs from joining them into an over-tall one.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level to check</dd>
+<dd><code>pos</code> - the position the new block would occupy</dd>
+<dd><code>type</code> - the stack type of the new block</dd>
+<dt>Returns:</dt>
+<dd>true when the resulting column would not exceed the configured maximum height</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -515,6 +599,10 @@ gap between two runs from joining them into an over-tall one.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="#type-param-BE" title="type parameter in StackRun">BE</a></span>&nbsp;<span class="element-name">baseBlockEntity</span>()</div>
 <div class="block">The member that owns the loader's shared transaction journal.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the bottom block entity of the run</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -524,6 +612,10 @@ gap between two runs from joining them into an over-tall one.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">net.minecraft.core.BlockPos</span>&nbsp;<span class="element-name">basePos</span>()</div>
 <div class="block">Bottom block position of this resolved run.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the position of the bottom member</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -533,6 +625,10 @@ gap between two runs from joining them into an over-tall one.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">net.minecraft.core.BlockPos</span>&nbsp;<span class="element-name">topPos</span>()</div>
 <div class="block">Top existing block position, excluding advertised headroom.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the position of the top member</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -542,6 +638,10 @@ gap between two runs from joining them into an over-tall one.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">height</span>()</div>
 <div class="block">Number of existing blocks in this resolved run.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the member count</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -551,6 +651,10 @@ gap between two runs from joining them into an over-tall one.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">totalSlots</span>()</div>
 <div class="block">Existing slot count; valid stored flat slots satisfy <code>0 &lt;= slot &lt; totalSlots()</code>.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the number of slots in existing blocks, excluding headroom</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -566,6 +670,8 @@ currently possible.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackRunItemAccess.html#advertisedSlots()">advertisedSlots</a></code>&nbsp;in interface&nbsp;<code><a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a></code></dd>
+<dt>Returns:</dt>
+<dd>the number of advertised positions, headroom included</dd>
 </dl>
 </div>
 </section>
@@ -581,6 +687,10 @@ caller must not modify it.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="StackRunItemAccess.html#getSlot(int)">getSlot</a></code>&nbsp;in interface&nbsp;<code><a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the run position, numbered from the bottom block upward</dd>
+<dt>Returns:</dt>
+<dd>the live stored stack, or <code>ItemStack.EMPTY</code> for headroom or an invalid position</dd>
 </dl>
 </div>
 </section>
@@ -591,6 +701,12 @@ caller must not modify it.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="#type-param-BE" title="type parameter in StackRun">BE</a></span>&nbsp;<span class="element-name">blockOf</span><wbr><span class="parameters">(int&nbsp;flatSlot)</span></div>
 <div class="block">Owning block for a validated stored flat slot; headroom and invalid indices are not accepted.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>flatSlot</code> - a run-wide slot index below <a href="#totalSlots()"><code>totalSlots()</code></a></dd>
+<dt>Returns:</dt>
+<dd>the member block entity holding that slot</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -600,6 +716,12 @@ caller must not modify it.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="../util/StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a></span>&nbsp;<span class="element-name">handlerOf</span><wbr><span class="parameters">(int&nbsp;flatSlot)</span></div>
 <div class="block">Mutable local storage for a validated stored flat slot.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>flatSlot</code> - a run-wide slot index below <a href="#totalSlots()"><code>totalSlots()</code></a></dd>
+<dt>Returns:</dt>
+<dd>the storage of the member holding that slot</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -609,6 +731,12 @@ caller must not modify it.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">localSlot</span><wbr><span class="parameters">(int&nbsp;flatSlot)</span></div>
 <div class="block">Local index for a validated stored flat slot, with blocks ordered from the base upward.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>flatSlot</code> - a run-wide slot index below <a href="#totalSlots()"><code>totalSlots()</code></a></dd>
+<dt>Returns:</dt>
+<dd>the slot index within the owning member's storage</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -618,6 +746,10 @@ caller must not modify it.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">fillLevel</span>()</div>
 <div class="block">Whole-run fill computed from each block's maintained local contribution.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the fill fraction from 0.0 for empty to 1.0 for full; 0.0 for a run with no blocks</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -627,6 +759,10 @@ caller must not modify it.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">comparatorSignal</span>()</div>
 <div class="block">Vanilla-style run-wide comparator strength: zero when empty, otherwise floor(fill * 14) + 1.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the signal strength, 0 to 15</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -650,6 +786,10 @@ occurs.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">publishPendingBlocks</span>()</div>
 <div class="block">Publishes changed local contents and derived light, returning whether anything changed.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true when at least one member had pending changes to publish</dd>
+</dl>
 </div>
 </section>
 </li>

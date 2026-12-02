@@ -25,6 +25,7 @@ import java.util.function.Function;
  * adapter-specific tests. Everything loader-neutral lives in {@link GameTestScaffold}.
  */
 public final class FabricGameTestSupport {
+    /** The namespaced structure template every Fabric GameTest in this mod runs in. */
     public static final String TEMPLATE = "somestacks:somestacks_empty";
 
     private FabricGameTestSupport() {}
@@ -32,6 +33,9 @@ public final class FabricGameTestSupport {
     /**
      * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s registered Transfer API
      * storage, as a hopper or pipe reaches it; each call runs in its own outer transaction.
+     *
+     * @param blockEntity the placed stack block entity whose storage is wrapped
+     * @return an automation view backed by the storage found through the Transfer API
      */
     public static GameTestScaffold.Automation automation(BlockEntity blockEntity) {
         SlottedStorage<ItemVariant> storage = storage(blockEntity);
@@ -61,6 +65,10 @@ public final class FabricGameTestSupport {
     /**
      * The registered whole-run storage for {@code blockEntity}, queried the way an external
      * automation caller would: through {@link ItemStorage#SIDED}, not the block entity directly.
+     * The test fails if no slotted storage is registered there.
+     *
+     * @param blockEntity the placed block entity, which must be in a server level
+     * @return the slotted storage the sideless query finds at the block entity's position
      */
     @SuppressWarnings("unchecked")
     public static SlottedStorage<ItemVariant> storage(BlockEntity blockEntity) {
@@ -85,6 +93,12 @@ public final class FabricGameTestSupport {
     /**
      * Inserts {@code stack} into {@code slot} in one outer transaction: returns the remainder left
      * over, and a {@code simulate} transaction is opened and never committed.
+     *
+     * @param storage the storage to insert into
+     * @param slot the slot index to insert at
+     * @param stack the stack offered; it is not modified
+     * @param simulate whether to leave the transaction uncommitted
+     * @return a copy of {@code stack} shrunk by the amount accepted; empty if all was accepted
      */
     public static ItemStack insertAt(
             SlottedStorage<ItemVariant> storage, int slot, ItemStack stack, boolean simulate) {
@@ -105,6 +119,12 @@ public final class FabricGameTestSupport {
     /**
      * Extracts up to {@code amount} from {@code slot} in one outer transaction, committed unless
      * {@code simulate}.
+     *
+     * @param storage the storage to extract from
+     * @param slot the slot index to extract from
+     * @param amount the most items to extract
+     * @param simulate whether to leave the transaction uncommitted
+     * @return the items extracted, of the slot's current resource; empty if none
      */
     public static ItemStack extractAt(
             SlottedStorage<ItemVariant> storage, int slot, int amount, boolean simulate) {
@@ -120,11 +140,25 @@ public final class FabricGameTestSupport {
         return resource.toStack((int) extracted);
     }
 
+    /**
+     * Reads what one slot holds without changing it.
+     *
+     * @param storage the storage to read
+     * @param slot the slot index to read
+     * @return a new stack of the slot's resource and amount; empty if the slot is empty
+     */
     public static ItemStack stackAt(SlottedStorage<ItemVariant> storage, int slot) {
         SingleSlotStorage<ItemVariant> slotStorage = storage.getSlot(slot);
         return slotStorage.getResource().toStack((int) slotStorage.getAmount());
     }
 
+    /**
+     * Totals how many of one item the storage holds across all its slots.
+     *
+     * @param storage the storage to read
+     * @param item the item to count
+     * @return the summed count of {@code item} over every slot
+     */
     public static int count(SlottedStorage<ItemVariant> storage, Item item) {
         int total = 0;
         for (int slot = 0; slot < storage.getSlotCount(); slot++) {
@@ -139,6 +173,10 @@ public final class FabricGameTestSupport {
     /**
      * A fake-player factory that puts the player in Survival and resets the main hand for each
      * shared check.
+     *
+     * @param helper the GameTest helper whose level the fake player belongs to
+     * @return a function that takes the main-hand stack and returns the level's shared fake player
+     *     prepared with it
      */
     public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

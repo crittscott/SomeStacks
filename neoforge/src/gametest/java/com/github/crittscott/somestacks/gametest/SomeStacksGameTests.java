@@ -11,7 +11,9 @@ import java.util.function.Consumer;
 /** Development-only test functions; datapack test instances supply their structure and timing. */
 @Mod(SomeStacksGameTests.MOD_ID)
 public final class SomeStacksGameTests {
+    /** The test mod's id, under which NeoForge loads this development-only mod. */
     public static final String MOD_ID = "somestacks_gametest";
+
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS =
             DeferredRegister.create(BuiltInRegistries.TEST_FUNCTION, "somestacks");
 
@@ -492,6 +494,11 @@ public final class SomeStacksGameTests {
                 () -> StoragePileGameTests::storedLightIsPerOccupiedSlotAndCapped);
     }
 
+    /**
+     * Mod constructor NeoForge calls on loading the test mod; registers the test functions.
+     *
+     * @param modBus the test mod's event bus
+     */
     public SomeStacksGameTests(IEventBus modBus) {
         TEST_FUNCTIONS.register(modBus);
     }

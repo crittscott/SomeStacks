@@ -66,9 +66,13 @@ loadScripts(document, 'script');</script>
 <main role="main">
 <!-- ======== START OF CLASS DATA ======== -->
 <div class="header">
-<h1 title="Interface ClientRenderCommands.Feedback" class="title">Interface ClientRenderCommands.Feedback&lt;<span id="type-param-S">S</span>&gt;</h1>
+<h1 title="Interface ClientRenderCommands.Feedback" class="title">Interface ClientRenderCommands.Feedback&lt;S&gt;</h1>
 </div>
 <section class="class-description" id="class-description">
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="type-param-S"><code>S</code> - the client command source type</span></dd>
+</dl>
 <dl class="notes">
 <dt>Enclosing class:</dt>
 <dd><code><a href="ClientRenderCommands.html" title="class in com.github.crittscott.somestacks.client">ClientRenderCommands</a></code></dd>
@@ -76,6 +80,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public static interface </span><span class="element-name type-name-label">ClientRenderCommands.Feedback&lt;S&gt;</span></div>
+<div class="block">Sends command results to the source in the loader's own way.</div>
 </div>
 </section>
 <section class="summary">
@@ -94,11 +99,15 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#failure(S,net.minecraft.network.chat.Component)" class="member-name-link">failure</a><wbr>(<a href="#type-param-S" title="type parameter in ClientRenderCommands.Feedback">S</a>&nbsp;source,
  net.minecraft.network.chat.Component&nbsp;message)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Reports why the command failed.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#success(S,net.minecraft.network.chat.Component)" class="member-name-link">success</a><wbr>(<a href="#type-param-S" title="type parameter in ClientRenderCommands.Feedback">S</a>&nbsp;source,
  net.minecraft.network.chat.Component&nbsp;message)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Reports a success or progress line.</div>
+</div>
 </div>
 </div>
 </div>
@@ -119,6 +128,12 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">success</span><wbr><span class="parameters">(<a href="#type-param-S" title="type parameter in ClientRenderCommands.Feedback">S</a>&nbsp;source,
  net.minecraft.network.chat.Component&nbsp;message)</span></div>
+<div class="block">Reports a success or progress line.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>source</code> - the source that ran the command</dd>
+<dd><code>message</code> - the message to show</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -128,6 +143,12 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">failure</span><wbr><span class="parameters">(<a href="#type-param-S" title="type parameter in ClientRenderCommands.Feedback">S</a>&nbsp;source,
  net.minecraft.network.chat.Component&nbsp;message)</span></div>
+<div class="block">Reports why the command failed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>source</code> - the source that ran the command</dd>
+<dd><code>message</code> - the message to show</dd>
+</dl>
 </div>
 </section>
 </li>

@@ -33,12 +33,19 @@ import java.util.Set;
 public final class NeoForgeRegistry {
     private NeoForgeRegistry() {}
 
+    /** The deferred register for the mod's blocks. */
     public static final DeferredRegister.Blocks BLOCKS =
             DeferredRegister.createBlocks(SomeStacksCommon.MODID);
+
+    /** The deferred register for the mod's block entity types. */
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, SomeStacksCommon.MODID);
+
+    /** The deferred register for the mod's sounds, one per {@link CommonRegistry.Sound}. */
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(Registries.SOUND_EVENT, SomeStacksCommon.MODID);
+
+    /** The deferred register for the mod's data attachment types. */
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(
                     NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SomeStacksCommon.MODID);
@@ -57,6 +64,7 @@ public final class NeoForgeRegistry {
 
     // NeoForge for Minecraft 26.1.1 still provides this overload, and the shared StackBlock factory
     // supplies the finished properties it takes.
+    /** The Bar Stack block, registered under {@link CommonRegistry#BAR_STACK_BLOCK}. */
     @SuppressWarnings("removal")
     public static final DeferredBlock<BarStackBlock> BAR_STACK_BLOCK =
             BLOCKS.registerBlock(
@@ -66,6 +74,7 @@ public final class NeoForgeRegistry {
 
     // NeoForge for Minecraft 26.1.1 still provides this overload, and the shared StackBlock factory
     // supplies the finished properties it takes.
+    /** The Singles Stack block, registered under {@link CommonRegistry#SINGLES_STACK_BLOCK}. */
     @SuppressWarnings("removal")
     public static final DeferredBlock<SinglesStackBlock> SINGLES_STACK_BLOCK =
             BLOCKS.registerBlock(
@@ -75,6 +84,7 @@ public final class NeoForgeRegistry {
 
     // NeoForge for Minecraft 26.1.1 still provides this overload, and the shared StackBlock factory
     // supplies the finished properties it takes.
+    /** The Storage Stack block, registered under {@link CommonRegistry#STORAGE_STACK_BLOCK}. */
     @SuppressWarnings("removal")
     public static final DeferredBlock<StorageStackBlock> STORAGE_STACK_BLOCK =
             BLOCKS.registerBlock(
@@ -82,6 +92,10 @@ public final class NeoForgeRegistry {
                     StorageStackBlock::new,
                     StackBlock.storageProperties());
 
+    /**
+     * The Bar Stack block entity type, registered under {@link CommonRegistry#BAR_STACK_BE} and
+     * creating the NeoForge Bar block entity for {@link #BAR_STACK_BLOCK}.
+     */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BarStackBE>>
             BAR_STACK_BE =
                     BLOCK_ENTITIES.register(
@@ -91,6 +105,10 @@ public final class NeoForgeRegistry {
                                             NeoForgeStackBlockEntities.Bar::new,
                                             Set.of(BAR_STACK_BLOCK.get())));
 
+    /**
+     * The Singles Stack block entity type, registered under {@link CommonRegistry#SINGLES_STACK_BE}
+     * and creating the NeoForge Singles block entity for {@link #SINGLES_STACK_BLOCK}.
+     */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SinglesStackBE>>
             SINGLES_STACK_BE =
                     BLOCK_ENTITIES.register(
@@ -100,6 +118,10 @@ public final class NeoForgeRegistry {
                                             NeoForgeStackBlockEntities.Singles::new,
                                             Set.of(SINGLES_STACK_BLOCK.get())));
 
+    /**
+     * The Storage Stack block entity type, registered under {@link CommonRegistry#STORAGE_STACK_BE}
+     * and creating the NeoForge Storage block entity for {@link #STORAGE_STACK_BLOCK}.
+     */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StorageStackBE>>
             STORAGE_STACK_BE =
                     BLOCK_ENTITIES.register(
@@ -112,6 +134,8 @@ public final class NeoForgeRegistry {
     /**
      * Subscribes the deferred registers, every declared sound, and the capability registration to
      * the mod bus. Runs once from the mod constructor.
+     *
+     * @param modBus the mod's event bus
      */
     public static void init(IEventBus modBus) {
         BLOCKS.register(modBus);

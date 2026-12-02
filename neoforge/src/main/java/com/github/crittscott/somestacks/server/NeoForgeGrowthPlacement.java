@@ -15,6 +15,10 @@ import javax.annotation.Nullable;
 
 /**
  * A placement accepted by protection, with world publication deferred to a transfer root commit.
+ *
+ * @param level the level the block grows into
+ * @param pos the position the block grows into
+ * @param state the block state as the level set it during the accepted tentative placement
  */
 public record NeoForgeGrowthPlacement(ServerLevel level, BlockPos pos, BlockState state) {
     private static final int UPDATE_RECURSION_LIMIT = 512;
@@ -22,6 +26,11 @@ public record NeoForgeGrowthPlacement(ServerLevel level, BlockPos pos, BlockStat
     /**
      * Consults the native placement event against a tentative block, then restores it silently;
      * null when a snapshot capture or restore is already under way, or the placement is refused.
+     *
+     * @param level the level growth would place into
+     * @param pos the position growth would place at
+     * @param state the block state growth would place
+     * @return the accepted placement, or null as described above
      */
     @Nullable
     public static NeoForgeGrowthPlacement prepare(
@@ -47,6 +56,10 @@ public record NeoForgeGrowthPlacement(ServerLevel level, BlockPos pos, BlockStat
 
     /**
      * Installs the accepted block without sending updates; the caller fills it before publication.
+     *
+     * @return the block snapshots captured while installing, to pass to {@link #publish}
+     * @throws IllegalStateException if the level refuses to set the block; the capture is restored
+     *     first
      */
     public List<BlockSnapshot> install() {
         List<BlockSnapshot> snapshots = new ArrayList<>();
@@ -58,7 +71,11 @@ public record NeoForgeGrowthPlacement(ServerLevel level, BlockPos pos, BlockStat
         return snapshots;
     }
 
-    /** Publishes only after all committed inventory changes have been applied. */
+    /**
+     * Publishes only after all committed inventory changes have been applied.
+     *
+     * @param snapshots the snapshots {@link #install} returned for this placement
+     */
     public void publish(List<BlockSnapshot> snapshots) {
         publishSnapshots(level, snapshots);
         WorldEdits.completePlacement(WorldEdits.automationActor(level), level, pos);

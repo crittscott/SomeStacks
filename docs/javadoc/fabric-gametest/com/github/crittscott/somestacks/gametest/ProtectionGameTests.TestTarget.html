@@ -84,6 +84,11 @@ loadScripts(document, 'script');</script>
 </div>
 <section class="class-description" id="class-description">
 <dl class="notes">
+<dt>Record Components:</dt>
+<dd><code><span id="param-level">level</span></code> - the level the block is in</dd>
+<dd><code><span id="param-pos">pos</span></code> - the block's absolute position</dd>
+</dl>
+<dl class="notes">
 <dt>Enclosing class:</dt>
 <dd><code><a href="ProtectionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">ProtectionGameTests</a></code></dd>
 </dl>
@@ -91,6 +96,8 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">static record </span><span class="element-name type-name-label">ProtectionGameTests.TestTarget</span>(net.minecraft.world.level.Level&nbsp;level, net.minecraft.core.BlockPos&nbsp;pos)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
+<div class="block">A block in a specific level: the key under which a test arms a protection listener's refusal,
+denial, or removal probe for that one position.</div>
 </div>
 </section>
 <section class="summary">
@@ -135,12 +142,12 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.Level</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#level()" class="member-name-link">level</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>level</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-level"><code>level</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.core.BlockPos</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#pos()" class="member-name-link">pos</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>pos</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-pos"><code>pos</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
@@ -173,8 +180,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Creates an instance of a <code>TestTarget</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>level</code> - the value for the <code>level</code> record component</dd>
-<dd><code>pos</code> - the value for the <code>pos</code> record component</dd>
+<dd><code>level</code> - the value for the <a href="#param-level"><code>level</code></a> record component</dd>
+<dd><code>pos</code> - the value for the <a href="#param-pos"><code>pos</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -239,10 +246,10 @@ loadScripts(document, 'script');</script>
 <h3>level</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.level.Level</span>&nbsp;<span class="element-name">level</span>()</div>
-<div class="block">Returns the value of the <code>level</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-level"><code>level</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>level</code> record component</dd>
+<dd>the value of the <a href="#param-level"><code>level</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -252,10 +259,10 @@ loadScripts(document, 'script');</script>
 <h3>pos</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.core.BlockPos</span>&nbsp;<span class="element-name">pos</span>()</div>
-<div class="block">Returns the value of the <code>pos</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-pos"><code>pos</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>pos</code> record component</dd>
+<dd>the value of the <a href="#param-pos"><code>pos</code></a> record component</dd>
 </dl>
 </div>
 </section>

@@ -17,6 +17,11 @@ public final class FabricServerConfig implements ServerConfig.Backend {
     @SuppressWarnings("NullAway.Init")
     private Path file;
 
+    /**
+     * Creates the backend for one config directory.
+     *
+     * @param configDirectory the directory that holds the instance-wide policy file
+     */
     public FabricServerConfig(Path configDirectory) {
         this.configDirectory = configDirectory;
     }

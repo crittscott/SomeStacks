@@ -129,7 +129,10 @@ differently.</div>
 </div>
 <div class="col-first even-row-color"><code>static final <a href="CubeGrid.html" title="class in com.github.crittscott.somestacks.util">CubeGrid</a></code></div>
 <div class="col-second even-row-color"><code><a href="#GRID" class="member-name-link">GRID</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The 4 x 4 x 4 cell grid with cells <a href="#CELL_PIXELS"><code>CELL_PIXELS</code></a> wide starting at pixels 0, 4, 8, and
+12 on each axis.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final int</code></div>
 <div class="col-second odd-row-color"><code><a href="#GRID_EDGE" class="member-name-link">GRID_EDGE</a></code></div>
 <div class="col-last odd-row-color">
@@ -276,6 +279,8 @@ boundary even when adjacent blocks have different rotations.</div>
 <h3>GRID</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="CubeGrid.html" title="class in com.github.crittscott.somestacks.util">CubeGrid</a></span>&nbsp;<span class="element-name">GRID</span></div>
+<div class="block">The 4 x 4 x 4 cell grid with cells <a href="#CELL_PIXELS"><code>CELL_PIXELS</code></a> wide starting at pixels 0, 4, 8, and
+12 on each axis.</div>
 </div>
 </section>
 </li>
@@ -343,6 +348,14 @@ boundary even when adjacent blocks have different rotations.</div>
 slots are still empty, only the bottom layer can be supported. It is grounded when there is
 no Singles Stack below; otherwise its visual column must be occupied in <code>seamBelow</code>.
 New blocks are unrotated, so <code>index</code> is already in the visual frame.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the slot index in the prospective block</dd>
+<dd><code>seamBelow</code> - the lower Singles Stack's top-layer occupancy indexed by visual column, or
+    null when no Singles Stack is below</dd>
+<dt>Returns:</dt>
+<dd>true when an item at <code>index</code> would be supported</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -359,6 +372,16 @@ New blocks are unrotated, so <code>index</code> is already in the visual frame.<
 storage column. The bottom layer consults <code>seamBelow</code>, the top-layer occupancy of the
 Singles Stack underneath. A null seam means there is no Singles Stack below, so the bottom
 layer is grounded.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the slot index of the cell</dd>
+<dd><code>handler</code> - the block's live slots, read for occupancy</dd>
+<dd><code>blockRotation</code> - the block's rotation in quarter turns</dd>
+<dd><code>seamBelow</code> - the lower Singles Stack's top-layer occupancy indexed by visual column, or
+    null when no Singles Stack is below</dd>
+<dt>Returns:</dt>
+<dd>true when the cell has support</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -372,6 +395,16 @@ layer is grounded.</div>
  @Nullable
  boolean[]&nbsp;seamBelow)</span></div>
 <div class="block">Evaluates live or proposed local occupancy using the same visual seam rule.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the slot index of the cell</dd>
+<dd><code>occupied</code> - tests whether a local slot index is occupied</dd>
+<dd><code>blockRotation</code> - the block's rotation in quarter turns</dd>
+<dd><code>seamBelow</code> - the lower Singles Stack's top-layer occupancy indexed by visual column, or
+    null when no Singles Stack is below</dd>
+<dt>Returns:</dt>
+<dd>true when the cell has support</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -385,6 +418,16 @@ layer is grounded.</div>
  @Nullable
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a>&nbsp;seamBelow)</span></div>
 <div class="block">Support from local slots and the lower block's top layer expressed in visual columns.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the slot index of the cell</dd>
+<dd><code>occupied</code> - tests whether a local slot index is occupied</dd>
+<dd><code>blockRotation</code> - the block's rotation in quarter turns</dd>
+<dd><code>seamBelow</code> - tests whether a visual column of the lower Singles Stack's top layer is
+    occupied, or null when no Singles Stack is below</dd>
+<dt>Returns:</dt>
+<dd>true when the cell has support</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -397,6 +440,15 @@ layer is grounded.</div>
  @Nullable
  boolean[]&nbsp;seamBelow)</span></div>
 <div class="block">Whether the top layer beneath a block occupies the visual column containing <code>index</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - a slot index in the upper block, in any layer</dd>
+<dd><code>blockRotation</code> - the block's rotation in quarter turns</dd>
+<dd><code>seamBelow</code> - the lower Singles Stack's top-layer occupancy indexed by visual column, or
+    null when no Singles Stack is below</dd>
+<dt>Returns:</dt>
+<dd>true when the seam occupies that column; false when there is no seam</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -407,6 +459,13 @@ layer is grounded.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">shapeFor</span><wbr><span class="parameters">(int&nbsp;storageIndex,
  int&nbsp;blockRotation)</span></div>
 <div class="block">Returns the block-local collision shape of one stored cell.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storageIndex</code> - the slot index of the cell</dd>
+<dd><code>blockRotation</code> - the block's rotation in quarter turns</dd>
+<dt>Returns:</dt>
+<dd>the cell's shape in block-local coordinates</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -418,6 +477,13 @@ layer is grounded.</div>
  int&nbsp;blockRotation)</span></div>
 <div class="block">The storage column a visual column occupies under a block rotation, the inverse of <a href="#visualColumnFromStorage(int,int)"><code>visualColumnFromStorage(int, int)</code></a>. The four rotations form a cycle, so the inverse of <code>r</code> is
 its normalized inverse.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>visualColumn</code> - the column index in the visual frame, 0 to <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> - 1</dd>
+<dd><code>blockRotation</code> - the block's rotation in quarter turns</dd>
+<dt>Returns:</dt>
+<dd>the storage column index</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -429,6 +495,14 @@ its normalized inverse.</div>
  int&nbsp;blockRotation)</span></div>
 <div class="block">Returns top-layer occupancy in visual columns, the coordinate system shared across a block
 boundary even when adjacent blocks have different rotations.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>handler</code> - the block's live slots</dd>
+<dd><code>blockRotation</code> - the block's rotation in quarter turns</dd>
+<dt>Returns:</dt>
+<dd>a new array of <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> flags, true where the visual column's top cell is
+    occupied</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -440,6 +514,13 @@ boundary even when adjacent blocks have different rotations.</div>
  int&nbsp;blockRotation)</span></div>
 <div class="block">The visual column a storage column occupies under a block rotation. Rotation permutes x and z
 but never y, so columns always map to columns and only their horizontal identity moves.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storageColumn</code> - the column index in storage, 0 to <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> - 1</dd>
+<dd><code>blockRotation</code> - the block's rotation in quarter turns</dd>
+<dt>Returns:</dt>
+<dd>the visual column index</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -449,6 +530,12 @@ but never y, so columns always map to columns and only their horizontal identity
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">columnFromIndex</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
 <div class="block">The storage column of a slot, the identity a vertical shift works along.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the slot index</dd>
+<dt>Returns:</dt>
+<dd>the storage column index, 0 to <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> - 1</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -459,6 +546,13 @@ but never y, so columns always map to columns and only their horizontal identity
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">indexFromColumn</span><wbr><span class="parameters">(int&nbsp;storageColumn,
  int&nbsp;y)</span></div>
 <div class="block">The slot holding the cell at <code>y</code> in a storage column.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storageColumn</code> - the storage column index</dd>
+<dd><code>y</code> - the layer, 0 at the bottom</dd>
+<dt>Returns:</dt>
+<dd>the slot index</dd>
+</dl>
 </div>
 </section>
 </li>

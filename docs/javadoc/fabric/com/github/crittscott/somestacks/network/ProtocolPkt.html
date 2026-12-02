@@ -124,13 +124,19 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final <a href="ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a></code></div>
 <div class="col-second even-row-color"><code><a href="#INSTANCE" class="member-name-link">INSTANCE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The one instance; the payload carries no data.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.network.codec.StreamCodec<wbr>&lt;net.minecraft.network.FriendlyByteBuf, <a href="ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a>&gt;</code></div>
 <div class="col-second odd-row-color"><code><a href="#STREAM_CODEC" class="member-name-link">STREAM_CODEC</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Encodes nothing and decodes to <a href="#INSTANCE"><code>INSTANCE</code></a>.</div>
+</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<wbr>&lt;<a href="ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a>&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#TYPE" class="member-name-link">TYPE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The payload type, whose identifier embeds the mod's protocol version.</div>
+</div>
 </div>
 </section>
 </li>
@@ -200,6 +206,7 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <h3>INSTANCE</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a></span>&nbsp;<span class="element-name">INSTANCE</span></div>
+<div class="block">The one instance; the payload carries no data.</div>
 </div>
 </section>
 </li>
@@ -208,6 +215,7 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <h3>TYPE</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type&lt;<a href="ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a>&gt;</span>&nbsp;<span class="element-name">TYPE</span></div>
+<div class="block">The payload type, whose identifier embeds the mod's protocol version.</div>
 </div>
 </section>
 </li>
@@ -216,6 +224,7 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <h3>STREAM_CODEC</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.network.codec.StreamCodec&lt;net.minecraft.network.FriendlyByteBuf, <a href="ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a>&gt;</span>&nbsp;<span class="element-name">STREAM_CODEC</span></div>
+<div class="block">Encodes nothing and decodes to <a href="#INSTANCE"><code>INSTANCE</code></a>.</div>
 </div>
 </section>
 </li>

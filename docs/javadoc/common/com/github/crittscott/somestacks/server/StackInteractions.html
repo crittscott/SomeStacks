@@ -157,6 +157,12 @@ places the selected type where vanilla would place a block for this click.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">claimRotationSound</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
 <div class="block">Claims the player's next rotation sound: true at most once per <code>ROTATION_SOUND_INTERVAL_TICKS</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player whose rotation would play the sound</dd>
+<dt>Returns:</dt>
+<dd>true when the sound may play now; the claim is recorded at the current game time</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -166,6 +172,10 @@ places the selected type where vanilla would place a block for this click.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clearRotationSoundPacing</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerId)</span></div>
 <div class="block">Forgets a player's rotation sound pacing when that player disconnects.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>playerId</code> - the disconnecting player's UUID</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -184,6 +194,16 @@ places the selected type where vanilla would place a block for this click. <code
 blockAllowed</code> and <code>itemAllowed</code> carry earlier listeners' verdicts; either false
 refuses. Returns true when the click is consumed, including a deposit the destination's own
 interaction checks refused.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the clicking player</dd>
+<dd><code>hand</code> - the hand used; only the main hand is handled</dd>
+<dd><code>hit</code> - the hit on the clicked non-stack block</dd>
+<dd><code>blockAllowed</code> - whether earlier listeners allowed block use</dd>
+<dd><code>itemAllowed</code> - whether earlier listeners allowed item use</dd>
+<dt>Returns:</dt>
+<dd>true when the click is consumed</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -197,6 +217,15 @@ interaction checks refused.</div>
  <a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;clickedType)</span></div>
 <div class="block">Handles a vanilla use call on an existing stack block. Returns true when the click is a
 recognized gesture, which consumes it even when the action is refused.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the clicking player</dd>
+<dd><code>hand</code> - the hand used; only the main hand is handled</dd>
+<dd><code>hit</code> - the hit on the stack block</dd>
+<dd><code>clickedType</code> - the stack type of the clicked block</dd>
+<dt>Returns:</dt>
+<dd>true when the click is consumed</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -213,6 +242,16 @@ recognized gesture, which consumes it even when the action is refused.</div>
 callbacks call this only after earlier listeners have allowed both block and item use; <code>
 blockAllowed</code> and <code>itemAllowed</code> carry those verdicts. Returns true when a rotation
 gesture was recognized and the click is consumed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the sneaking player</dd>
+<dd><code>hand</code> - the hand used; only the main hand is handled</dd>
+<dd><code>hit</code> - the hit on the clicked block</dd>
+<dd><code>blockAllowed</code> - whether earlier listeners allowed block use</dd>
+<dd><code>itemAllowed</code> - whether earlier listeners allowed item use</dd>
+<dt>Returns:</dt>
+<dd>true when the click is consumed</dd>
+</dl>
 </div>
 </section>
 </li>

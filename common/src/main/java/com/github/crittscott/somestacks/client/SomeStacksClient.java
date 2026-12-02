@@ -6,16 +6,22 @@ import com.github.crittscott.somestacks.client.measure.AutoRenderProfiles;
 public final class SomeStacksClient {
     private SomeStacksClient() {}
 
+    /** On joining a server, forces the next interaction to send gesture state to the new server. */
     public static void onJoin() {
         ClientGestures.resetSync();
     }
 
+    /**
+     * On leaving a server, resets gesture sync, restores the default server policy, and saves the
+     * measured render-profile cache.
+     */
     public static void onDisconnect() {
         ClientGestures.resetSync();
         ClientServerSettings.clear();
         AutoRenderProfiles.saveCache();
     }
 
+    /** On client shutdown, saves the measured render-profile cache. */
     public static void onStopping() {
         AutoRenderProfiles.saveCache();
     }

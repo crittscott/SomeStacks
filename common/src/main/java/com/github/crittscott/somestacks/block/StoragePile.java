@@ -42,6 +42,11 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      * Resolves the pile containing {@code pos}, or {@code null} when that position holds no Storage
      * Stack. Client-side levels never resolve a pile: the pile is server state, and reading its
      * bounds would consult the server config.
+     *
+     * @param level the level to look in
+     * @param pos the position of any block of the pile
+     * @return the pile containing {@code pos}, or null on the client or when {@code pos} holds no
+     *     Storage Stack
      */
     @Nullable
     public static StoragePile at(Level level, BlockPos pos) {
@@ -109,6 +114,10 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      * the block below when there is one and otherwise from the block above. Placing a block beneath
      * a permanent pile makes it the new base, so without this the pile would silently become
      * temporary.
+     *
+     * @param level the level the block was placed in
+     * @param pos the placed block's position
+     * @param placed the placed block's entity, which takes the neighbor's mode
      */
     public static void adoptNeighbourState(Level level, BlockPos pos, StorageStackBE placed) {
         StorageStackBE neighbour = null;
@@ -122,12 +131,21 @@ public final class StoragePile extends StackRun<StorageStackBE> {
         }
     }
 
-    /** Whether this pile's blocks survive being emptied. The base block's flag is authoritative. */
+    /**
+     * Whether this pile's blocks survive being emptied. The base block's flag is authoritative.
+     *
+     * @return true when the pile's base block is permanent
+     */
     public boolean isPermanent() {
         return blocks.get(0).isPermanent();
     }
 
-    /** Changes permanence and attributes any resulting deferred cleanup to {@code actor}. */
+    /**
+     * Changes permanence and attributes any resulting deferred cleanup to {@code actor}.
+     *
+     * @param permanent whether the pile's blocks should survive being emptied
+     * @param actor the player responsible for the change, or null for automation
+     */
     public void setPermanent(boolean permanent, @Nullable ServerPlayer actor) {
         for (StorageStackBE sbe : blocks) {
             sbe.inheritPermanent(permanent);
@@ -180,6 +198,7 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      * Fills the pile from the base upward, ignoring where the deposit was aimed, and grows the
      * column while items remain and the configured height allows it.
      *
+     * @param fromHand the offered stack, shrunk by the amount deposited
      * @param placer the player responsible for any block this deposit creates, or null for
      *     automation, whose growth is attributed to the automation actor and checked against the
      *     same protections

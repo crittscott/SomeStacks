@@ -55,6 +55,8 @@ public final class StoragePileChecks {
      * by slot; {@link #fullPileGrowsByOneBlock} is the nearest real-click check. To reproduce
      * in-game: leave a partial stack of one item in Storage, then deposit more of that item. The
      * partial reaches its limit before any remainder appears in another cube.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void depositFillsCompatiblePartialBeforeEmptySlot(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
@@ -75,6 +77,10 @@ public final class StoragePileChecks {
      * {@code max_pile_height} at 2 or more, fill every slot in one Storage block, then
      * modifier-click it in Storage mode holding one more allowed item. A second Storage block
      * appears above and holds the item.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory creates the Survival fake player that acts, holding the given stack in
+     *     its main hand
      */
     public static void fullPileGrowsByOneBlock(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -125,6 +131,8 @@ public final class StoragePileChecks {
      * damaged pickaxes in a Storage pile through automation, then let it settle. Dirt comes first
      * and plain stone before the other stone; compatible items merge while distinct component or
      * damage variants remain separate in stable order.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void settleConsolidatesExactIdentityAndPacksDown(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
@@ -182,6 +190,8 @@ public final class StoragePileChecks {
      * own stack, leaving the stacks it read from untouched. No in-game form: this guards against
      * two cells sharing one stack, which would make an edit to one cell change the other, and
      * against resyncing cells that already hold what they should.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void settleWritesOnlyChangedCellsWithFreshStacks(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
@@ -215,6 +225,8 @@ public final class StoragePileChecks {
      * and independent of the stack's count, and the total caps at full light. To reproduce in-game:
      * deposit a full stack of glowstone into a Storage Stack in a dark room and read its light
      * level with F3 (3); deposit five more full stacks of glowstone and read it again (15, not 18).
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void storedLightIsPerOccupiedSlotAndCapped(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
@@ -240,6 +252,10 @@ public final class StoragePileChecks {
      * Extraction schedules settlement instead of leaving a lasting gap. To reproduce in-game: store
      * two different stacks, plain-click the first one out with an empty hand, and wait a moment.
      * The remaining stack packs into the first Storage position.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory creates the Survival fake player that acts, holding the given stack in
+     *     its main hand
      */
     public static void extractionSettlesOnScheduledBlockTick(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -282,6 +298,8 @@ public final class StoragePileChecks {
      * Empty temporary piles disappear while permanent piles retain their blocks. To reproduce
      * in-game: empty one ordinary Storage pile, then toggle another permanent with an empty hand in
      * permanence mode and empty it. Only the permanent block remains.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void emptyTemporaryPileDisappearsButPermanentPileRemains(GameTestHelper helper) {
         StorageStackBE temporary = placeStorage(helper, ORIGIN);
@@ -309,6 +327,8 @@ public final class StoragePileChecks {
      * Every block in a Storage pile reports the same whole-pile fill. To reproduce in-game: make a
      * two-block pile, fill the lower block with full stacks and leave the upper empty, then place
      * comparators against both blocks. Both report the half-full value.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void comparatorReadsTheWholePileFromEveryBlock(GameTestHelper helper) {
         StorageStackBE lower = placeStorage(helper, ORIGIN);
@@ -329,6 +349,8 @@ public final class StoragePileChecks {
      * permanent pile with a comparator, place another Storage block beneath it, and wait. The
      * joined pile stays permanent, moves contents downward, and the comparator changes to the
      * two-block fill value.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void ordinaryPlacementBelowPermanentPileRepairsDerivedState(
             GameTestHelper helper) {
@@ -422,6 +444,8 @@ public final class StoragePileChecks {
      * runs above and below. To reproduce in-game: put different items in each block of a
      * three-block pile and break the middle block. Its items drop, while the other two blocks keep
      * their own contents and settle independently.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void breakingMiddleBlockDropsItsContentsAndSplitsThePile(GameTestHelper helper) {
         StorageStackBE lower = placeStorage(helper, ORIGIN);
@@ -491,6 +515,8 @@ public final class StoragePileChecks {
      *
      * <p>To reproduce in-game: compare an empty Storage pile, the same pile with one item, and a
      * full pile. Their comparator outputs are 0, at least 1, and 15 respectively.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void comparatorReservesZeroForAnEmptyPile(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
@@ -512,6 +538,8 @@ public final class StoragePileChecks {
      * To reproduce in-game: fill a Storage pile with mixed stack limits, save and reopen the world,
      * then extract an item. Comparators match the contents immediately after loading and again
      * after extraction, before the deferred settlement runs.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void comparatorContributionLoadsAndTracksMutations(GameTestHelper helper) {
         StorageStackBE source = placeStorage(helper, ORIGIN);
@@ -544,6 +572,9 @@ public final class StoragePileChecks {
      * To reproduce in-game: use an item with max_stack_size=99, fill Storage by hand and through
      * automation, then let it settle. Every slot holds at most 64 and a fully filled pile gives
      * comparator strength 15. An item with a smaller maximum still uses that smaller capacity.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation builds the loader's automation view of a placed stack block entity
      */
     public static void storageCapAppliesToPlayersAutomationAndSettlement(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -587,6 +618,8 @@ public final class StoragePileChecks {
      * To reproduce in-game: load a preceding-release Storage block containing stacks above 64.
      * Spare cubes take the excess. When every cube is occupied, excess remains saved in SetAside
      * and returns after freeing its original cube and loading the block again.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void storageDiskMigrationPreservesOverCapContents(GameTestHelper helper) {
         var registries = helper.getLevel().registryAccess();

@@ -156,7 +156,10 @@ unit cube becomes <code>RENDER_UNIT_PIXELS</code> pixels of the 16-pixel block.<
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.resources.Identifier</code></div>
 <div class="col-second odd-row-color"><code><a href="#RENDER_CACHE_RELOAD_LISTENER_ID" class="member-name-link">RENDER_CACHE_RELOAD_LISTENER_ID</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Id under which each loader registers the client resource reload listener that clears this
+class's render caches.</div>
+</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.resources.Identifier</code></div>
 <div class="col-second even-row-color"><code><a href="#STACK_CUBE_ERROR_TEXTURE" class="member-name-link">STACK_CUBE_ERROR_TEXTURE</a></code></div>
 <div class="col-last even-row-color">
@@ -164,7 +167,9 @@ unit cube becomes <code>RENDER_UNIT_PIXELS</code> pixels of the 16-pixel block.<
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.resources.Identifier</code></div>
 <div class="col-second odd-row-color"><code><a href="#STACK_CUBE_TEXTURE" class="member-name-link">STACK_CUBE_TEXTURE</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The background cube texture behind an item's projected <code>2d</code> art.</div>
+</div>
 <div class="col-first even-row-color"><code>static final float</code></div>
 <div class="col-second even-row-color"><code><a href="#STORAGE_CELL_RENDER_SCALE" class="member-name-link">STORAGE_CELL_RENDER_SCALE</a></code></div>
 <div class="col-last even-row-color">
@@ -242,6 +247,7 @@ degrees of the 225-degree turn of the GUI transform vanilla's block model parent
 <h3>STACK_CUBE_TEXTURE</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.Identifier</span>&nbsp;<span class="element-name">STACK_CUBE_TEXTURE</span></div>
+<div class="block">The background cube texture behind an item's projected <code>2d</code> art.</div>
 </div>
 </section>
 </li>
@@ -259,6 +265,8 @@ degrees of the 225-degree turn of the GUI transform vanilla's block model parent
 <h3>RENDER_CACHE_RELOAD_LISTENER_ID</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.Identifier</span>&nbsp;<span class="element-name">RENDER_CACHE_RELOAD_LISTENER_ID</span></div>
+<div class="block">Id under which each loader registers the client resource reload listener that clears this
+class's render caches.</div>
 </div>
 </section>
 </li>
@@ -368,8 +376,22 @@ its corner for <code>blockRotation</code>, scaled by <code>renderScale</code>, a
 itemRotation</code>'s quarter turns for that slot. Every cell is drawn with the frame light already
 extracted into <code>state</code>.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>previous</code> - the cache this method returned for the block entity last frame, or null</dd>
+<dd><code>items</code> - the block entity's slots, read only when the cache is rebuilt</dd>
+<dd><code>slots</code> - the number of slots in <code>items</code> to show</dd>
+<dd><code>grid</code> - the block's cell layout, mapping a slot to its cell box</dd>
+<dd><code>blockRotation</code> - the block's layout rotation in quarter turns</dd>
+<dd><code>renderScale</code> - the scale applied to each cell's contents</dd>
+<dd><code>itemRotation</code> - the quarter turns for each slot index</dd>
+<dd><code>blockModels</code> - resolves block models for items drawn in <code>block</code> mode</dd>
+<dd><code>level</code> - the block entity's level; with none, nothing is drawn this frame</dd>
+<dd><code>blockPos</code> - the block entity's position</dd>
+<dd><code>cameraPos</code> - the camera position in world coordinates, for picking visible faces</dd>
+<dd><code>state</code> - the render state to receive this frame, whose light is already extracted</dd>
 <dt>Returns:</dt>
-<dd>the grid cache to hand back on the next frame.</dd>
+<dd>the grid cache to hand back on the next frame, or <code>previous</code> unchanged when
+    <code>level</code> is null</dd>
 </dl>
 </div>
 </section>
@@ -382,6 +404,12 @@ extracted into <code>state</code>.</div>
  com.mojang.blaze3d.vertex.PoseStack&nbsp;pose,
  net.minecraft.client.renderer.SubmitNodeCollector&nbsp;collector)</span></div>
 <div class="block">Submits prepared cells without consulting the level or inventories.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>state</code> - the render state holding the frame prepared by <a href="#extractGridItems(com.github.crittscott.somestacks.client.CubeRenderHelper.GridCache,com.github.crittscott.somestacks.util.SlotAccess,int,com.github.crittscott.somestacks.util.CubeGrid,int,float,java.util.function.IntUnaryOperator,net.minecraft.client.renderer.block.BlockModelResolver,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.phys.Vec3,com.github.crittscott.somestacks.client.CubeRenderHelper.GridRenderState)"><code>extractGridItems(CubeRenderHelper.GridCache, SlotAccess, int, CubeGrid, int, float, IntUnaryOperator, BlockModelResolver, Level, BlockPos, Vec3, CubeRenderHelper.GridRenderState)</code></a></dd>
+<dd><code>pose</code> - the pose of the block entity's origin</dd>
+<dd><code>collector</code> - the collector receiving the submissions</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -395,6 +423,10 @@ display instead of tilted like an inventory icon: it cancels the 30-degree tilt 
 degrees of the 225-degree turn of the GUI transform vanilla's block model parent gives. The
 <code>gui</code> submission path and GUI measurement both call this, so an item is fitted at the
 angle it is drawn.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>pose</code> - the pose stack whose top pose is rotated in place</dd>
+</dl>
 </div>
 </section>
 </li>

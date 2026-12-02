@@ -19,6 +19,9 @@ import java.util.Objects;
  * denial, so this reports only whether the click was consumed.
  */
 public final class ClientCallbackGameTests implements ClientModInitializer {
+    /** Creates the client entrypoint Fabric instantiates to register the client test command. */
+    public ClientCallbackGameTests() {}
+
     /** Registers the local /ssclienttest smoke command in a client running the test mod. */
     // spotless:off
     @Override

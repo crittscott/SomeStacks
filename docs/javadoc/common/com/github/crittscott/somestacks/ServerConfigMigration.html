@@ -136,6 +136,8 @@ would have converted on a loader whose native config does not call it.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name">prepareWorld</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server)</span></div>
 <div class="block">Converts the world policy before the loader selects its TOML override.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>server</code> - the server whose world's <code>serverconfig</code> directory holds the policy</dd>
 <dt>Returns:</dt>
 <dd>the world's TOML override path, which may not exist</dd>
 <dt>Throws:</dt>
@@ -152,6 +154,12 @@ would have converted on a loader whose native config does not call it.</div>
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;toml,
  <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;defaults)</span></div>
 <div class="block">Converts the JSON and keeps it as an archive; an existing TOML file is authoritative.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>json</code> - the JSON policy file to convert; nothing happens if it is absent</dd>
+<dd><code>toml</code> - the TOML policy file to write; nothing happens if it already exists</dd>
+<dd><code>defaults</code> - the settings that supply values the JSON file does not set</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -163,6 +171,10 @@ would have converted on a loader whose native config does not call it.</div>
 <div class="block">Reports custom ingot entries in a world JSON policy still present after the loader read its
 policy: one kept beside an authoritative world TOML, or one that only <a href="#prepareWorld(net.minecraft.server.MinecraftServer)"><code>prepareWorld(MinecraftServer)</code></a>
 would have converted on a loader whose native config does not call it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>server</code> - the server whose world policy directory is inspected</dd>
+</dl>
 </div>
 </section>
 </li>
