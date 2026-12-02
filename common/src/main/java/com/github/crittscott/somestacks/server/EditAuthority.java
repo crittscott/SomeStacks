@@ -24,6 +24,8 @@ public interface EditAuthority {
     /**
      * Display names of installed protection mods this authority queries directly, beyond the
      * loader's native events; empty when it queries none.
+     *
+     * @return the integrations' display names, or an empty list
      */
     default List<String> detectedIntegrations() {
         return List.of();
@@ -32,6 +34,11 @@ public interface EditAuthority {
     /**
      * Side-effect-free placement permission, where the loader provides a query API. {@link
      * WorldEdits#mayPlace} asks it as the last part of the placement gate.
+     *
+     * @param placer the player, or the automation actor, that would place the block
+     * @param level the level the block would be placed in
+     * @param pos the position the block would be placed at
+     * @return whether the loader's protection allows the placement; true where it has no query
      */
     default boolean mayPlace(ServerPlayer placer, ServerLevel level, BlockPos pos) {
         return true;
@@ -40,6 +47,15 @@ public interface EditAuthority {
     /**
      * Places a block, through the loader's placement event where it has one. {@link
      * WorldEdits#placeChecked} has already applied the placement gate, {@link #mayPlace} included.
+     *
+     * @param placer the player, or the automation actor, placing the block
+     * @param level the level the block is placed in
+     * @param pos the position the block is placed at
+     * @param state the block state to place
+     * @param placedAgainst the direction from {@code pos} to the block the new one is placed
+     *     against
+     * @return whether the block was placed; false when the loader's event refused it or the level
+     *     did not change
      */
     boolean place(
             ServerPlayer placer,
@@ -48,15 +64,35 @@ public interface EditAuthority {
             BlockState state,
             Direction placedAgainst);
 
-    /** Whether a neighboring click may edit an existing destination stack without another click. */
+    /**
+     * Whether a neighboring click may edit an existing destination stack without another click.
+     *
+     * @param player the player whose neighboring click would edit the stack
+     * @param pos the destination stack's position
+     * @return whether the loader's protection allows the edit; false where it has no query
+     */
     default boolean mayUseAdjacent(ServerPlayer player, BlockPos pos) {
         return false;
     }
 
-    /** The actor automation-driven growth and removal are attributed to. */
+    /**
+     * The actor automation-driven growth and removal are attributed to.
+     *
+     * @param level the level the automation acts in
+     * @return the loader's fake player carrying {@link AutomationActor#PROFILE}
+     */
     ServerPlayer automationActor(ServerLevel level);
 
-    /** Whether a claim, protection, or logging mod refuses this removal. */
+    /**
+     * Whether a claim, protection, or logging mod refuses this removal.
+     *
+     * @param actor the player, or the automation actor, removing the block
+     * @param level the level the block is removed from
+     * @param pos the position of the block being removed
+     * @param state the block's state before removal
+     * @param blockEntity the block's entity before removal, or null when it has none
+     * @return true when the removal is refused
+     */
     boolean vetoesRemoval(
             ServerPlayer actor,
             ServerLevel level,
@@ -64,7 +100,15 @@ public interface EditAuthority {
             BlockState state,
             @Nullable BlockEntity blockEntity);
 
-    /** Reports a completed removal to loader-native observers. */
+    /**
+     * Reports a completed removal to loader-native observers.
+     *
+     * @param actor the player, or the automation actor, that removed the block
+     * @param level the level the block was removed from
+     * @param pos the position of the removed block
+     * @param state the block's state before removal
+     * @param blockEntity the block's entity before removal, or null when it had none
+     */
     default void afterRemoval(
             ServerPlayer actor,
             ServerLevel level,

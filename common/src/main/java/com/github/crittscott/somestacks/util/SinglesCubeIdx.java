@@ -24,6 +24,7 @@ public final class SinglesCubeIdx {
     /** Width of one cell in model pixels, shared by targeting, collision, and rendering. */
     public static final double CELL_PIXELS = 4.0;
 
+    /** The 4 x 4 x 4 grid of 4-pixel cells, which together fill the block. */
     public static final CubeGrid GRID = new CubeGrid(4, CELL_PIXELS, 0, 4, 8, 12);
 
     /** Cells along one axis of the grid. */
@@ -46,6 +47,11 @@ public final class SinglesCubeIdx {
      * slots are still empty, only the bottom layer can be supported. It is grounded when there is
      * no Singles Stack below; otherwise its visual column must be occupied in {@code seamBelow}.
      * New blocks are unrotated, so {@code index} is already in the visual frame.
+     *
+     * @param index the slot index of the prospective item
+     * @param seamBelow the top-layer occupancy of the Singles Stack below, indexed by visual
+     *     column, or null when there is no Singles Stack below
+     * @return true if an item at {@code index} would be supported in the new Singles Stack
      */
     public static boolean freshBlockSupports(int index, @Nullable boolean[] seamBelow) {
         return isGrounded(index, slot -> false, 0, seamBelow);
@@ -56,6 +62,13 @@ public final class SinglesCubeIdx {
      * storage column. The bottom layer consults {@code seamBelow}, the top-layer occupancy of the
      * Singles Stack underneath. A null seam means there is no Singles Stack below, so the bottom
      * layer is grounded.
+     *
+     * @param index the storage slot index of the cell
+     * @param handler the slots of the Singles Stack holding the cell; a non-empty slot is occupied
+     * @param blockRotation the block's layout rotation in counterclockwise quarter turns
+     * @param seamBelow the top-layer occupancy of the Singles Stack below, indexed by visual
+     *     column, or null when there is no Singles Stack below
+     * @return true if the cell at {@code index} is supported
      */
     public static boolean isGrounded(
             int index, SlotAccess handler, int blockRotation, @Nullable boolean[] seamBelow) {
@@ -63,7 +76,16 @@ public final class SinglesCubeIdx {
                 index, slot -> !handler.getStackInSlot(slot).isEmpty(), blockRotation, seamBelow);
     }
 
-    /** Evaluates live or proposed local occupancy using the same visual seam rule. */
+    /**
+     * Evaluates live or proposed local occupancy using the same visual seam rule.
+     *
+     * @param index the storage slot index of the cell
+     * @param occupied tests whether a storage slot index holds an item
+     * @param blockRotation the block's layout rotation in counterclockwise quarter turns
+     * @param seamBelow the top-layer occupancy of the Singles Stack below, indexed by visual
+     *     column, or null when there is no Singles Stack below
+     * @return true if the cell at {@code index} is supported
+     */
     public static boolean isGrounded(
             int index, IntPredicate occupied, int blockRotation, @Nullable boolean[] seamBelow) {
         return isSupported(
@@ -73,7 +95,18 @@ public final class SinglesCubeIdx {
                 seamBelow == null ? null : column -> seamBelow[column]);
     }
 
-    /** Support from local slots and the lower block's top layer expressed in visual columns. */
+    /**
+     * Support from local slots and the lower block's top layer expressed in visual columns.
+     *
+     * @param index the storage slot index of the cell
+     * @param occupied tests whether a storage slot index holds an item; consulted above the bottom
+     *     layer
+     * @param blockRotation the block's layout rotation in counterclockwise quarter turns
+     * @param seamBelow tests whether a visual column of the lower block's top layer holds an item,
+     *     or null when there is no Singles Stack below; consulted for the bottom layer
+     * @return true if the cell at {@code index} is supported, which a bottom-layer cell always is
+     *     when {@code seamBelow} is null
+     */
     public static boolean isSupported(
             int index, IntPredicate occupied, int blockRotation, @Nullable IntPredicate seamBelow) {
         if (index < LAYER_SIZE) {
@@ -86,6 +119,12 @@ public final class SinglesCubeIdx {
 
     /**
      * Whether the top layer beneath a block occupies the visual column containing {@code index}.
+     *
+     * @param index a storage slot index; only its storage column is used
+     * @param blockRotation the block's layout rotation in counterclockwise quarter turns
+     * @param seamBelow the top-layer occupancy of the block below, indexed by visual column, or
+     *     null when there is none
+     * @return true if the seam holds an item in that visual column; false for a null seam
      */
     public static boolean seamSupports(
             int index, int blockRotation, @Nullable boolean[] seamBelow) {
@@ -96,7 +135,13 @@ public final class SinglesCubeIdx {
                 index % LAYER_SIZE, slot -> false, blockRotation, column -> seamBelow[column]);
     }
 
-    /** Returns the block-local collision shape of one stored cell. */
+    /**
+     * Returns the block-local collision shape of one stored cell.
+     *
+     * @param storageIndex the cell's storage slot index
+     * @param blockRotation the block's layout rotation in counterclockwise quarter turns
+     * @return the cached shape of the cell where the rotation places it
+     */
     public static VoxelShape shapeFor(int storageIndex, int blockRotation) {
         return GRID.localShape(storageIndex, blockRotation);
     }
@@ -105,6 +150,10 @@ public final class SinglesCubeIdx {
      * The storage column a visual column occupies under a block rotation, the inverse of {@link
      * #visualColumnFromStorage}. The four rotations form a cycle, so the inverse of {@code r} is
      * its normalized inverse.
+     *
+     * @param visualColumn the visual column, from 0 to {@link #LAYER_SIZE} - 1
+     * @param blockRotation the block's layout rotation in counterclockwise quarter turns
+     * @return the storage column, from 0 to {@link #LAYER_SIZE} - 1
      */
     public static int storageColumnFromVisual(int visualColumn, int blockRotation) {
         int[] storage =
@@ -119,6 +168,10 @@ public final class SinglesCubeIdx {
     /**
      * Returns top-layer occupancy in visual columns, the coordinate system shared across a block
      * boundary even when adjacent blocks have different rotations.
+     *
+     * @param handler the slots of a Singles Stack
+     * @param blockRotation that block's layout rotation in counterclockwise quarter turns
+     * @return a new array indexed by visual column, true where the top-layer cell holds an item
      */
     public static boolean[] topLayerOccupancy(SlotAccess handler, int blockRotation) {
         boolean[] occupancy = new boolean[LAYER_SIZE];
@@ -133,6 +186,10 @@ public final class SinglesCubeIdx {
     /**
      * The visual column a storage column occupies under a block rotation. Rotation permutes x and z
      * but never y, so columns always map to columns and only their horizontal identity moves.
+     *
+     * @param storageColumn the storage column, from 0 to {@link #LAYER_SIZE} - 1
+     * @param blockRotation the block's layout rotation in counterclockwise quarter turns
+     * @return the visual column, from 0 to {@link #LAYER_SIZE} - 1
      */
     public static int visualColumnFromStorage(int storageColumn, int blockRotation) {
         int[] visual =
@@ -141,12 +198,23 @@ public final class SinglesCubeIdx {
         return visual[2] * GRID_EDGE + visual[0];
     }
 
-    /** The storage column of a slot, the identity a vertical shift works along. */
+    /**
+     * The storage column of a slot, the identity a vertical shift works along.
+     *
+     * @param index the storage slot index
+     * @return the storage column, from 0 to {@link #LAYER_SIZE} - 1
+     */
     public static int columnFromIndex(int index) {
         return index % LAYER_SIZE;
     }
 
-    /** The slot holding the cell at {@code y} in a storage column. */
+    /**
+     * The slot holding the cell at {@code y} in a storage column.
+     *
+     * @param storageColumn the storage column, from 0 to {@link #LAYER_SIZE} - 1
+     * @param y the layer, counted from the bottom
+     * @return the storage slot index
+     */
     public static int indexFromColumn(int storageColumn, int y) {
         return y * LAYER_SIZE + storageColumn;
     }

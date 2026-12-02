@@ -95,12 +95,15 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#syncAllPlayers(net.minecraft.server.MinecraftServer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">syncAllPlayers</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server,
  <a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&nbsp;snapshot)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Broadcasts the snapshot once to all connected players; returns the connected player count.</div>
+<div class="block">Hands the snapshot to the loader once for all connected players, and returns the connected
+player count.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#syncPlayer(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">syncPlayer</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
  <a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&nbsp;snapshot)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Sends the snapshot to one player.</div>
+</div>
 </div>
 </div>
 </div>
@@ -124,6 +127,12 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">syncPlayer</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  <a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&nbsp;snapshot)</span></div>
+<div class="block">Sends the snapshot to one player.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the connected player that receives the snapshot</dd>
+<dd><code>snapshot</code> - the client policy to send</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -133,7 +142,16 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">syncAllPlayers</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server,
  <a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&nbsp;snapshot)</span></div>
-<div class="block">Broadcasts the snapshot once to all connected players; returns the connected player count.</div>
+<div class="block">Hands the snapshot to the loader once for all connected players, and returns the connected
+player count. Fabric broadcasts it; on NeoForge the call does nothing, because clients build
+the snapshot from the synced server config.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>server</code> - the server whose connected players the snapshot is for</dd>
+<dd><code>snapshot</code> - the client policy to send</dd>
+<dt>Returns:</dt>
+<dd>the number of players connected to the server</dd>
+</dl>
 </div>
 </section>
 </li>

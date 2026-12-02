@@ -25,6 +25,9 @@ import javax.annotation.Nullable;
  * and break events.
  */
 public final class NeoForgeEditAuthority implements EditAuthority {
+    /** Creates the NeoForge edit authority that the platform services backend holds. */
+    public NeoForgeEditAuthority() {}
+
     @Override
     public boolean mayUseAdjacent(ServerPlayer player, BlockPos pos) {
         var event =

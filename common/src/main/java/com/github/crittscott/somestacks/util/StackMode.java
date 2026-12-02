@@ -17,9 +17,16 @@ import net.minecraft.network.codec.StreamCodec;
  * the constants can be reordered freely.
  */
 public enum StackMode {
+    /** Places and fills Bar Stacks. */
     BAR_STACK(2, "somestacks.mode.bar_stack"),
+
+    /** Places and fills Singles Stacks. */
     SINGLES_STACK(1, "somestacks.mode.singles_stack"),
+
+    /** Places and fills Storage Stacks. */
     STORAGE_STACK(0, "somestacks.mode.storage_stack"),
+
+    /** Toggles a Storage pile's permanence instead of placing. */
     TOGGLE_PERMANENT(3, "somestacks.mode.toggle_permanent");
 
     /** Encodes {@link #id()}; decoding an id no mode has fails. */
@@ -43,20 +50,38 @@ public enum StackMode {
         throw new DecoderException("Invalid stack mode: " + id);
     }
 
+    /**
+     * The translation key of this mode's display name.
+     *
+     * @return the language key naming this mode
+     */
     public String getTranslationKey() {
         return translationKey;
     }
 
-    /** The stable id this mode has in the gesture-state packet. */
+    /**
+     * The stable id this mode has in the gesture-state packet.
+     *
+     * @return the wire id
+     */
     public int id() {
         return id;
     }
 
+    /**
+     * Whether this mode places a stack type, so {@link #toBlockType()} accepts it.
+     *
+     * @return false only for {@link #TOGGLE_PERMANENT}
+     */
     public boolean isBlockType() {
         return this != TOGGLE_PERMANENT;
     }
 
-    /** The mode after this one in the mode gesture's cycle. */
+    /**
+     * The mode after this one in the mode gesture's cycle.
+     *
+     * @return the next mode, wrapping from {@link #TOGGLE_PERMANENT} to {@link #STORAGE_STACK}
+     */
     public StackMode next() {
         return switch (this) {
             case STORAGE_STACK -> SINGLES_STACK;
@@ -66,6 +91,12 @@ public enum StackMode {
         };
     }
 
+    /**
+     * The stack type this mode places.
+     *
+     * @return the matching block type
+     * @throws IllegalStateException if this mode is {@link #TOGGLE_PERMANENT}
+     */
     public BlockType toBlockType() {
         return switch (this) {
             case STORAGE_STACK -> BlockType.STORAGE_STACK;

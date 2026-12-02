@@ -146,6 +146,11 @@ occupied, or full; the server deposits or places the selected type above.</div>
 extraction, modified deposit, Shift torch rotation, and empty-hand permanence on each stack
 type, then repeat with an off-hand item and on an ordinary block. Unclaimed clicks retain
 ordinary use. Toggle Permanent reserves modified clicks against deposit and placement.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - gives a Survival fake player holding the given main-hand stack</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -159,6 +164,11 @@ ordinary use. Toggle Permanent reserves modified clicks against deposit and plac
 occupied, or full; the server deposits or places the selected type above. To reproduce
 in-game: modifier-click the top face of each stack type while holding an eligible item, with
 its cells empty and then full. The held item is never used against the block.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - gives a Survival fake player holding the given main-hand stack</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -174,6 +184,11 @@ reproduce in-game: hold the modifier and click air with empty and occupied main 
 holding an off-hand item. Modes cycle only from the main hand, and disabled types are
 skipped. Clicking a block must not cycle the mode. Then select Storage, have an operator
 disable Storage and run /ss reload: the hotbar shows Singles mode.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - gives a Survival fake player holding the given main-hand stack</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -186,6 +201,10 @@ disable Storage and run /ss reload: the hotbar shows Singles mode.</div>
 reproduce in-game: cycle mode and use modified/unmodified gestures, reconnect, and use the
 same mode again. The server interprets the first new click correctly. Packet suppression
 itself requires observing the sender, as this test does.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
 </div>
 </section>
 </li>

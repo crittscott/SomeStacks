@@ -86,6 +86,12 @@ loadScripts(document, 'script');</script>
 </div>
 </div>
 <section class="class-description" id="class-description">
+<dl class="notes">
+<dt>Record Components:</dt>
+<dd><code><span id="param-level">level</span></code> - the level the block grows into</dd>
+<dd><code><span id="param-pos">pos</span></code> - the position of the new block</dd>
+<dd><code><span id="param-state">state</span></code> - the block state the tentative placement produced, which install places again</dd>
+</dl>
 <hr>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public record </span><span class="element-name type-name-label">NeoForgeGrowthPlacement</span>(net.minecraft.server.level.ServerLevel&nbsp;level, net.minecraft.core.BlockPos&nbsp;pos, net.minecraft.world.level.block.state.BlockState&nbsp;state)
@@ -141,12 +147,12 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.server.level.ServerLevel</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#level()" class="member-name-link">level</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>level</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-level"><code>level</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.core.BlockPos</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#pos()" class="member-name-link">pos</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>pos</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-pos"><code>pos</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="NeoForgeGrowthPlacement.html" title="class in com.github.crittscott.somestacks.server">NeoForgeGrowthPlacement</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#prepare(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState)" class="member-name-link">prepare</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
@@ -164,7 +170,7 @@ null when protection, capture, or the event refuses the placement.</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.block.state.BlockState</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#state()" class="member-name-link">state</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>state</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-state"><code>state</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
@@ -198,9 +204,9 @@ null when protection, capture, or the event refuses the placement.</div>
 <div class="block">Creates an instance of a <code>NeoForgeGrowthPlacement</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>level</code> - the value for the <code>level</code> record component</dd>
-<dd><code>pos</code> - the value for the <code>pos</code> record component</dd>
-<dd><code>state</code> - the value for the <code>state</code> record component</dd>
+<dd><code>level</code> - the value for the <a href="#param-level"><code>level</code></a> record component</dd>
+<dd><code>pos</code> - the value for the <a href="#param-pos"><code>pos</code></a> record component</dd>
+<dd><code>state</code> - the value for the <a href="#param-state"><code>state</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -223,6 +229,14 @@ null when protection, capture, or the event refuses the placement.</div>
  net.minecraft.world.level.block.state.BlockState&nbsp;state)</span></div>
 <div class="block">Consults the native placement event against a tentative block, then restores it silently;
 null when protection, capture, or the event refuses the placement.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level to place in</dd>
+<dd><code>pos</code> - the position of the new block</dd>
+<dd><code>state</code> - the block state to place there</dd>
+<dt>Returns:</dt>
+<dd>the accepted placement, or null when the placement is refused</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -232,6 +246,12 @@ null when protection, capture, or the event refuses the placement.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;net.neoforged.neoforge.common.util.BlockSnapshot&gt;</span>&nbsp;<span class="element-name">install</span>()</div>
 <div class="block">Installs the accepted block without sending updates; the caller fills it before publication.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the block snapshots captured during installation, to pass to <a href="#publish(java.util.List)"><code>publish(List)</code></a></dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if the accepted block can no longer be installed</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -241,6 +261,10 @@ null when protection, capture, or the event refuses the placement.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">publish</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;net.neoforged.neoforge.common.util.BlockSnapshot&gt;&nbsp;snapshots)</span></div>
 <div class="block">Publishes only after all committed inventory changes have been applied.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>snapshots</code> - the snapshots <a href="#install()"><code>install()</code></a> returned for this placement</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -296,10 +320,10 @@ null when protection, capture, or the event refuses the placement.</div>
 <h3>level</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.server.level.ServerLevel</span>&nbsp;<span class="element-name">level</span>()</div>
-<div class="block">Returns the value of the <code>level</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-level"><code>level</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>level</code> record component</dd>
+<dd>the value of the <a href="#param-level"><code>level</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -309,10 +333,10 @@ null when protection, capture, or the event refuses the placement.</div>
 <h3>pos</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.core.BlockPos</span>&nbsp;<span class="element-name">pos</span>()</div>
-<div class="block">Returns the value of the <code>pos</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-pos"><code>pos</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>pos</code> record component</dd>
+<dd>the value of the <a href="#param-pos"><code>pos</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -322,10 +346,10 @@ null when protection, capture, or the event refuses the placement.</div>
 <h3>state</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockState</span>&nbsp;<span class="element-name">state</span>()</div>
-<div class="block">Returns the value of the <code>state</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-state"><code>state</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>state</code> record component</dd>
+<dd>the value of the <a href="#param-state"><code>state</code></a> record component</dd>
 </dl>
 </div>
 </section>

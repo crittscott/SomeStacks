@@ -227,6 +227,14 @@ changes.</div>
 <div class="block">Resolves the pile containing <code>pos</code>, or <code>null</code> when that position holds no Storage
 Stack. Client-side levels never resolve a pile: the pile is server state, and reading its
 bounds would consult the server config.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level to look in; only a server level can yield a pile</dd>
+<dd><code>pos</code> - any position in the pile</dd>
+<dt>Returns:</dt>
+<dd>the cached pile containing <code>pos</code>, or <code>null</code> on a client level or when
+    <code>pos</code> holds no Storage Stack</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -241,6 +249,12 @@ bounds would consult the server config.</div>
 the block below when there is one and otherwise from the block above. Placing a block beneath
 a permanent pile makes it the new base, so without this the pile would silently become
 temporary.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the block was placed in</dd>
+<dd><code>pos</code> - the position of the newly placed block</dd>
+<dd><code>placed</code> - the newly placed block's entity, which takes the neighbor's permanence</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -250,6 +264,10 @@ temporary.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isPermanent</span>()</div>
 <div class="block">Whether this pile's blocks survive being emptied. The base block's flag is authoritative.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true when the base block is permanent</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -261,6 +279,11 @@ temporary.</div>
  @Nullable
  net.minecraft.server.level.ServerPlayer&nbsp;actor)</span></div>
 <div class="block">Changes permanence and attributes any resulting deferred cleanup to <code>actor</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>permanent</code> - the permanence every block in the pile takes</dd>
+<dd><code>actor</code> - the player responsible for any block cleanup this causes, or null for none</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -277,6 +300,7 @@ the rest down over it.</div>
 <dt>Parameters:</dt>
 <dd><code>flatSlot</code> - the pile slot to extract, numbered from the bottom block upward</dd>
 <dd><code>amount</code> - the requested maximum</dd>
+<dd><code>simulate</code> - true to only report the result</dd>
 <dt>Returns:</dt>
 <dd>the extracted items, or an empty stack when the slot is invalid or empty</dd>
 </dl>
@@ -294,6 +318,7 @@ the rest down over it.</div>
 column while items remain and the configured height allows it.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
+<dd><code>fromHand</code> - the stack to deposit from; shrunk by the number of items moved</dd>
 <dd><code>placer</code> - the player responsible for any block this deposit creates, or null for
     automation, whose growth is attributed to the automation actor and checked against the
     same protections</dd>
@@ -319,6 +344,8 @@ in the block above the pile and is checked against the automation actor, since a
 insertion carries no player.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the advertised position to insert at</dd>
+<dd><code>stack</code> - the stack to insert</dd>
 <dd><code>simulate</code> - when true, nothing is stored and the pile does not grow</dd>
 <dt>Returns:</dt>
 <dd>how many items were, or would be, taken from <code>stack</code></dd>
@@ -337,6 +364,14 @@ insertion carries no player.</div>
 contents through <code>contents</code>. A slot in the block above the pile counts only where
 growth would actually be permitted, which <code>canGrow(ServerPlayer)</code> evaluates without side effects, so
 a simulation cannot promise a slot the commit would refuse.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the advertised position to insert at</dd>
+<dd><code>stack</code> - the stack offered; not modified</dd>
+<dd><code>contents</code> - the stack each run position is taken to hold, by advertised position</dd>
+<dt>Returns:</dt>
+<dd>how many items of <code>stack</code> that position would accept, or 0</dd>
+</dl>
 </div>
 </section>
 </li>

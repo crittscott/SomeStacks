@@ -29,6 +29,8 @@ public final class SomeStacksServer {
      * Starts session accounting, loads world policy, then builds the login snapshot. Loader
      * backends and networking must be installed before this server-thread callback, which runs
      * before world loading and player joins.
+     *
+     * @param server the starting server
      */
     public static synchronized void onServerStarting(MinecraftServer server) {
         StackDataMigration.beginSession();
@@ -49,13 +51,22 @@ public final class SomeStacksServer {
     /**
      * Rereads policy on the server thread and publishes it. Returns the number of players re-sent
      * client settings (0 when no client-facing value changed), or -1 when the policy is rejected.
+     *
+     * @param server the running server
+     * @return the number of players re-sent client settings, 0 if none, or -1 if rejected
      */
     public static int reloadPolicy(MinecraftServer server) {
         if (!ServerConfig.reload()) return -1;
         return publishPolicy(server);
     }
 
-    /** Publishes policy changes from file reloads and persisted command edits exactly once. */
+    /**
+     * Publishes policy changes from file reloads and persisted command edits exactly once. Command
+     * trees are re-sent to every player when gallery access changes.
+     *
+     * @param server the running server
+     * @return the number of players re-sent client settings; 0 when no client-facing value changed
+     */
     // Reloads and command edits run while a world is up, after onServerStarting set the policy.
     @SuppressWarnings("NullAway")
     public static int publishPolicy(MinecraftServer server) {
@@ -105,14 +116,22 @@ public final class SomeStacksServer {
         return enabled ? "enabled" : "disabled";
     }
 
-    /** Sends the startup/reload snapshot on the server thread after play networking is ready. */
+    /**
+     * Sends the startup/reload snapshot on the server thread after play networking is ready.
+     *
+     * @param player the player who joined
+     */
     // Players join only after onServerStarting built the snapshot and before onServerStopped.
     @SuppressWarnings("NullAway")
     public static void onPlayerJoined(ServerPlayer player) {
         ConfigSyncNetwork.syncPlayer(player, clientSnapshot);
     }
 
-    /** Clears gesture and sound state when this player disconnects, before a later reconnect. */
+    /**
+     * Clears gesture and sound state when this player disconnects, before a later reconnect.
+     *
+     * @param playerId the UUID of the player who left
+     */
     public static void onPlayerLeft(UUID playerId) {
         ServerGestureState.clear(playerId);
         StackInteractions.clearRotationSoundPacing(playerId);
@@ -123,7 +142,12 @@ public final class SomeStacksServer {
         RenderGalleryGenerator.onServerTick();
     }
 
-    /** Registers server commands with the loader's dispatcher and current registry context. */
+    /**
+     * Registers server commands with the loader's dispatcher and current registry context.
+     *
+     * @param dispatcher the server command dispatcher
+     * @param buildContext the registry context the commands' item arguments resolve against
+     */
     public static void registerCommands(
             CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
         SsCommand.register(dispatcher, buildContext);

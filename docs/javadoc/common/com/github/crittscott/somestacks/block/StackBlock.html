@@ -152,13 +152,20 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.world.level.block.state.properties.EnumProperty<wbr>&lt;net.minecraft.core.Direction&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#HORIZONTAL_FACING" class="member-name-link">HORIZONTAL_FACING</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The layout facing of Singles and Storage stacks, from which their quarter-turn rotation is
+read.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.world.level.block.state.properties.IntegerProperty</code></div>
 <div class="col-second odd-row-color"><code><a href="#LIGHT_LEVEL" class="member-name-link">LIGHT_LEVEL</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The light the block emits, derived from its contents' own light emission.</div>
+</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.world.level.block.state.properties.BooleanProperty</code></div>
 <div class="col-second even-row-color"><code><a href="#WATERLOGGED" class="member-name-link">WATERLOGGED</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Whether the block holds a water source; set at placement when water is present.</div>
+</div>
 </div>
 <div class="inherited-list">
 <h3 id="fields-inherited-from-class-net.minecraft.world.level.block.Block">Fields inherited from class&nbsp;net.minecraft.world.level.block.Block</h3>
@@ -182,7 +189,9 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>protected </code></div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.minecraft.world.level.block.state.BlockBehaviour.Properties)" class="member-name-link">StackBlock</a><wbr>(net.minecraft.world.level.block.state.BlockBehaviour.Properties&nbsp;properties)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates a stack block with no light, not waterlogged, and facing north when it has a facing.</div>
+</div>
 </div>
 </section>
 </li>
@@ -206,11 +215,17 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#afterRunAdded(net.minecraft.world.level.Level,net.minecraft.core.BlockPos)" class="member-name-link">afterRunAdded</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Follows a new block joining or forming a run, after the cached runs around it have been
+invalidated; publishes the comparator signal of the runs at and beside it.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#afterRunRemoved(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)" class="member-name-link">afterRunRemoved</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Follows a block leaving its run, after the cached runs around it have been invalidated;
+publishes the comparator signal of the runs beside it.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.level.block.state.BlockBehaviour.Properties</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#barProperties()" class="member-name-link">barProperties</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -290,7 +305,9 @@ that player.</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tickRun(com.github.crittscott.somestacks.block.StackRun,net.minecraft.core.BlockPos)" class="member-name-link">tickRun</a><wbr>(<a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;?&gt;&nbsp;run,
  net.minecraft.core.BlockPos&nbsp;tickPos)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Runs the deferred pass that <a href="StackRun.html#markDirty()"><code>StackRun.markDirty()</code></a> scheduled for this run.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract <a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#type()" class="member-name-link">type</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
@@ -359,6 +376,7 @@ that player.</div>
 <h3>LIGHT_LEVEL</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.properties.IntegerProperty</span>&nbsp;<span class="element-name">LIGHT_LEVEL</span></div>
+<div class="block">The light the block emits, derived from its contents' own light emission.</div>
 </div>
 </section>
 </li>
@@ -367,6 +385,7 @@ that player.</div>
 <h3>WATERLOGGED</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.properties.BooleanProperty</span>&nbsp;<span class="element-name">WATERLOGGED</span></div>
+<div class="block">Whether the block holds a water source; set at placement when water is present.</div>
 </div>
 </section>
 </li>
@@ -375,6 +394,8 @@ that player.</div>
 <h3>HORIZONTAL_FACING</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.properties.EnumProperty&lt;net.minecraft.core.Direction&gt;</span>&nbsp;<span class="element-name">HORIZONTAL_FACING</span></div>
+<div class="block">The layout facing of Singles and Storage stacks, from which their quarter-turn rotation is
+read. Bar Stacks do not have this property.</div>
 </div>
 </section>
 </li>
@@ -391,6 +412,11 @@ that player.</div>
 <h3>StackBlock</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="element-name">StackBlock</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockBehaviour.Properties&nbsp;properties)</span></div>
+<div class="block">Creates a stack block with no light, not waterlogged, and facing north when it has a facing.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>properties</code> - the block properties it is registered with</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -410,6 +436,15 @@ that player.</div>
  net.minecraft.world.level.LevelReader&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">State shared by player placement and automatic growth, including Storage facing inheritance.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>block</code> - the stack block being placed</dd>
+<dd><code>level</code> - the level being placed into</dd>
+<dd><code>pos</code> - the position being placed at</dd>
+<dt>Returns:</dt>
+<dd>the block's default state, waterlogged when <code>pos</code> holds water, and for a
+    Storage Stack facing the way the Storage Stack below, or else above, faces</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -431,6 +466,10 @@ that player.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public abstract</span>&nbsp;<span class="return-type"><a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a></span>&nbsp;<span class="element-name">type</span>()</div>
 <div class="block">The stack behavior registered by this block.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>this block's stack type; constant for each block class</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -440,6 +479,10 @@ that player.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockBehaviour.Properties</span>&nbsp;<span class="element-name">barProperties</span>()</div>
 <div class="block">Shared properties for the Bar Stack's dynamic occupied shape.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a new properties object for registering the block</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -449,6 +492,10 @@ that player.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockBehaviour.Properties</span>&nbsp;<span class="element-name">singlesProperties</span>()</div>
 <div class="block">Shared properties for the Singles Stack's dynamic occupied shape.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a new properties object for registering the block</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -458,6 +505,10 @@ that player.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockBehaviour.Properties</span>&nbsp;<span class="element-name">storageProperties</span>()</div>
 <div class="block">Shared properties for the Storage Stack's full-block shape.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a new properties object for registering the block</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -536,6 +587,12 @@ that player.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">tickRun</span><wbr><span class="parameters">(<a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;?&gt;&nbsp;run,
  net.minecraft.core.BlockPos&nbsp;tickPos)</span></div>
+<div class="block">Runs the deferred pass that <a href="StackRun.html#markDirty()"><code>StackRun.markDirty()</code></a> scheduled for this run.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>run</code> - the run containing the ticked block</dd>
+<dd><code>tickPos</code> - the position whose scheduled tick fired</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -561,6 +618,13 @@ that player.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">afterRunAdded</span><wbr><span class="parameters">(net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
+<div class="block">Follows a new block joining or forming a run, after the cached runs around it have been
+invalidated; publishes the comparator signal of the runs at and beside it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the block was placed in, on either side</dd>
+<dd><code>pos</code> - the new block's position</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -585,6 +649,13 @@ that player.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">afterRunRemoved</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
+<div class="block">Follows a block leaving its run, after the cached runs around it have been invalidated;
+publishes the comparator signal of the runs beside it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the block was removed from</dd>
+<dd><code>pos</code> - the removed block's position</dd>
+</dl>
 </div>
 </section>
 </li>

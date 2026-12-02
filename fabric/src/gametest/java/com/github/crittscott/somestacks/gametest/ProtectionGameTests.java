@@ -124,21 +124,39 @@ public final class ProtectionGameTests {
         });
     }
 
-    /** See {@link ProtectionChecks#adventureExtractionKeepsEmptyBlock}. */
+    /**
+     * Creates the GameTest holder; Fabric instantiates it from the test mod's {@code
+     * fabric-gametest} entrypoint in fabric.mod.json.
+     */
+    public ProtectionGameTests() {}
+
+    /**
+     * See {@link ProtectionChecks#adventureExtractionKeepsEmptyBlock}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void adventureExtractionKeepsEmptyBlock(GameTestHelper helper) {
         ProtectionChecks.adventureExtractionKeepsEmptyBlock(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link ProtectionChecks#placementReplacesClickedVegetation}. */
+    /**
+     * See {@link ProtectionChecks#placementReplacesClickedVegetation}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void placementReplacesClickedVegetation(GameTestHelper helper) {
         ProtectionChecks.placementReplacesClickedVegetation(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link ProtectionChecks#automationUsesSharedIdentity}. */
+    /**
+     * See {@link ProtectionChecks#automationUsesSharedIdentity}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void automationUsesSharedIdentity(GameTestHelper helper) {
         ProtectionChecks.automationUsesSharedIdentity(helper);
@@ -147,6 +165,8 @@ public final class ProtectionGameTests {
     /**
      * No in-game reproduction applies: this verifies that Fabric backs the shared SomeStacks
      * automation identity with its FakePlayer implementation.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void automationUsesFabricFakePlayer(GameTestHelper helper) {
@@ -156,7 +176,11 @@ public final class ProtectionGameTests {
         helper.succeed();
     }
 
-    /** See {@link ProtectionChecks#playerExtractionUsesPlayerForCleanup}. */
+    /**
+     * See {@link ProtectionChecks#playerExtractionUsesPlayerForCleanup}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void playerExtractionUsesPlayerForCleanup(GameTestHelper helper) {
         ProtectionChecks.playerExtractionUsesPlayerForCleanup(
@@ -165,7 +189,11 @@ public final class ProtectionGameTests {
                 ProtectionGameTests::observeRemoval);
     }
 
-    /** See {@link ProtectionChecks#playerStorageSettlementUsesPlayerForCleanup}. */
+    /**
+     * See {@link ProtectionChecks#playerStorageSettlementUsesPlayerForCleanup}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void playerStorageSettlementUsesPlayerForCleanup(GameTestHelper helper) {
         ProtectionChecks.playerStorageSettlementUsesPlayerForCleanup(
@@ -174,14 +202,22 @@ public final class ProtectionGameTests {
                 ProtectionGameTests::observeRemoval);
     }
 
-    /** See {@link ProtectionChecks#settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused}. */
+    /**
+     * See {@link ProtectionChecks#settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(GameTestHelper helper) {
         ProtectionChecks.settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(
                 helper, ProtectionGameTests::observeRemoval);
     }
 
-    /** See {@link ProtectionChecks#refusedRemovalStillLetsTheBarsAboveComeDown}. */
+    /**
+     * See {@link ProtectionChecks#refusedRemovalStillLetsTheBarsAboveComeDown}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void refusedRemovalStillLetsTheBarsAboveComeDown(GameTestHelper helper) {
         ProtectionChecks.refusedRemovalStillLetsTheBarsAboveComeDown(
@@ -190,35 +226,55 @@ public final class ProtectionGameTests {
                 ProtectionGameTests::observeRemoval);
     }
 
-    /** See {@link ProtectionChecks#checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight}. */
+    /**
+     * See {@link ProtectionChecks#checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight(GameTestHelper helper) {
         ProtectionChecks.checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link ProtectionChecks#checkedPlacementRejectsAnObstructingEntity}. */
+    /**
+     * See {@link ProtectionChecks#checkedPlacementRejectsAnObstructingEntity}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void checkedPlacementRejectsAnObstructingEntity(GameTestHelper helper) {
         ProtectionChecks.checkedPlacementRejectsAnObstructingEntity(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link ProtectionChecks#creativeDepositFillsTheStackWithoutSpendingTheHand}. */
+    /**
+     * See {@link ProtectionChecks#creativeDepositFillsTheStackWithoutSpendingTheHand}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void creativeDepositFillsTheStackWithoutSpendingTheHand(GameTestHelper helper) {
         ProtectionChecks.creativeDepositFillsTheStackWithoutSpendingTheHand(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link ProtectionChecks#placementIntoWaterKeepsTheWater}. */
+    /**
+     * See {@link ProtectionChecks#placementIntoWaterKeepsTheWater}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void placementIntoWaterKeepsTheWater(GameTestHelper helper) {
         ProtectionChecks.placementIntoWaterKeepsTheWater(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link ProtectionChecks#adjacentDepositsFillGroundedCells}. */
+    /**
+     * See {@link ProtectionChecks#adjacentDepositsFillGroundedCells}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void adjacentDepositsFillGroundedCells(GameTestHelper helper) {
         ProtectionChecks.adjacentDepositsFillGroundedCells(
@@ -230,6 +286,8 @@ public final class ProtectionGameTests {
      * Destination protection queries can refuse neighboring deposits. To reproduce in-game: deny
      * block use at a stack with a protection mod, then modifier-click its support through an empty
      * cell. No item moves.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void adjacentDepositsHonorProtectionQueries(GameTestHelper helper) {
@@ -253,6 +311,8 @@ public final class ProtectionGameTests {
      * To reproduce in-game: place a stack against an ordinary block, then modifier-click through
      * empty grounded cells at their support. Placement uses destination queries and vanilla checks,
      * and neighboring deposits work when destination protection queries permit them.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void placementAndAdjacentDepositsUseVanillaAuthority(GameTestHelper helper) {
@@ -282,6 +342,8 @@ public final class ProtectionGameTests {
      * Player placement checks the destination independently of the clicked block. To reproduce
      * in-game: allow use on the origin side of a claim border and deny placement across the border.
      * A modified Storage placement preserves both the destination and the held item.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void playerPlacementConsultsDestination(GameTestHelper helper) {
@@ -323,11 +385,22 @@ public final class ProtectionGameTests {
         helper.succeed();
     }
 
+    /**
+     * One block position in one level: the key by which a test arms a placement, growth, use or
+     * removal refusal that this class's protection provider and event callbacks consult.
+     *
+     * @param level the level the position belongs to
+     * @param pos the absolute block position
+     */
     record TestTarget(Level level, BlockPos pos) {}
 
     private record RemovalProbe(Predicate<Player> allowed, Consumer<Player> actor) {}
 
-    /** See {@link ProtectionChecks#playerBarExtractionUsesPlayerForCleanup}. */
+    /**
+     * See {@link ProtectionChecks#playerBarExtractionUsesPlayerForCleanup}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void playerBarExtractionUsesPlayerForCleanup(GameTestHelper helper) {
         ProtectionChecks.playerBarExtractionUsesPlayerForCleanup(
@@ -336,7 +409,11 @@ public final class ProtectionGameTests {
                 ProtectionGameTests::observeRemoval);
     }
 
-    /** See {@link ProtectionChecks#mixedStorageSettlementUsesAutomationForCleanup}. */
+    /**
+     * See {@link ProtectionChecks#mixedStorageSettlementUsesAutomationForCleanup}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void mixedStorageSettlementUsesAutomationForCleanup(GameTestHelper helper) {
         ProtectionChecks.mixedStorageSettlementUsesAutomationForCleanup(
@@ -346,7 +423,11 @@ public final class ProtectionGameTests {
                 ProtectionGameTests::observeRemoval);
     }
 
-    /** See {@link ProtectionChecks#breakingAStackChargesItsCleanupToTheBreaker}. */
+    /**
+     * See {@link ProtectionChecks#breakingAStackChargesItsCleanupToTheBreaker}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void breakingAStackChargesItsCleanupToTheBreaker(GameTestHelper helper) {
         ProtectionChecks.breakingAStackChargesItsCleanupToTheBreaker(
@@ -381,21 +462,33 @@ public final class ProtectionGameTests {
     // cannot be staged here: it is implemented on DedicatedServer, and the server running these
     // tests is not one.
 
-    /** See {@link ProtectionChecks#storageGrowthAnswersToProtectionInSimulationAndCommit}. */
+    /**
+     * See {@link ProtectionChecks#storageGrowthAnswersToProtectionInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void storageGrowthAnswersToProtectionInSimulationAndCommit(GameTestHelper helper) {
         ProtectionChecks.storageGrowthAnswersToProtectionInSimulationAndCommit(
                 helper, FabricGameTestSupport::automation);
     }
 
-    /** See {@link ProtectionChecks#singlesGrowthAnswersToProtectionInSimulationAndCommit}. */
+    /**
+     * See {@link ProtectionChecks#singlesGrowthAnswersToProtectionInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void singlesGrowthAnswersToProtectionInSimulationAndCommit(GameTestHelper helper) {
         ProtectionChecks.singlesGrowthAnswersToProtectionInSimulationAndCommit(
                 helper, FabricGameTestSupport::automation);
     }
 
-    /** See {@link ProtectionChecks#barGrowthAnswersToProtectionInSimulationAndCommit}. */
+    /**
+     * See {@link ProtectionChecks#barGrowthAnswersToProtectionInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void barGrowthAnswersToProtectionInSimulationAndCommit(GameTestHelper helper) {
         ProtectionChecks.barGrowthAnswersToProtectionInSimulationAndCommit(
@@ -406,6 +499,8 @@ public final class ProtectionGameTests {
      * To reproduce in-game: with a protection mod that denies placement to [SomeStacks] above a
      * full Storage pile, insert through item automation; nothing is accepted and no block is
      * created.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void storageGrowthAnswersToProtectionQueries(GameTestHelper helper) {
@@ -425,6 +520,8 @@ public final class ProtectionGameTests {
      * To reproduce in-game: with a protection mod that denies placement to [SomeStacks] above a
      * full Singles column, insert through item automation; nothing is accepted and no block is
      * created.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void singlesGrowthAnswersToProtectionQueries(GameTestHelper helper) {
@@ -443,6 +540,8 @@ public final class ProtectionGameTests {
     /**
      * To reproduce in-game: with a protection mod that denies placement to [SomeStacks] above a
      * full Bar column, insert through item automation; nothing is accepted and no block is created.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void barGrowthAnswersToProtectionQueries(GameTestHelper helper) {
@@ -488,6 +587,8 @@ public final class ProtectionGameTests {
 
     /**
      * See {@link ProtectionChecks#storageGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void storageGrowthRejectsAnObstructingEntityInSimulationAndCommit(
@@ -498,6 +599,8 @@ public final class ProtectionGameTests {
 
     /**
      * See {@link ProtectionChecks#singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit(
@@ -506,14 +609,22 @@ public final class ProtectionGameTests {
                 helper, FabricGameTestSupport::automation);
     }
 
-    /** See {@link ProtectionChecks#barGrowthRejectsAnObstructingEntityInSimulationAndCommit}. */
+    /**
+     * See {@link ProtectionChecks#barGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void barGrowthRejectsAnObstructingEntityInSimulationAndCommit(GameTestHelper helper) {
         ProtectionChecks.barGrowthRejectsAnObstructingEntityInSimulationAndCommit(
                 helper, FabricGameTestSupport::automation);
     }
 
-    /** See {@link InteractionChecks#deniedCleanupEmitsOnlyBlockChange}. */
+    /**
+     * See {@link InteractionChecks#deniedCleanupEmitsOnlyBlockChange}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void deniedCleanupEmitsOnlyBlockChange(GameTestHelper helper) {
         InteractionChecks.deniedCleanupEmitsOnlyBlockChange(
@@ -522,7 +633,11 @@ public final class ProtectionGameTests {
                 ProtectionGameTests::observeRemoval);
     }
 
-    /** See {@link InteractionChecks#blockUseDenialFreezesStackGestures}. */
+    /**
+     * See {@link InteractionChecks#blockUseDenialFreezesStackGestures}.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void blockUseDenialFreezesStackGestures(GameTestHelper helper) {
         InteractionChecks.blockUseDenialFreezesStackGestures(

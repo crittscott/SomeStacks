@@ -71,7 +71,10 @@ import java.util.function.Function;
 
 /** Loader-neutral checks for the state packet and vanilla-interaction gesture service. */
 public final class InteractionChecks {
+    /** The hand every stack gesture in these checks uses; gestures act only from the main hand. */
     public static final InteractionHand HAND = InteractionHand.MAIN_HAND;
+
+    /** The template-relative position where a check places its first or only stack block. */
     public static final BlockPos TARGET = new BlockPos(2, 1, 2);
 
     /** The middle Storage cell, which a click through the center of the block reaches. */
@@ -86,6 +89,13 @@ public final class InteractionChecks {
      */
     @FunctionalInterface
     public interface BlockUseDenial {
+        /**
+         * Denies block use at {@code pos} until the returned action runs.
+         *
+         * @param level the level holding the position
+         * @param pos the absolute position to deny block use at
+         * @return an action that lifts the denial
+         */
         Runnable denyAt(ServerLevel level, BlockPos pos);
     }
 
@@ -94,6 +104,8 @@ public final class InteractionChecks {
      * unknown mode id or a missing modifier flag fails during decoding. No in-game reproduction
      * applies: this guards the one client-to-server input and the stability of its wire ids, which
      * a normal client cannot violate.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void malformedGestureStateFailsDuringDecoding(GameTestHelper helper) {
         Map<StackMode, Integer> wireIds =
@@ -153,6 +165,10 @@ public final class InteractionChecks {
      * The server records the client's selected mode and current modifier state. To reproduce
      * in-game: cycle to Bar mode, hold the modifier, and right-click an eligible item against a
      * block. The server performs the Bar placement rather than another mode or an ordinary use.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory creates the loader's Survival test player holding the given stack in the
+     *     main hand
      */
     public static void gestureStateTracksModeAndModifier(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -173,6 +189,10 @@ public final class InteractionChecks {
      * hold a depositable item in the off hand, hold the modifier, and right-click a stack. The
      * off-hand item is not deposited. Modified empty-hand clicks and Toggle Permanent with an
      * occupied hand retain ordinary use; plain extraction consumes even an empty target.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory creates the loader's Survival test player holding the given stack in the
+     *     main hand
      */
     public static void interactionReadsOnlyTheMainHand(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -242,6 +262,10 @@ public final class InteractionChecks {
      * Redstone torches rotate Storage and Singles blocks, soul torches rotate Singles items, and
      * Bar blocks do not rotate. To reproduce in-game: Shift-right-click each type with those
      * torches and observe that only the matching gestures change orientation.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory creates the loader's Survival test player holding the given stack in the
+     *     main hand
      */
     public static void rotationValidatesHeldItemAndBlockType(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -281,6 +305,10 @@ public final class InteractionChecks {
      * reproduce in-game: modifier-click an existing Storage pile with an item, plain-click it with
      * an empty hand, then modifier-click the top of an ordinary block. The item deposits, extracts,
      * and creates a new Storage stack in the three cases.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory creates the loader's Survival test player holding the given stack in the
+     *     main hand
      */
     public static void vanillaInteractionReachesDepositExtractAndPlacement(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -338,6 +366,10 @@ public final class InteractionChecks {
      * Item rotation affects only the occupied Singles cell on the view ray. To reproduce in-game:
      * Shift-right-click an occupied cell with a soul torch, then an empty cell beside it. The first
      * item rotates once and the empty-cell click changes nothing.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory creates the loader's Survival test player holding the given stack in the
+     *     main hand
      */
     public static void itemRotationTargetsOnlyAnOccupiedCell(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -373,6 +405,10 @@ public final class InteractionChecks {
      * Permanence requires an empty main hand and obeys world protection. To reproduce in-game:
      * select permanence mode and modifier-click Storage first with an item, then empty-handed, then
      * inside a claim that denies the player. Only the unprotected empty-hand click toggles it.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory creates the loader's Survival test player holding the given stack in the
+     *     main hand
      */
     public static void permanenceRequiresEmptyHandAndHonorsProtection(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -408,6 +444,10 @@ public final class InteractionChecks {
      * renamed stone, and while holding a full stack of plain stone; the Storage contents and held
      * stacks remain unchanged. Then plain-click it holding 60 plain stone: the hand reaches 64 and
      * 4 stone stay stored, so none were taken out only to be dropped.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory creates the loader's Survival test player holding the given stack in the
+     *     main hand
      */
     public static void extractionRefusesIncompatibleOrFullHands(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -470,6 +510,10 @@ public final class InteractionChecks {
     /**
      * To reproduce in-game: fill a Singles block, select Storage mode, hold an item, and
      * modifier-click its top face. A Storage Stack appears above and receives the held items.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory creates the loader's Survival test player holding the given stack in the
+     *     main hand
      */
     public static void fullTopFacePlacesTheSelectedStackType(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -511,6 +555,8 @@ public final class InteractionChecks {
     /**
      * To reproduce in-game: extend a piston into each SomeStacks block type. Storage, Singles, and
      * Bar blocks remain in place and the piston cannot push them.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void everyStackTypeBlocksPistons(GameTestHelper helper) {
         checkEquals(
@@ -533,6 +579,10 @@ public final class InteractionChecks {
      * player state clears. To reproduce in-game: perform rotation gestures faster than the throttle
      * interval, disconnect and reconnect, then rotate immediately. Rapid repeats are suppressed;
      * the reconnect clears the old player's pacing state so the first new rotation can sound.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory creates the loader's Survival test player holding the given stack in the
+     *     main hand
      */
     public static void rotationSoundThrottleSuppressesSameTickAndClears(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -554,6 +604,10 @@ public final class InteractionChecks {
     /**
      * A successful mutation inside a stack emits one block-change game event. To reproduce in-game:
      * put a sculk sensor beside a Storage Stack and deposit an item; the sensor activates.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory creates the loader's Survival test player holding the given stack in the
+     *     main hand
      */
     public static void playerMutationEmitsBlockChange(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -592,6 +646,10 @@ public final class InteractionChecks {
     /**
      * To reproduce in-game: extract one of two Singles or Bars beside a sculk sensor, then the
      * last. The surviving block emits only change; removing the last item emits only destroy.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory creates the loader's Survival test player holding the given stack in the
+     *     main hand
      */
     public static void extractionEventsFollowBlockSurvival(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -639,6 +697,11 @@ public final class InteractionChecks {
     /**
      * To reproduce in-game: deny cleanup of a Singles or Bar block, then extract its final item.
      * The empty block survives and emits one change vibration, with no destroy vibration.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory creates the loader's Survival test player holding the given stack in the
+     *     main hand
+     * @param observer installs the loader's native block-removal hook at a position
      */
     public static void deniedCleanupEmitsOnlyBlockChange(
             GameTestHelper helper,
@@ -731,6 +794,8 @@ public final class InteractionChecks {
      * Storage Stack. The advancement is awarded even though the deposit empties the hand. A blocked
      * destination awards nothing. Revoke it again and deposit two Dirt into a full pile: growth
      * awards nothing.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void playerPlacementAwardsCriterionAfterDeposit(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -829,6 +894,9 @@ public final class InteractionChecks {
      * block, or a hopper feeding the other full block, adds no block above it. Set the options back
      * to true and reload: the stone click places a block of the type, the modifier-click grows the
      * first full block, and the hopper grows the second.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a placed stack block entity
      */
     public static void disabledTypesRefuseNewBlocksButKeepExistingOnes(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -949,6 +1017,9 @@ public final class InteractionChecks {
      * no block above, and the action bar says the stack is at its maximum height. With 2 and a full
      * two-block run of each, the same holds. Raising the limit by one lets the hopper grow each run
      * by one block.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a placed stack block entity
      */
     public static void maximumHeightRefusesGrowthAndHidesHeadroom(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -1048,6 +1119,9 @@ public final class InteractionChecks {
      * {@code minecraft} on {@code disable_mods} and reload: the dirt click is refused with a
      * message naming the mod, the hopper stops, and a plain click still takes stone out. Clear both
      * lists and reload: the dirt deposits.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a placed stack block entity
      */
     public static void deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -1160,6 +1234,11 @@ public final class InteractionChecks {
      * dirt. Repeat in Spectator mode outside the claim: nothing changes. In Survival outside the
      * claim, the dirt goes in, the plain click takes stone out, the pile becomes permanent, the
      * block turns, and the item turns.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory creates the loader's Survival test player holding the given stack in the
+     *     main hand
+     * @param denial denies block use at a position the way the loader's protection hooks do
      */
     public static void blockUseDenialFreezesStackGestures(
             GameTestHelper helper,
@@ -1296,6 +1375,8 @@ public final class InteractionChecks {
      * reload, fill a one-block Storage pile, and modifier-click it with another item. Nothing moves
      * and the action bar says the stack is at its maximum height. After taking one stack out, the
      * same click deposits.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void fullMaxHeightDepositExplainsRefusal(GameTestHelper helper) {
         List<Component> messages = new ArrayList<>();
@@ -1340,6 +1421,8 @@ public final class InteractionChecks {
      * and Storage Stack, and the same click places a Storage Stack holding it. Fill that stack with
      * full stacks of stone and modifier-click it holding plain dirt: it does not grow. Holding the
      * {@code can_place_on} dirt, the same click grows a block above holding that dirt.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void adventurePlacementAndGrowthShareTheBuildCheck(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -1425,6 +1508,10 @@ public final class InteractionChecks {
      * Bar admits only ingots through a gesture deposit. To reproduce in-game: select Bar and
      * modifier-click the side of an empty Bar Stack holding dirt. Nothing moves and the hand keeps
      * the dirt; the same click holding an ingot deposits one.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory creates the loader's Survival test player holding the given stack in the
+     *     main hand
      */
     public static void barGestureDepositRefusesNonIngots(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -1481,6 +1568,13 @@ public final class InteractionChecks {
     /**
      * A click on the west side of {@code pos} through the block-local point, with the player's eye
      * two blocks west at the point's height and depth, so the view ray runs east through the point.
+     *
+     * @param player the player to move into position; its position changes
+     * @param pos the absolute position of the clicked block
+     * @param localX the click point's block-local x, 0 to 1
+     * @param localY the click point's block-local y, 0 to 1
+     * @param localZ the click point's block-local z, 0 to 1
+     * @return the hit on the block's west face at that point
      */
     public static BlockHitResult aim(
             ServerPlayer player, BlockPos pos, double localX, double localY, double localZ) {
@@ -1489,7 +1583,14 @@ public final class InteractionChecks {
         return new BlockHitResult(point, Direction.WEST, pos, false);
     }
 
-    /** {@link #aim} through the center of a block-local box, such as one stack cell. */
+    /**
+     * {@link #aim} through the center of a block-local box, such as one stack cell.
+     *
+     * @param player the player to move into position; its position changes
+     * @param pos the absolute position of the clicked block
+     * @param localBox the block-local box whose center the click goes through
+     * @return the hit on the block's west face at the box's center
+     */
     public static BlockHitResult aimAt(ServerPlayer player, BlockPos pos, AABB localBox) {
         Vec3 center = localBox.getCenter();
         return aim(player, pos, center.x, center.y, center.z);
@@ -1498,6 +1599,12 @@ public final class InteractionChecks {
     /**
      * A click on the top face of {@code pos} at the block-local column, with the player's eye one
      * block above that face, so the view ray runs straight down through the column.
+     *
+     * @param player the player to move into position; its position changes
+     * @param pos the absolute position of the clicked block
+     * @param localX the column's block-local x, 0 to 1
+     * @param localZ the column's block-local z, 0 to 1
+     * @return the hit on the block's top face at that column
      */
     public static BlockHitResult aimDown(
             ServerPlayer player, BlockPos pos, double localX, double localZ) {
@@ -1516,6 +1623,10 @@ public final class InteractionChecks {
      * block takes: Forge and NeoForge post {@code RightClickBlock} and Fabric invokes {@code
      * UseBlockCallback} first, then the clicked block's own use runs unless a listener stopped it.
      * Returns whether the click was consumed.
+     *
+     * @param player the player clicking with its main hand
+     * @param hit where the click lands
+     * @return {@code true} if the click was consumed
      */
     public static boolean use(ServerPlayer player, BlockHitResult hit) {
         return player.gameMode

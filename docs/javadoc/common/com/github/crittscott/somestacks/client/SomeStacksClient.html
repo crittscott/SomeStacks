@@ -94,13 +94,21 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onDisconnect()" class="member-name-link">onDisconnect</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Resets gesture sync, restores the default server policy, and saves the measured
+render-profile cache on leaving a server.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onJoin()" class="member-name-link">onJoin</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Resets gesture sync on joining a server, so the next interaction sends the gesture state to
+the new connection.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onStopping()" class="member-name-link">onStopping</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Saves the measured render-profile cache as the client shuts down.</div>
+</div>
 </div>
 </div>
 </div>
@@ -123,6 +131,8 @@ loadScripts(document, 'script');</script>
 <h3>onJoin</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onJoin</span>()</div>
+<div class="block">Resets gesture sync on joining a server, so the next interaction sends the gesture state to
+the new connection.</div>
 </div>
 </section>
 </li>
@@ -131,6 +141,8 @@ loadScripts(document, 'script');</script>
 <h3>onDisconnect</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onDisconnect</span>()</div>
+<div class="block">Resets gesture sync, restores the default server policy, and saves the measured
+render-profile cache on leaving a server.</div>
 </div>
 </section>
 </li>
@@ -139,6 +151,7 @@ loadScripts(document, 'script');</script>
 <h3>onStopping</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onStopping</span>()</div>
+<div class="block">Saves the measured render-profile cache as the client shuts down.</div>
 </div>
 </section>
 </li>

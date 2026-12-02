@@ -35,7 +35,11 @@ import java.util.function.Consumer;
 public final class ClientCallbackGameTests {
     private ClientCallbackGameTests() {}
 
-    /** Registers the local /ssclienttest smoke command in a client running the test mod. */
+    /**
+     * Registers the local /ssclienttest smoke command in a client running the test mod.
+     *
+     * @param event the client command registration event supplying the dispatcher
+     */
     // spotless:off
     @SubscribeEvent
     public static void register(RegisterClientCommandsEvent event) {

@@ -79,11 +79,20 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE, BarStackBER.
         SPRITE_REGIONS.clear();
     }
 
+    /**
+     * Creates the renderer; each loader registers this constructor as the Bar Stack block entity
+     * renderer factory.
+     *
+     * @param ctx the renderer provider context; unused, and may be null
+     */
     public BarStackBER(BlockEntityRendererProvider.Context ctx) {}
 
     /** Prepared bars have resolved UVs and tints; submission never reads the level or inventory. */
     public static final class BarRenderState extends BlockEntityRenderState {
         private List<BarRenderData> bars = List.of();
+
+        /** Creates an empty render state with no bars; {@link #createRenderState()} calls it. */
+        public BarRenderState() {}
     }
 
     // regions is the per-sprite array SPRITE_REGIONS owns; emitBar only reads it, and record

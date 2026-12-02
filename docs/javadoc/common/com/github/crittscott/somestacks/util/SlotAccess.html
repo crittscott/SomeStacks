@@ -122,6 +122,10 @@ reads. Mutations belong to StackItemStorage; loader-native automation adapts who
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type">int</span>&nbsp;<span class="element-name">getSlots</span>()</div>
 <div class="block">The number of slots, indexed <code>[0, getSlots())</code>.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the slot count</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -134,6 +138,12 @@ reads. Mutations belong to StackItemStorage; loader-native automation adapts who
 <div class="block">The stack in <code>slot</code>, or <code>ItemStack.EMPTY</code> if the slot is empty; never null. This
 is the live stored stack, not a copy: changing it bypasses change notification, so callers
 must not modify it and must copy it before keeping or editing it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index, from 0 to <a href="#getSlots()"><code>getSlots()</code></a> - 1</dd>
+<dt>Returns:</dt>
+<dd>the live stack in the slot, or <code>ItemStack.EMPTY</code></dd>
+</dl>
 </div>
 </section>
 </li>

@@ -15,7 +15,14 @@ public final class NeoForgeStackBlockEntities {
         }
     }
 
+    /** Storage stack block entity whose client update entry points validate before loading. */
     public static final class Storage extends StorageStackBE {
+        /**
+         * Creates the block entity for a Storage stack block.
+         *
+         * @param pos the block entity's position
+         * @param state the block state at that position
+         */
         public Storage(BlockPos pos, BlockState state) {
             super(pos, state);
         }
@@ -31,7 +38,14 @@ public final class NeoForgeStackBlockEntities {
         }
     }
 
+    /** Singles stack block entity whose client update entry points validate before loading. */
     public static final class Singles extends SinglesStackBE {
+        /**
+         * Creates the block entity for a Singles stack block.
+         *
+         * @param pos the block entity's position
+         * @param state the block state at that position
+         */
         public Singles(BlockPos pos, BlockState state) {
             super(pos, state);
         }
@@ -47,7 +61,14 @@ public final class NeoForgeStackBlockEntities {
         }
     }
 
+    /** Bar stack block entity whose client update entry points validate before loading. */
     public static final class Bar extends BarStackBE {
+        /**
+         * Creates the block entity for a Bar stack block.
+         *
+         * @param pos the block entity's position
+         * @param state the block state at that position
+         */
         public Bar(BlockPos pos, BlockState state) {
             super(pos, state);
         }

@@ -138,7 +138,10 @@ geometry that cannot be projected as flat item art. Each result owns its capture
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hasSpecialGeometry()" class="member-name-link">hasSpecialGeometry</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether the item submitted anything other than baked quads, which cannot be projected as flat
+item art.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isEmpty()" class="member-name-link">isEmpty</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -147,7 +150,9 @@ as null bounds instead.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="ItemCapture.TintedQuad.html" title="class in com.github.crittscott.somestacks.client">ItemCapture.TintedQuad</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#quads()" class="member-name-link">quads</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the baked quads the item submitted, with their tints, in submission order.</div>
+</div>
 </div>
 </div>
 </div>
@@ -175,6 +180,15 @@ as null bounds instead.</div>
  net.minecraft.world.level.Level&nbsp;level,
  com.mojang.blaze3d.vertex.PoseStack&nbsp;pose)</span></div>
 <div class="block">Captures model extents under the supplied pose, including the item's display transform.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack to resolve and capture</dd>
+<dd><code>context</code> - the display context the item's model is resolved for</dd>
+<dd><code>level</code> - the level used to resolve the model, or null when there is none</dd>
+<dd><code>pose</code> - the pose the model is submitted under; it is not modified</dd>
+<dt>Returns:</dt>
+<dd>the capture, with bounds, quads, and the special-geometry flag</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -188,6 +202,15 @@ as null bounds instead.</div>
  net.minecraft.world.level.Level&nbsp;level,
  com.mojang.blaze3d.vertex.PoseStack&nbsp;pose)</span></div>
 <div class="block">Captures baked quads and tints without visiting unused bounds.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack to resolve and capture</dd>
+<dd><code>context</code> - the display context the item's model is resolved for</dd>
+<dd><code>level</code> - the level used to resolve the model, or null when there is none</dd>
+<dd><code>pose</code> - the pose the model is submitted under; it is not modified</dd>
+<dt>Returns:</dt>
+<dd>the capture, with quads and the special-geometry flag; its bounds are null</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -198,6 +221,10 @@ as null bounds instead.</div>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isEmpty</span>()</div>
 <div class="block">Whether the resolved render state has no layers to draw; layers that declare no extents show
 as null bounds instead.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true when the item resolved to no layers</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -206,6 +233,11 @@ as null bounds instead.</div>
 <h3>quads</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ItemCapture.TintedQuad.html" title="class in com.github.crittscott.somestacks.client">ItemCapture.TintedQuad</a>&gt;</span>&nbsp;<span class="element-name">quads</span>()</div>
+<div class="block">Returns the baked quads the item submitted, with their tints, in submission order.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>an immutable copy of the captured quads; empty when none were submitted</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -214,6 +246,12 @@ as null bounds instead.</div>
 <h3>hasSpecialGeometry</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">hasSpecialGeometry</span>()</div>
+<div class="block">Whether the item submitted anything other than baked quads, which cannot be projected as flat
+item art.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true when any other submitted feature was used</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -224,6 +262,10 @@ as null bounds instead.</div>
 <div class="member-signature"><span class="annotations">@Nullable
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.AABB</span>&nbsp;<span class="element-name">bounds</span>()</div>
 <div class="block">The model's declared extents under the capture pose, or null when none were supplied.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the extents' bounding box, or null when no extent was visited</dd>
+</dl>
 </div>
 </section>
 </li>

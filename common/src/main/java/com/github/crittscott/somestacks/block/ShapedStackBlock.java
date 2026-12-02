@@ -12,13 +12,22 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public abstract class ShapedStackBlock extends StackBlock {
     private static final VoxelShape FULL_BLOCK_SHAPE = Shapes.block();
 
+    /**
+     * Creates a stack block whose shape follows its occupied contents.
+     *
+     * @param properties the block properties it is registered with
+     */
     protected ShapedStackBlock(Properties properties) {
         super(properties);
     }
 
     /**
-     * Current local contents' collision shape on either side. Return an empty shape when the block
+     * Current local contents' collision shape on either side. Returns an empty shape when the block
      * entity is absent or empty.
+     *
+     * @param level the level or region holding the block, on either side
+     * @param pos the block's position
+     * @return the block entity's cached occupied shape, or an empty shape when there is none
      */
     protected VoxelShape occupiedShape(BlockGetter level, BlockPos pos) {
         return level.getBlockEntity(pos) instanceof StackBlockEntity member

@@ -139,6 +139,11 @@ planned and completed totals.</div>
 planned and completed totals. To reproduce in-game: enable galleries and run an <code>/ss
 gallery</code> form containing multiple groups. The rows begin east of the player on a sandstone
 floor and the completion message reports the placed stacks and items.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>player</code> - the fake player that requests the gallery</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -152,6 +157,11 @@ floor and the completion message reports the placed stacks and items.</div>
 render_gallery.placements_per_tick</code> and request a large Storage gallery. Construction visibly
 progresses across multiple ticks rather than completing in one server tick. The automated
 check uses two isolated jobs and a budget of four, including both phase boundaries.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>player</code> - the fake player that requests the gallery</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -164,6 +174,11 @@ check uses two isolated jobs and a budget of four, including both phase boundari
 <div class="block">A Bar gallery lays out rows and fills each block up to its capacity before starting the next.
 To reproduce in-game: enable galleries and run <code>/ss ingotgallery</code> for more than one
 block's worth of one ingot. The first row is full and the next holds the remainder.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>player</code> - the fake player that requests the gallery</dd>
+</dl>
 </div>
 </section>
 </li>

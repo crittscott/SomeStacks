@@ -99,7 +99,8 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#broadcastConfig(net.minecraft.server.MinecraftServer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">broadcastConfig</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server,
  <a href="network/ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&nbsp;packet)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Sends one packet object to every connected player through the loader's broadcast.</div>
+<div class="block">Delivers a config snapshot to every connected player, or does nothing on a loader that
+delivers policy through its own config sync.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#configFolder()" class="member-name-link">configFolder</a>()</code></div>
@@ -120,7 +121,8 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#sendConfig(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">sendConfig</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
  <a href="network/ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&nbsp;packet)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Sends one config packet to one player on the loader's play channel.</div>
+<div class="block">Delivers a config snapshot to one player, or does nothing on a loader that delivers
+policy through its own config sync.</div>
 </div>
 </div>
 </div>
@@ -142,7 +144,13 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">broadcastConfig</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server,
  <a href="network/ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&nbsp;packet)</span></div>
-<div class="block">Sends one packet object to every connected player through the loader's broadcast.</div>
+<div class="block">Delivers a config snapshot to every connected player, or does nothing on a loader that
+delivers policy through its own config sync.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>server</code> - the running server whose players receive it</dd>
+<dd><code>packet</code> - the policy snapshot to send</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -152,6 +160,10 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name">configFolder</span>()</div>
 <div class="block">The game's config directory.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the loader's config directory path</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -161,6 +173,12 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">modVersion</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</span></div>
 <div class="block">The loaded version of the mod with this namespace, or "unknown" when none is loaded.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>namespace</code> - the mod id to look up</dd>
+<dt>Returns:</dt>
+<dd>the mod's version string, or <code>"unknown"</code></dd>
+</dl>
 </div>
 </section>
 </li>
@@ -170,7 +188,13 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">sendConfig</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  <a href="network/ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&nbsp;packet)</span></div>
-<div class="block">Sends one config packet to one player on the loader's play channel.</div>
+<div class="block">Delivers a config snapshot to one player, or does nothing on a loader that delivers
+policy through its own config sync.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the receiving player</dd>
+<dd><code>packet</code> - the policy snapshot to send</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -180,6 +204,10 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type"><a href="server/EditAuthority.html" title="interface in com.github.crittscott.somestacks.server">EditAuthority</a></span>&nbsp;<span class="element-name">editAuthority</span>()</div>
 <div class="block">The loader's placement, removal, and protection queries for world edits.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the loader's edit authority</dd>
+</dl>
 </div>
 </section>
 </li>

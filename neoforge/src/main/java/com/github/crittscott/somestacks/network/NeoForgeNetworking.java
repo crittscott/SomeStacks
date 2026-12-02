@@ -16,6 +16,12 @@ import java.util.function.BiConsumer;
 public final class NeoForgeNetworking {
     private NeoForgeNetworking() {}
 
+    /**
+     * Mod-bus listener that registers the client-to-server gesture state payload under this
+     * protocol version.
+     *
+     * @param event the payload registration event
+     */
     public static void onRegisterPayloadHandlers(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar =
                 event.registrar(Integer.toString(SomeStacksCommon.PROTOCOL_VERSION));

@@ -51,6 +51,7 @@ import javax.annotation.Nullable;
  */
 public class BarTextureStore
         extends SimplePreparableReloadListener<Map<Identifier, BarTextureStore.BarTextureData>> {
+    /** Identifier under which each loader registers this client resource reload listener. */
     public static final Identifier RELOAD_LISTENER_ID =
             Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "bar_textures");
 
@@ -113,37 +114,76 @@ public class BarTextureStore
                             Either::right);
 
     /**
+     * Creates the reload listener; each loader registers one instance with its client resources.
+     */
+    public BarTextureStore() {}
+
+    /**
      * A bar's texture and tint. {@code autoTint} is separate from {@code color} because white is a
      * valid authored color meaning "no tint," not a sentinel requesting automatic tinting.
+     *
+     * @param texture the block-atlas sprite id the bar is drawn with
+     * @param color the ARGB tint the bar is drawn with; {@link #WHITE} when {@code autoTint} is set
+     * @param autoTint whether the tint is still to be derived from the item's own sprite and tint
      */
     public record BarTextureData(Identifier texture, int color, boolean autoTint) {
+        /** Opaque white in ARGB: as an authored tint, it draws the texture untinted. */
         public static final int WHITE = 0xFFFFFFFF;
 
         /**
          * Creates a mapping whose tint will be derived from the sprite and tint the item draws
          * with.
+         *
+         * @param texture the block-atlas sprite id the bar is drawn with
+         * @return a mapping with {@code autoTint} set and a white placeholder color
          */
         public static BarTextureData auto(Identifier texture) {
             return new BarTextureData(texture, WHITE, true);
         }
 
-        /** Creates a mapping with its final authored or computed tint. */
+        /**
+         * Creates a mapping with its final authored or computed tint.
+         *
+         * @param texture the block-atlas sprite id the bar is drawn with
+         * @param color the ARGB tint; {@link #WHITE} draws the texture untinted
+         * @return a mapping with {@code autoTint} cleared
+         */
         public static BarTextureData tinted(Identifier texture, int color) {
             return new BarTextureData(texture, color, false);
         }
 
+        /**
+         * Returns the tint's red channel.
+         *
+         * @return the red component of {@code color}, 0 to 255
+         */
         public int red() {
             return ARGB.red(color);
         }
 
+        /**
+         * Returns the tint's green channel.
+         *
+         * @return the green component of {@code color}, 0 to 255
+         */
         public int green() {
             return ARGB.green(color);
         }
 
+        /**
+         * Returns the tint's blue channel.
+         *
+         * @return the blue component of {@code color}, 0 to 255
+         */
         public int blue() {
             return ARGB.blue(color);
         }
 
+        /**
+         * Returns the tint's alpha channel.
+         *
+         * @return the alpha component of {@code color}, 0 to 255
+         */
         public int alpha() {
             return ARGB.alpha(color);
         }
@@ -350,6 +390,9 @@ public class BarTextureStore
     /**
      * Resolves authored colors directly and derives automatic tints on first render, when item
      * models are ready. Unmapped items use the default texture. Empty stacks use the fallback.
+     *
+     * @param stack the stack whose bar is drawn; may be empty
+     * @return the texture and final tint for the stack's item, never with {@code autoTint} set
      */
     public static BarTextureData getTexture(ItemStack stack) {
         if (stack.isEmpty()) return FALLBACK;

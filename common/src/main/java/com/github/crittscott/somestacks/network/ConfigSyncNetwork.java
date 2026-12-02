@@ -9,12 +9,24 @@ import net.minecraft.server.level.ServerPlayer;
 public final class ConfigSyncNetwork {
     private ConfigSyncNetwork() {}
 
+    /**
+     * Sends the snapshot to one player.
+     *
+     * @param player the connected player that receives the snapshot
+     * @param snapshot the client policy to send
+     */
     public static void syncPlayer(ServerPlayer player, ConfigSyncPkt snapshot) {
         PlatformServices.sendConfig(player, snapshot);
     }
 
     /**
-     * Broadcasts the snapshot once to all connected players; returns the connected player count.
+     * Hands the snapshot to the loader once for all connected players, and returns the connected
+     * player count. Fabric broadcasts it; on NeoForge the call does nothing, because clients build
+     * the snapshot from the synced server config.
+     *
+     * @param server the server whose connected players the snapshot is for
+     * @param snapshot the client policy to send
+     * @return the number of players connected to the server
      */
     public static int syncAllPlayers(MinecraftServer server, ConfigSyncPkt snapshot) {
         PlatformServices.broadcastConfig(server, snapshot);
