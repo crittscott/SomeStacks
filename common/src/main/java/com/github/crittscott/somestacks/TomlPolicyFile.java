@@ -25,6 +25,11 @@ import javax.annotation.Nullable;
 public final class TomlPolicyFile {
     private final Path file;
 
+    /**
+     * Creates a handle on one policy file; nothing is read or written until asked.
+     *
+     * @param file the TOML policy file's path
+     */
     public TomlPolicyFile(Path file) {
         this.file = file;
     }
@@ -73,6 +78,7 @@ public final class TomlPolicyFile {
     /**
      * Writes documented defaults when the file is absent, so an admin finds every field explained.
      *
+     * @param defaults the settings to write when the file is absent
      * @return whether the file was absent
      */
     public boolean createIfMissing(Settings defaults) {
@@ -102,7 +108,13 @@ public final class TomlPolicyFile {
         return fallback;
     }
 
-    /** A missing file is created with defaults; a syntax error uses the complete default policy. */
+    /**
+     * Reads the file's policy. A missing file is created with defaults; a syntax error uses the
+     * complete default policy.
+     *
+     * @param defaults the policy used for the missing file, a syntax error, or a malformed field
+     * @return the policy read, with malformed fields defaulted and numbers clamped to their bounds
+     */
     public Settings read(Settings defaults) {
         if (createIfMissing(defaults)) return defaults;
         try {
@@ -148,7 +160,12 @@ public final class TomlPolicyFile {
         return null;
     }
 
-    /** Writes every field with its explanation and, for bounded numbers, its range. */
+    /**
+     * Writes every field with its explanation and, for bounded numbers, its range.
+     *
+     * @param settings the policy to write
+     * @return whether the file was written; a failure is logged
+     */
     public boolean write(Settings settings) {
         try {
             Files.createDirectories(file.toAbsolutePath().getParent());

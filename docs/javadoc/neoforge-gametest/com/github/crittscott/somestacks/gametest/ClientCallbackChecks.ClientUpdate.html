@@ -100,7 +100,9 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#load(com.github.crittscott.somestacks.block.StackBlockEntity,net.minecraft.nbt.CompoundTag,boolean)" class="member-name-link">load</a><wbr>(com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;blockEntity,
  net.minecraft.nbt.CompoundTag&nbsp;tag,
  boolean&nbsp;initial)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Feeds an update tag to a client-side block entity through the loader's own entry point.</div>
+</div>
 </div>
 </div>
 </div>
@@ -122,6 +124,14 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">load</span><wbr><span class="parameters">(com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;blockEntity,
  net.minecraft.nbt.CompoundTag&nbsp;tag,
  boolean&nbsp;initial)</span></div>
+<div class="block">Feeds an update tag to a client-side block entity through the loader's own entry point.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockEntity</code> - the scratch client-side stack block entity to update</dd>
+<dd><code>tag</code> - the update tag, valid or deliberately malformed</dd>
+<dd><code>initial</code> - whether to deliver it as the initial chunk update rather than a later
+    block update</dd>
+</dl>
 </div>
 </section>
 </li>

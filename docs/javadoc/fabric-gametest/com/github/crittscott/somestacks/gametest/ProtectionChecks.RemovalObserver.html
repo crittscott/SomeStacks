@@ -101,7 +101,9 @@ loadScripts(document, 'script');</script>
  net.minecraft.core.BlockPos&nbsp;pos,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.world.entity.player.Player&gt;&nbsp;observed,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Predicate.html" title="class or interface in java.util.function" class="external-link">Predicate</a>&lt;net.minecraft.world.entity.player.Player&gt;&nbsp;allowed)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Hooks the loader's block-removal check at one position.</div>
+</div>
 </div>
 </div>
 </div>
@@ -124,6 +126,16 @@ loadScripts(document, 'script');</script>
  net.minecraft.core.BlockPos&nbsp;pos,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.world.entity.player.Player&gt;&nbsp;observed,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Predicate.html" title="class or interface in java.util.function" class="external-link">Predicate</a>&lt;net.minecraft.world.entity.player.Player&gt;&nbsp;allowed)</span></div>
+<div class="block">Hooks the loader's block-removal check at one position.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the position is in</dd>
+<dd><code>pos</code> - the absolute position to observe</dd>
+<dd><code>observed</code> - receives the player the removal check runs as</dd>
+<dd><code>allowed</code> - decides, for that player, whether the removal is allowed</dd>
+<dt>Returns:</dt>
+<dd>an action that unregisters the hook</dd>
+</dl>
 </div>
 </section>
 </li>

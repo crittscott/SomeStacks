@@ -24,11 +24,19 @@ import javax.annotation.Nullable;
  * the shape of a new block's first deposit.
  */
 public enum BlockType {
+    /** The Storage Stack, a 3 x 3 x 3 grid of item cells. */
     STORAGE_STACK,
+    /** The Singles Stack, a rotatable 4 x 4 x 4 grid of item cells. */
     SINGLES_STACK,
+    /** The Bar Stack, eight layers of bars in alternating orientations. */
     BAR_STACK;
 
-    /** The type whose block this is, or null when it names none of the three. */
+    /**
+     * The type whose block this is, or null when it names none of the three.
+     *
+     * @param block the block to classify
+     * @return the stack type of {@code block}, or null when it is not a stack block
+     */
     @Nullable
     public static BlockType of(Block block) {
         return block instanceof StackBlock stack ? stack.type() : null;
@@ -37,6 +45,9 @@ public enum BlockType {
     /**
      * Whether this type accepts {@code stack} as a new deposit, the rule its block entities apply
      * as {@code admits}.
+     *
+     * @param stack the item stack offered as a deposit
+     * @return true if a block of this type accepts {@code stack}
      */
     public boolean admits(ItemStack stack) {
         return switch (this) {
@@ -46,6 +57,11 @@ public enum BlockType {
         };
     }
 
+    /**
+     * The sound played when an item is deposited into a block of this type.
+     *
+     * @return this type's registered deposit sound
+     */
     public SoundEvent depositSound() {
         return switch (this) {
             case STORAGE_STACK -> CommonRegistry.Sound.STORAGE_DEPOSIT.get();
@@ -54,6 +70,11 @@ public enum BlockType {
         };
     }
 
+    /**
+     * The sound played when an item is extracted from a block of this type.
+     *
+     * @return this type's registered extract sound
+     */
     public SoundEvent extractSound() {
         return switch (this) {
             case STORAGE_STACK -> CommonRegistry.Sound.STORAGE_EXTRACT.get();
@@ -68,6 +89,13 @@ public enum BlockType {
      * supported cell. Changes nothing. A new block starts empty and takes its real shape only with
      * its first deposit, so placement tests obstruction against this shape. New blocks are
      * unrotated, so Singles cells are traced in their storage frame.
+     *
+     * @param level the level the block would be placed in
+     * @param pos the position the block would occupy
+     * @param state the block state the new block would have
+     * @param ray the placing player's view ray, which picks the cell of the first deposit
+     * @return the collision shape after the first deposit, or null when no supported cell is
+     *     reachable along {@code ray}
      */
     @Nullable
     public VoxelShape firstDepositShape(Level level, BlockPos pos, BlockState state, ViewRay ray) {
@@ -102,6 +130,11 @@ public enum BlockType {
         };
     }
 
+    /**
+     * The registered block of this type.
+     *
+     * @return the block registered for this type
+     */
     public Block getBlock() {
         return switch (this) {
             case STORAGE_STACK -> CommonRegistry.storageStackBlock();
@@ -113,6 +146,8 @@ public enum BlockType {
     /**
      * Whether the server policy enables this type. Server-side only; the client's copy is {@code
      * ClientServerSettings}.
+     *
+     * @return true if the server config enables this type's block
      */
     public boolean isEnabled() {
         ServerConfig.Settings policy = ServerConfig.settings();

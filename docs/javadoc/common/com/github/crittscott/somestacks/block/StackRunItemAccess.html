@@ -155,6 +155,10 @@ when <code>simulate</code> is true.</div>
 <div class="block">Positions visible to automation, numbered from the bottom block upward. Below the height
 limit this includes one block of headroom; insertion still decides whether growth is
 currently possible.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the number of positions automation may address</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -166,6 +170,12 @@ currently possible.</div>
 <div class="block">The current stack in a run position, or empty for headroom or an invalid position. The result
 is the live stored stack, not a copy: callers must not modify it, and must copy it before
 keeping or editing it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the run position, counted from the bottom block's first position</dd>
+<dt>Returns:</dt>
+<dd>the live stored stack, or <code>ItemStack.EMPTY</code> for headroom or an invalid position</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -179,6 +189,14 @@ keeping or editing it.</div>
 <div class="block">Returns how many items the named advertised position accepts. When <code>simulate</code> is true,
 reports the same answer without changing the run or growing it. A committed insertion may
 keep <code>stack</code> itself as the stored stack, so the caller must not modify it afterward.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the advertised run position to insert at</dd>
+<dd><code>stack</code> - the stack offered; its count is the most that may be inserted</dd>
+<dd><code>simulate</code> - true to report the answer without changing the run</dd>
+<dt>Returns:</dt>
+<dd>the number of items accepted, from zero to the stack's count</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -193,6 +211,14 @@ keep <code>stack</code> itself as the stored stack, so the caller must not modif
 what <code>contents</code> reports for it, including support from the positions beneath. Loader
 transactions pass their staged view; growth checks still read the live world. <code>
 insertAt(slot, stack, true)</code> answers this for the run's own contents.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the advertised run position to insert at</dd>
+<dd><code>stack</code> - the stack offered; its count is the most that may be accepted</dd>
+<dd><code>contents</code> - gives the stack each run position is taken to hold, by position</dd>
+<dt>Returns:</dt>
+<dd>the number of items the position would accept, from zero to the stack's count</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -206,6 +232,14 @@ insertAt(slot, stack, true)</code> answers this for the run's own contents.</div
 <div class="block">Extracts up to <code>amount</code> from the named current position, or only reports the result
 when <code>simulate</code> is true. Structural runs perform their normal gravity or backfill on a
 committed extraction.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the current run position to extract from</dd>
+<dd><code>amount</code> - the most items to extract</dd>
+<dd><code>simulate</code> - true to report the result without changing the run</dd>
+<dt>Returns:</dt>
+<dd>the extracted items, or <code>ItemStack.EMPTY</code> when nothing could be taken</dd>
+</dl>
 </div>
 </section>
 </li>

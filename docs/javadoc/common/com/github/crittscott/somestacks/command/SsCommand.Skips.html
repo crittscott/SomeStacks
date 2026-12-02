@@ -85,6 +85,11 @@ loadScripts(document, 'script');</script>
 </div>
 <section class="class-description" id="class-description">
 <dl class="notes">
+<dt>Record Components:</dt>
+<dd><code><span id="param-key">key</span></code> - the translation key of the sentence reporting this reason</dd>
+<dd><code><span id="param-entries">entries</span></code> - the entries left out for this reason, in the order reported; may be empty</dd>
+</dl>
+<dl class="notes">
 <dt>Enclosing class:</dt>
 <dd><code><a href="SsCommand.html" title="class in com.github.crittscott.somestacks.command">SsCommand</a></code></dd>
 </dl>
@@ -128,7 +133,7 @@ and the comma-separated entries.</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#entries()" class="member-name-link">entries</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>entries</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-entries"><code>entries</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
@@ -143,7 +148,7 @@ and the comma-separated entries.</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#key()" class="member-name-link">key</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>key</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-key"><code>key</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#report(java.util.List,java.util.function.Consumer)" class="member-name-link">report</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="SsCommand.Skips.html" title="class in com.github.crittscott.somestacks.command">SsCommand.Skips</a>&gt;&nbsp;skips,
@@ -182,8 +187,8 @@ and the comma-separated entries.</div>
 <div class="block">Creates an instance of a <code>Skips</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>key</code> - the value for the <code>key</code> record component</dd>
-<dd><code>entries</code> - the value for the <code>entries</code> record component</dd>
+<dd><code>key</code> - the value for the <a href="#param-key"><code>key</code></a> record component</dd>
+<dd><code>entries</code> - the value for the <a href="#param-entries"><code>entries</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -203,6 +208,11 @@ and the comma-separated entries.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">report</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="SsCommand.Skips.html" title="class in com.github.crittscott.somestacks.command">SsCommand.Skips</a>&gt;&nbsp;skips,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.network.chat.Component&gt;&nbsp;send)</span></div>
 <div class="block">Sends one sentence for each reason that left anything out.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>skips</code> - the reasons to report; those with no entries send nothing</dd>
+<dd><code>send</code> - receives each sentence, in the order of <code>skips</code></dd>
+</dl>
 </div>
 </section>
 </li>
@@ -258,10 +268,10 @@ and the comma-separated entries.</div>
 <h3>key</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">key</span>()</div>
-<div class="block">Returns the value of the <code>key</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-key"><code>key</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>key</code> record component</dd>
+<dd>the value of the <a href="#param-key"><code>key</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -271,10 +281,10 @@ and the comma-separated entries.</div>
 <h3>entries</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">entries</span>()</div>
-<div class="block">Returns the value of the <code>entries</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-entries"><code>entries</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>entries</code> record component</dd>
+<dd>the value of the <a href="#param-entries"><code>entries</code></a> record component</dd>
 </dl>
 </div>
 </section>

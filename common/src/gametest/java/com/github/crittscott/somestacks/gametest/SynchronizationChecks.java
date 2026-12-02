@@ -37,6 +37,8 @@ public final class SynchronizationChecks {
      * Complete snapshots publish flags and both lists in one operation. To reproduce in-game:
      * configure disabled types and namespace lists, join, and inspect mode cycling and /ss write
      * list. Repeat after a policy edit without reconnecting.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void configSnapshotsRoundTripAndPublishAtomically(GameTestHelper helper) {
         var originalGallery = ClientServerSettings.genMods();
@@ -109,6 +111,8 @@ public final class SynchronizationChecks {
     /**
      * No in-game reproduction applies: hostile list counts, names, and duplicate entries must fail
      * decoding.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void configDecoderRejectsMalformedCountsAndNamespaces(GameTestHelper helper) {
         for (boolean gallery : new boolean[] {true, false}) {
@@ -187,6 +191,8 @@ public final class SynchronizationChecks {
     /**
      * No in-game reproduction applies: malformed server NBT must leave the displayed inventory
      * untouched rather than run saved-world recovery or retain rejected entries.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void clientInventoryUpdatesRejectMalformedDataAtomically(GameTestHelper helper) {
         for (StackBlockEntity be :
@@ -311,6 +317,8 @@ public final class SynchronizationChecks {
 
     /**
      * No in-game reproduction applies: malformed rotation metadata invalidates the entire update.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void clientSinglesUpdatesValidateRotationBeforeInventory(GameTestHelper helper) {
         var be = GameTestScaffold.placeSingles(helper, ORIGIN);

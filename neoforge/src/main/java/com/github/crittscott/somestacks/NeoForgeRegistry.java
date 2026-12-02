@@ -33,12 +33,19 @@ import java.util.Set;
 public final class NeoForgeRegistry {
     private NeoForgeRegistry() {}
 
+    /** Deferred register for the three stack blocks. */
     public static final DeferredRegister.Blocks BLOCKS =
             DeferredRegister.createBlocks(SomeStacksCommon.MODID);
+
+    /** Deferred register for the three stack block entity types. */
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, SomeStacksCommon.MODID);
+
+    /** Deferred register for every sound {@link CommonRegistry.Sound} declares. */
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(Registries.SOUND_EVENT, SomeStacksCommon.MODID);
+
+    /** Deferred register for the mod's data attachment type, {@link #RUN_RESOURCES}. */
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(
                     NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SomeStacksCommon.MODID);
@@ -55,24 +62,31 @@ public final class NeoForgeRegistry {
                                                             (StackBlockEntity) holder))
                                             .build());
 
+    /** The bar stack block, registered under its {@link CommonRegistry} id. */
     public static final DeferredBlock<BarStackBlock> BAR_STACK_BLOCK =
             BLOCKS.registerBlock(
                     CommonRegistry.BAR_STACK_BLOCK.getPath(),
                     BarStackBlock::new,
                     StackBlock::barProperties);
 
+    /** The singles stack block, registered under its {@link CommonRegistry} id. */
     public static final DeferredBlock<SinglesStackBlock> SINGLES_STACK_BLOCK =
             BLOCKS.registerBlock(
                     CommonRegistry.SINGLES_STACK_BLOCK.getPath(),
                     SinglesStackBlock::new,
                     StackBlock::singlesProperties);
 
+    /** The storage stack block, registered under its {@link CommonRegistry} id. */
     public static final DeferredBlock<StorageStackBlock> STORAGE_STACK_BLOCK =
             BLOCKS.registerBlock(
                     CommonRegistry.STORAGE_STACK_BLOCK.getPath(),
                     StorageStackBlock::new,
                     StackBlock::storageProperties);
 
+    /**
+     * The bar stack block entity type, built on {@link NeoForgeStackBlockEntities.Bar} and
+     * registered under its {@link CommonRegistry} id.
+     */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BarStackBE>>
             BAR_STACK_BE =
                     BLOCK_ENTITIES.register(
@@ -82,6 +96,10 @@ public final class NeoForgeRegistry {
                                             NeoForgeStackBlockEntities.Bar::new,
                                             Set.of(BAR_STACK_BLOCK.get())));
 
+    /**
+     * The singles stack block entity type, built on {@link NeoForgeStackBlockEntities.Singles} and
+     * registered under its {@link CommonRegistry} id.
+     */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SinglesStackBE>>
             SINGLES_STACK_BE =
                     BLOCK_ENTITIES.register(
@@ -91,6 +109,10 @@ public final class NeoForgeRegistry {
                                             NeoForgeStackBlockEntities.Singles::new,
                                             Set.of(SINGLES_STACK_BLOCK.get())));
 
+    /**
+     * The storage stack block entity type, built on {@link NeoForgeStackBlockEntities.Storage} and
+     * registered under its {@link CommonRegistry} id.
+     */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StorageStackBE>>
             STORAGE_STACK_BE =
                     BLOCK_ENTITIES.register(
@@ -103,6 +125,8 @@ public final class NeoForgeRegistry {
     /**
      * Subscribes the deferred registers, every declared sound, and the capability registration to
      * the mod bus. Runs once from the mod constructor.
+     *
+     * @param modBus the mod's event bus
      */
     public static void init(IEventBus modBus) {
         BLOCKS.register(modBus);

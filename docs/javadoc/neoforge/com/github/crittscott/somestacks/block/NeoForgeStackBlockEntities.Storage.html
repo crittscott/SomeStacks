@@ -100,6 +100,8 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public static final class </span><span class="element-name type-name-label">NeoForgeStackBlockEntities.Storage</span>
 <span class="extends-implements">extends com.github.crittscott.somestacks.block.StorageStackBE</span></div>
+<div class="block">The registered NeoForge storage block entity: validates client update tags and data packets
+before loading them.</div>
 </div>
 </section>
 <section class="summary">
@@ -144,7 +146,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState)" class="member-name-link">Storage</a><wbr>(net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.state.BlockState&nbsp;state)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates the block entity; the registered block entity type calls this.</div>
+</div>
 </div>
 </section>
 </li>
@@ -213,6 +217,12 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">Storage</span><wbr><span class="parameters">(net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.state.BlockState&nbsp;state)</span></div>
+<div class="block">Creates the block entity; the registered block entity type calls this.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>pos</code> - the block entity's position</dd>
+<dd><code>state</code> - the block state it belongs to</dd>
+</dl>
 </div>
 </section>
 </li>

@@ -15,7 +15,17 @@ public final class NeoForgeStackBlockEntities {
         }
     }
 
+    /**
+     * The registered NeoForge storage block entity: validates client update tags and data packets
+     * before loading them.
+     */
     public static final class Storage extends StorageStackBE {
+        /**
+         * Creates the block entity; the registered block entity type calls this.
+         *
+         * @param pos the block entity's position
+         * @param state the block state it belongs to
+         */
         public Storage(BlockPos pos, BlockState state) {
             super(pos, state);
         }
@@ -31,7 +41,17 @@ public final class NeoForgeStackBlockEntities {
         }
     }
 
+    /**
+     * The registered NeoForge singles block entity: validates client update tags and data packets
+     * before loading them.
+     */
     public static final class Singles extends SinglesStackBE {
+        /**
+         * Creates the block entity; the registered block entity type calls this.
+         *
+         * @param pos the block entity's position
+         * @param state the block state it belongs to
+         */
         public Singles(BlockPos pos, BlockState state) {
             super(pos, state);
         }
@@ -47,7 +67,17 @@ public final class NeoForgeStackBlockEntities {
         }
     }
 
+    /**
+     * The registered NeoForge bar block entity: validates client update tags and data packets
+     * before loading them.
+     */
     public static final class Bar extends BarStackBE {
+        /**
+         * Creates the block entity; the registered block entity type calls this.
+         *
+         * @param pos the block entity's position
+         * @param state the block state it belongs to
+         */
         public Bar(BlockPos pos, BlockState state) {
             super(pos, state);
         }

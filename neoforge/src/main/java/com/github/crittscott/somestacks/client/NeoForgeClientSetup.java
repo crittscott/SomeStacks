@@ -51,6 +51,8 @@ public final class NeoForgeClientSetup {
      * config load and reload events, installs the gesture-state sender, subscribes the renderer,
      * key, and reload-listener registrations to the mod bus, and hands join, disconnect, and
      * shutdown to {@link SomeStacksClient}.
+     *
+     * @param modBus the mod's event bus
      */
     public static void init(IEventBus modBus) {
         modBus.addListener((ModConfigEvent.Loading event) -> applyPolicy(event.getConfig()));

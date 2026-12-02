@@ -102,10 +102,14 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final int</code></div>
 <div class="col-second even-row-color"><code><a href="#COUNT" class="member-name-link">COUNT</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The number of distinct quarter-turn rotations.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final int</code></div>
 <div class="col-second odd-row-color"><code><a href="#DEGREES_PER_TURN" class="member-name-link">DEGREES_PER_TURN</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Degrees in one quarter turn.</div>
+</div>
 </div>
 </section>
 </li>
@@ -122,7 +126,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#degrees(int)" class="member-name-link">degrees</a><wbr>(int&nbsp;turns)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Converts a quarter-turn count to degrees.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fromDirection(net.minecraft.core.Direction)" class="member-name-link">fromDirection</a><wbr>(net.minecraft.core.Direction&nbsp;direction)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -130,13 +136,19 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#inverse(int)" class="member-name-link">inverse</a><wbr>(int&nbsp;turns)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The rotation that undoes <code>turns</code>.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#next(int)" class="member-name-link">next</a><wbr>(int&nbsp;turns)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The rotation one quarter turn further than <code>turns</code>.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#normalize(int)" class="member-name-link">normalize</a><wbr>(int&nbsp;turns)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Reduces a quarter-turn count to the range 0 to 3.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.core.Direction</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#toDirection(int)" class="member-name-link">toDirection</a><wbr>(int&nbsp;turns)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -164,6 +176,7 @@ loadScripts(document, 'script');</script>
 <h3>COUNT</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">COUNT</span></div>
+<div class="block">The number of distinct quarter-turn rotations.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -180,6 +193,7 @@ loadScripts(document, 'script');</script>
 <h3>DEGREES_PER_TURN</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">DEGREES_PER_TURN</span></div>
+<div class="block">Degrees in one quarter turn.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -204,6 +218,13 @@ loadScripts(document, 'script');</script>
 <h3>normalize</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">normalize</span><wbr><span class="parameters">(int&nbsp;turns)</span></div>
+<div class="block">Reduces a quarter-turn count to the range 0 to 3.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>turns</code> - any quarter-turn count, possibly negative</dd>
+<dt>Returns:</dt>
+<dd>the equivalent count, from 0 to <a href="#COUNT"><code>COUNT</code></a> - 1</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -212,6 +233,13 @@ loadScripts(document, 'script');</script>
 <h3>next</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">next</span><wbr><span class="parameters">(int&nbsp;turns)</span></div>
+<div class="block">The rotation one quarter turn further than <code>turns</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>turns</code> - any quarter-turn count</dd>
+<dt>Returns:</dt>
+<dd><code>turns + 1</code>, normalized</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -220,6 +248,13 @@ loadScripts(document, 'script');</script>
 <h3>inverse</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">inverse</span><wbr><span class="parameters">(int&nbsp;turns)</span></div>
+<div class="block">The rotation that undoes <code>turns</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>turns</code> - any quarter-turn count</dd>
+<dt>Returns:</dt>
+<dd><code>-turns</code>, normalized</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -228,6 +263,13 @@ loadScripts(document, 'script');</script>
 <h3>degrees</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">degrees</span><wbr><span class="parameters">(int&nbsp;turns)</span></div>
+<div class="block">Converts a quarter-turn count to degrees.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>turns</code> - any quarter-turn count</dd>
+<dt>Returns:</dt>
+<dd>the normalized rotation in degrees: 0, 90, 180, or 270</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -237,6 +279,12 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.core.Direction</span>&nbsp;<span class="element-name">toDirection</span><wbr><span class="parameters">(int&nbsp;turns)</span></div>
 <div class="block">Maps the grid's counterclockwise quarter turns to a horizontal block-state facing.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>turns</code> - any counterclockwise quarter-turn count</dd>
+<dt>Returns:</dt>
+<dd>the facing: north for 0, then west, south, and east</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -246,6 +294,14 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">fromDirection</span><wbr><span class="parameters">(net.minecraft.core.Direction&nbsp;direction)</span></div>
 <div class="block">Inverse of <a href="#toDirection(int)"><code>toDirection(int)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>direction</code> - a horizontal facing</dd>
+<dt>Returns:</dt>
+<dd>the normalized counterclockwise quarter-turn count for <code>direction</code></dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>direction</code> is not horizontal</dd>
+</dl>
 </div>
 </section>
 </li>

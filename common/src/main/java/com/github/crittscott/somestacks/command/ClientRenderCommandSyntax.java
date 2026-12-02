@@ -19,31 +19,69 @@ import java.util.function.Function;
 
 /** Render command syntax without client implementation dependencies. */
 public final class ClientRenderCommandSyntax {
+    /** The root literal of the client render commands, {@code /ss}. */
     public static final String ROOT = "ss";
+
+    /** The literal for setting or resetting one item's render override, {@code /ss item}. */
     public static final String ITEM = "item";
+
+    /** The literal for writing render overrides to files, {@code /ss write}. */
     public static final String WRITE = "write";
+
+    /** The argument name of the item id in {@code /ss item}. */
     public static final String ARG_ITEM = "item";
+
+    /** The argument name of the render mode id in {@code /ss item}. */
     public static final String ARG_MODE = "mode";
+
+    /** The argument name of the render scale in {@code /ss item}. */
     public static final String ARG_SCALE = "scale";
+
+    /** The argument name of the x render offset in {@code /ss item}. */
     public static final String ARG_X = "x";
+
+    /** The argument name of the y render offset in {@code /ss item}. */
     public static final String ARG_Y = "y";
+
+    /** The argument name of the optional z render offset in {@code /ss item}. */
     public static final String ARG_Z = "z";
+
+    /** The argument name of the namespace in {@code /ss write <modid>}. */
     public static final String ARG_MODID = "modid";
 
+    /** The operation a parsed render command performs; each executable node maps to one. */
     public enum Action {
+        /** {@code /ss item <item> <mode>}: set the mode with the default scale and no offset. */
         ITEM_DEFAULT,
+        /** {@code /ss item <item> <mode> <scale>}: set the mode and scale with no offset. */
         ITEM_SCALE,
+        /** {@code /ss item <item> <mode> <scale> <x> <y>}: set mode, scale, and an x/y offset. */
         ITEM_XY,
+        /** {@code /ss item <item> <mode> <scale> <x> <y> <z>}: set mode, scale, and offset. */
         ITEM_XYZ,
+        /** {@code /ss item <item> reset}: remove the item's user override. */
         RESET,
+        /** {@code /ss write changed}: save the user override layer. */
         WRITE_CHANGED,
+        /** {@code /ss write all}: dump every installed namespace the server has not disabled. */
         WRITE_ALL,
+        /** {@code /ss write list}: dump the namespaces in the server's gallery mod list. */
         WRITE_LIST,
+        /** {@code /ss write <modid>}: dump one namespace. */
         WRITE_NAMESPACE
     }
 
     private ClientRenderCommandSyntax() {}
 
+    /**
+     * Registers the {@code /ss item} and {@code /ss write} trees on a dispatcher.
+     *
+     * @param <S> the command source type of the dispatcher
+     * @param dispatcher the dispatcher to register the {@code /ss} root on
+     * @param commandFor maps each action to the command that executes it
+     * @param itemSuggestions suggests item ids for the item argument
+     * @param namespaceSuggestions suggests namespaces for {@code /ss write <modid>}
+     */
     public static <S> void register(
             CommandDispatcher<S> dispatcher,
             Function<Action, Command<S>> commandFor,

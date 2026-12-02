@@ -108,7 +108,10 @@ files and layer contents.</div>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.nio.file.Path)" class="member-name-link">Sandbox</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;directory)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Redirects the user file and generated-override directory into <code>directory</code>, empties
+the bundled layer, and discards the in-memory user layer.</div>
+</div>
 </div>
 </section>
 </li>
@@ -159,6 +162,12 @@ the next use reads the user file afresh.</div>
 <h3>Sandbox</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">Sandbox</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;directory)</span></div>
+<div class="block">Redirects the user file and generated-override directory into <code>directory</code>, empties
+the bundled layer, and discards the in-memory user layer.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>directory</code> - the scratch directory to hold the sandboxed files</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -176,6 +185,10 @@ the next use reads the user file afresh.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name">userFile</span>()</div>
 <div class="block">The user file the sandboxed layer reads and writes.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the user file's path inside the sandbox directory</dd>
+</dl>
 </div>
 </section>
 </li>

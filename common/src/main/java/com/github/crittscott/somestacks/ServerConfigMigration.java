@@ -31,6 +31,7 @@ public final class ServerConfigMigration {
     /**
      * Converts the world policy before the loader selects its TOML override.
      *
+     * @param server the starting server whose world holds the policy
      * @return the world's TOML override path, which may not exist
      * @throws IllegalStateException when a JSON policy exists but could not be converted
      */
@@ -46,7 +47,13 @@ public final class ServerConfigMigration {
         return toml;
     }
 
-    /** Converts the JSON and keeps it as an archive; an existing TOML file is authoritative. */
+    /**
+     * Converts the JSON and keeps it as an archive; an existing TOML file is authoritative.
+     *
+     * @param json the JSON policy to convert; nothing happens when it does not exist
+     * @param toml the TOML policy to write; nothing happens when it already exists
+     * @param defaults the settings used for fields the JSON lacks or holds malformed
+     */
     public static void convertJson(Path json, Path toml, ServerConfig.Settings defaults) {
         if (Files.exists(toml) || !Files.exists(json)) return;
         ServerConfig.Settings migrated = readJson(json, defaults);
@@ -57,6 +64,8 @@ public final class ServerConfigMigration {
      * Reports custom ingot entries in a world JSON policy still present after the loader read its
      * policy: one kept beside an authoritative world TOML, or one that only {@link #prepareWorld}
      * would have converted on a loader whose native config does not call it.
+     *
+     * @param server the running server whose world directory is checked
      */
     public static void reportRetainedIngots(MinecraftServer server) {
         Path file = worldPolicyDirectory(server).resolve(SomeStacksCommon.MODID + "-server.json");

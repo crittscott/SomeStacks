@@ -168,6 +168,10 @@ loader's native events; empty when it queries none.</div>
 <div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">detectedIntegrations</span>()</div>
 <div class="block">Display names of installed protection mods this authority queries directly, beyond the
 loader's native events; empty when it queries none.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>those names, or an empty list</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -179,6 +183,14 @@ loader's native events; empty when it queries none.</div>
  net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Side-effect-free placement permission, where the loader provides a query API. <a href="WorldEdits.html#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)"><code>WorldEdits.mayPlace(ServerPlayer, ServerLevel, BlockPos, Direction)</code></a> asks it as the last part of the placement gate.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>placer</code> - the player, or the automation actor, that would place the block</dd>
+<dd><code>level</code> - the level the block would be placed in</dd>
+<dd><code>pos</code> - where the block would be placed</dd>
+<dt>Returns:</dt>
+<dd>false when a protection mod refuses the placement; true by default</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -192,6 +204,18 @@ loader's native events; empty when it queries none.</div>
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
  net.minecraft.core.Direction&nbsp;placedAgainst)</span></div>
 <div class="block">Places a block, through the loader's placement event where it has one. <a href="WorldEdits.html#placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction,net.minecraft.world.phys.shapes.VoxelShape)"><code>WorldEdits.placeChecked(ServerPlayer, ServerLevel, BlockPos, BlockState, Direction, VoxelShape)</code></a> has already applied the placement gate, <a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)"><code>mayPlace(ServerPlayer, ServerLevel, BlockPos)</code></a> included.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>placer</code> - the player, or the automation actor, placing the block</dd>
+<dd><code>level</code> - the level to place in</dd>
+<dd><code>pos</code> - where to place the block</dd>
+<dd><code>state</code> - the block state to place</dd>
+<dd><code>placedAgainst</code> - the direction from <code>pos</code> to the block the new one is placed
+    against</dd>
+<dt>Returns:</dt>
+<dd>true when the block was placed; false when the loader's placement event refused it or
+    the block could not be set</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -202,6 +226,13 @@ loader's native events; empty when it queries none.</div>
 <div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">mayUseAdjacent</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Whether a neighboring click may edit an existing destination stack without another click.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player whose click would edit the destination</dd>
+<dd><code>pos</code> - the destination stack's position, in the player's level</dd>
+<dt>Returns:</dt>
+<dd>true when the loader's protection allows the edit; false by default</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -211,6 +242,12 @@ loader's native events; empty when it queries none.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type">net.minecraft.server.level.ServerPlayer</span>&nbsp;<span class="element-name">automationActor</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level)</span></div>
 <div class="block">The actor automation-driven growth and removal are attributed to.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the automated edit happens in</dd>
+<dt>Returns:</dt>
+<dd>the loader's fake player for <a href="AutomationActor.html#PROFILE"><code>AutomationActor.PROFILE</code></a> in that level</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -225,6 +262,16 @@ loader's native events; empty when it queries none.</div>
  @Nullable
  net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</span></div>
 <div class="block">Whether a claim, protection, or logging mod refuses this removal.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>actor</code> - the player, or the automation actor, removing the block</dd>
+<dd><code>level</code> - the level holding the block</dd>
+<dd><code>pos</code> - the block's position</dd>
+<dd><code>state</code> - the block's current state</dd>
+<dd><code>blockEntity</code> - the block's entity, or null when it has none</dd>
+<dt>Returns:</dt>
+<dd>true when the removal is refused</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -239,6 +286,14 @@ loader's native events; empty when it queries none.</div>
  @Nullable
  net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</span></div>
 <div class="block">Reports a completed removal to loader-native observers.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>actor</code> - the player, or the automation actor, that removed the block</dd>
+<dd><code>level</code> - the level that held the block</dd>
+<dd><code>pos</code> - the removed block's position</dd>
+<dd><code>state</code> - the block's state before removal</dd>
+<dd><code>blockEntity</code> - the block's entity before removal, or null when it had none</dd>
+</dl>
 </div>
 </section>
 </li>

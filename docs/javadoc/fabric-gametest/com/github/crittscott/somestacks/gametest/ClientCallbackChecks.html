@@ -164,6 +164,16 @@ before and after reload to check the resolved resin tint. The command also feeds
 malformed initial/subsequent updates through each loader's native client entry point on
 scratch entities, checking inventory and inherited components. Ordinary clients cannot
 reproduce malformed wire data through player actions.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>modifierDown</code> - whether the Stack Modifier key is held; the command refuses to run then</dd>
+<dd><code>callback</code> - invokes the loader's local use-block callback for a hand and hit, and reports
+    its outputs</dd>
+<dd><code>update</code> - delivers update tags through the loader's native client entry point</dd>
+<dd><code>loaderChecks</code> - the loader's own checks, run against the targeted hit</dd>
+<dt>Returns:</dt>
+<dd>the command result: 1 if every check passed, 0 if one failed</dd>
+</dl>
 </div>
 </section>
 </li>

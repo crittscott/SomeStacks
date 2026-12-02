@@ -22,7 +22,11 @@ import java.util.function.ToIntFunction;
 
 import javax.annotation.Nullable;
 
-/** Extracts grid presentation and submits the same cached geometry for Storage and Singles. */
+/**
+ * Extracts grid presentation and submits the same cached geometry for Storage and Singles.
+ *
+ * @param <T> the stack block entity type this renderer draws
+ */
 public final class GridStackBER<T extends StackBlockEntity>
         implements BlockEntityRenderer<T, CubeRenderHelper.GridRenderState> {
     private final BlockModelResolver blockModels;
@@ -45,6 +49,13 @@ public final class GridStackBER<T extends StackBlockEntity>
         this.itemRotation = itemRotation;
     }
 
+    /**
+     * Creates the Storage Stack renderer: Storage's grid and cell scale, the block's layout
+     * rotation, and no per-item rotation.
+     *
+     * @param context the renderer provider context, which supplies the block model resolver
+     * @return a renderer for Storage Stacks
+     */
     public static GridStackBER<StorageStackBE> storage(
             BlockEntityRendererProvider.Context context) {
         return new GridStackBER<>(
@@ -55,6 +66,13 @@ public final class GridStackBER<T extends StackBlockEntity>
                 be -> index -> 0);
     }
 
+    /**
+     * Creates the Singles Stack renderer: Singles' grid and cell scale, the block's layout
+     * rotation, and each cube's own rotation.
+     *
+     * @param context the renderer provider context, which supplies the block model resolver
+     * @return a renderer for Singles Stacks
+     */
     public static GridStackBER<SinglesStackBE> singles(
             BlockEntityRendererProvider.Context context) {
         return new GridStackBER<>(

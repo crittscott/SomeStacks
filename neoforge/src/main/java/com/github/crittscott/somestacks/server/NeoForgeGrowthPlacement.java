@@ -15,6 +15,10 @@ import javax.annotation.Nullable;
 
 /**
  * A placement accepted by protection, with world publication deferred to a transfer root commit.
+ *
+ * @param level the server level the block is placed in
+ * @param pos the immutable position of the placement
+ * @param state the accepted block state, as the level held it after the tentative placement
  */
 public record NeoForgeGrowthPlacement(ServerLevel level, BlockPos pos, BlockState state) {
     private static final int UPDATE_RECURSION_LIMIT = 512;
@@ -22,6 +26,11 @@ public record NeoForgeGrowthPlacement(ServerLevel level, BlockPos pos, BlockStat
     /**
      * Consults the native placement event against a tentative block, then restores it silently;
      * null when a snapshot capture or restore is already under way, or the placement is refused.
+     *
+     * @param level the server level to place in
+     * @param pos the position of the new stack block
+     * @param state the stack block state to place
+     * @return the accepted placement, or null when it is refused or cannot be tested now
      */
     @Nullable
     public static NeoForgeGrowthPlacement prepare(
@@ -47,6 +56,8 @@ public record NeoForgeGrowthPlacement(ServerLevel level, BlockPos pos, BlockStat
 
     /**
      * Installs the accepted block without sending updates; the caller fills it before publication.
+     *
+     * @return the block snapshots captured while installing, to pass to {@link #publish}
      */
     public List<BlockSnapshot> install() {
         List<BlockSnapshot> snapshots = new ArrayList<>();
@@ -58,7 +69,11 @@ public record NeoForgeGrowthPlacement(ServerLevel level, BlockPos pos, BlockStat
         return snapshots;
     }
 
-    /** Publishes only after all committed inventory changes have been applied. */
+    /**
+     * Publishes only after all committed inventory changes have been applied.
+     *
+     * @param snapshots the snapshots {@link #install} returned
+     */
     public void publish(List<BlockSnapshot> snapshots) {
         publishSnapshots(level, snapshots);
         WorldEdits.completePlacement(WorldEdits.automationActor(level), level, pos);

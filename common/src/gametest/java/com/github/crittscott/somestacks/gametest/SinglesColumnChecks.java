@@ -41,6 +41,8 @@ public final class SinglesColumnChecks {
      * The bottom layer stands on the world, while an unsupported higher cell rejects a deposit. To
      * reproduce in-game: aim at an empty bottom cell and deposit, then aim at a higher cell with
      * nothing beneath it. Only the bottom deposit succeeds.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void standaloneBottomIsGroundedAndFloatingCellIsRejected(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
@@ -61,6 +63,8 @@ public final class SinglesColumnChecks {
     /**
      * A Singles item is supported by the cell directly beneath it. To reproduce in-game: deposit
      * into a bottom cell, then the same visual column one layer higher. Both items remain stacked.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void upperCellUsesTheCellImmediatelyBelow(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
@@ -79,6 +83,8 @@ public final class SinglesColumnChecks {
      * Support across a block seam follows visual columns despite different block rotations. To
      * reproduce in-game: rotate two stacked Singles blocks differently, fill a top cell of the
      * lower block, then deposit into the visually aligned bottom cell above. The deposit succeeds.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void differentlyRotatedBlocksShareVisualSeamColumns(GameTestHelper helper) {
         SinglesStackBE lower = placeSingles(helper, ORIGIN);
@@ -105,6 +111,10 @@ public final class SinglesColumnChecks {
      * Extraction shifts only the aimed visual column down one layer and carries item rotations. To
      * reproduce in-game: make a three-item vertical Singles column, rotate the upper two items, and
      * extract the bottom item. The other two descend with their orientations unchanged.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
      */
     public static void extractionShiftsOneColumnAndCarriesItemRotation(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -148,6 +158,10 @@ public final class SinglesColumnChecks {
      * <p>To reproduce in-game: store an item in Singles, change the ingot list so Singles would now
      * reject it, place another item below it, and extract the lower item. The newly rejected stored
      * item moves down rather than being lost.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
      */
     public static void shiftKeepsAnItemItWouldNoLongerAccept(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -177,6 +191,10 @@ public final class SinglesColumnChecks {
      * <p>To reproduce in-game: store an item in the bottom cell of an upper Singles block, change
      * the ingot list so Singles rejects it, and extract the aligned top item below. The stored item
      * crosses the seam rather than being lost.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
      */
     public static void drawDownKeepsAnItemItWouldNoLongerAccept(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -207,6 +225,10 @@ public final class SinglesColumnChecks {
      * Singles gravity shifts occupied cells exactly one layer and does not compact a preexisting
      * gap. To reproduce in-game: use automation to leave a gap between two items in one column,
      * then extract the bottom item. The gap remains and the upper item descends only one layer.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
      */
     public static void extractionPreservesAnExistingGap(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -235,6 +257,10 @@ public final class SinglesColumnChecks {
      * reproduce in-game: rotate two stacked Singles blocks differently, put items across one visual
      * seam column, rotate the upper item, and extract the lower item. The upper item crosses the
      * seam with its item rotation intact and its emptied block disappears.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
      */
     public static void extractionDrawsAcrossDifferentlyRotatedBlockBoundary(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -290,6 +316,8 @@ public final class SinglesColumnChecks {
      * A deposit ray stops at the last empty cell before an occupied cell. To reproduce in-game:
      * place an item deeper in a Singles row and aim through the empty cells toward it. The new item
      * occupies the empty cell immediately in front of the stored item.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void depositTraceStopsAtLastEmptyBeforeOccupiedCell(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
@@ -306,6 +334,8 @@ public final class SinglesColumnChecks {
      * An unobstructed deposit ray selects its farthest supported cell. To reproduce in-game: aim
      * through an entirely empty supported Singles row and deposit. The item appears in the farthest
      * cell on that ray.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void depositTraceUsesFarthestCellWhenNothingIsOccupied(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
@@ -322,6 +352,8 @@ public final class SinglesColumnChecks {
      * block through the new gap. To reproduce in-game: put one distinct item in the same column of
      * each block in a three-block Singles run and break the middle block. Its item drops and the
      * upper item stays in the upper block.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void breakingMiddleBlockDropsItsContentsWithoutClosingTheGap(
             GameTestHelper helper) {
@@ -375,6 +407,8 @@ public final class SinglesColumnChecks {
      *
      * <p>To reproduce in-game: compare an empty Singles column, the same column with one item, and
      * a full column. Their comparator outputs are 0, at least 1, and 15 respectively.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void comparatorReservesZeroForAnEmptyColumn(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
@@ -395,6 +429,8 @@ public final class SinglesColumnChecks {
      * Every block in a Singles column reports the same whole-column fill. To reproduce in-game:
      * make a two-block column with one block's cells full and the other empty, then place
      * comparators against both blocks. Both report the half-full value.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
         SinglesStackBE lower = placeSingles(helper, ORIGIN);
@@ -416,6 +452,8 @@ public final class SinglesColumnChecks {
      * <p>To reproduce in-game: fill the lower half of a two-block Singles column, read its
      * comparator, then remove the empty upper block. The lower block's output rises from half full
      * to full.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
         SinglesStackBE lower = placeSingles(helper, ORIGIN);

@@ -186,6 +186,14 @@ place.</div>
  net.minecraft.world.item.ItemStack&nbsp;offer)</span></div>
 <div class="block">Whether an extraction may land in this hand: it must be empty, or hold the same item and data
 components with room left. This keeps a player's hand from being swapped out mid-gesture.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>hand</code> - the stack currently in the hand; not modified</dd>
+<dd><code>offer</code> - the stack the extraction would hand over; not modified</dd>
+<dt>Returns:</dt>
+<dd>false if <code>offer</code> is empty; otherwise true if the hand is empty or can stack at
+    least one more of <code>offer</code></dd>
+</dl>
 </div>
 </section>
 </li>
@@ -198,6 +206,9 @@ components with room left. This keeps a player's hand from being swapped out mid
 <div class="block">Moves as much of <code>incoming</code> into <code>hand</code> as it will hold, growing the hand in
 place. The caller shrinks the source by the amount reported.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>hand</code> - the stack to grow; nothing moves when it is empty</dd>
+<dd><code>incoming</code> - the source stack; not modified</dd>
 <dt>Returns:</dt>
 <dd>how many items moved, zero when the two do not stack</dd>
 </dl>
@@ -212,6 +223,12 @@ place. The caller shrinks the source by the amount reported.</div>
  net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Drops every nonempty handler slot at the block position without mutating the handler.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>handler</code> - the slots whose stacks are dropped</dd>
+<dd><code>level</code> - the level to drop the items into</dd>
+<dd><code>pos</code> - the block position to drop the items at</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -224,6 +241,13 @@ place. The caller shrinks the source by the amount reported.</div>
  net.minecraft.world.item.ItemStack&nbsp;taken)</span></div>
 <div class="block">Puts an extracted stack in the player's hand, merging with what is already there, and drops
 whatever will not fit at their feet.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player receiving the stack</dd>
+<dd><code>hand</code> - the hand the stack goes into</dd>
+<dd><code>taken</code> - the extracted stack; it becomes the hand's stack when the hand is empty, and is
+    otherwise shrunk by the amount merged</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -233,6 +257,12 @@ whatever will not fit at their feet.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isHandlerEmpty</span><wbr><span class="parameters">(<a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;handler)</span></div>
 <div class="block">Whether every slot in the handler is empty.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>handler</code> - the slots to check</dd>
+<dt>Returns:</dt>
+<dd>true if no slot holds an item</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -242,6 +272,12 @@ whatever will not fit at their feet.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">calculateLightLevelFromItems</span><wbr><span class="parameters">(<a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;handler)</span></div>
 <div class="block">Adds each stored BlockItem's fractional emission, capped at the vanilla maximum of 15.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>handler</code> - the stored slots</dd>
+<dt>Returns:</dt>
+<dd>the light level, from 0 to 15</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -251,6 +287,12 @@ whatever will not fit at their feet.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isItemFromDisabledMod</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">Whether the server config bars this item's namespace. Disabled contents may still be removed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack to check</dd>
+<dt>Returns:</dt>
+<dd>true if the item's mod is disabled; false for an empty stack</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -261,6 +303,13 @@ whatever will not fit at their feet.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">checkDisabledModAndNotify</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack,
  net.minecraft.world.entity.player.Player&nbsp;player)</span></div>
 <div class="block"><a href="#isItemFromDisabledMod(net.minecraft.world.item.ItemStack)"><code>isItemFromDisabledMod(ItemStack)</code></a> for a deposit path, telling the player when it refuses.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack being deposited</dd>
+<dd><code>player</code> - the player shown the overlay message when the deposit is refused</dd>
+<dt>Returns:</dt>
+<dd>true if the item's mod is disabled and the deposit must be refused</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -270,6 +319,12 @@ whatever will not fit at their feet.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isItemDisabled</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">Whether the server config bars this item by id. Disabled contents may still be removed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack to check</dd>
+<dt>Returns:</dt>
+<dd>true if the item is disabled; false for an empty stack</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -280,6 +335,13 @@ whatever will not fit at their feet.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">checkDisabledItemAndNotify</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack,
  net.minecraft.world.entity.player.Player&nbsp;player)</span></div>
 <div class="block"><a href="#isItemDisabled(net.minecraft.world.item.ItemStack)"><code>isItemDisabled(ItemStack)</code></a> for a deposit path, telling the player when it refuses.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack being deposited</dd>
+<dd><code>player</code> - the player shown the overlay message when the deposit is refused</dd>
+<dt>Returns:</dt>
+<dd>true if the item is disabled and the deposit must be refused</dd>
+</dl>
 </div>
 </section>
 </li>

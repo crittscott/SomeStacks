@@ -17,9 +17,13 @@ import net.minecraft.network.codec.StreamCodec;
  * the constants can be reordered freely.
  */
 public enum StackMode {
+    /** Place Bar stacks. */
     BAR_STACK(2, "somestacks.mode.bar_stack"),
+    /** Place Singles stacks. */
     SINGLES_STACK(1, "somestacks.mode.singles_stack"),
+    /** Place Storage stacks. */
     STORAGE_STACK(0, "somestacks.mode.storage_stack"),
+    /** Toggle whether the targeted Storage pile is permanent instead of placing a stack. */
     TOGGLE_PERMANENT(3, "somestacks.mode.toggle_permanent");
 
     /** Encodes {@link #id()}; decoding an id no mode has fails. */
@@ -43,20 +47,38 @@ public enum StackMode {
         throw new DecoderException("Invalid stack mode: " + id);
     }
 
+    /**
+     * The lang key of this mode's player-facing name.
+     *
+     * @return the translation key, such as {@code somestacks.mode.bar_stack}
+     */
     public String getTranslationKey() {
         return translationKey;
     }
 
-    /** The stable id this mode has in the gesture-state packet. */
+    /**
+     * The stable id this mode has in the gesture-state packet.
+     *
+     * @return the wire id
+     */
     public int id() {
         return id;
     }
 
+    /**
+     * Whether this mode places a stack block, so {@link #toBlockType()} accepts it.
+     *
+     * @return true for the three stack modes, false for {@link #TOGGLE_PERMANENT}
+     */
     public boolean isBlockType() {
         return this != TOGGLE_PERMANENT;
     }
 
-    /** The mode after this one in the mode gesture's cycle. */
+    /**
+     * The mode after this one in the mode gesture's cycle.
+     *
+     * @return the next mode, wrapping from Toggle Permanent back to Storage
+     */
     public StackMode next() {
         return switch (this) {
             case STORAGE_STACK -> SINGLES_STACK;
@@ -66,6 +88,13 @@ public enum StackMode {
         };
     }
 
+    /**
+     * The stack block type this mode places.
+     *
+     * @return the matching block type
+     * @throws IllegalStateException if this mode is {@link #TOGGLE_PERMANENT}; check {@link
+     *     #isBlockType()} first
+     */
     public BlockType toBlockType() {
         return switch (this) {
             case STORAGE_STACK -> BlockType.STORAGE_STACK;

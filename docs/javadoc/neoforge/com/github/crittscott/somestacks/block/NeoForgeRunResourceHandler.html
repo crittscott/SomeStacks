@@ -114,7 +114,10 @@ because gravity and backfill remap the slots at commit.</div>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.github.crittscott.somestacks.block.StackBlockEntity)" class="member-name-link">NeoForgeRunResourceHandler</a><wbr>(com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;blockEntity)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates the view for one stack block entity; the run-resources attachment creates one per
+block entity on first lookup.</div>
+</div>
 </div>
 </section>
 </li>
@@ -202,6 +205,13 @@ because gravity and backfill remap the slots at commit.</div>
 <h3>NeoForgeRunResourceHandler</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">NeoForgeRunResourceHandler</span><wbr><span class="parameters">(com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;blockEntity)</span></div>
+<div class="block">Creates the view for one stack block entity; the run-resources attachment creates one per
+block entity on first lookup.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockEntity</code> - the stack block entity this view answers for; a non-base block of a run
+    delegates to its run base's journal</dd>
+</dl>
 </div>
 </section>
 </li>

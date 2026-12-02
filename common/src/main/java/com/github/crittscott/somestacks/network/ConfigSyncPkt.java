@@ -14,7 +14,15 @@ import net.minecraft.resources.Identifier;
 import java.util.LinkedHashSet;
 import java.util.List;
 
-/** Complete client policy snapshot, sent by every loader as one bounded play payload. */
+/**
+ * Complete client policy snapshot, sent by every loader as one bounded play payload.
+ *
+ * @param enableStorage whether the server allows placing Storage Stacks
+ * @param enableSingles whether the server allows placing Singles Stacks
+ * @param enableBar whether the server allows placing Bar Stacks
+ * @param genMods the normalized namespaces in the server's render gallery mod list
+ * @param disabledMods the normalized namespaces whose items the server keeps out of stacks
+ */
 public record ConfigSyncPkt(
         boolean enableStorage,
         boolean enableSingles,
@@ -25,9 +33,17 @@ public record ConfigSyncPkt(
     /** ASCII namespaces: both lists together encode to at most about 130 KiB. */
     public static final int MAX_NAMESPACES = 256;
 
+    /** The longest namespace, in characters, either list may carry. */
     public static final int MAX_NAMESPACE_LENGTH = 256;
+
+    /** The payload type, {@code somestacks:config_sync}. */
     public static final Type<ConfigSyncPkt> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "config_sync"));
+
+    /**
+     * Encodes the three flags and both namespace lists, rejecting lists or namespaces over the
+     * limits.
+     */
     public static final StreamCodec<RegistryFriendlyByteBuf, ConfigSyncPkt> STREAM_CODEC =
             StreamCodec.composite(
                     ByteBufCodecs.BOOL,
@@ -44,6 +60,17 @@ public record ConfigSyncPkt(
                     ConfigSyncPkt::disabledMods,
                     ConfigSyncPkt::new);
 
+    /**
+     * Validates and copies both namespace lists.
+     *
+     * @param enableStorage whether the server allows placing Storage Stacks
+     * @param enableSingles whether the server allows placing Singles Stacks
+     * @param enableBar whether the server allows placing Bar Stacks
+     * @param genMods the namespaces in the server's render gallery mod list
+     * @param disabledMods the namespaces whose items the server keeps out of stacks
+     * @throws DecoderException if a list has more than {@link #MAX_NAMESPACES} entries or holds an
+     *     empty, overlong, invalid, or duplicate namespace
+     */
     public ConfigSyncPkt {
         genMods = validated(genMods);
         disabledMods = validated(disabledMods);
@@ -64,7 +91,13 @@ public record ConfigSyncPkt(
         return List.copyOf(namespaces);
     }
 
-    /** Normalizes the published policy into the client snapshot. */
+    /**
+     * Normalizes the published policy into the client snapshot.
+     *
+     * @param settings the server policy being published
+     * @return a snapshot of the policy's block flags and its gallery and disabled mod lists, with
+     *     invalid namespaces dropped and each list cut to {@link #MAX_NAMESPACES}
+     */
     public static ConfigSyncPkt fromSettings(ServerConfig.Settings settings) {
         return new ConfigSyncPkt(
                 settings.enableStorageStackBlock(),

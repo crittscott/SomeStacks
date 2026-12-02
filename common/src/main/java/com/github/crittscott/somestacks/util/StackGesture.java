@@ -11,14 +11,35 @@ import javax.annotation.Nullable;
  * callers.
  */
 public enum StackGesture {
+    /** The click makes no stack gesture. */
     NONE,
+    /** Modifier-click not aimed at a block: cycle the player's stack mode. */
     CYCLE_MODE,
+    /** Empty-hand modifier-click on a Storage Stack in toggle-permanent mode. */
     TOGGLE_PERMANENT,
+    /** Shift-click with a redstone torch on a Storage or Singles Stack: rotate the block. */
     ROTATE_BLOCK,
+    /** Shift-click with a soul torch on a Singles Stack: turn the targeted item. */
     ROTATE_ITEM,
+    /** Modifier-click with an item in hand, outside toggle-permanent mode: deposit it. */
     DEPOSIT,
+    /** Plain click on a stack block: extract from it. */
     EXTRACT;
 
+    /**
+     * Classifies a click into the gesture it makes, by hand, held item, modifier keys, stack mode,
+     * and what was clicked. Only main-hand clicks make gestures.
+     *
+     * @param clicked the stack type of the clicked block, or null when the block is not a stack or
+     *     no block is hit
+     * @param mode the player's current stack mode
+     * @param modifier whether the mod's modifier key is held
+     * @param shift whether shift is held
+     * @param held the stack in the clicking hand
+     * @param hittingBlock whether the click is aimed at a block
+     * @param hand the hand that clicked
+     * @return the gesture, or {@link #NONE} when the click is not a stack gesture
+     */
     public static StackGesture classify(
             @Nullable BlockType clicked,
             StackMode mode,
@@ -44,7 +65,14 @@ public enum StackGesture {
         return !modifier && !shift && clicked != null ? EXTRACT : NONE;
     }
 
-    /** Empty-hand air cycling has no local item use to suppress. */
+    /**
+     * Whether this gesture replaces the held item's own use on the client. Empty-hand air cycling
+     * has no local item use to suppress.
+     *
+     * @param held the stack in the clicking hand
+     * @return false for {@link #NONE} and for {@link #CYCLE_MODE} with an empty hand; otherwise
+     *     true
+     */
     public boolean consumesLocalUse(ItemStack held) {
         return this != NONE && (this != CYCLE_MODE || !held.isEmpty());
     }

@@ -60,9 +60,13 @@ loadScripts(document, 'script');</script>
 <h2 class="title" id="I:B">B</h2>
 <dl class="index">
 <dt><a href="com/github/crittscott/somestacks/FabricRegistry.html#BAR_STACK_BE" class="member-name-link">BAR_STACK_BE</a> - Static variable in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricRegistry.html" title="class in com.github.crittscott.somestacks">FabricRegistry</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">The registered block entity type of <a href="com/github/crittscott/somestacks/FabricRegistry.html#BAR_STACK_BLOCK"><code>FabricRegistry.BAR_STACK_BLOCK</code></a>.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricRegistry.html#BAR_STACK_BLOCK" class="member-name-link">BAR_STACK_BLOCK</a> - Static variable in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricRegistry.html" title="class in com.github.crittscott.somestacks">FabricRegistry</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">The registered Bar stack block.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricPlatformServices.html#broadcastConfig(net.minecraft.server.MinecraftServer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">broadcastConfig(MinecraftServer, ConfigSyncPkt)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricPlatformServices.html" title="class in com.github.crittscott.somestacks">FabricPlatformServices</a></dt>
 <dd>
 <div class="block">Builds one vanilla packet for the payload and sends that same packet to every player.</div>
@@ -126,7 +130,9 @@ saving on client stop.</div>
 block-break lifecycle.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/server/FabricEditAuthority.html#%3Cinit%3E()" class="member-name-link">FabricEditAuthority()</a> - Constructor for class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/FabricEditAuthority.html" title="class in com.github.crittscott.somestacks.server">FabricEditAuthority</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">Creates the authority; the Fabric platform services hold the one instance.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/network/FabricNetworking.html" class="type-name-link" title="class in com.github.crittscott.somestacks.network">FabricNetworking</a> - Class in <a href="com/github/crittscott/somestacks/network/package-summary.html">com.github.crittscott.somestacks.network</a></dt>
 <dd>
 <div class="block">Fabric payload registration and server receivers around the shared packet codecs and handlers.</div>
@@ -136,7 +142,9 @@ block-break lifecycle.</div>
 <div class="block">Fabric implementations of the common platform services.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/FabricPlatformServices.html#%3Cinit%3E()" class="member-name-link">FabricPlatformServices()</a> - Constructor for class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricPlatformServices.html" title="class in com.github.crittscott.somestacks">FabricPlatformServices</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">Creates the Fabric backend, which the common entry point installs at startup.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricRegistry.html" class="type-name-link" title="class in com.github.crittscott.somestacks">FabricRegistry</a> - Class in <a href="com/github/crittscott/somestacks/package-summary.html">com.github.crittscott.somestacks</a></dt>
 <dd>
 <div class="block">Fabric registration for the shared blocks, block entities, sounds, and the block entities'
@@ -147,14 +155,19 @@ whole-run Transfer API item storage.</div>
 <div class="block">Fabric Transfer API view over a complete Storage pile, Singles column, or Bar column.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/block/FabricRunItemStorage.html#%3Cinit%3E(com.github.crittscott.somestacks.block.StackBlockEntity)" class="member-name-link">FabricRunItemStorage(StackBlockEntity)</a> - Constructor for class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/FabricRunItemStorage.html" title="class in com.github.crittscott.somestacks.block">FabricRunItemStorage</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">Creates the adapter for one block entity; <a href="com/github/crittscott/somestacks/FabricRegistry.html#itemStorage(com.github.crittscott.somestacks.block.StackBlockEntity)"><code>FabricRegistry.itemStorage(StackBlockEntity)</code></a> creates and
+keeps the single instance each entity uses.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricServerConfig.html" class="type-name-link" title="class in com.github.crittscott.somestacks">FabricServerConfig</a> - Class in <a href="com/github/crittscott/somestacks/package-summary.html">com.github.crittscott.somestacks</a></dt>
 <dd>
 <div class="block">Fabric's server policy backend: instance defaults in the config directory with an optional world
 override.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/FabricServerConfig.html#%3Cinit%3E(java.nio.file.Path)" class="member-name-link">FabricServerConfig(Path)</a> - Constructor for class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricServerConfig.html" title="class in com.github.crittscott.somestacks">FabricServerConfig</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">Creates the backend; nothing is read until <a href="com/github/crittscott/somestacks/FabricServerConfig.html#loadFor(net.minecraft.server.MinecraftServer)"><code>FabricServerConfig.loadFor(MinecraftServer)</code></a> runs at server start.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/server/FabricStackInteractionEvents.html" class="type-name-link" title="class in com.github.crittscott.somestacks.server">FabricStackInteractionEvents</a> - Class in <a href="com/github/crittscott/somestacks/server/package-summary.html">com.github.crittscott.somestacks.server</a></dt>
 <dd>
 <div class="block">Applies Some Stacks gestures from Fabric's actual server-side block-use callback.</div>
@@ -210,7 +223,9 @@ common entry point checks before play, and the gesture-state payload, handed to 
 <dt><a href="com/github/crittscott/somestacks/block/FabricRunItemStorage.html#insert(net.fabricmc.fabric.api.transfer.v1.item.ItemVariant,long,net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext)" class="member-name-link">insert(ItemVariant, long, TransactionContext)</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/FabricRunItemStorage.html" title="class in com.github.crittscott.somestacks.block">FabricRunItemStorage</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/network/ProtocolPkt.html#INSTANCE" class="member-name-link">INSTANCE</a> - Static variable in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">The one payload value; the payload carries no data.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricRegistry.html#itemStorage(com.github.crittscott.somestacks.block.StackBlockEntity)" class="member-name-link">itemStorage(StackBlockEntity)</a> - Static method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricRegistry.html" title="class in com.github.crittscott.somestacks">FabricRegistry</a></dt>
 <dd>
 <div class="block">The block entity's one Transfer API adapter, created on first use.</div>
@@ -282,9 +297,13 @@ vanilla packet.</div>
 <dt><a href="com/github/crittscott/somestacks/FabricPlatformServices.html#sendConfig(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">sendConfig(ServerPlayer, ConfigSyncPkt)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricPlatformServices.html" title="class in com.github.crittscott.somestacks">FabricPlatformServices</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricRegistry.html#SINGLES_STACK_BE" class="member-name-link">SINGLES_STACK_BE</a> - Static variable in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricRegistry.html" title="class in com.github.crittscott.somestacks">FabricRegistry</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">The registered block entity type of <a href="com/github/crittscott/somestacks/FabricRegistry.html#SINGLES_STACK_BLOCK"><code>FabricRegistry.SINGLES_STACK_BLOCK</code></a>.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricRegistry.html#SINGLES_STACK_BLOCK" class="member-name-link">SINGLES_STACK_BLOCK</a> - Static variable in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricRegistry.html" title="class in com.github.crittscott.somestacks">FabricRegistry</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">The registered Singles stack block.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/SomeStacksFabric.html" class="type-name-link" title="class in com.github.crittscott.somestacks">SomeStacksFabric</a> - Class in <a href="com/github/crittscott/somestacks/package-summary.html">com.github.crittscott.somestacks</a></dt>
 <dd>
 <div class="block">Fabric's common entry point, run on both physical sides: installs the platform services and the
@@ -293,14 +312,18 @@ server lifecycle, commands, ticking, the configuration-phase protocol check, and
 leave to <code>SomeStacksServer</code>.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/SomeStacksFabric.html#%3Cinit%3E()" class="member-name-link">SomeStacksFabric()</a> - Constructor for class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/SomeStacksFabric.html" title="class in com.github.crittscott.somestacks">SomeStacksFabric</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">Creates the common entry point; Fabric Loader instantiates it from fabric.mod.json.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/client/SomeStacksFabricClient.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client">SomeStacksFabricClient</a> - Class in <a href="com/github/crittscott/somestacks/client/package-summary.html">com.github.crittscott.somestacks.client</a></dt>
 <dd>
 <div class="block">Fabric's client entry point: rendering and key registration, client networking, gesture
 callbacks, and the client <code>/ss</code> subcommands with pass-through of the server's forms.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/SomeStacksFabricClient.html#%3Cinit%3E()" class="member-name-link">SomeStacksFabricClient()</a> - Constructor for class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/SomeStacksFabricClient.html" title="class in com.github.crittscott.somestacks.client">SomeStacksFabricClient</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">Creates the client entry point; Fabric Loader instantiates it from fabric.mod.json.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/server/FabricStackInteractionEvents.html#STACK_GESTURES_PHASE" class="member-name-link">STACK_GESTURES_PHASE</a> - Static variable in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/FabricStackInteractionEvents.html" title="class in com.github.crittscott.somestacks.server">FabricStackInteractionEvents</a></dt>
 <dd>
 <div class="block">The block-use phase, ordered after the default one, in which the mod's server and client
@@ -311,11 +334,17 @@ gesture listeners run.</div>
 <div class="block">The stack modifier, <code>V</code> by default and rebindable.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/FabricRegistry.html#STORAGE_STACK_BE" class="member-name-link">STORAGE_STACK_BE</a> - Static variable in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricRegistry.html" title="class in com.github.crittscott.somestacks">FabricRegistry</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">The registered block entity type of <a href="com/github/crittscott/somestacks/FabricRegistry.html#STORAGE_STACK_BLOCK"><code>FabricRegistry.STORAGE_STACK_BLOCK</code></a>.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricRegistry.html#STORAGE_STACK_BLOCK" class="member-name-link">STORAGE_STACK_BLOCK</a> - Static variable in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricRegistry.html" title="class in com.github.crittscott.somestacks">FabricRegistry</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">The registered Storage stack block.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/network/ProtocolPkt.html#STREAM_CODEC" class="member-name-link">STREAM_CODEC</a> - Static variable in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">The codec, which writes nothing and always decodes to <a href="com/github/crittscott/somestacks/network/ProtocolPkt.html#INSTANCE"><code>ProtocolPkt.INSTANCE</code></a>.</div>
+</dd>
 </dl>
 <h2 class="title" id="I:T">T</h2>
 <dl class="index">
@@ -326,7 +355,10 @@ gesture listeners run.</div>
 <dt><a href="com/github/crittscott/somestacks/network/ProtocolPkt.html#type()" class="member-name-link">type()</a> - Method in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/network/ProtocolPkt.html#TYPE" class="member-name-link">TYPE</a> - Static variable in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">The payload type, whose id includes <code>SomeStacksCommon.PROTOCOL_VERSION</code> so peers with a
+different protocol version do not share it.</div>
+</dd>
 </dl>
 <h2 class="title" id="I:V">V</h2>
 <dl class="index">

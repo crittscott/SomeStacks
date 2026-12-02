@@ -44,6 +44,10 @@ public final class AutomationChecks {
     /**
      * No in-game form: a simulation has no visible effect. This guards that a simulated automation
      * extraction from a Bar Stack reports the bar without changing the stored contents.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void barSimulationDoesNotMutateExtraction(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -65,6 +69,10 @@ public final class AutomationChecks {
     /**
      * To reproduce in-game: fill a supported Bar column, automate extraction from its base, and
      * verify the top bar backfills the hole without an item entity being dropped.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void barAutomationBackfillsWithoutDropping(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -84,6 +92,10 @@ public final class AutomationChecks {
     /**
      * To reproduce in-game: narrow the ingot rule after storing a bar, then automate extraction
      * below it; backfill retains or drops the now-ineligible stored item without deleting it.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void barBackfillKeepsAStoredItemNoLongerAccepted(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -107,6 +119,10 @@ public final class AutomationChecks {
     /**
      * To reproduce in-game: target individual Bar positions with automation; unsupported positions
      * refuse insertion while a grounded empty position accepts exactly one bar.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void barInsertionAnswersForThePositionItIsGiven(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -129,6 +145,10 @@ public final class AutomationChecks {
      * guards the refusal of an automation insertion that arrives while another structural edit is
      * still running (as a neighbor woken by that edit could send), and that the next insertion
      * succeeds once the edit ends.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void reentrantStructuralEditIsRefused(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -154,6 +174,10 @@ public final class AutomationChecks {
      * To reproduce in-game: set {@code max_pile_height} to 2, connect item automation to a
      * one-block stack of each type, and verify it can address one additional block of empty
      * positions for growth; set it to 1 and verify it addresses only the existing block.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void singleBlocksAdvertiseConfiguredHeadroom(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -189,6 +213,10 @@ public final class AutomationChecks {
     /**
      * To reproduce in-game: extract a lower Singles cell through item automation; the item above
      * shifts down by the same gravity path used for player extraction.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void singlesExtractionUsesThePlayerGravityPath(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -217,6 +245,10 @@ public final class AutomationChecks {
     /**
      * To reproduce in-game: target individual Singles cells with item automation; an unsupported
      * cell refuses the item while a grounded empty cell accepts exactly one.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void singlesInsertionAnswersForTheCellItIsGiven(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -239,6 +271,10 @@ public final class AutomationChecks {
      * No in-game form: a simulation has no visible effect. This guards that a simulated automation
      * insertion leaves a Singles column and the offered stack unchanged while reporting what one
      * cell would accept.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void singlesSimulationDoesNotMutateAnyStack(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -259,6 +295,10 @@ public final class AutomationChecks {
     /**
      * To reproduce in-game: let item automation walk advertised Singles cells in order; the first
      * supported empty cells accept the offered items without mutating the caller's stack.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void singlesWalkFillsFromTheBottom(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -279,6 +319,10 @@ public final class AutomationChecks {
     /**
      * To reproduce in-game: connect item automation separately to the lower and upper blocks of one
      * Storage pile; both connections expose the same items and capacity.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void storageFromEveryBlockAddressesTheSamePile(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -298,6 +342,10 @@ public final class AutomationChecks {
      * To reproduce in-game: target a named Storage slot with item automation; that slot accepts a
      * compatible stack, refuses an incompatible one, and a moment later the pile packs the stack
      * toward the base.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void storageInsertionAnswersForTheSlotItIsGiven(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -328,6 +376,10 @@ public final class AutomationChecks {
     /**
      * To reproduce in-game: fill a Storage pile, obstruct the space above it, and insert through
      * item automation; simulation and mutation both report no room and leave the obstruction.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void storageObstructionPreventsGrowthAndSimulationReportsNoRoom(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {

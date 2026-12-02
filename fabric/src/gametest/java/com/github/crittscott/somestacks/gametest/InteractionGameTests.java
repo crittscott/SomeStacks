@@ -18,45 +18,76 @@ import net.minecraft.world.phys.Vec3;
 public final class InteractionGameTests {
     private static final String TEMPLATE = FabricGameTestSupport.TEMPLATE;
 
-    /** See {@link InteractionChecks#playerPlacementAwardsCriterionAfterDeposit}. */
+    /** Creates the test holder, which Fabric instantiates from its fabric-gametest entrypoint. */
+    public InteractionGameTests() {}
+
+    /**
+     * See {@link InteractionChecks#playerPlacementAwardsCriterionAfterDeposit}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void playerPlacementAwardsCriterionAfterDeposit(GameTestHelper helper) {
         InteractionChecks.playerPlacementAwardsCriterionAfterDeposit(helper);
     }
 
-    /** See {@link InteractionChecks#fullMaxHeightDepositExplainsRefusal}. */
+    /**
+     * See {@link InteractionChecks#fullMaxHeightDepositExplainsRefusal}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void fullMaxHeightDepositExplainsRefusal(GameTestHelper helper) {
         InteractionChecks.fullMaxHeightDepositExplainsRefusal(helper);
     }
 
-    /** See {@link InteractionChecks#adventurePlacementAndGrowthShareTheBuildCheck}. */
+    /**
+     * See {@link InteractionChecks#adventurePlacementAndGrowthShareTheBuildCheck}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void adventurePlacementAndGrowthShareTheBuildCheck(GameTestHelper helper) {
         InteractionChecks.adventurePlacementAndGrowthShareTheBuildCheck(helper);
     }
 
-    /** See {@link InteractionChecks#barGestureDepositRefusesNonIngots}. */
+    /**
+     * See {@link InteractionChecks#barGestureDepositRefusesNonIngots}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void barGestureDepositRefusesNonIngots(GameTestHelper helper) {
         InteractionChecks.barGestureDepositRefusesNonIngots(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link InteractionChecks#malformedGestureStateFailsDuringDecoding}. */
+    /**
+     * See {@link InteractionChecks#malformedGestureStateFailsDuringDecoding}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void malformedGestureStateFailsDuringDecoding(GameTestHelper helper) {
         InteractionChecks.malformedGestureStateFailsDuringDecoding(helper);
     }
 
-    /** See {@link InteractionChecks#gestureStateTracksModeAndModifier}. */
+    /**
+     * See {@link InteractionChecks#gestureStateTracksModeAndModifier}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void gestureStateTracksModeAndModifier(GameTestHelper helper) {
         InteractionChecks.gestureStateTracksModeAndModifier(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link InteractionChecks#interactionReadsOnlyTheMainHand}. */
+    /**
+     * See {@link InteractionChecks#interactionReadsOnlyTheMainHand}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void interactionReadsOnlyTheMainHand(GameTestHelper helper) {
         InteractionChecks.interactionReadsOnlyTheMainHand(
@@ -66,6 +97,8 @@ public final class InteractionGameTests {
     /**
      * To reproduce in-game: leave the main hand empty, hold an item in the offhand, and use the
      * empty-hand air gesture; the SomeStacks interaction mode still changes.
+     *
+     * @param helper the GameTest helper running this check
      */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void emptyMainHandAirClickIgnoresOccupiedOffhand(GameTestHelper helper) {
@@ -80,129 +113,205 @@ public final class InteractionGameTests {
         helper.succeed();
     }
 
-    /** See {@link InteractionChecks#rotationValidatesHeldItemAndBlockType}. */
+    /**
+     * See {@link InteractionChecks#rotationValidatesHeldItemAndBlockType}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void rotationValidatesHeldItemAndBlockType(GameTestHelper helper) {
         InteractionChecks.rotationValidatesHeldItemAndBlockType(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link InteractionChecks#vanillaInteractionReachesDepositExtractAndPlacement}. */
+    /**
+     * See {@link InteractionChecks#vanillaInteractionReachesDepositExtractAndPlacement}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void vanillaInteractionReachesDepositExtractAndPlacement(GameTestHelper helper) {
         InteractionChecks.vanillaInteractionReachesDepositExtractAndPlacement(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link InteractionChecks#itemRotationTargetsOnlyAnOccupiedCell}. */
+    /**
+     * See {@link InteractionChecks#itemRotationTargetsOnlyAnOccupiedCell}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void itemRotationTargetsOnlyAnOccupiedCell(GameTestHelper helper) {
         InteractionChecks.itemRotationTargetsOnlyAnOccupiedCell(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link InteractionChecks#permanenceRequiresEmptyHandAndHonorsProtection}. */
+    /**
+     * See {@link InteractionChecks#permanenceRequiresEmptyHandAndHonorsProtection}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void permanenceRequiresEmptyHandAndHonorsProtection(GameTestHelper helper) {
         InteractionChecks.permanenceRequiresEmptyHandAndHonorsProtection(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link InteractionChecks#rotationSoundThrottleSuppressesSameTickAndClears}. */
+    /**
+     * See {@link InteractionChecks#rotationSoundThrottleSuppressesSameTickAndClears}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 20)
     public void rotationSoundThrottleSuppressesSameTickAndClears(GameTestHelper helper) {
         InteractionChecks.rotationSoundThrottleSuppressesSameTickAndClears(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link InteractionChecks#playerMutationEmitsBlockChange}. */
+    /**
+     * See {@link InteractionChecks#playerMutationEmitsBlockChange}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 20)
     public void playerMutationEmitsBlockChange(GameTestHelper helper) {
         InteractionChecks.playerMutationEmitsBlockChange(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link InteractionChecks#extractionRefusesIncompatibleOrFullHands}. */
+    /**
+     * See {@link InteractionChecks#extractionRefusesIncompatibleOrFullHands}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void extractionRefusesIncompatibleOrFullHands(GameTestHelper helper) {
         InteractionChecks.extractionRefusesIncompatibleOrFullHands(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link InteractionChecks#fullTopFacePlacesTheSelectedStackType}. */
+    /**
+     * See {@link InteractionChecks#fullTopFacePlacesTheSelectedStackType}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void fullTopFacePlacesTheSelectedStackType(GameTestHelper helper) {
         InteractionChecks.fullTopFacePlacesTheSelectedStackType(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link InteractionChecks#everyStackTypeBlocksPistons}. */
+    /**
+     * See {@link InteractionChecks#everyStackTypeBlocksPistons}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
     public void everyStackTypeBlocksPistons(GameTestHelper helper) {
         InteractionChecks.everyStackTypeBlocksPistons(helper);
     }
 
-    /** See {@link InteractionChecks#extractionEventsFollowBlockSurvival}. */
+    /**
+     * See {@link InteractionChecks#extractionEventsFollowBlockSurvival}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void extractionEventsFollowBlockSurvival(GameTestHelper helper) {
         InteractionChecks.extractionEventsFollowBlockSurvival(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link SynchronizationChecks#configSnapshotsRoundTripAndPublishAtomically}. */
+    /**
+     * See {@link SynchronizationChecks#configSnapshotsRoundTripAndPublishAtomically}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void configSnapshotsRoundTripAndPublishAtomically(GameTestHelper helper) {
         SynchronizationChecks.configSnapshotsRoundTripAndPublishAtomically(helper);
     }
 
-    /** See {@link SynchronizationChecks#configDecoderRejectsMalformedCountsAndNamespaces}. */
+    /**
+     * See {@link SynchronizationChecks#configDecoderRejectsMalformedCountsAndNamespaces}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void configDecoderRejectsMalformedCountsAndNamespaces(GameTestHelper helper) {
         SynchronizationChecks.configDecoderRejectsMalformedCountsAndNamespaces(helper);
     }
 
-    /** See {@link ClientGestureChecks#blockRulesRespectPrecedenceAndHands}. */
+    /**
+     * See {@link ClientGestureChecks#blockRulesRespectPrecedenceAndHands}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void blockRulesRespectPrecedenceAndHands(GameTestHelper helper) {
         ClientGestureChecks.blockRulesRespectPrecedenceAndHands(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link ClientGestureChecks#topFaceModifiedClicksAreConsumed}. */
+    /**
+     * See {@link ClientGestureChecks#topFaceModifiedClicksAreConsumed}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void topFaceModifiedClicksAreConsumed(GameTestHelper helper) {
         ClientGestureChecks.topFaceModifiedClicksAreConsumed(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link ClientGestureChecks#airRulesAndDisabledModeCycling}. */
+    /**
+     * See {@link ClientGestureChecks#airRulesAndDisabledModeCycling}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void airRulesAndDisabledModeCycling(GameTestHelper helper) {
         ClientGestureChecks.airRulesAndDisabledModeCycling(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link ClientGestureChecks#gestureSyncSendsChangesAndResets}. */
+    /**
+     * See {@link ClientGestureChecks#gestureSyncSendsChangesAndResets}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void gestureSyncSendsChangesAndResets(GameTestHelper helper) {
         ClientGestureChecks.gestureSyncSendsChangesAndResets(helper);
     }
 
-    /** See {@link InteractionChecks#disabledTypesRefuseNewBlocksButKeepExistingOnes}. */
+    /**
+     * See {@link InteractionChecks#disabledTypesRefuseNewBlocksButKeepExistingOnes}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void disabledTypesRefuseNewBlocksButKeepExistingOnes(GameTestHelper helper) {
         InteractionChecks.disabledTypesRefuseNewBlocksButKeepExistingOnes(
                 helper, FabricGameTestSupport::automation);
     }
 
-    /** See {@link InteractionChecks#maximumHeightRefusesGrowthAndHidesHeadroom}. */
+    /**
+     * See {@link InteractionChecks#maximumHeightRefusesGrowthAndHidesHeadroom}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void maximumHeightRefusesGrowthAndHidesHeadroom(GameTestHelper helper) {
         InteractionChecks.maximumHeightRefusesGrowthAndHidesHeadroom(
                 helper, FabricGameTestSupport::automation);
     }
 
-    /** See {@link InteractionChecks#deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation}. */
+    /**
+     * See {@link InteractionChecks#deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(GameTestHelper helper) {
         InteractionChecks.deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(

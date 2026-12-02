@@ -32,6 +32,12 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
     private final List<RunSlot> slotViews = new ArrayList<>();
     private final RunTransferLedger changes = new RunTransferLedger();
 
+    /**
+     * Creates the adapter for one block entity; {@link FabricRegistry#itemStorage} creates and
+     * keeps the single instance each entity uses.
+     *
+     * @param blockEntity the stack block entity whose run this storage reads and edits
+     */
     public FabricRunItemStorage(StackBlockEntity blockEntity) {
         this.blockEntity = blockEntity;
     }

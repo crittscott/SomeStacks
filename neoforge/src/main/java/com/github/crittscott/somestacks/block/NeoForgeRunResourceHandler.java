@@ -31,6 +31,13 @@ public final class NeoForgeRunResourceHandler
     private int offerDepth;
     @Nullable private BlockPos refusedGrowth;
 
+    /**
+     * Creates the view for one stack block entity; the run-resources attachment creates one per
+     * block entity on first lookup.
+     *
+     * @param blockEntity the stack block entity this view answers for; a non-base block of a run
+     *     delegates to its run base's journal
+     */
     public NeoForgeRunResourceHandler(StackBlockEntity blockEntity) {
         this.blockEntity = blockEntity;
     }

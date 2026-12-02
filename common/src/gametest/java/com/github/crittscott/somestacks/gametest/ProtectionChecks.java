@@ -60,6 +60,10 @@ public final class ProtectionChecks {
      * Adventure players may extract contents but cannot remove the emptied block. To reproduce
      * in-game: enter Adventure mode and empty a Singles Stack; the item is returned and its block
      * remains.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
      */
     public static void adventureExtractionKeepsEmptyBlock(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -86,6 +90,10 @@ public final class ProtectionChecks {
      * Ordinary new placement replaces clicked vegetation instead of floating above it. To reproduce
      * in-game: hold dirt and the modifier in Storage mode and click short grass, thin snow, then
      * full snow from above. Grass and thin snow are replaced; full snow stays below the new stack.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
      */
     public static void placementReplacesClickedVegetation(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -147,6 +155,8 @@ public final class ProtectionChecks {
      * Every loader attributes automation to the same [SomeStacks] profile. To reproduce in-game:
      * configure a claim or logging mod to report the actor for machine-driven stack growth or
      * cleanup. It reports [SomeStacks] with the shared profile identity.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void automationUsesSharedIdentity(GameTestHelper helper) {
         var actual = WorldEdits.automationActor(helper.getLevel());
@@ -159,6 +169,10 @@ public final class ProtectionChecks {
      * Checked world edits place inside build height and reject positions outside it. To reproduce
      * in-game: grow or place a stack in ordinary space, then attempt the same edit at the world's
      * vertical limit. Only the in-bounds placement succeeds.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
      */
     public static void checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -195,6 +209,10 @@ public final class ProtectionChecks {
      * Stack placement refuses a living entity intersecting its final collision shape. To reproduce
      * in-game: stand or put a mob in the occupied part of a proposed stack and try to place or grow
      * it. No stack block appears.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
      */
     public static void checkedPlacementRejectsAnObstructingEntity(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -220,6 +238,10 @@ public final class ProtectionChecks {
      * Creative deposits fill a stack without consuming the held items. To reproduce in-game: switch
      * to Creative, hold the modifier, and deposit a full held stack into Storage. Storage receives
      * the items while the hand retains its original count.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
      */
     public static void creativeDepositFillsTheStackWithoutSpendingTheHand(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -252,6 +274,10 @@ public final class ProtectionChecks {
      * Placing a stack into water waterlogs it instead of removing the fluid. To reproduce in-game:
      * hold the modifier and place a new stack into a water source. The block appears waterlogged
      * and the water remains present.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
      */
     public static void placementIntoWaterKeepsTheWater(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -281,7 +307,15 @@ public final class ProtectionChecks {
         helper.succeed();
     }
 
-    /** Exercises neighboring and direct deposits under the loader's destination policy. */
+    /**
+     * Exercises neighboring and direct deposits under the loader's destination policy.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
+     * @param neighborAllowed whether the loader's destination policy currently lets a deposit
+     *     through the neighboring block
+     */
     public static void checkAdjacentAndDirectDeposits(
             GameTestHelper helper,
             Function<ItemStack, ServerPlayer> playerFactory,
@@ -345,6 +379,10 @@ public final class ProtectionChecks {
      * reproduce in-game: place a Singles or Bar Stack on stone, put an item in one bottom cell,
      * then hold the modifier and aim down through two other empty bottom cells at the stone. Each
      * deposit fills the aimed cell without changing the first item or adding an upper layer.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
      */
     public static void adjacentDepositsFillGroundedCells(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -405,6 +443,15 @@ public final class ProtectionChecks {
     /** Native removal observation whose returned action unregisters the hook. */
     @FunctionalInterface
     public interface RemovalObserver {
+        /**
+         * Hooks the loader's block-removal check at one position.
+         *
+         * @param level the level the position is in
+         * @param pos the absolute position to observe
+         * @param observed receives the player the removal check runs as
+         * @param allowed decides, for that player, whether the removal is allowed
+         * @return an action that unregisters the hook
+         */
         Runnable install(
                 ServerLevel level,
                 BlockPos pos,
@@ -415,6 +462,12 @@ public final class ProtectionChecks {
     /**
      * To reproduce in-game: in a claim that allows you but denies [SomeStacks], plain-click the
      * last bar out of a Bar Stack. Cleanup carries you as the actor and removes the empty block.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
+     * @param observer installs the loader's native block-removal hook at a position; see {@link
+     *     RemovalObserver}
      */
     public static void playerBarExtractionUsesPlayerForCleanup(
             GameTestHelper helper,
@@ -457,6 +510,14 @@ public final class ProtectionChecks {
      * a Storage Stack, plain-click one out holding 63 stone, and let a hopper take the other in the
      * same tick. Mixed cleanup uses [SomeStacks], so the empty block remains until removal is
      * allowed.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
+     * @param observer installs the loader's native block-removal hook at a position; see {@link
+     *     RemovalObserver}
      */
     public static void mixedStorageSettlementUsesAutomationForCleanup(
             GameTestHelper helper,
@@ -512,6 +573,12 @@ public final class ProtectionChecks {
      * doing the same leaves the empty upper block standing. The Storage half has no in-game form,
      * because a settled pile never has an empty top block to trim; it stages a three-block pile
      * with an unsettled empty top, breaks the bottom, and settles the rest.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
+     * @param observer installs the loader's native block-removal hook at a position; see {@link
+     *     RemovalObserver}
      */
     public static void breakingAStackChargesItsCleanupToTheBreaker(
             GameTestHelper helper,
@@ -627,6 +694,13 @@ public final class ProtectionChecks {
      * directly with a chest so no test-only replaceable block registration is needed. A second
      * rollback over an empty permanent Storage Stack must restore permanence without scheduling a
      * new placement/settlement tick.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
+     * @param installVeto registers the loader's placement listener that refuses placement at the
+     *     test position
+     * @param removeVeto unregisters the listener {@code installVeto} registered
      */
     public static void vetoedPlacementRestoresBlockEntity(
             GameTestHelper helper,
@@ -702,6 +776,13 @@ public final class ProtectionChecks {
      * To reproduce in-game: face an observer toward a denied placement position. A rejected
      * placement produces no observer pulse; after permitting the same placement, the observer
      * pulses.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
+     * @param installVeto registers the loader's placement listener that refuses placement at the
+     *     test position
+     * @param removeVeto unregisters the listener {@code installVeto} registered
      */
     public static void placementPublicationAnswersToVeto(
             GameTestHelper helper,
@@ -773,6 +854,10 @@ public final class ProtectionChecks {
      * and the run. To reproduce in-game: protect the top block of a two-block temporary Storage
      * pile from [SomeStacks], leave one item in the bottom block, and let it settle. The protected
      * empty top block remains; after allowing [SomeStacks], the next settlement removes it.
+     *
+     * @param helper the GameTest helper running this check
+     * @param observer installs the loader's native block-removal hook at a position; see {@link
+     *     RemovalObserver}
      */
     public static void settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(
             GameTestHelper helper, RemovalObserver observer) {
@@ -807,6 +892,12 @@ public final class ProtectionChecks {
      * To reproduce in-game: in a claim that allows you but denies [SomeStacks], plain-click the
      * last item out of a Singles Stack. Its cleanup is charged to you and the empty block is
      * removed.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
+     * @param observer installs the loader's native block-removal hook at a position; see {@link
+     *     RemovalObserver}
      */
     public static void playerExtractionUsesPlayerForCleanup(
             GameTestHelper helper,
@@ -848,6 +939,12 @@ public final class ProtectionChecks {
      * To reproduce in-game: in a claim that allows you but denies [SomeStacks], plain-click the
      * last item out of a Storage Stack and wait a moment. The settlement that follows keeps you as
      * the actor and removes the empty block.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
+     * @param observer installs the loader's native block-removal hook at a position; see {@link
+     *     RemovalObserver}
      */
     public static void playerStorageSettlementUsesPlayerForCleanup(
             GameTestHelper helper,
@@ -899,6 +996,12 @@ public final class ProtectionChecks {
      * two-block Bar column inside a claim that protects the lower block from removal by anyone, and
      * plain-click its bottom support out. The empty lower block remains, while the unsupported
      * upper block comes down.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's fake player, in Survival with the given stack in its
+     *     main hand
+     * @param observer installs the loader's native block-removal hook at a position; see {@link
+     *     RemovalObserver}
      */
     public static void refusedRemovalStillLetsTheBarsAboveComeDown(
             GameTestHelper helper,
@@ -961,6 +1064,10 @@ public final class ProtectionChecks {
     /**
      * To reproduce in-game: protect the space above a full Storage pile from SomeStacks and insert
      * through item automation; it accepts nothing and creates no block.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void storageGrowthAnswersToProtectionInSimulationAndCommit(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -970,6 +1077,10 @@ public final class ProtectionChecks {
     /**
      * To reproduce in-game: protect the space above a full Singles column from SomeStacks and
      * insert through item automation; it accepts nothing and creates no block.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void singlesGrowthAnswersToProtectionInSimulationAndCommit(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -980,6 +1091,10 @@ public final class ProtectionChecks {
     /**
      * To reproduce in-game: protect the space above a full Bar column from SomeStacks and insert
      * through item automation; it accepts nothing and creates no block.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void barGrowthAnswersToProtectionInSimulationAndCommit(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -990,6 +1105,10 @@ public final class ProtectionChecks {
     /**
      * To reproduce in-game: stand in the growth space above a full Storage pile and insert through
      * item automation; it accepts nothing and does not grow into the entity.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void storageGrowthRejectsAnObstructingEntityInSimulationAndCommit(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -999,6 +1118,10 @@ public final class ProtectionChecks {
     /**
      * To reproduce in-game: stand in the growth space above a full Singles column and insert
      * through item automation; it accepts nothing and does not grow into the entity.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -1008,6 +1131,10 @@ public final class ProtectionChecks {
     /**
      * To reproduce in-game: stand in the growth space above a full Bar column and insert through
      * item automation; it accepts nothing and does not grow into the entity.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation opens the loader's automation view of a stack block entity, as a hopper or
+     *     pipe reaches it
      */
     public static void barGrowthRejectsAnObstructingEntityInSimulationAndCommit(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {

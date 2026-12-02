@@ -143,6 +143,15 @@ for air clicks with a held item. Runs once from the client entry point.</div>
  net.minecraft.world.phys.BlockHitResult&nbsp;hit)</span></div>
 <div class="block">Handles Fabric's client block-use callback; SUCCESS consumes local use while retaining the
 vanilla packet.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the local player using the block</dd>
+<dd><code>level</code> - the level holding the clicked block; only the client level is handled</dd>
+<dd><code>hand</code> - the hand the use came from</dd>
+<dd><code>hit</code> - the block hit being used, whose block decides the stack type of the gesture</dd>
+<dt>Returns:</dt>
+<dd><code>SUCCESS</code> when the gesture consumes the local use, otherwise <code>PASS</code></dd>
+</dl>
 </div>
 </section>
 </li>
