@@ -29,7 +29,11 @@ public final class ModNetworking {
 
     @Nullable private static BiConsumer<ConfigSyncPkt, Player> clientReceiver;
 
-    /** Installed once by {@code ClientSetup} on the physical client. */
+    /**
+     * Installed once by {@code ClientSetup} on the physical client.
+     *
+     * @param receiver the client handler given each config sync chunk and the receiving player
+     */
     public static void setClientReceiver(BiConsumer<ConfigSyncPkt, Player> receiver) {
         clientReceiver = Objects.requireNonNull(receiver);
     }
@@ -37,6 +41,8 @@ public final class ModNetworking {
     /**
      * Mod-bus listener that registers the gesture-state payload to the server and the config
      * snapshot to the client under the shared protocol version.
+     *
+     * @param event the payload handler registration event
      */
     public static void onRegisterPayloadHandlers(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar =

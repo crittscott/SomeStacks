@@ -18,6 +18,7 @@ import javax.annotation.Nullable;
 
 /** Loader-managed server configuration exposed as one immutable common policy snapshot. */
 public final class ForgeServerConfig implements ServerConfig.Backend {
+    /** The one backend; the mod constructor registers its spec and installs it. */
     public static final ForgeServerConfig INSTANCE = new ForgeServerConfig();
 
     // The loader's Loading event for this server spec sets it before a running server reads
@@ -27,11 +28,19 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
 
     @Nullable private volatile MinecraftServer runningServer;
 
+    /**
+     * The file the loader loaded this spec from. Valid once the loader has loaded the spec, which
+     * it does before a server reads the policy.
+     *
+     * @return the full path of the loaded server config file
+     */
     public Path path() {
         return loadedConfig.getFullPath();
     }
 
+    /** The loader config spec declaring every shared setting, registered as a server config. */
     public final ForgeConfigSpec spec;
+
     private final Map<Setting, ForgeConfigSpec.ConfigValue<?>> values =
             new EnumMap<>(Setting.class);
 
@@ -70,6 +79,8 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
      * Mod-bus listener for the loader loading this spec's file. Records the loaded config and,
      * while a server is running with this backend installed, reapplies the policy and resyncs
      * clients on the server thread.
+     *
+     * @param event the loader's loading event; events for other specs are ignored
      */
     public void onLoading(ModConfigEvent.Loading event) {
         // The event carries the very spec instance this backend registered.
@@ -86,6 +97,8 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
      * Mod-bus listener for an edit to this spec's file. Records the reloaded config and, while a
      * server is running with this backend installed, reapplies the policy and resyncs clients on
      * the server thread.
+     *
+     * @param event the loader's reloading event; events for other specs are ignored
      */
     public void onReloading(ModConfigEvent.Reloading event) {
         // The event carries the very spec instance this backend registered.

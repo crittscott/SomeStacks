@@ -170,6 +170,10 @@ loadScripts(document, 'script');</script>
  in-game: configure disabled types and namespace lists, join, and inspect mode cycling and /ss
  write list. The maximum policy list fits one packet; explicit chunk fixtures check staging
  atomicity.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -178,6 +182,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">configStagingChecksSequencesAndTotals</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">Missing, inconsistent, and superseded generations cannot publish partial settings. No in-game
  reproduction applies: these are synthetic interrupted and malformed sequences.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -186,6 +194,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">configDecoderRejectsMalformedCountsAndNamespaces</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">No in-game reproduction applies: invalid wire counts and namespace encodings must fail
  decoding.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -195,6 +207,10 @@ loadScripts(document, 'script');</script>
 <div class="block">No in-game reproduction applies: a chunk whose namespaces exceed the per-packet budget, which
  the client's staging totals rely on, is rejected when decoded; an honest server never sends
  one.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -203,6 +219,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">configStagingRejectsAndClearsInvalidGenerations</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">No in-game reproduction applies: malicious chunk sequences must clear staging without
  publishing an incomplete snapshot; an honest client cannot construct these sequences.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -211,6 +231,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clientInventoryUpdatesRejectMalformedDataAtomically</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">No in-game reproduction applies: malformed server NBT must leave the displayed inventory
  untouched rather than run saved-world recovery or retain rejected entries.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -218,6 +242,10 @@ loadScripts(document, 'script');</script>
 <h3>clientSinglesUpdatesValidateRotationBeforeInventory</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clientSinglesUpdatesValidateRotationBeforeInventory</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">No in-game reproduction applies: malformed rotation metadata invalidates the entire update.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 </ul>

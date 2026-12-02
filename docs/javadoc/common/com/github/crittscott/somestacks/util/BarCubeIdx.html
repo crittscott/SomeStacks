@@ -281,6 +281,14 @@ loadScripts(document, 'script');</script>
 <div class="block">Whether a prospective Bar Stack could support a bar at <code>index</code>. Since all of its slots
  are still empty, only the bottom layer can be supported. It is grounded when there is no Bar
  Stack below; otherwise its footprint must overlap <code>seamBelow</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the slot index, from 0 to <a href="#CELLS"><code>CELLS</code></a> - 1</dd>
+<dd><code>seamBelow</code> - the top-layer occupancy of the Bar Stack below, indexed within its layer, or
+     null when there is no Bar Stack below</dd>
+<dt>Returns:</dt>
+<dd>whether a bar at <code>index</code> would be supported in an empty block</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -293,6 +301,15 @@ loadScripts(document, 'script');</script>
 <div class="block">Whether a bar has support. Layers above the bottom consult the layer beneath them in the same
  block. The bottom layer consults <code>seamBelow</code>, the top-layer occupancy of the Bar Stack
  underneath. A null seam means there is no Bar Stack below, so the bottom layer is grounded.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the slot index, from 0 to <a href="#CELLS"><code>CELLS</code></a> - 1</dd>
+<dd><code>handler</code> - the block's slots</dd>
+<dd><code>seamBelow</code> - the top-layer occupancy of the Bar Stack below, indexed within its layer, or
+     null when there is no Bar Stack below</dd>
+<dt>Returns:</dt>
+<dd>whether the bar at <code>index</code> is supported</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -304,6 +321,15 @@ loadScripts(document, 'script');</script>
  boolean[]&nbsp;seamBelow)</span></div>
 <div class="block">Applies <a href="#isGrounded(int,com.github.crittscott.somestacks.util.SlotAccess,boolean%5B%5D)"><code>isGrounded(int, com.github.crittscott.somestacks.util.SlotAccess, boolean[])</code></a> to an occupancy snapshot rather than live slots. Settling and
  placement simulation use snapshots to evaluate a proposed state without mutating inventory.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>occupancy</code> - which slots of the block hold bars, indexed by slot</dd>
+<dd><code>index</code> - the slot index, from 0 to <a href="#CELLS"><code>CELLS</code></a> - 1</dd>
+<dd><code>seamBelow</code> - the top-layer occupancy of the Bar Stack below, indexed within its layer, or
+     null when there is no Bar Stack below</dd>
+<dt>Returns:</dt>
+<dd>whether the bar at <code>index</code> is supported in that snapshot</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -314,6 +340,14 @@ loadScripts(document, 'script');</script>
 <div class="block">Whether the top layer beneath a block overlaps the footprint of <code>index</code>. Layer 7 runs
  north-south and layer 0 east-west, so the alternating pattern continues across a block
  boundary and uses the same footprint test as support within a block.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the slot index of a bottom-layer bar</dd>
+<dd><code>seamBelow</code> - the top-layer occupancy of the Bar Stack below, indexed within its layer; a
+     null seam supports nothing</dd>
+<dt>Returns:</dt>
+<dd>whether an occupied bar in <code>seamBelow</code> overlaps the bar's footprint</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -321,6 +355,12 @@ loadScripts(document, 'script');</script>
 <h3>shapeFor</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">shapeFor</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
 <div class="block">Returns the block-local collision shape of one bar slot.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the slot index, from 0 to <a href="#CELLS"><code>CELLS</code></a> - 1</dd>
+<dt>Returns:</dt>
+<dd>the cached shape, in block-local coordinates</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -328,6 +368,12 @@ loadScripts(document, 'script');</script>
 <h3>localBox</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.phys.AABB</span>&nbsp;<span class="element-name">localBox</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
 <div class="block">Returns the cached block-local bounds used by collision, targeting, and rendering.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the slot index, from 0 to <a href="#CELLS"><code>CELLS</code></a> - 1</dd>
+<dt>Returns:</dt>
+<dd>the slot's bounds, in blocks from the block's minimum corner</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -335,6 +381,12 @@ loadScripts(document, 'script');</script>
 <h3>xyzFromIndex</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int[]</span>&nbsp;<span class="element-name">xyzFromIndex</span><wbr><span class="parameters">(int&nbsp;idx)</span></div>
 <div class="block">Converts a slot index to its within-layer X and Z indexes and its bottom-based layer index.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>idx</code> - the slot index, from 0 to <a href="#CELLS"><code>CELLS</code></a> - 1</dd>
+<dt>Returns:</dt>
+<dd>a new array of <code>{x, y, z}</code></dd>
+</dl>
 </section>
 </li>
 <li>
@@ -342,6 +394,12 @@ loadScripts(document, 'script');</script>
 <h3>barDepth</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">barDepth</span><wbr><span class="parameters">(int&nbsp;y)</span></div>
 <div class="block">Returns the bar's Z span in model pixels for layer <code>y</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>y</code> - the layer index, 0 at the bottom</dd>
+<dt>Returns:</dt>
+<dd>the Z span in model pixels</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -350,6 +408,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">barHeight</span><wbr><span class="parameters">(int&nbsp;y)</span></div>
 <div class="block">Returns a bar's constant Y span in model pixels; <code>y</code> keeps all span helpers
  layer-indexed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>y</code> - the layer index, 0 at the bottom; unused</dd>
+<dt>Returns:</dt>
+<dd>the Y span in model pixels</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -357,6 +421,12 @@ loadScripts(document, 'script');</script>
 <h3>barWidth</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">barWidth</span><wbr><span class="parameters">(int&nbsp;y)</span></div>
 <div class="block">Returns the bar's X span in model pixels for layer <code>y</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>y</code> - the layer index, 0 at the bottom</dd>
+<dt>Returns:</dt>
+<dd>the X span in model pixels</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -364,6 +434,10 @@ loadScripts(document, 'script');</script>
 <h3>emptySeam</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean[]</span>&nbsp;<span class="element-name">emptySeam</span>()</div>
 <div class="block">Returns an empty seam used to continue a support cascade after a Bar Stack is removed.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a new all-false seam of <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> entries</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -372,6 +446,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isEWLayer</span><wbr><span class="parameters">(int&nbsp;y)</span></div>
 <div class="block">Whether layer <code>y</code> lays its bars east-west, along X; the other layers lay them
  north-south, along Z.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>y</code> - the layer index, 0 at the bottom</dd>
+<dt>Returns:</dt>
+<dd>true for an east-west (even) layer</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -379,6 +459,12 @@ loadScripts(document, 'script');</script>
 <h3>occupancyOf</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean[]</span>&nbsp;<span class="element-name">occupancyOf</span><wbr><span class="parameters">(<a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;handler)</span></div>
 <div class="block">Returns a snapshot of which slots in a block contain bars.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>handler</code> - the block's slots</dd>
+<dt>Returns:</dt>
+<dd>a new array indexed by slot, true where the slot holds a bar</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -387,6 +473,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">startPixelX</span><wbr><span class="parameters">(int&nbsp;x,
  int&nbsp;y)</span></div>
 <div class="block">Returns a bar's X origin in model pixels from its within-layer X index and layer.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>x</code> - the bar's X index within its layer</dd>
+<dd><code>y</code> - the layer index, 0 at the bottom</dd>
+<dt>Returns:</dt>
+<dd>the X origin in model pixels</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -394,6 +487,12 @@ loadScripts(document, 'script');</script>
 <h3>startPixelY</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">startPixelY</span><wbr><span class="parameters">(int&nbsp;y)</span></div>
 <div class="block">Returns a layer's Y origin in model pixels.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>y</code> - the layer index, 0 at the bottom</dd>
+<dt>Returns:</dt>
+<dd>the Y origin in model pixels</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -402,6 +501,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">startPixelZ</span><wbr><span class="parameters">(int&nbsp;z,
  int&nbsp;y)</span></div>
 <div class="block">Returns a bar's Z origin in model pixels from its within-layer Z index and layer.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>z</code> - the bar's Z index within its layer</dd>
+<dd><code>y</code> - the layer index, 0 at the bottom</dd>
+<dt>Returns:</dt>
+<dd>the Z origin in model pixels</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -411,6 +517,12 @@ loadScripts(document, 'script');</script>
 <div class="block">Returns the top layer's occupancy, which is the supporting seam for the Bar Stack above. The
  snapshot lets a support cascade retain the seam after its source block has been emptied and
  removed from the world.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>handler</code> - the block's slots</dd>
+<dt>Returns:</dt>
+<dd>a new array of <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> entries, true where the top-layer slot holds a bar</dd>
+</dl>
 </section>
 </li>
 </ul>

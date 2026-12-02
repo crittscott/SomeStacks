@@ -26,6 +26,11 @@ import javax.annotation.Nullable;
  * schedule on the bottom block of the column.
  */
 public class BarStackBlock extends ShapedStackBlock {
+    /**
+     * Creates the Bar Stack block.
+     *
+     * @param props the block properties, normally {@link StackBlock#barProperties()}
+     */
     public BarStackBlock(Properties props) {
         super(props);
     }

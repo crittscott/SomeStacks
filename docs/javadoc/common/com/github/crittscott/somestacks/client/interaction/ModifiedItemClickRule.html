@@ -111,7 +111,9 @@ implements <a href="InteractionRule.html" title="interface in com.github.crittsc
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">ModifiedItemClickRule</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates the rule for <a href="InteractionRuleRegistry.html" title="class in com.github.crittscott.somestacks.client.interaction"><code>InteractionRuleRegistry</code></a>'s rule lists.</div>
+</div>
 </div>
 </section>
 </li>
@@ -158,6 +160,7 @@ implements <a href="InteractionRule.html" title="interface in com.github.crittsc
 <section class="detail" id="&lt;init&gt;()">
 <h3>ModifiedItemClickRule</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">ModifiedItemClickRule</span>()</div>
+<div class="block">Creates the rule for <a href="InteractionRuleRegistry.html" title="class in com.github.crittscott.somestacks.client.interaction"><code>InteractionRuleRegistry</code></a>'s rule lists.</div>
 </section>
 </li>
 </ul>
@@ -178,6 +181,10 @@ implements <a href="InteractionRule.html" title="interface in com.github.crittsc
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="InteractionRule.html#matches(com.github.crittscott.somestacks.client.interaction.InteractionContext)">matches</a></code>&nbsp;in interface&nbsp;<code><a href="InteractionRule.html" title="interface in com.github.crittscott.somestacks.client.interaction">InteractionRule</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>ctx</code> - the click being classified</dd>
+<dt>Returns:</dt>
+<dd>true when this rule claims the gesture</dd>
 </dl>
 </section>
 </li>
@@ -192,6 +199,8 @@ implements <a href="InteractionRule.html" title="interface in com.github.crittsc
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="InteractionRule.html#execute(com.github.crittscott.somestacks.client.interaction.InteractionContext)">execute</a></code>&nbsp;in interface&nbsp;<code><a href="InteractionRule.html" title="interface in com.github.crittscott.somestacks.client.interaction">InteractionRule</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>ctx</code> - the click this rule claimed</dd>
 </dl>
 </section>
 </li>

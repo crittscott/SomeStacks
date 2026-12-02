@@ -41,6 +41,8 @@ public final class SynchronizationChecks {
      * in-game: configure disabled types and namespace lists, join, and inspect mode cycling and /ss
      * write list. The maximum policy list fits one packet; explicit chunk fixtures check staging
      * atomicity.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void configSnapshotsRoundTripAndPublishAtomically(GameTestHelper helper) {
         var original = ServerConfig.settings();
@@ -139,6 +141,8 @@ public final class SynchronizationChecks {
     /**
      * Missing, inconsistent, and superseded generations cannot publish partial settings. No in-game
      * reproduction applies: these are synthetic interrupted and malformed sequences.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void configStagingChecksSequencesAndTotals(GameTestHelper helper) {
         var originalGallery = ClientRenderToolState.genMods();
@@ -269,6 +273,8 @@ public final class SynchronizationChecks {
     /**
      * No in-game reproduction applies: invalid wire counts and namespace encodings must fail
      * decoding.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void configDecoderRejectsMalformedCountsAndNamespaces(GameTestHelper helper) {
         for (int[] counts :
@@ -354,6 +360,8 @@ public final class SynchronizationChecks {
      * No in-game reproduction applies: a chunk whose namespaces exceed the per-packet budget, which
      * the client's staging totals rely on, is rejected when decoded; an honest server never sends
      * one.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void configDecoderEnforcesPacketBudget(GameTestHelper helper) {
         var raw = Unpooled.buffer();
@@ -395,6 +403,8 @@ public final class SynchronizationChecks {
     /**
      * No in-game reproduction applies: malicious chunk sequences must clear staging without
      * publishing an incomplete snapshot; an honest client cannot construct these sequences.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void configStagingRejectsAndClearsInvalidGenerations(GameTestHelper helper) {
         List<String> published = ClientRenderToolState.genMods();
@@ -449,6 +459,8 @@ public final class SynchronizationChecks {
     /**
      * No in-game reproduction applies: malformed server NBT must leave the displayed inventory
      * untouched rather than run saved-world recovery or retain rejected entries.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void clientInventoryUpdatesRejectMalformedDataAtomically(GameTestHelper helper) {
         for (StackBlockEntity be :
@@ -525,6 +537,8 @@ public final class SynchronizationChecks {
 
     /**
      * No in-game reproduction applies: malformed rotation metadata invalidates the entire update.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void clientSinglesUpdatesValidateRotationBeforeInventory(GameTestHelper helper) {
         var be = GameTestScaffold.placeSingles(helper, ORIGIN);

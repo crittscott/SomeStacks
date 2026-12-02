@@ -7,6 +7,9 @@ import com.github.crittscott.somestacks.util.StackGestures;
  * The server rotates the block's layout 90 degrees.
  */
 public final class RotateBlockWithRedstoneTorchRule implements InteractionRule {
+    /** Creates the rule for {@link InteractionRuleRegistry}'s rule lists. */
+    public RotateBlockWithRedstoneTorchRule() {}
+
     @Override
     public boolean matches(InteractionContext ctx) {
         return StackGestures.rotatesBlock(ctx.isShift(), ctx.getHeld(), ctx.getClickedType());

@@ -32,6 +32,12 @@ public final class ForgeCapabilityAttachment {
 
     private ForgeCapabilityAttachment() {}
 
+    /**
+     * Attaches the whole-run item handler capability to each stack block entity.
+     *
+     * @param event the capability-attachment event for a block entity; other block entities are
+     *     ignored
+     */
     @SubscribeEvent
     public static void onAttachCapabilities(AttachCapabilitiesEvent<BlockEntity> event) {
         if (event.getObject() instanceof StackBlockEntity stack) {

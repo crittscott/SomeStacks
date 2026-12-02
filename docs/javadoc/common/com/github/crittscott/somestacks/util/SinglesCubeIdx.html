@@ -123,7 +123,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color"><code>static final <a href="CubeGrid.html" title="class in com.github.crittscott.somestacks.util">CubeGrid</a></code></div>
 <div class="col-second even-row-color"><code><a href="#GRID" class="member-name-link">GRID</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The 4 x 4 x 4 cell grid: four 4-pixel cells per axis, filling the block without gaps.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final int</code></div>
 <div class="col-second odd-row-color"><code><a href="#GRID_EDGE" class="member-name-link">GRID_EDGE</a></code></div>
 <div class="col-last odd-row-color">
@@ -264,6 +266,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="GRID">
 <h3>GRID</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="CubeGrid.html" title="class in com.github.crittscott.somestacks.util">CubeGrid</a></span>&nbsp;<span class="element-name">GRID</span></div>
+<div class="block">The 4 x 4 x 4 cell grid: four 4-pixel cells per axis, filling the block without gaps.</div>
 </section>
 </li>
 <li>
@@ -319,6 +322,14 @@ loadScripts(document, 'script');</script>
  slots are still empty, only the bottom layer can be supported. It is grounded when there is
  no Singles Stack below; otherwise its visual column must be occupied in <code>seamBelow</code>.
  New blocks are unrotated, so <code>index</code> is already in the visual frame.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the cell's storage index, from 0 to <a href="#CELLS"><code>CELLS</code></a> - 1</dd>
+<dd><code>seamBelow</code> - the top-layer occupancy of the Singles Stack below, indexed by visual
+     column, or null when there is no Singles Stack below</dd>
+<dt>Returns:</dt>
+<dd>whether an item at <code>index</code> would be supported in an empty block</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -333,6 +344,16 @@ loadScripts(document, 'script');</script>
  storage column. The bottom layer consults <code>seamBelow</code>, the top-layer occupancy of the
  Singles Stack underneath. A null seam means there is no Singles Stack below, so the bottom
  layer is grounded.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the cell's storage index, from 0 to <a href="#CELLS"><code>CELLS</code></a> - 1</dd>
+<dd><code>handler</code> - the block's slots</dd>
+<dd><code>blockRotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
+<dd><code>seamBelow</code> - the top-layer occupancy of the Singles Stack below, indexed by visual
+     column, or null when there is no Singles Stack below</dd>
+<dt>Returns:</dt>
+<dd>whether the cell at <code>index</code> is supported</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -345,6 +366,16 @@ loadScripts(document, 'script');</script>
  boolean[]&nbsp;seamBelow)</span></div>
 <div class="block">Applies <a href="#isGrounded(int,com.github.crittscott.somestacks.util.SlotAccess,int,boolean%5B%5D)"><code>isGrounded(int, com.github.crittscott.somestacks.util.SlotAccess, int, boolean[])</code></a> to an occupancy snapshot rather than live slots. Column insertion
  uses this to validate a proposed placement without mutating inventory.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>occupancy</code> - which slots of the block hold items, indexed by storage index</dd>
+<dd><code>index</code> - the cell's storage index, from 0 to <a href="#CELLS"><code>CELLS</code></a> - 1</dd>
+<dd><code>blockRotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
+<dd><code>seamBelow</code> - the top-layer occupancy of the Singles Stack below, indexed by visual
+     column, or null when there is no Singles Stack below</dd>
+<dt>Returns:</dt>
+<dd>whether the cell at <code>index</code> is supported in that snapshot</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -354,6 +385,15 @@ loadScripts(document, 'script');</script>
  int&nbsp;blockRotation,
  boolean[]&nbsp;seamBelow)</span></div>
 <div class="block">Whether the top layer beneath a block occupies the visual column containing <code>index</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the storage index of a bottom-layer cell</dd>
+<dd><code>blockRotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
+<dd><code>seamBelow</code> - the top-layer occupancy of the Singles Stack below, indexed by visual
+     column; a null seam supports nothing</dd>
+<dt>Returns:</dt>
+<dd>whether that visual column is occupied in <code>seamBelow</code></dd>
+</dl>
 </section>
 </li>
 <li>
@@ -362,6 +402,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">shapeFor</span><wbr><span class="parameters">(int&nbsp;storageIndex,
  int&nbsp;blockRotation)</span></div>
 <div class="block">Returns the block-local collision shape of one stored cell.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storageIndex</code> - the cell's storage index, from 0 to <a href="#CELLS"><code>CELLS</code></a> - 1</dd>
+<dd><code>blockRotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
+<dt>Returns:</dt>
+<dd>the cached shape of the cell the stored cell appears in, in block-local coordinates</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -371,6 +418,13 @@ loadScripts(document, 'script');</script>
  int&nbsp;blockRotation)</span></div>
 <div class="block">The storage column a visual column occupies under a block rotation, the inverse of <a href="#visualColumnFromStorage(int,int)"><code>visualColumnFromStorage(int, int)</code></a>. The four rotations form a cycle, so the inverse of <code>r</code> is
  its normalized inverse.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>visualColumn</code> - the visual column, from 0 to <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> - 1</dd>
+<dd><code>blockRotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
+<dt>Returns:</dt>
+<dd>the storage column, from 0 to <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> - 1</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -380,6 +434,13 @@ loadScripts(document, 'script');</script>
  int&nbsp;blockRotation)</span></div>
 <div class="block">Returns top-layer occupancy in visual columns, the coordinate system shared across a block
  boundary even when adjacent blocks have different rotations.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>handler</code> - the block's slots</dd>
+<dd><code>blockRotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
+<dt>Returns:</dt>
+<dd>a new array indexed by visual column, true where the top-layer cell holds an item</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -389,6 +450,13 @@ loadScripts(document, 'script');</script>
  int&nbsp;blockRotation)</span></div>
 <div class="block">The visual column a storage column occupies under a block rotation. Rotation permutes x and z
  but never y, so columns always map to columns and only their horizontal identity moves.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storageColumn</code> - the storage column, from 0 to <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> - 1</dd>
+<dd><code>blockRotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
+<dt>Returns:</dt>
+<dd>the visual column, from 0 to <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> - 1</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -396,6 +464,12 @@ loadScripts(document, 'script');</script>
 <h3>columnFromIndex</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">columnFromIndex</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
 <div class="block">The storage column of a slot, the identity a vertical shift works along.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the slot's storage index</dd>
+<dt>Returns:</dt>
+<dd>the storage column, from 0 to <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> - 1</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -404,6 +478,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">indexFromColumn</span><wbr><span class="parameters">(int&nbsp;storageColumn,
  int&nbsp;y)</span></div>
 <div class="block">The slot holding the cell at <code>y</code> in a storage column.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storageColumn</code> - the storage column, from 0 to <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> - 1</dd>
+<dd><code>y</code> - the layer, 0 at the bottom</dd>
+<dt>Returns:</dt>
+<dd>the slot's storage index</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -411,6 +492,12 @@ loadScripts(document, 'script');</script>
 <h3>occupancyOf</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean[]</span>&nbsp;<span class="element-name">occupancyOf</span><wbr><span class="parameters">(<a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;handler)</span></div>
 <div class="block">Returns a snapshot of which slots in a block contain items.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>handler</code> - the block's slots</dd>
+<dt>Returns:</dt>
+<dd>a new array indexed by slot, true where the slot holds an item</dd>
+</dl>
 </section>
 </li>
 </ul>

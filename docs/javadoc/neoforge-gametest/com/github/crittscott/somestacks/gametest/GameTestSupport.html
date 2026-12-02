@@ -132,7 +132,10 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.neoforged.neoforge.items.IItemHandler</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#capability(net.minecraft.world.level.block.entity.BlockEntity)" class="member-name-link">capability</a><wbr>(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The sideless <code>IItemHandler</code> capability of <code>blockEntity</code>, failing the test when it
+ is missing.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#capabilityPresent(net.minecraft.world.level.block.entity.BlockEntity,net.minecraft.core.Direction)" class="member-name-link">capabilityPresent</a><wbr>(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity,
  net.minecraft.core.Direction&nbsp;side)</code></div>
@@ -143,7 +146,8 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.server.level.ServerPlayer</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fakePlayer(net.minecraft.server.level.ServerLevel)" class="member-name-link">fakePlayer</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The level's shared fake player, standing in for automation.</div>
+<div class="block">The level's shared Minecraft fake player from NeoForge's <code>FakePlayerFactory</code>, used as
+ the player in fixtures that need one without a connected client.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a><wbr>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#playerFactory(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">playerFactory</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -198,12 +202,31 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a></span>&nbsp;<span class="element-name">automation</span><wbr><span class="parameters">(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</span></div>
 <div class="block">The <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold.Automation</code></a> view of <code>blockEntity</code>'s item-handler
  capability, as a hopper or pipe reaches it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockEntity</code> - a stack block entity placed in the test level</dd>
+<dt>Returns:</dt>
+<dd>an automation view that forwards every call to that block entity's sideless item
+     handler</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - if the block entity is not in a level or exposes no item handler</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="capability(net.minecraft.world.level.block.entity.BlockEntity)">
 <h3>capability</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.neoforged.neoforge.items.IItemHandler</span>&nbsp;<span class="element-name">capability</span><wbr><span class="parameters">(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</span></div>
+<div class="block">The sideless <code>IItemHandler</code> capability of <code>blockEntity</code>, failing the test when it
+ is missing.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockEntity</code> - a stack block entity placed in the test level</dd>
+<dt>Returns:</dt>
+<dd>the item handler NeoForge returns for the block entity's position with no side</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - if the block entity is not in a level or exposes no item handler</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -214,14 +237,27 @@ loadScripts(document, 'script');</script>
  net.minecraft.core.Direction&nbsp;side)</span></div>
 <div class="block">Whether the whole-run item handler is exposed on <code>side</code>; <code>null</code> is the sideless
  query.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockEntity</code> - a stack block entity placed in the test level</dd>
+<dd><code>side</code> - the side to query, or <code>null</code> for the sideless query</dd>
+<dt>Returns:</dt>
+<dd><code>true</code> if NeoForge returns an item handler for that side</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="fakePlayer(net.minecraft.server.level.ServerLevel)">
 <h3>fakePlayer</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.server.level.ServerPlayer</span>&nbsp;<span class="element-name">fakePlayer</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level)</span></div>
-<div class="block">The level's shared fake player, standing in for automation. This is the same actor <code>NeoForgeEditAuthority</code> uses, and NeoForge still ships
- <code>FakePlayerFactory</code>, so there is nothing to reconstruct by hand.</div>
+<div class="block">The level's shared Minecraft fake player from NeoForge's <code>FakePlayerFactory</code>, used as
+ the player in fixtures that need one without a connected client.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level whose fake player is wanted</dd>
+<dt>Returns:</dt>
+<dd>the fake player <code>FakePlayerFactory</code> keeps for that level</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -229,6 +265,13 @@ loadScripts(document, 'script');</script>
 <h3>playerFactory</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;</span>&nbsp;<span class="element-name">playerFactory</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">A fake-player factory that resets the main hand for each shared check.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper whose level supplies the fake player</dd>
+<dt>Returns:</dt>
+<dd>a factory that puts the given stack in the fake player's main hand and returns that
+     same shared player</dd>
+</dl>
 </section>
 </li>
 </ul>

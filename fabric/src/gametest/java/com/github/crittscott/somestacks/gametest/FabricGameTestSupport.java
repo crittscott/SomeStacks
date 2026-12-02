@@ -24,6 +24,7 @@ import java.util.function.Function;
  * adapter-specific tests. Everything loader-neutral lives in {@link GameTestScaffold}.
  */
 public final class FabricGameTestSupport {
+    /** The namespaced name of the empty structure template the Fabric GameTests run in. */
     public static final String TEMPLATE = "somestacks:somestacks_empty";
 
     private FabricGameTestSupport() {}
@@ -31,6 +32,9 @@ public final class FabricGameTestSupport {
     /**
      * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s registered Transfer API
      * storage, as a hopper or pipe reaches it; each call runs in its own outer transaction.
+     *
+     * @param blockEntity the stack block entity whose storage the view addresses
+     * @return an automation view backed by {@link #storage(BlockEntity)}
      */
     public static GameTestScaffold.Automation automation(BlockEntity blockEntity) {
         SlottedStorage<ItemVariant> storage = storage(blockEntity);
@@ -60,6 +64,10 @@ public final class FabricGameTestSupport {
     /**
      * The registered whole-run storage for {@code blockEntity}, queried the way an external
      * automation caller would: through {@link ItemStorage#SIDED}, not the block entity directly.
+     * Fails the running test when no slotted storage is registered there.
+     *
+     * @param blockEntity the stack block entity whose storage to look up
+     * @return the slotted storage registered at the block entity's position
      */
     @SuppressWarnings("unchecked")
     public static SlottedStorage<ItemVariant> storage(BlockEntity blockEntity) {
@@ -79,6 +87,12 @@ public final class FabricGameTestSupport {
      * Inserts {@code stack} into {@code slot}, mirroring Forge's {@code
      * IItemHandler.insertItem(slot, stack, simulate)}: returns the remainder left over, and a
      * {@code simulate} transaction is opened and never committed.
+     *
+     * @param storage the Transfer API storage to insert into
+     * @param slot the slot index within {@code storage}
+     * @param stack the items to offer; not modified
+     * @param simulate whether to roll the insertion back instead of committing it
+     * @return a new stack of what was not inserted; empty when everything was accepted
      */
     public static ItemStack insertAt(
             SlottedStorage<ItemVariant> storage, int slot, ItemStack stack, boolean simulate) {
@@ -99,6 +113,12 @@ public final class FabricGameTestSupport {
     /**
      * Extracts up to {@code amount} from {@code slot}, mirroring Forge's {@code
      * IItemHandler.extractItem(slot, amount, simulate)}.
+     *
+     * @param storage the Transfer API storage to extract from
+     * @param slot the slot index within {@code storage}
+     * @param amount the most items to extract
+     * @param simulate whether to roll the extraction back instead of committing it
+     * @return the extracted items, as the slot's resource; empty when nothing was extracted
      */
     public static ItemStack extractAt(
             SlottedStorage<ItemVariant> storage, int slot, int amount, boolean simulate) {
@@ -114,11 +134,25 @@ public final class FabricGameTestSupport {
         return resource.toStack((int) extracted);
     }
 
+    /**
+     * Reads one slot of {@code storage} without a transaction.
+     *
+     * @param storage the Transfer API storage to read
+     * @param slot the slot index within {@code storage}
+     * @return a new stack holding the slot's resource and amount; empty when the slot is empty
+     */
     public static ItemStack stackAt(SlottedStorage<ItemVariant> storage, int slot) {
         SingleSlotStorage<ItemVariant> slotStorage = storage.getSlot(slot);
         return slotStorage.getResource().toStack((int) slotStorage.getAmount());
     }
 
+    /**
+     * Totals how many of {@code item} {@code storage} holds across all its slots.
+     *
+     * @param storage the Transfer API storage to read
+     * @param item the item to count, regardless of components
+     * @return the summed count of every slot holding {@code item}; zero when none does
+     */
     public static int count(SlottedStorage<ItemVariant> storage, Item item) {
         int total = 0;
         for (int slot = 0; slot < storage.getSlotCount(); slot++) {
@@ -130,7 +164,13 @@ public final class FabricGameTestSupport {
         return total;
     }
 
-    /** A fake-player factory that resets the main hand for each shared check. */
+    /**
+     * A fake-player factory that resets the main hand for each shared check.
+     *
+     * @param helper the GameTest helper whose level supplies the fake player
+     * @return a function that sets its argument as the main-hand stack of the level's Fabric {@link
+     *     FakePlayer} and returns that player
+     */
     public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         return mainHand -> {

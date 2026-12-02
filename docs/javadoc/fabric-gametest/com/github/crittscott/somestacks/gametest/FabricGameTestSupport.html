@@ -107,7 +107,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#TEMPLATE" class="member-name-link">TEMPLATE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The namespaced name of the empty structure template the Fabric GameTests run in.</div>
+</div>
 </div>
 </section>
 </li>
@@ -131,7 +133,9 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#count(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,net.minecraft.world.item.Item)" class="member-name-link">count</a><wbr>(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
  net.minecraft.world.item.Item&nbsp;item)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Totals how many of <code>item</code> <code>storage</code> holds across all its slots.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.item.ItemStack</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#extractAt(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int,int,boolean)" class="member-name-link">extractAt</a><wbr>(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
  int&nbsp;slot,
@@ -159,7 +163,9 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.item.ItemStack</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#stackAt(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int)" class="member-name-link">stackAt</a><wbr>(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
  int&nbsp;slot)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Reads one slot of <code>storage</code> without a transaction.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage<wbr>&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storage(net.minecraft.world.level.block.entity.BlockEntity)" class="member-name-link">storage</a><wbr>(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -187,6 +193,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="TEMPLATE">
 <h3>TEMPLATE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">TEMPLATE</span></div>
+<div class="block">The namespaced name of the empty structure template the Fabric GameTests run in.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -211,6 +218,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a></span>&nbsp;<span class="element-name">automation</span><wbr><span class="parameters">(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</span></div>
 <div class="block">The <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold.Automation</code></a> view of <code>blockEntity</code>'s registered Transfer API
  storage, as a hopper or pipe reaches it; each call runs in its own outer transaction.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockEntity</code> - the stack block entity whose storage the view addresses</dd>
+<dt>Returns:</dt>
+<dd>an automation view backed by <a href="#storage(net.minecraft.world.level.block.entity.BlockEntity)"><code>storage(BlockEntity)</code></a></dd>
+</dl>
 </section>
 </li>
 <li>
@@ -218,7 +231,14 @@ loadScripts(document, 'script');</script>
 <h3>storage</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;</span>&nbsp;<span class="element-name">storage</span><wbr><span class="parameters">(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</span></div>
 <div class="block">The registered whole-run storage for <code>blockEntity</code>, queried the way an external
- automation caller would: through <code>ItemStorage.SIDED</code>, not the block entity directly.</div>
+ automation caller would: through <code>ItemStorage.SIDED</code>, not the block entity directly.
+ Fails the running test when no slotted storage is registered there.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockEntity</code> - the stack block entity whose storage to look up</dd>
+<dt>Returns:</dt>
+<dd>the slotted storage registered at the block entity's position</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -231,6 +251,15 @@ loadScripts(document, 'script');</script>
 <div class="block">Inserts <code>stack</code> into <code>slot</code>, mirroring Forge's <code>
  IItemHandler.insertItem(slot, stack, simulate)</code>: returns the remainder left over, and a
  <code>simulate</code> transaction is opened and never committed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storage</code> - the Transfer API storage to insert into</dd>
+<dd><code>slot</code> - the slot index within <code>storage</code></dd>
+<dd><code>stack</code> - the items to offer; not modified</dd>
+<dd><code>simulate</code> - whether to roll the insertion back instead of committing it</dd>
+<dt>Returns:</dt>
+<dd>a new stack of what was not inserted; empty when everything was accepted</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -242,6 +271,15 @@ loadScripts(document, 'script');</script>
  boolean&nbsp;simulate)</span></div>
 <div class="block">Extracts up to <code>amount</code> from <code>slot</code>, mirroring Forge's <code>
  IItemHandler.extractItem(slot, amount, simulate)</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storage</code> - the Transfer API storage to extract from</dd>
+<dd><code>slot</code> - the slot index within <code>storage</code></dd>
+<dd><code>amount</code> - the most items to extract</dd>
+<dd><code>simulate</code> - whether to roll the extraction back instead of committing it</dd>
+<dt>Returns:</dt>
+<dd>the extracted items, as the slot's resource; empty when nothing was extracted</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -249,6 +287,14 @@ loadScripts(document, 'script');</script>
 <h3>stackAt</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">stackAt</span><wbr><span class="parameters">(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
  int&nbsp;slot)</span></div>
+<div class="block">Reads one slot of <code>storage</code> without a transaction.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storage</code> - the Transfer API storage to read</dd>
+<dd><code>slot</code> - the slot index within <code>storage</code></dd>
+<dt>Returns:</dt>
+<dd>a new stack holding the slot's resource and amount; empty when the slot is empty</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -256,6 +302,14 @@ loadScripts(document, 'script');</script>
 <h3>count</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">count</span><wbr><span class="parameters">(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
  net.minecraft.world.item.Item&nbsp;item)</span></div>
+<div class="block">Totals how many of <code>item</code> <code>storage</code> holds across all its slots.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storage</code> - the Transfer API storage to read</dd>
+<dd><code>item</code> - the item to count, regardless of components</dd>
+<dt>Returns:</dt>
+<dd>the summed count of every slot holding <code>item</code>; zero when none does</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -263,6 +317,12 @@ loadScripts(document, 'script');</script>
 <h3>playerFactory</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;</span>&nbsp;<span class="element-name">playerFactory</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">A fake-player factory that resets the main hand for each shared check.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper whose level supplies the fake player</dd>
+<dt>Returns:</dt>
+<dd>a function that sets its argument as the main-hand stack of the level's Fabric <code>FakePlayer</code> and returns that player</dd>
+</dl>
 </section>
 </li>
 </ul>

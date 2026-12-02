@@ -18,6 +18,9 @@ public final class ServerGestureState {
     /**
      * The player's last reported state, or Storage mode with the modifier released when the client
      * has sent none this session. Never records anything.
+     *
+     * @param player the player whose state to look up
+     * @return the recorded state, or the default state when none is recorded
      */
     public static State get(ServerPlayer player) {
         return states.getOrDefault(player.getUUID(), DEFAULT);
@@ -25,14 +28,30 @@ public final class ServerGestureState {
 
     /**
      * Records a client's reported state; called on the server thread by {@code GestureStatePkt}.
+     *
+     * @param player the player whose client reported the state
+     * @param mode the placement mode the client selected
+     * @param modifierDown whether the client's gesture modifier key is held
      */
     public static void set(ServerPlayer player, StackMode mode, boolean modifierDown) {
         states.put(player.getUUID(), new State(mode, modifierDown));
     }
 
+    /**
+     * Forgets a player's recorded state, so {@link #get} returns the default until the client
+     * reports again.
+     *
+     * @param playerId the UUID of the player whose state to forget
+     */
     public static void clear(UUID playerId) {
         states.remove(playerId);
     }
 
+    /**
+     * A client's reported gesture state.
+     *
+     * @param mode the placement mode the client selected
+     * @param modifierDown whether the client's gesture modifier key is held
+     */
     public record State(StackMode mode, boolean modifierDown) {}
 }

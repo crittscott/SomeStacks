@@ -19,31 +19,69 @@ import java.util.function.Function;
 
 /** Render command syntax without client implementation dependencies. */
 public final class ClientRenderCommandSyntax {
+    /** The command root literal, {@code ss}. */
     public static final String ROOT = "ss";
+
+    /** The literal of the branch that sets or resets one item's render override. */
     public static final String ITEM = "item";
+
+    /** The literal of the branch that writes override files. */
     public static final String WRITE = "write";
+
+    /** Argument name of the item id in the {@code item} branch. */
     public static final String ARG_ITEM = "item";
+
+    /** Argument name of the render mode id in the {@code item} branch. */
     public static final String ARG_MODE = "mode";
+
+    /** Argument name of the render scale in the {@code item} branch. */
     public static final String ARG_SCALE = "scale";
+
+    /** Argument name of the x offset, in cell widths, in the {@code item} branch. */
     public static final String ARG_X = "x";
+
+    /** Argument name of the y offset, in cell widths, in the {@code item} branch. */
     public static final String ARG_Y = "y";
+
+    /** Argument name of the z offset, in cell widths, in the {@code item} branch. */
     public static final String ARG_Z = "z";
+
+    /** Argument name of the namespace whose items {@code write <modid>} dumps. */
     public static final String ARG_MODID = "modid";
 
+    /** Which command form ran, so the client implementation can read the arguments it carries. */
     public enum Action {
+        /** {@code item <item> <mode>}: default scale, no offset. */
         ITEM_DEFAULT,
+        /** {@code item <item> <mode> <scale>}: no offset. */
         ITEM_SCALE,
+        /** {@code item <item> <mode> <scale> <x> <y>}: z offset zero. */
         ITEM_XY,
+        /** {@code item <item> <mode> <scale> <x> <y> <z>}. */
         ITEM_XYZ,
+        /** {@code item <item> reset}: removes the item's user override. */
         RESET,
+        /** {@code write changed}: saves the user override file. */
         WRITE_CHANGED,
+        /** {@code write all}: dumps every installed namespace. */
         WRITE_ALL,
+        /** {@code write list}: dumps the namespaces in the server's gallery mod list. */
         WRITE_LIST,
+        /** {@code write <modid>}: dumps one namespace. */
         WRITE_NAMESPACE
     }
 
     private ClientRenderCommandSyntax() {}
 
+    /**
+     * Registers the {@code ss item} and {@code ss write} branches on a dispatcher.
+     *
+     * @param <S> the command source type
+     * @param dispatcher the dispatcher to register on
+     * @param commandFor supplies the command that runs each form
+     * @param itemSuggestions suggests item ids for the {@code item} argument
+     * @param namespaceSuggestions suggests namespaces for the {@code modid} argument
+     */
     public static <S> void register(
             CommandDispatcher<S> dispatcher,
             Function<Action, Command<S>> commandFor,

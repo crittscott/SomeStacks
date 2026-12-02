@@ -52,6 +52,10 @@ public final class GameTestSupport {
     /**
      * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s item-handler
      * capability, as a hopper or pipe reaches it.
+     *
+     * @param blockEntity the stack block entity whose capability is wrapped
+     * @return a view that forwards each call to that capability; the check fails if the block
+     *     entity has none
      */
     public static GameTestScaffold.Automation automation(BlockEntity blockEntity) {
         IItemHandler handler = capability(blockEntity);
@@ -78,6 +82,13 @@ public final class GameTestSupport {
         };
     }
 
+    /**
+     * The Forge item-handler capability {@code blockEntity} exposes, failing the check when it has
+     * none.
+     *
+     * @param blockEntity the block entity to query, with no side
+     * @return the item handler, never null
+     */
     public static IItemHandler capability(BlockEntity blockEntity) {
         IItemHandler handler =
                 blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
@@ -91,6 +102,9 @@ public final class GameTestSupport {
      * for the {@code FakePlayerFactory} Forge does not ship. Real clicks and breaks reach vanilla
      * code that writes to {@code player.connection}, so it has a connection that drops every
      * packet.
+     *
+     * @param level the level the player belongs to
+     * @return the level's shared fake player, created on first use
      */
     public static ServerPlayer fakePlayer(ServerLevel level) {
         return FAKE_PLAYERS.computeIfAbsent(level, TestPlayer::new);
@@ -124,7 +138,13 @@ public final class GameTestSupport {
         public void displayClientMessage(Component message, boolean actionBar) {}
     }
 
-    /** A fake-player factory that resets the main hand for each shared check. */
+    /**
+     * A fake-player factory that resets the main hand for each shared check.
+     *
+     * @param helper the GameTest helper whose level supplies the fake player
+     * @return a function that puts its argument in the level's fake player's main hand and returns
+     *     that player
+     */
     public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         return mainHand -> {

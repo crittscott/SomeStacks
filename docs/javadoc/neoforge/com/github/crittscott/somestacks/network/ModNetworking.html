@@ -145,6 +145,10 @@ loadScripts(document, 'script');</script>
 <h3>setClientReceiver</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setClientReceiver</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiConsumer.html" title="class or interface in java.util.function" class="external-link">BiConsumer</a>&lt;com.github.crittscott.somestacks.network.ConfigSyncPkt,<wbr>net.minecraft.world.entity.player.Player&gt;&nbsp;receiver)</span></div>
 <div class="block">Installed once by <code>ClientSetup</code> on the physical client.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>receiver</code> - the client handler given each config sync chunk and the receiving player</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -153,6 +157,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onRegisterPayloadHandlers</span><wbr><span class="parameters">(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent&nbsp;event)</span></div>
 <div class="block">Mod-bus listener that registers the gesture-state payload to the server and the config
  snapshot to the client under the shared protocol version.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - the payload handler registration event</dd>
+</dl>
 </section>
 </li>
 </ul>

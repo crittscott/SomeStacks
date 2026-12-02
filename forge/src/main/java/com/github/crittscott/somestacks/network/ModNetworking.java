@@ -23,6 +23,7 @@ public final class ModNetworking {
     private ModNetworking() {}
 
     // init() builds it from the mod constructor, before any packet is sent or received.
+    /** The mod's one network channel, carrying gesture state and config snapshots. */
     @SuppressWarnings("NullAway.Init")
     public static SimpleChannel CHANNEL;
 

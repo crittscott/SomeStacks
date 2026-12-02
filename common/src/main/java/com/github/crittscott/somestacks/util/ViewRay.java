@@ -19,9 +19,18 @@ import javax.annotation.Nullable;
  * of the block they are looking at.
  *
  * <p>{@link ViewRays} defines the segment's length and reach allowance.
+ *
+ * @param eye the start of the segment, at the player's eye
+ * @param end the far end of the segment, past the player's block reach
  */
 public record ViewRay(Vec3 eye, Vec3 end) {
-    /** Nearest occupied hit; equal distances retain ascending slot order. */
+    /**
+     * Nearest occupied hit; equal distances retain ascending slot order.
+     *
+     * @param slots the block's storage, whose empty slots are skipped
+     * @param boxAt the world-space box of each slot's cell
+     * @return the index of the nearest occupied slot the segment hits, or -1 when it hits none
+     */
     public int nearestOccupied(SlotAccess slots, IntFunction<AABB> boxAt) {
         double closest = Double.MAX_VALUE;
         int selected = -1;
@@ -39,7 +48,16 @@ public record ViewRay(Vec3 eye, Vec3 end) {
         return selected;
     }
 
-    /** Last empty hit before the first occupied hit; null slots describe a prospective block. */
+    /**
+     * Last empty hit before the first occupied hit; null slots describe a prospective block.
+     *
+     * @param count the number of cells to trace, indexed {@code [0, count)}
+     * @param slots the block's storage, or null when every cell is empty
+     * @param boxAt the world-space box of each cell
+     * @return the index of the last empty cell the segment crosses before the first occupied one
+     *     (the farthest empty cell it crosses when it meets no occupied cell), or -1 when it
+     *     crosses no empty cell before an occupied one
+     */
     public int lastEmptyBeforeOccupied(
             int count, @Nullable SlotAccess slots, IntFunction<AABB> boxAt) {
         var hits = new ArrayList<Hit>();

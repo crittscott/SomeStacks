@@ -164,6 +164,10 @@ loadScripts(document, 'script');</script>
 <h3>onRegisterClientCommands</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onRegisterClientCommands</span><wbr><span class="parameters">(net.neoforged.neoforge.client.event.RegisterClientCommandsEvent&nbsp;event)</span></div>
 <div class="block">Registers the client-side <code>/ss</code> subcommands.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - the client command registration event</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -172,6 +176,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onRightClickEmpty</span><wbr><span class="parameters">(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickEmpty&nbsp;evt)</span></div>
 <div class="block">Runs the air rules for an empty-hand air click and syncs gesture state. <code>HIGHEST</code>, like
  the item click, so the rules see the click before any other mod's listener.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>evt</code> - the empty-hand air click</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -181,6 +189,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Runs the air rules for an air click with a held item, syncs gesture state, and cancels the
  item use when a rule claims the click. <code>HIGHEST</code>, so the item is not used by another
  mod's listener before a claiming rule cancels it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>evt</code> - the item use; only the client-side firing is handled</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -190,6 +202,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Runs last, as the server listener and Fabric's gesture phase do, so a listener that handles
  the click earlier keeps it. It still receives a canceled click to synchronize gesture state,
  because the vanilla block-use packet that follows carries the action to the server.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>evt</code> - the block click; only the client-side firing is handled</dd>
+</dl>
 </section>
 </li>
 </ul>

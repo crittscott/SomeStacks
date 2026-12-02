@@ -109,7 +109,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static interface&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="ClientRenderCommands.Feedback.html" class="type-name-link" title="interface in com.github.crittscott.somestacks.client">ClientRenderCommands.Feedback</a>&lt;<a href="ClientRenderCommands.Feedback.html" title="type parameter in ClientRenderCommands.Feedback">S</a>&gt;</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">How a loader's client command source reports command results to the player.</div>
+</div>
 </div>
 </section>
 </li>
@@ -127,7 +129,10 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static &lt;S&gt;&nbsp;void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#register(com.mojang.brigadier.CommandDispatcher,com.github.crittscott.somestacks.client.ClientRenderCommands.Feedback)" class="member-name-link">register</a><wbr>(com.mojang.brigadier.CommandDispatcher&lt;S&gt;&nbsp;dispatcher,
  <a href="ClientRenderCommands.Feedback.html" title="interface in com.github.crittscott.somestacks.client">ClientRenderCommands.Feedback</a>&lt;S&gt;&nbsp;feedback)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Registers the client-only render-authoring branches of <code>/ss</code> on a loader's client
+ command dispatcher.</div>
+</div>
 </div>
 </div>
 </div>
@@ -150,6 +155,15 @@ loadScripts(document, 'script');</script>
 <h3>register</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;S&gt;</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">register</span><wbr><span class="parameters">(com.mojang.brigadier.CommandDispatcher&lt;S&gt;&nbsp;dispatcher,
  <a href="ClientRenderCommands.Feedback.html" title="interface in com.github.crittscott.somestacks.client">ClientRenderCommands.Feedback</a>&lt;S&gt;&nbsp;feedback)</span></div>
+<div class="block">Registers the client-only render-authoring branches of <code>/ss</code> on a loader's client
+ command dispatcher.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><code>S</code> - the loader's client command source type</dd>
+<dt>Parameters:</dt>
+<dd><code>dispatcher</code> - the client command dispatcher to register on</dd>
+<dd><code>feedback</code> - how results reach the player through that loader's command source</dd>
+</dl>
 </section>
 </li>
 </ul>

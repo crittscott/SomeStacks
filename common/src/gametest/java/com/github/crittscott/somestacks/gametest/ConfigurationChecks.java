@@ -65,6 +65,8 @@ public final class ConfigurationChecks {
      * fields are skipped independently, and every entry with an unusable part is reported verbatim
      * for a writer to keep. No in-game reproduction applies: this directly verifies the JSON codec
      * rather than a player-visible action.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(
             GameTestHelper helper) {
@@ -128,6 +130,8 @@ public final class ConfigurationChecks {
      * Render scale and offset bounds are inclusive, finite, and shared by authored file values. No
      * in-game reproduction applies: this directly verifies validation at the serialization
      * boundary.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void overrideJsonUsesInclusiveBounds(GameTestHelper helper) {
         check(
@@ -218,6 +222,8 @@ public final class ConfigurationChecks {
      * {@code somestacks-server.toml}, run {@code /ss reload}, and verify the height limits, enabled
      * stack modes, denied deposits, gallery pacing, and Bar/Singles admission follow each valid
      * field while malformed fields revert independently to defaults.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void serverConfigLoadsBoundsAndLists(GameTestHelper helper) {
         Path serverConfigDir =
@@ -322,6 +328,9 @@ public final class ConfigurationChecks {
      * try it by hand and by a pipe, then deny its namespace after storing it. The pipe can insert
      * through the exact-item rule, the namespace rule refuses new input, and the old contents can
      * still be removed.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's test player holding the given stack in its main hand
      */
     public static void denyPoliciesRespectPlayerAutomationAndExistingContents(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -376,6 +385,9 @@ public final class ConfigurationChecks {
      * Disabled types and the maximum run height refuse placement and growth without spending the
      * input. To reproduce in-game: disable Bar placement, cap runs at one block, and try placement,
      * player growth, and automation growth. No second block appears and every held item remains.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's test player holding the given stack in its main hand
      */
     public static void disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -485,6 +497,9 @@ public final class ConfigurationChecks {
      * Server commands enforce permissions and save list edits immediately. To reproduce in-game:
      * try the administrative list commands without permission, then as an operator, and inspect
      * {@code somestacks-server.toml}. Only the operator edits succeed and they are already on disk.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's test player holding the given stack in its main hand
      */
     public static void serverCommandsEnforcePermissionsAndPersistEdits(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -555,6 +570,8 @@ public final class ConfigurationChecks {
      * To reproduce in-game: add an item to somestacks:ingots with a data pack and reload. Bar
      * accepts that item and Singles refuses it; items outside the tag follow the opposite admission
      * rule.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void ingotTagControlsBarAndSinglesAdmission(GameTestHelper helper) {
         ServerConfig.Settings original = ServerConfig.settings();

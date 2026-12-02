@@ -29,31 +29,40 @@ import java.util.Set;
 public final class ModRegistry {
     private ModRegistry() {}
 
+    /** The deferred register for the stack blocks. */
     public static final DeferredRegister.Blocks BLOCKS =
             DeferredRegister.createBlocks(SomeStacksNeoForge.MODID);
+
+    /** The deferred register for the stack block entity types. */
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, SomeStacksNeoForge.MODID);
+
+    /** The deferred register for the mod's sounds. */
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(Registries.SOUND_EVENT, SomeStacksNeoForge.MODID);
 
+    /** The registered Bar Stack block. */
     public static final DeferredBlock<BarStackBlock> BAR_STACK_BLOCK =
             BLOCKS.registerBlock(
                     CommonRegistry.BAR_STACK_BLOCK.getPath(),
                     BarStackBlock::new,
                     StackBlock.barProperties());
 
+    /** The registered Singles Stack block. */
     public static final DeferredBlock<SinglesStackBlock> SINGLES_STACK_BLOCK =
             BLOCKS.registerBlock(
                     CommonRegistry.SINGLES_STACK_BLOCK.getPath(),
                     SinglesStackBlock::new,
                     StackBlock.singlesProperties());
 
+    /** The registered Storage Stack block. */
     public static final DeferredBlock<StorageStackBlock> STORAGE_STACK_BLOCK =
             BLOCKS.registerBlock(
                     CommonRegistry.STORAGE_STACK_BLOCK.getPath(),
                     StorageStackBlock::new,
                     StackBlock.storageProperties());
 
+    /** The registered block entity type of the Bar Stack block. */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BarStackBE>>
             BAR_STACK_BE =
                     BLOCK_ENTITIES.register(
@@ -62,6 +71,7 @@ public final class ModRegistry {
                                     new BlockEntityType<>(
                                             BarStackBE::new, Set.of(BAR_STACK_BLOCK.get())));
 
+    /** The registered block entity type of the Singles Stack block. */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SinglesStackBE>>
             SINGLES_STACK_BE =
                     BLOCK_ENTITIES.register(
@@ -71,6 +81,7 @@ public final class ModRegistry {
                                             SinglesStackBE::new,
                                             Set.of(SINGLES_STACK_BLOCK.get())));
 
+    /** The registered block entity type of the Storage Stack block. */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StorageStackBE>>
             STORAGE_STACK_BE =
                     BLOCK_ENTITIES.register(
@@ -83,6 +94,8 @@ public final class ModRegistry {
     /**
      * Subscribes the block, block entity, and sound registers (after adding every sound) and the
      * capability registration to the mod bus. Runs once from the mod constructor.
+     *
+     * @param modBus the mod's event bus
      */
     public static void init(IEventBus modBus) {
         BLOCKS.register(modBus);

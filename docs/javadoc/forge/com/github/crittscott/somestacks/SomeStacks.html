@@ -110,7 +110,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#MODID" class="member-name-link">MODID</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The mod id, as declared to Forge by <code>@Mod</code>.</div>
+</div>
 </div>
 </section>
 </li>
@@ -123,7 +125,10 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext)" class="member-name-link">SomeStacks</a><wbr>(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext&nbsp;context)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Constructs the mod, which Forge does once at load: installs the platform services and the
+ server config, and registers content, networking, and the server event listeners.</div>
+</div>
 </div>
 </section>
 </li>
@@ -149,6 +154,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MODID">
 <h3>MODID</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">MODID</span></div>
+<div class="block">The mod id, as declared to Forge by <code>@Mod</code>.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -171,6 +177,12 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext)">
 <h3>SomeStacks</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">SomeStacks</span><wbr><span class="parameters">(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext&nbsp;context)</span></div>
+<div class="block">Constructs the mod, which Forge does once at load: installs the platform services and the
+ server config, and registers content, networking, and the server event listeners.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>context</code> - the loading context giving the mod event bus and config registration</dd>
+</dl>
 </section>
 </li>
 </ul>

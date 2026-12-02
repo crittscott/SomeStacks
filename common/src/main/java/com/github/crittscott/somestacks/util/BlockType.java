@@ -23,11 +23,19 @@ import javax.annotation.Nullable;
  * the shape of a new block's first deposit.
  */
 public enum BlockType {
+    /** The Storage Stack, which accepts any item from a namespace the server has not disabled. */
     STORAGE_STACK,
+    /** The Singles Stack, which holds one item per cell and accepts what Bar does not. */
     SINGLES_STACK,
+    /** The Bar Stack, which accepts items in the {@code somestacks:ingots} item tag. */
     BAR_STACK;
 
-    /** The type whose block this is, or null when it names none of the three. */
+    /**
+     * The type whose block this is, or null when it names none of the three.
+     *
+     * @param block the block to identify
+     * @return the stack type registered for {@code block}, or null when it is not a stack block
+     */
     @Nullable
     public static BlockType of(Block block) {
         for (BlockType type : values()) {
@@ -44,6 +52,9 @@ public enum BlockType {
     /**
      * Whether this type accepts {@code stack} as a new deposit, the rule its block entities apply
      * as {@code admits}.
+     *
+     * @param stack the item stack offered as a deposit
+     * @return true when a block of this type would accept {@code stack}
      */
     public boolean admits(ItemStack stack) {
         return switch (this) {
@@ -53,6 +64,11 @@ public enum BlockType {
         };
     }
 
+    /**
+     * The sound played when an item is deposited into a block of this type.
+     *
+     * @return this type's registered deposit sound
+     */
     public SoundEvent depositSound() {
         return switch (this) {
             case STORAGE_STACK -> CommonRegistry.Sound.STORAGE_DEPOSIT.get();
@@ -61,6 +77,11 @@ public enum BlockType {
         };
     }
 
+    /**
+     * The sound played when an item is extracted from a block of this type.
+     *
+     * @return this type's registered extract sound
+     */
     public SoundEvent extractSound() {
         return switch (this) {
             case STORAGE_STACK -> CommonRegistry.Sound.STORAGE_EXTRACT.get();
@@ -75,6 +96,13 @@ public enum BlockType {
      * supported cell. Changes nothing. A new block starts empty and takes its real shape only with
      * its first deposit, so placement tests obstruction against this shape. New blocks are
      * unrotated, so Singles cells are traced in their storage frame.
+     *
+     * @param level the level the block would be placed in
+     * @param pos the position the new block would occupy
+     * @param state the block state the new block would be placed with
+     * @param ray the player's view ray that picks the first deposit's cell
+     * @return the new block's collision shape after its first deposit, or null when no supported
+     *     cell is available
      */
     @Nullable
     public VoxelShape firstDepositShape(Level level, BlockPos pos, BlockState state, ViewRay ray) {
@@ -109,6 +137,11 @@ public enum BlockType {
         };
     }
 
+    /**
+     * The registered block of this type.
+     *
+     * @return this type's stack block
+     */
     public Block getBlock() {
         return switch (this) {
             case STORAGE_STACK -> CommonRegistry.storageStackBlock();
@@ -120,6 +153,8 @@ public enum BlockType {
     /**
      * Whether the server policy enables this type. Server-side only; the client's copy is {@code
      * StackState}.
+     *
+     * @return true when the server config allows blocks of this type to be placed or grown
      */
     public boolean isEnabled() {
         ServerConfig.Settings policy = ServerConfig.settings();

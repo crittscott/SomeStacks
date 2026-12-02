@@ -27,7 +27,12 @@ public final class FabricNetworking {
         PayloadTypeRegistry.playS2C().register(ConfigSyncPkt.TYPE, ConfigSyncPkt.STREAM_CODEC);
     }
 
-    /** Builds one vanilla packet for the payload and sends that same packet to every player. */
+    /**
+     * Builds one vanilla packet for the payload and sends that same packet to every player.
+     *
+     * @param server the server whose players receive the packet
+     * @param packet a registered play payload
+     */
     public static void broadcast(MinecraftServer server, CustomPacketPayload packet) {
         server.getPlayerList().broadcastAll(ServerPlayNetworking.createS2CPacket(packet));
     }
@@ -43,7 +48,12 @@ public final class FabricNetworking {
         registerServer(GestureStatePkt.TYPE, GestureStatePkt::handleServer);
     }
 
-    /** Sends a registered play payload to one player. */
+    /**
+     * Sends a registered play payload to one player.
+     *
+     * @param player the player to send to
+     * @param packet a registered play payload
+     */
     public static void send(ServerPlayer player, CustomPacketPayload packet) {
         ServerPlayNetworking.send(player, packet);
     }

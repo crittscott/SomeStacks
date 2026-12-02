@@ -146,6 +146,12 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="InteractionRule.html" title="interface in com.github.crittscott.somestacks.client.interaction">InteractionRule</a></span>&nbsp;<span class="element-name">processAirRules</span><wbr><span class="parameters">(<a href="InteractionContext.html" title="class in com.github.crittscott.somestacks.client.interaction">InteractionContext</a>&nbsp;ctx)</span></div>
 <div class="block">Runs the first matching main-hand air or held-item rule; returns that rule or null when none
  claims it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>ctx</code> - the air or held-item click; an offhand click matches no rule</dd>
+<dt>Returns:</dt>
+<dd>the rule that claimed and handled the click, or null when none did</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -154,6 +160,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="annotations">@Nullable
 </span><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="InteractionRule.html" title="interface in com.github.crittscott.somestacks.client.interaction">InteractionRule</a></span>&nbsp;<span class="element-name">processBlockRules</span><wbr><span class="parameters">(<a href="InteractionContext.html" title="class in com.github.crittscott.somestacks.client.interaction">InteractionContext</a>&nbsp;ctx)</span></div>
 <div class="block">Runs the first matching main-hand block rule; returns the claimed rule or null.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>ctx</code> - the block click; an offhand click matches no rule</dd>
+<dt>Returns:</dt>
+<dd>the rule that claimed and handled the click, or null when none did</dd>
+</dl>
 </section>
 </li>
 </ul>

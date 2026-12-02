@@ -62,6 +62,12 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
         SPRITE_REGIONS.clear();
     }
 
+    /**
+     * Creates the renderer. It needs nothing from the provider context; bar textures come from
+     * {@link BarTextureStore} and the block atlas.
+     *
+     * @param ctx the block entity renderer provider context, unused
+     */
     public BarStackBER(BlockEntityRendererProvider.Context ctx) {}
 
     @Override

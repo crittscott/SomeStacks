@@ -144,7 +144,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.resources.ResourceLocation</code></div>
 <div class="col-second odd-row-color"><code><a href="#RELOAD_LISTENER_ID" class="member-name-link">RELOAD_LISTENER_ID</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The id this reload listener is registered under with the loader's resource reload hook.</div>
+</div>
 </div>
 </section>
 </li>
@@ -157,7 +159,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">ItemRenderOverrides</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates the listener that the loader's client setup registers for resource reloads.</div>
+</div>
 </div>
 </section>
 </li>
@@ -240,6 +244,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="RELOAD_LISTENER_ID">
 <h3>RELOAD_LISTENER_ID</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.ResourceLocation</span>&nbsp;<span class="element-name">RELOAD_LISTENER_ID</span></div>
+<div class="block">The id this reload listener is registered under with the loader's resource reload hook.</div>
 </section>
 </li>
 <li>
@@ -261,6 +266,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;()">
 <h3>ItemRenderOverrides</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">ItemRenderOverrides</span>()</div>
+<div class="block">Creates the listener that the loader's client setup registers for resource reloads.</div>
 </section>
 </li>
 </ul>
@@ -289,6 +295,10 @@ loadScripts(document, 'script');</script>
 <div class="block">The namespaces represented in the item registry, in id order. Client resource reloads run
  after item registration, so a bundled override file outside this set covers nothing the
  client can render, and a dump of a namespace outside it has nothing to write.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a new sorted set of the registry's item namespaces</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -309,6 +319,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">putUser</span><wbr><span class="parameters">(net.minecraft.resources.ResourceLocation&nbsp;itemId,
  <a href="../renderconfig/ItemRenderConfig.html" title="class in com.github.crittscott.somestacks.renderconfig">ItemRenderConfig</a>&nbsp;config)</span></div>
 <div class="block">Changes one in-memory user override; <a href="#writeUserFile()"><code>writeUserFile()</code></a> persists the layer.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>itemId</code> - the item whose override is set</dd>
+<dd><code>config</code> - the override to use for it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -316,6 +331,10 @@ loadScripts(document, 'script');</script>
 <h3>removeUser</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">removeUser</span><wbr><span class="parameters">(net.minecraft.resources.ResourceLocation&nbsp;itemId)</span></div>
 <div class="block">Removes one in-memory user override; <a href="#writeUserFile()"><code>writeUserFile()</code></a> persists the layer.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>itemId</code> - the item whose user override is removed</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -327,6 +346,8 @@ loadScripts(document, 'script');</script>
  owns the presentation: only a missing mode is measured, because scale and offset mean
  different things from one mode to the next; missing scale and offset take plain defaults.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack to resolve; profiles are cached per item, ignoring components</dd>
 <dt>Returns:</dt>
 <dd>the complete profile, or null for an empty stack.</dd>
 </dl>
@@ -343,6 +364,10 @@ loadScripts(document, 'script');</script>
 
  <p>A file that could not be read is read again first, and is not written while it stays
  unreadable, so a typo in a hand-edited file never costs the player its contents.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>whether the file was written, with the message to show the player</dd>
+</dl>
 </section>
 </li>
 <li>

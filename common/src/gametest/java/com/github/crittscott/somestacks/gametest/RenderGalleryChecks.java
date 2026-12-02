@@ -33,6 +33,9 @@ public final class RenderGalleryChecks {
      * planned and completed totals. To reproduce in-game: enable galleries and run an {@code /ss
      * gallery} form containing multiple groups. The rows begin east of the player on a sandstone
      * floor and the completion message reports the placed stacks and items.
+     *
+     * @param helper the GameTest helper running this check
+     * @param player the player running the gallery; it is moved to the test structure
      */
     public static void queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(
             GameTestHelper helper, ServerPlayer player) {
@@ -97,6 +100,9 @@ public final class RenderGalleryChecks {
      * render_gallery.placements_per_tick} and request a large Storage gallery. Construction visibly
      * progresses across multiple ticks rather than completing in one server tick. The automated
      * check uses two isolated jobs and a budget of four, including both phase boundaries.
+     *
+     * @param helper the GameTest helper running this check
+     * @param player the player running the gallery; it is moved to the test structure
      */
     public static void queuedStorageGallerySpreadsWorkAcrossTicks(
             GameTestHelper helper, ServerPlayer player) {
@@ -176,6 +182,9 @@ public final class RenderGalleryChecks {
      * A Bar gallery lays out rows and fills each block up to its capacity before starting the next.
      * To reproduce in-game: enable galleries and run {@code /ss ingotgallery} for more than one
      * block's worth of one ingot. The first row is full and the next holds the remainder.
+     *
+     * @param helper the GameTest helper running this check
+     * @param player the player running the gallery; it is moved to the test structure
      */
     public static void queuedBarGalleryBuildsRowsAndFillsBars(
             GameTestHelper helper, ServerPlayer player) {

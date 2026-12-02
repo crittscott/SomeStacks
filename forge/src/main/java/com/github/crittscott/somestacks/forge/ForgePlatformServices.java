@@ -17,6 +17,9 @@ import java.nio.file.Path;
 public final class ForgePlatformServices implements PlatformServices.Backend {
     private final ForgeEditAuthority editAuthority = new ForgeEditAuthority();
 
+    /** Creates the services; the mod constructor installs one instance at startup. */
+    public ForgePlatformServices() {}
+
     @Override
     public void broadcastConfig(MinecraftServer server, ConfigSyncPkt packet) {
         ModNetworking.CHANNEL.send(packet, PacketDistributor.ALL.noArg());

@@ -42,12 +42,37 @@ import java.util.stream.Collectors;
 public final class ClientRenderCommands {
     private ClientRenderCommands() {}
 
+    /**
+     * How a loader's client command source reports command results to the player.
+     *
+     * @param <S> the loader's client command source type
+     */
     public interface Feedback<S> {
+        /**
+         * Reports a successful result.
+         *
+         * @param source the command source that ran the command
+         * @param message the message to show
+         */
         void success(S source, Component message);
 
+        /**
+         * Reports a failed result.
+         *
+         * @param source the command source that ran the command
+         * @param message the error message to show
+         */
         void failure(S source, Component message);
     }
 
+    /**
+     * Registers the client-only render-authoring branches of {@code /ss} on a loader's client
+     * command dispatcher.
+     *
+     * @param <S> the loader's client command source type
+     * @param dispatcher the client command dispatcher to register on
+     * @param feedback how results reach the player through that loader's command source
+     */
     // spotless:off
     public static <S> void register(CommandDispatcher<S> dispatcher, Feedback<S> feedback) {
         ClientRenderCommandSyntax.register(dispatcher, action -> ctx -> switch (action) {

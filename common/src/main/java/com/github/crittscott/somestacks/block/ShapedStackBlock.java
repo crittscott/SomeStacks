@@ -12,6 +12,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public abstract class ShapedStackBlock extends StackBlock {
     private static final VoxelShape FULL_BLOCK_SHAPE = Shapes.block();
 
+    /**
+     * Creates a stack block whose outline and collision follow its occupied contents.
+     *
+     * @param properties the block properties, which must allow a dynamic shape
+     */
     protected ShapedStackBlock(Properties properties) {
         super(properties);
     }
@@ -19,6 +24,10 @@ public abstract class ShapedStackBlock extends StackBlock {
     /**
      * Current local contents' collision shape on either side. Return an empty shape when the block
      * entity is absent or empty.
+     *
+     * @param level the level or view to read the block entity from
+     * @param pos the block's position
+     * @return the block-local shape of the occupied contents, empty when there are none
      */
     protected abstract VoxelShape occupiedShape(BlockGetter level, BlockPos pos);
 

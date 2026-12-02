@@ -32,6 +32,9 @@ public final class ClientRenderPacketSink {
      * mode off a type the new policy disables, with the mode message when a local player exists to
      * show it. Rejection clears staging and throws a runtime exception to the loader's receive
      * handler.
+     *
+     * @param packet the decoded config sync chunk
+     * @param localPlayer the local player to show a mode change to, or null when there is none
      */
     public static void apply(ConfigSyncPkt packet, @Nullable Player localPlayer) {
         try {

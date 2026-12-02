@@ -151,7 +151,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.minecraft.world.level.block.state.BlockBehaviour.Properties)" class="member-name-link">SinglesStackBlock</a><wbr>(net.minecraft.world.level.block.state.BlockBehaviour.Properties&nbsp;props)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates the Singles Stack block, whose default state faces north.</div>
+</div>
 </div>
 </section>
 </li>
@@ -254,6 +256,11 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(net.minecraft.world.level.block.state.BlockBehaviour.Properties)">
 <h3>SinglesStackBlock</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">SinglesStackBlock</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockBehaviour.Properties&nbsp;props)</span></div>
+<div class="block">Creates the Singles Stack block, whose default state faces north.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>props</code> - the block properties, normally <a href="StackBlock.html#singlesProperties()"><code>StackBlock.singlesProperties()</code></a></dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -315,6 +322,11 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="ShapedStackBlock.html#occupiedShape(net.minecraft.world.level.BlockGetter,net.minecraft.core.BlockPos)">occupiedShape</a></code>&nbsp;in class&nbsp;<code><a href="ShapedStackBlock.html" title="class in com.github.crittscott.somestacks.block">ShapedStackBlock</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level or view to read the block entity from</dd>
+<dd><code>pos</code> - the block's position</dd>
+<dt>Returns:</dt>
+<dd>the block-local shape of the occupied contents, empty when there are none</dd>
 </dl>
 </section>
 </li>

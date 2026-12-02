@@ -174,6 +174,10 @@ loadScripts(document, 'script');</script>
  fields are skipped independently, and every entry with an unusable part is reported verbatim
  for a writer to keep. No in-game reproduction applies: this directly verifies the JSON codec
  rather than a player-visible action.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -183,6 +187,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Render scale and offset bounds are inclusive, finite, and shared by authored file values. No
  in-game reproduction applies: this directly verifies validation at the serialization
  boundary.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -194,6 +202,10 @@ loadScripts(document, 'script');</script>
  <code>somestacks-server.toml</code>, run <code>/ss reload</code>, and verify the height limits, enabled
  stack modes, denied deposits, gallery pacing, and Bar/Singles admission follow each valid
  field while malformed fields revert independently to defaults.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -206,6 +218,11 @@ loadScripts(document, 'script');</script>
  try it by hand and by a pipe, then deny its namespace after storing it. The pipe can insert
  through the exact-item rule, the namespace rule refuses new input, and the old contents can
  still be removed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -216,6 +233,11 @@ loadScripts(document, 'script');</script>
 <div class="block">Disabled types and the maximum run height refuse placement and growth without spending the
  input. To reproduce in-game: disable Bar placement, cap runs at one block, and try placement,
  player growth, and automation growth. No second block appears and every held item remains.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -226,6 +248,11 @@ loadScripts(document, 'script');</script>
 <div class="block">Server commands enforce permissions and save list edits immediately. To reproduce in-game:
  try the administrative list commands without permission, then as an operator, and inspect
  <code>somestacks-server.toml</code>. Only the operator edits succeed and they are already on disk.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -235,6 +262,10 @@ loadScripts(document, 'script');</script>
 <div class="block">To reproduce in-game: add an item to somestacks:ingots with a data pack and reload. Bar
  accepts that item and Singles refuses it; items outside the tag follow the opposite admission
  rule.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 </ul>

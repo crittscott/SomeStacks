@@ -14,6 +14,12 @@ public final class StackState {
     private static boolean enableSinglesBlock = true;
     private static boolean enableBarBlock = true;
 
+    /**
+     * Records whether the server enables a stack type.
+     *
+     * @param blockType the stack type
+     * @param enabled whether the server allows it to be placed
+     */
     public static void setBlockEnabled(BlockType blockType, boolean enabled) {
         switch (blockType) {
             case STORAGE_STACK -> enableStackBlock = enabled;
@@ -22,6 +28,13 @@ public final class StackState {
         }
     }
 
+    /**
+     * Whether the server, as last synchronized, enables a stack type; every type is enabled until a
+     * sync says otherwise.
+     *
+     * @param blockType the stack type
+     * @return true when the type is enabled
+     */
     public static boolean isBlockTypeEnabled(BlockType blockType) {
         return switch (blockType) {
             case STORAGE_STACK -> enableStackBlock;

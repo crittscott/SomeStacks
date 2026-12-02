@@ -91,6 +91,20 @@ loadScripts(document, 'script');</script>
 </div>
 <section class="class-description" id="class-description">
 <dl class="notes">
+<dt>Record Components:</dt>
+<dd><code><span id="param-maxPileHeight">maxPileHeight</span></code> - tallest run of one stack type, in blocks</dd>
+<dd><code><span id="param-enableStorageStackBlock">enableStorageStackBlock</span></code> - whether storage stacks may be created or grown</dd>
+<dd><code><span id="param-enableSinglesStackBlock">enableSinglesStackBlock</span></code> - whether singles stacks may be created or grown</dd>
+<dd><code><span id="param-enableBarStackBlock">enableBarStackBlock</span></code> - whether bar stacks may be created or grown</dd>
+<dd><code><span id="param-disableMods">disableMods</span></code> - namespaces whose items may not be put into stacks</dd>
+<dd><code><span id="param-disableItems">disableItems</span></code> - item ids players may not deposit into stacks</dd>
+<dd><code><span id="param-renderGalleryPlacementsPerTick">renderGalleryPlacementsPerTick</span></code> - stacks a gallery places per server tick</dd>
+<dd><code><span id="param-galleryEnabled">galleryEnabled</span></code> - whether the gallery commands are available</dd>
+<dd><code><span id="param-galleryPermissionLevel">galleryPermissionLevel</span></code> - permission level needed to run the gallery commands</dd>
+<dd><code><span id="param-genMods">genMods</span></code> - namespaces the gallery <code>list</code> form builds, one column each</dd>
+<dd><code><span id="param-genItems">genItems</span></code> - item ids the gallery <code>items</code> form builds as one column</dd>
+</dl>
+<dl class="notes">
 <dt>Enclosing class:</dt>
 <dd><code><a href="ServerConfig.html" title="class in com.github.crittscott.somestacks">ServerConfig</a></code></dd>
 </dl>
@@ -123,7 +137,7 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genItems)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Creates an instance of a <code>Settings</code> record class.</div>
+<div class="block">Copies the namespace and item lists so the record stays immutable.</div>
 </div>
 </div>
 </section>
@@ -142,27 +156,27 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#disableItems()" class="member-name-link">disableItems</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>disableItems</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-disableItems"><code>disableItems</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#disableMods()" class="member-name-link">disableMods</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>disableMods</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-disableMods"><code>disableMods</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#enableBarStackBlock()" class="member-name-link">enableBarStackBlock</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>enableBarStackBlock</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-enableBarStackBlock"><code>enableBarStackBlock</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#enableSinglesStackBlock()" class="member-name-link">enableSinglesStackBlock</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>enableSinglesStackBlock</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-enableSinglesStackBlock"><code>enableSinglesStackBlock</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#enableStorageStackBlock()" class="member-name-link">enableStorageStackBlock</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>enableStorageStackBlock</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-enableStorageStackBlock"><code>enableStorageStackBlock</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
@@ -177,22 +191,22 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#galleryEnabled()" class="member-name-link">galleryEnabled</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>galleryEnabled</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-galleryEnabled"><code>galleryEnabled</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#galleryPermissionLevel()" class="member-name-link">galleryPermissionLevel</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>galleryPermissionLevel</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-galleryPermissionLevel"><code>galleryPermissionLevel</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#genItems()" class="member-name-link">genItems</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>genItems</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-genItems"><code>genItems</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#genMods()" class="member-name-link">genMods</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>genMods</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-genMods"><code>genMods</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hashCode()" class="member-name-link">hashCode</a>()</code></div>
@@ -202,12 +216,12 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#maxPileHeight()" class="member-name-link">maxPileHeight</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>maxPileHeight</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-maxPileHeight"><code>maxPileHeight</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#renderGalleryPlacementsPerTick()" class="member-name-link">renderGalleryPlacementsPerTick</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>renderGalleryPlacementsPerTick</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-renderGalleryPlacementsPerTick"><code>renderGalleryPlacementsPerTick</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
@@ -251,20 +265,20 @@ loadScripts(document, 'script');</script>
  int&nbsp;galleryPermissionLevel,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genItems)</span></div>
-<div class="block">Creates an instance of a <code>Settings</code> record class.</div>
+<div class="block">Copies the namespace and item lists so the record stays immutable.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>maxPileHeight</code> - the value for the <code>maxPileHeight</code> record component</dd>
-<dd><code>enableStorageStackBlock</code> - the value for the <code>enableStorageStackBlock</code> record component</dd>
-<dd><code>enableSinglesStackBlock</code> - the value for the <code>enableSinglesStackBlock</code> record component</dd>
-<dd><code>enableBarStackBlock</code> - the value for the <code>enableBarStackBlock</code> record component</dd>
-<dd><code>disableMods</code> - the value for the <code>disableMods</code> record component</dd>
-<dd><code>disableItems</code> - the value for the <code>disableItems</code> record component</dd>
-<dd><code>renderGalleryPlacementsPerTick</code> - the value for the <code>renderGalleryPlacementsPerTick</code> record component</dd>
-<dd><code>galleryEnabled</code> - the value for the <code>galleryEnabled</code> record component</dd>
-<dd><code>galleryPermissionLevel</code> - the value for the <code>galleryPermissionLevel</code> record component</dd>
-<dd><code>genMods</code> - the value for the <code>genMods</code> record component</dd>
-<dd><code>genItems</code> - the value for the <code>genItems</code> record component</dd>
+<dd><code>maxPileHeight</code> - tallest run of one stack type, in blocks</dd>
+<dd><code>enableStorageStackBlock</code> - whether storage stacks may be created or grown</dd>
+<dd><code>enableSinglesStackBlock</code> - whether singles stacks may be created or grown</dd>
+<dd><code>enableBarStackBlock</code> - whether bar stacks may be created or grown</dd>
+<dd><code>disableMods</code> - namespaces whose items may not be put into stacks</dd>
+<dd><code>disableItems</code> - item ids players may not deposit into stacks</dd>
+<dd><code>renderGalleryPlacementsPerTick</code> - stacks a gallery places per server tick</dd>
+<dd><code>galleryEnabled</code> - whether the gallery commands are available</dd>
+<dd><code>galleryPermissionLevel</code> - permission level needed to run the gallery commands</dd>
+<dd><code>genMods</code> - namespaces the gallery <code>list</code> form builds, one column each</dd>
+<dd><code>genItems</code> - item ids the gallery <code>items</code> form builds as one column</dd>
 </dl>
 </section>
 </li>
@@ -281,6 +295,12 @@ loadScripts(document, 'script');</script>
 <h3>from</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></span>&nbsp;<span class="element-name">from</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;&nbsp;value)</span></div>
 <div class="block">Builds a policy from one raw value per declared setting, typed by its <a href="ServerConfig.Setting.Kind.html" title="enum class in com.github.crittscott.somestacks"><code>ServerConfig.Setting.Kind</code></a>: an Integer, a Boolean, or a List of String.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>value</code> - supplies the raw value of each setting</dd>
+<dt>Returns:</dt>
+<dd>the policy holding those values</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -289,6 +309,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></span>&nbsp;<span class="element-name">with</span><wbr><span class="parameters">(<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&nbsp;changed,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
 <div class="block">This policy with one setting replaced by <code>value</code>, typed as in <a href="#from(java.util.function.Function)"><code>from(java.util.function.Function&lt;com.github.crittscott.somestacks.ServerConfig.Setting, java.lang.Object&gt;)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>changed</code> - the setting to replace</dd>
+<dd><code>value</code> - the new raw value for <code>changed</code></dd>
+<dt>Returns:</dt>
+<dd>a new policy; this one is unchanged</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -336,10 +363,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="maxPileHeight()">
 <h3>maxPileHeight</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">maxPileHeight</span>()</div>
-<div class="block">Returns the value of the <code>maxPileHeight</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-maxPileHeight"><code>maxPileHeight</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>maxPileHeight</code> record component</dd>
+<dd>the value of the <a href="#param-maxPileHeight"><code>maxPileHeight</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -347,10 +374,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="enableStorageStackBlock()">
 <h3>enableStorageStackBlock</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">enableStorageStackBlock</span>()</div>
-<div class="block">Returns the value of the <code>enableStorageStackBlock</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-enableStorageStackBlock"><code>enableStorageStackBlock</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>enableStorageStackBlock</code> record component</dd>
+<dd>the value of the <a href="#param-enableStorageStackBlock"><code>enableStorageStackBlock</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -358,10 +385,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="enableSinglesStackBlock()">
 <h3>enableSinglesStackBlock</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">enableSinglesStackBlock</span>()</div>
-<div class="block">Returns the value of the <code>enableSinglesStackBlock</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-enableSinglesStackBlock"><code>enableSinglesStackBlock</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>enableSinglesStackBlock</code> record component</dd>
+<dd>the value of the <a href="#param-enableSinglesStackBlock"><code>enableSinglesStackBlock</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -369,10 +396,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="enableBarStackBlock()">
 <h3>enableBarStackBlock</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">enableBarStackBlock</span>()</div>
-<div class="block">Returns the value of the <code>enableBarStackBlock</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-enableBarStackBlock"><code>enableBarStackBlock</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>enableBarStackBlock</code> record component</dd>
+<dd>the value of the <a href="#param-enableBarStackBlock"><code>enableBarStackBlock</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -380,10 +407,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="disableMods()">
 <h3>disableMods</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">disableMods</span>()</div>
-<div class="block">Returns the value of the <code>disableMods</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-disableMods"><code>disableMods</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>disableMods</code> record component</dd>
+<dd>the value of the <a href="#param-disableMods"><code>disableMods</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -391,10 +418,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="disableItems()">
 <h3>disableItems</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">disableItems</span>()</div>
-<div class="block">Returns the value of the <code>disableItems</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-disableItems"><code>disableItems</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>disableItems</code> record component</dd>
+<dd>the value of the <a href="#param-disableItems"><code>disableItems</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -402,10 +429,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="renderGalleryPlacementsPerTick()">
 <h3>renderGalleryPlacementsPerTick</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">renderGalleryPlacementsPerTick</span>()</div>
-<div class="block">Returns the value of the <code>renderGalleryPlacementsPerTick</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-renderGalleryPlacementsPerTick"><code>renderGalleryPlacementsPerTick</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>renderGalleryPlacementsPerTick</code> record component</dd>
+<dd>the value of the <a href="#param-renderGalleryPlacementsPerTick"><code>renderGalleryPlacementsPerTick</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -413,10 +440,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="galleryEnabled()">
 <h3>galleryEnabled</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">galleryEnabled</span>()</div>
-<div class="block">Returns the value of the <code>galleryEnabled</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-galleryEnabled"><code>galleryEnabled</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>galleryEnabled</code> record component</dd>
+<dd>the value of the <a href="#param-galleryEnabled"><code>galleryEnabled</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -424,10 +451,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="galleryPermissionLevel()">
 <h3>galleryPermissionLevel</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">galleryPermissionLevel</span>()</div>
-<div class="block">Returns the value of the <code>galleryPermissionLevel</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-galleryPermissionLevel"><code>galleryPermissionLevel</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>galleryPermissionLevel</code> record component</dd>
+<dd>the value of the <a href="#param-galleryPermissionLevel"><code>galleryPermissionLevel</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -435,10 +462,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="genMods()">
 <h3>genMods</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">genMods</span>()</div>
-<div class="block">Returns the value of the <code>genMods</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-genMods"><code>genMods</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>genMods</code> record component</dd>
+<dd>the value of the <a href="#param-genMods"><code>genMods</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -446,10 +473,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="genItems()">
 <h3>genItems</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">genItems</span>()</div>
-<div class="block">Returns the value of the <code>genItems</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-genItems"><code>genItems</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>genItems</code> record component</dd>
+<dd>the value of the <a href="#param-genItems"><code>genItems</code></a> record component</dd>
 </dl>
 </section>
 </li>

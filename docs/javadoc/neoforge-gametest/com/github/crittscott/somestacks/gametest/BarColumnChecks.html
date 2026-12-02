@@ -158,12 +158,18 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#firstSeamSupportedBy(int)" class="member-name-link">firstSeamSupportedBy</a><wbr>(int&nbsp;seamIndex)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The lowest bottom-layer Bar position of an upper block that a single bar at <code>seamIndex</code>
+ in the top layer of the block below supports across the seam, failing the check when none is.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#firstSupportedBy(int,int,int)" class="member-name-link">firstSupportedBy</a><wbr>(int&nbsp;lowerIndex,
  int&nbsp;from,
  int&nbsp;to)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The lowest Bar position in <code>[from, to)</code> that a single bar at <code>lowerIndex</code> would
+ ground, failing the check when there is none.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#playerCascadeConsolidatesAcrossBlocks(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">playerCascadeConsolidatesAcrossBlocks</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
@@ -180,7 +186,10 @@ loadScripts(document, 'script');</script>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#supportedBy(int,int,int)" class="member-name-link">supportedBy</a><wbr>(int&nbsp;lowerIndex,
  int&nbsp;from,
  int&nbsp;to)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Every Bar position in <code>[from, to)</code> that a single bar at <code>lowerIndex</code> would
+ ground, by <code>BarCubeIdx.isGroundedIn(boolean[], int, boolean[])</code>.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#supportedNeighborSurvivesPlayerExtraction(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">supportedNeighborSurvivesPlayerExtraction</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
@@ -222,6 +231,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Bar accepts configured ingots on its grounded bottom layer and rejects other items or
  unsupported positions. To reproduce in-game: deposit a configured ingot into a bottom Bar
  position, then try a non-ingot and a floating position. Only the grounded ingot is stored.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -231,6 +244,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Bar holds brick items on every loader but not blocks built from bricks. To reproduce in-game:
  deposit a brick, a nether brick, and a resin brick into a Bar Stack, then try a bricks block
  and brick stairs. Only the three brick items are stored.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -240,6 +257,10 @@ loadScripts(document, 'script');</script>
 <div class="block">A Bar above the bottom layer needs footprint overlap with a Bar beneath it. To reproduce
  in-game: place one bottom Bar, then try depositing above both an overlapping and a disjoint
  position. Only the overlapping Bar remains.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -249,6 +270,11 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
 <div class="block">Player extraction cascades through Bars that lose support. To reproduce in-game: build a
  vertical chain of supported Bars and extract its bottom Bar. The unsupported Bars above drop.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -259,6 +285,11 @@ loadScripts(document, 'script');</script>
 <div class="block">A neighboring Bar with another overlapping support survives a player cascade. To reproduce
  in-game: support an upper Bar with two lower Bars, then extract one lower support. The upper
  Bar remains on the other.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -268,6 +299,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Bar support across a block seam follows cuboid footprint overlap between alternating layers.
  To reproduce in-game: fill a top-layer Bar below, then deposit into an overlapping bottom
  position of the Bar block above. The cross-oriented overlap supports it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -277,6 +312,10 @@ loadScripts(document, 'script');</script>
 <div class="block">A Bar deposit ray selects the last empty bar before the first occupied bar. To reproduce
  in-game: place a Bar in the farther position of a bottom-layer row and aim through the empty
  nearer position. The new Bar occupies the nearer position rather than passing through it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -286,6 +325,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Breaking a lower Bar block collapses Bars in the block above that depended on its seam. To
  reproduce in-game: build supported Bars across a two-block seam and break the lower block.
  The upper dependent Bars drop and its empty block disappears.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -295,6 +338,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Breaking a full Bar column drops all contents without spawning one entity per Bar. To
  reproduce in-game: fill a Bar block with one ingot type and break it. Every ingot is returned
  in consolidated dropped stacks.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -305,6 +352,11 @@ loadScripts(document, 'script');</script>
 <div class="block">A player-triggered cascade consolidates matching drops across block boundaries. To reproduce
  in-game: build a dense supported Bar column spanning two blocks and remove its lowest
  support. All unsupported Bars are returned in consolidated item entities.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -315,6 +367,11 @@ loadScripts(document, 'script');</script>
 <div class="block">A Bar collapse never merges stacks with different data components. To reproduce in-game:
  build a supported Bar chain from otherwise identical items carrying distinct components, then
  remove the support. Each component identity remains a separate drop.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -326,6 +383,10 @@ loadScripts(document, 'script');</script>
 
  <p>To reproduce in-game: compare an empty Bar column, the same column with one Bar, and a
  full column. Their comparator outputs are 0, at least 1, and 15 respectively.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -335,6 +396,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Every block in a Bar column reports the same whole-column fill. To reproduce in-game: make a
  two-block column with one block full and the other empty, then place comparators against
  both. Their outputs match.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -346,6 +411,10 @@ loadScripts(document, 'script');</script>
 
  <p>To reproduce in-game: fill the lower half of a two-block Bar column, read its comparator,
  then remove the empty upper block. The lower block's output rises from half full to full.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -354,6 +423,16 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">firstSupportedBy</span><wbr><span class="parameters">(int&nbsp;lowerIndex,
  int&nbsp;from,
  int&nbsp;to)</span></div>
+<div class="block">The lowest Bar position in <code>[from, to)</code> that a single bar at <code>lowerIndex</code> would
+ ground, failing the check when there is none.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>lowerIndex</code> - the column position of the only occupied bar</dd>
+<dd><code>from</code> - the first candidate position, inclusive</dd>
+<dd><code>to</code> - the last candidate position, exclusive</dd>
+<dt>Returns:</dt>
+<dd>the first grounded candidate position</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -362,12 +441,30 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int[]</span>&nbsp;<span class="element-name">supportedBy</span><wbr><span class="parameters">(int&nbsp;lowerIndex,
  int&nbsp;from,
  int&nbsp;to)</span></div>
+<div class="block">Every Bar position in <code>[from, to)</code> that a single bar at <code>lowerIndex</code> would
+ ground, by <code>BarCubeIdx.isGroundedIn(boolean[], int, boolean[])</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>lowerIndex</code> - the column position of the only occupied bar</dd>
+<dd><code>from</code> - the first candidate position, inclusive</dd>
+<dd><code>to</code> - the last candidate position, exclusive</dd>
+<dt>Returns:</dt>
+<dd>the grounded candidate positions in ascending order; empty when none</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="firstSeamSupportedBy(int)">
 <h3>firstSeamSupportedBy</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">firstSeamSupportedBy</span><wbr><span class="parameters">(int&nbsp;seamIndex)</span></div>
+<div class="block">The lowest bottom-layer Bar position of an upper block that a single bar at <code>seamIndex</code>
+ in the top layer of the block below supports across the seam, failing the check when none is.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>seamIndex</code> - the occupied top-layer position below the seam, 0 to 7</dd>
+<dt>Returns:</dt>
+<dd>the first supported bottom-layer position, 0 to 7</dd>
+</dl>
 </section>
 </li>
 </ul>

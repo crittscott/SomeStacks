@@ -15,6 +15,9 @@ public final class StackSort {
      * The identity's sortable fields: item id, then damage, then untagged before component-bearing,
      * then the component patch's text. The patch is immutable, so the key stays valid whatever
      * later happens to the stack.
+     *
+     * @param stack the stored stack to order
+     * @return the key that places {@code stack} in a settled pile
      */
     public static SortKey key(ItemStack stack) {
         return new SortKey(

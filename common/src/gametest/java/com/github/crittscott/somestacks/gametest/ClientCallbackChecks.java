@@ -19,15 +19,33 @@ public final class ClientCallbackChecks {
      * Observable local callback outputs; none of these performs the server's world action. A loader
      * whose callback reports separate block-use and item-use denial sets {@code denialsReported};
      * one that returns a single result reports only {@code consumed}.
+     *
+     * @param consumed whether the callback consumed the click, cancelling vanilla handling
+     * @param denialsReported whether the callback reports block-use and item-use denial at all;
+     *     when false, {@code blockDenied} and {@code itemDenied} are not checked
+     * @param blockDenied whether the callback denied block use, if it reports that
+     * @param itemDenied whether the callback denied item use, if it reports that
      */
     public record Result(
             boolean consumed, boolean denialsReported, boolean blockDenied, boolean itemDenied) {
-        /** A callback that reports only whether it consumed the click. */
+        /**
+         * A callback that reports only whether it consumed the click.
+         *
+         * @param consumed whether the callback consumed the click
+         * @return a result that reports no separate denials
+         */
         public static Result consumedOnly(boolean consumed) {
             return new Result(consumed, false, false, false);
         }
 
-        /** A callback that also reports whether it denied block use and item use. */
+        /**
+         * A callback that also reports whether it denied block use and item use.
+         *
+         * @param consumed whether the callback consumed the click
+         * @param blockDenied whether the callback denied block use
+         * @param itemDenied whether the callback denied item use
+         * @return a result that reports both denials
+         */
         public static Result withDenials(
                 boolean consumed, boolean blockDenied, boolean itemDenied) {
             return new Result(consumed, true, blockDenied, itemDenied);
@@ -43,6 +61,13 @@ public final class ClientCallbackChecks {
      * cannot exercise this client-only boundary. Then runs the loader's own checks against the same
      * hit, and checks render-profile precedence and invalidation through {@link
      * RenderProfileChecks#run()}.
+     *
+     * @param modifierDown whether the loader reports the Stack Modifier key held; the check refuses
+     *     to run while it is
+     * @param callback invokes the loader's client use callback for a hand and the aimed hit
+     * @param loaderChecks the loader's own further checks, run against the same aimed hit
+     * @return 1 when every assertion passed, 0 when one failed or the client was not aimed at a
+     *     stack in a loaded world; the outcome is also shown as a chat message
      */
     public static int run(
             boolean modifierDown,

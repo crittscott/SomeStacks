@@ -17,32 +17,52 @@ import java.nio.file.Files;
 public final class ConfigurationGameTests {
     private ConfigurationGameTests() {}
 
-    /** See {@link PolicyParityChecks#commandHelpAndNamespaceLimits}. */
+    /**
+     * See {@link PolicyParityChecks#commandHelpAndNamespaceLimits}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void commandHelpAndNamespaceLimits(GameTestHelper helper) {
         PolicyParityChecks.commandHelpAndNamespaceLimits(helper);
     }
 
-    /** See {@link ConfigurationChecks#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes}. */
+    /**
+     * See {@link ConfigurationChecks#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(
             GameTestHelper helper) {
         ConfigurationChecks.overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(helper);
     }
 
-    /** See {@link ConfigurationChecks#overrideJsonUsesInclusiveBounds}. */
+    /**
+     * See {@link ConfigurationChecks#overrideJsonUsesInclusiveBounds}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void overrideJsonUsesInclusiveBounds(GameTestHelper helper) {
         ConfigurationChecks.overrideJsonUsesInclusiveBounds(helper);
     }
 
-    /** See {@link ConfigurationChecks#serverConfigLoadsBoundsAndLists}. */
+    /**
+     * See {@link ConfigurationChecks#serverConfigLoadsBoundsAndLists}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void serverConfigLoadsBoundsAndLists(GameTestHelper helper) {
         ConfigurationChecks.serverConfigLoadsBoundsAndLists(helper);
     }
 
-    /** See {@link ConfigurationChecks#denyPoliciesRespectPlayerAutomationAndExistingContents}. */
+    /**
+     * See {@link ConfigurationChecks#denyPoliciesRespectPlayerAutomationAndExistingContents}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void denyPoliciesRespectPlayerAutomationAndExistingContents(
             GameTestHelper helper) {
@@ -53,6 +73,8 @@ public final class ConfigurationGameTests {
     /**
      * See {@link
      * ConfigurationChecks#disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically}.
+     *
+     * @param helper the GameTest helper running this check
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(
@@ -61,20 +83,32 @@ public final class ConfigurationGameTests {
                 helper, GameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link ConfigurationChecks#serverCommandsEnforcePermissionsAndPersistEdits}. */
+    /**
+     * See {@link ConfigurationChecks#serverCommandsEnforcePermissionsAndPersistEdits}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper helper) {
         ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(
                 helper, GameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link ConfigurationChecks#ingotTagControlsBarAndSinglesAdmission}. */
+    /**
+     * See {@link ConfigurationChecks#ingotTagControlsBarAndSinglesAdmission}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void ingotTagControlsBarAndSinglesAdmission(GameTestHelper helper) {
         ConfigurationChecks.ingotTagControlsBarAndSinglesAdmission(helper);
     }
 
-    /** See {@link TomlPolicyChecks#tomlPolicyParsesRoundTripsAndMigrates}. */
+    /**
+     * See {@link TomlPolicyChecks#tomlPolicyParsesRoundTripsAndMigrates}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper helper) {
         TomlPolicyChecks.tomlPolicyParsesRoundTripsAndMigrates(helper);
@@ -83,6 +117,8 @@ public final class ConfigurationGameTests {
     /**
      * To reproduce in-game: use /ss deny item add minecraft:diamond as an operator, inspect the
      * loader-managed TOML, and reopen the world. The saved denial is exposed through common policy.
+     *
+     * @param helper the GameTest helper running this check
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void nativeServerPolicyPersistsCommandLists(GameTestHelper helper) {

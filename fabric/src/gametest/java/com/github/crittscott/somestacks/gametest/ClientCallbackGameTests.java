@@ -15,6 +15,9 @@ import net.minecraft.world.InteractionResult;
  * denial, so this reports only whether the click was consumed.
  */
 public final class ClientCallbackGameTests implements ClientModInitializer {
+    /** Creates the initializer Fabric instantiates from the {@code client} entrypoint. */
+    public ClientCallbackGameTests() {}
+
     /** Registers the local /ssclienttest smoke command in a client running the test mod. */
     // spotless:off
     @Override

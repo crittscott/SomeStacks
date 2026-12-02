@@ -22,6 +22,9 @@ import net.minecraft.network.chat.Component;
  * leave to {@link SomeStacksServer}.
  */
 public final class SomeStacksFabric implements ModInitializer {
+    /** Creates the entry point; Fabric Loader instantiates it from {@code fabric.mod.json}. */
+    public SomeStacksFabric() {}
+
     @Override
     public void onInitialize() {
         PlatformServices.install(new FabricPlatformServices());

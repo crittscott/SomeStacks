@@ -26,6 +26,9 @@ public final class FabricEditAuthority implements EditAuthority {
                     ? new CommonProtectionQueries()
                     : null;
 
+    /** Creates the authority, enabling Common Protection API queries when that mod is loaded. */
+    public FabricEditAuthority() {}
+
     @Override
     public ServerPlayer automationActor(ServerLevel level) {
         return FakePlayer.get(level, AutomationActor.PROFILE);

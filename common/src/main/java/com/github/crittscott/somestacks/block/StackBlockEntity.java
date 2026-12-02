@@ -29,7 +29,12 @@ import javax.annotation.Nullable;
 public abstract class StackBlockEntity extends BlockEntity {
     static final String TAG_ITEMS = "Items";
 
+    /**
+     * This block's local slot storage; its mutations refresh fill, notify the subtype, and batch
+     * publication.
+     */
     protected final StackItemStorage items;
+
     @Nullable private ServerPlayer breakingPlayer;
     @Nullable private Integer pendingBlockRotation;
     @Nullable private StackItemStorage.LoadResult pendingLoadResult;
@@ -46,6 +51,11 @@ public abstract class StackBlockEntity extends BlockEntity {
     /**
      * Creates fixed local storage whose mutations refresh fill, notify the subtype, and batch
      * publication.
+     *
+     * @param type the concrete block entity type
+     * @param pos the block's position
+     * @param state the block's state
+     * @param slots how many local item slots this block holds
      */
     protected StackBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
         super(type, pos, state);
@@ -80,18 +90,34 @@ public abstract class StackBlockEntity extends BlockEntity {
      * Admission for new player and automation inserts, including current namespace and type policy.
      * Existing saved or internally relocated items bypass this check; it selects no slot and checks
      * neither support nor growth authority.
+     *
+     * @param stack the stack offered for insertion
+     * @return whether this stack type accepts the item
      */
     public abstract boolean admits(ItemStack stack);
 
-    /** Resolves the current server-side run without consulting the per-tick cache. */
+    /**
+     * Resolves the current server-side run without consulting the per-tick cache.
+     *
+     * @param serverLevel the server level this block is in
+     * @return the run containing this block, freshly walked
+     */
     protected abstract StackRunItemAccess resolveRun(ServerLevel serverLevel);
 
-    /** The block-local box of the cell at {@code slot}, at this block's current layout. */
+    /**
+     * The block-local box of the cell at {@code slot}, at this block's current layout.
+     *
+     * @param slot a local slot index of this block
+     * @return the cell's box in block-local coordinates
+     */
     protected abstract AABB cellBox(int slot);
 
     /**
      * Whether a player's modified-item click on this block's top face along {@code ray} deposits
      * here, rather than placing a new stack above.
+     *
+     * @param ray the player's view ray at the click
+     * @return whether the click deposits into this block
      */
     public abstract boolean acceptsDepositAlong(ViewRay ray);
 
@@ -99,6 +125,9 @@ public abstract class StackBlockEntity extends BlockEntity {
      * A player's deposit from {@code hand} into the cell or run {@code ray} targets, shrinking
      * {@code hand} by what moved. Admission, support, and growth are this method's to check.
      *
+     * @param ray the player's view ray, which selects the target cell or run
+     * @param hand the stack in the player's hand, shrunk by what moved
+     * @param player the depositing player, responsible for any block the deposit creates
      * @return how many items moved
      */
     public abstract int depositFromHand(ViewRay ray, ItemStack hand, ServerPlayer player);
@@ -108,6 +137,9 @@ public abstract class StackBlockEntity extends BlockEntity {
      * {@code hand}, taking only what that hand can hold. Structural cleanup is attributed to {@code
      * player}.
      *
+     * @param index the local index of the occupied cell to extract from
+     * @param hand what the player's hand currently holds, which limits what may be taken
+     * @param player the extracting player
      * @return what was taken, or an empty stack
      */
     public abstract ItemStack extractIntoHand(int index, ItemStack hand, ServerPlayer player);
@@ -116,6 +148,9 @@ public abstract class StackBlockEntity extends BlockEntity {
      * The cell a deposit along {@code ray} fills: the last empty cell before the first occupied
      * one, or the farthest cell the ray crosses when it meets nothing occupied; -1 when it crosses
      * none.
+     *
+     * @param ray the player's view ray
+     * @return the local index of the cell to fill, or -1 when the ray crosses no cell
      */
     public final int depositTarget(ViewRay ray) {
         return ray.lastEmptyBeforeOccupied(items.getSlots(), items, this::worldCellBox);
@@ -123,6 +158,9 @@ public abstract class StackBlockEntity extends BlockEntity {
 
     /**
      * The occupied cell {@code ray} meets first, which extraction and item rotation act on, or -1.
+     *
+     * @param ray the player's view ray
+     * @return the local index of the first occupied cell the ray meets, or -1 when it meets none
      */
     public final int extractionTarget(ViewRay ray) {
         return ray.nearestOccupied(items, this::worldCellBox);
@@ -136,6 +174,9 @@ public abstract class StackBlockEntity extends BlockEntity {
     /**
      * The current server-side run, or {@code null} on the client. A block whose entity is gone
      * resolves to an empty run.
+     *
+     * @return the run containing this block, cached for the current tick, or {@code null} when this
+     *     block is not in a server level
      */
     @Nullable
     public final StackRunItemAccess itemRun() {
@@ -167,6 +208,8 @@ public abstract class StackBlockEntity extends BlockEntity {
     /**
      * Per-slot capacity before the item's own stack limit, or one for positional display types.
      * Automation views report the same capacity for every run position.
+     *
+     * @return the most items one slot of this type holds before the item's own stack limit
      */
     public int slotLimit() {
         return StackItemStorage.DEFAULT_SLOT_LIMIT;
@@ -175,6 +218,8 @@ public abstract class StackBlockEntity extends BlockEntity {
     /**
      * Positions an automation view advertises: the run's positions, including headroom, when a
      * server run resolves, otherwise this block's local slots.
+     *
+     * @return the number of positions automation may address through this block
      */
     public final int advertisedSlots() {
         StackRunItemAccess run = itemRun();
@@ -184,6 +229,9 @@ public abstract class StackBlockEntity extends BlockEntity {
     /**
      * The read-only stack at an advertised position: the run's slot when a server run resolves,
      * otherwise this block's local slot. Headroom and invalid positions are empty.
+     *
+     * @param slot the advertised position, numbered from the run's bottom block upward
+     * @return the live stack at that position, not to be modified, or an empty stack
      */
     public final ItemStack advertisedStack(int slot) {
         StackRunItemAccess run = itemRun();
@@ -233,16 +281,26 @@ public abstract class StackBlockEntity extends BlockEntity {
      * getItems().getSlots()}. Runs on either side after dirty/fill updates, even inside a batch,
      * before deferred publication. Disk and client snapshot loads bypass this hook and must refresh
      * subtype state in loadStackData.
+     *
+     * @param slot the local slot that changed
      */
     protected void onLocalContentsChanged(int slot) {}
 
     /**
      * Loads subtype metadata and refreshes derived state after inventory replacement. Disk data is
      * already migrated; client data is already validated. Runs on either side without publication.
+     *
+     * @param tag the whole block entity tag, from disk or a client update
+     * @param registries the registry lookup for decoding
      */
     protected void loadStackData(CompoundTag tag, HolderLookup.Provider registries) {}
 
-    /** Checks type-specific update data before inventory or metadata is changed. */
+    /**
+     * Checks type-specific update data before inventory or metadata is changed.
+     *
+     * @param tag the client update tag received from the server
+     * @return whether the subtype's part of the tag is well formed; false rejects the whole update
+     */
     protected boolean isValidClientStackData(CompoundTag tag) {
         return true;
     }
@@ -251,14 +309,23 @@ public abstract class StackBlockEntity extends BlockEntity {
      * Adds current subtype metadata after version and inventory serialization. Used for both disk
      * saves and update tags; remove private fields in stripServerOnlyUpdateData before
      * transmission.
+     *
+     * @param tag the tag being written, already holding the version and inventory
+     * @param registries the registry lookup for encoding
      */
     protected void saveStackData(CompoundTag tag, HolderLookup.Provider registries) {}
 
-    /** Removes server-only state before a saved tag is sent as a client update. */
+    /**
+     * Removes server-only state before a saved tag is sent as a client update.
+     *
+     * @param tag the update tag, edited in place
+     */
     protected void stripServerOnlyUpdateData(CompoundTag tag) {}
 
     /**
      * Whether every live local slot is empty; retained disk entries do not count as live contents.
+     *
+     * @return whether this block holds no items
      */
     public final boolean isEmpty() {
         return ItemOps.isHandlerEmpty(items);
@@ -266,12 +333,18 @@ public abstract class StackBlockEntity extends BlockEntity {
 
     /**
      * Mutable local storage, indexed from zero to its slot count exclusively, not the whole run.
+     *
+     * @return this block's own slot storage
      */
     public final StackItemStorage getItems() {
         return items;
     }
 
-    /** The outer block's layout rotation, expressed in the grid's quarter-turn coordinates. */
+    /**
+     * The outer block's layout rotation, expressed in the grid's quarter-turn coordinates.
+     *
+     * @return the rotation in quarter turns; 0 when the block state has no facing
+     */
     protected final int blockRotation() {
         applyPendingBlockRotation();
         BlockState state = getBlockState();
@@ -280,7 +353,11 @@ public abstract class StackBlockEntity extends BlockEntity {
                 : 0;
     }
 
-    /** Changes the outer block's facing; the block-state update performs client synchronization. */
+    /**
+     * Changes the outer block's facing; the block-state update performs client synchronization.
+     *
+     * @param rotation the new rotation in quarter turns, normalized before use
+     */
     protected final void setBlockRotation(int rotation) {
         pendingBlockRotation = QuarterTurns.normalize(rotation);
         applyPendingBlockRotation();
@@ -356,6 +433,8 @@ public abstract class StackBlockEntity extends BlockEntity {
 
     /**
      * Whether a mutation batch is active, including nested batches; derived-state hooks still run.
+     *
+     * @return whether at least one batch is open
      */
     protected final boolean isBatching() {
         return batchDepth > 0;
@@ -461,12 +540,21 @@ public abstract class StackBlockEntity extends BlockEntity {
 
     /**
      * Forge/NeoForge chunk-update hook; Fabric updates reach the client branch of loadAdditional.
+     *
+     * @param tag the update tag received from the server
+     * @param registries the registry lookup for decoding
      */
     public final void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
         loadClientUpdate(tag, registries);
     }
 
-    /** Rejects malformed wire data without migration, recovery retention, or logging. */
+    /**
+     * Rejects malformed wire data without migration, recovery retention, or logging.
+     *
+     * @param tag the update tag received from the server
+     * @param registries the registry lookup for decoding
+     * @return whether the update was well formed and applied
+     */
     public final boolean loadClientUpdate(CompoundTag tag, HolderLookup.Provider registries) {
         if (!tag.contains("DataVersion", Tag.TAG_INT)
                 || tag.getInt("DataVersion")

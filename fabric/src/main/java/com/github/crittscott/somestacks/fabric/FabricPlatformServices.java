@@ -15,6 +15,9 @@ import java.nio.file.Path;
 public final class FabricPlatformServices implements PlatformServices.Backend {
     private final FabricEditAuthority editAuthority = new FabricEditAuthority();
 
+    /** Creates the services; the common entry point installs one instance at startup. */
+    public FabricPlatformServices() {}
+
     @Override
     public void broadcastConfig(MinecraftServer server, ConfigSyncPkt packet) {
         FabricNetworking.broadcast(server, packet);

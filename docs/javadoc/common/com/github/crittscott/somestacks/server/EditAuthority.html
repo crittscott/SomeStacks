@@ -177,6 +177,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">detectedIntegrations</span>()</div>
 <div class="block">Display names of installed protection mods this authority queries directly, beyond the
  loader's native events; empty when it queries none.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the integration display names, possibly empty</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -186,6 +190,14 @@ loadScripts(document, 'script');</script>
  net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Side-effect-free placement permission, where the loader provides a query API. <a href="WorldEdits.html#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)"><code>WorldEdits.mayPlace(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.core.Direction)</code></a> asks it as the last part of the placement gate.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>placer</code> - the player, or the automation actor, who would place the block</dd>
+<dd><code>level</code> - the level the block would be placed in</dd>
+<dd><code>pos</code> - the position the block would occupy</dd>
+<dt>Returns:</dt>
+<dd>whether the loader's protection allows the placement; true by default</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -197,6 +209,17 @@ loadScripts(document, 'script');</script>
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
  net.minecraft.core.Direction&nbsp;placedAgainst)</span></div>
 <div class="block">Places a block, through the loader's placement event where it has one. <a href="WorldEdits.html#placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction)"><code>WorldEdits.placeChecked(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.Direction)</code></a> has already applied the placement gate, <a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)"><code>mayPlace(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos)</code></a> included.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>placer</code> - the player, or the automation actor, the placement is attributed to</dd>
+<dd><code>level</code> - the level to place the block in</dd>
+<dd><code>pos</code> - the position to place the block at</dd>
+<dd><code>state</code> - the block state to place</dd>
+<dd><code>placedAgainst</code> - the direction from <code>pos</code> to the block the new one is placed
+     against</dd>
+<dt>Returns:</dt>
+<dd>whether the block was placed; false when a loader event refused it</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -205,6 +228,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">mayUseAdjacent</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Whether a neighboring click may edit an existing destination stack without another click.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player whose click would edit the destination</dd>
+<dd><code>pos</code> - the destination stack's position</dd>
+<dt>Returns:</dt>
+<dd>whether the loader's protection allows the edit; false by default</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -212,6 +242,12 @@ loadScripts(document, 'script');</script>
 <h3>automationActor</h3>
 <div class="member-signature"><span class="return-type">net.minecraft.server.level.ServerPlayer</span>&nbsp;<span class="element-name">automationActor</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level)</span></div>
 <div class="block">The actor automation-driven growth and removal are attributed to.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the automated edit happens in</dd>
+<dt>Returns:</dt>
+<dd>the automation actor for that level</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -224,6 +260,16 @@ loadScripts(document, 'script');</script>
  @Nullable
  net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</span></div>
 <div class="block">Whether a claim, protection, or logging mod refuses this removal.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>actor</code> - the player, or the automation actor, the removal is attributed to</dd>
+<dd><code>level</code> - the level the block is removed from</dd>
+<dd><code>pos</code> - the position of the block to remove</dd>
+<dd><code>state</code> - the block state being removed</dd>
+<dd><code>blockEntity</code> - the block entity at <code>pos</code>, or null when there is none</dd>
+<dt>Returns:</dt>
+<dd>true when the removal must not happen</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -235,7 +281,15 @@ loadScripts(document, 'script');</script>
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
  @Nullable
  net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</span></div>
-<div class="block">Reports a completed removal to loader-native observers.</div>
+<div class="block">Reports a completed removal to loader-native observers. Does nothing by default.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>actor</code> - the player, or the automation actor, the removal is attributed to</dd>
+<dd><code>level</code> - the level the block was removed from</dd>
+<dd><code>pos</code> - the position of the removed block</dd>
+<dd><code>state</code> - the block state that was removed</dd>
+<dd><code>blockEntity</code> - the block entity that was at <code>pos</code>, or null when there was none</dd>
+</dl>
 </section>
 </li>
 </ul>

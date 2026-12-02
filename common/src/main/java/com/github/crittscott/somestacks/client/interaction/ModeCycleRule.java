@@ -8,6 +8,9 @@ import com.github.crittscott.somestacks.client.ClientGestures;
  * empty-hand click at air has nothing to spend.
  */
 public final class ModeCycleRule implements InteractionRule {
+    /** Creates the rule for {@link InteractionRuleRegistry}'s rule lists. */
+    public ModeCycleRule() {}
+
     @Override
     public boolean matches(InteractionContext ctx) {
         return ctx.isMainHand() && ctx.isModifierDown() && !ctx.isHittingBlock();

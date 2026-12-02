@@ -70,6 +70,7 @@ import javax.annotation.Nullable;
 public final class CubeRenderHelper {
     private CubeRenderHelper() {}
 
+    /** The {@code 2d} mode's background cube texture, behind an item's projected art. */
     public static final ResourceLocation STACK_CUBE_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "block/stack_cube");
 
@@ -77,6 +78,10 @@ public final class CubeRenderHelper {
     public static final ResourceLocation STACK_CUBE_ERROR_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "block/stack_cube_error");
 
+    /**
+     * The id the reload listener that discards this class's render caches is registered under with
+     * the loader's resource reload hook.
+     */
     public static final ResourceLocation RENDER_CACHE_RELOAD_LISTENER_ID =
             ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "render_caches");
 
@@ -163,6 +168,19 @@ public final class CubeRenderHelper {
      * the block origin; each cell is placed at its corner for {@code blockRotation}, scaled by
      * {@code renderScale}, and turned by {@code itemRotation}'s quarter turns for that slot. Light
      * is sampled once, at {@code blockPos}, for every cell.
+     *
+     * @param items the block's slots; empty slots are skipped
+     * @param slots how many slots, from index 0, to draw
+     * @param grid the cube grid that lays out the block's cells
+     * @param blockRotation the block's rotation, which {@code grid} uses to place each cell
+     * @param renderScale the scale applied to each cell's contents, from its corner
+     * @param itemRotation maps a slot index to the quarter turns about the vertical axis that
+     *     slot's item is drawn with
+     * @param level the level the block is in, for light and item rendering
+     * @param blockPos the block's position, where light is sampled
+     * @param pose the pose stack, at the block origin; left as it was found
+     * @param buffers the buffers to draw into
+     * @param blockRenderer the dispatcher the {@code block} mode draws block forms with
      */
     public static void renderGridItems(
             SlotAccess items,
@@ -356,6 +374,8 @@ public final class CubeRenderHelper {
      * degrees of the 225-degree turn of the GUI transform vanilla's block model parent gives. The
      * {@code gui} render path and GUI measurement both call this, so an item is fitted at the angle
      * it is drawn.
+     *
+     * @param pose the pose stack whose top pose is rotated in place
      */
     public static void applyGuiCounterRotation(PoseStack pose) {
         pose.mulPose(Axis.YP.rotationDegrees(-45.0f));

@@ -35,7 +35,11 @@ public final class ClientEvents {
                 payload -> ModNetworking.CHANNEL.send(payload, PacketDistributor.SERVER.noArg()));
     }
 
-    /** Registers the client-side {@code /ss} subcommands. */
+    /**
+     * Registers the client-side {@code /ss} subcommands.
+     *
+     * @param event the client command registration event
+     */
     @SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
         ClientRenderCommands.register(
@@ -56,6 +60,8 @@ public final class ClientEvents {
     /**
      * Runs the air rules for an empty-hand air click and syncs gesture state. {@code HIGHEST}, like
      * the item click, so the rules see the click before any other mod's listener.
+     *
+     * @param evt the empty-hand air click
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickEmpty(PlayerInteractEvent.RightClickEmpty evt) {
@@ -76,6 +82,8 @@ public final class ClientEvents {
      * Runs the air rules for an air click with a held item, syncs gesture state, and cancels the
      * item use when a rule claims the click. {@code HIGHEST}, so the item is not used by another
      * mod's listener before a claiming rule cancels it.
+     *
+     * @param evt the item use; only the client-side firing is handled
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem evt) {
@@ -100,6 +108,8 @@ public final class ClientEvents {
      * Runs last, as the server listener and Fabric's gesture phase do, so a listener that handles
      * the click earlier keeps it. It still receives a canceled click to synchronize gesture state,
      * because the vanilla block-use packet that follows carries the action to the server.
+     *
+     * @param evt the block click; only the client-side firing is handled
      */
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     public static void onRightClick(PlayerInteractEvent.RightClickBlock evt) {

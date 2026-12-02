@@ -29,6 +29,8 @@ public final class CapabilityAndPersistenceGameTests {
     /**
      * To reproduce in-game: connect sided item automation to each face of every stack type and
      * verify every face exposes the same inventory.
+     *
+     * @param helper the GameTest helper running this check
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void itemCapabilityIsAvailableFromEverySide(GameTestHelper helper) {
@@ -59,7 +61,11 @@ public final class CapabilityAndPersistenceGameTests {
         helper.succeed();
     }
 
-    /** See {@link AutomationChecks#singleBlocksAdvertiseConfiguredHeadroom}. */
+    /**
+     * See {@link AutomationChecks#singleBlocksAdvertiseConfiguredHeadroom}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void singleBlockCapabilitiesAdvertiseConfiguredHeadroom(GameTestHelper helper) {
         AutomationChecks.singleBlocksAdvertiseConfiguredHeadroom(
@@ -69,6 +75,8 @@ public final class CapabilityAndPersistenceGameTests {
     /**
      * See {@link
      * CapabilityAndPersistenceChecks#storageDiskSaveRoundTripsItemsRotationAndPermanence}.
+     *
+     * @param helper the GameTest helper running this check
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void storageDiskSaveRoundTripsItemsRotationAndPermanence(GameTestHelper helper) {
@@ -77,13 +85,19 @@ public final class CapabilityAndPersistenceGameTests {
 
     /**
      * See {@link CapabilityAndPersistenceChecks#singlesDiskSaveRoundTripsItemsAndBothRotations}.
+     *
+     * @param helper the GameTest helper running this check
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void singlesDiskSaveRoundTripsItemsAndBothRotations(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.singlesDiskSaveRoundTripsItemsAndBothRotations(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#barDiskSaveRoundTripsItems}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#barDiskSaveRoundTripsItems}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void barDiskSaveRoundTripsItems(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.barDiskSaveRoundTripsItems(helper);
@@ -91,25 +105,39 @@ public final class CapabilityAndPersistenceGameTests {
 
     /**
      * See {@link CapabilityAndPersistenceChecks#updateTagsCarryRenderStateAndOmitServerOnlyData}.
+     *
+     * @param helper the GameTest helper running this check
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void updateTagsCarryRenderStateAndOmitServerOnlyData(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.updateTagsCarryRenderStateAndOmitServerOnlyData(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#unreadableSavedItemsAreKeptAsideOnDisk}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#unreadableSavedItemsAreKeptAsideOnDisk}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void unreadableSavedItemsAreKeptAsideOnDisk(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.unreadableSavedItemsAreKeptAsideOnDisk(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#setAsideItemsRecoverIntoFreeSlots}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#setAsideItemsRecoverIntoFreeSlots}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void setAsideItemsRecoverIntoFreeSlots(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.setAsideItemsRecoverIntoFreeSlots(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#unversionedSaveUpgradesItemsOnLoad}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#unversionedSaveUpgradesItemsOnLoad}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void unversionedSaveUpgradesItemsOnLoad(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.unversionedSaveUpgradesItemsOnLoad(helper);
@@ -117,57 +145,91 @@ public final class CapabilityAndPersistenceGameTests {
 
     /**
      * See {@link CapabilityAndPersistenceChecks#structureRotationTransformsRotatableStackFacing}.
+     *
+     * @param helper the GameTest helper running this check
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void structureRotationTransformsRotatableStackFacing(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.structureRotationTransformsRotatableStackFacing(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#cachedShapesInvalidateWhenContentsChange}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#cachedShapesInvalidateWhenContentsChange}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void cachedShapesInvalidateWhenContentsChange(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.cachedShapesInvalidateWhenContentsChange(
                 helper, GameTestSupport.playerFactory(helper));
     }
 
-    /** See {@link AutomationChecks#reentrantStructuralEditIsRefused}. */
+    /**
+     * See {@link AutomationChecks#reentrantStructuralEditIsRefused}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void reentrantStructuralEditIsRefused(GameTestHelper helper) {
         AutomationChecks.reentrantStructuralEditIsRefused(helper, GameTestSupport::automation);
     }
 
-    /** See {@link AutomationChecks#singlesSimulationDoesNotMutateAnyStack}. */
+    /**
+     * See {@link AutomationChecks#singlesSimulationDoesNotMutateAnyStack}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void capabilitySimulationDoesNotMutateAnyStack(GameTestHelper helper) {
         AutomationChecks.singlesSimulationDoesNotMutateAnyStack(
                 helper, GameTestSupport::automation);
     }
 
-    /** See {@link SynchronizationChecks#clientInventoryUpdatesRejectMalformedDataAtomically}. */
+    /**
+     * See {@link SynchronizationChecks#clientInventoryUpdatesRejectMalformedDataAtomically}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void clientInventoryUpdatesRejectMalformedDataAtomically(GameTestHelper helper) {
         SynchronizationChecks.clientInventoryUpdatesRejectMalformedDataAtomically(helper);
     }
 
-    /** See {@link SynchronizationChecks#clientSinglesUpdatesValidateRotationBeforeInventory}. */
+    /**
+     * See {@link SynchronizationChecks#clientSinglesUpdatesValidateRotationBeforeInventory}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void clientSinglesUpdatesValidateRotationBeforeInventory(GameTestHelper helper) {
         SynchronizationChecks.clientSinglesUpdatesValidateRotationBeforeInventory(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#releasedSinglesFormatLoads}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#releasedSinglesFormatLoads}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void releasedSinglesFormatLoads(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.releasedSinglesFormatLoads(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#releasedBarFormatLoads}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#releasedBarFormatLoads}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void releasedBarFormatLoads(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.releasedBarFormatLoads(helper);
     }
 
-    /** See {@link CapabilityAndPersistenceChecks#updateTagOmitsContainerContentsAndBookPages}. */
+    /**
+     * See {@link CapabilityAndPersistenceChecks#updateTagOmitsContainerContentsAndBookPages}.
+     *
+     * @param helper the GameTest helper running this check
+     */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void updateTagOmitsContainerContentsAndBookPages(GameTestHelper helper) {
         CapabilityAndPersistenceChecks.updateTagOmitsContainerContentsAndBookPages(helper);

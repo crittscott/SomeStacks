@@ -8,6 +8,9 @@ import com.github.crittscott.somestacks.util.StackGestures;
  * and placing the selected type, and performs the edit.
  */
 public final class ModifiedItemClickRule implements InteractionRule {
+    /** Creates the rule for {@link InteractionRuleRegistry}'s rule lists. */
+    public ModifiedItemClickRule() {}
+
     @Override
     public boolean matches(InteractionContext ctx) {
         return StackGestures.modifiedItemClick(

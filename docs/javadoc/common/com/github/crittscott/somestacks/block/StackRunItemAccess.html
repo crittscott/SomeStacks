@@ -157,6 +157,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Positions visible to automation, numbered from the bottom block upward. Below the height
  limit this includes one block of headroom; insertion still decides whether growth is
  currently possible.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the number of positions automation may address</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -164,6 +168,13 @@ loadScripts(document, 'script');</script>
 <h3>getSlot</h3>
 <div class="member-signature"><span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">getSlot</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block">The current stack in a run position, or empty for headroom or an invalid position.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the run position, numbered from the bottom block upward</dd>
+<dt>Returns:</dt>
+<dd>the live stack at that position, not to be modified; empty for headroom or an invalid
+     position</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -174,6 +185,14 @@ loadScripts(document, 'script');</script>
  boolean&nbsp;simulate)</span></div>
 <div class="block">Returns how many items the named advertised position accepts. When <code>simulate</code> is true,
  reports the same answer without changing the run or growing it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the advertised run position to insert at, numbered from the bottom block upward</dd>
+<dd><code>stack</code> - the offered stack; it is not modified</dd>
+<dd><code>simulate</code> - whether to report the result without changing the run</dd>
+<dt>Returns:</dt>
+<dd>how many items of <code>stack</code> were, or would be, taken</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -185,6 +204,14 @@ loadScripts(document, 'script');</script>
 <div class="block">Extracts up to <code>amount</code> from the named current position, or only reports the result
  when <code>simulate</code> is true. Structural runs perform their normal gravity or backfill on a
  committed extraction.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the run position to extract from, numbered from the bottom block upward</dd>
+<dd><code>amount</code> - the maximum number of items to take</dd>
+<dd><code>simulate</code> - whether to report the result without changing the run</dd>
+<dt>Returns:</dt>
+<dd>the items taken, or that would be taken; empty when nothing can be extracted</dd>
+</dl>
 </section>
 </li>
 <li>

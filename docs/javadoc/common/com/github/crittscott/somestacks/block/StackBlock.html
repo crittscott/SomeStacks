@@ -128,13 +128,20 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.world.level.block.state.properties.EnumProperty<wbr>&lt;net.minecraft.core.Direction&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#HORIZONTAL_FACING" class="member-name-link">HORIZONTAL_FACING</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The layout rotation of the Singles and Storage Stack blocks, which add it to their state
+ definition.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.world.level.block.state.properties.IntegerProperty</code></div>
 <div class="col-second odd-row-color"><code><a href="#LIGHT_LEVEL" class="member-name-link">LIGHT_LEVEL</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The light level the block emits, derived from the items it holds.</div>
+</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.world.level.block.state.properties.BooleanProperty</code></div>
 <div class="col-second even-row-color"><code><a href="#WATERLOGGED" class="member-name-link">WATERLOGGED</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Whether the block is waterlogged; every stack type can hold water.</div>
+</div>
 </div>
 <div class="inherited-list">
 <h3 id="fields-inherited-from-class-net.minecraft.world.level.block.Block">Fields inherited from class&nbsp;net.minecraft.world.level.block.Block</h3>
@@ -158,7 +165,9 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>protected </code></div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.minecraft.world.level.block.state.BlockBehaviour.Properties)" class="member-name-link">StackBlock</a><wbr>(net.minecraft.world.level.block.state.BlockBehaviour.Properties&nbsp;properties)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates a stack block whose default state is unlit and not waterlogged.</div>
+</div>
 </div>
 </section>
 </li>
@@ -279,18 +288,22 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <section class="detail" id="LIGHT_LEVEL">
 <h3>LIGHT_LEVEL</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.properties.IntegerProperty</span>&nbsp;<span class="element-name">LIGHT_LEVEL</span></div>
+<div class="block">The light level the block emits, derived from the items it holds.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="WATERLOGGED">
 <h3>WATERLOGGED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.properties.BooleanProperty</span>&nbsp;<span class="element-name">WATERLOGGED</span></div>
+<div class="block">Whether the block is waterlogged; every stack type can hold water.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="HORIZONTAL_FACING">
 <h3>HORIZONTAL_FACING</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.properties.EnumProperty&lt;net.minecraft.core.Direction&gt;</span>&nbsp;<span class="element-name">HORIZONTAL_FACING</span></div>
+<div class="block">The layout rotation of the Singles and Storage Stack blocks, which add it to their state
+ definition.</div>
 </section>
 </li>
 </ul>
@@ -305,6 +318,11 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <section class="detail" id="&lt;init&gt;(net.minecraft.world.level.block.state.BlockBehaviour.Properties)">
 <h3>StackBlock</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="element-name">StackBlock</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockBehaviour.Properties&nbsp;properties)</span></div>
+<div class="block">Creates a stack block whose default state is unlit and not waterlogged.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>properties</code> - the block properties, from one of this class's property factories</dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -320,6 +338,10 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <h3>barProperties</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockBehaviour.Properties</span>&nbsp;<span class="element-name">barProperties</span>()</div>
 <div class="block">Shared properties for the Bar Stack's dynamic occupied shape.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a new properties builder for the Bar Stack block</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -327,6 +349,10 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <h3>singlesProperties</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockBehaviour.Properties</span>&nbsp;<span class="element-name">singlesProperties</span>()</div>
 <div class="block">Shared properties for the Singles Stack's dynamic occupied shape.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a new properties builder for the Singles Stack block</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -334,6 +360,10 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <h3>storageProperties</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockBehaviour.Properties</span>&nbsp;<span class="element-name">storageProperties</span>()</div>
 <div class="block">Shared properties for the Storage Stack's full-block shape.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a new properties builder for the Storage Stack block</dd>
+</dl>
 </section>
 </li>
 <li>

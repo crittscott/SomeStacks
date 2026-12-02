@@ -164,6 +164,10 @@ loadScripts(document, 'script');</script>
 <h3>getSlots</h3>
 <div class="member-signature"><span class="return-type">int</span>&nbsp;<span class="element-name">getSlots</span>()</div>
 <div class="block">The number of slots, indexed <code>[0, getSlots())</code>.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the slot count</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -172,6 +176,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="annotations">@Nonnull
 </span><span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">getStackInSlot</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block">The stack in <code>slot</code>, or <code>ItemStack.EMPTY</code> if the slot is empty; never null.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index, in <code>[0, getSlots())</code></dd>
+<dt>Returns:</dt>
+<dd>the stack held in the slot</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -186,6 +196,14 @@ loadScripts(document, 'script');</script>
  if all of it was — and never mutates <code>stack</code> itself, though it may store that instance,
  so callers must not mutate it afterward. When <code>simulate</code> is <code>true</code>, the slot is
  left unchanged and only the would-be remainder is computed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index, in <code>[0, getSlots())</code></dd>
+<dd><code>stack</code> - the stack to insert</dd>
+<dd><code>simulate</code> - true to compute the result without changing the slot</dd>
+<dt>Returns:</dt>
+<dd>the part of <code>stack</code> not accepted, or <code>ItemStack.EMPTY</code> if all of it was</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -198,6 +216,14 @@ loadScripts(document, 'script');</script>
 <div class="block">Removes up to <code>amount</code> items from <code>slot</code> and returns the stack that was removed —
  <code>ItemStack.EMPTY</code> if the slot was empty. When <code>simulate</code> is <code>true</code>, the
  slot is left unchanged and only the would-be result is computed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index, in <code>[0, getSlots())</code></dd>
+<dd><code>amount</code> - the most items to remove</dd>
+<dd><code>simulate</code> - true to compute the result without changing the slot</dd>
+<dt>Returns:</dt>
+<dd>the removed stack, or <code>ItemStack.EMPTY</code> if nothing was removed</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -205,6 +231,12 @@ loadScripts(document, 'script');</script>
 <h3>getSlotLimit</h3>
 <div class="member-signature"><span class="return-type">int</span>&nbsp;<span class="element-name">getSlotLimit</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block">The maximum stack size <code>slot</code> accepts, independent of the item's own max stack size.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index, in <code>[0, getSlots())</code></dd>
+<dt>Returns:</dt>
+<dd>the slot's capacity in items</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -214,6 +246,13 @@ loadScripts(document, 'script');</script>
  @Nonnull
  net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">Whether <code>stack</code> is allowed in <code>slot</code> at all, before any capacity check.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the slot index, in <code>[0, getSlots())</code></dd>
+<dd><code>stack</code> - the stack to test</dd>
+<dt>Returns:</dt>
+<dd>true when the slot admits the item</dd>
+</dl>
 </section>
 </li>
 </ul>

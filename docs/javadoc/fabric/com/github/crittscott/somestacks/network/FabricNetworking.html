@@ -160,6 +160,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">broadcast</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server,
  net.minecraft.network.protocol.common.custom.CustomPacketPayload&nbsp;packet)</span></div>
 <div class="block">Builds one vanilla packet for the payload and sends that same packet to every player.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>server</code> - the server whose players receive the packet</dd>
+<dd><code>packet</code> - a registered play payload</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -176,6 +181,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">send</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.network.protocol.common.custom.CustomPacketPayload&nbsp;packet)</span></div>
 <div class="block">Sends a registered play payload to one player.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player to send to</dd>
+<dd><code>packet</code> - a registered play payload</dd>
+</dl>
 </section>
 </li>
 </ul>

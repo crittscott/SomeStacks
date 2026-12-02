@@ -16,10 +16,15 @@ import net.minecraft.world.level.block.Blocks;
 
 /** Checks the Fabric edit policy when no protection query provider is installed. */
 public final class NoProtectionApiGameTests implements FabricGameTest {
+    /** Creates the holder Fabric instantiates from the {@code fabric-gametest} entrypoint. */
+    public NoProtectionApiGameTests() {}
+
     /**
      * To reproduce in-game without Common Protection API: place a stack against an ordinary block,
      * then modifier-click through empty grounded cells at their support. Both placement and
      * neighboring deposits work when destination block-use callbacks permit them.
+     *
+     * @param helper the GameTest helper running this check
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void placementAndAdjacentDepositsWorkWithoutProtectionApi(GameTestHelper helper) {

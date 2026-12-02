@@ -28,13 +28,21 @@ public final class InteractionRuleRegistry {
     /**
      * Runs the first matching main-hand air or held-item rule; returns that rule or null when none
      * claims it.
+     *
+     * @param ctx the air or held-item click; an offhand click matches no rule
+     * @return the rule that claimed and handled the click, or null when none did
      */
     @Nullable
     public static InteractionRule processAirRules(InteractionContext ctx) {
         return processFirstMatch(AIR_RULES, ctx);
     }
 
-    /** Runs the first matching main-hand block rule; returns the claimed rule or null. */
+    /**
+     * Runs the first matching main-hand block rule; returns the claimed rule or null.
+     *
+     * @param ctx the block click; an offhand click matches no rule
+     * @return the rule that claimed and handled the click, or null when none did
+     */
     @Nullable
     public static InteractionRule processBlockRules(InteractionContext ctx) {
         return processFirstMatch(BLOCK_RULES, ctx);

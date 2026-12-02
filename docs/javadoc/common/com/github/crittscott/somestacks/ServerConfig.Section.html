@@ -123,13 +123,21 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Enum Constant</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#COMPATIBILITY" class="member-name-link">COMPATIBILITY</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The <code>compatibility</code> table: refused mods and items.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#PILES" class="member-name-link">PILES</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The <code>piles</code> table: pile height.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#RENDER_GALLERY" class="member-name-link">RENDER_GALLERY</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The <code>render_gallery</code> table: the render gallery commands.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#STACKS" class="member-name-link">STACKS</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The <code>stacks</code> table: which stack types may be created.</div>
+</div>
 </div>
 </section>
 </li>
@@ -194,24 +202,28 @@ the order they are declared.</div>
 <section class="detail" id="PILES">
 <h3>PILES</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.Section.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Section</a></span>&nbsp;<span class="element-name">PILES</span></div>
+<div class="block">The <code>piles</code> table: pile height.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="STACKS">
 <h3>STACKS</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.Section.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Section</a></span>&nbsp;<span class="element-name">STACKS</span></div>
+<div class="block">The <code>stacks</code> table: which stack types may be created.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="COMPATIBILITY">
 <h3>COMPATIBILITY</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.Section.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Section</a></span>&nbsp;<span class="element-name">COMPATIBILITY</span></div>
+<div class="block">The <code>compatibility</code> table: refused mods and items.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="RENDER_GALLERY">
 <h3>RENDER_GALLERY</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.Section.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Section</a></span>&nbsp;<span class="element-name">RENDER_GALLERY</span></div>
+<div class="block">The <code>render_gallery</code> table: the render gallery commands.</div>
 </section>
 </li>
 </ul>
@@ -258,6 +270,10 @@ not permitted.)</div>
 <h3>comment</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">comment</span>()</div>
 <div class="block">Explanation lines written above the table.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the unmodifiable comment lines, in order</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -265,6 +281,10 @@ not permitted.)</div>
 <h3>key</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">key</span>()</div>
 <div class="block">The table name in the file.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the table name</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -272,6 +292,10 @@ not permitted.)</div>
 <h3>settings</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&gt;</span>&nbsp;<span class="element-name">settings</span>()</div>
 <div class="block">This table's settings, in file order.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the settings declared in this table</dd>
+</dl>
 </section>
 </li>
 </ul>
