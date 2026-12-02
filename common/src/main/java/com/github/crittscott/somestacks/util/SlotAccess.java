@@ -9,13 +9,20 @@ import javax.annotation.Nonnull;
  * reads. Mutations belong to StackItemStorage; loader-native automation adapts whole runs.
  */
 public interface SlotAccess {
-    /** The number of slots, indexed {@code [0, getSlots())}. */
+    /**
+     * The number of slots, indexed {@code [0, getSlots())}.
+     *
+     * @return the slot count
+     */
     int getSlots();
 
     /**
      * The stack in {@code slot}, or {@link ItemStack#EMPTY} if the slot is empty; never null. This
      * is the live stored stack, not a copy: changing it bypasses change notification, so callers
      * must not modify it and must copy it before keeping or editing it.
+     *
+     * @param slot the slot index, in {@code [0, getSlots())}
+     * @return the live stored stack, or {@link ItemStack#EMPTY}
      */
     @Nonnull
     ItemStack getStackInSlot(int slot);

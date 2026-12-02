@@ -25,6 +25,13 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 @Mod(SomeStacksCommon.MODID)
 public class SomeStacksNeoForge {
 
+    /**
+     * Installs the platform services and server config, and registers the content and listeners
+     * described in the class comment; the client setup is added only on a physical client.
+     *
+     * @param modBus this mod's event bus
+     * @param container this mod's container, which receives the server config
+     */
     public SomeStacksNeoForge(IEventBus modBus, ModContainer container) {
         PlatformServices.install(new NeoForgePlatformServices());
         NeoForgeServerConfig config = NeoForgeServerConfig.INSTANCE;

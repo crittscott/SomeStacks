@@ -109,10 +109,14 @@ built from <code>ServerConfig</code>'s declaration of sections and settings.</di
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final <a href="NeoForgeServerConfig.html" title="class in com.github.crittscott.somestacks">NeoForgeServerConfig</a></code></div>
 <div class="col-second even-row-color"><code><a href="#INSTANCE" class="member-name-link">INSTANCE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The one backend, whose spec the mod registers as its server config.</div>
+</div>
 <div class="col-first odd-row-color"><code>final net.neoforged.neoforge.common.ModConfigSpec</code></div>
 <div class="col-second odd-row-color"><code><a href="#spec" class="member-name-link">spec</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The server config spec, one value for every shared setting, grouped by section.</div>
+</div>
 </div>
 </section>
 </li>
@@ -142,7 +146,9 @@ built from <code>ServerConfig</code>'s declaration of sections and settings.</di
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#path()" class="member-name-link">path</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The file of the loaded server config.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>com.github.crittscott.somestacks.ServerConfig.Settings</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#reload()" class="member-name-link">reload</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -179,6 +185,7 @@ stopped server.</div>
 <h3>INSTANCE</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="NeoForgeServerConfig.html" title="class in com.github.crittscott.somestacks">NeoForgeServerConfig</a></span>&nbsp;<span class="element-name">INSTANCE</span></div>
+<div class="block">The one backend, whose spec the mod registers as its server config.</div>
 </div>
 </section>
 </li>
@@ -187,6 +194,7 @@ stopped server.</div>
 <h3>spec</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">net.neoforged.neoforge.common.ModConfigSpec</span>&nbsp;<span class="element-name">spec</span></div>
+<div class="block">The server config spec, one value for every shared setting, grouped by section.</div>
 </div>
 </section>
 </li>
@@ -218,6 +226,10 @@ stopped server.</div>
 <div class="block">Mod-bus listener for the loader loading this spec's file. Records the loaded config and,
 while a server is running with this backend installed, reapplies the policy and resyncs
 clients on the server thread.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - the loading event, for any of the mod's configs</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -229,6 +241,10 @@ clients on the server thread.</div>
 <div class="block">Mod-bus listener for an edit to this spec's file. Records the reloaded config and, while a
 server is running with this backend installed, reapplies the policy and resyncs clients on
 the server thread.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - the reloading event, for any of the mod's configs</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -237,6 +253,11 @@ the server thread.</div>
 <h3>path</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name">path</span>()</div>
+<div class="block">The file of the loaded server config.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the config file's full path</dd>
+</dl>
 </div>
 </section>
 </li>

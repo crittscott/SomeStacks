@@ -101,6 +101,7 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public static enum </span><span class="element-name type-name-label">ClientRenderCommandSyntax.Action</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Enum.html" title="class or interface in java.lang" class="external-link">Enum</a>&lt;<a href="ClientRenderCommandSyntax.Action.html" title="enum class in com.github.crittscott.somestacks.command">ClientRenderCommandSyntax.Action</a>&gt;</span></div>
+<div class="block">Which command form ran; each executable node of the tree maps to one action.</div>
 </div>
 </section>
 <section class="summary">
@@ -123,23 +124,41 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Enum Constant</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#ITEM_DEFAULT" class="member-name-link">ITEM_DEFAULT</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block"><code>item &lt;item&gt; &lt;mode&gt;</code>: set the mode with the default scale and no offset.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#ITEM_SCALE" class="member-name-link">ITEM_SCALE</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block"><code>item &lt;item&gt; &lt;mode&gt; &lt;scale&gt;</code>: set the mode and scale with no offset.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#ITEM_XY" class="member-name-link">ITEM_XY</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block"><code>item &lt;item&gt; &lt;mode&gt; &lt;scale&gt; &lt;x&gt; &lt;y&gt;</code>: set mode, scale, and an x/y offset.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#ITEM_XYZ" class="member-name-link">ITEM_XYZ</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block"><code>item &lt;item&gt; &lt;mode&gt; &lt;scale&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt;</code>: set mode, scale, and a full offset.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#RESET" class="member-name-link">RESET</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block"><code>item &lt;item&gt; reset</code>: remove the user's override for the item.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#WRITE_ALL" class="member-name-link">WRITE_ALL</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block"><code>write all</code>: dump every installed namespace the server has not disabled.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#WRITE_CHANGED" class="member-name-link">WRITE_CHANGED</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block"><code>write changed</code>: save the user override layer to its file.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#WRITE_LIST" class="member-name-link">WRITE_LIST</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block"><code>write list</code>: dump the usable namespaces in the server's gallery mod list.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#WRITE_NAMESPACE" class="member-name-link">WRITE_NAMESPACE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block"><code>write &lt;modid&gt;</code>: dump one namespace.</div>
+</div>
 </div>
 </section>
 </li>
@@ -190,6 +209,7 @@ the order they are declared.</div>
 <h3>ITEM_DEFAULT</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ClientRenderCommandSyntax.Action.html" title="enum class in com.github.crittscott.somestacks.command">ClientRenderCommandSyntax.Action</a></span>&nbsp;<span class="element-name">ITEM_DEFAULT</span></div>
+<div class="block"><code>item &lt;item&gt; &lt;mode&gt;</code>: set the mode with the default scale and no offset.</div>
 </div>
 </section>
 </li>
@@ -198,6 +218,7 @@ the order they are declared.</div>
 <h3>ITEM_SCALE</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ClientRenderCommandSyntax.Action.html" title="enum class in com.github.crittscott.somestacks.command">ClientRenderCommandSyntax.Action</a></span>&nbsp;<span class="element-name">ITEM_SCALE</span></div>
+<div class="block"><code>item &lt;item&gt; &lt;mode&gt; &lt;scale&gt;</code>: set the mode and scale with no offset.</div>
 </div>
 </section>
 </li>
@@ -206,6 +227,7 @@ the order they are declared.</div>
 <h3>ITEM_XY</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ClientRenderCommandSyntax.Action.html" title="enum class in com.github.crittscott.somestacks.command">ClientRenderCommandSyntax.Action</a></span>&nbsp;<span class="element-name">ITEM_XY</span></div>
+<div class="block"><code>item &lt;item&gt; &lt;mode&gt; &lt;scale&gt; &lt;x&gt; &lt;y&gt;</code>: set mode, scale, and an x/y offset.</div>
 </div>
 </section>
 </li>
@@ -214,6 +236,7 @@ the order they are declared.</div>
 <h3>ITEM_XYZ</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ClientRenderCommandSyntax.Action.html" title="enum class in com.github.crittscott.somestacks.command">ClientRenderCommandSyntax.Action</a></span>&nbsp;<span class="element-name">ITEM_XYZ</span></div>
+<div class="block"><code>item &lt;item&gt; &lt;mode&gt; &lt;scale&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt;</code>: set mode, scale, and a full offset.</div>
 </div>
 </section>
 </li>
@@ -222,6 +245,7 @@ the order they are declared.</div>
 <h3>RESET</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ClientRenderCommandSyntax.Action.html" title="enum class in com.github.crittscott.somestacks.command">ClientRenderCommandSyntax.Action</a></span>&nbsp;<span class="element-name">RESET</span></div>
+<div class="block"><code>item &lt;item&gt; reset</code>: remove the user's override for the item.</div>
 </div>
 </section>
 </li>
@@ -230,6 +254,7 @@ the order they are declared.</div>
 <h3>WRITE_CHANGED</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ClientRenderCommandSyntax.Action.html" title="enum class in com.github.crittscott.somestacks.command">ClientRenderCommandSyntax.Action</a></span>&nbsp;<span class="element-name">WRITE_CHANGED</span></div>
+<div class="block"><code>write changed</code>: save the user override layer to its file.</div>
 </div>
 </section>
 </li>
@@ -238,6 +263,7 @@ the order they are declared.</div>
 <h3>WRITE_ALL</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ClientRenderCommandSyntax.Action.html" title="enum class in com.github.crittscott.somestacks.command">ClientRenderCommandSyntax.Action</a></span>&nbsp;<span class="element-name">WRITE_ALL</span></div>
+<div class="block"><code>write all</code>: dump every installed namespace the server has not disabled.</div>
 </div>
 </section>
 </li>
@@ -246,6 +272,7 @@ the order they are declared.</div>
 <h3>WRITE_LIST</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ClientRenderCommandSyntax.Action.html" title="enum class in com.github.crittscott.somestacks.command">ClientRenderCommandSyntax.Action</a></span>&nbsp;<span class="element-name">WRITE_LIST</span></div>
+<div class="block"><code>write list</code>: dump the usable namespaces in the server's gallery mod list.</div>
 </div>
 </section>
 </li>
@@ -254,6 +281,7 @@ the order they are declared.</div>
 <h3>WRITE_NAMESPACE</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ClientRenderCommandSyntax.Action.html" title="enum class in com.github.crittscott.somestacks.command">ClientRenderCommandSyntax.Action</a></span>&nbsp;<span class="element-name">WRITE_NAMESPACE</span></div>
+<div class="block"><code>write &lt;modid&gt;</code>: dump one namespace.</div>
 </div>
 </section>
 </li>

@@ -155,7 +155,9 @@ write, and reload them without touching the player's files.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.resources.Identifier</code></div>
 <div class="col-second odd-row-color"><code><a href="#RELOAD_LISTENER_ID" class="member-name-link">RELOAD_LISTENER_ID</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The id each loader registers this client resource reload listener under.</div>
+</div>
 </div>
 </section>
 </li>
@@ -168,7 +170,9 @@ write, and reload them without touching the player's files.</div>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">ItemRenderOverrides</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates the reload listener each loader registers under <a href="#RELOAD_LISTENER_ID"><code>RELOAD_LISTENER_ID</code></a>.</div>
+</div>
 </div>
 </section>
 </li>
@@ -252,6 +256,7 @@ under <code>generated_overrides</code>, and reports the result to the player.</d
 <h3>RELOAD_LISTENER_ID</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.Identifier</span>&nbsp;<span class="element-name">RELOAD_LISTENER_ID</span></div>
+<div class="block">The id each loader registers this client resource reload listener under.</div>
 </div>
 </section>
 </li>
@@ -277,6 +282,7 @@ under <code>generated_overrides</code>, and reports the result to the player.</d
 <h3>ItemRenderOverrides</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">ItemRenderOverrides</span>()</div>
+<div class="block">Creates the reload listener each loader registers under <a href="#RELOAD_LISTENER_ID"><code>RELOAD_LISTENER_ID</code></a>.</div>
 </div>
 </section>
 </li>
@@ -309,6 +315,10 @@ under <code>generated_overrides</code>, and reports the result to the player.</d
 <div class="block">The namespaces represented in the item registry, in id order. Client resource reloads run
 after item registration, so a bundled override file outside this set covers nothing the
 client can render, and a dump of a namespace outside it has nothing to write.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a new sorted set of the namespaces of all registered items</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -333,6 +343,11 @@ client can render, and a dump of a namespace outside it has nothing to write.</d
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">putUser</span><wbr><span class="parameters">(net.minecraft.resources.Identifier&nbsp;itemId,
  <a href="../renderconfig/ItemRenderConfig.html" title="class in com.github.crittscott.somestacks.renderconfig">ItemRenderConfig</a>&nbsp;config)</span></div>
 <div class="block">Changes one in-memory user override; <a href="#writeUserFile()"><code>writeUserFile()</code></a> persists the layer.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>itemId</code> - the item whose override is set</dd>
+<dd><code>config</code> - the override; its null fields fall back as <a href="#resolve(net.minecraft.world.item.ItemStack)"><code>resolve(ItemStack)</code></a> describes</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -342,6 +357,10 @@ client can render, and a dump of a namespace outside it has nothing to write.</d
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">removeUser</span><wbr><span class="parameters">(net.minecraft.resources.Identifier&nbsp;itemId)</span></div>
 <div class="block">Removes one in-memory user override; <a href="#writeUserFile()"><code>writeUserFile()</code></a> persists the layer.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>itemId</code> - the item whose override is reset</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -355,6 +374,8 @@ client can render, and a dump of a namespace outside it has nothing to write.</d
 owns the presentation: only a missing mode is measured, because scale and offset mean
 different things from one mode to the next; missing scale and offset take plain defaults.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack to render; the result is cached per item</dd>
 <dt>Returns:</dt>
 <dd>the complete profile, or null for an empty stack.</dd>
 </dl>
@@ -373,6 +394,10 @@ unless this session set or reset that item.
 
 <p>A file that could not be read is read again first, and is not written while it stays
 unreadable, so a typo in a hand-edited file never costs the player its contents.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>whether the file was written, with the message to show the player</dd>
+</dl>
 </div>
 </section>
 </li>

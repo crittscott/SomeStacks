@@ -37,9 +37,14 @@ import java.util.Objects;
 
 /** Fabric-native transaction behavior exercised through the complete Transfer API storage. */
 public final class FabricTransferGameTests {
+    /** Creates the test holder; Fabric instantiates it from its fabric-gametest entrypoint. */
+    public FabricTransferGameTests() {}
+
     /**
      * No in-game reproduction applies: Fabric automation stages an insertion without publishing it
      * to the block entity, then publishes the complete edit when the transaction commits.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void stagedInsertionIsInvisibleUntilCommit(GameTestHelper helper) {
@@ -66,6 +71,8 @@ public final class FabricTransferGameTests {
     /**
      * No in-game reproduction applies: this verifies whole-storage Fabric transactions, including
      * nested rollback, commit all mutations together or leave the run unchanged.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void wholeStorageInsertExtractAndNestedRollbackAreAtomic(GameTestHelper helper) {
@@ -115,6 +122,8 @@ public final class FabricTransferGameTests {
     /**
      * To reproduce in-game: connect Fabric Transfer API automation between a chest and a SomeStacks
      * run; moving an item removes it from the chest and inserts it into the run.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void storageUtilMovesItemsFromChestIntoRun(GameTestHelper helper) {
@@ -153,6 +162,8 @@ public final class FabricTransferGameTests {
     /**
      * No in-game reproduction applies: this verifies one Fabric transaction cannot stage structural
      * extraction from two run positions whose simultaneous gravity updates would conflict.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void transactionAllowsOnlyOneStructuralExtractionPosition(GameTestHelper helper) {
@@ -187,6 +198,8 @@ public final class FabricTransferGameTests {
     /**
      * No in-game reproduction applies: repeated sided lookups and different blocks in a run must
      * observe the same staged contents, including nested rollback and outer abort.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void repeatedLookupsShareOneRunLedger(GameTestHelper helper) {
@@ -239,6 +252,8 @@ public final class FabricTransferGameTests {
     /**
      * To reproduce in-game: pump into the headroom of each stack type in water. A successful
      * transfer grows a waterlogged block; an aborted machine transfer leaves the water intact.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void headroomRollbackRestoresWaterAndCommitGrowsEachType(GameTestHelper helper) {
@@ -309,6 +324,8 @@ public final class FabricTransferGameTests {
     /**
      * To reproduce in-game: fill Singles and Bar columns through automation. One transfer can fill
      * supporting cells and then insert above them, including across the new block's seam.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void stagedSupportFillsCellsAndHeadroomBottomUp(GameTestHelper helper) {
@@ -336,6 +353,8 @@ public final class FabricTransferGameTests {
     /**
      * No in-game reproduction applies: aborting extraction preserves Singles rotations and Bar
      * positions; committing invokes the common gravity or backfill path exactly once.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void positionalExtractionRollsBackAndCommitsMovement(GameTestHelper helper) {
@@ -389,7 +408,11 @@ public final class FabricTransferGameTests {
         helper.succeed();
     }
 
-    /** No in-game reproduction applies: one transaction can replace a Storage slot's identity. */
+    /**
+     * No in-game reproduction applies: one transaction can replace a Storage slot's identity.
+     *
+     * @param helper the GameTest helper running this test
+     */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void storageSlotReplacementUsesStagedCapacity(GameTestHelper helper) {
         StorageStackBE base = placeStorage(helper, ORIGIN);
@@ -415,6 +438,8 @@ public final class FabricTransferGameTests {
     /**
      * To reproduce in-game: point a hopper holding sticks into a Bar Stack. Nothing moves and the
      * stack stays empty; a hopper holding an ingot fills the first bottom position.
+     *
+     * @param helper the GameTest helper running this test
      */
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void refusedResourceIsTurnedAwayBeforeAnyPosition(GameTestHelper helper) {

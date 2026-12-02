@@ -40,6 +40,8 @@ public final class NeoForgeTransferGameTests {
     /**
      * No in-game reproduction applies: NeoForge automation stages an insertion without publishing
      * it to the block entity, then publishes the complete edit when the transaction commits.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void stagedInsertionIsInvisibleUntilCommit(GameTestHelper helper) {
         StorageStackBE blockEntity = placeStorage(helper, ORIGIN);
@@ -65,6 +67,8 @@ public final class NeoForgeTransferGameTests {
     /**
      * No in-game reproduction applies: this verifies whole-storage NeoForge transactions, including
      * nested rollback, commit all mutations together or leave the run unchanged.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void wholeStorageInsertExtractAndNestedRollbackAreAtomic(GameTestHelper helper) {
         StorageStackBE blockEntity = placeStorage(helper, ORIGIN);
@@ -113,6 +117,8 @@ public final class NeoForgeTransferGameTests {
      * No in-game reproduction applies: this verifies one NeoForge transaction cannot stage
      * structural extraction from two run positions whose simultaneous gravity updates would
      * conflict.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void transactionAllowsOnlyOneStructuralExtractionPosition(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
@@ -171,6 +177,8 @@ public final class NeoForgeTransferGameTests {
     /**
      * No in-game reproduction applies: repeated sided lookups and different blocks in a run must
      * observe the same staged contents, including nested rollback and outer abort.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void repeatedLookupsShareOneRunLedger(GameTestHelper helper) {
         StorageStackBE base = placeStorage(helper, ORIGIN);
@@ -218,6 +226,8 @@ public final class NeoForgeTransferGameTests {
     /**
      * To reproduce in-game: pump into the headroom of each stack type in water. A successful
      * transfer grows a waterlogged block; an aborted machine transfer leaves the water intact.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void headroomRollbackRestoresWaterAndCommitGrowsEachType(GameTestHelper helper) {
         StackBlockEntity[] bases = {
@@ -283,6 +293,8 @@ public final class NeoForgeTransferGameTests {
     /**
      * To reproduce in-game: fill Singles and Bar columns through automation. One transfer can fill
      * supporting cells and then insert above them, including across the new block's seam.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void stagedSupportFillsCellsAndHeadroomBottomUp(GameTestHelper helper) {
         StackBlockEntity[] bases = {placeSingles(helper, ORIGIN), placeBar(helper, ORIGIN.east(3))};
@@ -309,6 +321,8 @@ public final class NeoForgeTransferGameTests {
     /**
      * No in-game reproduction applies: aborting extraction preserves Singles rotations and Bar
      * positions; committing invokes the common gravity or backfill path exactly once.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void positionalExtractionRollsBackAndCommitsMovement(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
@@ -360,6 +374,8 @@ public final class NeoForgeTransferGameTests {
     /**
      * To reproduce in-game: deny [SomeStacks] placement in a claim and pump items into headroom.
      * The transfer accepts nothing, and neither a committed nor an aborted offer grows the run.
+     *
+     * @param helper the GameTest helper running this check
      */
     public static void placementVetoRefusesOfferBeforeCommit(GameTestHelper helper) {
         StorageStackBE base = placeStorage(helper, ORIGIN);
@@ -414,7 +430,11 @@ public final class NeoForgeTransferGameTests {
         helper.succeed();
     }
 
-    /** No in-game reproduction applies: one transaction can replace a Storage slot's identity. */
+    /**
+     * No in-game reproduction applies: one transaction can replace a Storage slot's identity.
+     *
+     * @param helper the GameTest helper running this check
+     */
     public static void storageSlotReplacementUsesStagedCapacity(GameTestHelper helper) {
         StorageStackBE base = placeStorage(helper, ORIGIN);
         base.getItems().insertItem(0, new ItemStack(Items.STONE, 64));

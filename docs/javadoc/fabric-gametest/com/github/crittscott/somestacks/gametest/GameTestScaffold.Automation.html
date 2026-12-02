@@ -102,12 +102,16 @@ loader. Insertion returns what was left over, and neither call changes the stack
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#extract(int,int,boolean)" class="member-name-link">extract</a><wbr>(int&nbsp;slot,
  int&nbsp;amount,
  boolean&nbsp;simulate)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Extracts up to <code>amount</code> items from <code>slot</code>.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>net.minecraft.world.item.ItemStack</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#insert(int,net.minecraft.world.item.ItemStack,boolean)" class="member-name-link">insert</a><wbr>(int&nbsp;slot,
  net.minecraft.world.item.ItemStack&nbsp;stack,
  boolean&nbsp;simulate)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Inserts <code>stack</code> into <code>slot</code>.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default net.minecraft.world.item.ItemStack</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#insertWalking(net.minecraft.world.item.ItemStack)" class="member-name-link">insertWalking</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
@@ -116,10 +120,14 @@ with room does, and returns what no slot took.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#slots()" class="member-name-link">slots</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the number of slots automation sees.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>net.minecraft.world.item.ItemStack</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#stackAt(int)" class="member-name-link">stackAt</a><wbr>(int&nbsp;slot)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Reads the stack automation sees in <code>slot</code>.</div>
+</div>
 </div>
 </div>
 </div>
@@ -141,6 +149,15 @@ with room does, and returns what no slot took.</div>
 <div class="member-signature"><span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">extract</span><wbr><span class="parameters">(int&nbsp;slot,
  int&nbsp;amount,
  boolean&nbsp;simulate)</span></div>
+<div class="block">Extracts up to <code>amount</code> items from <code>slot</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the automation slot to extract from</dd>
+<dd><code>amount</code> - the most items to extract</dd>
+<dd><code>simulate</code> - true to report the result without changing the block</dd>
+<dt>Returns:</dt>
+<dd>the items extracted, or an empty stack when none could be</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -151,6 +168,15 @@ with room does, and returns what no slot took.</div>
 <div class="member-signature"><span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">insert</span><wbr><span class="parameters">(int&nbsp;slot,
  net.minecraft.world.item.ItemStack&nbsp;stack,
  boolean&nbsp;simulate)</span></div>
+<div class="block">Inserts <code>stack</code> into <code>slot</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the automation slot to insert into</dd>
+<dd><code>stack</code> - the items offered; not changed</dd>
+<dd><code>simulate</code> - true to report the result without changing the block</dd>
+<dt>Returns:</dt>
+<dd>what the slot did not take, empty when it took everything</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -161,6 +187,12 @@ with room does, and returns what no slot took.</div>
 <div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">insertWalking</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">Commits <code>stack</code> slot by slot from slot 0 upward, as a hopper filling the first slot
 with room does, and returns what no slot took.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the items offered; not changed</dd>
+<dt>Returns:</dt>
+<dd>what no slot took, empty when everything was inserted</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -169,6 +201,11 @@ with room does, and returns what no slot took.</div>
 <h3>slots</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type">int</span>&nbsp;<span class="element-name">slots</span>()</div>
+<div class="block">Returns the number of slots automation sees.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the number of slots automation sees</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -177,6 +214,13 @@ with room does, and returns what no slot took.</div>
 <h3>stackAt</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">stackAt</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
+<div class="block">Reads the stack automation sees in <code>slot</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the automation slot to read</dd>
+<dt>Returns:</dt>
+<dd>the stack in that slot, empty when the slot holds nothing</dd>
+</dl>
 </div>
 </section>
 </li>

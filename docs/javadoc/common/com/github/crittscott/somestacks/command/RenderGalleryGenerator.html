@@ -168,6 +168,16 @@ is one column, filled a stack at a time along a row running north; a namespace g
 one group per mod, and a gallery of hand-picked items passes a single group. The gallery is
 built over the following ticks; <code>onComplete</code> runs on the server thread once the last
 stack is placed, and not at all if the player disconnects first.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the requesting player; the gallery starts one block east of them, in their
+    level</dd>
+<dd><code>kind</code> - what kind of stack the gallery is built from</dd>
+<dd><code>groups</code> - the items of each column, in placement order</dd>
+<dd><code>onComplete</code> - receives the placement totals when the gallery is finished</dd>
+<dt>Returns:</dt>
+<dd>the planned stack and item counts</dd>
+</dl>
 </div>
 </section>
 </li>

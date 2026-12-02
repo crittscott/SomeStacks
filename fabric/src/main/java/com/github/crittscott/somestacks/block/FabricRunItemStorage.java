@@ -32,6 +32,11 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
     private final List<RunSlot> slotViews = new ArrayList<>();
     private final RunTransferLedger changes = new RunTransferLedger();
 
+    /**
+     * Creates the Transfer API view of the run {@code blockEntity} belongs to.
+     *
+     * @param blockEntity the stack block entity the view is reached through
+     */
     public FabricRunItemStorage(StackBlockEntity blockEntity) {
         this.blockEntity = blockEntity;
     }

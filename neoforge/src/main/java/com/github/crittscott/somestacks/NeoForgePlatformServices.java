@@ -14,6 +14,9 @@ import java.nio.file.Path;
 public final class NeoForgePlatformServices implements PlatformServices.Backend {
     private final NeoForgeEditAuthority editAuthority = new NeoForgeEditAuthority();
 
+    /** Creates the services with a fresh edit authority; the NeoForge entry point installs them. */
+    public NeoForgePlatformServices() {}
+
     @Override
     public void broadcastConfig(MinecraftServer server, ConfigSyncPkt packet) {
         // SERVER config loading and reload events already deliver policy through NeoForge.

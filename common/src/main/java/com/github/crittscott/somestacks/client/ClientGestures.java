@@ -21,8 +21,11 @@ import javax.annotation.Nullable;
 public final class ClientGestures {
     private ClientGestures() {}
 
+    /** Translation key naming the key mapping that is the stack-mode modifier. */
     public static final String STACK_MODE_KEY_TRANSLATION_KEY =
             "key." + SomeStacksCommon.MODID + ".stack_mode";
+
+    /** Id of the controls-screen category holding this mod's key mapping. */
     public static final Identifier KEY_CATEGORY_ID =
             Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "main");
 
@@ -31,7 +34,12 @@ public final class ClientGestures {
     private static boolean lastSentModifier;
     @Nullable private static Consumer<CustomPacketPayload> sender;
 
-    /** Replaces the loader sender and returns its predecessor; null detaches the sender. */
+    /**
+     * Replaces the loader sender and returns its predecessor; null detaches the sender.
+     *
+     * @param sender the sender of gesture-state packets to the server, or null to detach it
+     * @return the sender installed before, or null when there was none
+     */
     @Nullable
     public static Consumer<CustomPacketPayload> setSender(
             @Nullable Consumer<CustomPacketPayload> sender) {
@@ -40,6 +48,11 @@ public final class ClientGestures {
         return previous;
     }
 
+    /**
+     * The placement mode selected on this client.
+     *
+     * @return the selected mode
+     */
     public static StackMode currentMode() {
         return stackMode;
     }
@@ -55,6 +68,11 @@ public final class ClientGestures {
         } while (!isSelectable(stackMode));
     }
 
+    /**
+     * Shows the selected mode in the action bar.
+     *
+     * @param player the local player to show it to
+     */
     public static void displayModeMessage(Player player) {
         Component modeComponent = Component.translatable(stackMode.getTranslationKey());
         player.sendOverlayMessage(
@@ -82,6 +100,8 @@ public final class ClientGestures {
     /**
      * Sends only state that changed since the last interaction on this connection, through the
      * sender the loader's client initializer installed.
+     *
+     * @param modifierDown whether the stack-mode modifier key is held
      */
     // Each loader's client networking setup installs the sender before any use packet can be sent.
     @SuppressWarnings("NullAway")
@@ -99,7 +119,16 @@ public final class ClientGestures {
         lastSentMode = null;
     }
 
-    /** Recognizes client intent and performs the client-owned air-cycle action. */
+    /**
+     * Recognizes client intent and performs the client-owned air-cycle action.
+     *
+     * @param player the clicking player, whose main-hand item and sneaking are read
+     * @param hand the hand the click is for; only the main hand forms a gesture
+     * @param clicked the type of stack block under the crosshair, or null for any other target
+     * @param hittingBlock whether the crosshair is on a block
+     * @param modifier whether the stack-mode modifier key is held
+     * @return the recognized gesture; {@code NONE} when the click is not one
+     */
     public static StackGesture processClick(
             Player player,
             InteractionHand hand,
@@ -123,14 +152,25 @@ public final class ClientGestures {
         return gesture;
     }
 
-    /** Whether an input is the main-hand air click used for empty-hand placement-mode cycling. */
+    /**
+     * Whether an input is the main-hand air click used for empty-hand placement-mode cycling.
+     *
+     * @param player the clicking player
+     * @param hit the crosshair hit, or null when there is none
+     * @return whether the main hand is empty and the crosshair hit is a miss
+     */
     public static boolean isEmptyMainHandAirClick(Player player, @Nullable HitResult hit) {
         return player.getMainHandItem().isEmpty()
                 && hit != null
                 && hit.getType() == HitResult.Type.MISS;
     }
 
-    /** Classifies the loader's current crosshair hit without consulting the client singleton. */
+    /**
+     * Classifies the loader's current crosshair hit without consulting the client singleton.
+     *
+     * @param hit the crosshair hit, or null when there is none
+     * @return whether the hit is on a block
+     */
     public static boolean isHittingBlock(@Nullable HitResult hit) {
         return hit != null && hit.getType() == HitResult.Type.BLOCK;
     }

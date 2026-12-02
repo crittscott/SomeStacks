@@ -113,6 +113,10 @@ public final class BarCubeIdx {
     /**
      * The block-local positions whose bars can hold up {@code index}: overlapping positions in the
      * layer beneath, which for the bottom layer is the top layer of the Bar Stack below.
+     *
+     * @param index a block-local slot index, from zero to {@link #CELLS} exclusively
+     * @return the supporting slot indexes, as block-local indexes in the layer beneath (top-layer
+     *     indexes for a bottom-layer {@code index}); a shared array that callers must not modify
      */
     public static int[] supportersOf(int index) {
         return SUPPORTERS[index];
@@ -122,6 +126,11 @@ public final class BarCubeIdx {
      * Whether a prospective Bar Stack could support a bar at {@code index}. Since all of its slots
      * are still empty, only the bottom layer can be supported. It is grounded when there is no Bar
      * Stack below; otherwise its footprint must overlap {@code seamBelow}.
+     *
+     * @param index a block-local slot index
+     * @param seamBelow the top-layer occupancy of the Bar Stack below, indexed within the layer, or
+     *     null when there is no Bar Stack below
+     * @return whether a bar placed at {@code index} in an empty Bar Stack would be supported
      */
     public static boolean freshBlockSupports(int index, @Nullable boolean[] seamBelow) {
         return isGrounded(index, slot -> false, seamBelow);
@@ -143,18 +152,42 @@ public final class BarCubeIdx {
      * Whether a bar has support. Layers above the bottom consult the layer beneath them in the same
      * block. The bottom layer consults {@code seamBelow}, the top-layer occupancy of the Bar Stack
      * underneath. A null seam means there is no Bar Stack below, so the bottom layer is grounded.
+     *
+     * @param index a block-local slot index
+     * @param handler the block's local slots, whose non-empty slots count as occupied
+     * @param seamBelow the top-layer occupancy of the Bar Stack below, indexed within the layer, or
+     *     null when there is no Bar Stack below
+     * @return whether a bar at {@code index} is supported
      */
     public static boolean isGrounded(int index, SlotAccess handler, @Nullable boolean[] seamBelow) {
         return isGrounded(index, slot -> !handler.getStackInSlot(slot).isEmpty(), seamBelow);
     }
 
-    /** Evaluates live or proposed local occupancy using the same seam rule. */
+    /**
+     * Evaluates live or proposed local occupancy using the same seam rule.
+     *
+     * @param index a block-local slot index
+     * @param occupied whether a block-local slot index holds a bar
+     * @param seamBelow the top-layer occupancy of the Bar Stack below, indexed within the layer, or
+     *     null when there is no Bar Stack below
+     * @return whether a bar at {@code index} is supported
+     */
     public static boolean isGrounded(
             int index, IntPredicate occupied, @Nullable boolean[] seamBelow) {
         return isSupported(index, occupied, seamBelow == null ? null : slot -> seamBelow[slot]);
     }
 
-    /** Footprint support from local slots and the lower block's top layer. */
+    /**
+     * Footprint support from local slots and the lower block's top layer.
+     *
+     * @param index a block-local slot index
+     * @param occupied whether a block-local slot index holds a bar; consulted above the bottom
+     *     layer
+     * @param seamBelow whether a within-layer index of the lower block's top layer holds a bar, or
+     *     null when there is no Bar Stack below
+     * @return whether any supporter of {@code index} is occupied, or true for a bottom-layer index
+     *     with no Bar Stack below
+     */
     // seamBelow is read only for a bottom-layer index, for which a null seam has already returned
     // true.
     @SuppressWarnings("NullAway")
@@ -173,6 +206,10 @@ public final class BarCubeIdx {
      * Whether the top layer beneath a block overlaps the footprint of {@code index}. Layer 7 runs
      * north-south and layer 0 east-west, so the alternating pattern continues across a block
      * boundary and uses the same footprint test as support within a block.
+     *
+     * @param index a slot index; only its position within its layer is used
+     * @param seamBelow the top-layer occupancy of the block beneath, indexed within the layer
+     * @return whether an occupied seam position overlaps {@code index}; false for a null seam
      */
     public static boolean seamSupports(int index, boolean[] seamBelow) {
         if (seamBelow == null) {
@@ -181,18 +218,32 @@ public final class BarCubeIdx {
         return isSupported(index % LAYER_SIZE, slot -> false, slot -> seamBelow[slot]);
     }
 
-    /** Returns the block-local collision shape of one bar slot. */
+    /**
+     * Returns the block-local collision shape of one bar slot.
+     *
+     * @param index a block-local slot index
+     * @return the cached shape of the bar at {@code index}
+     */
     public static VoxelShape shapeFor(int index) {
         return LOCAL_SHAPES[index];
     }
 
-    /** Returns the cached block-local bounds used by collision, targeting, and rendering. */
+    /**
+     * Returns the cached block-local bounds used by collision, targeting, and rendering.
+     *
+     * @param index a block-local slot index
+     * @return the bar's bounds in block units, from 0 to 1
+     */
     public static AABB localBox(int index) {
         return LOCAL_BOXES[index];
     }
 
     /**
      * Converts a slot index to its within-layer X and Z indexes and its bottom-based layer index.
+     *
+     * @param idx a block-local slot index
+     * @return a new array of {@code {x, y, z}}: the within-layer X index, the layer, and the
+     *     within-layer Z index
      */
     public static int[] xyzFromIndex(int idx) {
         int y = idx / LAYER_SIZE;
@@ -205,7 +256,12 @@ public final class BarCubeIdx {
         return new int[] {x, y, z};
     }
 
-    /** Returns the bar's Z span in model pixels for layer {@code y}. */
+    /**
+     * Returns the bar's Z span in model pixels for layer {@code y}.
+     *
+     * @param y the layer index, from the bottom
+     * @return the Z span in model pixels
+     */
     public static double barDepth(int y) {
         return isEWLayer(y) ? EW_DEPTH : NS_DEPTH;
     }
@@ -213,17 +269,29 @@ public final class BarCubeIdx {
     /**
      * Returns a bar's constant Y span in model pixels; {@code y} keeps all span helpers
      * layer-indexed.
+     *
+     * @param y the layer index, from the bottom; it does not affect the result
+     * @return the Y span in model pixels
      */
     public static double barHeight(int y) {
         return BAR_HEIGHT;
     }
 
-    /** Returns the bar's X span in model pixels for layer {@code y}. */
+    /**
+     * Returns the bar's X span in model pixels for layer {@code y}.
+     *
+     * @param y the layer index, from the bottom
+     * @return the X span in model pixels
+     */
     public static double barWidth(int y) {
         return isEWLayer(y) ? EW_WIDTH : NS_WIDTH;
     }
 
-    /** Returns an empty seam used to continue a support cascade after a Bar Stack is removed. */
+    /**
+     * Returns an empty seam used to continue a support cascade after a Bar Stack is removed.
+     *
+     * @return a new all-false top-layer occupancy array
+     */
     public static boolean[] emptySeam() {
         return new boolean[LAYER_SIZE];
     }
@@ -231,12 +299,20 @@ public final class BarCubeIdx {
     /**
      * Whether layer {@code y} lays its bars east-west, along X; the other layers lay them
      * north-south, along Z.
+     *
+     * @param y the layer index, from the bottom
+     * @return true for an east-west layer
      */
     public static boolean isEWLayer(int y) {
         return y % 2 == 0;
     }
 
-    /** Returns a snapshot of which slots in a block contain bars. */
+    /**
+     * Returns a snapshot of which slots in a block contain bars.
+     *
+     * @param handler a Bar Stack's local slots
+     * @return a new array, indexed by block-local slot, true where the slot is non-empty
+     */
     public static boolean[] occupancyOf(SlotAccess handler) {
         boolean[] occupancy = new boolean[BarStackBE.SLOTS];
         for (int i = 0; i < BarStackBE.SLOTS; i++) {
@@ -245,17 +321,34 @@ public final class BarCubeIdx {
         return occupancy;
     }
 
-    /** Returns a bar's X origin in model pixels from its within-layer X index and layer. */
+    /**
+     * Returns a bar's X origin in model pixels from its within-layer X index and layer.
+     *
+     * @param x the within-layer X index
+     * @param y the layer index, from the bottom
+     * @return the minimum X in model pixels
+     */
     public static double startPixelX(int x, int y) {
         return isEWLayer(y) ? EW_STARTS_X[x] : NS_STARTS_X[x];
     }
 
-    /** Returns a layer's Y origin in model pixels. */
+    /**
+     * Returns a layer's Y origin in model pixels.
+     *
+     * @param y the layer index, from the bottom
+     * @return the minimum Y in model pixels
+     */
     public static double startPixelY(int y) {
         return STARTS_Y[y];
     }
 
-    /** Returns a bar's Z origin in model pixels from its within-layer Z index and layer. */
+    /**
+     * Returns a bar's Z origin in model pixels from its within-layer Z index and layer.
+     *
+     * @param z the within-layer Z index
+     * @param y the layer index, from the bottom
+     * @return the minimum Z in model pixels
+     */
     public static double startPixelZ(int z, int y) {
         return isEWLayer(y) ? EW_STARTS_Z[z] : NS_STARTS_Z[z];
     }
@@ -264,6 +357,9 @@ public final class BarCubeIdx {
      * Returns the top layer's occupancy, which is the supporting seam for the Bar Stack above. The
      * snapshot lets a support cascade retain the seam after its source block has been emptied and
      * removed from the world.
+     *
+     * @param handler a Bar Stack's local slots
+     * @return a new array, indexed within the top layer, true where the slot is non-empty
      */
     public static boolean[] topLayerOccupancy(SlotAccess handler) {
         boolean[] occupancy = new boolean[LAYER_SIZE];

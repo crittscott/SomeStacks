@@ -160,13 +160,19 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>protected final <a href="../util/StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a></code></div>
 <div class="col-second even-row-color"><code><a href="#items" class="member-name-link">items</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">This block's fixed local storage; its mutations refresh comparator fill, run <a href="#onLocalContentsChanged(int)"><code>onLocalContentsChanged(int)</code></a>, and schedule or batch publication.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#TAG_DATA_VERSION" class="member-name-link">TAG_DATA_VERSION</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Saved and update-tag key holding the Minecraft data version the stack data was written with.</div>
+</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#TAG_ITEMS" class="member-name-link">TAG_ITEMS</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Saved and update-tag key holding this block's local inventory.</div>
+</div>
 </div>
 <div class="inherited-list">
 <h3 id="fields-inherited-from-class-net.minecraft.world.level.block.entity.BlockEntity">Fields inherited from class&nbsp;net.minecraft.world.level.block.entity.BlockEntity</h3>
@@ -257,7 +263,7 @@ none.</div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#dropContentsOnRemoval(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)" class="member-name-link">dropContentsOnRemoval</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;serverLevel,
  net.minecraft.core.BlockPos&nbsp;pos)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Bar overrides this to collect its contents and unsupported bars in one drop batch.</div>
+<div class="block">Drops this block's contents at <code>pos</code> as its entity is removed.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract net.minecraft.world.item.ItemStack</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#extractIntoHand(int,net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)" class="member-name-link">extractIntoHand</a><wbr>(int&nbsp;index,
@@ -379,7 +385,9 @@ nothing.</div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setRenderCache(java.lang.Object)" class="member-name-link">setRenderCache</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;cache)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Stores the client renderer's prepared presentation of this block's contents.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#slotLimit()" class="member-name-link">slotLimit</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -423,6 +431,7 @@ nothing.</div>
 <h3>TAG_ITEMS</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">TAG_ITEMS</span></div>
+<div class="block">Saved and update-tag key holding this block's local inventory.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -439,6 +448,7 @@ nothing.</div>
 <h3>TAG_DATA_VERSION</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">TAG_DATA_VERSION</span></div>
+<div class="block">Saved and update-tag key holding the Minecraft data version the stack data was written with.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -455,6 +465,7 @@ nothing.</div>
 <h3>items</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="../util/StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a></span>&nbsp;<span class="element-name">items</span></div>
+<div class="block">This block's fixed local storage; its mutations refresh comparator fill, run <a href="#onLocalContentsChanged(int)"><code>onLocalContentsChanged(int)</code></a>, and schedule or batch publication.</div>
 </div>
 </section>
 </li>
@@ -476,6 +487,13 @@ nothing.</div>
  int&nbsp;slots)</span></div>
 <div class="block">Creates fixed local storage whose mutations refresh fill, notify the subtype, and batch
 publication.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>type</code> - this entity's registered block entity type</dd>
+<dd><code>pos</code> - the block position this entity belongs to</dd>
+<dd><code>state</code> - the block state at <code>pos</code></dd>
+<dd><code>slots</code> - the number of local slots, fixed for the entity's lifetime</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -495,6 +513,12 @@ publication.</div>
 <div class="block">Admission for new player and automation inserts, including current namespace and type policy.
 Existing saved or internally relocated items bypass this check; it selects no slot and checks
 neither support nor growth authority.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack offered for insertion</dd>
+<dt>Returns:</dt>
+<dd>whether this stack type may store <code>stack</code> under current policy</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -504,6 +528,12 @@ neither support nor growth authority.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected abstract</span>&nbsp;<span class="return-type"><a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a></span>&nbsp;<span class="element-name">resolveRun</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;serverLevel)</span></div>
 <div class="block">Resolves the current server-side run without consulting the per-tick cache.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>serverLevel</code> - the server level this entity is attached to</dd>
+<dt>Returns:</dt>
+<dd>the run this block currently belongs to</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -513,6 +543,12 @@ neither support nor growth authority.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected abstract</span>&nbsp;<span class="return-type">net.minecraft.world.phys.AABB</span>&nbsp;<span class="element-name">cellBox</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block">The block-local box of the cell at <code>slot</code>, at this block's current layout.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - a local slot index, from zero to the local slot count exclusively</dd>
+<dt>Returns:</dt>
+<dd>the cell's box in block-local coordinates</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -523,6 +559,12 @@ neither support nor growth authority.</div>
 <div class="member-signature"><span class="modifiers">public abstract</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">acceptsDepositAlong</span><wbr><span class="parameters">(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</span></div>
 <div class="block">Whether a player's modified-item click on this block's top face along <code>ray</code> deposits
 here, rather than placing a new stack above.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>ray</code> - the player's view ray in world coordinates</dd>
+<dt>Returns:</dt>
+<dd>true to deposit into this block, false to place a new stack above</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -536,6 +578,10 @@ here, rather than placing a new stack above.</div>
 <div class="block">A player's deposit from <code>hand</code> into the cell or run <code>ray</code> targets, shrinking
 <code>hand</code> by what moved. Admission, support, and growth are this method's to check.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>ray</code> - the player's view ray in world coordinates, selecting the target cell</dd>
+<dd><code>hand</code> - the stack in the player's hand, shrunk by the amount deposited</dd>
+<dd><code>player</code> - the depositing player</dd>
 <dt>Returns:</dt>
 <dd>how many items moved</dd>
 </dl>
@@ -553,6 +599,10 @@ here, rather than placing a new stack above.</div>
 <code>hand</code>, taking only what that hand can hold. Structural cleanup is attributed to <code>
 player</code>.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the local slot index of the occupied cell to take from</dd>
+<dd><code>hand</code> - the stack the receiving hand currently holds, which limits what is taken</dd>
+<dd><code>player</code> - the extracting player</dd>
 <dt>Returns:</dt>
 <dd>what was taken, or an empty stack</dd>
 </dl>
@@ -567,6 +617,12 @@ player</code>.</div>
 <div class="block">The cell a deposit along <code>ray</code> fills: the last empty cell before the first occupied
 one, or the farthest cell the ray crosses when it meets nothing occupied; -1 when it crosses
 none.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>ray</code> - the player's view ray in world coordinates</dd>
+<dt>Returns:</dt>
+<dd>the local slot index to fill, or -1</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -576,6 +632,12 @@ none.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">extractionTarget</span><wbr><span class="parameters">(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</span></div>
 <div class="block">The occupied cell <code>ray</code> meets first, which extraction and item rotation act on, or -1.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>ray</code> - the player's view ray in world coordinates</dd>
+<dt>Returns:</dt>
+<dd>the local slot index of that cell, or -1 when the ray meets no occupied cell</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -586,6 +648,10 @@ none.</div>
 <div class="member-signature"><span class="annotations">@Nullable
 </span><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a></span>&nbsp;<span class="element-name">itemRun</span>()</div>
 <div class="block">The current server-side run, or <code>null</code> on the client or during removal.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the run, cached for the current server tick, or <code>null</code> off the server</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -604,6 +670,10 @@ none.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">getCachedShape</span>()</div>
 <div class="block">Full-block contents by default; positional entities supply their cached occupied shape.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>this block's current outline and collision shape in block-local coordinates</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -614,6 +684,10 @@ none.</div>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">slotLimit</span>()</div>
 <div class="block">Per-slot capacity before the item's own stack limit, or one for positional display types.
 Automation views report the same capacity for every run position.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the maximum count one slot holds, before the item's own stack limit applies</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -624,6 +698,10 @@ Automation views report the same capacity for every run position.</div>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">advertisedSlots</span>()</div>
 <div class="block">Positions an automation view advertises: the run's positions, including headroom, when a
 server run resolves, otherwise this block's local slots.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the number of advertised positions</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -634,6 +712,12 @@ server run resolves, otherwise this block's local slots.</div>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">advertisedStack</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block">The read-only stack at an advertised position: the run's slot when a server run resolves,
 otherwise this block's local slot. Headroom and invalid positions are empty.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - an advertised position, as counted by <a href="#advertisedSlots()"><code>advertisedSlots()</code></a></dd>
+<dt>Returns:</dt>
+<dd>the stack at that position, not to be modified, or an empty stack</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -646,6 +730,10 @@ otherwise this block's local slot. Headroom and invalid positions are empty.</di
 getItems().getSlots()</code>. Runs on either side after dirty/fill updates, even inside a batch,
 before deferred publication. Disk and client snapshot loads bypass this hook and must refresh
 subtype state in loadStackData.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the local slot that changed</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -656,6 +744,10 @@ subtype state in loadStackData.</div>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">loadStackData</span><wbr><span class="parameters">(net.minecraft.world.level.storage.ValueInput&nbsp;input)</span></div>
 <div class="block">Loads subtype metadata and refreshes derived state after inventory replacement. Disk data is
 already migrated; client data is already validated. Runs on either side without publication.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>input</code> - the saved or update data being loaded</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -665,6 +757,12 @@ already migrated; client data is already validated. Runs on either side without 
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isValidClientStackData</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;tag)</span></div>
 <div class="block">Checks type-specific update data before inventory or metadata is changed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>tag</code> - the raw client update tag</dd>
+<dt>Returns:</dt>
+<dd>whether the subtype metadata in <code>tag</code> is acceptable; true by default</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -676,6 +774,10 @@ already migrated; client data is already validated. Runs on either side without 
 <div class="block">Adds current subtype metadata after version and inventory serialization. Used for both disk
 saves and update tags; remove private fields in stripServerOnlyUpdateData before
 transmission.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>output</code> - the data being saved</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -685,6 +787,10 @@ transmission.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">stripServerOnlyUpdateData</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;tag)</span></div>
 <div class="block">Removes server-only state before a saved tag is sent as a client update.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>tag</code> - the update tag, modified in place</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -694,6 +800,10 @@ transmission.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isEmpty</span>()</div>
 <div class="block">Whether every live local slot is empty; retained disk entries do not count as live contents.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true when no local slot holds an item</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -703,6 +813,10 @@ transmission.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="../util/StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a></span>&nbsp;<span class="element-name">getItems</span>()</div>
 <div class="block">Mutable local storage, indexed from zero to its slot count exclusively, not the whole run.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>this block's local storage itself, not a copy</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -712,6 +826,11 @@ transmission.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">blockRotation</span>()</div>
 <div class="block">The outer block's layout rotation, expressed in the grid's quarter-turn coordinates.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the quarter-turn rotation of the block's horizontal facing, or 0 when the block has
+    no horizontal facing</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -730,6 +849,10 @@ transmission.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isBatching</span>()</div>
 <div class="block">Whether a mutation batch is active, including nested batches; derived-state hooks still run.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true while at least one batch is open</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -776,7 +899,13 @@ afterward.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">dropContentsOnRemoval</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;serverLevel,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
-<div class="block">Bar overrides this to collect its contents and unsupported bars in one drop batch.</div>
+<div class="block">Drops this block's contents at <code>pos</code> as its entity is removed. Bar overrides this to
+collect its contents and unsupported bars in one drop batch.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>serverLevel</code> - the level the block is being removed from</dd>
+<dd><code>pos</code> - the removed block's position</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -798,6 +927,12 @@ afterward.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isValidClientUpdate</span><wbr><span class="parameters">(net.minecraft.world.level.storage.ValueInput&nbsp;input)</span></div>
 <div class="block">Validates native ingress before inherited loading can change components or inventory.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>input</code> - the incoming client update data</dd>
+<dt>Returns:</dt>
+<dd>whether the update is well formed; a rejection is logged once per connection</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -817,6 +952,13 @@ afterward.</div>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">loadClientUpdate</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;tag,
  net.minecraft.core.HolderLookup.Provider&nbsp;registries)</span></div>
 <div class="block">Rejects malformed wire data atomically, without migration or recovery retention.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>tag</code> - the raw client update tag</dd>
+<dd><code>registries</code> - the registry provider used to decode the items</dd>
+<dt>Returns:</dt>
+<dd>whether the update was accepted and loaded; false leaves the entity unchanged</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -827,6 +969,10 @@ afterward.</div>
 <div class="member-signature"><span class="annotations">@Nullable
 </span><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span>&nbsp;<span class="element-name">renderCache</span>()</div>
 <div class="block">The client renderer's prepared presentation, or null when there is none or it was discarded.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the opaque cache object the client renderer stored, or null</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -836,6 +982,11 @@ afterward.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setRenderCache</span><wbr><span class="parameters">(@Nullable
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;cache)</span></div>
+<div class="block">Stores the client renderer's prepared presentation of this block's contents.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>cache</code> - the renderer's opaque cache object, or null to discard it</dd>
+</dl>
 </div>
 </section>
 </li>

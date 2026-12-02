@@ -101,7 +101,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">SavedItems</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates an empty holder; its owning item storage fills it when loading.</div>
+</div>
 </div>
 </section>
 </li>
@@ -118,15 +120,23 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#clear()" class="member-name-link">clear</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Discards every set-aside entry.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;T&gt;&nbsp;<a href="StackDataMigration.LoadResult.html" title="class in com.github.crittscott.somestacks.block">StackDataMigration.LoadResult</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#load(com.mojang.serialization.DynamicOps,net.minecraft.nbt.CompoundTag,net.minecraft.world.item.ItemStack%5B%5D)" class="member-name-link">load</a><wbr>(com.mojang.serialization.DynamicOps&lt;T&gt;&nbsp;ops,
  net.minecraft.nbt.CompoundTag&nbsp;tag,
  net.minecraft.world.item.ItemStack[]&nbsp;slots)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Reads an inventory tag into empty slots, first the saved items and then the entries set
+aside earlier.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveTo(net.minecraft.nbt.CompoundTag)" class="member-name-link">saveTo</a><wbr>(net.minecraft.nbt.CompoundTag&nbsp;tag)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Writes the set-aside entries into an inventory tag, leaving the tag untouched when there
+are none.</div>
+</div>
 </div>
 </div>
 </div>
@@ -149,6 +159,7 @@ loadScripts(document, 'script');</script>
 <h3>SavedItems</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">SavedItems</span>()</div>
+<div class="block">Creates an empty holder; its owning item storage fills it when loading.</div>
 </div>
 </section>
 </li>
@@ -165,6 +176,12 @@ loadScripts(document, 'script');</script>
 <h3>saveTo</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">saveTo</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;tag)</span></div>
+<div class="block">Writes the set-aside entries into an inventory tag, leaving the tag untouched when there
+are none.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>tag</code> - the inventory tag being saved</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -173,6 +190,7 @@ loadScripts(document, 'script');</script>
 <h3>clear</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clear</span>()</div>
+<div class="block">Discards every set-aside entry.</div>
 </div>
 </section>
 </li>
@@ -183,6 +201,19 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="StackDataMigration.LoadResult.html" title="class in com.github.crittscott.somestacks.block">StackDataMigration.LoadResult</a></span>&nbsp;<span class="element-name">load</span><wbr><span class="parameters">(com.mojang.serialization.DynamicOps&lt;T&gt;&nbsp;ops,
  net.minecraft.nbt.CompoundTag&nbsp;tag,
  net.minecraft.world.item.ItemStack[]&nbsp;slots)</span></div>
+<div class="block">Reads an inventory tag into empty slots, first the saved items and then the entries set
+aside earlier. An entry whose slot is out of range or already filled, or whose stack does
+not parse, is set aside instead of being dropped.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="load(com.mojang.serialization.DynamicOps,net.minecraft.nbt.CompoundTag,net.minecraft.world.item.ItemStack[])-type-param-T"><code>T</code> - the data format <code>ops</code> works in</span></dd>
+<dt>Parameters:</dt>
+<dd><code>ops</code> - the dynamic ops, carrying registry access, used to parse each stack</dd>
+<dd><code>tag</code> - the inventory tag to read</dd>
+<dd><code>slots</code> - the slot array to fill; every slot is cleared first</dd>
+<dt>Returns:</dt>
+<dd>how many entries were newly set aside and how many set-aside entries still failed</dd>
+</dl>
 </div>
 </section>
 </li>

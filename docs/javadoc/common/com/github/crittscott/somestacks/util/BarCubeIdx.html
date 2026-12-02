@@ -320,6 +320,13 @@ layer beneath, which for the bottom layer is the top layer of the Bar Stack belo
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int[]</span>&nbsp;<span class="element-name">supportersOf</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
 <div class="block">The block-local positions whose bars can hold up <code>index</code>: overlapping positions in the
 layer beneath, which for the bottom layer is the top layer of the Bar Stack below.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - a block-local slot index, from zero to <a href="#CELLS"><code>CELLS</code></a> exclusively</dd>
+<dt>Returns:</dt>
+<dd>the supporting slot indexes, as block-local indexes in the layer beneath (top-layer
+    indexes for a bottom-layer <code>index</code>); a shared array that callers must not modify</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -333,6 +340,14 @@ layer beneath, which for the bottom layer is the top layer of the Bar Stack belo
 <div class="block">Whether a prospective Bar Stack could support a bar at <code>index</code>. Since all of its slots
 are still empty, only the bottom layer can be supported. It is grounded when there is no Bar
 Stack below; otherwise its footprint must overlap <code>seamBelow</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - a block-local slot index</dd>
+<dd><code>seamBelow</code> - the top-layer occupancy of the Bar Stack below, indexed within the layer, or
+    null when there is no Bar Stack below</dd>
+<dt>Returns:</dt>
+<dd>whether a bar placed at <code>index</code> in an empty Bar Stack would be supported</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -347,6 +362,15 @@ Stack below; otherwise its footprint must overlap <code>seamBelow</code>.</div>
 <div class="block">Whether a bar has support. Layers above the bottom consult the layer beneath them in the same
 block. The bottom layer consults <code>seamBelow</code>, the top-layer occupancy of the Bar Stack
 underneath. A null seam means there is no Bar Stack below, so the bottom layer is grounded.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - a block-local slot index</dd>
+<dd><code>handler</code> - the block's local slots, whose non-empty slots count as occupied</dd>
+<dd><code>seamBelow</code> - the top-layer occupancy of the Bar Stack below, indexed within the layer, or
+    null when there is no Bar Stack below</dd>
+<dt>Returns:</dt>
+<dd>whether a bar at <code>index</code> is supported</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -359,6 +383,15 @@ underneath. A null seam means there is no Bar Stack below, so the bottom layer i
  @Nullable
  boolean[]&nbsp;seamBelow)</span></div>
 <div class="block">Evaluates live or proposed local occupancy using the same seam rule.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - a block-local slot index</dd>
+<dd><code>occupied</code> - whether a block-local slot index holds a bar</dd>
+<dd><code>seamBelow</code> - the top-layer occupancy of the Bar Stack below, indexed within the layer, or
+    null when there is no Bar Stack below</dd>
+<dt>Returns:</dt>
+<dd>whether a bar at <code>index</code> is supported</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -371,6 +404,17 @@ underneath. A null seam means there is no Bar Stack below, so the bottom layer i
  @Nullable
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a>&nbsp;seamBelow)</span></div>
 <div class="block">Footprint support from local slots and the lower block's top layer.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - a block-local slot index</dd>
+<dd><code>occupied</code> - whether a block-local slot index holds a bar; consulted above the bottom
+    layer</dd>
+<dd><code>seamBelow</code> - whether a within-layer index of the lower block's top layer holds a bar, or
+    null when there is no Bar Stack below</dd>
+<dt>Returns:</dt>
+<dd>whether any supporter of <code>index</code> is occupied, or true for a bottom-layer index
+    with no Bar Stack below</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -383,6 +427,13 @@ underneath. A null seam means there is no Bar Stack below, so the bottom layer i
 <div class="block">Whether the top layer beneath a block overlaps the footprint of <code>index</code>. Layer 7 runs
 north-south and layer 0 east-west, so the alternating pattern continues across a block
 boundary and uses the same footprint test as support within a block.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - a slot index; only its position within its layer is used</dd>
+<dd><code>seamBelow</code> - the top-layer occupancy of the block beneath, indexed within the layer</dd>
+<dt>Returns:</dt>
+<dd>whether an occupied seam position overlaps <code>index</code>; false for a null seam</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -392,6 +443,12 @@ boundary and uses the same footprint test as support within a block.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">shapeFor</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
 <div class="block">Returns the block-local collision shape of one bar slot.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - a block-local slot index</dd>
+<dt>Returns:</dt>
+<dd>the cached shape of the bar at <code>index</code></dd>
+</dl>
 </div>
 </section>
 </li>
@@ -401,6 +458,12 @@ boundary and uses the same footprint test as support within a block.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.phys.AABB</span>&nbsp;<span class="element-name">localBox</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
 <div class="block">Returns the cached block-local bounds used by collision, targeting, and rendering.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - a block-local slot index</dd>
+<dt>Returns:</dt>
+<dd>the bar's bounds in block units, from 0 to 1</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -410,6 +473,13 @@ boundary and uses the same footprint test as support within a block.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int[]</span>&nbsp;<span class="element-name">xyzFromIndex</span><wbr><span class="parameters">(int&nbsp;idx)</span></div>
 <div class="block">Converts a slot index to its within-layer X and Z indexes and its bottom-based layer index.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>idx</code> - a block-local slot index</dd>
+<dt>Returns:</dt>
+<dd>a new array of <code>{x, y, z}</code>: the within-layer X index, the layer, and the
+    within-layer Z index</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -419,6 +489,12 @@ boundary and uses the same footprint test as support within a block.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">barDepth</span><wbr><span class="parameters">(int&nbsp;y)</span></div>
 <div class="block">Returns the bar's Z span in model pixels for layer <code>y</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>y</code> - the layer index, from the bottom</dd>
+<dt>Returns:</dt>
+<dd>the Z span in model pixels</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -429,6 +505,12 @@ boundary and uses the same footprint test as support within a block.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">barHeight</span><wbr><span class="parameters">(int&nbsp;y)</span></div>
 <div class="block">Returns a bar's constant Y span in model pixels; <code>y</code> keeps all span helpers
 layer-indexed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>y</code> - the layer index, from the bottom; it does not affect the result</dd>
+<dt>Returns:</dt>
+<dd>the Y span in model pixels</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -438,6 +520,12 @@ layer-indexed.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">barWidth</span><wbr><span class="parameters">(int&nbsp;y)</span></div>
 <div class="block">Returns the bar's X span in model pixels for layer <code>y</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>y</code> - the layer index, from the bottom</dd>
+<dt>Returns:</dt>
+<dd>the X span in model pixels</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -447,6 +535,10 @@ layer-indexed.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean[]</span>&nbsp;<span class="element-name">emptySeam</span>()</div>
 <div class="block">Returns an empty seam used to continue a support cascade after a Bar Stack is removed.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a new all-false top-layer occupancy array</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -457,6 +549,12 @@ layer-indexed.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isEWLayer</span><wbr><span class="parameters">(int&nbsp;y)</span></div>
 <div class="block">Whether layer <code>y</code> lays its bars east-west, along X; the other layers lay them
 north-south, along Z.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>y</code> - the layer index, from the bottom</dd>
+<dt>Returns:</dt>
+<dd>true for an east-west layer</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -466,6 +564,12 @@ north-south, along Z.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean[]</span>&nbsp;<span class="element-name">occupancyOf</span><wbr><span class="parameters">(<a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;handler)</span></div>
 <div class="block">Returns a snapshot of which slots in a block contain bars.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>handler</code> - a Bar Stack's local slots</dd>
+<dt>Returns:</dt>
+<dd>a new array, indexed by block-local slot, true where the slot is non-empty</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -476,6 +580,13 @@ north-south, along Z.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">startPixelX</span><wbr><span class="parameters">(int&nbsp;x,
  int&nbsp;y)</span></div>
 <div class="block">Returns a bar's X origin in model pixels from its within-layer X index and layer.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>x</code> - the within-layer X index</dd>
+<dd><code>y</code> - the layer index, from the bottom</dd>
+<dt>Returns:</dt>
+<dd>the minimum X in model pixels</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -485,6 +596,12 @@ north-south, along Z.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">startPixelY</span><wbr><span class="parameters">(int&nbsp;y)</span></div>
 <div class="block">Returns a layer's Y origin in model pixels.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>y</code> - the layer index, from the bottom</dd>
+<dt>Returns:</dt>
+<dd>the minimum Y in model pixels</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -495,6 +612,13 @@ north-south, along Z.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">startPixelZ</span><wbr><span class="parameters">(int&nbsp;z,
  int&nbsp;y)</span></div>
 <div class="block">Returns a bar's Z origin in model pixels from its within-layer Z index and layer.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>z</code> - the within-layer Z index</dd>
+<dd><code>y</code> - the layer index, from the bottom</dd>
+<dt>Returns:</dt>
+<dd>the minimum Z in model pixels</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -506,6 +630,12 @@ north-south, along Z.</div>
 <div class="block">Returns the top layer's occupancy, which is the supporting seam for the Bar Stack above. The
 snapshot lets a support cascade retain the seam after its source block has been emptied and
 removed from the world.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>handler</code> - a Bar Stack's local slots</dd>
+<dt>Returns:</dt>
+<dd>a new array, indexed within the top layer, true where the slot is non-empty</dd>
+</dl>
 </div>
 </section>
 </li>

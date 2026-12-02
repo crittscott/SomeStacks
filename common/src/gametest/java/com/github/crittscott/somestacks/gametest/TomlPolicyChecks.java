@@ -32,6 +32,8 @@ public final class TomlPolicyChecks {
      * loader, put the preceding release's {@code <world>/serverconfig/somestacks-server.json} in a
      * world and start it: a world TOML with the same values appears and the JSON is kept as {@code
      * somestacks-server.json.migrated}.
+     *
+     * @param helper the GameTest helper running this check
      */
     // The scratch resource only deletes the fixture files on close; the body never reads it.
     @SuppressWarnings("try")

@@ -107,7 +107,10 @@ committed unless it simulates.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.neoforged.neoforge.transfer.ResourceHandler<wbr>&lt;net.neoforged.neoforge.transfer.item.ItemResource&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#capability(net.minecraft.world.level.block.entity.BlockEntity)" class="member-name-link">capability</a><wbr>(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The sideless item-resource capability of <code>blockEntity</code>, queried as an external caller
+would.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#capabilityPresent(net.minecraft.world.level.block.entity.BlockEntity,net.minecraft.core.Direction)" class="member-name-link">capabilityPresent</a><wbr>(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity,
  net.minecraft.core.Direction&nbsp;side)</code></div>
@@ -125,7 +128,8 @@ returns.</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.server.level.ServerPlayer</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fakePlayer(net.minecraft.server.level.ServerLevel)" class="member-name-link">fakePlayer</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The level's shared fake player, standing in for automation.</div>
+<div class="block">The level's shared default fake player from NeoForge's <code>FakePlayerFactory</code>, standing in
+for a player in tests.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#offer(net.neoforged.neoforge.transfer.ResourceHandler,int,net.minecraft.world.item.ItemStack,boolean)" class="member-name-link">offer</a><wbr>(net.neoforged.neoforge.transfer.ResourceHandler&lt;net.neoforged.neoforge.transfer.item.ItemResource&gt;&nbsp;handler,
@@ -166,6 +170,12 @@ shared check.</div>
 <div class="block">The <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold.Automation</code></a> view of <code>blockEntity</code>'s item-resource
 capability, as a hopper or pipe reaches it; each call runs in its own outer transaction,
 committed unless it simulates.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockEntity</code> - the stack block entity to reach</dd>
+<dt>Returns:</dt>
+<dd>the automation view of its capability</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -174,6 +184,16 @@ committed unless it simulates.</div>
 <h3>capability</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.neoforged.neoforge.transfer.ResourceHandler&lt;net.neoforged.neoforge.transfer.item.ItemResource&gt;</span>&nbsp;<span class="element-name">capability</span><wbr><span class="parameters">(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</span></div>
+<div class="block">The sideless item-resource capability of <code>blockEntity</code>, queried as an external caller
+would.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockEntity</code> - the stack block entity to look up</dd>
+<dt>Returns:</dt>
+<dd>the capability's handler</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - when the block exposes no such capability</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -186,6 +206,13 @@ committed unless it simulates.</div>
  net.minecraft.core.Direction&nbsp;side)</span></div>
 <div class="block">Whether the whole-run item handler is exposed on <code>side</code>; <code>null</code> is the sideless
 query.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockEntity</code> - the stack block entity to look up</dd>
+<dd><code>side</code> - the side queried, or null for the sideless query</dd>
+<dt>Returns:</dt>
+<dd>true when a handler is exposed there</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -197,6 +224,13 @@ query.</div>
  net.minecraft.world.item.Item&nbsp;item)</span></div>
 <div class="block"><a href="GameTestScaffold.html#count(com.github.crittscott.somestacks.util.SlotAccess,net.minecraft.world.item.Item)"><code>GameTestScaffold.count(SlotAccess, Item)</code></a> for a real NeoForge capability, as <a href="#capability(net.minecraft.world.level.block.entity.BlockEntity)"><code>capability(BlockEntity)</code></a>
 returns.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>handler</code> - the handler to read</dd>
+<dd><code>item</code> - the item to count</dd>
+<dt>Returns:</dt>
+<dd>the total count, zero when no slot holds the item</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -209,6 +243,15 @@ returns.</div>
  net.minecraft.world.item.ItemStack&nbsp;stack,
  boolean&nbsp;commit)</span></div>
 <div class="block">Offers through the native transaction API; an uncommitted offer is rolled back on close.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>handler</code> - the handler to insert into</dd>
+<dd><code>slot</code> - the slot to insert into</dd>
+<dd><code>stack</code> - the items offered; not changed</dd>
+<dd><code>commit</code> - true to commit the insertion, false to roll it back</dd>
+<dt>Returns:</dt>
+<dd>how many items the handler accepted</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -217,8 +260,15 @@ returns.</div>
 <h3>fakePlayer</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.server.level.ServerPlayer</span>&nbsp;<span class="element-name">fakePlayer</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level)</span></div>
-<div class="block">The level's shared fake player, standing in for automation. This is the same actor <code>NeoForgeEditAuthority</code> uses, and NeoForge still ships
-<code>FakePlayerFactory</code>, so there is nothing to reconstruct by hand.</div>
+<div class="block">The level's shared default fake player from NeoForge's <code>FakePlayerFactory</code>, standing in
+for a player in tests. It is not the automation identity <code>NeoForgeEditAuthority</code> attributes edits to, which has
+its own profile.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the fake player belongs to</dd>
+<dt>Returns:</dt>
+<dd>that level's default fake player</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -229,6 +279,12 @@ returns.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;</span>&nbsp;<span class="element-name">playerFactory</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">A fake-player factory that puts the player in Survival and resets the main hand for each
 shared check.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper whose level supplies the fake player</dd>
+<dt>Returns:</dt>
+<dd>a function from the main-hand stack to the prepared fake player</dd>
+</dl>
 </div>
 </section>
 </li>

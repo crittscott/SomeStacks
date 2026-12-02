@@ -50,6 +50,12 @@ public final class FabricClientEvents {
     /**
      * Handles Fabric's client block-use callback; SUCCESS consumes local use while retaining the
      * vanilla packet.
+     *
+     * @param player the player using the block
+     * @param level the level the click happened in; server-side calls pass through
+     * @param hand the hand making the click
+     * @param hit the targeted block and hit point
+     * @return SUCCESS when the click is a stack gesture that consumes local use, otherwise PASS
      */
     public static InteractionResult onUseBlock(
             Player player, Level level, InteractionHand hand, BlockHitResult hit) {

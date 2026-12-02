@@ -132,19 +132,23 @@ field is logged and skipped while the entry's valid fields are kept.</div>
 <div class="col-first odd-row-color"><code>static final float</code></div>
 <div class="col-second odd-row-color"><code><a href="#MAX_OFFSET" class="member-name-link">MAX_OFFSET</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Inclusive offset bounds in cell widths.</div>
+<div class="block">Largest valid offset on each axis, inclusive, in cell widths.</div>
 </div>
 <div class="col-first even-row-color"><code>static final float</code></div>
 <div class="col-second even-row-color"><code><a href="#MAX_SCALE" class="member-name-link">MAX_SCALE</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Inclusive scale bounds shared by authored overrides and automatic measurement.</div>
+<div class="block">Largest valid scale, inclusive, shared by authored overrides and automatic measurement.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final float</code></div>
 <div class="col-second odd-row-color"><code><a href="#MIN_OFFSET" class="member-name-link">MIN_OFFSET</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Smallest valid offset on each axis, inclusive, in cell widths.</div>
+</div>
 <div class="col-first even-row-color"><code>static final float</code></div>
 <div class="col-second even-row-color"><code><a href="#MIN_SCALE" class="member-name-link">MIN_SCALE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Smallest valid scale, inclusive, shared by authored overrides and automatic measurement.</div>
+</div>
 </div>
 </section>
 </li>
@@ -221,7 +225,7 @@ field is logged and skipped while the entry's valid fields are kept.</div>
 <h3>MAX_OFFSET</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">float</span>&nbsp;<span class="element-name">MAX_OFFSET</span></div>
-<div class="block">Inclusive offset bounds in cell widths.</div>
+<div class="block">Largest valid offset on each axis, inclusive, in cell widths.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -238,7 +242,7 @@ field is logged and skipped while the entry's valid fields are kept.</div>
 <h3>MAX_SCALE</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">float</span>&nbsp;<span class="element-name">MAX_SCALE</span></div>
-<div class="block">Inclusive scale bounds shared by authored overrides and automatic measurement.</div>
+<div class="block">Largest valid scale, inclusive, shared by authored overrides and automatic measurement.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -255,6 +259,7 @@ field is logged and skipped while the entry's valid fields are kept.</div>
 <h3>MIN_OFFSET</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">float</span>&nbsp;<span class="element-name">MIN_OFFSET</span></div>
+<div class="block">Smallest valid offset on each axis, inclusive, in cell widths.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -271,6 +276,7 @@ field is logged and skipped while the entry's valid fields are kept.</div>
 <h3>MIN_SCALE</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">float</span>&nbsp;<span class="element-name">MIN_SCALE</span></div>
+<div class="block">Smallest valid scale, inclusive, shared by authored overrides and automatic measurement.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -298,6 +304,14 @@ field is logged and skipped while the entry's valid fields are kept.</div>
  float&nbsp;min,
  float&nbsp;max)</span></div>
 <div class="block">Whether a value is finite and within the inclusive bounds.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>value</code> - the value to test</dd>
+<dd><code>min</code> - the smallest accepted value</dd>
+<dd><code>max</code> - the largest accepted value</dd>
+<dt>Returns:</dt>
+<dd>true if <code>value</code> is finite and <code>min &lt;= value &lt;= max</code></dd>
+</dl>
 </div>
 </section>
 </li>
@@ -308,6 +322,12 @@ field is logged and skipped while the entry's valid fields are kept.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ItemRenderConfig.html" title="class in com.github.crittscott.somestacks.renderconfig">ItemRenderConfig</a></span>&nbsp;<span class="element-name">sanitize</span><wbr><span class="parameters">(<a href="ItemRenderConfig.html" title="class in com.github.crittscott.somestacks.renderconfig">ItemRenderConfig</a>&nbsp;config)</span></div>
 <div class="block">Applies the file-format bounds to an override, dropping invalid fields. Serialization may
 receive measured data rather than parsed data, so it validates through here.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>config</code> - the override to check</dd>
+<dt>Returns:</dt>
+<dd>a copy of <code>config</code> with an out-of-range scale or invalid offset set to null</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -318,6 +338,13 @@ receive measured data rather than parsed data, so it validates through here.</di
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="OverrideJsonCodec.Document.html" title="class in com.github.crittscott.somestacks.renderconfig">OverrideJsonCodec.Document</a></span>&nbsp;<span class="element-name">parse</span><wbr><span class="parameters">(com.google.gson.JsonObject&nbsp;root,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;sourceName)</span></div>
 <div class="block">Parses every entry, logging malformed entries and fields with the source and item key.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>root</code> - the override document's top-level object, keyed by item id</dd>
+<dd><code>sourceName</code> - names the document's origin in log messages</dd>
+<dt>Returns:</dt>
+<dd>the usable entries and the malformed ones; both maps are empty for an empty document</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -327,6 +354,12 @@ receive measured data rather than parsed data, so it validates through here.</di
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.google.gson.JsonObject</span>&nbsp;<span class="element-name">toJson</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.Identifier, <a href="ItemRenderConfig.html" title="class in com.github.crittscott.somestacks.renderconfig">ItemRenderConfig</a>&gt;&nbsp;map)</span></div>
 <div class="block">Serializes entries sorted by item id for stable files.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>map</code> - the overrides to write, by item id; sanitized before encoding</dd>
+<dt>Returns:</dt>
+<dd>a new object with one member per item id, in item-id order</dd>
+</dl>
 </div>
 </section>
 </li>

@@ -20,19 +20,34 @@ import javax.annotation.Nullable;
  * of the block they are looking at.
  *
  * <p>{@link ViewRay#of} defines the segment's length and reach allowance.
+ *
+ * @param eye the player's eye position, where the segment starts
+ * @param end the far end of the segment, past the player's block reach
  */
 public record ViewRay(Vec3 eye, Vec3 end) {
     // Vanilla reach allowance plus the distance through the far corner of the clicked block.
     private static final double BLOCK_CROSSING = 2.0;
 
-    /** Builds a reach-length ray along the player's look direction. */
+    /**
+     * Builds a reach-length ray along the player's look direction.
+     *
+     * @param player the player whose eye, look direction, and block reach define the ray
+     * @return the ray from the player's eye
+     */
     public static ViewRay of(Player player) {
         Vec3 eye = player.getEyePosition(1.0f);
         double length = player.blockInteractionRange() + BLOCK_CROSSING;
         return new ViewRay(eye, eye.add(player.getLookAngle().scale(length)));
     }
 
-    /** Builds a reach-length ray through the exact point carried by a vanilla block interaction. */
+    /**
+     * Builds a reach-length ray through the exact point carried by a vanilla block interaction.
+     *
+     * @param player the player whose eye and block reach define the ray
+     * @param hitLocation the interaction's hit point; when it coincides with the eye, the player's
+     *     look direction is used instead
+     * @return the ray from the player's eye through the hit point
+     */
     public static ViewRay through(Player player, Vec3 hitLocation) {
         Vec3 eye = player.getEyePosition(1.0f);
         Vec3 direction = hitLocation.subtract(eye);
@@ -45,7 +60,13 @@ public record ViewRay(Vec3 eye, Vec3 end) {
         return new ViewRay(eye, eye.add(direction.scale(length)));
     }
 
-    /** Nearest occupied hit; equal distances retain ascending slot order. */
+    /**
+     * Nearest occupied hit; equal distances retain ascending slot order.
+     *
+     * @param slots the block's slots; empty slots are skipped
+     * @param boxAt the hit box of each slot, in world coordinates
+     * @return the nearest occupied slot the ray hits, or -1 when it hits none
+     */
     public int nearestOccupied(SlotAccess slots, IntFunction<AABB> boxAt) {
         double closest = Double.MAX_VALUE;
         int selected = -1;
@@ -63,7 +84,15 @@ public record ViewRay(Vec3 eye, Vec3 end) {
         return selected;
     }
 
-    /** Last empty hit before the first occupied hit; null slots describe a prospective block. */
+    /**
+     * Last empty hit before the first occupied hit; null slots describe a prospective block.
+     *
+     * @param count the number of slots to test
+     * @param slots the block's slots, or null to treat every slot as empty
+     * @param boxAt the hit box of each slot, in world coordinates
+     * @return the farthest empty slot hit before the first occupied one, or -1 when the ray hits no
+     *     empty slot before an occupied one
+     */
     public int lastEmptyBeforeOccupied(
             int count, @Nullable SlotAccess slots, IntFunction<AABB> boxAt) {
         var hits = new ArrayList<Hit>();

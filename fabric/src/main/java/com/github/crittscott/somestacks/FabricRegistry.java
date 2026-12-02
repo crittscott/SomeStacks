@@ -44,33 +44,39 @@ public final class FabricRegistry {
             AttachmentRegistry.create(
                     Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "item_storage"));
 
+    /** The registered Bar Stack block. */
     public static final Block BAR_STACK_BLOCK =
             registerBlock(
                     CommonRegistry.BAR_STACK_BLOCK, BarStackBlock::new, StackBlock.barProperties());
 
+    /** The registered Singles Stack block. */
     public static final Block SINGLES_STACK_BLOCK =
             registerBlock(
                     CommonRegistry.SINGLES_STACK_BLOCK,
                     SinglesStackBlock::new,
                     StackBlock.singlesProperties());
 
+    /** The registered Storage Stack block. */
     public static final Block STORAGE_STACK_BLOCK =
             registerBlock(
                     CommonRegistry.STORAGE_STACK_BLOCK,
                     StorageStackBlock::new,
                     StackBlock.storageProperties());
 
+    /** The registered Bar Stack block entity type, valid for {@link #BAR_STACK_BLOCK}. */
     public static final BlockEntityType<BarStackBE> BAR_STACK_BE =
             registerBlockEntity(
                     CommonRegistry.BAR_STACK_BE,
                     FabricBlockEntityTypeBuilder.create(BarStackBE::new, BAR_STACK_BLOCK).build());
 
+    /** The registered Singles Stack block entity type, valid for {@link #SINGLES_STACK_BLOCK}. */
     public static final BlockEntityType<SinglesStackBE> SINGLES_STACK_BE =
             registerBlockEntity(
                     CommonRegistry.SINGLES_STACK_BE,
                     FabricBlockEntityTypeBuilder.create(SinglesStackBE::new, SINGLES_STACK_BLOCK)
                             .build());
 
+    /** The registered Storage Stack block entity type, valid for {@link #STORAGE_STACK_BLOCK}. */
     public static final BlockEntityType<StorageStackBE> STORAGE_STACK_BE =
             registerBlockEntity(
                     CommonRegistry.STORAGE_STACK_BE,
@@ -100,6 +106,9 @@ public final class FabricRegistry {
     /**
      * The block entity's one Transfer API adapter, created on first use. A whole-run view:
      * whichever block a caller asks, it reads and stages edits against the complete run.
+     *
+     * @param blockEntity the stack block entity whose adapter to return
+     * @return the adapter attached to {@code blockEntity}, the same instance on every call
      */
     public static FabricRunItemStorage itemStorage(StackBlockEntity blockEntity) {
         return blockEntity.getAttachedOrCreate(

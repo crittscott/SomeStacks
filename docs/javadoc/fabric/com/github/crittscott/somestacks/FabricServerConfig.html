@@ -103,7 +103,9 @@ file.</div>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.nio.file.Path)" class="member-name-link">FabricServerConfig</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;configDirectory)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates the backend; no file is chosen or read until <a href="#loadFor(net.minecraft.server.MinecraftServer)"><code>loadFor(MinecraftServer)</code></a> runs.</div>
+</div>
 </div>
 </section>
 </li>
@@ -152,6 +154,11 @@ file, so a stale instance file is not reported while a world override is in effe
 <h3>FabricServerConfig</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">FabricServerConfig</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;configDirectory)</span></div>
+<div class="block">Creates the backend; no file is chosen or read until <a href="#loadFor(net.minecraft.server.MinecraftServer)"><code>loadFor(MinecraftServer)</code></a> runs.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>configDirectory</code> - the instance config directory holding the default policy file</dd>
+</dl>
 </div>
 </section>
 </li>

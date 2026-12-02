@@ -120,19 +120,34 @@ callers.</div>
 <div class="table-header col-first">Enum Constant</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#CYCLE_MODE" class="member-name-link">CYCLE_MODE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Advance the placement mode; the modifier is held while not clicking a block.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#DEPOSIT" class="member-name-link">DEPOSIT</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Deposit the held item, or place a stack of the selected type, with the modifier held.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#EXTRACT" class="member-name-link">EXTRACT</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Take an item out of the clicked stack block.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#NONE" class="member-name-link">NONE</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Not a stack gesture; the click proceeds as vanilla would handle it.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#ROTATE_BLOCK" class="member-name-link">ROTATE_BLOCK</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Rotate a Storage or Singles Stack block, with a redstone torch while sneaking.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#ROTATE_ITEM" class="member-name-link">ROTATE_ITEM</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Rotate one item in a Singles Stack, with a soul torch while sneaking.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#TOGGLE_PERMANENT" class="member-name-link">TOGGLE_PERMANENT</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Toggle a Storage Stack pile's permanence with an empty hand and the modifier held, in Toggle
+Permanent mode.</div>
+</div>
 </div>
 </section>
 </li>
@@ -155,11 +170,14 @@ callers.</div>
  net.minecraft.world.item.ItemStack&nbsp;held,
  boolean&nbsp;hittingBlock,
  net.minecraft.world.InteractionHand&nbsp;hand)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Decides which gesture a click is, from the clicked stack type, the selected mode, the
+modifier and sneak keys, the held item, and the hand.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#consumesLocalUse(net.minecraft.world.item.ItemStack)" class="member-name-link">consumesLocalUse</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;held)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Empty-hand air cycling has no local item use to suppress.</div>
+<div class="block">Whether this gesture replaces the held item's own local use.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="StackGesture.html" title="enum class in com.github.crittscott.somestacks.util">StackGesture</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#valueOf(java.lang.String)" class="member-name-link">valueOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
@@ -197,6 +215,7 @@ the order they are declared.</div>
 <h3>NONE</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="StackGesture.html" title="enum class in com.github.crittscott.somestacks.util">StackGesture</a></span>&nbsp;<span class="element-name">NONE</span></div>
+<div class="block">Not a stack gesture; the click proceeds as vanilla would handle it.</div>
 </div>
 </section>
 </li>
@@ -205,6 +224,7 @@ the order they are declared.</div>
 <h3>CYCLE_MODE</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="StackGesture.html" title="enum class in com.github.crittscott.somestacks.util">StackGesture</a></span>&nbsp;<span class="element-name">CYCLE_MODE</span></div>
+<div class="block">Advance the placement mode; the modifier is held while not clicking a block.</div>
 </div>
 </section>
 </li>
@@ -213,6 +233,8 @@ the order they are declared.</div>
 <h3>TOGGLE_PERMANENT</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="StackGesture.html" title="enum class in com.github.crittscott.somestacks.util">StackGesture</a></span>&nbsp;<span class="element-name">TOGGLE_PERMANENT</span></div>
+<div class="block">Toggle a Storage Stack pile's permanence with an empty hand and the modifier held, in Toggle
+Permanent mode.</div>
 </div>
 </section>
 </li>
@@ -221,6 +243,7 @@ the order they are declared.</div>
 <h3>ROTATE_BLOCK</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="StackGesture.html" title="enum class in com.github.crittscott.somestacks.util">StackGesture</a></span>&nbsp;<span class="element-name">ROTATE_BLOCK</span></div>
+<div class="block">Rotate a Storage or Singles Stack block, with a redstone torch while sneaking.</div>
 </div>
 </section>
 </li>
@@ -229,6 +252,7 @@ the order they are declared.</div>
 <h3>ROTATE_ITEM</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="StackGesture.html" title="enum class in com.github.crittscott.somestacks.util">StackGesture</a></span>&nbsp;<span class="element-name">ROTATE_ITEM</span></div>
+<div class="block">Rotate one item in a Singles Stack, with a soul torch while sneaking.</div>
 </div>
 </section>
 </li>
@@ -237,6 +261,7 @@ the order they are declared.</div>
 <h3>DEPOSIT</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="StackGesture.html" title="enum class in com.github.crittscott.somestacks.util">StackGesture</a></span>&nbsp;<span class="element-name">DEPOSIT</span></div>
+<div class="block">Deposit the held item, or place a stack of the selected type, with the modifier held.</div>
 </div>
 </section>
 </li>
@@ -245,6 +270,7 @@ the order they are declared.</div>
 <h3>EXTRACT</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="StackGesture.html" title="enum class in com.github.crittscott.somestacks.util">StackGesture</a></span>&nbsp;<span class="element-name">EXTRACT</span></div>
+<div class="block">Take an item out of the clicked stack block.</div>
 </div>
 </section>
 </li>
@@ -303,6 +329,21 @@ not permitted.)</div>
  net.minecraft.world.item.ItemStack&nbsp;held,
  boolean&nbsp;hittingBlock,
  net.minecraft.world.InteractionHand&nbsp;hand)</span></div>
+<div class="block">Decides which gesture a click is, from the clicked stack type, the selected mode, the
+modifier and sneak keys, the held item, and the hand. Only main-hand clicks are gestures.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>clicked</code> - the stack type of the clicked block, or null when it is not a stack block or
+    no block is hit</dd>
+<dd><code>mode</code> - the player's selected placement mode</dd>
+<dd><code>modifier</code> - whether the placement modifier key is held</dd>
+<dd><code>shift</code> - whether the player is sneaking</dd>
+<dd><code>held</code> - the item in the hand making the click</dd>
+<dd><code>hittingBlock</code> - whether the click targets a block rather than air</dd>
+<dd><code>hand</code> - the hand making the click</dd>
+<dt>Returns:</dt>
+<dd>the gesture, or <a href="#NONE"><code>NONE</code></a> when the click is not one</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -311,7 +352,14 @@ not permitted.)</div>
 <h3>consumesLocalUse</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">consumesLocalUse</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;held)</span></div>
-<div class="block">Empty-hand air cycling has no local item use to suppress.</div>
+<div class="block">Whether this gesture replaces the held item's own local use. Empty-hand air cycling has no
+local item use to suppress.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>held</code> - the item in the hand making the click</dd>
+<dt>Returns:</dt>
+<dd>true if the client should consume the click instead of using the item</dd>
+</dl>
 </div>
 </section>
 </li>

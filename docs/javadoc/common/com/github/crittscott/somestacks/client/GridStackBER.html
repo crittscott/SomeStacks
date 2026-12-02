@@ -68,12 +68,16 @@ loadScripts(document, 'script');</script>
 <main role="main">
 <!-- ======== START OF CLASS DATA ======== -->
 <div class="header">
-<h1 title="Class GridStackBER" class="title">Class GridStackBER&lt;<span id="type-param-T">T extends <a href="../block/StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></span>&gt;</h1>
+<h1 title="Class GridStackBER" class="title">Class GridStackBER&lt;T extends <a href="../block/StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a>&gt;</h1>
 </div>
 <div class="inheritance" title="Inheritance Tree"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">java.lang.Object</a>
 <div class="inheritance">com.github.crittscott.somestacks.client.GridStackBER&lt;T&gt;</div>
 </div>
 <section class="class-description" id="class-description">
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="type-param-T"><code>T</code> - the stack block entity type this renderer draws</span></dd>
+</dl>
 <dl class="notes">
 <dt>All Implemented Interfaces:</dt>
 <dd><code>net.minecraft.client.renderer.blockentity.BlockEntityRenderer&lt;T, <a href="CubeRenderHelper.GridRenderState.html" title="class in com.github.crittscott.somestacks.client">CubeRenderHelper.GridRenderState</a>&gt;</code></dd>
@@ -111,10 +115,16 @@ implements net.minecraft.client.renderer.blockentity.BlockEntityRenderer&lt;T, <
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="GridStackBER.html" title="class in com.github.crittscott.somestacks.client">GridStackBER</a><wbr>&lt;<a href="../block/SinglesStackBE.html" title="class in com.github.crittscott.somestacks.block">SinglesStackBE</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#singles(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context)" class="member-name-link">singles</a><wbr>(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context&nbsp;context)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Creates the Singles renderer: the Singles grid at the standard cell scale, oriented by the
+block's rotation, with each cell's own item rotation.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="GridStackBER.html" title="class in com.github.crittscott.somestacks.client">GridStackBER</a><wbr>&lt;<a href="../block/StorageStackBE.html" title="class in com.github.crittscott.somestacks.block">StorageStackBE</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storage(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context)" class="member-name-link">storage</a><wbr>(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context&nbsp;context)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Creates the Storage renderer: the 3 x 3 x 3 grid at the Storage cell scale, oriented by the
+block's rotation, with no per-item rotation.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#submit(com.github.crittscott.somestacks.client.CubeRenderHelper.GridRenderState,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.SubmitNodeCollector,net.minecraft.client.renderer.state.level.CameraRenderState)" class="member-name-link">submit</a><wbr>(<a href="CubeRenderHelper.GridRenderState.html" title="class in com.github.crittscott.somestacks.client">CubeRenderHelper.GridRenderState</a>&nbsp;state,
  com.mojang.blaze3d.vertex.PoseStack&nbsp;pose,
@@ -146,6 +156,14 @@ implements net.minecraft.client.renderer.blockentity.BlockEntityRenderer&lt;T, <
 <h3>storage</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="GridStackBER.html" title="class in com.github.crittscott.somestacks.client">GridStackBER</a>&lt;<a href="../block/StorageStackBE.html" title="class in com.github.crittscott.somestacks.block">StorageStackBE</a>&gt;</span>&nbsp;<span class="element-name">storage</span><wbr><span class="parameters">(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context&nbsp;context)</span></div>
+<div class="block">Creates the Storage renderer: the 3 x 3 x 3 grid at the Storage cell scale, oriented by the
+block's rotation, with no per-item rotation.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>context</code> - the renderer provider context supplying the block model resolver</dd>
+<dt>Returns:</dt>
+<dd>a new Storage renderer</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -154,6 +172,14 @@ implements net.minecraft.client.renderer.blockentity.BlockEntityRenderer&lt;T, <
 <h3>singles</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="GridStackBER.html" title="class in com.github.crittscott.somestacks.client">GridStackBER</a>&lt;<a href="../block/SinglesStackBE.html" title="class in com.github.crittscott.somestacks.block">SinglesStackBE</a>&gt;</span>&nbsp;<span class="element-name">singles</span><wbr><span class="parameters">(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context&nbsp;context)</span></div>
+<div class="block">Creates the Singles renderer: the Singles grid at the standard cell scale, oriented by the
+block's rotation, with each cell's own item rotation.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>context</code> - the renderer provider context supplying the block model resolver</dd>
+<dt>Returns:</dt>
+<dd>a new Singles renderer</dd>
+</dl>
 </div>
 </section>
 </li>

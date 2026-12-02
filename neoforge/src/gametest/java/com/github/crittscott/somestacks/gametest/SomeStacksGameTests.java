@@ -11,7 +11,9 @@ import java.util.function.Consumer;
 /** Development-only test functions; datapack test instances supply their structure and timing. */
 @Mod(SomeStacksGameTests.MOD_ID)
 public final class SomeStacksGameTests {
+    /** Mod id of this development-only GameTest mod. */
     public static final String MOD_ID = "somestacks_gametest";
+
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS =
             DeferredRegister.create(BuiltInRegistries.TEST_FUNCTION, "somestacks");
 
@@ -492,6 +494,11 @@ public final class SomeStacksGameTests {
                 () -> StoragePileGameTests::storedLightIsPerOccupiedSlotAndCapped);
     }
 
+    /**
+     * Mod constructor: registers the test functions on the mod bus.
+     *
+     * @param modBus this mod's event bus
+     */
     public SomeStacksGameTests(IEventBus modBus) {
         TEST_FUNCTIONS.register(modBus);
     }

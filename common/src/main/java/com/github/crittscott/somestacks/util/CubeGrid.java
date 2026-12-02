@@ -19,6 +19,11 @@ public final class CubeGrid {
      * Creates an {@code edge}-cell grid along each axis, precomputing every cell's box and shape,
      * and its index under each quarter turn. Cell width and axis starts are model pixels (16 per
      * block); {@code starts} holds one start per cell and is used on all three axes.
+     *
+     * @param edge the number of cells along each axis
+     * @param cellPixels the width of one cell, in model pixels
+     * @param starts the start of each cell along an axis, in model pixels, indexed by coordinate;
+     *     at least {@code edge} values
      */
     public CubeGrid(int edge, double cellPixels, int... starts) {
         this.edge = edge;
@@ -51,19 +56,27 @@ public final class CubeGrid {
         }
     }
 
+    /** {@return the number of cells along each axis} */
     public int edge() {
         return edge;
     }
 
+    /** {@return the number of cells in one horizontal layer} */
     public int layerSize() {
         return layerSize;
     }
 
+    /** {@return the total number of cells in the grid} */
     public int cells() {
         return cells;
     }
 
-    /** Converts a bottom-up slot index to its x, y, z coordinates. */
+    /**
+     * Converts a bottom-up slot index to its x, y, z coordinates.
+     *
+     * @param index the slot index, filling x first, then z, then y
+     * @return a new array of the x, y and z coordinates, in that order
+     */
     public int[] xyzFromIndex(int index) {
         int y = index / layerSize;
         int remainder = index % layerSize;
@@ -72,7 +85,15 @@ public final class CubeGrid {
         return new int[] {x, y, z};
     }
 
-    /** Rotates grid coordinates counterclockwise in quarter turns when viewed from above. */
+    /**
+     * Rotates grid coordinates counterclockwise in quarter turns when viewed from above.
+     *
+     * @param x the x coordinate, 0 to {@code edge - 1}
+     * @param y the y coordinate, which the rotation keeps
+     * @param z the z coordinate, 0 to {@code edge - 1}
+     * @param rotation the number of quarter turns; any integer, normalized to 0 to 3
+     * @return a new array of the rotated x, y and z coordinates, in that order
+     */
     public int[] rotateXYZ(int x, int y, int z, int rotation) {
         return switch (QuarterTurns.normalize(rotation)) {
             case 0 -> new int[] {x, y, z};
@@ -83,18 +104,37 @@ public final class CubeGrid {
         };
     }
 
-    /** {@link #localBox} moved to the block at {@code blockPos}. */
+    /**
+     * {@link #localBox} moved to the block at {@code blockPos}.
+     *
+     * @param storageIndex the cell's storage index
+     * @param rotation the layout rotation in quarter turns
+     * @param blockPos the position of the block holding the grid
+     * @return the cell's box in world coordinates
+     */
     public AABB worldBox(int storageIndex, int rotation, BlockPos blockPos) {
         return localBox(storageIndex, rotation)
                 .move(blockPos.getX(), blockPos.getY(), blockPos.getZ());
     }
 
-    /** Returns the cached block-local bounds for one stored cell at the given layout rotation. */
+    /**
+     * Returns the cached block-local bounds for one stored cell at the given layout rotation.
+     *
+     * @param storageIndex the cell's storage index
+     * @param rotation the layout rotation in quarter turns
+     * @return the cell's box in block-local coordinates
+     */
     public AABB localBox(int storageIndex, int rotation) {
         return localBoxes[rotatedIndices[QuarterTurns.normalize(rotation)][storageIndex]];
     }
 
-    /** The cached block-local voxel shape of one stored cell at the given layout rotation. */
+    /**
+     * The cached block-local voxel shape of one stored cell at the given layout rotation.
+     *
+     * @param storageIndex the cell's storage index
+     * @param rotation the layout rotation in quarter turns
+     * @return the cell's shape in block-local coordinates
+     */
     public VoxelShape localShape(int storageIndex, int rotation) {
         return localShapes[rotatedIndices[QuarterTurns.normalize(rotation)][storageIndex]];
     }

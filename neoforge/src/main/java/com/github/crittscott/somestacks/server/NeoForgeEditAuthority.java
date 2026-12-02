@@ -25,6 +25,11 @@ import javax.annotation.Nullable;
  * and break events.
  */
 public final class NeoForgeEditAuthority implements EditAuthority {
+    private boolean placing;
+
+    /** Creates the authority; the NeoForge platform services own one instance. */
+    public NeoForgeEditAuthority() {}
+
     @Override
     public boolean mayUseAdjacent(ServerPlayer player, BlockPos pos) {
         var event =
@@ -43,8 +48,6 @@ public final class NeoForgeEditAuthority implements EditAuthority {
     public ServerPlayer automationActor(ServerLevel level) {
         return FakePlayerFactory.get(level, AutomationActor.PROFILE);
     }
-
-    private boolean placing;
 
     /**
      * Places under NeoForge's snapshot capture, the way NeoForge's own item placement does, rather

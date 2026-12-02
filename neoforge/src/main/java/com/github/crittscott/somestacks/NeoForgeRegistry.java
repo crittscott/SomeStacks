@@ -33,12 +33,19 @@ import java.util.Set;
 public final class NeoForgeRegistry {
     private NeoForgeRegistry() {}
 
+    /** The deferred register for the mod's blocks. */
     public static final DeferredRegister.Blocks BLOCKS =
             DeferredRegister.createBlocks(SomeStacksCommon.MODID);
+
+    /** The deferred register for the mod's block entity types. */
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, SomeStacksCommon.MODID);
+
+    /** The deferred register for the mod's sound events, filled by {@link #init}. */
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(Registries.SOUND_EVENT, SomeStacksCommon.MODID);
+
+    /** The deferred register for the mod's data attachment types. */
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(
                     NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SomeStacksCommon.MODID);
@@ -55,6 +62,7 @@ public final class NeoForgeRegistry {
                                                             (StackBlockEntity) holder))
                                             .build());
 
+    /** The Bar Stack block. */
     // NeoForge 26.1 still accepts this Properties overload, which registers StackBlock's shared
     // properties the same way Fabric's registration does.
     @SuppressWarnings("removal")
@@ -64,6 +72,7 @@ public final class NeoForgeRegistry {
                     BarStackBlock::new,
                     StackBlock.barProperties());
 
+    /** The Singles Stack block. */
     // NeoForge 26.1 still accepts this Properties overload, which registers StackBlock's shared
     // properties the same way Fabric's registration does.
     @SuppressWarnings("removal")
@@ -73,6 +82,7 @@ public final class NeoForgeRegistry {
                     SinglesStackBlock::new,
                     StackBlock.singlesProperties());
 
+    /** The Storage Stack block. */
     // NeoForge 26.1 still accepts this Properties overload, which registers StackBlock's shared
     // properties the same way Fabric's registration does.
     @SuppressWarnings("removal")
@@ -82,6 +92,7 @@ public final class NeoForgeRegistry {
                     StorageStackBlock::new,
                     StackBlock.storageProperties());
 
+    /** The Bar Stack block entity type, built with NeoForge's Bar Stack block entity. */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BarStackBE>>
             BAR_STACK_BE =
                     BLOCK_ENTITIES.register(
@@ -91,6 +102,7 @@ public final class NeoForgeRegistry {
                                             NeoForgeStackBlockEntities.Bar::new,
                                             Set.of(BAR_STACK_BLOCK.get())));
 
+    /** The Singles Stack block entity type, built with NeoForge's Singles Stack block entity. */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SinglesStackBE>>
             SINGLES_STACK_BE =
                     BLOCK_ENTITIES.register(
@@ -100,6 +112,7 @@ public final class NeoForgeRegistry {
                                             NeoForgeStackBlockEntities.Singles::new,
                                             Set.of(SINGLES_STACK_BLOCK.get())));
 
+    /** The Storage Stack block entity type, built with NeoForge's Storage Stack block entity. */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StorageStackBE>>
             STORAGE_STACK_BE =
                     BLOCK_ENTITIES.register(
@@ -112,6 +125,8 @@ public final class NeoForgeRegistry {
     /**
      * Subscribes the deferred registers, every declared sound, and the capability registration to
      * the mod bus. Runs once from the mod constructor.
+     *
+     * @param modBus the mod's event bus
      */
     public static void init(IEventBus modBus) {
         BLOCKS.register(modBus);

@@ -14,7 +14,15 @@ import net.minecraft.resources.Identifier;
 import java.util.LinkedHashSet;
 import java.util.List;
 
-/** Complete client policy snapshot, sent by every loader as one bounded play payload. */
+/**
+ * Complete client policy snapshot, sent by every loader as one bounded play payload.
+ *
+ * @param enableStorage whether new Storage Stack blocks may be created
+ * @param enableSingles whether new Singles Stack blocks may be created
+ * @param enableBar whether new Bar Stack blocks may be created
+ * @param genMods mod namespaces the gallery {@code list} form builds
+ * @param disabledMods item namespaces barred from stacks
+ */
 public record ConfigSyncPkt(
         boolean enableStorage,
         boolean enableSingles,
@@ -25,9 +33,18 @@ public record ConfigSyncPkt(
     /** ASCII namespaces: both lists together encode to at most about 130 KiB. */
     public static final int MAX_NAMESPACES = 256;
 
+    /** Longest namespace, in characters, either list may carry. */
     public static final int MAX_NAMESPACE_LENGTH = 256;
+
+    /** Payload type, identified as {@code somestacks:config_sync}. */
     public static final Type<ConfigSyncPkt> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "config_sync"));
+
+    /**
+     * Wire codec: the three enable flags, then the gallery and disabled namespace lists, each
+     * bounded by {@link #MAX_NAMESPACES} entries of at most {@link #MAX_NAMESPACE_LENGTH}
+     * characters. Decoding also applies the constructor's validation.
+     */
     public static final StreamCodec<RegistryFriendlyByteBuf, ConfigSyncPkt> STREAM_CODEC =
             StreamCodec.composite(
                     ByteBufCodecs.BOOL,
@@ -44,6 +61,18 @@ public record ConfigSyncPkt(
                     ConfigSyncPkt::disabledMods,
                     ConfigSyncPkt::new);
 
+    /**
+     * Validates both namespace lists and stores immutable copies, so a decoded payload carries only
+     * well-formed, distinct namespaces within the size bounds.
+     *
+     * @param enableStorage whether new Storage Stack blocks may be created
+     * @param enableSingles whether new Singles Stack blocks may be created
+     * @param enableBar whether new Bar Stack blocks may be created
+     * @param genMods mod namespaces the gallery {@code list} form builds
+     * @param disabledMods item namespaces barred from stacks
+     * @throws DecoderException if either list has more than {@link #MAX_NAMESPACES} entries, or
+     *     holds an empty, overlong, invalid or duplicate namespace
+     */
     public ConfigSyncPkt {
         genMods = validated(genMods);
         disabledMods = validated(disabledMods);
@@ -64,7 +93,14 @@ public record ConfigSyncPkt(
         return List.copyOf(namespaces);
     }
 
-    /** Normalizes the published policy into the client snapshot. */
+    /**
+     * Normalizes the published policy into the client snapshot. Entries are trimmed and lowercased,
+     * blank ones are dropped, invalid namespaces are logged and skipped, duplicates are merged, and
+     * entries past {@link #MAX_NAMESPACES} are logged and omitted.
+     *
+     * @param settings the server policy to publish
+     * @return a snapshot that always passes the constructor's validation
+     */
     public static ConfigSyncPkt fromSettings(ServerConfig.Settings settings) {
         return new ConfigSyncPkt(
                 settings.enableStorageStackBlock(),

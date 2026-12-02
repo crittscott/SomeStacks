@@ -159,6 +159,10 @@ installed configuration.</div>
 fields are skipped independently, and every entry with an unusable part is reported verbatim
 for a writer to keep. No in-game reproduction applies: this directly verifies the JSON codec
 rather than a player-visible action.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -170,6 +174,10 @@ rather than a player-visible action.</div>
 <div class="block">Render scale and offset bounds are inclusive, finite, and shared by authored file values. No
 in-game reproduction applies: this directly verifies validation at the serialization
 boundary.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -184,6 +192,11 @@ both, and contents already stored remain extractable. To reproduce in-game: deny
 try it by hand and by a pipe, then deny its namespace after storing it. The pipe can insert
 through the exact-item rule, the namespace rule refuses new input, and the old contents can
 still be removed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - creates the loader's test player holding the given main-hand item</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -196,6 +209,11 @@ still be removed.</div>
 <div class="block">Disabled types and the maximum run height refuse placement and growth without spending the
 input. To reproduce in-game: disable Bar placement, cap runs at one block, and try placement,
 player growth, and automation growth. No second block appears and every held item remains.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - creates the loader's test player holding the given main-hand item</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -210,6 +228,11 @@ installed configuration. To reproduce in-game: try the administrative list comma
 permission, then as an operator, then run <code>/ss reload</code>. Only the operator edits
 succeed, and reloading reads them back from the server config. Enable galleries and change
 their required permission while connected: command availability updates without reconnecting.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - creates the loader's test player holding the given main-hand item</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -221,6 +244,10 @@ their required permission while connected: command availability updates without 
 <div class="block">To reproduce in-game: add an item to somestacks:ingots with a data pack and reload. Bar
 accepts that item and Singles refuses it; items outside the tag follow the opposite admission
 rule.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>

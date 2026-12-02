@@ -93,7 +93,10 @@ dedicated server never touches it.</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.neoforged.bus.api.IEventBus,net.neoforged.fml.ModContainer)" class="member-name-link">SomeStacksNeoForge</a><wbr>(net.neoforged.bus.api.IEventBus&nbsp;modBus,
  net.neoforged.fml.ModContainer&nbsp;container)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Installs the platform services and server config, and registers the content and listeners
+described in the class comment; the client setup is added only on a physical client.</div>
+</div>
 </div>
 </section>
 </li>
@@ -121,6 +124,13 @@ dedicated server never touches it.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">SomeStacksNeoForge</span><wbr><span class="parameters">(net.neoforged.bus.api.IEventBus&nbsp;modBus,
  net.neoforged.fml.ModContainer&nbsp;container)</span></div>
+<div class="block">Installs the platform services and server config, and registers the content and listeners
+described in the class comment; the client setup is added only on a physical client.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>modBus</code> - this mod's event bus</dd>
+<dd><code>container</code> - this mod's container, which receives the server config</dd>
+</dl>
 </div>
 </section>
 </li>

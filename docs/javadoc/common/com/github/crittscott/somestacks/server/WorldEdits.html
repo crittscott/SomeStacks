@@ -106,7 +106,8 @@ edit. Automation identity and loader-native claim/logging hooks are delegated to
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#adjacentHit(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)" class="member-name-link">adjacentHit</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.core.BlockPos&nbsp;pos)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Destination hit used by loader protection listeners for a neighboring deposit.</div>
+<div class="block">Destination hit used by loader protection listeners for a neighboring deposit: where the
+player's view ray meets the interaction shape at <code>pos</code>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.server.level.ServerPlayer</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#automationActor(net.minecraft.server.level.ServerLevel)" class="member-name-link">automationActor</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level)</code></div>
@@ -203,6 +204,13 @@ vanilla protection, loader-native removal events, and the emitted game event.</d
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isProtected</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;sp,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Vanilla's own gate on a block interaction: world border and spawn protection.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>sp</code> - the player acting at <code>pos</code></dd>
+<dd><code>pos</code> - the position acted on</dd>
+<dt>Returns:</dt>
+<dd>true when vanilla refuses the player's interaction there</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -228,8 +236,13 @@ may also grow one by depositing that item. Automation holds nothing, so only its
 ability counts. Spawn protection exempts operators, so the answer depends on the actor.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
+<dd><code>source</code> - the player placing, or null for the level's automation identity</dd>
+<dd><code>level</code> - the level placed in</dd>
+<dd><code>pos</code> - the position the new block would occupy</dd>
 <dd><code>placedAgainst</code> - the direction from <code>pos</code> to the block the new one is placed
     against</dd>
+<dt>Returns:</dt>
+<dd>true when every part of the gate allows the placement</dd>
 </dl>
 </div>
 </section>
@@ -241,6 +254,14 @@ ability counts. Spawn protection exempts operators, so the answer depends on the
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">mayUseAdjacent</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Consults destination protection without allowing the consultation to execute gestures.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player whose click reaches the neighboring stack</dd>
+<dd><code>pos</code> - the position of the destination stack</dd>
+<dt>Returns:</dt>
+<dd>true when vanilla protection and the loader's authority both allow the edit; false
+    also while another consultation is running</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -251,6 +272,12 @@ ability counts. Spawn protection exempts operators, so the answer depends on the
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">consulting</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/BooleanSupplier.html" title="class or interface in java.util.function" class="external-link">BooleanSupplier</a>&nbsp;consultation)</span></div>
 <div class="block">Runs a protection consultation that fires loader events, refusing it when one is already
 running so a listener cannot re-enter a stack gesture through it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>consultation</code> - the query that fires the loader events</dd>
+<dt>Returns:</dt>
+<dd>the consultation's answer, or false when a consultation is already running</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -262,6 +289,10 @@ running so a listener cannot re-enter a stack gesture through it.</div>
 <div class="block">Whether this thread is inside <a href="#mayUseAdjacent(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)"><code>mayUseAdjacent(ServerPlayer, BlockPos)</code></a>'s consultation of other listeners.
 Every gesture entry point refuses while it is set, so a consulted listener cannot start a
 gesture.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true while a consultation is running</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -271,7 +302,16 @@ gesture.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.phys.BlockHitResult</span>&nbsp;<span class="element-name">adjacentHit</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
-<div class="block">Destination hit used by loader protection listeners for a neighboring deposit.</div>
+<div class="block">Destination hit used by loader protection listeners for a neighboring deposit: where the
+player's view ray meets the interaction shape at <code>pos</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player making the neighboring deposit</dd>
+<dd><code>pos</code> - the position of the destination block</dd>
+<dt>Returns:</dt>
+<dd>the hit on that block's interaction shape, or, when the ray misses the shape, a hit
+    at the block's center reporting the top face</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -281,6 +321,12 @@ gesture.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.server.level.ServerPlayer</span>&nbsp;<span class="element-name">automationActor</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level)</span></div>
 <div class="block">The actor automation-driven growth and removal are attributed to.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the automation acts in</dd>
+<dt>Returns:</dt>
+<dd>the loader's automation identity for that level</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -292,6 +338,14 @@ gesture.</div>
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.phys.shapes.VoxelShape&nbsp;localShape)</span></div>
 <div class="block">Vanilla's placement obstruction test for a block-local collision shape.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level placed in</dd>
+<dd><code>pos</code> - the position the shape is placed at</dd>
+<dd><code>localShape</code> - the collision shape in block-local coordinates</dd>
+<dt>Returns:</dt>
+<dd>true when the shape is empty or no entity that blocks building overlaps it</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -311,6 +365,18 @@ placement transactions defer publication until protection accepts the edit, rest
 captured state and block-entity data on denial. <code>finalCollision</code> is the completed
 placement's collision shape, since a block-entity stack can start empty and acquire its real
 shape only with its first deposit. A null placer uses the level's automation identity.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>source</code> - the player placing, or null for the level's automation identity</dd>
+<dd><code>level</code> - the level placed in</dd>
+<dd><code>pos</code> - the position the new block occupies</dd>
+<dd><code>state</code> - the block state to place</dd>
+<dd><code>placedAgainst</code> - the direction from <code>pos</code> to the block the new one is placed
+    against</dd>
+<dd><code>finalCollision</code> - the completed placement's block-local collision shape</dd>
+<dt>Returns:</dt>
+<dd>true when the block was placed; false when a check or the loader refused it</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -323,6 +389,12 @@ shape only with its first deposit. A null placer uses the level's automation ide
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Finishes loader-accepted placement with the actor callback and one placement game event.
 NeoForge's deferred automation growth calls it once a transfer commit publishes the block.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>placer</code> - the player or automation identity the placement is attributed to</dd>
+<dd><code>level</code> - the level placed in</dd>
+<dd><code>pos</code> - the position of the placed block</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -336,6 +408,14 @@ NeoForge's deferred automation growth calls it once a transfer commit publishes 
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Removes a stack block on behalf of a player or automation, preserving that identity through
 vanilla protection, loader-native removal events, and the emitted game event.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>source</code> - the player removing, or null for the level's automation identity</dd>
+<dd><code>level</code> - the level removed from</dd>
+<dd><code>pos</code> - the position of the block to remove</dd>
+<dt>Returns:</dt>
+<dd>true when the block was removed; false when a check, a veto, or the level refused</dd>
+</dl>
 </div>
 </section>
 </li>

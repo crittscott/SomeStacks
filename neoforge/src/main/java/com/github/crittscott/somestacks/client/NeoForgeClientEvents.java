@@ -30,7 +30,11 @@ public final class NeoForgeClientEvents {
         ClientGestures.setSender(packet -> ClientPacketDistributor.sendToServer(packet));
     }
 
-    /** Registers the client-side {@code /ss} subcommands. */
+    /**
+     * Registers the client-side {@code /ss} subcommands.
+     *
+     * @param event the client command registration event supplying the dispatcher
+     */
     @SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
         ClientRenderCommands.register(
@@ -51,6 +55,8 @@ public final class NeoForgeClientEvents {
     /**
      * Classifies an empty-hand air click and syncs gesture state. {@code HIGHEST}, like the item
      * click, so the gesture sees the click before any other mod's listener.
+     *
+     * @param evt the empty-hand air click event
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickEmpty(PlayerInteractEvent.RightClickEmpty evt) {
@@ -70,6 +76,8 @@ public final class NeoForgeClientEvents {
      * Classifies an air click with a held item, syncs gesture state, and cancels the item use when
      * the gesture claims the click. {@code HIGHEST}, so another mod's listener does not use the
      * item before a claiming gesture cancels it.
+     *
+     * @param evt the item use event; canceled when the gesture claims the click
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem evt) {
@@ -94,6 +102,8 @@ public final class NeoForgeClientEvents {
      * Runs last, as the server listener and Fabric's gesture phase do, so a listener that handles
      * the click earlier keeps it. It still receives a canceled click to synchronize gesture state,
      * because the vanilla block-use packet that follows carries the action to the server.
+     *
+     * @param evt the block right-click event, possibly already canceled
      */
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     public static void onRightClick(PlayerInteractEvent.RightClickBlock evt) {

@@ -173,6 +173,10 @@ nested rollback, commit all mutations together or leave the run unchanged.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">stagedInsertionIsInvisibleUntilCommit</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">No in-game reproduction applies: NeoForge automation stages an insertion without publishing
 it to the block entity, then publishes the complete edit when the transaction commits.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -183,6 +187,10 @@ it to the block entity, then publishes the complete edit when the transaction co
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">wholeStorageInsertExtractAndNestedRollbackAreAtomic</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">No in-game reproduction applies: this verifies whole-storage NeoForge transactions, including
 nested rollback, commit all mutations together or leave the run unchanged.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -194,6 +202,10 @@ nested rollback, commit all mutations together or leave the run unchanged.</div>
 <div class="block">No in-game reproduction applies: this verifies one NeoForge transaction cannot stage
 structural extraction from two run positions whose simultaneous gravity updates would
 conflict.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -204,6 +216,10 @@ conflict.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">repeatedLookupsShareOneRunLedger</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">No in-game reproduction applies: repeated sided lookups and different blocks in a run must
 observe the same staged contents, including nested rollback and outer abort.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -214,6 +230,10 @@ observe the same staged contents, including nested rollback and outer abort.</di
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">headroomRollbackRestoresWaterAndCommitGrowsEachType</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">To reproduce in-game: pump into the headroom of each stack type in water. A successful
 transfer grows a waterlogged block; an aborted machine transfer leaves the water intact.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -224,6 +244,10 @@ transfer grows a waterlogged block; an aborted machine transfer leaves the water
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">stagedSupportFillsCellsAndHeadroomBottomUp</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">To reproduce in-game: fill Singles and Bar columns through automation. One transfer can fill
 supporting cells and then insert above them, including across the new block's seam.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -234,6 +258,10 @@ supporting cells and then insert above them, including across the new block's se
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">positionalExtractionRollsBackAndCommitsMovement</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">No in-game reproduction applies: aborting extraction preserves Singles rotations and Bar
 positions; committing invokes the common gravity or backfill path exactly once.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -244,6 +272,10 @@ positions; committing invokes the common gravity or backfill path exactly once.<
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">placementVetoRefusesOfferBeforeCommit</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">To reproduce in-game: deny [SomeStacks] placement in a claim and pump items into headroom.
 The transfer accepts nothing, and neither a committed nor an aborted offer grows the run.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -253,6 +285,10 @@ The transfer accepts nothing, and neither a committed nor an aborted offer grows
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">storageSlotReplacementUsesStagedCapacity</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">No in-game reproduction applies: one transaction can replace a Storage slot's identity.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
 </div>
 </section>
 </li>

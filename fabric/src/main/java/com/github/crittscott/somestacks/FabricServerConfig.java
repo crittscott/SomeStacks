@@ -18,6 +18,11 @@ public final class FabricServerConfig implements ServerConfig.Backend {
     @SuppressWarnings("NullAway.Init")
     private Path file;
 
+    /**
+     * Creates the backend; no file is chosen or read until {@link #loadFor} runs.
+     *
+     * @param configDirectory the instance config directory holding the default policy file
+     */
     public FabricServerConfig(Path configDirectory) {
         this.configDirectory = configDirectory;
     }

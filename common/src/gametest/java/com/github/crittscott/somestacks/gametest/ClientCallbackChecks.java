@@ -62,15 +62,32 @@ public final class ClientCallbackChecks {
      * Observable local callback outputs; none of these performs the server's world action. A loader
      * whose callback reports separate block-use and item-use denial sets {@code denialsReported};
      * one that returns a single result reports only {@code consumed}.
+     *
+     * @param consumed whether the callback consumed the click
+     * @param denialsReported whether the callback reports block-use and item-use denial separately
+     * @param blockDenied whether the callback denied block use; false when denials are not reported
+     * @param itemDenied whether the callback denied item use; false when denials are not reported
      */
     public record Result(
             boolean consumed, boolean denialsReported, boolean blockDenied, boolean itemDenied) {
-        /** A callback that reports only whether it consumed the click. */
+        /**
+         * A callback that reports only whether it consumed the click.
+         *
+         * @param consumed whether the callback consumed the click
+         * @return a result with no denials reported
+         */
         public static Result consumedOnly(boolean consumed) {
             return new Result(consumed, false, false, false);
         }
 
-        /** A callback that also reports whether it denied block use and item use. */
+        /**
+         * A callback that also reports whether it denied block use and item use.
+         *
+         * @param consumed whether the callback consumed the click
+         * @param blockDenied whether the callback denied block use
+         * @param itemDenied whether the callback denied item use
+         * @return a result that reports both denials
+         */
         public static Result withDenials(
                 boolean consumed, boolean blockDenied, boolean itemDenied) {
             return new Result(consumed, true, blockDenied, itemDenied);
@@ -80,6 +97,13 @@ public final class ClientCallbackChecks {
     /** Loader-native chunk or block update on an actual client-attached registered entity. */
     @FunctionalInterface
     public interface ClientUpdate {
+        /**
+         * Applies {@code tag} to {@code blockEntity} as the loader's client does on receipt.
+         *
+         * @param blockEntity the client-side block entity receiving the update
+         * @param tag the update data, possibly malformed
+         * @param initial true for an initial chunk-data update, false for a later block update
+         */
         void load(StackBlockEntity blockEntity, CompoundTag tag, boolean initial);
     }
 
@@ -101,6 +125,14 @@ public final class ClientCallbackChecks {
      * malformed initial/subsequent updates through each loader's native client entry point on
      * scratch entities, checking inventory and inherited components. Ordinary clients cannot
      * reproduce malformed wire data through player actions.
+     *
+     * @param modifierDown whether the loader's Stack Modifier key is held; the check refuses to run
+     *     while it is
+     * @param callback invokes the loader's client use-block callback for a hand and the aimed hit
+     *     and reports its outputs
+     * @param update applies an update tag through the loader's native client entry point
+     * @param loaderChecks the loader's own additional checks against the aimed hit
+     * @return 1 when every check passed, 0 when one failed
      */
     public static int run(
             boolean modifierDown,

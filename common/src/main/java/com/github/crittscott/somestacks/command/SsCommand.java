@@ -74,8 +74,13 @@ public final class SsCommand {
     /** Messages both this tree and the client tree in {@code ClientRenderCommands} send. */
     public static final String ALL_MODS_DISABLED = "somestacks.command.all_mods_disabled";
 
+    /** Message that the gen mod list is empty, with how to add a mod. */
     public static final String GEN_MODS_EMPTY = "somestacks.command.gen_mods_empty";
+
+    /** Message that server config disables a namespace; takes the namespace. */
     public static final String MOD_DISABLED = "somestacks.command.mod_disabled";
+
+    /** Message listing disabled namespaces a bulk form skipped; takes the count and the list. */
     public static final String SKIPPED_DISABLED_MODS = "somestacks.command.skipped.disabled_mods";
 
     /**
@@ -92,6 +97,12 @@ public final class SsCommand {
     private SsCommand() {}
 
     // spotless:off
+    /**
+     * Registers the server {@code /ss} command tree.
+     *
+     * @param dispatcher the server command dispatcher
+     * @param buildContext the registry context for item arguments
+     */
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher,
                                 CommandBuildContext buildContext) {
         dispatcher.register(
@@ -237,9 +248,17 @@ public final class SsCommand {
     /**
      * Entries a bulk form left out for one reason. {@code key} is a whole sentence taking the count
      * and the comma-separated entries.
+     *
+     * @param key the translation key of the sentence
+     * @param entries the entries left out
      */
     public record Skips(String key, List<String> entries) {
-        /** Sends one sentence for each reason that left anything out. */
+        /**
+         * Sends one sentence for each reason that left anything out.
+         *
+         * @param skips the reasons, each with its entries
+         * @param send where each sentence goes
+         */
         public static void report(List<Skips> skips, Consumer<Component> send) {
             for (Skips skip : skips) {
                 if (!skip.entries().isEmpty()) {
