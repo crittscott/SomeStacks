@@ -58,7 +58,7 @@ In words:
 4. A reviewer agent writes `review-Change.md`. Corrections go back through Format and re-review until it says `Verdict: Ready`.
 5. **Ready** binds that review to the exact files reviewed.
 6. **Analyze** compiles and runs the code checkers.
-7. The agent writes `review-Analysis.md` and records **Assess**.
+7. The agent fills the decisions file Analyze prepared, one disposition and reason per new or changed finding, and records **Assess**, which generates `review-Analysis.md`.
 8. **Finish** runs module checks/unit tests, generates native data, runs GameTests, assembles archives, generates Javadoc and copies the jars.
 9. The owner play-tests.
 
@@ -214,7 +214,7 @@ Analyze requests `modkitCompile`, which compiles every Java source set, followed
 
 Finish requests `modkitChecks` (module `check` tasks), `modkitData` (configured `runData` tasks), `runGameTestServer`, `modkitPackage` (module `assemble` tasks), `generateDocs`, then `collectJars`. Unit-test execution is recorded under checks, not inferred from compilation. An empty native-data task collection is a no-op. A failure stops dependent Finish stages and preserves passing Analyze evidence. A same-input, same-analysis-session Finish retry with a specific reason reuses its earlier successful stages. Data generation that changes fingerprinted source/resources requires review and fresh Analyze rather than silently accepting changed inputs.
 
-Before Gradle, each attempt writes `preflight.json` and `preflight.log`. The standard-library checker recognizes the known task-based Forge widener conversion forms and detects a supplied-transformer collision with exact configuration/file evidence. A packaging-only blocker is reported during Analyze, allowing compiler/static-analysis results; it blocks Finish before Gradle. Missing required configuration or a checker failure blocks either phase. Unrecognized/custom Groovy and remapping Loom's different conversion API are explicitly unknown, never certified compatible by this narrow check.
+Before Gradle, each attempt writes `preflight.json` and `preflight.log`. The standard-library checker recognizes the known task-based Forge widener conversion forms and detects a supplied-transformer collision with exact configuration/file evidence. Under the managed guard, `forge-access-conversion` reports `supplied-transformer-preserved` when the Forge module supplies its own `accesstransformer.cfg`, and `widener-converted` when it does not and the common widener is converted as before. A packaging-only blocker is reported during Analyze, allowing compiler/static-analysis results; it blocks Finish before Gradle. Missing required configuration or a checker failure blocks either phase. Unrecognized/custom Groovy and remapping Loom's different conversion API are explicitly unknown, never certified compatible by this narrow check.
 
 At the workspace root, `python build-report.py --workspace --root . --output .validation/build-report.json` checks the configured release list without running builds or modifying checkout records. Repeat `--release <version>` to select specific releases. The report groups matching known blockers and leaves every release's verification pending. It does not transfer a successful result between releases.
 

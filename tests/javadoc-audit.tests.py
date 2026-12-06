@@ -2,6 +2,7 @@
 import copy
 import importlib.util
 import json
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -100,6 +101,23 @@ class AuditTests(unittest.TestCase):
         for name in ['../escape.java','missing.java']:
             self.data['findings']=[];self.logs={t:[] for t in self.tasks};self.warning(file=name)
             with self.subTest(name=name),self.assertRaises(ValueError):self.prepare()
+
+    def test_collected_early_warning_counts_toward_its_own_javadoc_task(self):
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+        spec=importlib.util.spec_from_file_location('diagnostics',Path(__file__).resolve().parents[1]/'tools/diagnostics.py')
+        D=importlib.util.module_from_spec(spec);spec.loader.exec_module(D)
+        source=self.root/'common/src/main/java/Api.java';source.parent.mkdir(parents=True);source.write_text('class Api {}\n')
+        lines=['> Task :common:classes',f'{source}:1: warning: no comment']
+        for task in self.tasks:
+            lines.append('> Task '+task)
+            if task==':common:javadoc':lines.append('1 warning')
+        self.log.write_text('\n'.join(lines)+'\n',encoding='utf-8')
+        data=D.collect(self.root,'docs',self.log,0,'fixture',0)
+        data.update(schema=2,stage='docs',failed=False,nativeExitCode=0,inputFingerprint='current')
+        A.write(self.artifact,data)
+        result=A.prepare(self.root,self.artifact,self.log,self.output)
+        self.assertEqual((result['uniqueIssues'],result['warningObservations']),(1,1))
+        self.assertEqual([o['task'] for o in result['issues'][0]['observations']],[':common:javadoc'])
 
     def test_only_current_unchanged_evidence_can_complete(self):
         self.prepare();A.check(self.root,'current')
