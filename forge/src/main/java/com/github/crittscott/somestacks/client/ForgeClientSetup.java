@@ -60,8 +60,10 @@ public final class ForgeClientSetup {
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers evt) {
-        evt.registerBlockEntityRenderer(ForgeRegistry.STORAGE_STACK_BE.get(), StorageStackBER::new);
-        evt.registerBlockEntityRenderer(ForgeRegistry.SINGLES_STACK_BE.get(), SinglesStackBER::new);
+        evt.registerBlockEntityRenderer(
+                ForgeRegistry.STORAGE_STACK_BE.get(), GridStackBER::storage);
+        evt.registerBlockEntityRenderer(
+                ForgeRegistry.SINGLES_STACK_BE.get(), GridStackBER::singles);
         evt.registerBlockEntityRenderer(ForgeRegistry.BAR_STACK_BE.get(), BarStackBER::new);
     }
 }

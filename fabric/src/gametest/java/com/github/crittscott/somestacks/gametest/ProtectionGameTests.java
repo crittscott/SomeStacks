@@ -510,15 +510,16 @@ public final class ProtectionGameTests implements FabricGameTest {
 
     /**
      * Native adjacent-deposit fixture: put stone west of an empty Singles block and aim through the
-     * stone's east face toward its bottom cell. A Fabric UseBlockCallback veto is applied first at
-     * the clicked stone and then at the Singles destination. Either veto prevents deposit; allowing
-     * both deposits one stone.
+     * stone's east face toward its bottom cell. A Fabric UseBlockCallback veto at the clicked stone
+     * prevents the deposit, because the click is real. The same veto at the Singles destination is
+     * never consulted: the destination is asked through Common Protection API only (see {@link
+     * ProtectionApiGameTests#adjacentDepositConsultsProtectionApi}), so no gameplay callback runs
+     * for a click that never happened, and one stone is deposited.
      *
      * <p>To check manually, put an existing Singles block east of a stone block and aim through
-     * that face while V-depositing stone. Configure protection to deny interaction at the clicked
-     * block, then only at the destination, then at neither. Only the last configuration deposits;
-     * loader-exact callback vetoes require a test listener if the protection mod lacks separate
-     * rules.
+     * that face while V-depositing stone. With a mod that reacts to right-clicks on Singles Stacks
+     * installed, the deposit does not trigger it; with protection denying use of the stone, nothing
+     * is deposited.
      *
      * @param helper the GameTest helper running this test
      */
@@ -527,12 +528,13 @@ public final class ProtectionGameTests implements FabricGameTest {
     // fixture callbacks during the click or removal, which PMD's flow analysis cannot see.
     @SuppressWarnings({"try", "PMD.UnusedAssignment"})
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
-    public void nativeAdjacentDepositConsultsBothPositions(GameTestHelper helper) {
+    public void nativeAdjacentDepositFiresNoDestinationCallback(GameTestHelper helper) {
         var singles = GameTestScaffold.placeSingles(helper, ORIGIN);
         BlockPos destination = singles.getBlockPos();
         BlockPos clicked = destination.west();
         helper.getLevel().setBlock(clicked, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         var player = FakePlayer.get(helper.getLevel());
+        int expected = 0;
         try {
             for (BlockPos denied : new BlockPos[] {clicked, destination}) {
                 deniedPlayer = player;
@@ -550,31 +552,18 @@ public final class ProtectionGameTests implements FabricGameTest {
                                     InteractionHand.MAIN_HAND,
                                     new BlockHitResult(
                                             hit.getLocation(), Direction.EAST, clicked, false));
+                    if (denied.equals(destination)) expected = 1;
                     checkEquals(
-                            0,
+                            expected,
                             GameTestScaffold.count(singles.getItems(), Items.STONE),
-                            "Denied adjacent deposit");
+                            denied.equals(clicked)
+                                    ? "Deposit ignored the clicked block's use veto"
+                                    : "Destination was asked through a synthetic use callback");
                 }
             }
         } finally {
             deniedPlayer = null;
             deniedPosition = null;
-        }
-        try (InteractionChecks.PlayerScope scope = new InteractionChecks.PlayerScope(player)) {
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE));
-            ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
-            var hit = InteractionChecks.aim(player, clicked, 0.125, 0.125);
-            UseBlockCallback.EVENT
-                    .invoker()
-                    .interact(
-                            player,
-                            player.level(),
-                            InteractionHand.MAIN_HAND,
-                            new BlockHitResult(hit.getLocation(), Direction.EAST, clicked, false));
-            checkEquals(
-                    1,
-                    GameTestScaffold.count(singles.getItems(), Items.STONE),
-                    "Allowed adjacent deposit");
         }
         helper.succeed();
     }

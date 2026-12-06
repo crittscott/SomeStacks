@@ -8,6 +8,7 @@ import com.github.crittscott.somestacks.util.StorageCubeIdx;
 
 import net.minecraft.commands.Commands;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -105,14 +106,14 @@ public final class ServerConfig {
          * @param genItems item ids the gallery's items form builds
          */
         public Settings {
-            maxPileHeight =
-                    Math.max(MIN_PILE_HEIGHT, Math.min(MAX_PILE_HEIGHT_LIMIT, maxPileHeight));
+            maxPileHeight = Mth.clamp(maxPileHeight, MIN_PILE_HEIGHT, MAX_PILE_HEIGHT_LIMIT);
             renderGalleryPlacementsPerTick =
                     Math.max(MIN_PLACEMENTS_PER_TICK, renderGalleryPlacementsPerTick);
             galleryPermissionLevel =
-                    Math.max(
+                    Mth.clamp(
+                            galleryPermissionLevel,
                             MIN_GALLERY_PERMISSION_LEVEL,
-                            Math.min(GALLERY_PERMISSION_LEVEL_MAX, galleryPermissionLevel));
+                            GALLERY_PERMISSION_LEVEL_MAX);
             disableMods = List.copyOf(disableMods);
             disableItems = List.copyOf(disableItems);
             genMods = List.copyOf(genMods);

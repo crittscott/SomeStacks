@@ -119,7 +119,7 @@ implements net.minecraft.client.renderer.blockentity.BlockEntityRenderer&lt;<a h
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onResourceReload()" class="member-name-link">onResourceReload</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Releases atlas coordinates and sprites when resource textures change.</div>
+<div class="block">Releases atlas coordinates and expires prepared bars when resource textures change.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#render(com.github.crittscott.somestacks.block.BarStackBE,float,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.MultiBufferSource,int,int)" class="member-name-link">render</a><wbr>(<a href="../block/BarStackBE.html" title="class in com.github.crittscott.somestacks.block">BarStackBE</a>&nbsp;be,
@@ -153,8 +153,8 @@ implements net.minecraft.client.renderer.blockentity.BlockEntityRenderer&lt;<a h
 <section class="detail" id="&lt;init&gt;(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context)">
 <h3>BarStackBER</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">BarStackBER</span><wbr><span class="parameters">(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context&nbsp;ctx)</span></div>
-<div class="block">Creates the Bar renderer. It keeps no per-instance state; sprites and atlas regions are
- cached statically until <a href="#onResourceReload()"><code>onResourceReload()</code></a>.</div>
+<div class="block">Creates the Bar renderer. It keeps no per-instance state; each block's prepared bars live in
+ its render cache, and atlas regions are cached statically until <a href="#onResourceReload()"><code>onResourceReload()</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>ctx</code> - the block entity renderer context supplied at registration; unused</dd>
@@ -173,7 +173,7 @@ implements net.minecraft.client.renderer.blockentity.BlockEntityRenderer&lt;<a h
 <section class="detail" id="onResourceReload()">
 <h3>onResourceReload</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onResourceReload</span>()</div>
-<div class="block">Releases atlas coordinates and sprites when resource textures change.</div>
+<div class="block">Releases atlas coordinates and expires prepared bars when resource textures change.</div>
 </section>
 </li>
 <li>

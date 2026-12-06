@@ -335,11 +335,11 @@ public final class CapabilityAndPersistenceChecks {
         StackItemStorage probe = new StackItemStorage(StorageStackBE.SLOTS);
         checkEquals(
                 new StackItemStorage.LoadResult(3, 0),
-                probe.deserializeNBT(storage),
+                probe.deserializeNBT(storage, false),
                 "New retention diagnostic counts");
         checkEquals(
                 new StackItemStorage.LoadResult(0, 3),
-                probe.deserializeNBT(probe.serializeNBT()),
+                probe.deserializeNBT(probe.serializeNBT(), false),
                 "Persisted retry diagnostic counts");
 
         CompoundTag persisted = loaded.saveWithoutMetadata();
@@ -376,7 +376,7 @@ public final class CapabilityAndPersistenceChecks {
         inventory.put("SetAside", retries.copy());
         checkEquals(
                 new StackItemStorage.LoadResult(0, 2),
-                storage.deserializeNBT(inventory),
+                storage.deserializeNBT(inventory, false),
                 "Recovery counted a restored entry as a failed retry");
         CompoundTag saved = new CompoundTag();
         NbtUtils.addCurrentDataVersion(saved);
@@ -402,6 +402,78 @@ public final class CapabilityAndPersistenceChecks {
                 GameTestScaffold.count(loaded.getItems(), Items.DIAMOND),
                 "Reload duplicated recovered item");
         helper.succeed();
+    }
+
+    /**
+     * A saved Storage entry above the 64-item slot limit, as the preceding release could save, is
+     * split when it loads: one full stack stays in its own slot, the rest moves into the first free
+     * slots, and when none is free the remainder is kept aside with the original slot rather than
+     * lost. To reproduce in-game: in the preceding release, fill a Storage Stack with an item whose
+     * stack limit exceeds 64 (a mod's), then open the world in this release; each slot shows at
+     * most 64 and the total is unchanged.
+     *
+     * @param helper the GameTest helper running this check
+     */
+    public static void releasedStorageOverCapEntriesSplitOnLoad(GameTestHelper helper) {
+        StorageStackBE loaded = placeStorage(helper, ORIGIN);
+        int oversized = StackItemStorage.STORAGE_SLOT_LIMIT + 36;
+
+        ListTag sparse = new ListTag();
+        sparse.add(savedEntry(new ItemStack(Items.DIAMOND, oversized), 0));
+        sparse.add(savedEntry(new ItemStack(Items.STONE, 5), 1));
+        loaded.load(savedInventory(sparse));
+        checkEquals(
+                StackItemStorage.STORAGE_SLOT_LIMIT,
+                loaded.getItems().getStackInSlot(0).getCount(),
+                "Over-cap slot kept more than the limit");
+        checkEquals(5, loaded.getItems().getStackInSlot(1).getCount(), "Occupied slot changed");
+        checkEquals(
+                Items.DIAMOND,
+                loaded.getItems().getStackInSlot(2).getItem(),
+                "Overflow skipped the first free slot");
+        checkEquals(
+                oversized,
+                GameTestScaffold.count(loaded.getItems(), Items.DIAMOND),
+                "Split changed the total");
+
+        ListTag dense = new ListTag();
+        dense.add(savedEntry(new ItemStack(Items.DIAMOND, oversized), 0));
+        for (int slot = 1; slot < StorageStackBE.SLOTS; slot++) {
+            dense.add(savedEntry(new ItemStack(Items.STONE, 1), slot));
+        }
+        loaded.load(savedInventory(dense));
+        checkEquals(
+                StackItemStorage.STORAGE_SLOT_LIMIT,
+                GameTestScaffold.count(loaded.getItems(), Items.DIAMOND),
+                "Full inventory took overflow into a slot");
+        ListTag kept =
+                loaded.saveWithoutMetadata()
+                        .getCompound(StackItemStorage.TAG_ITEMS)
+                        .getList(StackItemStorage.TAG_SET_ASIDE, Tag.TAG_COMPOUND);
+        checkEquals(1, kept.size(), "Overflow was not kept aside");
+        checkEquals(0, kept.getCompound(0).getInt(StackItemStorage.TAG_SLOT), "Retry slot");
+        checkEquals(
+                oversized - StackItemStorage.STORAGE_SLOT_LIMIT,
+                ItemStack.of(kept.getCompound(0)).getCount(),
+                "Kept-aside overflow count");
+        helper.succeed();
+    }
+
+    /** A saved item entry for local slot {@code slot}. */
+    private static CompoundTag savedEntry(ItemStack stack, int slot) {
+        CompoundTag entry = stack.save(new CompoundTag());
+        entry.putInt(StackItemStorage.TAG_SLOT, slot);
+        return entry;
+    }
+
+    /** A current-version block-entity save holding {@code entries} as its inventory. */
+    private static CompoundTag savedInventory(ListTag entries) {
+        CompoundTag inventory = new CompoundTag();
+        inventory.put(StackItemStorage.TAG_ITEMS, entries);
+        CompoundTag saved = new CompoundTag();
+        NbtUtils.addCurrentDataVersion(saved);
+        saved.put(StackItemStorage.TAG_ITEMS, inventory);
+        return saved;
     }
 
     /**

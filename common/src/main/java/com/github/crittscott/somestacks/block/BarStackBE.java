@@ -90,7 +90,8 @@ public class BarStackBE extends StackBlockEntity {
         void spawn(Level level) {
             for (Map.Entry<BlockPos, List<ItemStack>> position : dropsByPosition.entrySet()) {
                 BlockPos pos = position.getKey();
-                for (ItemOps.Piece piece : ItemOps.consolidate(position.getValue())) {
+                for (ItemOps.Piece piece :
+                        ItemOps.consolidate(position.getValue(), ItemStack::getMaxStackSize)) {
                     Containers.dropItemStack(
                             level, pos.getX(), pos.getY(), pos.getZ(), piece.toStack());
                 }

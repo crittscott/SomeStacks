@@ -70,8 +70,8 @@ public final class FabricClientSetup implements ClientModInitializer {
         ClientRenderPlatform.setBackend(new FabricRenderPlatform());
         ModelMeasurement.setBackend(new FabricModelMeasurer());
 
-        BlockEntityRenderers.register(FabricRegistry.STORAGE_STACK_BE, StorageStackBER::new);
-        BlockEntityRenderers.register(FabricRegistry.SINGLES_STACK_BE, SinglesStackBER::new);
+        BlockEntityRenderers.register(FabricRegistry.STORAGE_STACK_BE, GridStackBER::storage);
+        BlockEntityRenderers.register(FabricRegistry.SINGLES_STACK_BE, GridStackBER::singles);
         BlockEntityRenderers.register(FabricRegistry.BAR_STACK_BE, BarStackBER::new);
 
         KeyBindingHelper.registerKeyBinding(STACK_MODE_KEY);

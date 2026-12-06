@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -19,6 +20,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
+import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
@@ -49,6 +51,40 @@ public abstract class StackRun<BE extends StackBlockEntity> {
 
     private final int slotsPerBlock;
     private final BlockType type;
+    private int growthQueryDepth;
+    @Nullable private Boolean queriedGrowthPermission;
+
+    /**
+     * One bulk automation capacity query, opened by {@link #growthQuery()}. While any is open, the
+     * automation identity's placement permission for the space above the run is asked once and
+     * shared; closing the outermost one forgets the answer.
+     */
+    public final class GrowthQuery implements AutoCloseable {
+        private GrowthQuery() {
+            growthQueryDepth++;
+        }
+
+        @Override
+        public void close() {
+            if (--growthQueryDepth == 0) {
+                queriedGrowthPermission = null;
+            }
+        }
+    }
+
+    /**
+     * Opens a bulk capacity query: a loader adapter that offers one resource to every advertised
+     * position, headroom included, wraps the sweep in this so the side-effect-free automation
+     * placement permission is asked once rather than for every headroom position. Height,
+     * enablement, build height, replaceability, and obstruction are still read at each position,
+     * and a commit's placement is still checked afresh.
+     *
+     * @return the query scope, to close when the bulk operation ends, typically through
+     *     try-with-resources
+     */
+    public final GrowthQuery growthQuery() {
+        return new GrowthQuery();
+    }
 
     /**
      * Creates a server-only run over a nonempty bottom-to-top list of same-type block entities.
@@ -207,30 +243,31 @@ public abstract class StackRun<BE extends StackBlockEntity> {
     }
 
     /**
-     * Invalidates every cached run a structural change at {@code pos} could have altered.
+     * Drops the cached run held by every block a change at {@code pos} could have altered: the run
+     * {@code pos} belongs to when it still holds {@code block}, and the runs above and below it.
      *
-     * @param <BE> the run's block entity type
+     * <p>The cache expires on its own at the end of the tick, which covers anything that edits the
+     * world without telling us. This is what covers the same tick, and the block's own place and
+     * remove hooks are where every structural change passes, including the growth and trimming the
+     * runs do themselves.
+     *
      * @param level the level the change happened in
      * @param pos the position that gained or lost a block
-     * @param blockEntityClass the block entity class that identifies the run's blocks
+     * @param block the stack block whose runs are affected
      */
-    protected static <BE extends StackBlockEntity> void invalidateAround(
-            Level level, BlockPos pos, Class<BE> blockEntityClass) {
-        invalidateRun(level, pos, Direction.UP, blockEntityClass);
-        invalidateRun(level, pos.above(), Direction.UP, blockEntityClass);
-        invalidateRun(level, pos.below(), Direction.DOWN, blockEntityClass);
+    static void invalidateAround(Level level, BlockPos pos, Block block) {
+        invalidateRun(level, pos, Direction.UP, block);
+        invalidateRun(level, pos.above(), Direction.UP, block);
+        invalidateRun(level, pos.below(), Direction.DOWN, block);
     }
 
-    // isInstance has accepted candidate, so cast returns it rather than null.
-    @SuppressWarnings("NullAway")
-    private static <BE extends StackBlockEntity> void invalidateRun(
-            Level level, BlockPos from, Direction direction, Class<BE> blockEntityClass) {
+    private static void invalidateRun(
+            Level level, BlockPos from, Direction direction, Block block) {
         BlockPos current = from;
-        BlockEntity candidate = level.getBlockEntity(current);
-        while (blockEntityClass.isInstance(candidate)) {
-            blockEntityClass.cast(candidate).invalidateRunCache();
+        while (level.getBlockState(current).is(block)
+                && level.getBlockEntity(current) instanceof StackBlockEntity member) {
+            member.invalidateRunCache();
             current = current.relative(direction);
-            candidate = level.getBlockEntity(current);
         }
     }
 
@@ -305,6 +342,16 @@ public abstract class StackRun<BE extends StackBlockEntity> {
     }
 
     /**
+     * The run's bottom block entity, which owns the loader's shared automation state, so an adapter
+     * reaches it without another world lookup.
+     *
+     * @return the base block entity
+     */
+    public final BE baseBlockEntity() {
+        return blocks.get(0);
+    }
+
+    /**
      * Bottom block position of this resolved run.
      *
      * @return the base block's position
@@ -360,12 +407,31 @@ public abstract class StackRun<BE extends StackBlockEntity> {
      * side-effect-free placement query exists, a claim refuses only when the placement itself fires
      * the event, so a simulation can promise growth the commit is then refused.
      *
+     * <p>A player's permission is always asked afresh; the automation identity's is shared within
+     * one {@link #growthQuery()}.
+     *
      * @param actor the player who would grow the run, or null for automation
      * @return whether nothing checkable forbids placing a block on top of the run
      */
     protected final boolean canGrowSpace(@Nullable ServerPlayer actor) {
-        return mayGrowTaller()
-                && WorldEdits.mayPlace(actor, level, topPos().above(), Direction.DOWN);
+        if (!mayGrowTaller()) {
+            return false;
+        }
+        BlockPos above = topPos().above();
+        // Build height and replaceability are part of mayPlace too; they are tested here, before
+        // the shared automation answer, because that answer outlives a change of top block.
+        if (level.isOutsideBuildHeight(above) || !level.getBlockState(above).canBeReplaced()) {
+            return false;
+        }
+        Boolean shared = queriedGrowthPermission;
+        if (actor == null && growthQueryDepth > 0 && shared != null) {
+            return shared;
+        }
+        boolean allowed = WorldEdits.mayPlace(actor, level, above, Direction.DOWN);
+        if (actor == null && growthQueryDepth > 0) {
+            queriedGrowthPermission = allowed;
+        }
+        return allowed;
     }
 
     /**
@@ -425,6 +491,29 @@ public abstract class StackRun<BE extends StackBlockEntity> {
         blocks.add(grown);
         blocks.get(0).automationGrowthRefusedTick = Long.MIN_VALUE;
         return grown;
+    }
+
+    /**
+     * Removes empty blocks from the top of the run, stopping at the first block that still holds
+     * something or that {@code keep} retains. Protection can refuse a removal, and the walk stops
+     * there rather than skipping past it: the run keeps every block from the refused one down, so
+     * what it holds is what stands.
+     *
+     * @param actor the player responsible for the removals, or null for automation
+     * @param keep which empty blocks must stay; the walk stops at the first one
+     */
+    protected final void trimEmptyTop(@Nullable ServerPlayer actor, Predicate<BE> keep) {
+        int remaining = blocks.size();
+        while (remaining > 0) {
+            BE top = blocks.get(remaining - 1);
+            if (!top.isEmpty()
+                    || keep.test(top)
+                    || !WorldEdits.removeChecked(actor, level, top.getBlockPos())) {
+                break;
+            }
+            remaining--;
+        }
+        blocks.subList(remaining, blocks.size()).clear();
     }
 
     /**
@@ -500,14 +589,18 @@ public abstract class StackRun<BE extends StackBlockEntity> {
         return blocks.isEmpty() ? 0.0 : sum / totalSlots();
     }
 
+    /** The strongest signal a comparator reads, from a completely full run. */
+    private static final int MAX_COMPARATOR_SIGNAL = 15;
+
     /**
-     * Vanilla-style run-wide comparator strength: zero when empty, otherwise floor(fill * 14) + 1.
+     * Vanilla-style run-wide comparator strength: zero when empty, otherwise one more than the fill
+     * scaled onto the remaining {@code MAX_COMPARATOR_SIGNAL - 1} steps, rounded down.
      *
-     * @return the signal strength, 0 to 15
+     * @return the signal strength, 0 to {@link #MAX_COMPARATOR_SIGNAL}
      */
     public final int comparatorSignal() {
         double fill = fillLevel();
-        return fill > 0.0 ? Mth.floor(fill * 14.0) + 1 : 0;
+        return fill > 0.0 ? Mth.floor(fill * (MAX_COMPARATOR_SIGNAL - 1)) + 1 : 0;
     }
 
     /**

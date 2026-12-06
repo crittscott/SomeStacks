@@ -26,8 +26,10 @@ import javax.annotation.Nullable;
 public final class WorldEdits {
     private WorldEdits() {}
 
-    private static final ThreadLocal<Boolean> consultingAdjacent =
-            ThreadLocal.withInitial(() -> false);
+    // Consultation suppresses recursive gesture dispatch and runs only on the server thread. The
+    // Forge placement guard separately protects snapshot capture, and StackRun's automation edit
+    // guard protects automation's structural edits.
+    private static boolean consultingAdjacent;
 
     /**
      * Vanilla's own gate on a block interaction: world border and spawn protection.
@@ -91,24 +93,27 @@ public final class WorldEdits {
      * @param pos the position of the destination stack
      * @return true when neither vanilla nor the loader's protection forbids using the destination
      */
+    // PMD.UnusedAssignment: consultingAdjacent is read by the stack gesture listeners the
+    // consultation reaches while it runs, which PMD's flow analysis cannot see.
+    @SuppressWarnings("PMD.UnusedAssignment")
     public static boolean mayUseAdjacent(ServerPlayer player, BlockPos pos) {
         if (isProtected(player, pos)) return false;
-        consultingAdjacent.set(true);
+        consultingAdjacent = true;
         try {
             return PlatformServices.editAuthority().mayUseAdjacent(player, pos);
         } finally {
-            consultingAdjacent.remove();
+            consultingAdjacent = false;
         }
     }
 
     /**
-     * Whether {@link #mayUseAdjacent} is consulting destination protection on this thread; every
-     * gesture entry point refuses while it is, so the probe cannot run a gesture.
+     * Whether {@link #mayUseAdjacent} is consulting destination protection; every gesture entry
+     * point refuses while it is, so the probe cannot run a gesture.
      *
-     * @return true while a {@link #mayUseAdjacent} consultation is running on this thread
+     * @return true while a {@link #mayUseAdjacent} consultation is running
      */
     public static boolean isConsultingAdjacent() {
-        return consultingAdjacent.get();
+        return consultingAdjacent;
     }
 
     /**

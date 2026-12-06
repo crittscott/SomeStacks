@@ -1,7 +1,6 @@
 package com.github.crittscott.somestacks.client;
 
 import com.github.crittscott.somestacks.SomeStacksCommon;
-import com.github.crittscott.somestacks.client.measure.AutoRenderProfiles;
 import com.github.crittscott.somestacks.command.SsCommand;
 import com.github.crittscott.somestacks.server.FabricStackInteractionEvents;
 import com.mojang.brigadier.CommandDispatcher;
@@ -27,8 +26,8 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Fabric client event callbacks: local gestures and the state sync before ordinary block-use
- * packets, client command registration, gesture-sync reset on joining and leaving, and
- * measured-cache saving on leaving and client stop.
+ * packets, client command registration, and the connection and client-stop lifecycle of {@link
+ * SomeStacksClient}.
  */
 public final class FabricClientEvents {
     /**
@@ -94,15 +93,12 @@ public final class FabricClientEvents {
             registerServerPassThrough(dispatcher);
         });
 
-        // Forgets the state last sent, so the next click sends the new connection current state.
         ClientPlayConnectionEvents.JOIN.register(
-                (handler, sender, client) -> ClientGestures.resetSync());
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-            ClientGestures.resetSync();
-            AutoRenderProfiles.saveCache();
-        });
+                (handler, sender, client) -> SomeStacksClient.onJoin());
+        ClientPlayConnectionEvents.DISCONNECT.register(
+                (handler, client) -> SomeStacksClient.onDisconnect());
         // Also saves measurements made outside a world.
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> AutoRenderProfiles.saveCache());
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> SomeStacksClient.onStopping());
     }
 
     /**

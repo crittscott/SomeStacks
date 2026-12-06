@@ -1,5 +1,6 @@
 package com.github.crittscott.somestacks.client;
 
+import com.github.crittscott.somestacks.block.StackBlockEntity;
 import com.github.crittscott.somestacks.network.ConfigSyncPkt;
 import com.github.crittscott.somestacks.util.BlockType;
 
@@ -11,8 +12,11 @@ import javax.annotation.Nullable;
 
 /** Complete server policy snapshot, published and read on the client thread. */
 public final class ClientServerSettings {
-    private static ConfigSyncPkt snapshot =
+    /** The policy a client has before any server sends one: every type enabled, no lists. */
+    private static final ConfigSyncPkt DEFAULTS =
             new ConfigSyncPkt(true, true, true, List.of(), List.of());
+
+    private static ConfigSyncPkt snapshot = DEFAULTS;
 
     private ClientServerSettings() {}
 
@@ -49,7 +53,7 @@ public final class ClientServerSettings {
      */
     public static boolean isBlockTypeEnabled(BlockType type) {
         return switch (type) {
-            case STORAGE_STACK -> snapshot.enableStack();
+            case STORAGE_STACK -> snapshot.enableStorage();
             case SINGLES_STACK -> snapshot.enableSingles();
             case BAR_STACK -> snapshot.enableBar();
         };
@@ -72,5 +76,14 @@ public final class ClientServerSettings {
      */
     public static boolean isDisabled(String namespace) {
         return snapshot.disabledMods().contains(namespace);
+    }
+
+    /**
+     * Restores the policy a client has before any server sends one and resets the per-connection
+     * client-update diagnostic. Called when the client leaves a server.
+     */
+    public static void clear() {
+        snapshot = DEFAULTS;
+        StackBlockEntity.resetClientUpdateDiagnostic();
     }
 }

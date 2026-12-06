@@ -10,8 +10,10 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.WrittenBookItem;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 import javax.annotation.Nonnull;
@@ -46,14 +48,30 @@ public class StackItemStorage {
     /** Where {@link ItemStack#save} writes a stack's data. */
     private static final String TAG_ITEM_DATA = "tag";
 
-    /** Default per-slot capacity before the item's own maximum applies: a vanilla container's. */
-    public static final int DEFAULT_SLOT_LIMIT = Container.LARGE_MAX_STACK_SIZE;
+    /**
+     * Per-slot capacity of a Storage Stack before the item's own maximum applies: a vanilla
+     * container's. Every other limit on what a Storage slot holds comes from {@link
+     * #storageSlotLimit}.
+     */
+    public static final int STORAGE_SLOT_LIMIT = Container.LARGE_MAX_STACK_SIZE;
 
     private final ItemStack[] stacks;
     private final ListTag setAside = new ListTag();
 
     /** Counts of newly retained entries and persisted entries that still could not be restored. */
     public record LoadResult(int newlySetAside, int failedRetries) {}
+
+    /**
+     * The most of {@code stack}'s item one Storage slot holds: {@link #STORAGE_SLOT_LIMIT}, or the
+     * item's own maximum stack size when that is smaller. Insertion, settlement, room prediction,
+     * comparator fullness, and the load-time split of saved over-cap entries all use it.
+     *
+     * @param stack a stack of the item; its count does not matter
+     * @return the Storage slot capacity for that item
+     */
+    public static int storageSlotLimit(ItemStack stack) {
+        return Math.min(STORAGE_SLOT_LIMIT, stack.getMaxStackSize());
+    }
 
     /**
      * Creates an empty inventory with this fixed slot count. Loading NBT never resizes it.
@@ -188,10 +206,10 @@ public class StackItemStorage {
      * Capacity of one local slot before the item's own maximum applies.
      *
      * @param slot the local slot index
-     * @return the slot's capacity; {@link #DEFAULT_SLOT_LIMIT} unless a subclass overrides it
+     * @return the slot's capacity; {@link #STORAGE_SLOT_LIMIT} unless a subclass overrides it
      */
     public int getSlotLimit(int slot) {
-        return DEFAULT_SLOT_LIMIT;
+        return STORAGE_SLOT_LIMIT;
     }
 
     /**
@@ -242,19 +260,44 @@ public class StackItemStorage {
      * #onContentsChanged(int)}. The caller reports returned retention counts once it knows the
      * world location, and refreshes derived fill, shapes, and run caches.
      *
+     * <p>For a Storage Stack ({@code splitOverCap}), this is also where saved data from the
+     * preceding release is brought within {@link #storageSlotLimit}: an entry holding more than
+     * that keeps one full piece in its own slot, and the rest goes, in full pieces and a remainder,
+     * into slots still free once every saved entry has been read, then into {@code SetAside} with
+     * the original slot for a later retry. Nothing is dropped and no item is admitted or refused.
+     *
      * @param nbt the serialized storage to load
+     * @param splitOverCap whether entries above {@link #storageSlotLimit} are split, as Storage
+     *     Stacks require
      * @return how many entries this load newly set aside and how many retried entries still failed
      */
-    public LoadResult deserializeNBT(CompoundTag nbt) {
+    public LoadResult deserializeNBT(CompoundTag nbt, boolean splitOverCap) {
         Arrays.fill(stacks, ItemStack.EMPTY);
         setAside.clear();
-        readItems(nbt.getList(TAG_ITEMS, Tag.TAG_COMPOUND));
+        List<SavedPiece> overflow = new ArrayList<>();
+        readItems(nbt.getList(TAG_ITEMS, Tag.TAG_COMPOUND), splitOverCap, overflow);
         int newlySetAside = setAside.size();
-        readItems(nbt.getList(TAG_SET_ASIDE, Tag.TAG_COMPOUND));
-        return new LoadResult(newlySetAside, setAside.size() - newlySetAside);
+        readItems(nbt.getList(TAG_SET_ASIDE, Tag.TAG_COMPOUND), splitOverCap, overflow);
+        int failedRetries = setAside.size() - newlySetAside;
+        int free = 0;
+        for (SavedPiece piece : overflow) {
+            while (free < stacks.length && !stacks[free].isEmpty()) free++;
+            if (free < stacks.length) {
+                stacks[free] = piece.stack();
+            } else {
+                CompoundTag retained = piece.stack().save(new CompoundTag());
+                retained.putInt(TAG_SLOT, piece.slot());
+                setAside.add(retained);
+                newlySetAside++;
+            }
+        }
+        return new LoadResult(newlySetAside, failedRetries);
     }
 
-    private void readItems(ListTag list) {
+    /** Part of a saved over-cap entry waiting for a free slot, with the slot it was saved in. */
+    private record SavedPiece(int slot, ItemStack stack) {}
+
+    private void readItems(ListTag list, boolean splitOverCap, List<SavedPiece> overflow) {
         for (int i = 0; i < list.size(); i++) {
             CompoundTag itemTag = list.getCompound(i);
             int slot = itemTag.getInt(TAG_SLOT);
@@ -262,10 +305,14 @@ public class StackItemStorage {
                     slot >= 0 && slot < stacks.length && stacks[slot].isEmpty()
                             ? parse(itemTag)
                             : null;
-            if (parsed != null) {
-                stacks[slot] = parsed;
-            } else {
+            if (parsed == null) {
                 setAside.add(itemTag.copy());
+                continue;
+            }
+            int limit = splitOverCap ? storageSlotLimit(parsed) : parsed.getCount();
+            stacks[slot] = parsed.copyWithCount(Math.min(parsed.getCount(), limit));
+            for (int rest = parsed.getCount() - limit; rest > 0; rest -= limit) {
+                overflow.add(new SavedPiece(slot, parsed.copyWithCount(Math.min(rest, limit))));
             }
         }
     }

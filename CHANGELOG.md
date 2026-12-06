@@ -36,8 +36,13 @@ For Fabric and Forge.
 - `/ss gallery` accepts a mod name in any letter case, as `/ss write` does.
 - On Forge, a tool that acts on blocks before they are used (such as a modded wrench) no longer acts first on a stack click Some Stacks handles; the stack gesture applies, as on Fabric.
 - Server logs list the disabled mods and items by name, name the items set aside from a stack, and count only the Bar textures and render overrides that took effect.
+- Placing a stack against grass, snow, or another replaceable block replaces it instead of placing one block further out.
+- Storage slots hold at most 64 items for players, automation, and settlement alike; saved Storage stacks above 64 split into free slots, then into set-aside storage, when the world loads.
+- A click on a stack that runs no gesture is no longer used up: with the Stack Modifier and an empty main hand, the off-hand item is used as usual, and with the Stack Modifier and an item in Toggle Permanent mode, the item's use on the block (such as placing it) applies, though the Stack Modifier still keeps the main-hand item from being eaten, thrown, or drawn. Extraction attempts are still consumed.
+- Rendering Bar Stacks reuses prepared presentation between frames.
+- Network protocol 6: client and server must both run this version.
 - Expanded loader GameTest coverage for interactions, protection, automation, persistence, and migration.
 
 ### Protection integrations
 
-- Fabric supports optional Common Protection API queries and direct FTB Chunks and Open Parties and Claims placement/growth checks. Forge uses native interaction, placement, and break hooks.
+- Fabric bundles Common Protection API 1.0.0 (nested in the jar; no separate install) and queries it for placement, growth, neighbor deposits and interaction, and removal, so claim mods are respected without a separate install; FTB Chunks and Open Parties and Claims remain optional direct integrations. Protection checks no longer simulate right-clicks that other mods could act on. Forge uses native interaction, placement, and break hooks.

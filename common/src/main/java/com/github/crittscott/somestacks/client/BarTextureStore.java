@@ -5,6 +5,12 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -29,6 +35,8 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
 
 import javax.annotation.Nullable;
 
@@ -58,6 +66,62 @@ public class BarTextureStore extends SimpleJsonResourceReloadListener {
     private static final int OPAQUE_ALPHA_THRESHOLD = 127;
     private static final int MAX_CHANNEL = 255;
     private static final float BRIGHTEN_FACTOR = 0.1f;
+
+    private static final Codec<Integer> COLOR_CODEC =
+            Codec.STRING.comapFlatMap(
+                    value -> {
+                        Integer color = parseColor(value);
+                        return color == null
+                                ? DataResult.error(() -> "Invalid color: " + value)
+                                : DataResult.success(color);
+                    },
+                    color -> String.format("#%08X", color));
+
+    // optionalFieldOf in this DataFixerUpper treats a present but malformed value as absent, which
+    // would turn {"tint":"nope"} into automatic tinting. Each field is therefore read raw and
+    // parsed with its own codec, so a bad value rejects the entry and an absent one keeps its
+    // default. Mappings are only ever read, so the codec does not encode.
+    private static final Codec<BarTextureData> OBJECT_CODEC =
+            RecordCodecBuilder.<RawObject>create(instance ->
+                            instance.group(
+                                            Codec.PASSTHROUGH
+                                                    .optionalFieldOf("texture")
+                                                    .forGetter(RawObject::texture),
+                                            Codec.PASSTHROUGH
+                                                    .optionalFieldOf("tint")
+                                                    .forGetter(RawObject::tint))
+                                    .apply(instance, RawObject::new))
+                    .flatXmap(
+                            BarTextureStore::parseObject,
+                            data -> DataResult.error(() -> "Bar mappings are not encoded"));
+
+    /** An object mapping's fields as written, before each is parsed. */
+    private record RawObject(Optional<Dynamic<?>> texture, Optional<Dynamic<?>> tint) {}
+
+    private static DataResult<BarTextureData> parseObject(RawObject raw) {
+        DataResult<ResourceLocation> texture =
+                raw.texture()
+                        .map(ResourceLocation.CODEC::parse)
+                        .orElseGet(() -> DataResult.success(DEFAULT_TEXTURE));
+        return texture.flatMap(id ->
+                raw.tint()
+                        .map(tint ->
+                                COLOR_CODEC
+                                        .parse(tint)
+                                        .map(color -> BarTextureData.tinted(id, color)))
+                        .orElseGet(() -> DataResult.success(BarTextureData.auto(id))));
+    }
+
+    /**
+     * One mapping: a bare texture id, or an object with optional {@code texture} and {@code tint}.
+     * An explicit tint is final, including white to disable tinting. Omitting the tint requests
+     * automatic tinting from the item.
+     */
+    private static final Codec<BarTextureData> ENTRY_CODEC =
+            Codec.either(ResourceLocation.CODEC, OBJECT_CODEC)
+                    .xmap(
+                            entry -> entry.map(BarTextureData::auto, Function.identity()),
+                            Either::right);
 
     /**
      * A bar's texture and tint. {@code autoTint} is separate from {@code color} because white is a
@@ -156,59 +220,29 @@ public class BarTextureStore extends SimpleJsonResourceReloadListener {
                     for (String key : root.keySet()) {
                         if (key.startsWith("_comment")) continue;
                         ResourceLocation itemLoc = ResourceLocation.tryParse(key);
-                        BarTextureData data = itemLoc == null ? null : parseEntry(root.get(key));
-                        if (data == null) {
+                        if (itemLoc == null) {
                             SomeStacksCommon.LOGGER.warn(
-                                    "Invalid Bar texture mapping for '{}' in {}: expected an item id"
-                                            + " mapped to a texture id, or to an object with an"
-                                            + " optional texture id and an optional RRGGBB or"
-                                            + " AARRGGBB tint",
+                                    "Invalid Bar texture mapping for '{}' in {}: not an item id",
                                     key,
                                     source);
                             continue;
                         }
-                        configMap.put(itemLoc, data);
+                        DataResult<BarTextureData> data =
+                                ENTRY_CODEC.parse(JsonOps.INSTANCE, root.get(key));
+                        data.error()
+                                .ifPresent(error ->
+                                        SomeStacksCommon.LOGGER.warn(
+                                                "Invalid Bar texture mapping for '{}' in {}:"
+                                                        + " expected a texture id, or an object"
+                                                        + " with an optional texture id and an"
+                                                        + " optional RRGGBB or AARRGGBB tint ({})",
+                                                key,
+                                                source,
+                                                error.message()));
+                        data.result().ifPresent(mapping -> configMap.put(itemLoc, mapping));
                     }
                 });
         return configMap;
-    }
-
-    /**
-     * One mapping: a bare texture id, or an object with optional {@code texture} and {@code tint}.
-     * An explicit tint is final, including white to disable tinting. Omitting the tint requests
-     * automatic tinting from the item.
-     *
-     * @return the mapping, or null when the value or one of its fields is malformed.
-     */
-    @Nullable
-    private static BarTextureData parseEntry(JsonElement value) {
-        if (isString(value)) {
-            ResourceLocation texture = ResourceLocation.tryParse(value.getAsString());
-            return texture == null ? null : BarTextureData.auto(texture);
-        }
-        if (!value.isJsonObject()) {
-            return null;
-        }
-
-        JsonObject obj = value.getAsJsonObject();
-        ResourceLocation texture = DEFAULT_TEXTURE;
-        if (obj.has("texture")) {
-            JsonElement named = obj.get("texture");
-            texture = isString(named) ? ResourceLocation.tryParse(named.getAsString()) : null;
-            if (texture == null) {
-                return null;
-            }
-        }
-        if (!obj.has("tint")) {
-            return BarTextureData.auto(texture);
-        }
-        JsonElement tint = obj.get("tint");
-        Integer color = isString(tint) ? parseColor(tint.getAsString()) : null;
-        return color == null ? null : BarTextureData.tinted(texture, color);
-    }
-
-    private static boolean isString(JsonElement element) {
-        return element.isJsonPrimitive() && element.getAsJsonPrimitive().isString();
     }
 
     @Override

@@ -1,7 +1,5 @@
 package com.github.crittscott.somestacks.client;
 
-import com.github.crittscott.somestacks.client.measure.AutoRenderProfiles;
-
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -17,8 +15,8 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * Forge client game-bus listeners: local gestures and the state sync before ordinary block-use
- * packets, client command registration, gesture-sync reset on joining and leaving, and
- * measured-cache saving on leaving and shutdown.
+ * packets, client command registration, and the connection and shutdown lifecycle of {@link
+ * SomeStacksClient}.
  */
 @Mod.EventBusSubscriber(value = Dist.CLIENT)
 public final class ForgeClientEvents {
@@ -113,33 +111,33 @@ public final class ForgeClientEvents {
     }
 
     /**
-     * Forgets the state last sent, so the next click sends the new connection current state.
+     * Runs {@link SomeStacksClient#onJoin} when the client joins a world or server.
      *
      * @param event the client's login to a world or server
      */
     @SubscribeEvent
     public static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
-        ClientGestures.resetSync();
+        SomeStacksClient.onJoin();
     }
 
     /**
-     * Forgets the state last sent and saves measured profiles when leaving a world or server.
+     * Runs {@link SomeStacksClient#onDisconnect} when the client leaves a world or server.
      *
      * @param event the client's logout from a world or server
      */
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-        ClientGestures.resetSync();
-        AutoRenderProfiles.saveCache();
+        SomeStacksClient.onDisconnect();
     }
 
     /**
-     * Saves measured profiles at shutdown, including measurements made outside a world.
+     * Runs {@link SomeStacksClient#onStopping} at shutdown, saving measurements made outside a
+     * world too.
      *
      * @param event Forge's game shutdown event
      */
     @SubscribeEvent
     public static void onGameShuttingDown(GameShuttingDownEvent event) {
-        AutoRenderProfiles.saveCache();
+        SomeStacksClient.onStopping();
     }
 }

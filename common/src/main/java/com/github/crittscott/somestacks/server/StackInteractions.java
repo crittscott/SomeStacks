@@ -22,16 +22,13 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 
 /**
  * Applies server-authoritative stack gestures carried by vanilla right-click interactions. Only the
@@ -44,52 +41,13 @@ import java.util.UUID;
  * successful action plays its type's sound; rotation sounds are paced per player.
  */
 public final class StackInteractions {
-    /** Minimum ticks between rotation sounds initiated by the same player. */
-    private static final long ROTATION_SOUND_INTERVAL_TICKS = 4L;
-
     private static final float ROTATION_PITCH_BASE = 0.9f;
     private static final float ROTATION_PITCH_SPREAD = 0.2f;
 
     /** Loudness of every stack action sound. */
     private static final float SOUND_VOLUME = 0.5f;
 
-    /** Server tick of each player's last rotation sound, cleared on logout and session reset. */
-    private static final Map<UUID, Long> lastRotationSoundTick = new HashMap<>();
-
     private StackInteractions() {}
-
-    /**
-     * Claims this player's rotation-sound allowance, returning false while the previous rotation
-     * sound is still within the pacing interval; the rotation itself has already happened.
-     *
-     * @param player the player whose rotation would play the sound
-     * @return true when the sound may play now, and the claim is recorded at the current game time;
-     *     false while the previous sound is within the interval
-     */
-    public static boolean claimRotationSound(ServerPlayer player) {
-        UUID id = player.getUUID();
-        long tick = player.serverLevel().getGameTime();
-        Long last = lastRotationSoundTick.get(id);
-        if (last != null && tick - last < ROTATION_SOUND_INTERVAL_TICKS) {
-            return false;
-        }
-        lastRotationSoundTick.put(id, tick);
-        return true;
-    }
-
-    /** Forgets every player's rotation-sound pacing. */
-    public static void clearRotationSoundPacing() {
-        lastRotationSoundTick.clear();
-    }
-
-    /**
-     * Forgets one player's rotation-sound pacing.
-     *
-     * @param playerId the UUID of the player whose pacing is forgotten
-     */
-    public static void clearRotationSoundPacing(UUID playerId) {
-        lastRotationSoundTick.remove(playerId);
-    }
 
     /**
      * Handles a vanilla use call on an existing stack block. Vanilla has already refused the call
@@ -100,16 +58,18 @@ public final class StackInteractions {
      * @param hand the hand vanilla's use call is for; only the main hand acts
      * @param hit the clicked point, face, and position on the stack block
      * @param clickedType the type of the clicked stack block
+     * @return true when a gesture claimed the click, whether or not its edit then succeeded; false
+     *     when the click is left to the held items' own use
      */
-    public static void handleExistingStack(
+    public static boolean handleExistingStack(
             ServerPlayer player, InteractionHand hand, BlockHitResult hit, BlockType clickedType) {
         if (WorldEdits.isConsultingAdjacent() || hand != InteractionHand.MAIN_HAND) {
-            return;
+            return false;
         }
 
         ServerGestureState.State gesture = ServerGestureState.get(player);
         ViewRay ray = ViewRay.through(player, hit.getLocation());
-        applyExistingStack(
+        return applyExistingStack(
                 player,
                 hit.getBlockPos(),
                 clickedType,
@@ -195,7 +155,9 @@ public final class StackInteractions {
     /**
      * Applies a modified click on a non-stack block to the adjacent position: a deposit into an
      * existing Singles or Bar Stack there once that position's protection allows it, or else a new
-     * block of the selected type.
+     * block of the selected type where vanilla would place a block from this click. That is the
+     * clicked block itself when it is replaceable, such as grass or a thin snow layer, and
+     * otherwise the position beside the clicked face.
      */
     private static boolean handleAdjacentClick(ServerPlayer player, BlockHitResult hit) {
         Level level = player.level();
@@ -221,7 +183,16 @@ public final class StackInteractions {
             return true;
         }
 
-        placeAndDeposit(player, gesture.mode().toBlockType(), destination, hit.getDirection(), ray);
+        BlockPlaceContext context =
+                new BlockPlaceContext(player, InteractionHand.MAIN_HAND, held, hit);
+        if (context.canPlace()) {
+            placeAndDeposit(
+                    player,
+                    gesture.mode().toBlockType(),
+                    context.getClickedPos(),
+                    hit.getDirection(),
+                    ray);
+        }
         return true;
     }
 
@@ -230,11 +201,12 @@ public final class StackInteractions {
      * who may not build (Adventure mode) leaves permanence unchanged, as vanilla refuses such
      * players' in-place block changes. Otherwise a nonsneaking modifier-plus-item click deposits,
      * or on a top face with no deposit target places against it; unmodified nonsneaking use
-     * extracts.
+     * extracts. Returns whether a gesture claimed the click; a recognized gesture claims it even
+     * when refused or when nothing moves.
      */
     // Runs from StackBlock.use at pos, so pos holds a stack block entity.
     @SuppressWarnings("NullAway")
-    private static void applyExistingStack(
+    private static boolean applyExistingStack(
             ServerPlayer player,
             BlockPos pos,
             BlockType type,
@@ -247,7 +219,9 @@ public final class StackInteractions {
             if (player.mayBuild()) {
                 togglePermanent(player, pos);
             }
-        } else if (StackGestures.modifiedItemClick(
+            return true;
+        }
+        if (StackGestures.modifiedItemClick(
                 gesture.modifierDown(), gesture.mode(), sneaking, held)) {
             if (face != Direction.UP
                     || ((StackBlockEntity) player.level().getBlockEntity(pos))
@@ -257,9 +231,13 @@ public final class StackInteractions {
                 placeAndDeposit(
                         player, gesture.mode().toBlockType(), pos.relative(face), face, ray);
             }
-        } else if (StackGestures.extracts(gesture.modifierDown(), sneaking)) {
-            extract(player, pos, type, ray);
+            return true;
         }
+        if (StackGestures.extracts(gesture.modifierDown(), sneaking)) {
+            extract(player, pos, type, ray);
+            return true;
+        }
+        return false;
     }
 
     /**
@@ -431,7 +409,7 @@ public final class StackInteractions {
      * Broadcasts a slightly pitch-varied rotation sound if the player's sound pacing permits it.
      */
     private static void playRotation(ServerPlayer player, BlockPos pos, SoundEvent sound) {
-        if (!claimRotationSound(player)) {
+        if (!ServerGestureState.claimRotationSound(player)) {
             return;
         }
         float pitch =

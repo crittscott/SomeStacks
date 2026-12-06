@@ -3,6 +3,7 @@ package com.github.crittscott.somestacks.block;
 import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.ItemOps;
+import com.github.crittscott.somestacks.util.StackItemStorage;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,9 +26,9 @@ import javax.annotation.Nullable;
  *
  * <p>Every operation on a Storage Stack resolves the pile it belongs to and acts on the whole
  * column: deposits fill from the base upward whatever block or slot they were aimed at, the
- * capability exposes every block's slots as one flat range, and settling consolidates, sorts and
- * packs the entire height down. The base block's {@code permanent} flag is the pile's, and settling
- * propagates it, so a pile that is split or joined returns to a consistent state.
+ * automation view exposes every block's slots as one flat range, and settling consolidates, sorts
+ * and packs the entire height down. The base block's {@code permanent} flag is the pile's, and
+ * settling propagates it, so a pile that is split or joined returns to a consistent state.
  *
  * <p>An instance describes the run bounds at resolution time. Block entities cache it for the
  * current tick, and placement or removal invalidates every affected cache immediately.
@@ -62,20 +63,6 @@ public final class StoragePile extends StackRun<StorageStackBE> {
         StoragePile run = new StoragePile(level, resolveBlocks(level, pos, StorageStackBE.class));
         run.cacheOnBlocks();
         return run;
-    }
-
-    /**
-     * Drops the cached run held by every block a change at {@code pos} could have altered: the run
-     * {@code pos} belongs to when it still holds a Storage Stack, and the runs above and below it
-     * when it no longer does.
-     *
-     * <p>The cache expires on its own at the end of the tick, which covers anything that edits the
-     * world without telling us. This is what covers the same tick, and the block's own place and
-     * remove hooks are where every structural change passes, including the growth and trimming this
-     * class does itself.
-     */
-    static void invalidateAround(Level level, BlockPos pos) {
-        invalidateAround(level, pos, StorageStackBE.class);
     }
 
     /**
@@ -263,17 +250,17 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      */
     private int roomAt(int flatSlot, ItemStack stack) {
         if (flatSlot >= totalSlots()) {
-            return automationMayGrow() ? stack.getMaxStackSize() : 0;
+            return automationMayGrow() ? StackItemStorage.storageSlotLimit(stack) : 0;
         }
 
         ItemStack inSlot = getSlot(flatSlot);
         if (inSlot.isEmpty()) {
-            return stack.getMaxStackSize();
+            return StackItemStorage.storageSlotLimit(stack);
         }
         if (!ItemStack.isSameItemSameTags(inSlot, stack)) {
             return 0;
         }
-        return Math.max(0, inSlot.getMaxStackSize() - inSlot.getCount());
+        return Math.max(0, StackItemStorage.storageSlotLimit(inSlot) - inSlot.getCount());
     }
 
     /** Compatible partials first, then empty slots, both walked from the base upward. */
@@ -285,7 +272,7 @@ public final class StoragePile extends StackRun<StorageStackBE> {
             if (slot.isEmpty() || !ItemStack.isSameItemSameTags(slot, from)) {
                 continue;
             }
-            int room = slot.getMaxStackSize() - slot.getCount();
+            int room = StackItemStorage.storageSlotLimit(slot) - slot.getCount();
             if (room > 0) {
                 moved += fillSlot(i, from, Math.min(from.getCount(), room));
             }
@@ -293,7 +280,11 @@ public final class StoragePile extends StackRun<StorageStackBE> {
 
         for (int i = 0; i < totalSlots() && !from.isEmpty(); i++) {
             if (getSlot(i).isEmpty()) {
-                moved += fillSlot(i, from, Math.min(from.getCount(), from.getMaxStackSize()));
+                moved +=
+                        fillSlot(
+                                i,
+                                from,
+                                Math.min(from.getCount(), StackItemStorage.storageSlotLimit(from)));
             }
         }
 
@@ -366,6 +357,11 @@ public final class StoragePile extends StackRun<StorageStackBE> {
         // The pieces refer to the slot stacks read above. Writing a slot replaces its stack rather
         // than changing it, so every model stays intact until the last slot is written.
         List<ItemOps.Piece> packed = packedOrder(contents);
+        // Contents whose legal packed form needs more slots than the pile has stay as they are.
+        if (packed.size() > totalSlots()) {
+            publishPending();
+            return;
+        }
         boolean permanent = isPermanent();
 
         for (StorageStackBE sbe : blocks) {
@@ -386,40 +382,13 @@ public final class StoragePile extends StackRun<StorageStackBE> {
             }
         }
 
-        trimEmptyTop(cleanupActor);
+        // Packing has pushed every item as far down as it goes, so the empty blocks are exactly
+        // the run at the top: nothing below can be stranded by trimming them.
+        trimEmptyTop(cleanupActor, StorageStackBE::isPermanent);
         for (StorageStackBE sbe : blocks) {
             sbe.publishIfPending(level);
         }
         publishComparatorSignal();
-    }
-
-    /**
-     * Removes empty blocks from the top of the pile, stopping at the first block that still holds
-     * something or is permanent. Packing has already pushed every item as far down as it goes, so
-     * the empty blocks are exactly the run at the top: nothing below can be stranded by this.
-     *
-     * <p>Protection can refuse a removal, and the walk stops there rather than skipping past it:
-     * the pile keeps every block from the refused one down, so what it holds is what stands.
-     */
-    private void trimEmptyTop(@Nullable ServerPlayer actor) {
-        int keep = blocks.size();
-        while (keep > 0) {
-            StorageStackBE sbe = blocks.get(keep - 1);
-            if (!sbe.isEmpty() || sbe.isPermanent()) {
-                break;
-            }
-            keep--;
-        }
-
-        int removedDownTo = blocks.size();
-        for (int i = blocks.size() - 1; i >= keep; i--) {
-            boolean removed = WorldEdits.removeChecked(actor, level, blocks.get(i).getBlockPos());
-            if (!removed) {
-                break;
-            }
-            removedDownTo = i;
-        }
-        blocks.subList(removedDownTo, blocks.size()).clear();
     }
 
     /**
@@ -434,7 +403,8 @@ public final class StoragePile extends StackRun<StorageStackBE> {
         ItemStack lastModel = null;
         SortKey key = null;
         // A group's pieces are adjacent and share one model, so each group computes its key once.
-        for (ItemOps.Piece piece : ItemOps.consolidate(stacks)) {
+        for (ItemOps.Piece piece :
+                ItemOps.consolidate(stacks, StackItemStorage::storageSlotLimit)) {
             if (piece.model() != lastModel) {
                 lastModel = piece.model();
                 key = sortKey(lastModel);

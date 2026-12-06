@@ -11,7 +11,7 @@ public final class SomeStacksCommon {
     private SomeStacksCommon() {}
 
     /** Wire-format version shared by both loader transports. */
-    public static final int PROTOCOL_VERSION = 5;
+    public static final int PROTOCOL_VERSION = 6;
 
     /** The mod id, used as the registry namespace and config directory name. */
     public static final String MODID = "somestacks";

@@ -107,6 +107,18 @@ public final class CapabilityAndPersistenceGameTests {
     }
 
     /**
+     * Loader entry point for {@link
+     * CapabilityAndPersistenceChecks#releasedStorageOverCapEntriesSplitOnLoad}; see that method for
+     * the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
+    public static void releasedStorageOverCapEntriesSplitOnLoad(GameTestHelper helper) {
+        CapabilityAndPersistenceChecks.releasedStorageOverCapEntriesSplitOnLoad(helper);
+    }
+
+    /**
      * See {@link CapabilityAndPersistenceChecks#barDiskSaveRoundTripsItems}.
      *
      * @param helper the GameTest helper running this test

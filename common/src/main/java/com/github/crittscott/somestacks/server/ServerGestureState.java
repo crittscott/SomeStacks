@@ -8,10 +8,17 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Server-side placement mode and modifier state last reported by each connected client. */
+/**
+ * Per-player server gesture state: the placement mode and modifier last reported by each connected
+ * client, and the pacing of the rotation sounds that player's gestures play. One record per player
+ * holds both, and logout or a session change forgets it whole.
+ */
 public final class ServerGestureState {
+    /** Minimum ticks between rotation sounds initiated by the same player. */
+    private static final long ROTATION_SOUND_INTERVAL_TICKS = 4L;
+
     private static final State DEFAULT = new State(StackMode.STORAGE_STACK, false);
-    private static final Map<UUID, State> states = new HashMap<>();
+    private static final Map<UUID, PlayerRecord> records = new HashMap<>();
 
     private ServerGestureState() {}
 
@@ -23,7 +30,8 @@ public final class ServerGestureState {
      * @return the player's last reported state, or the default state; never null
      */
     public static State get(ServerPlayer player) {
-        return states.getOrDefault(player.getUUID(), DEFAULT);
+        PlayerRecord record = records.get(player.getUUID());
+        return record == null ? DEFAULT : record.state;
     }
 
     /**
@@ -34,22 +42,64 @@ public final class ServerGestureState {
      * @param modifierDown whether the client reported the stack modifier key held down
      */
     public static void set(ServerPlayer player, StackMode mode, boolean modifierDown) {
-        states.put(player.getUUID(), new State(mode, modifierDown));
+        recordOf(player.getUUID()).state = new State(mode, modifierDown);
     }
 
     /**
-     * Forgets one player's reported state, so gestures read the default until their client reports
-     * again; called when the player logs out.
+     * Claims this player's rotation-sound allowance, returning false while the previous rotation
+     * sound is still within the pacing interval; the rotation itself has already happened.
      *
-     * @param playerId the UUID of the player whose state is forgotten
+     * @param player the player whose rotation would play the sound
+     * @return true when the sound may play now, and the claim is recorded at the current game time;
+     *     false while the previous sound is within the interval
      */
-    public static void clear(UUID playerId) {
-        states.remove(playerId);
+    public static boolean claimRotationSound(ServerPlayer player) {
+        PlayerRecord record = recordOf(player.getUUID());
+        long tick = player.serverLevel().getGameTime();
+        if (record.hasSounded && tick - record.lastSoundTick < ROTATION_SOUND_INTERVAL_TICKS) {
+            return false;
+        }
+        record.hasSounded = true;
+        record.lastSoundTick = tick;
+        return true;
     }
 
-    /** Forgets every player's reported state; called when a server session starts or stops. */
+    /**
+     * Forgets one player's rotation-sound pacing, keeping their reported gesture state.
+     *
+     * @param playerId the UUID of the player whose pacing is forgotten
+     */
+    public static void resetRotationSound(UUID playerId) {
+        PlayerRecord record = records.get(playerId);
+        if (record != null) {
+            record.hasSounded = false;
+        }
+    }
+
+    /**
+     * Forgets one player's reported state and sound pacing, so gestures read the default until
+     * their client reports again; called when the player logs out.
+     *
+     * @param playerId the UUID of the player whose record is forgotten
+     */
+    public static void clear(UUID playerId) {
+        records.remove(playerId);
+    }
+
+    /** Forgets every player's record; called when a server session starts or stops. */
     public static void clearAll() {
-        states.clear();
+        records.clear();
+    }
+
+    private static PlayerRecord recordOf(UUID playerId) {
+        return records.computeIfAbsent(playerId, id -> new PlayerRecord());
+    }
+
+    /** One player's mutable server record. */
+    private static final class PlayerRecord {
+        private State state = DEFAULT;
+        private boolean hasSounded;
+        private long lastSoundTick;
     }
 
     /**

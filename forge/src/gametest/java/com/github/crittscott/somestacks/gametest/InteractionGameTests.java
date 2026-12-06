@@ -295,6 +295,18 @@ public final class InteractionGameTests {
     }
 
     /**
+     * Loader entry point for {@link InteractionChecks#placementReplacesClickedVegetation}; see that
+     * method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
+    public static void placementReplacesClickedVegetation(GameTestHelper helper) {
+        InteractionChecks.placementReplacesClickedVegetation(
+                helper, ForgeGameTestSupport.players(helper), ForgeGameTestSupport::click);
+    }
+
+    /**
      * Loader entry point for {@link ClientGestureChecks#modifierItemUseIsClaimedOnBlocks}; see that
      * method for the scenario, manual check, and any internal-only assertions.
      *

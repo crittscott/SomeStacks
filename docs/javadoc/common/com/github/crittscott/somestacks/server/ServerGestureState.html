@@ -77,7 +77,9 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ServerGestureState</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Server-side placement mode and modifier state last reported by each connected client.</div>
+<div class="block">Per-player server gesture state: the placement mode and modifier last reported by each connected
+ client, and the pacing of the rotation sounds that player's gestures play. One record per player
+ holds both, and logout or a session change forgets it whole.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -109,22 +111,33 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#clear(java.util.UUID)" class="member-name-link">clear</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerId)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#claimRotationSound(net.minecraft.server.level.ServerPlayer)" class="member-name-link">claimRotationSound</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Forgets one player's reported state, so gestures read the default until their client reports
- again; called when the player logs out.</div>
+<div class="block">Claims this player's rotation-sound allowance, returning false while the previous rotation
+ sound is still within the pacing interval; the rotation itself has already happened.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#clearAll()" class="member-name-link">clearAll</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#clear(java.util.UUID)" class="member-name-link">clear</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerId)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Forgets every player's reported state; called when a server session starts or stops.</div>
+<div class="block">Forgets one player's reported state and sound pacing, so gestures read the default until
+ their client reports again; called when the player logs out.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ServerGestureState.State.html" title="class in com.github.crittscott.somestacks.server">ServerGestureState.State</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#get(net.minecraft.server.level.ServerPlayer)" class="member-name-link">get</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#clearAll()" class="member-name-link">clearAll</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Forgets every player's record; called when a server session starts or stops.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ServerGestureState.State.html" title="class in com.github.crittscott.somestacks.server">ServerGestureState.State</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#get(net.minecraft.server.level.ServerPlayer)" class="member-name-link">get</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The player's last reported state, or Storage mode with the modifier up when this session has
  no report from them; reading never records a state.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#resetRotationSound(java.util.UUID)" class="member-name-link">resetRotationSound</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerId)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Forgets one player's rotation-sound pacing, keeping their reported gesture state.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#set(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.util.StackMode,boolean)" class="member-name-link">set</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
@@ -180,14 +193,40 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
+<section class="detail" id="claimRotationSound(net.minecraft.server.level.ServerPlayer)">
+<h3>claimRotationSound</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">claimRotationSound</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
+<div class="block">Claims this player's rotation-sound allowance, returning false while the previous rotation
+ sound is still within the pacing interval; the rotation itself has already happened.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player whose rotation would play the sound</dd>
+<dt>Returns:</dt>
+<dd>true when the sound may play now, and the claim is recorded at the current game time;
+     false while the previous sound is within the interval</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="resetRotationSound(java.util.UUID)">
+<h3>resetRotationSound</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">resetRotationSound</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerId)</span></div>
+<div class="block">Forgets one player's rotation-sound pacing, keeping their reported gesture state.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>playerId</code> - the UUID of the player whose pacing is forgotten</dd>
+</dl>
+</section>
+</li>
+<li>
 <section class="detail" id="clear(java.util.UUID)">
 <h3>clear</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clear</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerId)</span></div>
-<div class="block">Forgets one player's reported state, so gestures read the default until their client reports
- again; called when the player logs out.</div>
+<div class="block">Forgets one player's reported state and sound pacing, so gestures read the default until
+ their client reports again; called when the player logs out.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>playerId</code> - the UUID of the player whose state is forgotten</dd>
+<dd><code>playerId</code> - the UUID of the player whose record is forgotten</dd>
 </dl>
 </section>
 </li>
@@ -195,7 +234,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="clearAll()">
 <h3>clearAll</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clearAll</span>()</div>
-<div class="block">Forgets every player's reported state; called when a server session starts or stops.</div>
+<div class="block">Forgets every player's record; called when a server session starts or stops.</div>
 </section>
 </li>
 </ul>

@@ -3,7 +3,6 @@ package com.github.crittscott.somestacks;
 import com.github.crittscott.somestacks.command.RenderGalleryGenerator;
 import com.github.crittscott.somestacks.network.ConfigSyncPkt;
 import com.github.crittscott.somestacks.server.ServerGestureState;
-import com.github.crittscott.somestacks.server.StackInteractions;
 import com.github.crittscott.somestacks.util.StackItemStorage;
 
 import net.minecraft.core.BlockPos;
@@ -33,7 +32,6 @@ public final class ServerLifecycle {
      */
     public static void starting() {
         RenderGalleryGenerator.clear();
-        StackInteractions.clearRotationSoundPacing();
         ServerGestureState.clearAll();
         reportedSavedItems.clear();
     }
@@ -96,7 +94,6 @@ public final class ServerLifecycle {
      * @param playerId the UUID of the player who logged out
      */
     public static void logout(UUID playerId) {
-        StackInteractions.clearRotationSoundPacing(playerId);
         ServerGestureState.clear(playerId);
     }
 

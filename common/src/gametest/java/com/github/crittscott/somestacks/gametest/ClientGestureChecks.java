@@ -21,6 +21,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.ArrayList;
@@ -64,7 +65,7 @@ public final class ClientGestureChecks {
         var singles = placeSingles(helper, ORIGIN.east(3));
         var bars = placeBar(helper, ORIGIN.east(6));
         BlockPos ordinary = helper.absolutePos(ORIGIN.south(3));
-        helper.getLevel().setBlock(ordinary, Blocks.STONE.defaultBlockState(), 3);
+        helper.getLevel().setBlock(ordinary, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         // A stack beside the ordinary block, where the server may deposit; the client claims the
         // click exactly as it would a placement.
         placeSingles(helper, ORIGIN.south(3).north());

@@ -75,6 +75,9 @@ public final class ClientRenderPlatform {
         int itemColor(ItemStack stack, int tintIndex);
     }
 
+    private static final float GUI_Y_COUNTER_ROTATION_DEGREES = -45.0f;
+    private static final float GUI_X_COUNTER_ROTATION_DEGREES = -30.0f;
+
     /**
      * Turns the pose so that an item drawn with the GUI display context faces as it does in a FIXED
      * display instead of tilted like an inventory icon: it cancels the 30-degree tilt and 45
@@ -85,8 +88,8 @@ public final class ClientRenderPlatform {
      * @param pose the pose stack to rotate, before the item is drawn with the GUI display context
      */
     public static void applyGuiCounterRotation(PoseStack pose) {
-        pose.mulPose(Axis.YP.rotationDegrees(-45.0f));
-        pose.mulPose(Axis.XP.rotationDegrees(-30.0f));
+        pose.mulPose(Axis.YP.rotationDegrees(GUI_Y_COUNTER_ROTATION_DEGREES));
+        pose.mulPose(Axis.XP.rotationDegrees(GUI_X_COUNTER_ROTATION_DEGREES));
     }
 
     /**

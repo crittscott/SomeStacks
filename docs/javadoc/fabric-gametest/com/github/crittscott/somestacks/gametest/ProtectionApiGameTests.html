@@ -82,9 +82,8 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ProtectionApiGameTests</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
-<div class="block">Provider-backed checks, loaded only in development runs started with <code>
- -PwithCommonProtectionApi=true</code>. A test provider denies the positions a scenario names and
- records who asked and what stood there when it did.</div>
+<div class="block">Provider-backed checks through the required, bundled Common Protection API. A test provider
+ denies the positions a scenario names and records who asked and what stood there when it did.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -141,14 +140,20 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
  Protection API, then pipe items into a full Storage pile whose top sits under the claim.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#placementConsultsProtectionApiBeforePlacing(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">placementConsultsProtectionApiBeforePlacing</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#placementAndAdjacentDepositsWorkWithoutClaims(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">placementAndAdjacentDepositsWorkWithoutClaims</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">To reproduce in-game outside any claim: place a stack against an ordinary block, then
+ modifier-click a neighboring block toward a Singles Stack.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#placementConsultsProtectionApiBeforePlacing(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">placementConsultsProtectionApiBeforePlacing</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">To reproduce in-game: stand outside a claim managed through Common Protection API and place a
  stack against a block whose face points into it.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#playerCleanupConsultsProtectionApi(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">playerCleanupConsultsProtectionApi</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#playerCleanupConsultsProtectionApi(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">playerCleanupConsultsProtectionApi</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">To reproduce: allow placement and interaction in a Common Protection API claim, but deny
  breaking for your player.</div>
 </div>
@@ -218,6 +223,19 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">To reproduce in-game: deny interaction at a Singles Stack inside a claim managed through
  Common Protection API, then hold the modifier and right-click the neighboring block toward it
  from outside. Nothing is deposited.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="placementAndAdjacentDepositsWorkWithoutClaims(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>placementAndAdjacentDepositsWorkWithoutClaims</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">placementAndAdjacentDepositsWorkWithoutClaims</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">To reproduce in-game outside any claim: place a stack against an ordinary block, then
+ modifier-click a neighboring block toward a Singles Stack. Both the placement and the
+ neighboring deposit work when no protection provider objects.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>

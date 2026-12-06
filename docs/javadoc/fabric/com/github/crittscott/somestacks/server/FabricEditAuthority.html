@@ -91,10 +91,11 @@ implements com.github.crittscott.somestacks.server.EditAuthority</span></div>
  <p>Placement has no comparable vanilla click to consult: automated growth has no player gesture
  for the mod's placement-protection hook (the native block-use callback) to fire, and Fabric API
  has no generic "a block was placed" event the way Forge's block-place event is. Placement instead
- queries each installed protection provider: Common Protection API through <code>CommonProtectionQueries</code>, which covers every claim mod that implements it, and FTB Chunks and
- Open Parties and Claims directly through <code>FtbChunksProtection</code> and <code>OpacProtection</code>.
- A deposit into a neighboring stack also asks Common Protection API whether the player may
- interact with the destination.</div>
+ queries each installed protection provider: Common Protection API, a required dependency that
+ covers every claim mod implementing it, and FTB Chunks and Open Parties and Claims directly
+ through <code>FtbChunksProtection</code> and <code>OpacProtection</code>. A deposit into a neighboring
+ stack asks Common Protection API whether the player may interact with the destination. These are
+ pure queries: no gameplay callback runs for a click that never happened.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -216,11 +217,12 @@ implements com.github.crittscott.somestacks.server.EditAuthority</span></div>
 <section class="detail" id="detectedIntegrations()">
 <h3>detectedIntegrations</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">detectedIntegrations</span>()</div>
-<div class="block">The claim-protection integrations this authority consults, by display name. Presence of
- Common Protection API does not show that any claim mod has registered a provider with it.</div>
+<div class="block">The claim-protection integrations this authority consults, by display name. Common Protection
+ API is required, so it is always listed; its presence does not show that any claim mod has
+ registered a provider with it.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the display names of the loaded integrations, empty when none is loaded</dd>
+<dd>the display names of the consulted integrations</dd>
 </dl>
 </section>
 </li>

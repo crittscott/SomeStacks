@@ -77,7 +77,7 @@ loadScripts(document, 'script');</script>
 </div>
 <section class="class-description" id="class-description">
 <hr>
-<div class="type-signature"><span class="modifiers">public record </span><span class="element-name type-name-label">ConfigSyncPkt</span>(boolean&nbsp;enableStack, boolean&nbsp;enableSingles, boolean&nbsp;enableBar, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;disabledMods)
+<div class="type-signature"><span class="modifiers">public record </span><span class="element-name type-name-label">ConfigSyncPkt</span>(boolean&nbsp;enableStorage, boolean&nbsp;enableSingles, boolean&nbsp;enableBar, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;disabledMods)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
 <div class="block">Complete server policy used by client mode cycling and local render-authoring commands.</div>
 </section>
@@ -91,7 +91,7 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(boolean,boolean,boolean,java.util.List,java.util.List)" class="member-name-link">ConfigSyncPkt</a><wbr>(boolean&nbsp;enableStack,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(boolean,boolean,boolean,java.util.List,java.util.List)" class="member-name-link">ConfigSyncPkt</a><wbr>(boolean&nbsp;enableStorage,
  boolean&nbsp;enableSingles,
  boolean&nbsp;enableBar,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
@@ -134,9 +134,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Returns the value of the <code>enableSingles</code> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#enableStack()" class="member-name-link">enableStack</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#enableStorage()" class="member-name-link">enableStorage</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>enableStack</code> record component.</div>
+<div class="block">Returns the value of the <code>enableStorage</code> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#encode(com.github.crittscott.somestacks.network.ConfigSyncPkt,net.minecraft.network.FriendlyByteBuf)" class="member-name-link">encode</a><wbr>(<a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&nbsp;packet,
@@ -189,7 +189,7 @@ loadScripts(document, 'script');</script>
 <li>
 <section class="detail" id="&lt;init&gt;(boolean,boolean,boolean,java.util.List,java.util.List)">
 <h3>ConfigSyncPkt</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">ConfigSyncPkt</span><wbr><span class="parameters">(boolean&nbsp;enableStack,
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">ConfigSyncPkt</span><wbr><span class="parameters">(boolean&nbsp;enableStorage,
  boolean&nbsp;enableSingles,
  boolean&nbsp;enableBar,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
@@ -197,7 +197,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Creates a snapshot holding unmodifiable copies of both namespace lists.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>enableStack</code> - whether players may place Storage Stacks</dd>
+<dd><code>enableStorage</code> - whether players may place Storage Stacks</dd>
 <dd><code>enableSingles</code> - whether players may place Singles Stacks</dd>
 <dd><code>enableBar</code> - whether players may place Bar Stacks</dd>
 <dd><code>genMods</code> - the mod ids the gallery <code>list</code> form builds</dd>
@@ -297,13 +297,13 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="enableStack()">
-<h3>enableStack</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">enableStack</span>()</div>
-<div class="block">Returns the value of the <code>enableStack</code> record component.</div>
+<section class="detail" id="enableStorage()">
+<h3>enableStorage</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">enableStorage</span>()</div>
+<div class="block">Returns the value of the <code>enableStorage</code> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>enableStack</code> record component</dd>
+<dd>the value of the <code>enableStorage</code> record component</dd>
 </dl>
 </section>
 </li>

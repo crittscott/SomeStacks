@@ -6,8 +6,6 @@ import com.github.crittscott.somestacks.util.SinglesCubeIdx;
 import com.github.crittscott.somestacks.util.ViewRay;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -83,20 +81,6 @@ public class SinglesStackBlock extends StackBlock {
         return new SinglesStackBE(pos, state);
     }
 
-    /** Invalidates cached columns and schedules publication after this block joins a run. */
-    // onPlace is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct
-    // calls.
-    @SuppressWarnings("deprecation")
-    @Override
-    public void onPlace(
-            BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
-        super.onPlace(state, level, pos, oldState, isMoving);
-        if (!oldState.is(this)) {
-            SinglesColumn.invalidateAround(level, pos);
-            SinglesColumn.publishAround(level, pos);
-        }
-    }
-
     // onRemove is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct
     // calls.
     @SuppressWarnings("deprecation")
@@ -109,7 +93,7 @@ public class SinglesStackBlock extends StackBlock {
                 ItemOps.dropAllItems(ssbe.getItems(), level, pos);
             }
             super.onRemove(state, level, pos, newState, isMoving);
-            SinglesColumn.invalidateAround(level, pos);
+            StackRun.invalidateAround(level, pos, this);
             SinglesColumn.publishAround(level, pos);
 
             // Losing a block from the middle leaves two runs where there was one, and a publication
@@ -118,20 +102,6 @@ public class SinglesStackBlock extends StackBlock {
             // again.
             SinglesColumn.markDirtyAt(level, pos.below());
             SinglesColumn.markDirtyAt(level, pos.above());
-        }
-    }
-
-    /**
-     * Publishes deferred content, lighting, and comparator changes. Edits schedule this tick on the
-     * column's bottom block, coalescing a burst of changes anywhere in the run into one pass.
-     */
-    // tick is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct calls.
-    @SuppressWarnings("deprecation")
-    @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        SinglesColumn column = SinglesColumn.at(level, pos);
-        if (column != null) {
-            column.publishPending();
         }
     }
 }

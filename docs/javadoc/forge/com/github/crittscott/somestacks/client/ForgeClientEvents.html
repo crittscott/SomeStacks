@@ -78,8 +78,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ForgeClientEvents</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Forge client game-bus listeners: local gestures and the state sync before ordinary block-use
- packets, client command registration, gesture-sync reset on joining and leaving, and
- measured-cache saving on leaving and shutdown.</div>
+ packets, client command registration, and the connection and shutdown lifecycle of <code>SomeStacksClient</code>.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -97,17 +96,18 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onGameShuttingDown(net.minecraftforge.event.GameShuttingDownEvent)" class="member-name-link">onGameShuttingDown</a><wbr>(net.minecraftforge.event.GameShuttingDownEvent&nbsp;event)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Saves measured profiles at shutdown, including measurements made outside a world.</div>
+<div class="block">Runs <code>SomeStacksClient.onStopping()</code> at shutdown, saving measurements made outside a
+ world too.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onLoggingIn(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn)" class="member-name-link">onLoggingIn</a><wbr>(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn&nbsp;event)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Forgets the state last sent, so the next click sends the new connection current state.</div>
+<div class="block">Runs <code>SomeStacksClient.onJoin()</code> when the client joins a world or server.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onLoggingOut(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut)" class="member-name-link">onLoggingOut</a><wbr>(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut&nbsp;event)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Forgets the state last sent and saves measured profiles when leaving a world or server.</div>
+<div class="block">Runs <code>SomeStacksClient.onDisconnect()</code> when the client leaves a world or server.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onRegisterClientCommands(net.minecraftforge.client.event.RegisterClientCommandsEvent)" class="member-name-link">onRegisterClientCommands</a><wbr>(net.minecraftforge.client.event.RegisterClientCommandsEvent&nbsp;event)</code></div>
@@ -206,7 +206,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="onLoggingIn(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn)">
 <h3>onLoggingIn</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onLoggingIn</span><wbr><span class="parameters">(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn&nbsp;event)</span></div>
-<div class="block">Forgets the state last sent, so the next click sends the new connection current state.</div>
+<div class="block">Runs <code>SomeStacksClient.onJoin()</code> when the client joins a world or server.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>event</code> - the client's login to a world or server</dd>
@@ -217,7 +217,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="onLoggingOut(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut)">
 <h3>onLoggingOut</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onLoggingOut</span><wbr><span class="parameters">(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut&nbsp;event)</span></div>
-<div class="block">Forgets the state last sent and saves measured profiles when leaving a world or server.</div>
+<div class="block">Runs <code>SomeStacksClient.onDisconnect()</code> when the client leaves a world or server.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>event</code> - the client's logout from a world or server</dd>
@@ -228,7 +228,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="onGameShuttingDown(net.minecraftforge.event.GameShuttingDownEvent)">
 <h3>onGameShuttingDown</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onGameShuttingDown</span><wbr><span class="parameters">(net.minecraftforge.event.GameShuttingDownEvent&nbsp;event)</span></div>
-<div class="block">Saves measured profiles at shutdown, including measurements made outside a world.</div>
+<div class="block">Runs <code>SomeStacksClient.onStopping()</code> at shutdown, saving measurements made outside a
+ world too.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>event</code> - Forge's game shutdown event</dd>

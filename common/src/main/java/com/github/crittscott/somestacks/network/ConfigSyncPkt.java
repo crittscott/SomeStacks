@@ -13,7 +13,7 @@ import java.util.Set;
 
 /** Complete server policy used by client mode cycling and local render-authoring commands. */
 public record ConfigSyncPkt(
-        boolean enableStack,
+        boolean enableStorage,
         boolean enableSingles,
         boolean enableBar,
         List<String> genMods,
@@ -22,7 +22,7 @@ public record ConfigSyncPkt(
     /**
      * Creates a snapshot holding unmodifiable copies of both namespace lists.
      *
-     * @param enableStack whether players may place Storage Stacks
+     * @param enableStorage whether players may place Storage Stacks
      * @param enableSingles whether players may place Singles Stacks
      * @param enableBar whether players may place Bar Stacks
      * @param genMods the mod ids the gallery {@code list} form builds
@@ -55,7 +55,7 @@ public record ConfigSyncPkt(
      * @param buf the buffer to write into
      */
     public static void encode(ConfigSyncPkt packet, FriendlyByteBuf buf) {
-        buf.writeBoolean(packet.enableStack);
+        buf.writeBoolean(packet.enableStorage);
         buf.writeBoolean(packet.enableSingles);
         buf.writeBoolean(packet.enableBar);
         buf.writeCollection(
@@ -75,7 +75,7 @@ public record ConfigSyncPkt(
      *     remain after the snapshot
      */
     public static ConfigSyncPkt decode(FriendlyByteBuf buf) {
-        boolean enableStack = buf.readBoolean();
+        boolean enableStorage = buf.readBoolean();
         boolean enableSingles = buf.readBoolean();
         boolean enableBar = buf.readBoolean();
         List<String> genMods = readNamespaces(buf);
@@ -83,7 +83,7 @@ public record ConfigSyncPkt(
         if (buf.isReadable()) {
             throw new DecoderException("Trailing config synchronization data");
         }
-        return new ConfigSyncPkt(enableStack, enableSingles, enableBar, genMods, disabledMods);
+        return new ConfigSyncPkt(enableStorage, enableSingles, enableBar, genMods, disabledMods);
     }
 
     private static List<String> readNamespaces(FriendlyByteBuf buf) {

@@ -1,6 +1,5 @@
 package com.github.crittscott.somestacks.block;
 
-import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BlockType;
 
 import net.minecraft.core.BlockPos;
@@ -70,22 +69,14 @@ public final class BarColumn extends StackRun<BarStackBE> {
     }
 
     /**
-     * Drops the cached run held by every block a change at {@code pos} could have altered. See
-     * {@link StoragePile#invalidateAround} for the reasoning.
-     */
-    static void invalidateAround(Level level, BlockPos pos) {
-        invalidateAround(level, pos, BarStackBE.class);
-    }
-
-    /**
      * Publishes the comparator output of every run a structural change at {@code pos} could have
      * altered. Adding a block lengthens a column, which changes the fill every one of its blocks
      * reports; removing one splits a column into two runs whose values differ from the original
      * run. The upper run has a new bottom block that has published nothing, so it notifies on its
      * first look.
      *
-     * <p>Call after {@link #invalidateAround}, and after any collapse the change starts, so the
-     * runs are walked fresh and the value published is the one they settle on.
+     * <p>Call after {@link StackRun#invalidateAround}, and after any collapse the change starts, so
+     * the runs are walked fresh and the value published is the one they settle on.
      */
     static void publishAround(Level level, BlockPos pos) {
         publishAround(level, pos, BarColumn::at);
@@ -153,30 +144,8 @@ public final class BarColumn extends StackRun<BarStackBE> {
             }
         }
 
-        trimEmptyTop();
+        // The empty blocks at the top hold nothing up, so no seam and no bar depends on them.
+        trimEmptyTop(null, block -> false);
         return taken;
-    }
-
-    /**
-     * Removes the empty blocks at the top of the column. Nothing sits above them, so no seam and no
-     * bar depends on their going.
-     *
-     * <p>Protection can refuse a removal, and the walk stops there rather than skipping past it:
-     * the column keeps every block from the refused one down, so what it holds is what stands.
-     */
-    private void trimEmptyTop() {
-        int keep = blocks.size();
-        while (keep > 0 && blocks.get(keep - 1).isEmpty()) {
-            keep--;
-        }
-
-        int removedDownTo = blocks.size();
-        for (int i = blocks.size() - 1; i >= keep; i--) {
-            if (!WorldEdits.removeChecked(null, level, blocks.get(i).getBlockPos())) {
-                break;
-            }
-            removedDownTo = i;
-        }
-        blocks.subList(removedDownTo, blocks.size()).clear();
     }
 }

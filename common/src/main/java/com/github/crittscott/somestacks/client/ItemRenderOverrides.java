@@ -132,8 +132,7 @@ public class ItemRenderOverrides
                 read++;
             } catch (IOException | JsonParseException e) {
                 failed++;
-                SomeStacksCommon.LOGGER.warn(
-                        "Failed to process file {}: {}", fileLocation, e.getMessage());
+                SomeStacksCommon.LOGGER.warn("Failed to process file {}", fileLocation, e);
             }
         }
 
@@ -411,11 +410,11 @@ public class ItemRenderOverrides
         } catch (IOException | JsonParseException e) {
             userFileState = UserFileState.UNREADABLE;
             SomeStacksCommon.LOGGER.warn(
-                    "Ignoring user render overrides in {} until it is fixed: {}. Resource-pack and"
+                    "Ignoring user render overrides in {} until it is fixed. Resource-pack and"
                             + " measured profiles stay in effect, and /ss write changed will not"
                             + " overwrite the file.",
                     USER_FILE,
-                    e.getMessage());
+                    e);
             return;
         }
         userFileState = UserFileState.LOADED;

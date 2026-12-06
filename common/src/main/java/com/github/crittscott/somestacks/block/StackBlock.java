@@ -7,7 +7,9 @@ import com.github.crittscott.somestacks.util.ViewRay;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -157,17 +159,93 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
         return Shapes.block();
     }
 
+    /**
+     * The stack type this block places and interacts as.
+     *
+     * @return this block's stack type
+     */
+    public final BlockType type() {
+        return type;
+    }
+
+    /**
+     * The server run through {@code pos} when it holds this block, or null on the client or when it
+     * holds none.
+     *
+     * @param level the level to look in
+     * @param pos a position in the run
+     * @return the run cached for this tick, or null
+     */
+    @Nullable
+    protected final StackRun<?> runAt(Level level, BlockPos pos) {
+        return level.getBlockState(pos).is(this)
+                        && level.getBlockEntity(pos) instanceof StackBlockEntity member
+                ? member.itemRun()
+                : null;
+    }
+
     /** Reports the whole run's fill, so a comparator reads the same value anywhere along it. */
     // getAnalogOutputSignal is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only
     // for direct calls.
     @SuppressWarnings("deprecation")
     @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
-        if (!(level.getBlockEntity(pos) instanceof StackBlockEntity stack)) {
-            return 0;
-        }
-        StackRun<?> run = stack.itemRun();
+        StackRun<?> run = runAt(level, pos);
         return run == null ? 0 : run.comparatorSignal();
+    }
+
+    /**
+     * Runs the deferred pass an edit scheduled on the run's bottom block, coalescing a burst of
+     * changes anywhere in the run into one pass; see {@link #tickRun}.
+     */
+    // tick is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct calls.
+    @SuppressWarnings("deprecation")
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        StackRun<?> run = runAt(level, pos);
+        if (run != null) {
+            tickRun(run, pos);
+        }
+    }
+
+    /**
+     * The deferred pass a scheduled tick runs: by default, publishing the run's pending contents,
+     * light, and comparator signal.
+     *
+     * @param run the run containing the ticked block
+     * @param tickPos the position the tick was scheduled on
+     */
+    protected void tickRun(StackRun<?> run, BlockPos tickPos) {
+        run.publishPending();
+    }
+
+    /**
+     * Invalidates the cached runs this block's arrival changes, then repairs their derived state
+     * through {@link #afterRunAdded}. Block placement hooks run only on the server.
+     */
+    // onPlace is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct
+    // calls.
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onPlace(
+            BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+        super.onPlace(state, level, pos, oldState, isMoving);
+        if (!oldState.is(this)) {
+            StackRun.invalidateAround(level, pos, this);
+            afterRunAdded(level, pos);
+        }
+    }
+
+    /**
+     * Repairs run-wide state after this block joins a run and the affected caches are invalidated:
+     * by default, publishing the comparator signal of the runs at and beside {@code pos}, since a
+     * longer run changes the fill every one of its blocks reports.
+     *
+     * @param level the level the block was placed in
+     * @param pos the placed block's position
+     */
+    protected void afterRunAdded(Level level, BlockPos pos) {
+        StackRun.publishAround(level, pos, this::runAt);
     }
 
     // getCollisionShape is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for
@@ -276,10 +354,10 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
      * The state a block of this type takes when it is put into the world at {@code pos},
      * waterlogged when it is going into water, with the default facing.
      *
-     * <p>Vanilla reads the fluid at the target through {@code getStateForPlacement}, which runs off
-     * a {@code BlockPlaceContext} the mod never builds: every stack block reaches the world through
-     * a block-use gesture or automation-driven growth instead. This is where those routes ask the
-     * same question, so that a stack placed in water displaces it no more than a vanilla slab does.
+     * <p>Stack blocks have no item, so vanilla's {@code getStateForPlacement} never runs for them:
+     * every stack block reaches the world through a block-use gesture or automation-driven growth
+     * instead. Player placement and growth both ask this, so that a stack placed in water displaces
+     * it no more than a vanilla slab does.
      *
      * @param level the level the block is going into
      * @param pos the position it will occupy
@@ -342,9 +420,12 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
             Player player,
             InteractionHand hand,
             BlockHitResult hit) {
-        if (!level.isClientSide) {
-            StackInteractions.handleExistingStack((ServerPlayer) player, hand, hit, type);
+        if (!level.isClientSide
+                && StackInteractions.handleExistingStack((ServerPlayer) player, hand, hit, type)) {
+            return InteractionResult.CONSUME;
         }
-        return level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
+        // The loader client callbacks consume every recognized gesture before block use, so a
+        // click reaching here on either side is one no gesture claims.
+        return InteractionResult.PASS;
     }
 }

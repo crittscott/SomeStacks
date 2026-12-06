@@ -85,6 +85,9 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
         };
     }
 
+    // The growth query only shares automation's growth permission across the sweep and ends it on
+    // close; the body never reads it.
+    @SuppressWarnings("try")
     @Override
     public long insert(ItemVariant resource, long maxAmount, TransactionContext transaction) {
         StoragePreconditions.notBlankNotNegative(resource, maxAmount);
@@ -98,12 +101,14 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
         long inserted = 0;
         int slotCount = access.run.advertisedSlots();
         // Match Transfer API stacking order: occupied slots first, then all positions bottom-up.
-        for (int pass = 0; pass < 2; pass++) {
-            for (int slot = 0; slot < slotCount && inserted < maxAmount; slot++) {
-                if (pass == 0 && ledger.currentStack(slot).isEmpty()) continue;
-                inserted +=
-                        ledger.insertSlot(
-                                slot, resource, maxAmount - inserted, transaction, access.run);
+        try (var query = access.run.growthQuery()) {
+            for (int pass = 0; pass < 2; pass++) {
+                for (int slot = 0; slot < slotCount && inserted < maxAmount; slot++) {
+                    if (pass == 0 && ledger.currentStack(slot).isEmpty()) continue;
+                    inserted +=
+                            ledger.insertSlot(
+                                    slot, resource, maxAmount - inserted, transaction, access.run);
+                }
             }
         }
         return inserted;
@@ -129,8 +134,8 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
     private Access access() {
         StackRun<?> run = blockEntity.itemRun();
         if (run != null) {
-            StackBlockEntity base = run.blocks.get(0);
-            return new Access(((FabricStorageOwner) base).someStacksStorage(), run);
+            return new Access(
+                    ((FabricStorageOwner) run.baseBlockEntity()).someStacksStorage(), run);
         }
         return new Access(this, null);
     }

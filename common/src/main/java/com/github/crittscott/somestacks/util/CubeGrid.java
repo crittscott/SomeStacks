@@ -1,7 +1,7 @@
 package com.github.crittscott.somestacks.util;
 
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Coordinate conversion, rotation, and cell boxes for a regular cubic item grid. */
@@ -46,14 +46,15 @@ public final class CubeGrid {
                         rotatedIndices[rotation][index] =
                                 indexFromXYZ(visual[0], visual[1], visual[2]);
                     }
-                    double minX = starts[x] / 16.0;
-                    double minY = starts[y] / 16.0;
-                    double minZ = starts[z] / 16.0;
-                    double size = cellPixels / 16.0;
-                    localBoxes[index] =
-                            new AABB(minX, minY, minZ, minX + size, minY + size, minZ + size);
                     localShapes[index] =
-                            Shapes.box(minX, minY, minZ, minX + size, minY + size, minZ + size);
+                            Block.box(
+                                    starts[x],
+                                    starts[y],
+                                    starts[z],
+                                    starts[x] + cellPixels,
+                                    starts[y] + cellPixels,
+                                    starts[z] + cellPixels);
+                    localBoxes[index] = localShapes[index].bounds();
                 }
             }
         }

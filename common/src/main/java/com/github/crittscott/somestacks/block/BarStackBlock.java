@@ -7,7 +7,6 @@ import com.github.crittscott.somestacks.util.ViewRay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -72,20 +71,6 @@ public class BarStackBlock extends StackBlock {
         return new BarStackBE(pos, state);
     }
 
-    /** Invalidates cached columns and schedules publication after this block joins a run. */
-    // onPlace is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct
-    // calls.
-    @SuppressWarnings("deprecation")
-    @Override
-    public void onPlace(
-            BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
-        super.onPlace(state, level, pos, oldState, isMoving);
-        if (!oldState.is(this)) {
-            BarColumn.invalidateAround(level, pos);
-            BarColumn.publishAround(level, pos);
-        }
-    }
-
     /**
      * Drops this block's contents and collapses the column above onto the gap. Block removal hooks
      * run only on the server.
@@ -108,7 +93,7 @@ public class BarStackBlock extends StackBlock {
                 drops.addAll(pos, barBe.getItems());
             }
             super.onRemove(state, level, pos, newState, isMoving);
-            BarColumn.invalidateAround(level, pos);
+            StackRun.invalidateAround(level, pos, this);
 
             // Removing a block removes the supporting seam beneath the column above. A cascade
             // already walks upward itself, so only an external removal starts another collapse,
@@ -127,20 +112,6 @@ public class BarStackBlock extends StackBlock {
             BarColumn.markDirtyAt(level, pos.below());
             BarColumn.markDirtyAt(level, pos.above());
             drops.spawn(level);
-        }
-    }
-
-    /**
-     * Publishes deferred content, lighting, and comparator changes. Edits schedule this tick on the
-     * column's bottom block, coalescing a burst of changes anywhere in the run into one pass.
-     */
-    // tick is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct calls.
-    @SuppressWarnings("deprecation")
-    @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        BarColumn column = BarColumn.at(level, pos);
-        if (column != null) {
-            column.publishPending();
         }
     }
 }

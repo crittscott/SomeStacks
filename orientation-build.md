@@ -10,7 +10,7 @@
 
 Common compiles against NightConfig core and TOML. Fabric bundles both and relocates `com.electronwill.nightconfig` under `com.github.crittscott.somestacks.internal.nightconfig`; Forge-family loaders supply NightConfig. No additional configuration mod is required.
 
-Fabric compiles against Common Protection API without bundling or requiring it. The optional development switch `-PwithCommonProtectionApi=true` adds it at runtime where the checkout has provider/absence GameTests. Other existing claim integrations remain compile-only and unbundled.
+Fabric bundles Common Protection API as a nested library through `include`; users need no separate installation. Other claim integrations, including FTB Chunks and Open Parties and Claims, remain compile-only and unbundled.
 
 | Mod-owned dependency | Version |
 | --- | --- |

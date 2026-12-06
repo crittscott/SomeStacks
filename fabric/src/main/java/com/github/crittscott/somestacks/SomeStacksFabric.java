@@ -45,6 +45,6 @@ public final class SomeStacksFabric implements ModInitializer {
         List<String> integrations = FabricEditAuthority.detectedIntegrations();
         SomeStacksCommon.LOGGER.info(
                 "Claim protection integrations for automated edits: {}",
-                integrations.isEmpty() ? "none detected" : String.join(", ", integrations));
+                String.join(", ", integrations));
     }
 }

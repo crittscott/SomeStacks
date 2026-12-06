@@ -16,6 +16,7 @@ import net.minecraft.world.level.lighting.LightEngine;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.ToIntFunction;
 
 /**
  * Item handling shared by all three stack types: what a hand can accept, how a taken stack reaches
@@ -84,7 +85,7 @@ public final class ItemOps {
 
     /**
      * Totals stacks by exact identity, keeping first-seen order, and re-cuts each total into whole
-     * stacks of the item's maximum size plus at most one remainder. Grouping by identity rather
+     * pieces of {@code pieceLimit} items plus at most one remainder. Grouping by identity rather
      * than by adjacency means two compatible stacks always merge, wherever they sat.
      *
      * <p>Identity is vanilla's item-and-tags test, the same one insertion uses to decide whether
@@ -92,9 +93,11 @@ public final class ItemOps {
      * identity, so the caller must not mutate the inputs while it holds the pieces.
      *
      * @param stacks the stacks to total; empty stacks are skipped
+     * @param pieceLimit the most items one piece of a stack's identity may hold
      * @return the pieces in first-seen identity order; empty when every input is empty
      */
-    public static List<Piece> consolidate(Iterable<ItemStack> stacks) {
+    public static List<Piece> consolidate(
+            Iterable<ItemStack> stacks, ToIntFunction<ItemStack> pieceLimit) {
         Object2IntLinkedOpenCustomHashMap<ItemStack> totals =
                 new Object2IntLinkedOpenCustomHashMap<>(SAME_ITEM_SAME_TAGS);
         for (ItemStack stack : stacks) {
@@ -106,7 +109,7 @@ public final class ItemOps {
         List<Piece> pieces = new ArrayList<>();
         for (Object2IntMap.Entry<ItemStack> total : totals.object2IntEntrySet()) {
             ItemStack model = total.getKey();
-            int max = Math.max(1, model.getMaxStackSize());
+            int max = Math.max(1, pieceLimit.applyAsInt(model));
             for (int remaining = total.getIntValue(); remaining > 0; remaining -= max) {
                 pieces.add(new Piece(model, Math.min(remaining, max)));
             }

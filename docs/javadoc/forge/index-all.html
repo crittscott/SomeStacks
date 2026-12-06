@@ -126,8 +126,7 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a> - Class in <a href="com/github/crittscott/somestacks/client/package-summary.html">com.github.crittscott.somestacks.client</a></dt>
 <dd>
 <div class="block">Forge client game-bus listeners: local gestures and the state sync before ordinary block-use
- packets, client command registration, gesture-sync reset on joining and leaving, and
- measured-cache saving on leaving and shutdown.</div>
+ packets, client command registration, and the connection and shutdown lifecycle of <code>SomeStacksClient</code>.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientNetworking.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client">ForgeClientNetworking</a> - Class in <a href="com/github/crittscott/somestacks/client/package-summary.html">com.github.crittscott.somestacks.client</a></dt>
 <dd>
@@ -261,15 +260,16 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onGameShuttingDown(net.minecraftforge.event.GameShuttingDownEvent)" class="member-name-link">onGameShuttingDown(GameShuttingDownEvent)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
 <dd>
-<div class="block">Saves measured profiles at shutdown, including measurements made outside a world.</div>
+<div class="block">Runs <code>SomeStacksClient.onStopping()</code> at shutdown, saving measurements made outside a
+ world too.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onLoggingIn(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn)" class="member-name-link">onLoggingIn(ClientPlayerNetworkEvent.LoggingIn)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
 <dd>
-<div class="block">Forgets the state last sent, so the next click sends the new connection current state.</div>
+<div class="block">Runs <code>SomeStacksClient.onJoin()</code> when the client joins a world or server.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onLoggingOut(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut)" class="member-name-link">onLoggingOut(ClientPlayerNetworkEvent.LoggingOut)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
 <dd>
-<div class="block">Forgets the state last sent and saves measured profiles when leaving a world or server.</div>
+<div class="block">Runs <code>SomeStacksClient.onDisconnect()</code> when the client leaves a world or server.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onRegisterClientCommands(net.minecraftforge.client.event.RegisterClientCommandsEvent)" class="member-name-link">onRegisterClientCommands(RegisterClientCommandsEvent)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
 <dd>

@@ -1,6 +1,7 @@
 package com.github.crittscott.somestacks.block;
 
 import com.github.crittscott.somestacks.ServerLifecycle;
+import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.github.crittscott.somestacks.util.CubeGrid;
 import com.github.crittscott.somestacks.util.ItemOps;
 import com.github.crittscott.somestacks.util.StackItemStorage;
@@ -37,6 +38,12 @@ public abstract class StackBlockEntity extends BlockEntity {
     private static final String TAG_DATA_VERSION = "DataVersion";
 
     /**
+     * Whether this client connection has already logged a rejected update; one line per connection
+     * says that the server sent malformed stack data without logging every repeat.
+     */
+    private static boolean reportedClientUpdateRejection;
+
+    /**
      * This block's own slots, one per cell. Changes mark the entity for saving, refresh the
      * comparator contribution and cached shape, and schedule publication unless a batch is open.
      */
@@ -66,6 +73,9 @@ public abstract class StackBlockEntity extends BlockEntity {
 
     @Nullable private VoxelShape cachedShape;
     private int cachedShapeRotation = -1;
+
+    /** The client renderer's prepared presentation of the current contents, or null. */
+    @Nullable private Object renderCache;
 
     /**
      * Creates local storage with subtype admission and a deferred publication callback.
@@ -310,7 +320,7 @@ public abstract class StackBlockEntity extends BlockEntity {
      * @return the most items one position may hold
      */
     public int slotLimit() {
-        return StackItemStorage.DEFAULT_SLOT_LIMIT;
+        return StackItemStorage.STORAGE_SLOT_LIMIT;
     }
 
     /** Local numerator of the run's fill fraction, refreshed on mutation and load. */
@@ -337,7 +347,8 @@ public abstract class StackBlockEntity extends BlockEntity {
                         ? 0.0
                         : slotLimit() == 1
                                 ? 1.0
-                                : (double) stack.getCount() / stack.getMaxStackSize();
+                                : (double) stack.getCount()
+                                        / Math.min(slotLimit(), stack.getMaxStackSize());
         slotContributions[slot] = current;
         occupiedSlots += (current != 0.0 ? 1 : 0) - (previous != 0.0 ? 1 : 0);
         fullSlots += (current == 1.0 ? 1 : 0) - (previous == 1.0 ? 1 : 0);
@@ -607,7 +618,10 @@ public abstract class StackBlockEntity extends BlockEntity {
         super.load(tag);
         pendingLoadResult = null;
         if (tag.contains(StackItemStorage.TAG_ITEMS)) {
-            pendingLoadResult = items.deserializeNBT(tag.getCompound(StackItemStorage.TAG_ITEMS));
+            pendingLoadResult =
+                    items.deserializeNBT(
+                            tag.getCompound(StackItemStorage.TAG_ITEMS),
+                            this instanceof StorageStackBE);
             reportSavedItems();
         }
         loadStackData(tag);
@@ -619,7 +633,7 @@ public abstract class StackBlockEntity extends BlockEntity {
     /**
      * Applies a server update only with the current data version, a well-formed inventory without
      * recovery data, and valid subtype metadata. Unrelated keys are ignored; a rejected tag changes
-     * nothing.
+     * nothing, and the first rejection on a connection is logged with its location and reason.
      *
      * @param tag the update tag from the server
      * @return whether the update was applied
@@ -627,16 +641,66 @@ public abstract class StackBlockEntity extends BlockEntity {
     public final boolean loadClientUpdate(CompoundTag tag) {
         if (!tag.contains(TAG_DATA_VERSION, Tag.TAG_INT)
                 || tag.getInt(TAG_DATA_VERSION)
-                        != SharedConstants.getCurrentVersion().getDataVersion().getVersion()
-                || !tag.contains(StackItemStorage.TAG_ITEMS, Tag.TAG_COMPOUND)
-                || !isValidClientStackData(tag)
-                || !items.deserializeClientUpdate(tag.getCompound(StackItemStorage.TAG_ITEMS))) {
-            return false;
+                        != SharedConstants.getCurrentVersion().getDataVersion().getVersion()) {
+            return rejectClientUpdate("missing or mismatched data version");
+        }
+        if (!tag.contains(StackItemStorage.TAG_ITEMS, Tag.TAG_COMPOUND)) {
+            return rejectClientUpdate("missing or malformed inventory");
+        }
+        if (!isValidClientStackData(tag)) {
+            return rejectClientUpdate("invalid stack metadata");
+        }
+        if (!items.deserializeClientUpdate(tag.getCompound(StackItemStorage.TAG_ITEMS))) {
+            return rejectClientUpdate("invalid inventory");
         }
         loadStackData(tag);
         refreshComparatorContribution();
         cachedShape = null;
+        renderCache = null;
         return true;
+    }
+
+    /** Logs the first rejected client update of this connection; always returns false. */
+    private boolean rejectClientUpdate(String reason) {
+        if (level != null && level.isClientSide && !reportedClientUpdateRejection) {
+            reportedClientUpdateRejection = true;
+            SomeStacksCommon.LOGGER.warn(
+                    "Rejected Some Stacks client update in {} at {} ({}): {}",
+                    level.dimension().location(),
+                    getBlockPos().toShortString(),
+                    getBlockState().getBlock(),
+                    reason);
+        }
+        return false;
+    }
+
+    /**
+     * Starts a new client connection's rejection report, so the next rejected update is logged
+     * again. Called when the client leaves a server; no block positions are retained.
+     */
+    public static void resetClientUpdateDiagnostic() {
+        reportedClientUpdateRejection = false;
+    }
+
+    /**
+     * The client renderer's prepared presentation of the current contents, or null before one is
+     * prepared. An accepted client update discards it.
+     *
+     * @return the prepared presentation, or null when none is held
+     */
+    @Nullable
+    public final Object renderCache() {
+        return renderCache;
+    }
+
+    /**
+     * Stores the client renderer's prepared presentation of the current contents; the next accepted
+     * client update discards it.
+     *
+     * @param cache the prepared presentation, or null to discard it
+     */
+    public final void setRenderCache(@Nullable Object cache) {
+        renderCache = cache;
     }
 
     @Override

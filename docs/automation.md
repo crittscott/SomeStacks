@@ -10,7 +10,7 @@ This is the one thing to understand before wiring anything up.
 
 | Type | A slot is | Holds |
 | --- | --- | --- |
-| Storage | one ordinary inventory slot | up to a full item stack |
+| Storage | one ordinary inventory slot | up to 64 items |
 | Singles | one cell of the 4×4×4 grid | exactly one item |
 | Bar | one bar position | exactly one item |
 
@@ -31,7 +31,7 @@ Inserting into that headroom grows the run by a block and stores the item there.
 - the target is inside build height, replaceable, and not obstructed by an entity,
 - and the position passes the world border and spawn protection checks, plus, on Fabric, the installed claim mods' placement queries.
 
-Automated growth is attributed to the `[SomeStacks]` automation actor, which is never exempt from spawn protection. Forge additionally fires its block-place event, so claim mods using that hook can refuse growth. Fabric has no equivalent placement event, so growth asks Common Protection API, FTB Chunks, and Open Parties and Claims directly when they are installed, before the space is advertised (see [Server administration](server-admin.md)).
+Automated growth is attributed to the `[SomeStacks]` automation actor, which is never exempt from spawn protection. Forge additionally fires its block-place event, so claim mods using that hook can refuse growth. Fabric has no equivalent placement event, so growth asks the bundled Common Protection API, and FTB Chunks and Open Parties and Claims directly when they are installed, before the space is advertised; a refused insertion keeps its items (see [Server administration](server-admin.md)).
 
 The advertised range is deliberately "what is there plus one block" — not the full potential height, which would leave a caller re-deriving a mostly empty range every tick, and not only what exists, which would mean a full run never gets offered the insertion that grows it.
 

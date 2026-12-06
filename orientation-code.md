@@ -43,7 +43,7 @@ Three block/entity types; no items, menus, or recipes:
 | --- | --- | --- |
 | Metadata | `META-INF/mods.toml` | `fabric.mod.json`, `somestacks.mixins.json` |
 | Entrypoints | `SomeStacksForge`, client `ForgeClientSetup` | `SomeStacksFabric`, client `FabricClientSetup` |
-| Networking | `SimpleChannel` protocol 5; mismatch rejected | Protocol 5 login query; missing-mod and version-mismatch messages with English fallbacks; client JOIN rejects bad handshake; `FabricPacket` types |
+| Networking | `SimpleChannel` protocol 6; mismatch rejected | Protocol 6 login query; missing-mod and version-mismatch messages with English fallbacks; client JOIN rejects bad handshake; `FabricPacket` types |
 | Gestures | `Block.use`; LOWEST `RightClickBlock` for sneaking/adjacent/claimed-stack item DENY | `Block.use`; late `UseBlockCallback` for sneaking/adjacent; air-click mixin |
 | Client commands | `RegisterClientCommandsEvent` | `ClientCommandRegistrationCallback` plus server pass-through |
 | Rendering | Shared BERs through registration/render seams | Shared BERs through Renderer API-aware seams |
@@ -72,7 +72,7 @@ Entities do not tick. Mutations schedule publication and Storage settlement; str
 | Singles | `Items`, one `CubeRotations` entry per cell |
 | Bar | `Items` |
 
-Unreadable, out-of-range, or duplicate-slot entries stay verbatim in `Items.SetAside`, retried each load, logged per location.
+Unreadable, out-of-range, or duplicate-slot entries stay verbatim in `Items.SetAside`, retried each load, logged per location. Storage loads split entries above 64 into free slots, then `SetAside`.
 
 Storage permanence follows the base. Storage/Singles use `horizontal_facing`; getters are pure. Storage growth keeps the base facing; gesture joins prefer below, then above. Native placement keeps its facing; `onPlace` inherits permanence only. Singles gravity preserves item rotation.
 
@@ -86,15 +86,15 @@ Adapters read `advertisedStack` (run, else local slot) and `slotLimit`/`admits`;
 
 `WorldEdits.mayPlace` is the one placement gate: height, replaceability, `mayUseItemAt`, border/spawn, `EditAuthority.mayPlace`; `placeChecked` adds obstruction; gestures and `StackRun.canGrowSpace` ask it first. Null actors are loader fake players with `EditAuthority.AUTOMATION_PROFILE`. Forge uses place/break events, snapshot rollback, and `onPlace`/`markAndNotifyBlock` publication, refusing reentrancy and foreign capture.
 
-Fabric removal asks Common Protection API, then `PlayerBlockBreakEvents`. Fabric `mayPlace` ANDs the mod-gated `CommonProtectionQueries`, `FtbChunksProtection`, and `OpacProtection`; adjacent deposits also ask `canInteractBlock`.
+Fabric removal asks Common Protection API, then `PlayerBlockBreakEvents`. Fabric `mayPlace` ANDs the bundled Common Protection API, `FtbChunksProtection`, and `OpacProtection`; adjacent deposits also ask `canInteractBlock`.
 
 Checked edits emit `BLOCK_PLACE`/`BLOCK_DESTROY` only on success. Removal checks `blockActionRestricted`, then uses `removeBlock` (fluid stays) with the original actor/state/entity; Fabric sends `CANCELED` on veto, `AFTER` on success. Cleanup from a player's extraction, toggle, or break (`playerWillDestroy`) uses that player; otherwise automation. Successful gestures emit `BLOCK_CHANGE` unless extraction removed the block.
 
 ## Player interaction and networking
 
-`Block.use`/`handleExistingStack` handles permanence, deposit/top placement, and extraction; loader events route sneaking torch rotation and other-block clicks through `handleUnroutedClick`; rotation and permanence require `mayBuild`. `ClientGestures.airClick`/`blockClick` claim clicks via `StackGestures`, as the server decides, sending changed mode/modifier state first; canceled Forge clicks and Fabric's `gesture_sync` phase sync too. Reconnect resets sync; logout/start/stop clear gesture state and rotation-sound pacing. With the modifier down the client consumes main-hand item use (cycling the mode at air); the server refuses it. Fabric's air-click mixin rechecks destroying and busy hands.
+`Block.use`/`handleExistingStack` handles permanence, deposit/top placement, and extraction, else `PASS`; loader events route sneaking torch rotation and other-block clicks through `handleUnroutedClick`; rotation and permanence require `mayBuild`. `ClientGestures.airClick`/`blockClick` claim clicks via `StackGestures`, as the server decides, sending changed mode/modifier state first; canceled Forge clicks and Fabric's `gesture_sync` phase sync too. Reconnect resets sync; logout/start/stop clear gesture state and rotation-sound pacing. With the modifier down the client consumes main-hand item use (cycling the mode at air); the server refuses it.
 
-`StackInteractions` has one deposit and one extract path through `StackBlockEntity` (`depositFromHand`, `extractIntoHand`, targets along `ViewRay.through`); `StackBlock.firstDepositShape` preflights new blocks, so first placement/deposit is atomic. `BlockType` picks sounds from `CommonRegistry.Sound`. Stacks consume server use; sneaking/off-hand use does not mutate. Adjacent deposits check both positions and guard recursion.
+`StackInteractions` has one deposit and one extract path through `StackBlockEntity` (`depositFromHand`, `extractIntoHand`, targets along `ViewRay.through`); `StackBlock.firstDepositShape` preflights new blocks, so first placement/deposit is atomic. `BlockType` picks sounds from `CommonRegistry.Sound`. Unhandled stack clicks pass; sneaking/off-hand use does not mutate. Adjacent deposits check both positions and guard recursion.
 
 `SomeStacksCommon.PROTOCOL_VERSION` versions both transports; `StackMode` and Forge messages have explicit wire ids. Fabric negotiates during login and resets acceptance per connection. `ConfigSyncPkt` sends flags and both namespace lists; network-thread decoding rejects invalid counts/namespaces, duplicates, and trailing data. Client-thread `ClientServerSettings` replaces one immutable snapshot and advances a newly disabled selected mode. Gesture handlers ignore disconnected players.
 
@@ -121,5 +121,5 @@ Flat models use 2-D, others 3-D. Measurement captures `ItemRenderer.renderStatic
 
 `somestacks_gametest`: shared/loader scenarios.
 
-Shared checks cover persistence, movement, rotations, gestures, policy/network validation, permissions, facing, and Bar drops. Forge adds config persistence; Fabric adds TOML/JSON migration, Transfer transactions, and login validation. Protection checks cover denial, rollback/reentrancy, and break context; `-PwithCommonProtectionApi=true` selects provider-backed checks.
+Shared checks cover persistence, movement, rotations, gestures, policy/network validation, permissions, facing, and Bar drops. Forge adds config persistence; Fabric adds TOML/JSON migration, Transfer transactions, and login validation. Protection checks cover denial, rollback/reentrancy, and break context; Fabric installs an API provider.
 

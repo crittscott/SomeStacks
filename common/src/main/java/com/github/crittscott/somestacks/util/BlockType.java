@@ -3,6 +3,7 @@ package com.github.crittscott.somestacks.util;
 import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.block.BarStackBE;
+import com.github.crittscott.somestacks.block.StackBlock;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -32,16 +33,9 @@ public enum BlockType {
      * @param block the block to identify
      * @return the stack type registered for {@code block}, or null when it is not a stack block
      */
-    // Blocks are registered singletons, so identity names the registered stack block.
     @Nullable
-    @SuppressWarnings("ReferenceEquality")
     public static BlockType of(Block block) {
-        for (BlockType type : values()) {
-            if (type.getBlock() == block) {
-                return type;
-            }
-        }
-        return null;
+        return block instanceof StackBlock stack ? stack.type() : null;
     }
 
     /**

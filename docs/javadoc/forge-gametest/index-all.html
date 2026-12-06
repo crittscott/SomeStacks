@@ -969,7 +969,8 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html#handsSneakingAndRotationPrecedence(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,com.github.crittscott.somestacks.gametest.InteractionChecks.LoaderClick)" class="member-name-link">handsSneakingAndRotationPrecedence(GameTestHelper, Function&lt;ItemStack, ServerPlayer&gt;, InteractionChecks.LoaderClick)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html" title="class in com.github.crittscott.somestacks.gametest">InteractionChecks</a></dt>
 <dd>
 <div class="block">To reproduce: hold dirt only in the off hand and modifier-click Storage; nothing is
- deposited.</div>
+ deposited, and the off-hand dirt is placed as an ordinary block against the Storage, since
+ the click is no gesture.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/ClientCallbackChecks.Result.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a></dt>
 <dd>
@@ -1297,6 +1298,15 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">No in-game form: both halves need another mod acting from inside Forge's placement machinery.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html#placementReplacesClickedVegetation(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">placementReplacesClickedVegetation(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">InteractionGameTests</a></dt>
+<dd>
+<div class="block">Loader entry point for <a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html#placementReplacesClickedVegetation(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,com.github.crittscott.somestacks.gametest.InteractionChecks.LoaderClick)"><code>InteractionChecks.placementReplacesClickedVegetation(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;, com.github.crittscott.somestacks.gametest.InteractionChecks.LoaderClick)</code></a>; see that
+ method for the scenario, manual check, and any internal-only assertions.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html#placementReplacesClickedVegetation(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,com.github.crittscott.somestacks.gametest.InteractionChecks.LoaderClick)" class="member-name-link">placementReplacesClickedVegetation(GameTestHelper, Function&lt;ItemStack, ServerPlayer&gt;, InteractionChecks.LoaderClick)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html" title="class in com.github.crittscott.somestacks.gametest">InteractionChecks</a></dt>
+<dd>
+<div class="block">A new stack replaces clicked vegetation instead of floating above it.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/GameTestScaffold.html#placeSingles(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" class="member-name-link">placeSingles(GameTestHelper, BlockPos)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest">GameTestScaffold</a></dt>
 <dd>
 <div class="block">Places a Singles Stack block at <code>relative</code> and returns its block entity.</div>
@@ -1446,6 +1456,18 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/github/crittscott/somestacks/gametest/CapabilityAndPersistenceGameTests.html#releasedStorageFormatLoads(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">releasedStorageFormatLoads(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/CapabilityAndPersistenceGameTests.html" title="class in com.github.crittscott.somestacks.gametest">CapabilityAndPersistenceGameTests</a></dt>
 <dd>
 <div class="block">See <a href="com/github/crittscott/somestacks/gametest/CapabilityAndPersistenceChecks.html#releasedStorageFormatLoads(net.minecraft.gametest.framework.GameTestHelper)"><code>CapabilityAndPersistenceChecks.releasedStorageFormatLoads(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/CapabilityAndPersistenceChecks.html#releasedStorageOverCapEntriesSplitOnLoad(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">releasedStorageOverCapEntriesSplitOnLoad(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/CapabilityAndPersistenceChecks.html" title="class in com.github.crittscott.somestacks.gametest">CapabilityAndPersistenceChecks</a></dt>
+<dd>
+<div class="block">A saved Storage entry above the 64-item slot limit, as the preceding release could save, is
+ split when it loads: one full stack stays in its own slot, the rest moves into the first free
+ slots, and when none is free the remainder is kept aside with the original slot rather than
+ lost.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/CapabilityAndPersistenceGameTests.html#releasedStorageOverCapEntriesSplitOnLoad(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">releasedStorageOverCapEntriesSplitOnLoad(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/CapabilityAndPersistenceGameTests.html" title="class in com.github.crittscott.somestacks.gametest">CapabilityAndPersistenceGameTests</a></dt>
+<dd>
+<div class="block">Loader entry point for <a href="com/github/crittscott/somestacks/gametest/CapabilityAndPersistenceChecks.html#releasedStorageOverCapEntriesSplitOnLoad(net.minecraft.gametest.framework.GameTestHelper)"><code>CapabilityAndPersistenceChecks.releasedStorageOverCapEntriesSplitOnLoad(net.minecraft.gametest.framework.GameTestHelper)</code></a>; see that method for
+ the scenario, manual check, and any internal-only assertions.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/CapabilityAndPersistenceGameTests.html#reloadCommandPublishesStoredPolicy(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">reloadCommandPublishesStoredPolicy(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/CapabilityAndPersistenceGameTests.html" title="class in com.github.crittscott.somestacks.gametest">CapabilityAndPersistenceGameTests</a></dt>
 <dd>

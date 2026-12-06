@@ -7,7 +7,7 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.policy;
 import com.github.crittscott.somestacks.PlatformServices;
 import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.SomeStacksCommon;
-import com.github.crittscott.somestacks.server.StackInteractions;
+import com.github.crittscott.somestacks.server.ServerGestureState;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.commands.Commands;
@@ -79,10 +79,10 @@ public final class ServiceAndConfigChecks {
         check(PlatformServices.editAuthority() != null, "Missing edit authority");
         logout.accept(player);
         try {
-            check(StackInteractions.claimRotationSound(player), "Initial rotation sound refused");
-            check(!StackInteractions.claimRotationSound(player), "Repeated sound accepted");
+            check(ServerGestureState.claimRotationSound(player), "Initial rotation sound refused");
+            check(!ServerGestureState.claimRotationSound(player), "Repeated sound accepted");
             logout.accept(player);
-            check(StackInteractions.claimRotationSound(player), "Logout retained sound pacing");
+            check(ServerGestureState.claimRotationSound(player), "Logout retained sound pacing");
         } finally {
             logout.accept(player);
         }

@@ -34,7 +34,7 @@ Hold `V` and right-click air to cycle placement mode: Storage, Singles, Bar, Tog
 | Shift-right-click a Storage/Singles Stack with a redstone torch | Rotate that block's layout 90 degrees |
 | Shift-right-click an occupied Singles cell with a soul torch | Rotate that item 90 degrees |
 
-Only the main hand acts; torches are not spent. Holding `V` blocks main-hand item use. Rotation shows its angle; its sound plays at most every four ticks per player. Sneaking keeps ordinary use except torch gestures.
+Only the main hand acts; torches are not spent. Holding `V` blocks main-hand item use. Rotation shows its angle; its sound plays at most every four ticks. Sneaking keeps ordinary use except torch gestures.
 
 ## Depositing and placing
 
@@ -100,7 +100,7 @@ Every block exposes the whole contiguous run on all six sides: `IItemHandler` on
 
 | Type | One slot | Slot limit |
 | --- | --- | --- |
-| Storage | One inventory slot | 64 advertised; the item's own maximum still applies |
+| Storage | One inventory slot | At most 64 or a lower item maximum; saved excess splits on load |
 | Singles | One display cell | 1 |
 | Bar | One bar position | 1 |
 

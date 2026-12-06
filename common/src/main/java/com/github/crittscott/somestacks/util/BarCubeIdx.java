@@ -2,8 +2,8 @@ package com.github.crittscott.somestacks.util;
 
 import com.github.crittscott.somestacks.block.BarStackBE;
 
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.Arrays;
@@ -75,14 +75,18 @@ public final class BarCubeIdx {
     static {
         for (int index = 0; index < CELLS; index++) {
             int[] xyz = xyzFromIndex(index);
-            double minX = startPixelX(xyz[0], xyz[1]) / 16.0;
-            double minY = startPixelY(xyz[1]) / 16.0;
-            double minZ = startPixelZ(xyz[2], xyz[1]) / 16.0;
-            double maxX = minX + barWidth(xyz[1]) / 16.0;
-            double maxY = minY + barHeight(xyz[1]) / 16.0;
-            double maxZ = minZ + barDepth(xyz[1]) / 16.0;
-            LOCAL_BOXES[index] = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
-            LOCAL_SHAPES[index] = Shapes.box(minX, minY, minZ, maxX, maxY, maxZ);
+            double minX = startPixelX(xyz[0], xyz[1]);
+            double minY = startPixelY(xyz[1]);
+            double minZ = startPixelZ(xyz[2], xyz[1]);
+            LOCAL_SHAPES[index] =
+                    Block.box(
+                            minX,
+                            minY,
+                            minZ,
+                            minX + barWidth(xyz[1]),
+                            minY + barHeight(xyz[1]),
+                            minZ + barDepth(xyz[1]));
+            LOCAL_BOXES[index] = LOCAL_SHAPES[index].bounds();
         }
     }
 

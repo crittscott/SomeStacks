@@ -5,9 +5,7 @@ import com.github.crittscott.somestacks.util.ItemOps;
 import com.github.crittscott.somestacks.util.ViewRay;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -83,22 +81,14 @@ public class StorageStackBlock extends StackBlock {
     }
 
     /**
-     * Repairs the run-wide state and derived values affected when this block joins a pile. Block
-     * placement hooks run only on the server.
+     * Gives the joining block the pile's permanence and schedules the settle that publishes the
+     * pile's new contents and comparator signal.
      */
-    // onPlace is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct
-    // calls.
-    @SuppressWarnings("deprecation")
     @Override
-    public void onPlace(
-            BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
-        super.onPlace(state, level, pos, oldState, isMoving);
-        if (!oldState.is(this)) {
-            StoragePile.invalidateAround(level, pos);
-            if (level.getBlockEntity(pos) instanceof StorageStackBE placed) {
-                StoragePile.inheritNeighbourPermanence(level, pos, placed);
-                StoragePile.markDirtyAt(level, pos);
-            }
+    protected void afterRunAdded(Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof StorageStackBE placed) {
+            StoragePile.inheritNeighbourPermanence(level, pos, placed);
+            StoragePile.markDirtyAt(level, pos);
         }
     }
 
@@ -119,7 +109,7 @@ public class StorageStackBlock extends StackBlock {
 
             // Before anything resolves a pile again: what the neighbors hold describes a run this
             // block was part of.
-            StoragePile.invalidateAround(level, pos);
+            StackRun.invalidateAround(level, pos, this);
 
             // Losing a block splits one pile into two, or shortens one. Settle both sides rather
             // than leaving the remains unpacked until something else touches them. A player's
@@ -153,15 +143,12 @@ public class StorageStackBlock extends StackBlock {
     }
 
     /**
-     * Runs a pile pass scheduled at its base. Structural changes can leave an older tick at a
+     * Settles the pile, which also publishes it. Structural changes can leave an older tick at a
      * former base, so only the current base performs the settle.
      */
-    // tick is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct calls.
-    @SuppressWarnings("deprecation")
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        StoragePile pile = StoragePile.at(level, pos);
-        if (pile != null && pile.basePos().equals(pos)) {
+    protected void tickRun(StackRun<?> run, BlockPos tickPos) {
+        if (run instanceof StoragePile pile && pile.basePos().equals(tickPos)) {
             pile.settle();
         }
     }

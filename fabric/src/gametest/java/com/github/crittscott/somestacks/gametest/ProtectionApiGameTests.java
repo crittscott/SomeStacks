@@ -42,9 +42,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
 
 /**
- * Provider-backed checks, loaded only in development runs started with {@code
- * -PwithCommonProtectionApi=true}. A test provider denies the positions a scenario names and
- * records who asked and what stood there when it did.
+ * Provider-backed checks through the required, bundled Common Protection API. A test provider
+ * denies the positions a scenario names and records who asked and what stood there when it did.
  */
 public final class ProtectionApiGameTests implements FabricGameTest {
     private record Target(Level level, BlockPos pos) {}
@@ -271,6 +270,37 @@ public final class ProtectionApiGameTests implements FabricGameTest {
         @SuppressWarnings("ReferenceEquality")
         boolean askedByPlayer = probe.asker == player;
         check(askedByPlayer, "Protection query lost the depositing player");
+        helper.succeed();
+    }
+
+    /**
+     * To reproduce in-game outside any claim: place a stack against an ordinary block, then
+     * modifier-click a neighboring block toward a Singles Stack. Both the placement and the
+     * neighboring deposit work when no protection provider objects.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void placementAndAdjacentDepositsWorkWithoutClaims(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(ORIGIN);
+        ServerPlayer player = FakePlayer.get(helper.getLevel());
+        check(
+                WorldEdits.mayPlace(player, player.serverLevel(), pos, Direction.DOWN),
+                "Unprotected placement was denied");
+        check(WorldEdits.mayUseAdjacent(player, pos), "Unprotected neighboring deposit was denied");
+        check(
+                WorldEdits.placeChecked(
+                        player,
+                        helper.getLevel(),
+                        pos,
+                        Blocks.STONE.defaultBlockState(),
+                        Direction.DOWN,
+                        Blocks.STONE
+                                .defaultBlockState()
+                                .getCollisionShape(
+                                        helper.getLevel(), pos, CollisionContext.empty())),
+                "Unprotected placement failed");
+        helper.assertBlockPresent(Blocks.STONE, ORIGIN);
         helper.succeed();
     }
 

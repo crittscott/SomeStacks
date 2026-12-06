@@ -104,6 +104,18 @@ public final class CapabilityAndPersistenceGameTests implements FabricGameTest {
     }
 
     /**
+     * Loader entry point for {@link
+     * CapabilityAndPersistenceChecks#releasedStorageOverCapEntriesSplitOnLoad}; see that method for
+     * the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void releasedStorageOverCapEntriesSplitOnLoad(GameTestHelper helper) {
+        CapabilityAndPersistenceChecks.releasedStorageOverCapEntriesSplitOnLoad(helper);
+    }
+
+    /**
      * See {@link CapabilityAndPersistenceChecks#barDiskSaveRoundTripsItems}.
      *
      * @param helper the GameTest helper running this test

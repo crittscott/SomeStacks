@@ -457,6 +457,9 @@ public final class WorldEditChecks {
             InteractionChecks.LoaderClick click) {
         ServerLevel level = helper.getLevel();
         BlockPos target = helper.absolutePos(ORIGIN);
+        // The template is all air, and a click on replaceable air would place into the clicked
+        // position itself rather than the water above it.
+        level.setBlock(target.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(target, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
         try (InteractionChecks.PlayerScope scope =
                 new InteractionChecks.PlayerScope(factory.apply(new ItemStack(Items.DIRT, 64)))) {

@@ -11,7 +11,6 @@ import com.github.crittscott.somestacks.block.StoragePile;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.network.GestureStatePkt;
 import com.github.crittscott.somestacks.server.ServerGestureState;
-import com.github.crittscott.somestacks.server.StackInteractions;
 import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.StackMode;
@@ -34,8 +33,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -175,7 +177,7 @@ public final class InteractionChecks {
             checkEquals(
                     0, droppedNear(helper, storage.getBlockPos(), Items.STONE), "Overflow dropped");
             BlockPos support = helper.absolutePos(TARGET.east(3));
-            helper.getLevel().setBlock(support, Blocks.STONE.defaultBlockState(), 3);
+            helper.getLevel().setBlock(support, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
             player.setItemInHand(HAND, new ItemStack(Items.DIRT, 2));
             ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
             aim(player, support, 0.5, 0.5);
@@ -347,6 +349,8 @@ public final class InteractionChecks {
      * To reproduce: put one stone in the bottom corner cell of a Storage, a Singles, and a Bar
      * Stack. With an empty hand and the modifier released, right-click each high on its west face
      * near the south edge, away from the stone: the hand stays empty and the stone stays stored.
+     * Take the stone out of the Storage and, holding a torch in the off hand only, right-click the
+     * empty block the same way: nothing happens and no torch is placed.
      *
      * <p>Internally it also asserts that each click is consumed.
      *
@@ -377,14 +381,29 @@ public final class InteractionChecks {
                         1, block.getItems().getStackInSlot(0).getCount(), "Miss changed contents");
             }
         }
+        StackBlockEntity emptied = blocks[0];
+        emptied.getItems().setStackInSlot(0, ItemStack.EMPTY);
+        try (PlayerScope scope = new PlayerScope(factory.apply(ItemStack.EMPTY))) {
+            check(
+                    callback.click(
+                            scope.player, HAND, aim(scope.player, emptied.getBlockPos(), 0.5, 0.5)),
+                    "Empty extraction attempt not consumed");
+            check(scope.player.getMainHandItem().isEmpty(), "Empty extraction filled the hand");
+        }
         helper.succeed();
     }
 
     /**
      * To reproduce: hold dirt only in the off hand and modifier-click Storage; nothing is
-     * deposited. Shift-click it with a redstone torch: the block rotates and the torch is neither
-     * deposited nor spent. Shift-click it with dirt: the dirt is placed as an ordinary block, not
-     * deposited.
+     * deposited, and the off-hand dirt is placed as an ordinary block against the Storage, since
+     * the click is no gesture. Holding an apple in the main hand, select Toggle Permanent and
+     * modifier-click Storage: the pile's permanence is unchanged and the apple is not eaten,
+     * because the Stack Modifier keeps main-hand items from being used. Shift-click Storage with a
+     * redstone torch: the block rotates and the torch is neither deposited nor spent. Shift-click
+     * it with dirt: the dirt is placed as an ordinary block, not deposited.
+     *
+     * <p>Internally it also asserts that the main-hand click with an empty hand, the off-hand
+     * click, and the occupied-hand permanence click are left unconsumed by the stack.
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
@@ -400,9 +419,28 @@ public final class InteractionChecks {
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.DIRT));
             ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
             var hit = aim(player, storage.getBlockPos(), 0.5, 0.5);
-            callback.click(player, HAND, hit);
+            check(
+                    !callback.click(player, HAND, hit),
+                    "Unhandled modified empty-hand click was consumed");
             checkEquals(0, count(storage.getItems(), Items.DIRT), "Off-hand item deposited");
             checkEquals(1, player.getOffhandItem().getCount(), "Off-hand item spent");
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.APPLE));
+            check(
+                    !callback.click(player, InteractionHand.OFF_HAND, hit),
+                    "Off-hand click was consumed");
+            checkEquals(0, count(storage.getItems(), Items.APPLE), "Off-hand click deposited");
+            player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
+            player.setItemInHand(HAND, new ItemStack(Items.APPLE));
+            check(
+                    !callback.click(player, HAND, hit),
+                    "Occupied-hand permanence click was consumed");
+            check(
+                    !Objects.requireNonNull(storage.pile(), "Storage fixture has no pile")
+                            .isPermanent(),
+                    "Occupied-hand permanence click toggled");
+            checkEquals(1, player.getMainHandItem().getCount(), "Permanence click spent apple");
+            ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
             player.setShiftKeyDown(true);
             player.setItemInHand(HAND, new ItemStack(Items.REDSTONE_TORCH));
             check(callback.click(player, HAND, hit), "Torch gesture not handled");
@@ -480,6 +518,59 @@ public final class InteractionChecks {
     }
 
     /**
+     * A new stack replaces clicked vegetation instead of floating above it. To reproduce: select
+     * Storage, hold dirt and the modifier, and click the top of grass, a one-layer snow cover, then
+     * a full eight-layer snow block. Grass and thin snow are replaced by the stack; full snow stays
+     * below the new stack.
+     *
+     * @param helper the GameTest helper running this check
+     * @param factory supplies the loader's test player, holding the given stack in its main hand
+     * @param callback the loader's server block-use click
+     */
+    public static void placementReplacesClickedVegetation(
+            GameTestHelper helper,
+            Function<ItemStack, ServerPlayer> factory,
+            LoaderClick callback) {
+        ServerLevel level = helper.getLevel();
+        BlockPos grass = helper.absolutePos(TARGET);
+        level.setBlock(grass.below(), Blocks.DIRT.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(grass, Blocks.GRASS.defaultBlockState(), Block.UPDATE_ALL);
+        try (PlayerScope scope = new PlayerScope(factory.apply(new ItemStack(Items.DIRT)))) {
+            var player = scope.player;
+            ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
+            callback.click(
+                    player,
+                    HAND,
+                    new BlockHitResult(Vec3.atCenterOf(grass), Direction.UP, grass, false));
+            check(
+                    level.getBlockState(grass).is(CommonRegistry.STORAGE_STACK_BLOCK.get()),
+                    "Clicked grass was not replaced");
+            check(level.getBlockState(grass.above()).isAir(), "Placement floated above grass");
+            check(player.getMainHandItem().isEmpty(), "Placement did not take the dirt");
+            for (int layers : new int[] {1, SnowLayerBlock.MAX_HEIGHT}) {
+                BlockPos snow = layers == 1 ? grass.north() : grass.south();
+                level.setBlock(snow.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+                BlockState snowState =
+                        Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, layers);
+                level.setBlock(snow, snowState, Block.UPDATE_ALL);
+                player.setItemInHand(HAND, new ItemStack(Items.DIRT));
+                callback.click(
+                        player,
+                        HAND,
+                        new BlockHitResult(Vec3.atCenterOf(snow), Direction.UP, snow, false));
+                BlockPos placed = layers == 1 ? snow : snow.above();
+                check(
+                        level.getBlockState(placed).is(CommonRegistry.STORAGE_STACK_BLOCK.get()),
+                        "Snow placement chose the wrong position at " + layers + " layers");
+                if (layers != 1) {
+                    check(level.getBlockState(snow).equals(snowState), "Full snow was replaced");
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /**
      * To reproduce: select Singles and, holding one iron ingot, modifier-click the east face of a
      * stone block: no block appears and the ingot stays in hand. Holding one stone instead,
      * modifier-click the same face aimed high on it, so the target cell would float above the
@@ -494,7 +585,7 @@ public final class InteractionChecks {
             Function<ItemStack, ServerPlayer> factory,
             LoaderClick callback) {
         BlockPos support = helper.absolutePos(TARGET);
-        helper.getLevel().setBlock(support, Blocks.STONE.defaultBlockState(), 3);
+        helper.getLevel().setBlock(support, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         BlockPos destination = support.east();
         try (PlayerScope scope = new PlayerScope(factory.apply(new ItemStack(firstBarItem())))) {
             var player = scope.player;
@@ -589,7 +680,8 @@ public final class InteractionChecks {
                 String name = type.type() + ": ";
                 int z = 1 + 4 * row;
                 BlockPos support = helper.absolutePos(new BlockPos(1, 1, z));
-                helper.getLevel().setBlock(support, Blocks.STONE.defaultBlockState(), 3);
+                helper.getLevel()
+                        .setBlock(support, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
                 StackBlockEntity existing = type.place(helper, new BlockPos(4, 1, z));
                 BlockPos existingPos = existing.getBlockPos();
                 BlockPos full = type.placeFull(helper, new BlockPos(7, 1, z)).getBlockPos();
@@ -831,7 +923,7 @@ public final class InteractionChecks {
         StorageStackBE storage = placeStorage(helper, TARGET);
         BlockPos pos = storage.getBlockPos();
         BlockPos support = helper.absolutePos(TARGET.east(3));
-        helper.getLevel().setBlock(support, Blocks.STONE.defaultBlockState(), 3);
+        helper.getLevel().setBlock(support, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         try (PlayerScope scope = new PlayerScope(messagePlayer)) {
             var player = scope.player;
             withPolicy(
@@ -986,7 +1078,7 @@ public final class InteractionChecks {
             LoaderClick callback) {
         var level = helper.getLevel();
         BlockPos support = helper.absolutePos(TARGET);
-        level.setBlock(support, Blocks.STONE.defaultBlockState(), 3);
+        level.setBlock(support, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         BlockPos base = support.above();
         BlockPos grown = base.above();
         BlockHitResult top =
@@ -1616,7 +1708,7 @@ public final class InteractionChecks {
             Runnable gesture) {
         var level = helper.getLevel();
         var before = level.getBlockState(pos);
-        StackInteractions.clearRotationSoundPacing(player.getUUID());
+        ServerGestureState.resetRotationSound(player.getUUID());
         try (var events = new WorldEditChecks.EventProbe(level, pos)) {
             gesture.run();
             // Game events are registered singletons, so identity names the registered event.
@@ -1692,7 +1784,7 @@ public final class InteractionChecks {
             player.setShiftKeyDown(false);
             player.getAbilities().instabuild = false;
             ServerGestureState.clear(player.getUUID());
-            StackInteractions.clearRotationSoundPacing(player.getUUID());
+            ServerGestureState.resetRotationSound(player.getUUID());
         }
 
         @Override
@@ -1705,7 +1797,7 @@ public final class InteractionChecks {
             player.setItemInHand(HAND, ItemStack.EMPTY);
             player.setItemInHand(InteractionHand.OFF_HAND, offhand);
             ServerGestureState.clear(player.getUUID());
-            StackInteractions.clearRotationSoundPacing(player.getUUID());
+            ServerGestureState.resetRotationSound(player.getUUID());
         }
     }
 }
