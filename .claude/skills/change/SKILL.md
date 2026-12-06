@@ -11,7 +11,7 @@ Follow `change-workflow.md`; this skill is its checklist, not a replacement. Run
 
 ## Before any edit
 
-1. Read `CLAUDE.md`, `mod-notes.md`, `change-workflow.md`, `code-conventions.md`, `mod-conventions.md`, `code-review-decisions.md`, and `mod-review-decisions.md`, plus the `orientation-*.md`, `platform-notes.md`, and `mod-platform-notes.md` parts the task touches.
+1. Read `model-profiles.md`, `CLAUDE.md`, `mod-notes.md`, `change-workflow.md`, `code-conventions.md`, `mod-conventions.md`, `code-review-decisions.md`, and `mod-review-decisions.md`, plus the `orientation-*.md`, `platform-notes.md`, and `mod-platform-notes.md` parts the task touches.
 2. Run `./change.ps1 Status`. If the active change is not `ready-for-manual-testing`, finish it, or ask the owner whether this task replaces it; a replacement needs `-Reason`.
 3. Identify the owning methods ("Where decisions live" in `orientation-code.md`), existing alternatives found by searching for the calls and config keys involved, consumers on both loaders, removals, and the verification intended.
 4. Run `./change.ps1 Begin -Scope '...' -Ownership '...'` with what step 3 found. Begin comes before the first edit: its baseline is what the reviewer and `Status` compare against.
@@ -19,15 +19,15 @@ Follow `change-workflow.md`; this skill is its checklist, not a replacement. Run
 ## Edit, format, review
 
 5. Complete the whole batch: callers, both loaders, tests, resources, docs, and orientation files (within their size limits). Search for every renamed or removed name.
-6. If the change touches `change.ps1`, `tools/`, or `tests/`, run `./tests/validation-runner.tests.ps1` first, since Format already uses the changed runner, and update `runner-guide.md` to match. Then run `./change.ps1 Format`.
-7. Delegate one independent focused review to a subagent (Opus). Brief it with the objective, the changed paths, the ownership findings, and the before state: the patch or before-excerpts you kept while editing (`git diff HEAD` serves only when the tree was clean at Begin); tell it to follow the "Independent focused review" section of `change-workflow.md`, write `review-Change.md` with an **In plain English** line and an **Action in plain English** line for every finding, end with a standalone verdict line, and not edit code or run Gradle. For a trivial literal change, perform and record the short check yourself instead.
+6. If the change touches `change.ps1`, `tools/`, or `tests/`, run `./tests/validation-runner.tests.ps1` first, since Format already uses the changed runner, and update `runner-guide.md` to match. Then run `./change.ps1 Format`, which prepares the review packet; resolve any missing before-evidence before Ready.
+7. Delegate one independent focused review to a subagent using the configured `default` profile. Brief it with the generated packet, full change patch, verified since-review delta when present, objective, ownership findings and declared caller evidence; tell it to follow the "Independent focused review" section of `change-workflow.md`, write `review-Change.md` with an **In plain English** line and an **Action in plain English** line for every finding, end with a standalone verdict line, and not edit code or run Gradle. For a trivial literal change, perform and record the short check yourself instead.
 8. Fix every actionable finding, rerun Format, and send the corrections back to the same reviewer until it returns `Verdict: Ready`.
 9. Run `./change.ps1 Ready -Reviewer '...' -Report review-Change.md`.
 
 ## Validate
 
-10. Run `./change.ps1 Analyze` in the background. Read the compact index and each stage's `<stage>-new.json` first; assess every new diagnostic. Assess (step 11) merges the accepted diagnostics into the next change's baseline.
-11. Write `review-Analysis.md` (a disposition and a plain-English sentence per new diagnostic, then `Verdict: Accepted`) and run `./change.ps1 Assess -Report review-Analysis.md -Reason '...'`.
+10. Run `./change.ps1 Analyze` in the background. Read each stage's `<stage>-brief.txt` and `<stage>-finding-new.json` first; assess every new or changed finding. Known findings need not be re-reviewed; not-observed compiler findings are not resolved. Assess (step 11) merges the accepted diagnostics into the next change's baseline.
+11. Fill the generated `.validation/runs/<attempt>/assessment-decisions.json`: a supported disposition and plain-English reason for every new/changed finding; unresolved fixes/evidence gaps block advancement. Run `./change.ps1 Assess -Reason '...'`; it validates the decisions and generates `review-Analysis.md`. Do not hand-write an Accepted verdict to bypass this gate.
 12. Run `./change.ps1 Finish` in the background.
 13. On any failure: inventory every distinct failure, fix them all, rerun Format, get the corrections re-reviewed, record Ready, and retry with `-Reason`. Never retry an unchanged failure without a new diagnostic hypothesis.
 
