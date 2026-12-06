@@ -1424,6 +1424,17 @@ loadScripts(document, 'script');</script>
 <div class="block">To reproduce: deposit one accepted ingot on the bottom layer and one overlapping bar on the
  next layer, with no other supports.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html#playerPlacementAwardsCriterionAfterDeposit(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">playerPlacementAwardsCriterionAfterDeposit(GameTestHelper)</a> - Method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">InteractionGameTests</a></dt>
+<dd>
+<div class="block">Loader entry point for <a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html#playerPlacementAwardsCriterionAfterDeposit(net.minecraft.gametest.framework.GameTestHelper,com.github.crittscott.somestacks.gametest.InteractionChecks.LoaderClick)"><code>InteractionChecks.playerPlacementAwardsCriterionAfterDeposit(net.minecraft.gametest.framework.GameTestHelper, com.github.crittscott.somestacks.gametest.InteractionChecks.LoaderClick)</code></a>;
+ see that method for the scenario, manual check, and any internal-only assertions.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html#playerPlacementAwardsCriterionAfterDeposit(net.minecraft.gametest.framework.GameTestHelper,com.github.crittscott.somestacks.gametest.InteractionChecks.LoaderClick)" class="member-name-link">playerPlacementAwardsCriterionAfterDeposit(GameTestHelper, InteractionChecks.LoaderClick)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html" title="class in com.github.crittscott.somestacks.gametest">InteractionChecks</a></dt>
+<dd>
+<div class="block">To reproduce in-game with the test mod: revoke somestacks:gametest_place_storage, select
+ Storage, hold exactly two Dirt and the modifier, and click the side of a stone block to
+ create a Storage Stack.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/FabricGameTestSupport.html#players(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">players(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/FabricGameTestSupport.html" title="class in com.github.crittscott.somestacks.gametest">FabricGameTestSupport</a></dt>
 <dd>
 <div class="block">Hands out Fabric's shared fake player for the level, holding the given main-hand stack.</div>
@@ -1482,6 +1493,15 @@ loadScripts(document, 'script');</script>
 <div class="block">Internal gallery plan: enqueue ten ordinary items as one group and iron ingot as another;
  after 60 ticks assert three Storage blocks, eleven total items, and smooth-sandstone flooring
  east of the player, with rows extending north.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/RenderGalleryGameTests.html#queuedStorageGallerySpreadsWorkAcrossTicks(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">queuedStorageGallerySpreadsWorkAcrossTicks(GameTestHelper)</a> - Method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/RenderGalleryGameTests.html" title="class in com.github.crittscott.somestacks.gametest">RenderGalleryGameTests</a></dt>
+<dd>
+<div class="block">See <a href="com/github/crittscott/somestacks/gametest/RenderGalleryChecks.html#queuedStorageGallerySpreadsWorkAcrossTicks(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)"><code>RenderGalleryChecks.queuedStorageGallerySpreadsWorkAcrossTicks(net.minecraft.gametest.framework.GameTestHelper, net.minecraft.server.level.ServerPlayer)</code></a>.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/RenderGalleryChecks.html#queuedStorageGallerySpreadsWorkAcrossTicks(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" class="member-name-link">queuedStorageGallerySpreadsWorkAcrossTicks(GameTestHelper, ServerPlayer)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/RenderGalleryChecks.html" title="class in com.github.crittscott.somestacks.gametest">RenderGalleryChecks</a></dt>
+<dd>
+<div class="block">Gallery construction spends exactly the configured per-tick placement budget, one budget
+ shared by every queued gallery.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:R">R</h2>

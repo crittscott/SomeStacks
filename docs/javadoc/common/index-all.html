@@ -145,7 +145,9 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/github/crittscott/somestacks/client/ItemRenderOverrides.html#apply(java.util.Map,net.minecraft.server.packs.resources.ResourceManager,net.minecraft.util.profiling.ProfilerFiller)" class="member-name-link">apply(Map&lt;ResourceLocation, ItemRenderConfig&gt;, ResourceManager, ProfilerFiller)</a> - Method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ItemRenderOverrides.html" title="class in com.github.crittscott.somestacks.client">ItemRenderOverrides</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/client/BarTextureStore.html#apply(java.util.Map,net.minecraft.server.packs.resources.ResourceManager,net.minecraft.util.profiling.ProfilerFiller)" class="member-name-link">apply(Map&lt;ResourceLocation, JsonElement&gt;, ResourceManager, ProfilerFiller)</a> - Method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/BarTextureStore.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">Installs the parsed mappings and clears every resolved bar.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/client/ClientRenderPlatform.html#applyGuiCounterRotation(com.mojang.blaze3d.vertex.PoseStack)" class="member-name-link">applyGuiCounterRotation(PoseStack)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ClientRenderPlatform.html" title="class in com.github.crittscott.somestacks.client">ClientRenderPlatform</a></dt>
 <dd>
 <div class="block">Turns the pose so that an item drawn with the GUI display context faces as it does in a FIXED
@@ -1246,8 +1248,9 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/BarTextureStore.html#getTexture(net.minecraft.world.item.ItemStack)" class="member-name-link">getTexture(ItemStack)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/BarTextureStore.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore</a></dt>
 <dd>
-<div class="block">The bar texture for <code>stack</code>'s item: its mapping when one exists, otherwise the default
- bar tinted from the item's own texture, resolved once per item until the next reload.</div>
+<div class="block">The bar texture for <code>stack</code>'s item: its mapping when one exists, with the tint derived
+ from the item when the mapping asks for that, otherwise the default bar tinted from the
+ item's own texture.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/util/StackMode.html#getTranslationKey()" class="member-name-link">getTranslationKey()</a> - Method in enum class com.github.crittscott.somestacks.util.<a href="com/github/crittscott/somestacks/util/StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></dt>
 <dd>

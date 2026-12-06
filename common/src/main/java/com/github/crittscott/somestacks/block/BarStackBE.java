@@ -111,11 +111,17 @@ public class BarStackBE extends StackBlockEntity {
         return (BarColumn) itemRun();
     }
 
-    /** Whether position {@code index} is empty and overlapping a bar or the seam beneath it. */
+    /**
+     * Whether position {@code index} is empty and overlapping a bar or the seam beneath it. Only a
+     * bottom-layer position reads the block below; support above it lies within this block.
+     */
     @Override
     public boolean canDepositAt(int index) {
         return super.canDepositAt(index)
-                && BarCubeIdx.isGrounded(index, this::isOccupied, seamBeneath());
+                && BarCubeIdx.isGrounded(
+                        index,
+                        this::isOccupied,
+                        index < BarCubeIdx.LAYER_SIZE ? seamBeneath() : null);
     }
 
     /** Takes the one bar only when the hand can hold it; see {@link #extractAt}. */

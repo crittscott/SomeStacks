@@ -4,6 +4,7 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.*;
 
 import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.ServerConfig;
+import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.SinglesStackBE;
 import com.github.crittscott.somestacks.block.StackBlockEntity;
@@ -14,7 +15,10 @@ import com.github.crittscott.somestacks.server.ServerGestureState;
 import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.StackMode;
+import com.mojang.authlib.GameProfile;
 
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,6 +27,8 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -46,6 +52,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -566,6 +573,112 @@ public final class InteractionChecks {
                     check(level.getBlockState(snow).equals(snowState), "Full snow was replaced");
                 }
             }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * To reproduce in-game with the test mod: revoke somestacks:gametest_place_storage, select
+     * Storage, hold exactly two Dirt and the modifier, and click the side of a stone block to
+     * create a Storage Stack. The advancement is awarded for the original two-item offer even
+     * though the deposit empties the hand. With the destination blocked by another block, the same
+     * click places nothing and awards nothing. Revoke it again, set max_pile_height to 2, and
+     * modifier-click two Dirt into the side of a full Storage Stack: the pile grows, and growth
+     * awards nothing.
+     *
+     * @param helper the GameTest helper running this check
+     * @param callback the loader's server block-use click
+     */
+    public static void playerPlacementAwardsCriterionAfterDeposit(
+            GameTestHelper helper, LoaderClick callback) {
+        ServerLevel level = helper.getLevel();
+        // Automation fake players may not track advancements as players do. This check needs a
+        // regular player's tracker, with no connection because the fixture has no display or
+        // rewards.
+        ServerPlayer player =
+                new ServerPlayer(
+                        level.getServer(),
+                        level,
+                        new GameProfile(UUID.randomUUID(), "[SSCriterion]")) {
+                    @Override
+                    public void displayClientMessage(Component message, boolean actionBar) {
+                        // Action-bar output is not observed by this server-side check.
+                    }
+                };
+        // Retain 1.20.1 identifier constructors; Forge's warning concerns porting to 1.21.
+        @SuppressWarnings("removal")
+        ResourceLocation fixtureId =
+                new ResourceLocation(SomeStacksCommon.MODID, "gametest_place_storage");
+        Advancement advancement =
+                Objects.requireNonNull(
+                        level.getServer().getAdvancements().getAdvancement(fixtureId),
+                        "Missing placement advancement fixture");
+        PlayerAdvancements progress = player.getAdvancements();
+        BlockPos support = helper.absolutePos(TARGET.east());
+        BlockPos destination = support.west();
+        level.setBlock(support, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+        player.setItemInHand(HAND, new ItemStack(Items.DIRT, 2));
+        ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
+        try {
+            level.setBlock(
+                    destination,
+                    CommonRegistry.STORAGE_STACK_BLOCK.get().defaultBlockState(),
+                    Block.UPDATE_ALL);
+            CriteriaTriggers.PLACED_BLOCK.trigger(
+                    player, destination, new ItemStack(Items.DIRT, 2));
+            check(
+                    progress.getOrStartProgress(advancement).isDone(),
+                    "Placement advancement fixture did not respond to the control trigger");
+            progress.revoke(advancement, "placed");
+
+            level.setBlock(destination, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+            BlockHitResult hit = aim(player, support, 0.5, 0.5);
+            callback.click(player, HAND, hit);
+            check(
+                    !progress.getOrStartProgress(advancement).isDone(),
+                    "Blocked placement awarded the criterion");
+            checkEquals(
+                    2, player.getMainHandItem().getCount(), "Blocked placement spent the offer");
+
+            level.setBlock(destination, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            callback.click(player, HAND, hit);
+            check(
+                    level.getBlockEntity(destination) instanceof StorageStackBE,
+                    "Player placement failed");
+            check(player.getMainHandItem().isEmpty(), "First deposit did not empty the hand");
+            check(
+                    progress.getOrStartProgress(advancement).isDone(),
+                    "Player placement did not award the original-offer criterion");
+
+            progress.revoke(advancement, "placed");
+            StorageStackBE storage =
+                    (StorageStackBE)
+                            Objects.requireNonNull(
+                                    level.getBlockEntity(destination),
+                                    "Player placement left no Storage block");
+            for (int slot = 0; slot < storage.getItems().getSlots(); slot++) {
+                storage.getItems().setStackInSlot(slot, new ItemStack(Items.DIRT, 64));
+            }
+            player.setItemInHand(HAND, new ItemStack(Items.DIRT, 2));
+            withPolicy(
+                    Map.of(
+                            ServerConfig.Setting.MAX_PILE_HEIGHT,
+                            2,
+                            ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK,
+                            true),
+                    () -> callback.click(player, HAND, aim(player, destination, 0.5, 0.5)));
+            check(player.getMainHandItem().isEmpty(), "Growth deposit did not take the hand");
+            check(
+                    level.getBlockState(destination.above())
+                            .is(CommonRegistry.STORAGE_STACK_BLOCK.get()),
+                    "Full pile did not grow");
+            check(
+                    !progress.getOrStartProgress(advancement).isDone(),
+                    "Pile growth awarded the criterion");
+        } finally {
+            progress.stopListening();
+            player.setItemInHand(HAND, ItemStack.EMPTY);
+            ServerGestureState.clear(player.getUUID());
         }
         helper.succeed();
     }

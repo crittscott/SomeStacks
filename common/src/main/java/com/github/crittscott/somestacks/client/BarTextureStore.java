@@ -245,6 +245,12 @@ public class BarTextureStore extends SimpleJsonResourceReloadListener {
         return configMap;
     }
 
+    /**
+     * Installs the parsed mappings and clears every resolved bar. An auto-tinted mapping keeps its
+     * request here: its tint is derived on first render, when this reload's item models and atlases
+     * are certainly in place, rather than here, where nothing orders this listener after the model
+     * reload.
+     */
     @Override
     protected void apply(
             Map<ResourceLocation, JsonElement> prepared,
@@ -268,21 +274,14 @@ public class BarTextureStore extends SimpleJsonResourceReloadListener {
                 continue;
             }
             if (data.autoTint()) {
-                Integer tint = derivedTint(BuiltInRegistries.ITEM.get(itemLoc), resourceManager);
-                if (tint != null) {
-                    autoTinted++;
-                }
-                data =
-                        BarTextureData.tinted(
-                                data.texture(), tint == null ? BarTextureData.WHITE : tint);
+                autoTinted++;
             }
-
             textureMap.put(itemLoc, data);
         }
 
         SomeStacksCommon.LOGGER.info(
-                "Applied {} bar texture mapping(s) ({} auto-tinted); skipped {} for items not"
-                        + " installed",
+                "Applied {} bar texture mapping(s) ({} tinted from their item on first render);"
+                        + " skipped {} for items not installed",
                 textureMap.size(),
                 autoTinted,
                 notInstalled);
@@ -442,9 +441,10 @@ public class BarTextureStore extends SimpleJsonResourceReloadListener {
     }
 
     /**
-     * The bar texture for {@code stack}'s item: its mapping when one exists, otherwise the default
-     * bar tinted from the item's own texture, resolved once per item until the next reload. The Bar
-     * renderer asks only for nonempty stacks.
+     * The bar texture for {@code stack}'s item: its mapping when one exists, with the tint derived
+     * from the item when the mapping asks for that, otherwise the default bar tinted from the
+     * item's own texture. Each item is resolved once, on first render, until the next reload. The
+     * Bar renderer asks only for nonempty stacks.
      *
      * @param stack the nonempty stack whose item needs a bar texture
      * @return the item's bar texture and tint, never null
@@ -456,9 +456,11 @@ public class BarTextureStore extends SimpleJsonResourceReloadListener {
     private static BarTextureData resolveTexture(Item item) {
         ResourceLocation itemLoc = BuiltInRegistries.ITEM.getKey(item);
         BarTextureData mapped = textureMap.get(itemLoc);
-        if (mapped != null) return mapped;
+        if (mapped != null && !mapped.autoTint()) return mapped;
 
         Integer tint = derivedTint(item, Minecraft.getInstance().getResourceManager());
-        return BarTextureData.tinted(DEFAULT_TEXTURE, tint == null ? BarTextureData.WHITE : tint);
+        return BarTextureData.tinted(
+                mapped != null ? mapped.texture() : DEFAULT_TEXTURE,
+                tint == null ? BarTextureData.WHITE : tint);
     }
 }

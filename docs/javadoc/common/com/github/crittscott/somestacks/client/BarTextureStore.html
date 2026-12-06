@@ -145,12 +145,15 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#apply(java.util.Map,net.minecraft.server.packs.resources.ResourceManager,net.minecraft.util.profiling.ProfilerFiller)" class="member-name-link">apply</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.ResourceLocation,<wbr>com.google.gson.JsonElement&gt;&nbsp;prepared,
  net.minecraft.server.packs.resources.ResourceManager&nbsp;resourceManager,
  net.minecraft.util.profiling.ProfilerFiller&nbsp;profiler)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Installs the parsed mappings and clears every resolved bar.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="BarTextureStore.BarTextureData.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore.BarTextureData</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getTexture(net.minecraft.world.item.ItemStack)" class="member-name-link">getTexture</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The bar texture for <code>stack</code>'s item: its mapping when one exists, otherwise the default
- bar tinted from the item's own texture, resolved once per item until the next reload.</div>
+<div class="block">The bar texture for <code>stack</code>'s item: its mapping when one exists, with the tint derived
+ from the item when the mapping asks for that, otherwise the default bar tinted from the
+ item's own texture.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.ResourceLocation,<wbr><a href="BarTextureStore.BarTextureData.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore.BarTextureData</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#parseMappings(java.util.Map)" class="member-name-link">parseMappings</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.ResourceLocation,<wbr>com.google.gson.JsonElement&gt;&nbsp;prepared)</code></div>
@@ -220,6 +223,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">apply</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.ResourceLocation,<wbr>com.google.gson.JsonElement&gt;&nbsp;prepared,
  net.minecraft.server.packs.resources.ResourceManager&nbsp;resourceManager,
  net.minecraft.util.profiling.ProfilerFiller&nbsp;profiler)</span></div>
+<div class="block">Installs the parsed mappings and clears every resolved bar. An auto-tinted mapping keeps its
+ request here: its tint is derived on first render, when this reload's item models and atlases
+ are certainly in place, rather than here, where nothing orders this listener after the model
+ reload.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code>apply</code>&nbsp;in class&nbsp;<code>net.minecraft.server.packs.resources.SimplePreparableReloadListener&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.ResourceLocation,<wbr>com.google.gson.JsonElement&gt;&gt;</code></dd>
@@ -230,9 +237,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="getTexture(net.minecraft.world.item.ItemStack)">
 <h3>getTexture</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="BarTextureStore.BarTextureData.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore.BarTextureData</a></span>&nbsp;<span class="element-name">getTexture</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
-<div class="block">The bar texture for <code>stack</code>'s item: its mapping when one exists, otherwise the default
- bar tinted from the item's own texture, resolved once per item until the next reload. The Bar
- renderer asks only for nonempty stacks.</div>
+<div class="block">The bar texture for <code>stack</code>'s item: its mapping when one exists, with the tint derived
+ from the item when the mapping asks for that, otherwise the default bar tinted from the
+ item's own texture. Each item is resolved once, on first render, until the next reload. The
+ Bar renderer asks only for nonempty stacks.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>stack</code> - the nonempty stack whose item needs a bar texture</dd>

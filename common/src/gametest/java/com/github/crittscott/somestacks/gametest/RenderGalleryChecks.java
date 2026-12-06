@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
@@ -41,7 +42,13 @@ import java.util.Set;
  * and reports the totals it finished with, spread across ticks by the configured placement limit.
  */
 public final class RenderGalleryChecks {
+    /** Floor blocks under a one-item Storage gallery: one block past its stack on every side. */
+    private static final int GALLERY_FLOOR = 9;
+
     private static final int GALLERY_PERMISSION = 3;
+
+    /** Placements a one-item Storage gallery takes: its floor, then its one stack. */
+    private static final int GALLERY_WORK = GALLERY_FLOOR + 1;
 
     private RenderGalleryChecks() {}
 
@@ -435,5 +442,120 @@ public final class RenderGalleryChecks {
                             "Second group row missing");
                     helper.succeed();
                 });
+    }
+
+    /**
+     * Gallery construction spends exactly the configured per-tick placement budget, one budget
+     * shared by every queued gallery. To reproduce in-game: set {@code
+     * render_gallery.placements_per_tick} to 4 and run /ss reload; with one item in gen_items (/ss
+     * gen item add), run /ss gallery items on a clear site. The nine-block floor appears four
+     * blocks per tick and the stack follows on the third tick. Two galleries sharing one tick's
+     * budget have no in-game form, since two commands cannot be issued in one tick.
+     *
+     * <p>The check queues two one-item galleries eight blocks apart, drives the gallery tick
+     * directly five times, and counts floor blocks, stacks, and completions after each: the first
+     * gallery's stack shares the third tick with the start of the second gallery's floor, and both
+     * finish by the fifth. It runs in its own GameTest batch, so no other gallery shares the queue
+     * it ticks.
+     *
+     * @param helper the GameTest helper running this check
+     * @param player a loader fake player that requests both galleries; the check moves it beside
+     *     each gallery's base
+     */
+    public static void queuedStorageGallerySpreadsWorkAcrossTicks(
+            GameTestHelper helper, ServerPlayer player) {
+        BlockPos playerPos = helper.absolutePos(ORIGIN);
+        BlockPos[] bases = {playerPos.east(), playerPos.east(8)};
+        RenderGalleryGenerator.Result[] completed = new RenderGalleryGenerator.Result[2];
+        int budget = 4;
+        GameTestScaffold.withPolicy(
+                Map.of(ServerConfig.Setting.PLACEMENTS_PER_TICK, budget),
+                () -> {
+                    try {
+                        for (int job = 0; job < bases.length; job++) {
+                            clearGallerySite(helper, bases[job]);
+                            player.setPos(
+                                    bases[job].getX() - 0.5,
+                                    bases[job].getY(),
+                                    bases[job].getZ() + 0.5);
+                            int index = job;
+                            RenderGalleryGenerator.Plan plan =
+                                    RenderGalleryGenerator.enqueue(
+                                            player,
+                                            RenderGalleryGenerator.Kind.STORAGE,
+                                            List.of(List.of(Items.STONE)),
+                                            result -> completed[index] = result);
+                            checkEquals(1, plan.expectedStacks(), "Planned stack count");
+                        }
+                        for (int tick = 1; tick <= 5; tick++) {
+                            RenderGalleryGenerator.onServerTick();
+                            for (int job = 0; job < bases.length; job++) {
+                                checkGalleryProgress(
+                                        helper,
+                                        bases[job],
+                                        completed[job] != null,
+                                        tick * budget - job * GALLERY_WORK,
+                                        "gallery " + job + " after tick " + tick);
+                            }
+                        }
+                        for (RenderGalleryGenerator.Result result : completed) {
+                            checkEquals(1, result.totalStacks(), "Completed stack count");
+                            checkEquals(1, result.totalItems(), "Completed item count");
+                        }
+                    } finally {
+                        // A failed assertion leaves this check's jobs queued; drain them here,
+                        // under the pinned budget, so they do not keep building during later tests.
+                        for (int tick = 0;
+                                tick < 5 && (completed[0] == null || completed[1] == null);
+                                tick++) {
+                            RenderGalleryGenerator.onServerTick();
+                        }
+                    }
+                });
+        helper.succeed();
+    }
+
+    /**
+     * Checks a one-item Storage gallery at {@code base} after {@code budgetSpent} placements were
+     * available to it: its 3x3 floor fills one block per placement, then its stack takes one more
+     * placement, which completes it.
+     */
+    private static void checkGalleryProgress(
+            GameTestHelper helper,
+            BlockPos base,
+            boolean completed,
+            int budgetSpent,
+            String context) {
+        int work = Math.max(0, Math.min(GALLERY_WORK, budgetSpent));
+        int floor = 0;
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                if (helper.getLevel()
+                        .getBlockState(base.offset(x, -1, z))
+                        .is(Blocks.SMOOTH_SANDSTONE)) {
+                    floor++;
+                }
+            }
+        }
+        checkEquals(Math.min(GALLERY_FLOOR, work), floor, "Floor count of " + context);
+        checkEquals(
+                work == GALLERY_WORK,
+                helper.getLevel().getBlockEntity(base) instanceof StorageStackBE,
+                "Stack of " + context);
+        checkEquals(work == GALLERY_WORK, completed, "Completion of " + context);
+    }
+
+    /** Clears the stack position at {@code base} and the 3x3 floor beneath it. */
+    private static void clearGallerySite(GameTestHelper helper, BlockPos base) {
+        helper.getLevel().setBlock(base, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                helper.getLevel()
+                        .setBlock(
+                                base.offset(x, -1, z),
+                                Blocks.AIR.defaultBlockState(),
+                                Block.UPDATE_ALL);
+            }
+        }
     }
 }

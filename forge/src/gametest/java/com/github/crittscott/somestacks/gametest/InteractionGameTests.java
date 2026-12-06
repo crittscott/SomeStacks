@@ -307,6 +307,18 @@ public final class InteractionGameTests {
     }
 
     /**
+     * Loader entry point for {@link InteractionChecks#playerPlacementAwardsCriterionAfterDeposit};
+     * see that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
+    public static void playerPlacementAwardsCriterionAfterDeposit(GameTestHelper helper) {
+        InteractionChecks.playerPlacementAwardsCriterionAfterDeposit(
+                helper, ForgeGameTestSupport::click);
+    }
+
+    /**
      * Loader entry point for {@link ClientGestureChecks#modifierItemUseIsClaimedOnBlocks}; see that
      * method for the scenario, manual check, and any internal-only assertions.
      *

@@ -35,6 +35,18 @@ public final class RenderGalleryGameTests {
     }
 
     /**
+     * See {@link RenderGalleryChecks#queuedStorageGallerySpreadsWorkAcrossTicks}. Its own batch
+     * keeps every other gallery out of the queue it ticks.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE, batch = "somestacks_gallery_budget")
+    public static void queuedStorageGallerySpreadsWorkAcrossTicks(GameTestHelper helper) {
+        RenderGalleryChecks.queuedStorageGallerySpreadsWorkAcrossTicks(
+                helper, FakePlayerFactory.getMinecraft(helper.getLevel()));
+    }
+
+    /**
      * See {@link RenderGalleryChecks#commandsEnforcePolicyAndGalleryPermissions} for permissions
      * and manual checks.
      *

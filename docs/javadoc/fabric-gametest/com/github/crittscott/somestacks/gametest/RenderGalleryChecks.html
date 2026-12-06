@@ -114,6 +114,13 @@ loadScripts(document, 'script');</script>
  after 60 ticks assert three Storage blocks, eleven total items, and smooth-sandstone flooring
  east of the player, with rows extending north.</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#queuedStorageGallerySpreadsWorkAcrossTicks(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" class="member-name-link">queuedStorageGallerySpreadsWorkAcrossTicks</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Gallery construction spends exactly the configured per-tick placement budget, one budget
+ shared by every queued gallery.</div>
+</div>
 </div>
 </div>
 </div>
@@ -186,6 +193,31 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
 <dd><code>player</code> - a loader fake player, moved onto the test structure, that requests the gallery</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="queuedStorageGallerySpreadsWorkAcrossTicks(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)">
+<h3>queuedStorageGallerySpreadsWorkAcrossTicks</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">queuedStorageGallerySpreadsWorkAcrossTicks</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
+<div class="block">Gallery construction spends exactly the configured per-tick placement budget, one budget
+ shared by every queued gallery. To reproduce in-game: set <code>
+ render_gallery.placements_per_tick</code> to 4 and run /ss reload; with one item in gen_items (/ss
+ gen item add), run /ss gallery items on a clear site. The nine-block floor appears four
+ blocks per tick and the stack follows on the third tick. Two galleries sharing one tick's
+ budget have no in-game form, since two commands cannot be issued in one tick.
+
+ <p>The check queues two one-item galleries eight blocks apart, drives the gallery tick
+ directly five times, and counts floor blocks, stacks, and completions after each: the first
+ gallery's stack shares the third tick with the start of the second gallery's floor, and both
+ finish by the fifth. It runs in its own GameTest batch, so no other gallery shares the queue
+ it ticks.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>player</code> - a loader fake player that requests both galleries; the check moves it beside
+     each gallery's base</dd>
 </dl>
 </section>
 </li>

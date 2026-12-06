@@ -279,7 +279,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="canDepositAt(int)">
 <h3>canDepositAt</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">canDepositAt</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
-<div class="block">Whether position <code>index</code> is empty and overlapping a bar or the seam beneath it.</div>
+<div class="block">Whether position <code>index</code> is empty and overlapping a bar or the seam beneath it. Only a
+ bottom-layer position reads the block below; support above it lies within this block.</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="StackBlockEntity.html#canDepositAt(int)">canDepositAt</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>

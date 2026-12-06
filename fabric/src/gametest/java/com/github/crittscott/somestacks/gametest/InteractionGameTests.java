@@ -302,6 +302,18 @@ public final class InteractionGameTests implements FabricGameTest {
     }
 
     /**
+     * Loader entry point for {@link InteractionChecks#playerPlacementAwardsCriterionAfterDeposit};
+     * see that method for the scenario, manual check, and any internal-only assertions.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void playerPlacementAwardsCriterionAfterDeposit(GameTestHelper helper) {
+        InteractionChecks.playerPlacementAwardsCriterionAfterDeposit(
+                helper, FabricGameTestSupport::click);
+    }
+
+    /**
      * Loader entry point for {@link ClientGestureChecks#modifierItemUseIsClaimedOnBlocks}; see that
      * method for the scenario, manual check, and any internal-only assertions.
      *

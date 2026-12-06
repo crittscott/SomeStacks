@@ -27,6 +27,18 @@ public final class RenderGalleryGameTests implements FabricGameTest {
     }
 
     /**
+     * See {@link RenderGalleryChecks#queuedStorageGallerySpreadsWorkAcrossTicks}. Its own batch
+     * keeps every other gallery out of the queue it ticks.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE, batch = "somestacks_gallery_budget")
+    public void queuedStorageGallerySpreadsWorkAcrossTicks(GameTestHelper helper) {
+        RenderGalleryChecks.queuedStorageGallerySpreadsWorkAcrossTicks(
+                helper, FakePlayer.get(helper.getLevel()));
+    }
+
+    /**
      * See {@link RenderGalleryChecks#commandsEnforcePolicyAndGalleryPermissions} for permissions
      * and manual checks.
      *

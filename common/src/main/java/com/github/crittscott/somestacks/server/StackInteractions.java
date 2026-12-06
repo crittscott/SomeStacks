@@ -14,6 +14,7 @@ import com.github.crittscott.somestacks.util.ItemOps;
 import com.github.crittscott.somestacks.util.StackGestures;
 import com.github.crittscott.somestacks.util.ViewRay;
 
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -272,7 +273,9 @@ public final class StackInteractions {
      * Places a new block of {@code type} at {@code pos} holding the main-hand item's first deposit.
      * Every check runs before placement, so a refused deposit leaves no empty block: the placement
      * gate, the player's item policy, enablement, column height, admission, a supported cell along
-     * the ray, and obstruction by the block's shape once it holds the deposit.
+     * the ray, and obstruction by the block's shape once it holds the deposit. A completed
+     * placement awards vanilla's placed-block criterion with the stack as the player held it before
+     * the deposit took from it, as vanilla's own block placement does.
      */
     // A successful placeChecked has set the stack block at pos, which created its block entity.
     @SuppressWarnings("NullAway")
@@ -304,6 +307,7 @@ public final class StackInteractions {
         BlockState state = ((StackBlock) type.getBlock()).placementState(level, pos);
         VoxelShape finalCollision =
                 ((StackBlock) type.getBlock()).firstDepositShape(level, pos, state, ray);
+        ItemStack originalHeldStack = held.copy();
         if (finalCollision == null
                 || !WorldEdits.placeChecked(
                         player,
@@ -318,6 +322,7 @@ public final class StackInteractions {
         ((StackBlockEntity) level.getBlockEntity(pos)).depositFromHand(ray, handStack, player);
         playSound(level, pos, type.depositSound());
         returnToHand(player, creative, handStack);
+        CriteriaTriggers.PLACED_BLOCK.trigger(player, pos, originalHeldStack);
     }
 
     /** Takes the targeted contents into the main hand, when it can hold them. */
