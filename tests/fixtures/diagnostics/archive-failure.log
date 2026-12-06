@@ -1,0 +1,5 @@
+> Task :forge:shadowJar FAILED
+
+* What went wrong:
+Execution failed for task ':forge:shadowJar' (registered by plugin class 'com.github.jengelman.gradle.plugins.shadow.ShadowJavaPlugin').
+> java.nio.file.FileAlreadyExistsException: Jar {ROOT}\forge\build\libs\example-forge.jar already contains an access transformer - cannot convert AWs!
