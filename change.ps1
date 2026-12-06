@@ -1,11 +1,15 @@
+#requires -Version 7.0
 [CmdletBinding()]
 param(
-    [ValidateSet('Begin', 'Format', 'Ready', 'Analyze', 'Assess', 'Finish', 'Status')]
+    [ValidateSet('Begin', 'Format', 'Ready', 'Analyze', 'Assess', 'Finish', 'Status', 'ReviewPacket', 'Javadoc', 'JavadocCheck')]
     [string]$Action = 'Status',
     [string]$Scope,
     [string]$Ownership,
     [string]$Reviewer,
     [string]$Report,
+    [string]$Decisions,
+    [string]$ReviewPlan,
+    [string[]]$BeforeDirectory,
     [string]$Reason,
     [switch]$Clean
 )
@@ -15,7 +19,7 @@ $ErrorActionPreference = 'Stop'
 
 try {
     Invoke-ChangeValidation -Root $PSScriptRoot -Action $Action -Scope $Scope -Ownership $Ownership `
-        -Reviewer $Reviewer -Report $Report -Reason $Reason -Clean:$Clean
+        -Reviewer $Reviewer -Report $Report -Decisions $Decisions -ReviewPlan $ReviewPlan -BeforeDirectory $BeforeDirectory -Reason $Reason -Clean:$Clean
     exit 0
 } catch {
     Write-Host ('FAIL  ' + $_.Exception.Message) -ForegroundColor Red
