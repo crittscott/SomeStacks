@@ -45,7 +45,7 @@ Root `analysisReview` runs the advisory `pmdReview` and `cpdReview` from `gradle
 
 ## The runner
 
-`change-workflow.md` defines implementation and focused review; `runner-guide.md` explains `change.ps1` for the owner. `change.ps1` defaults to Status; Begin records scope and the diagnostic baseline, Format runs Spotless and the comment reflow, Ready binds reviewed inputs, Analyze runs `build compileGametestJava` then `analysisReview` in NullAway mode, Assess records diagnostic decisions, and Finish runs GameTests, `generateDocs`, and `collectJars`. The runner reads the module list from `gradle/platform.properties` and fingerprints sources, resources, documentation, instructions, tools, tests, and every Gradle input, `mod.gradle` included. `gradlews.ps1` is the owner's plain build.
+`change-workflow.md` defines implementation and focused review; `runner-guide.md` explains `change.ps1` for the owner. `change.ps1` defaults to Status; Begin records scope and the diagnostic baseline, Format runs Spotless and the comment reflow, Ready binds reviewed inputs, Analyze runs `modkitCompile` then `analysisReview` in NullAway mode, Assess records diagnostic decisions, and Finish runs `modkitChecks`, `modkitData`, GameTests, `modkitPackage`, `generateDocs`, and `collectJars`. The runner reads the module list from `gradle/platform.properties` and fingerprints sources, resources, documentation, instructions, tools, tests, and every Gradle input, `mod.gradle` included. `gradlews.ps1` is the owner's plain build.
 
 ## Version authorities
 

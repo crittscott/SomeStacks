@@ -1,3 +1,4 @@
+import groovy.json.JsonOutput
 import groovy.xml.XmlSlurper
 import org.gradle.api.plugins.quality.Pmd
 import org.gradle.api.plugins.quality.TargetJdk
@@ -20,6 +21,33 @@ dependencies {
     cpdTool "net.sourceforge.pmd:pmd-java:$pmd_version"
 }
 
+// The runner supplies an attempt ID so old manifests cannot stand in for this execution.
+// This lightweight task runs before every analyzer, including when an analyzer then fails.
+def analysisReports = []
+def analysisReportPlan = tasks.register('analysisReportPlan') {
+    outputs.file(layout.buildDirectory.file('reports/analysis-manifest.json'))
+    outputs.upToDateWhen { false }
+    doLast {
+        def destination = layout.buildDirectory.file('reports/analysis-manifest.json').get().asFile
+        destination.parentFile.mkdirs()
+        def reports = analysisReports.collect { entry ->
+            def count = entry.sources.files.size()
+            def options = [version: rootProject.pmd_version.toString(), java: rootProject.java_version.toString(),
+                           mode: entry.mode]
+            if (entry.tool == 'pmd') options.rules = file('config/pmd/trial.xml').getText('UTF-8')
+            else options.minimumTokens = rootProject.cpd_minimum_tokens.toString()
+            def configuration = java.security.MessageDigest.getInstance('SHA-256')
+                    .digest(JsonOutput.toJson(options).getBytes('UTF-8')).encodeHex().toString()
+            [configuration: configuration, tool: entry.tool, task: entry.task, module: entry.module, sourceSet: entry.sourceSet,
+             mode: entry.mode, version: rootProject.pmd_version.toString(), sourceCount: count,
+             required: count > 0, path: rootProject.relativePath(entry.report.get()).replace('\\', '/')]
+        }
+        destination.setText(JsonOutput.prettyPrint(JsonOutput.toJson([
+                schema: 1, run: rootProject.findProperty('modkitAnalysisRun') ?: 'manual', reports: reports
+        ])) + '\n', 'UTF-8')
+    }
+}
+
 def pmdReview = tasks.register('pmdReview') {
     group = 'verification'
     description = 'Reports advisory PMD findings for all modules and source sets.'
@@ -31,7 +59,7 @@ def cpdReview = tasks.register('cpdReview') {
 tasks.register('analysisReview') {
     group = 'verification'
     description = 'Runs the advisory PMD and CPD review passes.'
-    dependsOn pmdReview, cpdReview
+    dependsOn analysisReportPlan, pmdReview, cpdReview
 }
 
 subprojects { analyzedProject ->
@@ -50,14 +78,16 @@ subprojects { analyzedProject ->
         def reportBase = rootProject.layout.buildDirectory.file(
                 "reports/pmd/${analyzedProject.name}/${analyzedSources.name}")
         def summaryFile = reportBase.map { new File(it.asFile.path + '.txt') }
+        def selectedPmdSources = analyzedSources.allJava.filter { sourceFile ->
+            sourceFile.toPath().startsWith(analyzedProject.file('src').toPath()) ||
+                    sourceFile.toPath().startsWith(rootProject.file('common/src/gametest').toPath())
+        }
         def reviewTask = analyzedProject.tasks.register("pmd${analyzedSources.name.capitalize()}", Pmd) {
+            dependsOn analysisReportPlan
             group = 'verification'
             description = "Reports advisory PMD findings for ${analyzedProject.path}:${analyzedSources.name}."
             // Include checked-in source roots, including shared GameTests, but no generated build output.
-            source = analyzedSources.allJava.filter { sourceFile ->
-                sourceFile.toPath().startsWith(analyzedProject.file('src').toPath()) ||
-                        sourceFile.toPath().startsWith(rootProject.file('common/src/gametest').toPath())
-            }
+            source = selectedPmdSources
             pmdClasspath = analyzedProject.configurations.pmdTool
             classpath = analyzedSources.compileClasspath + analyzedSources.output
             ruleSets = []
@@ -108,6 +138,9 @@ subprojects { analyzedProject ->
                 }
             }
         }
+        analysisReports << [tool: 'pmd', task: "${analyzedProject.path}:${reviewTask.name}",
+                            module: analyzedProject.name, sourceSet: analyzedSources.name, mode: null,
+                            sources: selectedPmdSources, report: reportBase.map { new File(it.asFile.path + '.xml') }]
         pmdReview.configure { dependsOn reviewTask }
     }
 }
@@ -127,6 +160,7 @@ sourceGroups.each { sourceGroup, sourceSetNames ->
         def sourceList = layout.buildDirectory.file("tmp/cpd/${sourceGroup}-${mode}-sources.txt")
         def reviewTask = tasks.register("cpd${sourceGroup.capitalize()}${mode.capitalize()}", JavaExec) {
             group = 'verification'
+            dependsOn analysisReportPlan
             description = "Reports ${mode} ${sourceGroup} duplicates using ${rootProject.cpd_minimum_tokens} tokens."
             classpath = rootProject.configurations.cpdTool
             mainClass = 'net.sourceforge.pmd.cli.PmdCli'
@@ -179,6 +213,8 @@ sourceGroups.each { sourceGroup, sourceSetNames ->
                 logger.lifecycle("CPD report: ${textFile.get()}")
             }
         }
+        analysisReports << [tool: 'cpd', task: ":${reviewTask.name}", module: null, sourceSet: sourceGroup,
+                            mode: mode, sources: selectedSources, report: reportFile]
         cpdReview.configure { dependsOn reviewTask }
     }
 }

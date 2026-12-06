@@ -1,0 +1,1 @@
+<pmd-cpd><duplication tokens="120" lines="12"><file path="common/src/main/java/First.java" line="7"/><file path="fabric/src/main/java/Second.java" line="9"/><codefragment><![CDATA[void execute() { step(); step(); }]]></codefragment></duplication></pmd-cpd>
