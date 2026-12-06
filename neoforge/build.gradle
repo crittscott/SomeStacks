@@ -122,7 +122,7 @@ if (loom.accessWidenerPath.isPresent()) {
 }
 
 // Architectury launches common from its development JAR, including its processed resources.
-tasks.matching { it.name in ['runClient', 'runServer', 'runGameTestServer'] }.configureEach {
+tasks.matching { it.name in ['runClient', 'runServer', 'runGameTestServer', 'runData'] }.configureEach {
     dependsOn project(':common').tasks.named('jar')
 }
 

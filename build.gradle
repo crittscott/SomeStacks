@@ -185,6 +185,10 @@ subprojects {
     tasks.withType(Javadoc).configureEach {
         options.encoding = 'UTF-8'
         options.charSet = 'UTF-8'
+        if (rootProject.providers.gradleProperty('modkitJavadocAudit').orNull == 'true') {
+            options.addStringOption('Xmaxwarns', '2147483647')
+            outputs.upToDateWhen { false }
+        }
     }
 }
 
@@ -268,6 +272,7 @@ tasks.register('cleanDev', Delete) {
     }
 }
 
+apply from: 'gradle/build-stages.gradle'
 apply from: 'gradle/code-analysis.gradle'
 
 // The mod's own additions to the root project: repositories, properties for resource expansion, and tasks.
