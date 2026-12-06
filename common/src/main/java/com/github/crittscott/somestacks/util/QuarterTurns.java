@@ -4,7 +4,7 @@ import net.minecraft.core.Direction;
 
 /** Normalization and display conversion for block and item quarter-turn rotations. */
 public final class QuarterTurns {
-    /** The number of quarter turns in a full turn; normalized rotations range below it. */
+    /** The number of distinct quarter-turn rotations. */
     public static final int COUNT = 4;
 
     /** The angle of one quarter turn in degrees. */
@@ -13,29 +13,29 @@ public final class QuarterTurns {
     private QuarterTurns() {}
 
     /**
-     * Reduces a rotation to its equivalent within one full turn.
+     * Reduces a quarter-turn count to its canonical range.
      *
-     * @param turns a rotation in quarter turns; any integer
-     * @return the equivalent rotation, from 0 to {@link #COUNT} - 1
+     * @param turns any number of quarter turns, possibly negative
+     * @return the equivalent count from 0 to {@link #COUNT} - 1
      */
     public static int normalize(int turns) {
         return Math.floorMod(turns, COUNT);
     }
 
     /**
-     * The rotation one quarter turn further.
+     * Advances a rotation by one quarter turn.
      *
-     * @param turns a rotation in quarter turns; any integer
-     * @return the normalized rotation after {@code turns}
+     * @param turns the current quarter turns
+     * @return the normalized rotation one quarter turn further
      */
     public static int next(int turns) {
         return normalize(turns + 1);
     }
 
     /**
-     * The rotation that undoes {@code turns}.
+     * Returns the rotation that undoes {@code turns}.
      *
-     * @param turns a rotation in quarter turns; any integer
+     * @param turns the rotation to undo
      * @return the normalized opposite rotation
      */
     public static int inverse(int turns) {
@@ -43,10 +43,10 @@ public final class QuarterTurns {
     }
 
     /**
-     * A rotation's angle in degrees, for display.
+     * Converts a quarter-turn count to degrees.
      *
-     * @param turns a rotation in quarter turns; any integer
-     * @return the normalized rotation's angle: 0, 90, 180, or 270
+     * @param turns the quarter turns, normalized first
+     * @return 0, 90, 180, or 270
      */
     public static int degrees(int turns) {
         return normalize(turns) * DEGREES_PER_TURN;
@@ -55,8 +55,8 @@ public final class QuarterTurns {
     /**
      * Maps the grid's counterclockwise quarter turns to a horizontal block-state facing.
      *
-     * @param turns the counterclockwise quarter turns; any integer
-     * @return the facing: north for none, then west, south, and east
+     * @param turns the counterclockwise quarter turns; any value, normalized modulo four
+     * @return north for no turn, then west, south, and east
      */
     public static Direction toDirection(int turns) {
         return switch (normalize(turns)) {
@@ -71,9 +71,9 @@ public final class QuarterTurns {
     /**
      * Inverse of {@link #toDirection(int)}.
      *
-     * @param direction a horizontal facing
-     * @return the normalized quarter turns for that facing
-     * @throws IllegalArgumentException if {@code direction} is not horizontal
+     * @param direction a horizontal direction
+     * @return the normalized quarter turns that map to {@code direction}
+     * @throws IllegalArgumentException if {@code direction} is up or down
      */
     public static int fromDirection(Direction direction) {
         return switch (direction) {

@@ -124,12 +124,12 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>static final net.minecraft.world.InteractionHand</code></div>
 <div class="col-second even-row-color"><code><a href="#HAND" class="member-name-link">HAND</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The hand these checks hold items in and click with; gestures read only the main hand.</div>
+<div class="block">The hand every scripted click in these checks uses.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.core.BlockPos</code></div>
 <div class="col-second odd-row-color"><code><a href="#TARGET" class="member-name-link">TARGET</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">The position, relative to the test structure, where these checks place their first stack.</div>
+<div class="block">The structure-relative position where these checks place the stack they click.</div>
 </div>
 </div>
 </section>
@@ -342,14 +342,14 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="HAND">
 <h3>HAND</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.world.InteractionHand</span>&nbsp;<span class="element-name">HAND</span></div>
-<div class="block">The hand these checks hold items in and click with; gestures read only the main hand.</div>
+<div class="block">The hand every scripted click in these checks uses.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="TARGET">
 <h3>TARGET</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.core.BlockPos</span>&nbsp;<span class="element-name">TARGET</span></div>
-<div class="block">The position, relative to the test structure, where these checks place their first stack.</div>
+<div class="block">The structure-relative position where these checks place the stack they click.</div>
 </section>
 </li>
 </ul>
@@ -370,7 +370,7 @@ loadScripts(document, 'script');</script>
  a normal client cannot violate.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -384,8 +384,8 @@ loadScripts(document, 'script');</script>
  block. The server performs the Bar placement rather than another mode or an ordinary use.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
 </dl>
 </section>
 </li>
@@ -396,11 +396,12 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
 <div class="block">Stack gestures act only from the main hand. To reproduce in-game: leave the main hand empty,
  hold a depositable item in the off hand, hold the modifier, and right-click a stack. The
- off-hand item is not deposited.</div>
+ off-hand item is not deposited. Modified empty-hand clicks and Toggle Permanent with an
+ occupied hand retain ordinary use; plain extraction consumes even an empty target.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
 </dl>
 </section>
 </li>
@@ -414,8 +415,8 @@ loadScripts(document, 'script');</script>
  torches and observe that only the matching gestures change orientation.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
 </dl>
 </section>
 </li>
@@ -430,8 +431,8 @@ loadScripts(document, 'script');</script>
  and creates a new Storage stack in the three cases.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
 </dl>
 </section>
 </li>
@@ -445,8 +446,8 @@ loadScripts(document, 'script');</script>
  item rotates once and the empty-cell click changes nothing.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
 </dl>
 </section>
 </li>
@@ -460,8 +461,8 @@ loadScripts(document, 'script');</script>
  inside a claim that denies the player. Only the unprotected empty-hand click toggles it.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
 </dl>
 </section>
 </li>
@@ -478,8 +479,8 @@ loadScripts(document, 'script');</script>
  4 stone stay stored, so none were taken out only to be dropped.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
 </dl>
 </section>
 </li>
@@ -492,8 +493,8 @@ loadScripts(document, 'script');</script>
  modifier-click its top face. A Storage Stack appears above and receives the held items.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
 </dl>
 </section>
 </li>
@@ -505,7 +506,7 @@ loadScripts(document, 'script');</script>
  Bar blocks remain in place and the piston cannot push them.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -520,8 +521,8 @@ loadScripts(document, 'script');</script>
  the reconnect clears the old player's pacing state so the first new rotation can sound.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
 </dl>
 </section>
 </li>
@@ -534,8 +535,8 @@ loadScripts(document, 'script');</script>
  put a sculk sensor beside a Storage Stack and deposit an item; the sensor activates.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
 </dl>
 </section>
 </li>
@@ -548,8 +549,8 @@ loadScripts(document, 'script');</script>
  last. The surviving block emits only change; removing the last item emits only destroy.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
 </dl>
 </section>
 </li>
@@ -563,9 +564,9 @@ loadScripts(document, 'script');</script>
  The empty block survives and emits one change vibration, with no destroy vibration.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
-<dd><code>observer</code> - installs the loader's native block-removal listener</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
+<dd><code>observer</code> - installs this loader's native block-removal hook</dd>
 </dl>
 </section>
 </li>
@@ -579,7 +580,7 @@ loadScripts(document, 'script');</script>
  awards nothing. Revoke it again and deposit two Dirt into a full pile: growth awards nothing.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -600,8 +601,8 @@ loadScripts(document, 'script');</script>
  first full block, and the hopper grows the second.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>automation</code> - gives the loader's hopper-side automation view of a stack block entity</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>automation</code> - wraps a stack block entity in this loader's automation access</dd>
 </dl>
 </section>
 </li>
@@ -619,8 +620,8 @@ loadScripts(document, 'script');</script>
  by one block.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>automation</code> - gives the loader's hopper-side automation view of a stack block entity</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>automation</code> - wraps a stack block entity in this loader's automation access</dd>
 </dl>
 </section>
 </li>
@@ -640,8 +641,8 @@ loadScripts(document, 'script');</script>
  lists and reload: the dirt deposits.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>automation</code> - gives the loader's hopper-side automation view of a stack block entity</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>automation</code> - wraps a stack block entity in this loader's automation access</dd>
 </dl>
 </section>
 </li>
@@ -661,9 +662,10 @@ loadScripts(document, 'script');</script>
  block turns, and the item turns.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
-<dd><code>denial</code> - installs the loader's block-use denial at a position, as a claim mod would</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
+<dd><code>denial</code> - denies block use at a position the way this loader's claim or protection mods
+     do</dd>
 </dl>
 </section>
 </li>
@@ -678,7 +680,7 @@ loadScripts(document, 'script');</script>
  same click deposits.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -694,7 +696,7 @@ loadScripts(document, 'script');</script>
  <code>can_place_on</code> dirt, the same click grows a block above holding that dirt.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -708,8 +710,8 @@ loadScripts(document, 'script');</script>
  the dirt; the same click holding an ingot deposits one.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
 </dl>
 </section>
 </li>
@@ -725,13 +727,13 @@ loadScripts(document, 'script');</script>
  two blocks west at the point's height and depth, so the view ray runs east through the point.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>player</code> - the player to move into position; its position changes</dd>
-<dd><code>pos</code> - the clicked block, in absolute coordinates</dd>
-<dd><code>localX</code> - the block-local x of the clicked point</dd>
-<dd><code>localY</code> - the block-local y of the clicked point</dd>
-<dd><code>localZ</code> - the block-local z of the clicked point</dd>
+<dd><code>player</code> - the clicking player; this moves it so its eye looks through the point</dd>
+<dd><code>pos</code> - the clicked block, in world coordinates</dd>
+<dd><code>localX</code> - the point's block-local X, from 0 to 1</dd>
+<dd><code>localY</code> - the point's block-local Y, from 0 to 1</dd>
+<dd><code>localZ</code> - the point's block-local Z, from 0 to 1</dd>
 <dt>Returns:</dt>
-<dd>the hit on the west face at that point</dd>
+<dd>a west-face hit on <code>pos</code> at that point</dd>
 </dl>
 </section>
 </li>
@@ -744,11 +746,11 @@ loadScripts(document, 'script');</script>
 <div class="block"><a href="#aim(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos,double,double,double)"><code>aim(net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos, double, double, double)</code></a> through the center of a block-local box, such as one stack cell.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>player</code> - the player to move into position; its position changes</dd>
-<dd><code>pos</code> - the clicked block, in absolute coordinates</dd>
-<dd><code>localBox</code> - the block-local box whose center is clicked</dd>
+<dd><code>player</code> - the clicking player; this moves it as <a href="#aim(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos,double,double,double)"><code>aim(net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos, double, double, double)</code></a> does</dd>
+<dd><code>pos</code> - the clicked block, in world coordinates</dd>
+<dd><code>localBox</code> - the block-local box whose center the click goes through</dd>
 <dt>Returns:</dt>
-<dd>the hit on the west face at the box's center</dd>
+<dd>a west-face hit on <code>pos</code> through the box's center</dd>
 </dl>
 </section>
 </li>
@@ -763,12 +765,12 @@ loadScripts(document, 'script');</script>
  block above that face, so the view ray runs straight down through the column.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>player</code> - the player to move into position; its position changes</dd>
-<dd><code>pos</code> - the clicked block, in absolute coordinates</dd>
-<dd><code>localX</code> - the block-local x of the clicked column</dd>
-<dd><code>localZ</code> - the block-local z of the clicked column</dd>
+<dd><code>player</code> - the clicking player; this moves it so its eye is above the point</dd>
+<dd><code>pos</code> - the clicked block, in world coordinates</dd>
+<dd><code>localX</code> - the column's block-local X, from 0 to 1</dd>
+<dd><code>localZ</code> - the column's block-local Z, from 0 to 1</dd>
 <dt>Returns:</dt>
-<dd>the hit on the top face at that column</dd>
+<dd>a top-face hit on <code>pos</code> at that column</dd>
 </dl>
 </section>
 </li>
@@ -783,8 +785,8 @@ loadScripts(document, 'script');</script>
  Returns whether the click was consumed.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>player</code> - the clicking player, using whatever is in its main hand</dd>
-<dd><code>hit</code> - the aimed block hit</dd>
+<dd><code>player</code> - the clicking player, whose main-hand item is used</dd>
+<dd><code>hit</code> - where the click lands</dd>
 <dt>Returns:</dt>
 <dd>whether the click was consumed</dd>
 </dl>

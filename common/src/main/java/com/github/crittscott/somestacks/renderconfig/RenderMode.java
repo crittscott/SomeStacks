@@ -8,13 +8,13 @@ import javax.annotation.Nullable;
  * names.
  */
 public enum RenderMode {
-    /** {@code 2d}: the item's flat art drawn onto the faces of its cell. */
+    /** Flat item art projected onto the visible faces of a small background cube. */
     TWO_D("2d"),
-    /** {@code 3d}: the item's ordinary model. */
+    /** The item model as drawn in the FIXED display context. */
     THREE_D("3d"),
-    /** {@code block}: a block item drawn as its own block. */
+    /** The item's block form, drawn by the block renderer. */
     BLOCK("block"),
-    /** {@code gui}: the item's inventory look. */
+    /** The item model as drawn in the GUI display context, turned to face as a FIXED display. */
     GUI("gui");
 
     private final String id;
@@ -24,9 +24,9 @@ public enum RenderMode {
     }
 
     /**
-     * The stable string id used in override JSON, the measured cache, and commands.
+     * Returns the stable string id of this mode.
      *
-     * @return this mode's id
+     * @return the id used in override JSON, the measured cache, and commands
      */
     public String getId() {
         return id;
@@ -36,7 +36,7 @@ public enum RenderMode {
      * The mode with this id, or null when the id names none.
      *
      * @param s the id to look up, matched exactly
-     * @return the matching mode, or null
+     * @return the mode with id {@code s}, or null when there is none
      */
     @Nullable
     public static RenderMode fromString(String s) {

@@ -32,9 +32,6 @@ import javax.annotation.Nullable;
  * connection-safe {@code ServerPlayer} and caches one actor per dimension.
  */
 public final class ForgeEditAuthority implements EditAuthority {
-    /** Creates the authority with no automation actors cached yet. */
-    public ForgeEditAuthority() {}
-
     @Override
     public boolean mayUseAdjacent(ServerPlayer player, BlockPos pos) {
         var event =
@@ -93,6 +90,9 @@ public final class ForgeEditAuthority implements EditAuthority {
     private static final int UPDATE_RECURSION_LIMIT = 512;
 
     private boolean placing;
+
+    /** Creates the authority with no automation actor cached yet. */
+    public ForgeEditAuthority() {}
 
     /**
      * Places under Forge's snapshot capture, the way Forge's own item placement does, rather than

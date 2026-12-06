@@ -1,15 +1,13 @@
 package com.github.crittscott.somestacks.server;
 
+import eu.pb4.common.protection.api.CommonProtection;
+
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -18,15 +16,13 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
-/** Fabric protection queries and native block-break lifecycle for player-attributed edits. */
+/**
+ * Pure destination permission queries through Common Protection API, followed by Fabric's native
+ * block-break lifecycle. Providers receive the same player identity for queries and committed
+ * edits.
+ */
 public final class FabricEditAuthority implements EditAuthority {
-    @Nullable
-    private final FabricProtectionQueries protectionQueries =
-            FabricLoader.getInstance().isModLoaded("common-protection-api")
-                    ? new CommonProtectionQueries()
-                    : null;
-
-    /** Creates the authority, enabling Common Protection API queries when that mod is loaded. */
+    /** Creates the authority; it holds no state. */
     public FabricEditAuthority() {}
 
     @Override
@@ -34,37 +30,27 @@ public final class FabricEditAuthority implements EditAuthority {
         return FakePlayer.get(level, AutomationActor.PROFILE);
     }
 
-    /** Common Protection API's presence does not show that a claim mod registered a provider. */
+    /**
+     * Common Protection API is a required dependency, so it is always queried; its presence does
+     * not show that a claim mod registered a provider.
+     */
     @Override
     public List<String> detectedIntegrations() {
-        return protectionQueries != null ? List.of("Common Protection API") : List.of();
+        return List.of("Common Protection API");
     }
 
     @Override
     public boolean mayUseAdjacent(ServerPlayer player, BlockPos pos) {
-        if (protectionQueries != null && !protectionQueries.mayUseAdjacent(player, pos)) {
-            return false;
-        }
-        // Fabric's invoker, like vanilla, reports a pass with the InteractionResult.PASS singleton.
-        @SuppressWarnings("ReferenceEquality")
-        boolean passed =
-                UseBlockCallback.EVENT
-                                .invoker()
-                                .interact(
-                                        player,
-                                        player.serverLevel(),
-                                        InteractionHand.MAIN_HAND,
-                                        WorldEdits.adjacentHit(player, pos))
-                        == InteractionResult.PASS;
-        return passed;
+        return CommonProtection.canInteractBlock(
+                player.serverLevel(), pos, player.getGameProfile(), player);
     }
 
     @Override
     public boolean mayPlace(ServerPlayer placer, ServerLevel level, BlockPos pos) {
-        return protectionQueries == null || protectionQueries.mayPlace(placer, level, pos);
+        return CommonProtection.canPlaceBlock(level, pos, placer.getGameProfile(), placer);
     }
 
-    /** Fabric has no placement event; the protection queries already ran in {@link #mayPlace}. */
+    /** Fabric has no placement event; the protection query already ran in {@link #mayPlace}. */
     @Override
     public boolean place(
             ServerPlayer placer,
@@ -83,9 +69,10 @@ public final class FabricEditAuthority implements EditAuthority {
             BlockState state,
             @Nullable BlockEntity blockEntity) {
         boolean allowed =
-                PlayerBlockBreakEvents.BEFORE
-                        .invoker()
-                        .beforeBlockBreak(level, actor, pos, state, blockEntity);
+                CommonProtection.canBreakBlock(level, pos, actor.getGameProfile(), actor)
+                        && PlayerBlockBreakEvents.BEFORE
+                                .invoker()
+                                .beforeBlockBreak(level, actor, pos, state, blockEntity);
         if (!allowed) {
             PlayerBlockBreakEvents.CANCELED
                     .invoker()

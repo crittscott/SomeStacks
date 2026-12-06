@@ -9,17 +9,23 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.signalA
 import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.block.StackBlock;
+import com.github.crittscott.somestacks.block.StackBlockEntity;
 import com.github.crittscott.somestacks.block.StoragePile;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.server.ServerGestureState;
 import com.github.crittscott.somestacks.util.BlockType;
+import com.github.crittscott.somestacks.util.StackItemStorage;
 import com.github.crittscott.somestacks.util.StackMode;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -28,6 +34,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 
 import java.util.List;
@@ -50,11 +57,11 @@ public final class StoragePileChecks {
      * in-game: leave a partial stack of one item in Storage, then deposit more of that item. The
      * partial reaches its limit before any remainder appears in another cube.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void depositFillsCompatiblePartialBeforeEmptySlot(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
-        storage.getItems().insertItem(5, new ItemStack(Items.STONE, 60), false);
+        storage.getItems().insertItem(5, new ItemStack(Items.STONE, 60));
         ItemStack offered = new ItemStack(Items.STONE, 8);
 
         int moved = storage.deposit(offered, null);
@@ -72,15 +79,16 @@ public final class StoragePileChecks {
      * modifier-click it in Storage mode holding one more allowed item. A second Storage block
      * appears above and holds the item.
      *
-     * @param helper the GameTest helper running this check
-     * @param playerFactory makes the loader's test player holding the given stack in its main hand
+     * @param helper the GameTest helper running this test
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void fullPileGrowsByOneBlock(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
-            storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64), false);
+            storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
         }
+        storage.setRotation(2);
         ServerPlayer player = playerFactory.apply(new ItemStack(Items.STONE, 1));
         ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
         try {
@@ -101,8 +109,14 @@ public final class StoragePileChecks {
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         }
         StoragePile pile = Objects.requireNonNull(storage.pile(), "Pile did not resolve");
-
         checkEquals(2, pile.height(), "Pile height");
+        StorageStackBE upper =
+                (StorageStackBE)
+                        Objects.requireNonNull(
+                                helper.getLevel().getBlockEntity(storage.getBlockPos().above()),
+                                "Growth placed no upper Storage block");
+        checkEquals(2, upper.getRotation(), "Growth did not inherit native facing");
+        check(pile == upper.pile(), "Members did not share the resolved pile");
         checkEquals(
                 Items.STONE,
                 pile.getSlot(StorageStackBE.SLOTS).getItem(),
@@ -118,7 +132,7 @@ public final class StoragePileChecks {
      * and plain stone before the other stone; compatible items merge while distinct component or
      * damage variants remain separate in stable order.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void settleConsolidatesExactIdentityAndPacksDown(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
@@ -133,17 +147,17 @@ public final class StoragePileChecks {
         compatible.set(DataComponents.CUSTOM_DATA, CustomData.of(firstTag.copy()));
         ItemStack distinct = new ItemStack(Items.STONE, 5);
         distinct.set(DataComponents.CUSTOM_DATA, CustomData.of(secondTag));
-        storage.getItems().insertItem(10, first, false);
-        storage.getItems().insertItem(20, compatible, false);
-        storage.getItems().insertItem(25, distinct, false);
+        storage.getItems().insertItem(10, first);
+        storage.getItems().insertItem(20, compatible);
+        storage.getItems().insertItem(25, distinct);
         ItemStack firstPickaxe = new ItemStack(Items.WOODEN_PICKAXE);
         firstPickaxe.setDamageValue(1);
         ItemStack secondPickaxe = new ItemStack(Items.WOODEN_PICKAXE);
         secondPickaxe.setDamageValue(2);
-        storage.getItems().insertItem(3, firstPickaxe, false);
-        storage.getItems().insertItem(4, secondPickaxe, false);
-        storage.getItems().insertItem(8, new ItemStack(Items.STONE, 3), false);
-        storage.getItems().insertItem(15, new ItemStack(Items.DIRT, 2), false);
+        storage.getItems().insertItem(3, firstPickaxe);
+        storage.getItems().insertItem(4, secondPickaxe);
+        storage.getItems().insertItem(8, new ItemStack(Items.STONE, 3));
+        storage.getItems().insertItem(15, new ItemStack(Items.DIRT, 2));
 
         StoragePile pile = Objects.requireNonNull(storage.pile(), "Pile did not resolve");
         pile.settle();
@@ -177,16 +191,16 @@ public final class StoragePileChecks {
      * two cells sharing one stack, which would make an edit to one cell change the other, and
      * against resyncing cells that already hold what they should.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void settleWritesOnlyChangedCellsWithFreshStacks(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
         ItemStack settled = new ItemStack(Items.STONE, 64);
         ItemStack scatteredFull = new ItemStack(Items.STONE, 64);
         ItemStack scatteredPartial = new ItemStack(Items.STONE, 10);
-        storage.getItems().insertItem(0, settled, false);
-        storage.getItems().insertItem(3, scatteredFull, false);
-        storage.getItems().insertItem(7, scatteredPartial, false);
+        storage.getItems().insertItem(0, settled);
+        storage.getItems().insertItem(3, scatteredFull);
+        storage.getItems().insertItem(7, scatteredPartial);
 
         StoragePile pile = Objects.requireNonNull(storage.pile(), "Pile did not resolve");
         pile.settle();
@@ -212,18 +226,17 @@ public final class StoragePileChecks {
      * deposit a full stack of glowstone into a Storage Stack in a dark room and read its light
      * level with F3 (3); deposit five more full stacks of glowstone and read it again (15, not 18).
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void storedLightIsPerOccupiedSlotAndCapped(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
-        storage.getItems().insertItem(0, new ItemStack(Items.GLOWSTONE, 64), false);
+        storage.getItems().insertItem(0, new ItemStack(Items.GLOWSTONE, 64));
         helper.runAfterDelay(
                 2,
                 () -> {
                     checkEquals(3, lightAt(helper, ORIGIN), "One full glowstone slot");
                     for (int slot = 1; slot < 6; slot++) {
-                        storage.getItems()
-                                .insertItem(slot, new ItemStack(Items.GLOWSTONE, 64), false);
+                        storage.getItems().insertItem(slot, new ItemStack(Items.GLOWSTONE, 64));
                     }
                     helper.runAfterDelay(
                             2,
@@ -240,14 +253,14 @@ public final class StoragePileChecks {
      * two different stacks, plain-click the first one out with an empty hand, and wait a moment.
      * The remaining stack packs into the first Storage position.
      *
-     * @param helper the GameTest helper running this check
-     * @param playerFactory makes the loader's test player holding the given stack in its main hand
+     * @param helper the GameTest helper running this test
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void extractionSettlesOnScheduledBlockTick(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
-        storage.getItems().insertItem(0, new ItemStack(Items.STONE, 64), false);
-        storage.getItems().insertItem(1, new ItemStack(Items.DIRT, 1), false);
+        storage.getItems().insertItem(0, new ItemStack(Items.STONE, 64));
+        storage.getItems().insertItem(1, new ItemStack(Items.DIRT, 1));
 
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
@@ -285,7 +298,7 @@ public final class StoragePileChecks {
      * in-game: empty one ordinary Storage pile, then toggle another permanent with an empty hand in
      * permanence mode and empty it. Only the permanent block remains.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void emptyTemporaryPileDisappearsButPermanentPileRemains(GameTestHelper helper) {
         StorageStackBE temporary = placeStorage(helper, ORIGIN);
@@ -314,13 +327,13 @@ public final class StoragePileChecks {
      * two-block pile, fill the lower block with full stacks and leave the upper empty, then place
      * comparators against both blocks. Both report the half-full value.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void comparatorReadsTheWholePileFromEveryBlock(GameTestHelper helper) {
         StorageStackBE lower = placeStorage(helper, ORIGIN);
         placeStorage(helper, ORIGIN.above());
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
-            lower.getItems().insertItem(slot, new ItemStack(Items.STONE, 64), false);
+            lower.getItems().insertItem(slot, new ItemStack(Items.STONE, 64));
         }
 
         // Half the pile's capacity is filled, and both blocks report that rather than their own.
@@ -336,7 +349,7 @@ public final class StoragePileChecks {
      * joined pile stays permanent, moves contents downward, and the comparator changes to the
      * two-block fill value.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void ordinaryPlacementBelowPermanentPileRepairsDerivedState(
             GameTestHelper helper) {
@@ -347,7 +360,7 @@ public final class StoragePileChecks {
 
         StorageStackBE upper = placeStorage(helper, ORIGIN.above());
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
-            upper.getItems().insertItem(slot, new ItemStack(Items.STONE, 64), false);
+            upper.getItems().insertItem(slot, new ItemStack(Items.STONE, 64));
         }
         StoragePile originalPile =
                 Objects.requireNonNull(upper.pile(), "Original pile did not resolve");
@@ -431,15 +444,17 @@ public final class StoragePileChecks {
      * three-block pile and break the middle block. Its items drop, while the other two blocks keep
      * their own contents and settle independently.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void breakingMiddleBlockDropsItsContentsAndSplitsThePile(GameTestHelper helper) {
         StorageStackBE lower = placeStorage(helper, ORIGIN);
         StorageStackBE middle = placeStorage(helper, ORIGIN.above());
         StorageStackBE upper = placeStorage(helper, ORIGIN.above(2));
-        lower.getItems().insertItem(0, new ItemStack(Items.STONE, 2), false);
-        middle.getItems().insertItem(0, new ItemStack(Items.DIRT, 7), false);
-        upper.getItems().insertItem(0, new ItemStack(Items.APPLE, 3), false);
+        lower.getItems().insertItem(0, new ItemStack(Items.STONE, 2));
+        middle.getItems().insertItem(0, new ItemStack(Items.DIRT, 7));
+        upper.getItems().insertItem(0, new ItemStack(Items.APPLE, 3));
+
+        GameTestScaffold.checkStateUpdatesPreserveContents(helper, middle);
 
         helper.setBlock(ORIGIN.above(), Blocks.AIR);
 
@@ -473,8 +488,7 @@ public final class StoragePileChecks {
                                             "Lower run disappeared");
                     checkEquals(
                             1,
-                            Objects.requireNonNull(
-                                            lowerRun.pile(), "Lower-run pile did not resolve")
+                            Objects.requireNonNull(lowerRun.pile(), "Lower pile did not resolve")
                                     .height(),
                             "Lower-run height");
                     StorageStackBE upperRun =
@@ -484,8 +498,7 @@ public final class StoragePileChecks {
                                             "Upper run disappeared");
                     checkEquals(
                             1,
-                            Objects.requireNonNull(
-                                            upperRun.pile(), "Upper-run pile did not resolve")
+                            Objects.requireNonNull(upperRun.pile(), "Upper pile did not resolve")
                                     .height(),
                             "Upper-run height");
                     helper.succeed();
@@ -500,7 +513,7 @@ public final class StoragePileChecks {
      * <p>To reproduce in-game: compare an empty Storage pile, the same pile with one item, and a
      * full pile. Their comparator outputs are 0, at least 1, and 15 respectively.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void comparatorReservesZeroForAnEmptyPile(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
@@ -508,11 +521,11 @@ public final class StoragePileChecks {
 
         checkEquals(0, pile.comparatorSignal(), "Empty pile signal");
 
-        storage.getItems().insertItem(0, new ItemStack(Items.STONE, 1), false);
+        storage.getItems().insertItem(0, new ItemStack(Items.STONE, 1));
         checkEquals(1, pile.comparatorSignal(), "Signal for a single item in a whole pile");
 
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
-            storage.getItems().insertItem(slot, new ItemStack(Items.STONE, 64), false);
+            storage.getItems().insertItem(slot, new ItemStack(Items.STONE, 64));
         }
         checkEquals(15, pile.comparatorSignal(), "Full pile signal");
         helper.succeed();
@@ -523,7 +536,7 @@ public final class StoragePileChecks {
      * then extract an item. Comparators match the contents immediately after loading and again
      * after extraction, before the deferred settlement runs.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void comparatorContributionLoadsAndTracksMutations(GameTestHelper helper) {
         StorageStackBE source = placeStorage(helper, ORIGIN);
@@ -540,15 +553,129 @@ public final class StoragePileChecks {
                         .comparatorSignal(),
                 "Signal after loading saved contents");
         checkEquals(2, loaded.pile().comparatorSignal(), "Mixed stack-limit fill");
-        loaded.getItems().extractItem(1, 1, false);
+        loaded.getItems().extractItem(1, 1);
         checkEquals(1, loaded.pile().comparatorSignal(), "Signal after extraction");
         loaded.getItems().setStackInSlot(0, ItemStack.EMPTY);
         checkEquals(0, loaded.pile().comparatorSignal(), "Signal after clearing the last slot");
         helper.succeed();
     }
 
+    /**
+     * To reproduce in-game: use an item with max_stack_size=99, fill Storage by hand and through
+     * automation, then let it settle. Every slot holds at most 64 and a fully filled pile gives
+     * comparator strength 15. An item with a smaller maximum still uses that smaller capacity.
+     *
+     * @param helper the GameTest helper running this test
+     * @param automation wraps a stack block entity in this loader's automation access
+     */
+    public static void storageCapAppliesToPlayersAutomationAndSettlement(
+            GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
+        StorageStackBE storage = placeStorage(helper, ORIGIN);
+        GameTestScaffold.Automation access = automation.apply(storage);
+        StoragePile pile = Objects.requireNonNull(storage.pile(), "Pile did not resolve");
+        pile.setPermanent(true, null);
+        ItemStack large = new ItemStack(Items.STONE, 99);
+        large.set(DataComponents.MAX_STACK_SIZE, 99);
+        checkEquals(64, pile.insertAt(0, large, true), "Run simulation capacity");
+        check(storage.getItems().getStackInSlot(0).isEmpty(), "Run simulation mutated contents");
+        checkEquals(64, pile.insertAt(0, large, false), "Run commit capacity");
+        checkEquals(35, access.insert(1, large, true).getCount(), "Native simulation remainder");
+        check(storage.getItems().getStackInSlot(1).isEmpty(), "Native simulation changed contents");
+        checkEquals(35, access.insert(1, large, false).getCount(), "Native commit remainder");
+        ItemStack hand = large.copy();
+        checkEquals(99, storage.deposit(hand, null), "Player deposit count");
+        pile.settle();
+        checkEquals(
+                227,
+                GameTestScaffold.count(storage.getItems(), Items.STONE),
+                "Settlement lost items");
+        for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
+            check(
+                    storage.getItems().getStackInSlot(slot).getCount()
+                            <= StackItemStorage.STORAGE_SLOT_LIMIT,
+                    "Settlement exceeded Storage capacity");
+            storage.getItems().setStackInSlot(slot, large.copyWithCount(64));
+        }
+        checkEquals(15, pile.comparatorSignal(), "Capped pile did not report full");
+        checkEquals(
+                99,
+                access.insert(0, large, true).getCount(),
+                "Native offer overfilled a full slot");
+        storage.getItems().setStackInSlot(0, new ItemStack(Items.ENDER_PEARL, 16));
+        checkEquals(15, pile.comparatorSignal(), "Smaller item limit did not count as full");
+        helper.succeed();
+    }
+
+    /**
+     * To reproduce in-game: load a preceding-release (Minecraft 1.21.1) Storage block containing
+     * stacks above 64. Spare cubes take the excess. When every cube is occupied, excess remains
+     * saved in SetAside and returns after freeing its original cube and loading the block again.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    public static void storageDiskMigrationPreservesOverCapContents(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        StorageStackBE source = placeStorage(helper, ORIGIN);
+        ItemStack large = new ItemStack(Items.STONE, 99);
+        large.set(DataComponents.MAX_STACK_SIZE, 99);
+        source.getItems().setStackInSlot(0, large.copy());
+        CompoundTag sparseTag = releasedSave(source, registries);
+        StorageStackBE loaded = placeStorage(helper, ORIGIN.east(3));
+        loaded.loadWithComponents(sparseTag, registries);
+        checkEquals(64, loaded.getItems().getStackInSlot(0).getCount(), "Loaded primary capacity");
+        checkEquals(
+                99,
+                GameTestScaffold.count(loaded.getItems(), Items.STONE),
+                "Sparse migration lost items");
+        for (int slot = 0; slot < StorageStackBE.SLOTS; slot++)
+            source.getItems().setStackInSlot(slot, large.copy());
+        loaded.loadWithComponents(releasedSave(source, registries), registries);
+        checkEquals(
+                StorageStackBE.SLOTS * 64,
+                GameTestScaffold.count(loaded.getItems(), Items.STONE),
+                "Dense migration did not cap occupied slots");
+        CompoundTag saved = loaded.saveWithoutMetadata(registries);
+        var inventory = saved.getCompound(StackItemStorage.TAG_ITEMS);
+        var retained = inventory.getList(StackItemStorage.TAG_SET_ASIDE, Tag.TAG_COMPOUND);
+        int retainedCount = 0;
+        for (int i = 0; i < retained.size(); i++) {
+            retainedCount +=
+                    ItemStack.CODEC
+                            .parse(RegistryOps.create(NbtOps.INSTANCE, registries), retained.get(i))
+                            .getOrThrow()
+                            .getCount();
+        }
+        checkEquals(StorageStackBE.SLOTS * 35, retainedCount, "Dense migration lost overflow");
+        loaded.getItems().setStackInSlot(0, ItemStack.EMPTY);
+        saved = loaded.saveWithoutMetadata(registries);
+        loaded.loadWithComponents(saved, registries);
+        checkEquals(
+                35,
+                loaded.getItems().getStackInSlot(0).getCount(),
+                "Retained overflow did not retry");
+        checkEquals(
+                StorageStackBE.SLOTS - 1,
+                loaded.getItems()
+                        .save(registries)
+                        .getList(StackItemStorage.TAG_SET_ASIDE, Tag.TAG_COMPOUND)
+                        .size(),
+                "Retry removed wrong retained entries");
+        helper.succeed();
+    }
+
     /** The light level the stack block at {@code relative} currently emits. */
     private static int lightAt(GameTestHelper helper, BlockPos relative) {
         return helper.getBlockState(relative).getValue(StackBlock.LIGHT_LEVEL);
+    }
+
+    /**
+     * {@code storage}'s saved tag in the preceding release's (Minecraft 1.21.1) form, which carries
+     * no {@code DataVersion}.
+     */
+    private static CompoundTag releasedSave(
+            StorageStackBE storage, HolderLookup.Provider registries) {
+        CompoundTag saved = storage.saveWithoutMetadata(registries);
+        saved.remove(StackBlockEntity.TAG_DATA_VERSION);
+        return saved;
     }
 }

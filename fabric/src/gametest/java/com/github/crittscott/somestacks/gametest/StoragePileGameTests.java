@@ -10,13 +10,16 @@ import net.minecraft.gametest.framework.GameTestHelper;
  * and settling consolidating, packing, and sorting.
  */
 public final class StoragePileGameTests implements FabricGameTest {
-    /** Creates the holder Fabric instantiates from the {@code fabric-gametest} entrypoint. */
+    /**
+     * Creates the test holder; Fabric Loader instantiates it as a {@code fabric-gametest}
+     * entrypoint.
+     */
     public StoragePileGameTests() {}
 
     /**
      * See {@link StoragePileChecks#depositFillsCompatiblePartialBeforeEmptySlot}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void depositFillsCompatiblePartialBeforeEmptySlot(GameTestHelper helper) {
@@ -26,7 +29,7 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * See {@link StoragePileChecks#fullPileGrowsByOneBlock}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void fullPileGrowsByOneBlock(GameTestHelper helper) {
@@ -37,9 +40,9 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * See {@link AutomationChecks#storageInsertionAnswersForTheSlotItIsGiven}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
-    @GameTest(template = FabricGameTestSupport.TEMPLATE, timeoutTicks = 20)
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void storageInsertionAnswersForTheSlotItIsGiven(GameTestHelper helper) {
         AutomationChecks.storageInsertionAnswersForTheSlotItIsGiven(
                 helper, FabricGameTestSupport::automation);
@@ -48,7 +51,7 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * See {@link AutomationChecks#storageObstructionPreventsGrowthAndSimulationReportsNoRoom}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void obstructionPreventsGrowthAndSimulationReportsNoRoom(GameTestHelper helper) {
@@ -59,7 +62,7 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * See {@link StoragePileChecks#settleConsolidatesExactIdentityAndPacksDown}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void settleConsolidatesExactIdentityAndPacksDown(GameTestHelper helper) {
@@ -69,7 +72,7 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * See {@link StoragePileChecks#settleWritesOnlyChangedCellsWithFreshStacks}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void settleWritesOnlyChangedCellsWithFreshStacks(GameTestHelper helper) {
@@ -79,7 +82,7 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * See {@link StoragePileChecks#storedLightIsPerOccupiedSlotAndCapped}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE, timeoutTicks = 20)
     public void storedLightIsPerOccupiedSlotAndCapped(GameTestHelper helper) {
@@ -89,7 +92,7 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * See {@link StoragePileChecks#extractionSettlesOnScheduledBlockTick}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE, timeoutTicks = 20)
     public void extractionSettlesOnScheduledBlockTick(GameTestHelper helper) {
@@ -100,7 +103,7 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * See {@link StoragePileChecks#emptyTemporaryPileDisappearsButPermanentPileRemains}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void emptyTemporaryPileDisappearsButPermanentPileRemains(GameTestHelper helper) {
@@ -110,7 +113,7 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * See {@link AutomationChecks#storageFromEveryBlockAddressesTheSamePile}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void storageFromEveryBlockAddressesTheSamePile(GameTestHelper helper) {
@@ -121,7 +124,7 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * See {@link StoragePileChecks#comparatorReadsTheWholePileFromEveryBlock}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void comparatorReadsTheWholePileFromEveryBlock(GameTestHelper helper) {
@@ -131,7 +134,7 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * See {@link StoragePileChecks#ordinaryPlacementBelowPermanentPileRepairsDerivedState}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE, timeoutTicks = 20)
     public void ordinaryPlacementBelowPermanentPileRepairsDerivedState(GameTestHelper helper) {
@@ -141,7 +144,7 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * See {@link StoragePileChecks#breakingMiddleBlockDropsItsContentsAndSplitsThePile}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE, timeoutTicks = 20)
     public void breakingMiddleBlockDropsItsContentsAndSplitsThePile(GameTestHelper helper) {
@@ -151,7 +154,7 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * See {@link StoragePileChecks#comparatorReservesZeroForAnEmptyPile}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void comparatorReservesZeroForAnEmptyPile(GameTestHelper helper) {
@@ -161,10 +164,31 @@ public final class StoragePileGameTests implements FabricGameTest {
     /**
      * See {@link StoragePileChecks#comparatorContributionLoadsAndTracksMutations}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void comparatorContributionLoadsAndTracksMutations(GameTestHelper helper) {
         StoragePileChecks.comparatorContributionLoadsAndTracksMutations(helper);
+    }
+
+    /**
+     * See {@link StoragePileChecks#storageCapAppliesToPlayersAutomationAndSettlement}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void storageCapAppliesToPlayersAutomationAndSettlement(GameTestHelper helper) {
+        StoragePileChecks.storageCapAppliesToPlayersAutomationAndSettlement(
+                helper, FabricGameTestSupport::automation);
+    }
+
+    /**
+     * See {@link StoragePileChecks#storageDiskMigrationPreservesOverCapContents}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void storageDiskMigrationPreservesOverCapContents(GameTestHelper helper) {
+        StoragePileChecks.storageDiskMigrationPreservesOverCapContents(helper);
     }
 }

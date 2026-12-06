@@ -4,6 +4,7 @@ import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.SinglesStackBE;
+import com.github.crittscott.somestacks.block.StackBlock;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 
 import net.minecraft.core.BlockPos;
@@ -23,38 +24,30 @@ import javax.annotation.Nullable;
  * the shape of a new block's first deposit.
  */
 public enum BlockType {
-    /** The Storage Stack, which accepts any item from a namespace the server has not disabled. */
+    /** The Storage Stack, which holds item stacks as bulk storage. */
     STORAGE_STACK,
-    /** The Singles Stack, which holds one item per cell and accepts what Bar does not. */
+    /** The Singles Stack, which holds one item per cell in a cubic grid. */
     SINGLES_STACK,
-    /** The Bar Stack, which accepts items in the {@code somestacks:ingots} item tag. */
+    /** The Bar Stack, which holds bars in alternating layers. */
     BAR_STACK;
 
     /**
      * The type whose block this is, or null when it names none of the three.
      *
-     * @param block the block to identify
-     * @return the stack type registered for {@code block}, or null when it is not a stack block
+     * @param block the block to classify
+     * @return the block's stack type, or null when {@code block} is not a stack block
      */
     @Nullable
     public static BlockType of(Block block) {
-        for (BlockType type : values()) {
-            // Blocks are registered singletons, so identity names the registered stack block.
-            @SuppressWarnings("ReferenceEquality")
-            boolean matches = type.getBlock() == block;
-            if (matches) {
-                return type;
-            }
-        }
-        return null;
+        return block instanceof StackBlock stack ? stack.type() : null;
     }
 
     /**
      * Whether this type accepts {@code stack} as a new deposit, the rule its block entities apply
      * as {@code admits}.
      *
-     * @param stack the item stack offered as a deposit
-     * @return true when a block of this type would accept {@code stack}
+     * @param stack the item stack offered for deposit
+     * @return true when this type accepts the stack
      */
     public boolean admits(ItemStack stack) {
         return switch (this) {
@@ -98,11 +91,10 @@ public enum BlockType {
      * unrotated, so Singles cells are traced in their storage frame.
      *
      * @param level the level the block would be placed in
-     * @param pos the position the new block would occupy
-     * @param state the block state the new block would be placed with
-     * @param ray the player's view ray that picks the first deposit's cell
-     * @return the new block's collision shape after its first deposit, or null when no supported
-     *     cell is available
+     * @param pos the position of the new block
+     * @param state the block state the new block would have
+     * @param ray the player's view ray, which picks the cell of the first deposit
+     * @return the shape after the first deposit, or null when no supported cell is targeted
      */
     @Nullable
     public VoxelShape firstDepositShape(Level level, BlockPos pos, BlockState state, ViewRay ray) {
@@ -140,7 +132,7 @@ public enum BlockType {
     /**
      * The registered block of this type.
      *
-     * @return this type's stack block
+     * @return this type's block
      */
     public Block getBlock() {
         return switch (this) {
@@ -152,9 +144,9 @@ public enum BlockType {
 
     /**
      * Whether the server policy enables this type. Server-side only; the client's copy is {@code
-     * StackState}.
+     * ClientServerSettings}.
      *
-     * @return true when the server config allows blocks of this type to be placed or grown
+     * @return true when the server config enables this type's block
      */
     public boolean isEnabled() {
         ServerConfig.Settings policy = ServerConfig.settings();

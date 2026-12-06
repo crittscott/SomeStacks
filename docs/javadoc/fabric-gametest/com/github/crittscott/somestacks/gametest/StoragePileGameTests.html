@@ -120,7 +120,8 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">StoragePileGameTests</a>()</code></div>
 <div class="col-last even-row-color">
-<div class="block">Creates the holder Fabric instantiates from the <code>fabric-gametest</code> entrypoint.</div>
+<div class="block">Creates the test holder; Fabric Loader instantiates it as a <code>fabric-gametest</code>
+ entrypoint.</div>
 </div>
 </div>
 </section>
@@ -197,6 +198,16 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="StoragePileChecks.html#settleWritesOnlyChangedCellsWithFreshStacks(net.minecraft.gametest.framework.GameTestHelper)"><code>StoragePileChecks.settleWritesOnlyChangedCellsWithFreshStacks(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#storageCapAppliesToPlayersAutomationAndSettlement(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageCapAppliesToPlayersAutomationAndSettlement</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">See <a href="StoragePileChecks.html#storageCapAppliesToPlayersAutomationAndSettlement(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>StoragePileChecks.storageCapAppliesToPlayersAutomationAndSettlement(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.level.block.entity.BlockEntity, com.github.crittscott.somestacks.gametest.GameTestScaffold.Automation&gt;)</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#storageDiskMigrationPreservesOverCapContents(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageDiskMigrationPreservesOverCapContents</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">See <a href="StoragePileChecks.html#storageDiskMigrationPreservesOverCapContents(net.minecraft.gametest.framework.GameTestHelper)"><code>StoragePileChecks.storageDiskMigrationPreservesOverCapContents(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#storageFromEveryBlockAddressesTheSamePile(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageFromEveryBlockAddressesTheSamePile</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="AutomationChecks.html#storageFromEveryBlockAddressesTheSamePile(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>AutomationChecks.storageFromEveryBlockAddressesTheSamePile(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.level.block.entity.BlockEntity, com.github.crittscott.somestacks.gametest.GameTestScaffold.Automation&gt;)</code></a>.</div>
@@ -235,7 +246,8 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <section class="detail" id="&lt;init&gt;()">
 <h3>StoragePileGameTests</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">StoragePileGameTests</span>()</div>
-<div class="block">Creates the holder Fabric instantiates from the <code>fabric-gametest</code> entrypoint.</div>
+<div class="block">Creates the test holder; Fabric Loader instantiates it as a <code>fabric-gametest</code>
+ entrypoint.</div>
 </section>
 </li>
 </ul>
@@ -253,7 +265,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="StoragePileChecks.html#depositFillsCompatiblePartialBeforeEmptySlot(net.minecraft.gametest.framework.GameTestHelper)"><code>StoragePileChecks.depositFillsCompatiblePartialBeforeEmptySlot(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -264,7 +276,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="StoragePileChecks.html#fullPileGrowsByOneBlock(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>StoragePileChecks.fullPileGrowsByOneBlock(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -275,7 +287,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="AutomationChecks.html#storageInsertionAnswersForTheSlotItIsGiven(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>AutomationChecks.storageInsertionAnswersForTheSlotItIsGiven(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.level.block.entity.BlockEntity, com.github.crittscott.somestacks.gametest.GameTestScaffold.Automation&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -286,7 +298,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="AutomationChecks.html#storageObstructionPreventsGrowthAndSimulationReportsNoRoom(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>AutomationChecks.storageObstructionPreventsGrowthAndSimulationReportsNoRoom(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.level.block.entity.BlockEntity, com.github.crittscott.somestacks.gametest.GameTestScaffold.Automation&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -297,7 +309,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="StoragePileChecks.html#settleConsolidatesExactIdentityAndPacksDown(net.minecraft.gametest.framework.GameTestHelper)"><code>StoragePileChecks.settleConsolidatesExactIdentityAndPacksDown(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -308,7 +320,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="StoragePileChecks.html#settleWritesOnlyChangedCellsWithFreshStacks(net.minecraft.gametest.framework.GameTestHelper)"><code>StoragePileChecks.settleWritesOnlyChangedCellsWithFreshStacks(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -319,7 +331,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="StoragePileChecks.html#storedLightIsPerOccupiedSlotAndCapped(net.minecraft.gametest.framework.GameTestHelper)"><code>StoragePileChecks.storedLightIsPerOccupiedSlotAndCapped(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -330,7 +342,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="StoragePileChecks.html#extractionSettlesOnScheduledBlockTick(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>StoragePileChecks.extractionSettlesOnScheduledBlockTick(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -341,7 +353,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="StoragePileChecks.html#emptyTemporaryPileDisappearsButPermanentPileRemains(net.minecraft.gametest.framework.GameTestHelper)"><code>StoragePileChecks.emptyTemporaryPileDisappearsButPermanentPileRemains(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -352,7 +364,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="AutomationChecks.html#storageFromEveryBlockAddressesTheSamePile(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>AutomationChecks.storageFromEveryBlockAddressesTheSamePile(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.level.block.entity.BlockEntity, com.github.crittscott.somestacks.gametest.GameTestScaffold.Automation&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -363,7 +375,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="StoragePileChecks.html#comparatorReadsTheWholePileFromEveryBlock(net.minecraft.gametest.framework.GameTestHelper)"><code>StoragePileChecks.comparatorReadsTheWholePileFromEveryBlock(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -374,7 +386,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="StoragePileChecks.html#ordinaryPlacementBelowPermanentPileRepairsDerivedState(net.minecraft.gametest.framework.GameTestHelper)"><code>StoragePileChecks.ordinaryPlacementBelowPermanentPileRepairsDerivedState(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -385,7 +397,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="StoragePileChecks.html#breakingMiddleBlockDropsItsContentsAndSplitsThePile(net.minecraft.gametest.framework.GameTestHelper)"><code>StoragePileChecks.breakingMiddleBlockDropsItsContentsAndSplitsThePile(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -396,7 +408,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="StoragePileChecks.html#comparatorReservesZeroForAnEmptyPile(net.minecraft.gametest.framework.GameTestHelper)"><code>StoragePileChecks.comparatorReservesZeroForAnEmptyPile(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -407,7 +419,29 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="StoragePileChecks.html#comparatorContributionLoadsAndTracksMutations(net.minecraft.gametest.framework.GameTestHelper)"><code>StoragePileChecks.comparatorContributionLoadsAndTracksMutations(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="storageCapAppliesToPlayersAutomationAndSettlement(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>storageCapAppliesToPlayersAutomationAndSettlement</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">storageCapAppliesToPlayersAutomationAndSettlement</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">See <a href="StoragePileChecks.html#storageCapAppliesToPlayersAutomationAndSettlement(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>StoragePileChecks.storageCapAppliesToPlayersAutomationAndSettlement(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.level.block.entity.BlockEntity, com.github.crittscott.somestacks.gametest.GameTestScaffold.Automation&gt;)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="storageDiskMigrationPreservesOverCapContents(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>storageDiskMigrationPreservesOverCapContents</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">storageDiskMigrationPreservesOverCapContents</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">See <a href="StoragePileChecks.html#storageDiskMigrationPreservesOverCapContents(net.minecraft.gametest.framework.GameTestHelper)"><code>StoragePileChecks.storageDiskMigrationPreservesOverCapContents(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>

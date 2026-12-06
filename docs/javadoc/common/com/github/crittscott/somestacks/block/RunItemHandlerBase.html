@@ -187,7 +187,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Creates a view whose run is resolved from this block entity on each access.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>blockEntity</code> - the stack block the handler is attached to</dd>
+<dd><code>blockEntity</code> - the stack block entity this view is attached to</dd>
 </dl>
 </section>
 </li>
@@ -207,7 +207,7 @@ loadScripts(document, 'script');</script>
  a server run, returns only this block's local slot count.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the number of positions the handler exposes</dd>
+<dd>the number of positions this view advertises</dd>
 </dl>
 </section>
 </li>
@@ -220,9 +220,10 @@ loadScripts(document, 'script');</script>
  positions are empty.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>slot</code> - the run position, numbered from the bottom block upward</dd>
+<dd><code>slot</code> - the bottom-up run position</dd>
 <dt>Returns:</dt>
-<dd>the live stack at that position, not to be modified, or an empty stack</dd>
+<dd>the stack at <code>slot</code>, not to be modified; empty for headroom or an invalid
+     position</dd>
 </dl>
 </section>
 </li>
@@ -239,11 +240,11 @@ loadScripts(document, 'script');</script>
  Unavailable runs and reentrant committed edits return the complete offer.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>slot</code> - the run position to insert at, numbered from the bottom block upward</dd>
-<dd><code>stack</code> - the offered stack; it is not modified</dd>
-<dd><code>simulate</code> - whether to report the result without changing anything</dd>
+<dd><code>slot</code> - the bottom-up run position to insert at</dd>
+<dd><code>stack</code> - the offered stack</dd>
+<dd><code>simulate</code> - whether to only compute the result without changing anything</dd>
 <dt>Returns:</dt>
-<dd>the part of <code>stack</code> not accepted, empty when all of it was</dd>
+<dd>the part of <code>stack</code> not accepted; empty when all of it was accepted</dd>
 </dl>
 </section>
 </li>
@@ -259,11 +260,11 @@ loadScripts(document, 'script');</script>
  follows the concrete run's extraction rules.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>slot</code> - the run position to extract from, numbered from the bottom block upward</dd>
-<dd><code>amount</code> - the maximum number of items to take</dd>
-<dd><code>simulate</code> - whether to report the result without changing anything</dd>
+<dd><code>slot</code> - the bottom-up run position to extract from</dd>
+<dd><code>amount</code> - the most items to remove</dd>
+<dd><code>simulate</code> - whether to only compute the result without changing anything</dd>
 <dt>Returns:</dt>
-<dd>the items removed, or that would be removed; empty when nothing can be extracted</dd>
+<dd>the removed (or, when simulating, removable) items; empty when nothing was taken</dd>
 </dl>
 </section>
 </li>
@@ -275,9 +276,9 @@ loadScripts(document, 'script');</script>
  occupancy.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>slot</code> - the run position; every position has the same limit</dd>
+<dd><code>slot</code> - the bottom-up run position; every position has the same limit</dd>
 <dt>Returns:</dt>
-<dd>the most items one position can hold before the item's own stack limit applies</dd>
+<dd>the most items one position holds</dd>
 </dl>
 </section>
 </li>
@@ -291,10 +292,10 @@ loadScripts(document, 'script');</script>
  authority.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>slot</code> - the run position, which does not affect the answer</dd>
+<dd><code>slot</code> - the bottom-up run position; ignored</dd>
 <dd><code>stack</code> - the stack to test</dd>
 <dt>Returns:</dt>
-<dd>whether this stack type accepts the item at all</dd>
+<dd>whether this kind of stack block admits <code>stack</code></dd>
 </dl>
 </section>
 </li>

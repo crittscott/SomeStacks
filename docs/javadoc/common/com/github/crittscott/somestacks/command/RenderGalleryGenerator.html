@@ -183,10 +183,10 @@ loadScripts(document, 'script');</script>
  stack is placed, and not at all if the player disconnects first.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>player</code> - the player who requested the gallery; it is built starting east of them</dd>
-<dd><code>kind</code> - which kind of stack the gallery is built from</dd>
-<dd><code>groups</code> - the items to show, one column per group</dd>
-<dd><code>onComplete</code> - receives the placement totals when the gallery is finished</dd>
+<dd><code>player</code> - the player the gallery is built beside, starting one block east of them</dd>
+<dd><code>kind</code> - the kind of stack the gallery places</dd>
+<dd><code>groups</code> - the items of each column, in column order running east</dd>
+<dd><code>onComplete</code> - receives the placement totals once the gallery is finished</dd>
 <dt>Returns:</dt>
 <dd>the gallery's planned size</dd>
 </dl>

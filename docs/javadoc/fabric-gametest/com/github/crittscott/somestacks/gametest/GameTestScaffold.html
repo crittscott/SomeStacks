@@ -130,7 +130,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>static final net.minecraft.core.BlockPos</code></div>
 <div class="col-second even-row-color"><code><a href="#ORIGIN" class="member-name-link">ORIGIN</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The position, relative to the test structure, where a check places its first stack block.</div>
+<div class="block">The structure-relative position where a shared check places its first stack.</div>
 </div>
 </div>
 </section>
@@ -157,126 +157,133 @@ loadScripts(document, 'script');</script>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#check(boolean,java.lang.String)" class="member-name-link">check</a><wbr>(boolean&nbsp;condition,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;message)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Fails the GameTest with <code>message</code> unless <code>condition</code> holds.</div>
+<div class="block">Fails the test with <code>message</code> unless <code>condition</code> holds.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#checkEquals(java.lang.Object,java.lang.Object,java.lang.String)" class="member-name-link">checkEquals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;expected,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;actual,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;message)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Fails the GameTest unless <code>expected</code> equals <code>actual</code>, reporting both values.</div>
+<div class="block">Fails the test unless <code>expected</code> equals <code>actual</code>, reporting both values after
+ <code>message</code>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#count(com.github.crittscott.somestacks.util.SlotAccess,net.minecraft.world.item.Item)" class="member-name-link">count</a><wbr>(com.github.crittscott.somestacks.util.SlotAccess&nbsp;handler,
- net.minecraft.world.item.Item&nbsp;item)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#checkStateUpdatesPreserveContents(net.minecraft.gametest.framework.GameTestHelper,com.github.crittscott.somestacks.block.StackBlockEntity)" class="member-name-link">checkStateUpdatesPreserveContents</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;entity)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Counts the items of <code>item</code> across every slot of <code>handler</code>.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;net.minecraft.world.entity.item.ItemEntity&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#droppedInColumn(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos,net.minecraft.core.BlockPos)" class="member-name-link">droppedInColumn</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- net.minecraft.core.BlockPos&nbsp;bottom,
- net.minecraft.core.BlockPos&nbsp;top)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Item entities around the vertical span from <code>bottom</code> through <code>top</code>.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#droppedNear(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos,net.minecraft.world.item.Item)" class="member-name-link">droppedNear</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- net.minecraft.core.BlockPos&nbsp;center,
- net.minecraft.world.item.Item&nbsp;item)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Items of <code>item</code> lying on the ground around <code>center</code>.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fill(com.github.crittscott.somestacks.block.StackBlockEntity,net.minecraft.world.item.Item)" class="member-name-link">fill</a><wbr>(com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;block,
- net.minecraft.world.item.Item&nbsp;item)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Puts a full stack of <code>item</code> in every slot of <code>block</code>, bypassing admission.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.item.Item</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#firstBarItem()" class="member-name-link">firstBarItem</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The first registered item a Bar Stack currently accepts, failing the check when none is.</div>
+<div class="block">State-only changes preserve the entity and contents without drops.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#heldAt(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos,net.minecraft.world.item.Item)" class="member-name-link">heldAt</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- net.minecraft.core.BlockPos&nbsp;absolutePos,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#count(com.github.crittscott.somestacks.util.SlotAccess,net.minecraft.world.item.Item)" class="member-name-link">count</a><wbr>(com.github.crittscott.somestacks.util.SlotAccess&nbsp;handler,
  net.minecraft.world.item.Item&nbsp;item)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Items of <code>item</code> still held by the stack block at <code>absolutePos</code>.</div>
+<div class="block">Items of <code>item</code> across every slot of <code>handler</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;net.minecraft.world.entity.item.ItemEntity&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#droppedInColumn(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos,net.minecraft.core.BlockPos)" class="member-name-link">droppedInColumn</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ net.minecraft.core.BlockPos&nbsp;bottom,
+ net.minecraft.core.BlockPos&nbsp;top)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Item entities around the vertical span from <code>bottom</code> through <code>top</code>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#droppedNear(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos,net.minecraft.world.item.Item)" class="member-name-link">droppedNear</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ net.minecraft.core.BlockPos&nbsp;center,
+ net.minecraft.world.item.Item&nbsp;item)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Items of <code>item</code> lying on the ground around <code>center</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fill(com.github.crittscott.somestacks.block.StackBlockEntity,net.minecraft.world.item.Item)" class="member-name-link">fill</a><wbr>(com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;block,
+ net.minecraft.world.item.Item&nbsp;item)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Puts a full stack of <code>item</code> in every slot of <code>block</code>, bypassing admission.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.item.Item</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#firstBarItem()" class="member-name-link">firstBarItem</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The first registered item a Bar Stack currently accepts; fails the test when there is none.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#occupied(com.github.crittscott.somestacks.util.SlotAccess)" class="member-name-link">occupied</a><wbr>(com.github.crittscott.somestacks.util.SlotAccess&nbsp;handler)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#heldAt(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos,net.minecraft.world.item.Item)" class="member-name-link">heldAt</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ net.minecraft.core.BlockPos&nbsp;absolutePos,
+ net.minecraft.world.item.Item&nbsp;item)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Counts the slots of <code>handler</code> that hold anything.</div>
+<div class="block">Items of <code>item</code> still held by the stack block at <code>absolutePos</code>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#outsideWorldBorder(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos,java.lang.Runnable)" class="member-name-link">outsideWorldBorder</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#occupied(com.github.crittscott.somestacks.util.SlotAccess)" class="member-name-link">occupied</a><wbr>(com.github.crittscott.somestacks.util.SlotAccess&nbsp;handler)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The number of non-empty slots in <code>handler</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#outsideWorldBorder(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos,java.lang.Runnable)" class="member-name-link">outsideWorldBorder</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;relative,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;action)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Runs <code>action</code> while <code>relative</code> lies outside the world border, then restores it.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static &lt;T extends net.minecraft.world.level.block.entity.BlockEntity&gt;<br>T</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#place(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos,net.minecraft.world.level.block.Block,java.lang.Class)" class="member-name-link">place</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static &lt;T extends net.minecraft.world.level.block.entity.BlockEntity&gt;<br>T</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#place(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos,net.minecraft.world.level.block.Block,java.lang.Class)" class="member-name-link">place</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;relative,
  net.minecraft.world.level.block.Block&nbsp;block,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;T&gt;&nbsp;type)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Places <code>block</code> in its default state and returns its block entity, failing the check
- when the block could not be placed or its block entity is not a <code>type</code>.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.github.crittscott.somestacks.block.BarStackBE</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#placeBar(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" class="member-name-link">placeBar</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- net.minecraft.core.BlockPos&nbsp;relative)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Places a fresh Bar Stack block and returns its block entity.</div>
+<div class="block">Places <code>block</code>'s default state and fails the test unless the position then holds a
+ block entity of <code>type</code>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.github.crittscott.somestacks.block.SinglesStackBE</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#placeSingles(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" class="member-name-link">placeSingles</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.github.crittscott.somestacks.block.BarStackBE</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#placeBar(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" class="member-name-link">placeBar</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;relative)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Places a fresh Singles Stack block and returns its block entity.</div>
+<div class="block">Places a Bar Stack block.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.github.crittscott.somestacks.block.StorageStackBE</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#placeStorage(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" class="member-name-link">placeStorage</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.github.crittscott.somestacks.block.SinglesStackBE</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#placeSingles(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" class="member-name-link">placeSingles</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;relative)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Places a fresh Storage Stack block and returns its block entity.</div>
+<div class="block">Places a Singles Stack block.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.github.crittscott.somestacks.ServerConfig.Settings</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#policy(com.github.crittscott.somestacks.ServerConfig.Settings,java.util.Map)" class="member-name-link">policy</a><wbr>(com.github.crittscott.somestacks.ServerConfig.Settings&nbsp;base,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.github.crittscott.somestacks.block.StorageStackBE</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#placeStorage(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" class="member-name-link">placeStorage</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ net.minecraft.core.BlockPos&nbsp;relative)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Places a Storage Stack block.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.github.crittscott.somestacks.ServerConfig.Settings</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#policy(com.github.crittscott.somestacks.ServerConfig.Settings,java.util.Map)" class="member-name-link">policy</a><wbr>(com.github.crittscott.somestacks.ServerConfig.Settings&nbsp;base,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;com.github.crittscott.somestacks.ServerConfig.Setting,<wbr>?&gt;&nbsp;changes)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block"><code>base</code> with only the named settings replaced.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#putCowIn(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" class="member-name-link">putCowIn</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#putCowIn(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" class="member-name-link">putCowIn</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;relative)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Puts a living placement-blocking entity across the center of <code>relative</code>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.item.Item</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#sampleItem(com.github.crittscott.somestacks.util.BlockType)" class="member-name-link">sampleItem</a><wbr>(com.github.crittscott.somestacks.util.BlockType&nbsp;type)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.item.Item</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#sampleItem(com.github.crittscott.somestacks.util.BlockType)" class="member-name-link">sampleItem</a><wbr>(com.github.crittscott.somestacks.util.BlockType&nbsp;type)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">An item <code>type</code> admits, for a scenario that needs only some valid content.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#seedSlot(com.github.crittscott.somestacks.util.StackItemStorage,int,net.minecraft.world.item.ItemStack)" class="member-name-link">seedSlot</a><wbr>(com.github.crittscott.somestacks.util.StackItemStorage&nbsp;handler,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#seedSlot(com.github.crittscott.somestacks.util.StackItemStorage,int,net.minecraft.world.item.ItemStack)" class="member-name-link">seedSlot</a><wbr>(com.github.crittscott.somestacks.util.StackItemStorage&nbsp;handler,
  int&nbsp;slot,
  net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Puts <code>stack</code> straight into a slot, bypassing the validity test an insertion runs.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#signalAt(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" class="member-name-link">signalAt</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#signalAt(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" class="member-name-link">signalAt</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;relative)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The comparator output at <code>relative</code>, read the way a comparator against it reads.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#withPolicy(java.util.Map,java.lang.Runnable)" class="member-name-link">withPolicy</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;com.github.crittscott.somestacks.ServerConfig.Setting,<wbr>?&gt;&nbsp;changes,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#withPolicy(java.util.Map,java.lang.Runnable)" class="member-name-link">withPolicy</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;com.github.crittscott.somestacks.ServerConfig.Setting,<wbr>?&gt;&nbsp;changes,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;body)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Runs <code>body</code> with the applied policy changed only by <code>changes</code>, then applies the
  previous policy again, including when <code>body</code> fails.</div>
 </div>
@@ -301,7 +308,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="ORIGIN">
 <h3>ORIGIN</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.core.BlockPos</span>&nbsp;<span class="element-name">ORIGIN</span></div>
-<div class="block">The position, relative to the test structure, where a check places its first stack block.</div>
+<div class="block">The structure-relative position where a shared check places its first stack.</div>
 </section>
 </li>
 </ul>
@@ -317,13 +324,13 @@ loadScripts(document, 'script');</script>
 <h3>placeStorage</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.github.crittscott.somestacks.block.StorageStackBE</span>&nbsp;<span class="element-name">placeStorage</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;relative)</span></div>
-<div class="block">Places a fresh Storage Stack block and returns its block entity.</div>
+<div class="block">Places a Storage Stack block.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper whose level gets the block</dd>
+<dd><code>helper</code> - the GameTest helper whose level receives the block</dd>
 <dd><code>relative</code> - the position relative to the test structure</dd>
 <dt>Returns:</dt>
-<dd>the new block's block entity</dd>
+<dd>the placed block's entity</dd>
 </dl>
 </section>
 </li>
@@ -332,13 +339,13 @@ loadScripts(document, 'script');</script>
 <h3>placeSingles</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.github.crittscott.somestacks.block.SinglesStackBE</span>&nbsp;<span class="element-name">placeSingles</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;relative)</span></div>
-<div class="block">Places a fresh Singles Stack block and returns its block entity.</div>
+<div class="block">Places a Singles Stack block.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper whose level gets the block</dd>
+<dd><code>helper</code> - the GameTest helper whose level receives the block</dd>
 <dd><code>relative</code> - the position relative to the test structure</dd>
 <dt>Returns:</dt>
-<dd>the new block's block entity</dd>
+<dd>the placed block's entity</dd>
 </dl>
 </section>
 </li>
@@ -347,13 +354,29 @@ loadScripts(document, 'script');</script>
 <h3>placeBar</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.github.crittscott.somestacks.block.BarStackBE</span>&nbsp;<span class="element-name">placeBar</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;relative)</span></div>
-<div class="block">Places a fresh Bar Stack block and returns its block entity.</div>
+<div class="block">Places a Bar Stack block.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper whose level gets the block</dd>
+<dd><code>helper</code> - the GameTest helper whose level receives the block</dd>
 <dd><code>relative</code> - the position relative to the test structure</dd>
 <dt>Returns:</dt>
-<dd>the new block's block entity</dd>
+<dd>the placed block's entity</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="checkStateUpdatesPreserveContents(net.minecraft.gametest.framework.GameTestHelper,com.github.crittscott.somestacks.block.StackBlockEntity)">
+<h3>checkStateUpdatesPreserveContents</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">checkStateUpdatesPreserveContents</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;entity)</span></div>
+<div class="block">State-only changes preserve the entity and contents without drops. To reproduce in-game:
+ rotate a filled Storage/Singles block, waterlog it, or change its stored light source; no
+ contents should fall out and supported Bars above it must remain in place.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running the calling test</dd>
+<dd><code>entity</code> - a placed stack block entity whose block state the check changes and then
+     restores</dd>
 </dl>
 </section>
 </li>
@@ -365,18 +388,18 @@ loadScripts(document, 'script');</script>
  net.minecraft.core.BlockPos&nbsp;relative,
  net.minecraft.world.level.block.Block&nbsp;block,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;T&gt;&nbsp;type)</span></div>
-<div class="block">Places <code>block</code> in its default state and returns its block entity, failing the check
- when the block could not be placed or its block entity is not a <code>type</code>.</div>
+<div class="block">Places <code>block</code>'s default state and fails the test unless the position then holds a
+ block entity of <code>type</code>.</div>
 <dl class="notes">
 <dt>Type Parameters:</dt>
 <dd><code>T</code> - the expected block entity class</dd>
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper whose level gets the block</dd>
+<dd><code>helper</code> - the GameTest helper whose level receives the block</dd>
 <dd><code>relative</code> - the position relative to the test structure</dd>
 <dd><code>block</code> - the block to place</dd>
 <dd><code>type</code> - the block entity class the placed block must have</dd>
 <dt>Returns:</dt>
-<dd>the placed block's block entity</dd>
+<dd>the placed block's entity</dd>
 </dl>
 </section>
 </li>
@@ -389,8 +412,8 @@ loadScripts(document, 'script');</script>
  it out.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>type</code> - the stack type whose cell layout to read</dd>
-<dd><code>slot</code> - the cell index within that layout</dd>
+<dd><code>type</code> - the stack type whose layout to read</dd>
+<dd><code>slot</code> - the cell index within that type's layout</dd>
 <dt>Returns:</dt>
 <dd>the cell's box in block-local coordinates</dd>
 </dl>
@@ -405,7 +428,7 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>block</code> - the stack block entity to fill</dd>
-<dd><code>item</code> - the item to fill every slot with, at the block's slot limit</dd>
+<dd><code>item</code> - the item to store in every slot</dd>
 </dl>
 </section>
 </li>
@@ -413,10 +436,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="firstBarItem()">
 <h3>firstBarItem</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.item.Item</span>&nbsp;<span class="element-name">firstBarItem</span>()</div>
-<div class="block">The first registered item a Bar Stack currently accepts, failing the check when none is.</div>
+<div class="block">The first registered item a Bar Stack currently accepts; fails the test when there is none.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the first item in registry order that is a valid Bar item</dd>
+<dd>that item</dd>
 </dl>
 </section>
 </li>
@@ -425,13 +448,13 @@ loadScripts(document, 'script');</script>
 <h3>count</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">count</span><wbr><span class="parameters">(com.github.crittscott.somestacks.util.SlotAccess&nbsp;handler,
  net.minecraft.world.item.Item&nbsp;item)</span></div>
-<div class="block">Counts the items of <code>item</code> across every slot of <code>handler</code>.</div>
+<div class="block">Items of <code>item</code> across every slot of <code>handler</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>handler</code> - the slots to count</dd>
+<dd><code>handler</code> - the slots to read</dd>
 <dd><code>item</code> - the item to count</dd>
 <dt>Returns:</dt>
-<dd>the total count, 0 when none</dd>
+<dd>the total count</dd>
 </dl>
 </section>
 </li>
@@ -439,12 +462,12 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="occupied(com.github.crittscott.somestacks.util.SlotAccess)">
 <h3>occupied</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">occupied</span><wbr><span class="parameters">(com.github.crittscott.somestacks.util.SlotAccess&nbsp;handler)</span></div>
-<div class="block">Counts the slots of <code>handler</code> that hold anything.</div>
+<div class="block">The number of non-empty slots in <code>handler</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>handler</code> - the slots to count</dd>
+<dd><code>handler</code> - the slots to read</dd>
 <dt>Returns:</dt>
-<dd>the number of non-empty slots</dd>
+<dd>how many slots hold something</dd>
 </dl>
 </section>
 </li>
@@ -458,10 +481,11 @@ loadScripts(document, 'script');</script>
  values from compiling into the wrong policy.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>base</code> - the policy every unnamed setting is taken from</dd>
-<dd><code>changes</code> - the settings to replace, each mapped to its new value</dd>
+<dd><code>base</code> - the settings to start from; not changed</dd>
+<dd><code>changes</code> - replacement values keyed by setting; a setting not named keeps its value from
+     <code>base</code></dd>
 <dt>Returns:</dt>
-<dd>a new policy; <code>base</code> is not changed</dd>
+<dd>the resulting settings</dd>
 </dl>
 </section>
 </li>
@@ -475,8 +499,9 @@ loadScripts(document, 'script');</script>
  server thread, so tests sharing the batch never observe the pinned policy.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>changes</code> - the settings to replace in the current policy, each mapped to its new value</dd>
-<dd><code>body</code> - the check to run while the changed policy is applied</dd>
+<dd><code>changes</code> - replacement values keyed by setting; a setting not named keeps its applied
+     value</dd>
+<dd><code>body</code> - the code to run under the changed policy</dd>
 </dl>
 </section>
 </li>
@@ -495,9 +520,9 @@ loadScripts(document, 'script');</script>
  for the same reason.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>handler</code> - the block's item storage to write to</dd>
+<dd><code>handler</code> - the stack block's item storage</dd>
 <dd><code>slot</code> - the slot to overwrite</dd>
-<dd><code>stack</code> - the stack to store there, replacing whatever the slot held</dd>
+<dd><code>stack</code> - the stack to put in the slot, replacing what was there</dd>
 </dl>
 </section>
 </li>
@@ -508,9 +533,9 @@ loadScripts(document, 'script');</script>
 <div class="block">An item <code>type</code> admits, for a scenario that needs only some valid content.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>type</code> - the stack type to find content for</dd>
+<dd><code>type</code> - the stack type the item is for</dd>
 <dt>Returns:</dt>
-<dd>stone for Storage, a stick for Singles, and the first valid Bar item for Bar</dd>
+<dd>a sample item for <code>type</code></dd>
 </dl>
 </section>
 </li>
@@ -525,11 +550,11 @@ loadScripts(document, 'script');</script>
  operation conserved its contents wants to see.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>absolutePos</code> - the block position in absolute world coordinates</dd>
+<dd><code>helper</code> - the GameTest helper whose level is read</dd>
+<dd><code>absolutePos</code> - the stack block's position in world coordinates</dd>
 <dd><code>item</code> - the item to count</dd>
 <dt>Returns:</dt>
-<dd>the total count of <code>item</code> in the block, 0 when no stack block is there</dd>
+<dd>the stored count of <code>item</code>, or 0 when no stack block is there</dd>
 </dl>
 </section>
 </li>
@@ -542,11 +567,12 @@ loadScripts(document, 'script');</script>
 <div class="block">Items of <code>item</code> lying on the ground around <code>center</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>center</code> - the absolute position searched around, within two blocks of its block</dd>
+<dd><code>helper</code> - the GameTest helper whose level is searched</dd>
+<dd><code>center</code> - the world position the search box is centered on; the box reaches two blocks
+     past that block</dd>
 <dd><code>item</code> - the item to count</dd>
 <dt>Returns:</dt>
-<dd>the total count of <code>item</code> in item entities found</dd>
+<dd>the total count of <code>item</code> on item entities in that box</dd>
 </dl>
 </section>
 </li>
@@ -559,11 +585,11 @@ loadScripts(document, 'script');</script>
 <div class="block">Item entities around the vertical span from <code>bottom</code> through <code>top</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>bottom</code> - one end of the column, in absolute coordinates</dd>
-<dd><code>top</code> - the other end of the column, in absolute coordinates</dd>
+<dd><code>helper</code> - the GameTest helper whose level is searched</dd>
+<dd><code>bottom</code> - one end of the column, in world coordinates</dd>
+<dd><code>top</code> - the other end of the column, in world coordinates</dd>
 <dt>Returns:</dt>
-<dd>every item entity within two blocks of the column's blocks</dd>
+<dd>the item entities within two blocks of the column</dd>
 </dl>
 </section>
 </li>
@@ -575,10 +601,10 @@ loadScripts(document, 'script');</script>
 <div class="block">The comparator output at <code>relative</code>, read the way a comparator against it reads.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>relative</code> - the block position relative to the test structure</dd>
+<dd><code>helper</code> - the GameTest helper whose level is read</dd>
+<dd><code>relative</code> - the position relative to the test structure</dd>
 <dt>Returns:</dt>
-<dd>the analog output signal, 0 to 15</dd>
+<dd>the analog signal the block there outputs, from 0 to 15</dd>
 </dl>
 </section>
 </li>
@@ -590,8 +616,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Puts a living placement-blocking entity across the center of <code>relative</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>relative</code> - the block position relative to the test structure</dd>
+<dd><code>helper</code> - the GameTest helper whose level receives the cow</dd>
+<dd><code>relative</code> - the position relative to the test structure</dd>
 </dl>
 </section>
 </li>
@@ -604,9 +630,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Runs <code>action</code> while <code>relative</code> lies outside the world border, then restores it.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>relative</code> - the block position relative to the test structure to leave outside the border</dd>
-<dd><code>action</code> - the check to run while the position is outside the border</dd>
+<dd><code>helper</code> - the GameTest helper whose level's world border is moved</dd>
+<dd><code>relative</code> - the position relative to the test structure that the border excludes</dd>
+<dd><code>action</code> - the code to run while the border excludes the position</dd>
 </dl>
 </section>
 </li>
@@ -615,10 +641,10 @@ loadScripts(document, 'script');</script>
 <h3>check</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">check</span><wbr><span class="parameters">(boolean&nbsp;condition,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;message)</span></div>
-<div class="block">Fails the GameTest with <code>message</code> unless <code>condition</code> holds.</div>
+<div class="block">Fails the test with <code>message</code> unless <code>condition</code> holds.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>condition</code> - what must be true</dd>
+<dd><code>condition</code> - the condition the test requires</dd>
 <dd><code>message</code> - the failure message</dd>
 </dl>
 </section>
@@ -631,12 +657,13 @@ loadScripts(document, 'script');</script>
  @Nullable
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;actual,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;message)</span></div>
-<div class="block">Fails the GameTest unless <code>expected</code> equals <code>actual</code>, reporting both values.</div>
+<div class="block">Fails the test unless <code>expected</code> equals <code>actual</code>, reporting both values after
+ <code>message</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>expected</code> - the value the check requires, possibly null</dd>
-<dd><code>actual</code> - the value observed, possibly null</dd>
-<dd><code>message</code> - what was compared, prefixed to the failure message</dd>
+<dd><code>expected</code> - the required value; may be null</dd>
+<dd><code>actual</code> - the observed value; may be null</dd>
+<dd><code>message</code> - what was compared, used as the start of the failure message</dd>
 </dl>
 </section>
 </li>

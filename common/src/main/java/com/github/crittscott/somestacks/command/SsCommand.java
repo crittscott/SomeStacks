@@ -77,13 +77,13 @@ public final class SsCommand {
     /** Messages both this tree and the client tree in {@code ClientRenderCommands} send. */
     public static final String ALL_MODS_DISABLED = "somestacks.command.all_mods_disabled";
 
-    /** "The gen mod list is empty", taking no arguments; sent by both trees. */
+    /** "The gen mod list is empty", the failure of a gallery or dump of that list. */
     public static final String GEN_MODS_EMPTY = "somestacks.command.gen_mods_empty";
 
-    /** "A namespace is disabled in server config", taking the namespace; sent by both trees. */
+    /** "A namespace is disabled in server config", taking the namespace. */
     public static final String MOD_DISABLED = "somestacks.command.mod_disabled";
 
-    /** "Skipped disabled mods", taking the count and list; sent by both trees. */
+    /** "Skipped disabled mods", taking the count and the comma-separated namespaces. */
     public static final String SKIPPED_DISABLED_MODS = "somestacks.command.skipped.disabled_mods";
 
     /**
@@ -100,10 +100,11 @@ public final class SsCommand {
     private SsCommand() {}
 
     /**
-     * Registers the server's {@code /ss} tree.
+     * Registers the server {@code /ss} command: the {@code gallery} and {@code ingotgallery}
+     * builders, and the {@code reload}, {@code gen}, {@code deny}, and {@code help} subcommands.
      *
-     * @param dispatcher the server command dispatcher to register on
-     * @param buildContext the registry context item arguments resolve against
+     * @param dispatcher the server command dispatcher
+     * @param buildContext the context item arguments are resolved against
      */
     // spotless:off
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher,
@@ -173,29 +174,29 @@ public final class SsCommand {
                                 .then(Commands.argument(ARG_MODID, StringArgumentType.word())
                                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
                                                 RenderGalleryGenerator.Kind.STORAGE.modIds(), builder))
-                                        .executes(ctx -> addEntry(ctx, ServerConfig.GEN_MODS, GEN_MODS_LIST,
+                                        .executes(ctx -> addEntry(ctx, ServerConfig.ListSetting.GEN_MODS, GEN_MODS_LIST,
                                                 StringArgumentType.getString(ctx, ARG_MODID)))))
                         .then(Commands.literal("remove")
                                 .then(Commands.argument(ARG_MODID, StringArgumentType.word())
-                                        .suggests((ctx, builder) -> suggestEntries(ServerConfig.GEN_MODS, builder))
-                                        .executes(ctx -> removeEntry(ctx, ServerConfig.GEN_MODS, GEN_MODS_LIST,
+                                        .suggests((ctx, builder) -> suggestEntries(ServerConfig.ListSetting.GEN_MODS, builder))
+                                        .executes(ctx -> removeEntry(ctx, ServerConfig.ListSetting.GEN_MODS, GEN_MODS_LIST,
                                                 StringArgumentType.getString(ctx, ARG_MODID)))))
                         .then(Commands.literal("list")
-                                .executes(ctx -> listEntries(ctx, ServerConfig.GEN_MODS, GEN_MODS_LIST))))
+                                .executes(ctx -> listEntries(ctx, ServerConfig.ListSetting.GEN_MODS, GEN_MODS_LIST))))
                 .then(Commands.literal("item")
                         .then(Commands.literal("add")
                                 .then(Commands.argument(
                                                 ARG_ITEM,
                                                 ResourceArgument.resource(buildContext, Registries.ITEM))
                                         .executes(ctx -> addItemEntry(
-                                                ctx, ServerConfig.GEN_ITEMS, GEN_ITEMS_LIST))))
+                                                ctx, ServerConfig.ListSetting.GEN_ITEMS, GEN_ITEMS_LIST))))
                         .then(Commands.literal("remove")
                                 .then(Commands.argument(ARG_ITEM, ResourceLocationArgument.id())
-                                        .suggests((ctx, builder) -> suggestEntries(ServerConfig.GEN_ITEMS, builder))
-                                        .executes(ctx -> removeEntry(ctx, ServerConfig.GEN_ITEMS, GEN_ITEMS_LIST,
+                                        .suggests((ctx, builder) -> suggestEntries(ServerConfig.ListSetting.GEN_ITEMS, builder))
+                                        .executes(ctx -> removeEntry(ctx, ServerConfig.ListSetting.GEN_ITEMS, GEN_ITEMS_LIST,
                                                 ResourceLocationArgument.getId(ctx, ARG_ITEM).toString()))))
                         .then(Commands.literal("list")
-                                .executes(ctx -> listEntries(ctx, ServerConfig.GEN_ITEMS, GEN_ITEMS_LIST))));
+                                .executes(ctx -> listEntries(ctx, ServerConfig.ListSetting.GEN_ITEMS, GEN_ITEMS_LIST))));
     }
     // spotless:on
 
@@ -215,29 +216,29 @@ public final class SsCommand {
                                 .then(Commands.argument(ARG_MODID, StringArgumentType.word())
                                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
                                                 RenderGalleryGenerator.Kind.STORAGE.modIds(), builder))
-                                        .executes(ctx -> addEntry(ctx, ServerConfig.DISABLE_MODS, DISABLED_MODS_LIST,
+                                        .executes(ctx -> addEntry(ctx, ServerConfig.ListSetting.DISABLE_MODS, DISABLED_MODS_LIST,
                                                 StringArgumentType.getString(ctx, ARG_MODID)))))
                         .then(Commands.literal("remove")
                                 .then(Commands.argument(ARG_MODID, StringArgumentType.word())
-                                        .suggests((ctx, builder) -> suggestEntries(ServerConfig.DISABLE_MODS, builder))
-                                        .executes(ctx -> removeEntry(ctx, ServerConfig.DISABLE_MODS, DISABLED_MODS_LIST,
+                                        .suggests((ctx, builder) -> suggestEntries(ServerConfig.ListSetting.DISABLE_MODS, builder))
+                                        .executes(ctx -> removeEntry(ctx, ServerConfig.ListSetting.DISABLE_MODS, DISABLED_MODS_LIST,
                                                 StringArgumentType.getString(ctx, ARG_MODID)))))
                         .then(Commands.literal("list")
-                                .executes(ctx -> listEntries(ctx, ServerConfig.DISABLE_MODS, DISABLED_MODS_LIST))))
+                                .executes(ctx -> listEntries(ctx, ServerConfig.ListSetting.DISABLE_MODS, DISABLED_MODS_LIST))))
                 .then(Commands.literal("item")
                         .then(Commands.literal("add")
                                 .then(Commands.argument(
                                                 ARG_ITEM,
                                                 ResourceArgument.resource(buildContext, Registries.ITEM))
                                         .executes(ctx -> addItemEntry(
-                                                ctx, ServerConfig.DISABLE_ITEMS, DISABLED_ITEMS_LIST))))
+                                                ctx, ServerConfig.ListSetting.DISABLE_ITEMS, DISABLED_ITEMS_LIST))))
                         .then(Commands.literal("remove")
                                 .then(Commands.argument(ARG_ITEM, ResourceLocationArgument.id())
-                                        .suggests((ctx, builder) -> suggestEntries(ServerConfig.DISABLE_ITEMS, builder))
-                                        .executes(ctx -> removeEntry(ctx, ServerConfig.DISABLE_ITEMS, DISABLED_ITEMS_LIST,
+                                        .suggests((ctx, builder) -> suggestEntries(ServerConfig.ListSetting.DISABLE_ITEMS, builder))
+                                        .executes(ctx -> removeEntry(ctx, ServerConfig.ListSetting.DISABLE_ITEMS, DISABLED_ITEMS_LIST,
                                                 ResourceLocationArgument.getId(ctx, ARG_ITEM).toString()))))
                         .then(Commands.literal("list")
-                                .executes(ctx -> listEntries(ctx, ServerConfig.DISABLE_ITEMS, DISABLED_ITEMS_LIST))));
+                                .executes(ctx -> listEntries(ctx, ServerConfig.ListSetting.DISABLE_ITEMS, DISABLED_ITEMS_LIST))));
     }
     // spotless:on
 
@@ -255,7 +256,7 @@ public final class SsCommand {
      * and the comma-separated entries.
      *
      * @param key the translation key of the sentence reporting this reason
-     * @param entries what was left out for this reason; nothing is reported when empty
+     * @param entries the entries left out for this reason
      */
     public record Skips(String key, List<String> entries) {
         /**
@@ -379,7 +380,7 @@ public final class SsCommand {
         List<String> unusableMods = new ArrayList<>();
         Set<String> seen = new HashSet<>();
 
-        for (String entry : ServerConfig.GEN_MODS.get()) {
+        for (String entry : ServerConfig.ListSetting.GEN_MODS.get()) {
             String modId = entry.trim().toLowerCase(Locale.ROOT);
             if (modId.isEmpty() || !seen.add(modId)) {
                 continue;
@@ -425,7 +426,7 @@ public final class SsCommand {
         List<String> unknownItems = new ArrayList<>();
         Set<String> seen = new HashSet<>();
 
-        for (String entry : ServerConfig.GEN_ITEMS.get()) {
+        for (String entry : ServerConfig.ListSetting.GEN_ITEMS.get()) {
             String trimmed = entry.trim().toLowerCase(Locale.ROOT);
             if (trimmed.isEmpty() || !seen.add(trimmed)) {
                 continue;

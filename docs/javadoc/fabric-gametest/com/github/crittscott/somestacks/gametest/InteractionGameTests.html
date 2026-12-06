@@ -118,7 +118,8 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">InteractionGameTests</a>()</code></div>
 <div class="col-last even-row-color">
-<div class="block">Creates the holder Fabric instantiates from the <code>fabric-gametest</code> entrypoint.</div>
+<div class="block">Creates the test holder; Fabric Loader instantiates it as a <code>fabric-gametest</code>
+ entrypoint.</div>
 </div>
 </div>
 </section>
@@ -155,134 +156,119 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="ClientGestureChecks.html#blockRulesRespectPrecedenceAndHands(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ClientGestureChecks.blockRulesRespectPrecedenceAndHands(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#configDecoderEnforcesPacketBudget(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">configDecoderEnforcesPacketBudget</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#configDecoderRejectsMalformedCountsAndNamespaces(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">configDecoderRejectsMalformedCountsAndNamespaces</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">See <a href="SynchronizationChecks.html#configDecoderEnforcesPacketBudget(net.minecraft.gametest.framework.GameTestHelper)"><code>SynchronizationChecks.configDecoderEnforcesPacketBudget(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#configDecoderRejectsMalformedCountsAndNamespaces(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">configDecoderRejectsMalformedCountsAndNamespaces</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="SynchronizationChecks.html#configDecoderRejectsMalformedCountsAndNamespaces(net.minecraft.gametest.framework.GameTestHelper)"><code>SynchronizationChecks.configDecoderRejectsMalformedCountsAndNamespaces(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#configSnapshotsRoundTripAndPublishAtomically(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">configSnapshotsRoundTripAndPublishAtomically</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#configSnapshotsRoundTripAndPublishAtomically(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">configSnapshotsRoundTripAndPublishAtomically</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="SynchronizationChecks.html#configSnapshotsRoundTripAndPublishAtomically(net.minecraft.gametest.framework.GameTestHelper)"><code>SynchronizationChecks.configSnapshotsRoundTripAndPublishAtomically(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#configStagingChecksSequencesAndTotals(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">configStagingChecksSequencesAndTotals</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">See <a href="SynchronizationChecks.html#configStagingChecksSequencesAndTotals(net.minecraft.gametest.framework.GameTestHelper)"><code>SynchronizationChecks.configStagingChecksSequencesAndTotals(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
-</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#configStagingRejectsAndClearsInvalidGenerations(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">configStagingRejectsAndClearsInvalidGenerations</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">See <a href="SynchronizationChecks.html#configStagingRejectsAndClearsInvalidGenerations(net.minecraft.gametest.framework.GameTestHelper)"><code>SynchronizationChecks.configStagingRejectsAndClearsInvalidGenerations(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="InteractionChecks.html#deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.level.block.entity.BlockEntity, com.github.crittscott.somestacks.gametest.GameTestScaffold.Automation&gt;)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#disabledTypesRefuseNewBlocksButKeepExistingOnes(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">disabledTypesRefuseNewBlocksButKeepExistingOnes</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#disabledTypesRefuseNewBlocksButKeepExistingOnes(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">disabledTypesRefuseNewBlocksButKeepExistingOnes</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="InteractionChecks.html#disabledTypesRefuseNewBlocksButKeepExistingOnes(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.disabledTypesRefuseNewBlocksButKeepExistingOnes(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.level.block.entity.BlockEntity, com.github.crittscott.somestacks.gametest.GameTestScaffold.Automation&gt;)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#emptyMainHandAirClickIgnoresOccupiedOffhand(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">emptyMainHandAirClickIgnoresOccupiedOffhand</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#emptyMainHandAirClickIgnoresOccupiedOffhand(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">emptyMainHandAirClickIgnoresOccupiedOffhand</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">To reproduce in-game: leave the main hand empty, hold an item in the offhand, and use the
  empty-hand air gesture; the SomeStacks interaction mode still changes.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#everyStackTypeBlocksPistons(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">everyStackTypeBlocksPistons</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#everyStackTypeBlocksPistons(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">everyStackTypeBlocksPistons</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="InteractionChecks.html#everyStackTypeBlocksPistons(net.minecraft.gametest.framework.GameTestHelper)"><code>InteractionChecks.everyStackTypeBlocksPistons(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extractionEventsFollowBlockSurvival(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">extractionEventsFollowBlockSurvival</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extractionEventsFollowBlockSurvival(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">extractionEventsFollowBlockSurvival</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="InteractionChecks.html#extractionEventsFollowBlockSurvival(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.extractionEventsFollowBlockSurvival(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extractionRefusesIncompatibleOrFullHands(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">extractionRefusesIncompatibleOrFullHands</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extractionRefusesIncompatibleOrFullHands(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">extractionRefusesIncompatibleOrFullHands</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="InteractionChecks.html#extractionRefusesIncompatibleOrFullHands(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.extractionRefusesIncompatibleOrFullHands(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fullMaxHeightDepositExplainsRefusal(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">fullMaxHeightDepositExplainsRefusal</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fullMaxHeightDepositExplainsRefusal(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">fullMaxHeightDepositExplainsRefusal</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="InteractionChecks.html#fullMaxHeightDepositExplainsRefusal(net.minecraft.gametest.framework.GameTestHelper)"><code>InteractionChecks.fullMaxHeightDepositExplainsRefusal(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fullTopFacePlacesTheSelectedStackType(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">fullTopFacePlacesTheSelectedStackType</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fullTopFacePlacesTheSelectedStackType(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">fullTopFacePlacesTheSelectedStackType</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="InteractionChecks.html#fullTopFacePlacesTheSelectedStackType(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.fullTopFacePlacesTheSelectedStackType(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#gestureStateTracksModeAndModifier(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">gestureStateTracksModeAndModifier</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#gestureStateTracksModeAndModifier(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">gestureStateTracksModeAndModifier</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="InteractionChecks.html#gestureStateTracksModeAndModifier(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.gestureStateTracksModeAndModifier(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#gestureSyncSendsChangesAndResets(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">gestureSyncSendsChangesAndResets</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#gestureSyncSendsChangesAndResets(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">gestureSyncSendsChangesAndResets</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="ClientGestureChecks.html#gestureSyncSendsChangesAndResets(net.minecraft.gametest.framework.GameTestHelper)"><code>ClientGestureChecks.gestureSyncSendsChangesAndResets(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#interactionReadsOnlyTheMainHand(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">interactionReadsOnlyTheMainHand</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#interactionReadsOnlyTheMainHand(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">interactionReadsOnlyTheMainHand</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="InteractionChecks.html#interactionReadsOnlyTheMainHand(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.interactionReadsOnlyTheMainHand(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#itemRotationTargetsOnlyAnOccupiedCell(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">itemRotationTargetsOnlyAnOccupiedCell</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#itemRotationTargetsOnlyAnOccupiedCell(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">itemRotationTargetsOnlyAnOccupiedCell</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="InteractionChecks.html#itemRotationTargetsOnlyAnOccupiedCell(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.itemRotationTargetsOnlyAnOccupiedCell(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#malformedGestureStateFailsDuringDecoding(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">malformedGestureStateFailsDuringDecoding</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#malformedGestureStateFailsDuringDecoding(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">malformedGestureStateFailsDuringDecoding</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="InteractionChecks.html#malformedGestureStateFailsDuringDecoding(net.minecraft.gametest.framework.GameTestHelper)"><code>InteractionChecks.malformedGestureStateFailsDuringDecoding(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#maximumHeightRefusesGrowthAndHidesHeadroom(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">maximumHeightRefusesGrowthAndHidesHeadroom</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#maximumHeightRefusesGrowthAndHidesHeadroom(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">maximumHeightRefusesGrowthAndHidesHeadroom</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="InteractionChecks.html#maximumHeightRefusesGrowthAndHidesHeadroom(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.maximumHeightRefusesGrowthAndHidesHeadroom(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.level.block.entity.BlockEntity, com.github.crittscott.somestacks.gametest.GameTestScaffold.Automation&gt;)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#permanenceRequiresEmptyHandAndHonorsProtection(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">permanenceRequiresEmptyHandAndHonorsProtection</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#permanenceRequiresEmptyHandAndHonorsProtection(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">permanenceRequiresEmptyHandAndHonorsProtection</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="InteractionChecks.html#permanenceRequiresEmptyHandAndHonorsProtection(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.permanenceRequiresEmptyHandAndHonorsProtection(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#playerMutationEmitsBlockChange(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">playerMutationEmitsBlockChange</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#playerMutationEmitsBlockChange(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">playerMutationEmitsBlockChange</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="InteractionChecks.html#playerMutationEmitsBlockChange(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.playerMutationEmitsBlockChange(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#playerPlacementAwardsCriterionAfterDeposit(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">playerPlacementAwardsCriterionAfterDeposit</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#playerPlacementAwardsCriterionAfterDeposit(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">playerPlacementAwardsCriterionAfterDeposit</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="InteractionChecks.html#playerPlacementAwardsCriterionAfterDeposit(net.minecraft.gametest.framework.GameTestHelper)"><code>InteractionChecks.playerPlacementAwardsCriterionAfterDeposit(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#rotationSoundThrottleSuppressesSameTickAndClears(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">rotationSoundThrottleSuppressesSameTickAndClears</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#rotationSoundThrottleSuppressesSameTickAndClears(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">rotationSoundThrottleSuppressesSameTickAndClears</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="InteractionChecks.html#rotationSoundThrottleSuppressesSameTickAndClears(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.rotationSoundThrottleSuppressesSameTickAndClears(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#rotationValidatesHeldItemAndBlockType(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">rotationValidatesHeldItemAndBlockType</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#rotationValidatesHeldItemAndBlockType(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">rotationValidatesHeldItemAndBlockType</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="InteractionChecks.html#rotationValidatesHeldItemAndBlockType(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.rotationValidatesHeldItemAndBlockType(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#topFaceModifiedClicksAreConsumed(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">topFaceModifiedClicksAreConsumed</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#topFaceModifiedClicksAreConsumed(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">topFaceModifiedClicksAreConsumed</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="ClientGestureChecks.html#topFaceModifiedClicksAreConsumed(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ClientGestureChecks.topFaceModifiedClicksAreConsumed(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#vanillaInteractionReachesDepositExtractAndPlacement(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">vanillaInteractionReachesDepositExtractAndPlacement</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#vanillaInteractionReachesDepositExtractAndPlacement(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">vanillaInteractionReachesDepositExtractAndPlacement</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="InteractionChecks.html#vanillaInteractionReachesDepositExtractAndPlacement(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.vanillaInteractionReachesDepositExtractAndPlacement(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 </div>
 </div>
@@ -309,7 +295,8 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <section class="detail" id="&lt;init&gt;()">
 <h3>InteractionGameTests</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">InteractionGameTests</span>()</div>
-<div class="block">Creates the holder Fabric instantiates from the <code>fabric-gametest</code> entrypoint.</div>
+<div class="block">Creates the test holder; Fabric Loader instantiates it as a <code>fabric-gametest</code>
+ entrypoint.</div>
 </section>
 </li>
 </ul>
@@ -327,7 +314,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#playerPlacementAwardsCriterionAfterDeposit(net.minecraft.gametest.framework.GameTestHelper)"><code>InteractionChecks.playerPlacementAwardsCriterionAfterDeposit(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -338,7 +325,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#fullMaxHeightDepositExplainsRefusal(net.minecraft.gametest.framework.GameTestHelper)"><code>InteractionChecks.fullMaxHeightDepositExplainsRefusal(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -349,7 +336,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#adventurePlacementAndGrowthShareTheBuildCheck(net.minecraft.gametest.framework.GameTestHelper)"><code>InteractionChecks.adventurePlacementAndGrowthShareTheBuildCheck(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -360,7 +347,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#barGestureDepositRefusesNonIngots(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.barGestureDepositRefusesNonIngots(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -371,7 +358,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#malformedGestureStateFailsDuringDecoding(net.minecraft.gametest.framework.GameTestHelper)"><code>InteractionChecks.malformedGestureStateFailsDuringDecoding(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -382,7 +369,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#gestureStateTracksModeAndModifier(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.gestureStateTracksModeAndModifier(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -393,7 +380,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#interactionReadsOnlyTheMainHand(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.interactionReadsOnlyTheMainHand(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -405,7 +392,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
  empty-hand air gesture; the SomeStacks interaction mode still changes.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -416,7 +403,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#rotationValidatesHeldItemAndBlockType(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.rotationValidatesHeldItemAndBlockType(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -427,7 +414,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#vanillaInteractionReachesDepositExtractAndPlacement(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.vanillaInteractionReachesDepositExtractAndPlacement(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -438,7 +425,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#itemRotationTargetsOnlyAnOccupiedCell(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.itemRotationTargetsOnlyAnOccupiedCell(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -449,7 +436,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#permanenceRequiresEmptyHandAndHonorsProtection(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.permanenceRequiresEmptyHandAndHonorsProtection(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -460,7 +447,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#rotationSoundThrottleSuppressesSameTickAndClears(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.rotationSoundThrottleSuppressesSameTickAndClears(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -471,7 +458,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#playerMutationEmitsBlockChange(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.playerMutationEmitsBlockChange(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -482,7 +469,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#extractionRefusesIncompatibleOrFullHands(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.extractionRefusesIncompatibleOrFullHands(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -493,7 +480,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#fullTopFacePlacesTheSelectedStackType(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.fullTopFacePlacesTheSelectedStackType(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -504,7 +491,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#everyStackTypeBlocksPistons(net.minecraft.gametest.framework.GameTestHelper)"><code>InteractionChecks.everyStackTypeBlocksPistons(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -515,29 +502,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#extractionEventsFollowBlockSurvival(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.extractionEventsFollowBlockSurvival(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="configDecoderEnforcesPacketBudget(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>configDecoderEnforcesPacketBudget</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">configDecoderEnforcesPacketBudget</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="SynchronizationChecks.html#configDecoderEnforcesPacketBudget(net.minecraft.gametest.framework.GameTestHelper)"><code>SynchronizationChecks.configDecoderEnforcesPacketBudget(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="configStagingRejectsAndClearsInvalidGenerations(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>configStagingRejectsAndClearsInvalidGenerations</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">configStagingRejectsAndClearsInvalidGenerations</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="SynchronizationChecks.html#configStagingRejectsAndClearsInvalidGenerations(net.minecraft.gametest.framework.GameTestHelper)"><code>SynchronizationChecks.configStagingRejectsAndClearsInvalidGenerations(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -548,18 +513,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="SynchronizationChecks.html#configSnapshotsRoundTripAndPublishAtomically(net.minecraft.gametest.framework.GameTestHelper)"><code>SynchronizationChecks.configSnapshotsRoundTripAndPublishAtomically(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="configStagingChecksSequencesAndTotals(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>configStagingChecksSequencesAndTotals</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">configStagingChecksSequencesAndTotals</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="SynchronizationChecks.html#configStagingChecksSequencesAndTotals(net.minecraft.gametest.framework.GameTestHelper)"><code>SynchronizationChecks.configStagingChecksSequencesAndTotals(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -570,7 +524,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="SynchronizationChecks.html#configDecoderRejectsMalformedCountsAndNamespaces(net.minecraft.gametest.framework.GameTestHelper)"><code>SynchronizationChecks.configDecoderRejectsMalformedCountsAndNamespaces(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -581,7 +535,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="ClientGestureChecks.html#blockRulesRespectPrecedenceAndHands(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ClientGestureChecks.blockRulesRespectPrecedenceAndHands(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -592,7 +546,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="ClientGestureChecks.html#topFaceModifiedClicksAreConsumed(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ClientGestureChecks.topFaceModifiedClicksAreConsumed(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -603,7 +557,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="ClientGestureChecks.html#airRulesAndDisabledModeCycling(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ClientGestureChecks.airRulesAndDisabledModeCycling(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -614,7 +568,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="ClientGestureChecks.html#gestureSyncSendsChangesAndResets(net.minecraft.gametest.framework.GameTestHelper)"><code>ClientGestureChecks.gestureSyncSendsChangesAndResets(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -625,7 +579,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#disabledTypesRefuseNewBlocksButKeepExistingOnes(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.disabledTypesRefuseNewBlocksButKeepExistingOnes(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.level.block.entity.BlockEntity, com.github.crittscott.somestacks.gametest.GameTestScaffold.Automation&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -636,7 +590,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#maximumHeightRefusesGrowthAndHidesHeadroom(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.maximumHeightRefusesGrowthAndHidesHeadroom(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.level.block.entity.BlockEntity, com.github.crittscott.somestacks.gametest.GameTestScaffold.Automation&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -647,7 +601,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.level.block.entity.BlockEntity, com.github.crittscott.somestacks.gametest.GameTestScaffold.Automation&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>

@@ -129,18 +129,18 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <div class="col-first even-row-color"><code>static final net.minecraft.world.level.block.state.properties.EnumProperty<wbr>&lt;net.minecraft.core.Direction&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#HORIZONTAL_FACING" class="member-name-link">HORIZONTAL_FACING</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The layout rotation of the Singles and Storage Stack blocks, which add it to their state
- definition.</div>
+<div class="block">The layout facing of Singles and Storage stacks; Bar Stack states do not have this property.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.world.level.block.state.properties.IntegerProperty</code></div>
 <div class="col-second odd-row-color"><code><a href="#LIGHT_LEVEL" class="member-name-link">LIGHT_LEVEL</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">The light level the block emits, derived from the items it holds.</div>
+<div class="block">The light the block emits, derived from the items it holds and set when its contents are
+ published.</div>
 </div>
 <div class="col-first even-row-color"><code>static final net.minecraft.world.level.block.state.properties.BooleanProperty</code></div>
 <div class="col-second even-row-color"><code><a href="#WATERLOGGED" class="member-name-link">WATERLOGGED</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Whether the block is waterlogged; every stack type can hold water.</div>
+<div class="block">Whether the block holds a water source, as for any waterloggable block.</div>
 </div>
 </div>
 <div class="inherited-list">
@@ -166,7 +166,8 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <div class="col-first even-row-color"><code>protected </code></div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.minecraft.world.level.block.state.BlockBehaviour.Properties)" class="member-name-link">StackBlock</a><wbr>(net.minecraft.world.level.block.state.BlockBehaviour.Properties&nbsp;properties)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Creates a stack block whose default state is unlit and not waterlogged.</div>
+<div class="block">Creates a stack block whose default state is unlit, not waterlogged, and, where the type has
+ a facing, facing north.</div>
 </div>
 </div>
 </section>
@@ -176,12 +177,26 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
 <div id="method-summary-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab1" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab1', 3)" class="table-tab">Static Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab1" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab1', 3)" class="table-tab">Static Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab3" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab3', 3)" class="table-tab">Abstract Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button></div>
 <div id="method-summary-table.tabpanel" role="tabpanel">
 <div class="summary-table three-column-summary" aria-labelledby="method-summary-table-tab0">
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#afterRunAdded(net.minecraft.world.level.Level,net.minecraft.core.BlockPos)" class="member-name-link">afterRunAdded</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Reacts to this block being placed where it was not before, after the affected run caches are
+ invalidated; this publishes the comparator signal of the runs at and beside <code>pos</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#afterRunRemoved(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)" class="member-name-link">afterRunRemoved</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Reacts to this block being removed, after the affected run caches are invalidated and
+ neighbors are notified; this publishes the comparator signal of the runs beside <code>pos</code>.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.level.block.state.BlockBehaviour.Properties</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#barProperties()" class="member-name-link">barProperties</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -203,19 +218,54 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.block.RenderShape</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRenderShape(net.minecraft.world.level.block.state.BlockState)" class="member-name-link">getRenderShape</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hasAnalogOutputSignal(net.minecraft.world.level.block.state.BlockState)" class="member-name-link">hasAnalogOutputSignal</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.block.state.BlockState</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext)" class="member-name-link">getStateForPlacement</a><wbr>(net.minecraft.world.item.context.BlockPlaceContext&nbsp;context)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.block.state.BlockState</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#playerWillDestroy(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.entity.player.Player)" class="member-name-link">playerWillDestroy</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hasAnalogOutputSignal(net.minecraft.world.level.block.state.BlockState)" class="member-name-link">hasAnalogOutputSignal</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.block.state.BlockState</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#mirror(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.block.Mirror)" class="member-name-link">mirror</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.block.Mirror&nbsp;mirror)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#onPlace(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,boolean)" class="member-name-link">onPlace</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.Level&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ net.minecraft.world.level.block.state.BlockState&nbsp;oldState,
+ boolean&nbsp;moving)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#onRemove(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,boolean)" class="member-name-link">onRemove</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.Level&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ net.minecraft.world.level.block.state.BlockState&nbsp;newState,
+ boolean&nbsp;moving)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Drops the departing block's contents while its entity is still attached, then repairs the
+ runs it leaves behind.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.level.block.state.BlockState</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#placementState(net.minecraft.world.level.block.Block,net.minecraft.world.level.LevelReader,net.minecraft.core.BlockPos)" class="member-name-link">placementState</a><wbr>(net.minecraft.world.level.block.Block&nbsp;block,
+ net.minecraft.world.level.LevelReader&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">State shared by player placement and automatic growth, including Storage facing inheritance.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.block.state.BlockState</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#playerWillDestroy(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.entity.player.Player)" class="member-name-link">playerWillDestroy</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
  net.minecraft.world.entity.player.Player&nbsp;player)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Records the breaking player on the block entity before vanilla removes the block, so the
- removal hook can attribute the cleanup it causes (Bar collapse, Storage trimming) to that
- player.</div>
+ removal side effects can attribute the cleanup they cause (Bar collapse, Storage trimming) to
+ that player.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.block.state.BlockState</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#rotate(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.block.Rotation)" class="member-name-link">rotate</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.block.Rotation&nbsp;rotation)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.level.block.state.BlockBehaviour.Properties</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#singlesProperties()" class="member-name-link">singlesProperties</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -226,8 +276,26 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Shared properties for the Storage Stack's full-block shape.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.block.state.BlockState</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#updateShape(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.LevelReader,net.minecraft.world.level.ScheduledTickAccess,net.minecraft.core.BlockPos,net.minecraft.core.Direction,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.util.RandomSource)" class="member-name-link">updateShape</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tick(net.minecraft.world.level.block.state.BlockState,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.util.RandomSource)" class="member-name-link">tick</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.server.level.ServerLevel&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ net.minecraft.util.RandomSource&nbsp;random)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tickRun(com.github.crittscott.somestacks.block.StackRun,net.minecraft.core.BlockPos)" class="member-name-link">tickRun</a><wbr>(<a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;?&gt;&nbsp;run,
+ net.minecraft.core.BlockPos&nbsp;tickPos)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Runs the deferred pass a scheduled tick asks for; this publishes the run's pending contents,
+ light, and comparator signal.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract <a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#type()" class="member-name-link">type</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">The stack behavior registered by this block.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.block.state.BlockState</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#updateShape(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.LevelReader,net.minecraft.world.level.ScheduledTickAccess,net.minecraft.core.BlockPos,net.minecraft.core.Direction,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.util.RandomSource)" class="member-name-link">updateShape</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
  net.minecraft.world.level.LevelReader&nbsp;level,
  net.minecraft.world.level.ScheduledTickAccess&nbsp;ticks,
  net.minecraft.core.BlockPos&nbsp;pos,
@@ -235,32 +303,32 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
  net.minecraft.core.BlockPos&nbsp;neighborPos,
  net.minecraft.world.level.block.state.BlockState&nbsp;neighborState,
  net.minecraft.util.RandomSource&nbsp;random)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.InteractionResult</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#useItemOn(net.minecraft.world.item.ItemStack,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult)" class="member-name-link">useItemOn</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack,
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.InteractionResult</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#useItemOn(net.minecraft.world.item.ItemStack,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult)" class="member-name-link">useItemOn</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack,
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
  net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.entity.player.Player&nbsp;player,
  net.minecraft.world.InteractionHand&nbsp;hand,
  net.minecraft.world.phys.BlockHitResult&nbsp;hit)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.InteractionResult</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#useWithoutItem(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.entity.player.Player,net.minecraft.world.phys.BlockHitResult)" class="member-name-link">useWithoutItem</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.InteractionResult</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#useWithoutItem(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.entity.player.Player,net.minecraft.world.phys.BlockHitResult)" class="member-name-link">useWithoutItem</a><wbr>(net.minecraft.world.level.block.state.BlockState&nbsp;state,
  net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.entity.player.Player&nbsp;player,
  net.minecraft.world.phys.BlockHitResult&nbsp;hit)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-net.minecraft.world.level.block.Block">Methods inherited from class&nbsp;net.minecraft.world.level.block.Block</h3>
-<code>animateTick, appendHoverText, asBlock, asItem, box, builtInRegistryHolder, byItem, canSupportCenter, canSupportRigidBlock, codec, defaultBlockState, destroy, dropFromExplosion, dropResources, dropResources, dropResources, fallOn, getDrops, getDrops, getExplosionResistance, getFriction, getId, getJumpFactor, getName, getShapeForEachState, getSpeedFactor, getStateDefinition, getStateForPlacement, handlePrecipitation, hasDynamicShape, isExceptionForConnection, isFaceFull, isPossibleToRespawnInThis, isShapeFullBlock, playerDestroy, popExperience, popResource, popResourceFromFace, pushEntitiesUp, registerDefaultState, setPlacedBy, shouldRenderFace, spawnDestroyParticles, stateById, stepOn, toString, tryDropExperience, updateEntityMovementAfterFallOn, updateFromNeighbourShapes, updateOrDestroy, updateOrDestroy, wasExploded, withPropertiesOf</code></div>
+<code>animateTick, appendHoverText, asBlock, asItem, box, builtInRegistryHolder, byItem, canSupportCenter, canSupportRigidBlock, codec, defaultBlockState, destroy, dropFromExplosion, dropResources, dropResources, dropResources, fallOn, getDrops, getDrops, getExplosionResistance, getFriction, getId, getJumpFactor, getName, getShapeForEachState, getSpeedFactor, getStateDefinition, handlePrecipitation, hasDynamicShape, isExceptionForConnection, isFaceFull, isPossibleToRespawnInThis, isShapeFullBlock, playerDestroy, popExperience, popResource, popResourceFromFace, pushEntitiesUp, registerDefaultState, setPlacedBy, shouldRenderFace, spawnDestroyParticles, stateById, stepOn, toString, tryDropExperience, updateEntityMovementAfterFallOn, updateFromNeighbourShapes, updateOrDestroy, updateOrDestroy, wasExploded, withPropertiesOf</code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-net.minecraft.world.level.block.state.BlockBehaviour">Methods inherited from class&nbsp;net.minecraft.world.level.block.state.BlockBehaviour</h3>
-<code>attack, canBeReplaced, canBeReplaced, canSurvive, defaultDestroyTime, defaultMapColor, entityInside, getBlockSupportShape, getCloneItemStack, getCollisionShape, getDescriptionId, getDestroyProgress, getDirectSignal, getDrops, getEntityInsideCollisionShape, getInteractionShape, getLightBlock, getLootTable, getMaxHorizontalOffset, getMaxVerticalOffset, getMenuProvider, getOcclusionShape, getSeed, getShadeBrightness, getShape, getSignal, getSoundType, getVisualShape, isCollisionShapeFullBlock, isPathfindable, isRandomlyTicking, isSignalSource, mirror, neighborChanged, onExplosionHit, onPlace, onProjectileHit, onRemove, propagatesSkylightDown, properties, propertiesCodec, randomTick, requiredFeatures, rotate, simpleCodec, skipRendering, spawnAfterBreak, tick, triggerEvent, updateIndirectNeighbourShapes, useShapeForLightOcclusion</code></div>
+<code>attack, canBeReplaced, canBeReplaced, canSurvive, defaultDestroyTime, defaultMapColor, entityInside, getBlockSupportShape, getCloneItemStack, getCollisionShape, getDescriptionId, getDestroyProgress, getDirectSignal, getDrops, getEntityInsideCollisionShape, getInteractionShape, getLightBlock, getLootTable, getMaxHorizontalOffset, getMaxVerticalOffset, getMenuProvider, getOcclusionShape, getSeed, getShadeBrightness, getShape, getSignal, getSoundType, getVisualShape, isCollisionShapeFullBlock, isPathfindable, isRandomlyTicking, isSignalSource, neighborChanged, onExplosionHit, onProjectileHit, propagatesSkylightDown, properties, propertiesCodec, randomTick, requiredFeatures, simpleCodec, skipRendering, spawnAfterBreak, triggerEvent, updateIndirectNeighbourShapes, useShapeForLightOcclusion</code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-java.lang.Object">Methods inherited from class&nbsp;java.lang.<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></h3>
 <code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#clone()" title="class or interface in java.lang" class="external-link">clone</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" title="class or interface in java.lang" class="external-link">equals</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#finalize()" title="class or interface in java.lang" class="external-link">finalize</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#getClass()" title="class or interface in java.lang" class="external-link">getClass</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#hashCode()" title="class or interface in java.lang" class="external-link">hashCode</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#notify()" title="class or interface in java.lang" class="external-link">notify</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#notifyAll()" title="class or interface in java.lang" class="external-link">notifyAll</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#wait()" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#wait(long)" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#wait(long,int)" title="class or interface in java.lang" class="external-link">wait</a></code></div>
@@ -288,22 +356,22 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <section class="detail" id="LIGHT_LEVEL">
 <h3>LIGHT_LEVEL</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.properties.IntegerProperty</span>&nbsp;<span class="element-name">LIGHT_LEVEL</span></div>
-<div class="block">The light level the block emits, derived from the items it holds.</div>
+<div class="block">The light the block emits, derived from the items it holds and set when its contents are
+ published.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="WATERLOGGED">
 <h3>WATERLOGGED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.properties.BooleanProperty</span>&nbsp;<span class="element-name">WATERLOGGED</span></div>
-<div class="block">Whether the block is waterlogged; every stack type can hold water.</div>
+<div class="block">Whether the block holds a water source, as for any waterloggable block.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="HORIZONTAL_FACING">
 <h3>HORIZONTAL_FACING</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.properties.EnumProperty&lt;net.minecraft.core.Direction&gt;</span>&nbsp;<span class="element-name">HORIZONTAL_FACING</span></div>
-<div class="block">The layout rotation of the Singles and Storage Stack blocks, which add it to their state
- definition.</div>
+<div class="block">The layout facing of Singles and Storage stacks; Bar Stack states do not have this property.</div>
 </section>
 </li>
 </ul>
@@ -318,10 +386,11 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <section class="detail" id="&lt;init&gt;(net.minecraft.world.level.block.state.BlockBehaviour.Properties)">
 <h3>StackBlock</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="element-name">StackBlock</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockBehaviour.Properties&nbsp;properties)</span></div>
-<div class="block">Creates a stack block whose default state is unlit and not waterlogged.</div>
+<div class="block">Creates a stack block whose default state is unlit, not waterlogged, and, where the type has
+ a facing, facing north.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>properties</code> - the block properties, from one of this class's property factories</dd>
+<dd><code>properties</code> - the block properties it is registered with</dd>
 </dl>
 </section>
 </li>
@@ -334,13 +403,52 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
+<section class="detail" id="placementState(net.minecraft.world.level.block.Block,net.minecraft.world.level.LevelReader,net.minecraft.core.BlockPos)">
+<h3>placementState</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockState</span>&nbsp;<span class="element-name">placementState</span><wbr><span class="parameters">(net.minecraft.world.level.block.Block&nbsp;block,
+ net.minecraft.world.level.LevelReader&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos)</span></div>
+<div class="block">State shared by player placement and automatic growth, including Storage facing inheritance.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>block</code> - the block being placed</dd>
+<dd><code>level</code> - the level it is placed in</dd>
+<dd><code>pos</code> - the position it is placed at</dd>
+<dt>Returns:</dt>
+<dd>the block's default state, waterlogged when <code>pos</code> holds water, and for a
+     Storage Stack facing the same way as the Storage Stack below or, failing that, above</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext)">
+<h3>getStateForPlacement</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockState</span>&nbsp;<span class="element-name">getStateForPlacement</span><wbr><span class="parameters">(net.minecraft.world.item.context.BlockPlaceContext&nbsp;context)</span></div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code>getStateForPlacement</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.Block</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="type()">
+<h3>type</h3>
+<div class="member-signature"><span class="modifiers">public abstract</span>&nbsp;<span class="return-type"><a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a></span>&nbsp;<span class="element-name">type</span>()</div>
+<div class="block">The stack behavior registered by this block.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>this block's stack type, a constant for each subclass</dd>
+</dl>
+</section>
+</li>
+<li>
 <section class="detail" id="barProperties()">
 <h3>barProperties</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockBehaviour.Properties</span>&nbsp;<span class="element-name">barProperties</span>()</div>
 <div class="block">Shared properties for the Bar Stack's dynamic occupied shape.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>a new properties builder for the Bar Stack block</dd>
+<dd>new metal-colored properties with a dynamic shape</dd>
 </dl>
 </section>
 </li>
@@ -351,7 +459,7 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <div class="block">Shared properties for the Singles Stack's dynamic occupied shape.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>a new properties builder for the Singles Stack block</dd>
+<dd>new wood-colored properties with a dynamic shape</dd>
 </dl>
 </section>
 </li>
@@ -362,7 +470,7 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <div class="block">Shared properties for the Storage Stack's full-block shape.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>a new properties builder for the Storage Stack block</dd>
+<dd>new metal-colored properties</dd>
 </dl>
 </section>
 </li>
@@ -373,6 +481,127 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code>createBlockStateDefinition</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.Block</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="rotate(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.block.Rotation)">
+<h3>rotate</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockState</span>&nbsp;<span class="element-name">rotate</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.block.Rotation&nbsp;rotation)</span></div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code>rotate</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.state.BlockBehaviour</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="mirror(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.block.Mirror)">
+<h3>mirror</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockState</span>&nbsp;<span class="element-name">mirror</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.block.Mirror&nbsp;mirror)</span></div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code>mirror</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.state.BlockBehaviour</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getAnalogOutputSignal(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.Level,net.minecraft.core.BlockPos)">
+<h3>getAnalogOutputSignal</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getAnalogOutputSignal</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.Level&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos)</span></div>
+<div class="block">Reports the whole run's fill, so a comparator reads the same value anywhere along it.</div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code>getAnalogOutputSignal</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.state.BlockBehaviour</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="tick(net.minecraft.world.level.block.state.BlockState,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.util.RandomSource)">
+<h3>tick</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">tick</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.server.level.ServerLevel&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ net.minecraft.util.RandomSource&nbsp;random)</span></div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code>tick</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.state.BlockBehaviour</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="tickRun(com.github.crittscott.somestacks.block.StackRun,net.minecraft.core.BlockPos)">
+<h3>tickRun</h3>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">tickRun</span><wbr><span class="parameters">(<a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;?&gt;&nbsp;run,
+ net.minecraft.core.BlockPos&nbsp;tickPos)</span></div>
+<div class="block">Runs the deferred pass a scheduled tick asks for; this publishes the run's pending contents,
+ light, and comparator signal.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>run</code> - the run containing the ticked block</dd>
+<dd><code>tickPos</code> - the position of the block the tick was scheduled on</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="onPlace(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,boolean)">
+<h3>onPlace</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onPlace</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.Level&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ net.minecraft.world.level.block.state.BlockState&nbsp;oldState,
+ boolean&nbsp;moving)</span></div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code>onPlace</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.state.BlockBehaviour</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="afterRunAdded(net.minecraft.world.level.Level,net.minecraft.core.BlockPos)">
+<h3>afterRunAdded</h3>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">afterRunAdded</span><wbr><span class="parameters">(net.minecraft.world.level.Level&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos)</span></div>
+<div class="block">Reacts to this block being placed where it was not before, after the affected run caches are
+ invalidated; this publishes the comparator signal of the runs at and beside <code>pos</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the block was placed in, on either side</dd>
+<dd><code>pos</code> - the placed block's position</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="onRemove(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,boolean)">
+<h3>onRemove</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onRemove</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockState&nbsp;state,
+ net.minecraft.world.level.Level&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ net.minecraft.world.level.block.state.BlockState&nbsp;newState,
+ boolean&nbsp;moving)</span></div>
+<div class="block">Drops the departing block's contents while its entity is still attached, then repairs the
+ runs it leaves behind. A state change that keeps this block, such as a light update, is not a
+ removal.</div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code>onRemove</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.state.BlockBehaviour</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="afterRunRemoved(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)">
+<h3>afterRunRemoved</h3>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">afterRunRemoved</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos)</span></div>
+<div class="block">Reacts to this block being removed, after the affected run caches are invalidated and
+ neighbors are notified; this publishes the comparator signal of the runs beside <code>pos</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the server level the block was removed from</dd>
+<dd><code>pos</code> - the removed block's position</dd>
 </dl>
 </section>
 </li>
@@ -454,19 +683,6 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 </section>
 </li>
 <li>
-<section class="detail" id="getAnalogOutputSignal(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.Level,net.minecraft.core.BlockPos)">
-<h3>getAnalogOutputSignal</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getAnalogOutputSignal</span><wbr><span class="parameters">(net.minecraft.world.level.block.state.BlockState&nbsp;state,
- net.minecraft.world.level.Level&nbsp;level,
- net.minecraft.core.BlockPos&nbsp;pos)</span></div>
-<div class="block">Reports the whole run's fill, so a comparator reads the same value anywhere along it.</div>
-<dl class="notes">
-<dt>Overrides:</dt>
-<dd><code>getAnalogOutputSignal</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.state.BlockBehaviour</code></dd>
-</dl>
-</section>
-</li>
-<li>
 <section class="detail" id="playerWillDestroy(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.entity.player.Player)">
 <h3>playerWillDestroy</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockState</span>&nbsp;<span class="element-name">playerWillDestroy</span><wbr><span class="parameters">(net.minecraft.world.level.Level&nbsp;level,
@@ -474,8 +690,8 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
  net.minecraft.world.entity.player.Player&nbsp;player)</span></div>
 <div class="block">Records the breaking player on the block entity before vanilla removes the block, so the
- removal hook can attribute the cleanup it causes (Bar collapse, Storage trimming) to that
- player. Explosions, commands, and other mods' removals never call this and keep the
+ removal side effects can attribute the cleanup they cause (Bar collapse, Storage trimming) to
+ that player. Explosions, commands, and other mods' removals never call this and keep the
  automation actor.</div>
 <dl class="notes">
 <dt>Overrides:</dt>

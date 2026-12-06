@@ -3,6 +3,7 @@ package com.github.crittscott.somestacks.server;
 import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.block.SinglesStackBE;
+import com.github.crittscott.somestacks.block.StackBlock;
 import com.github.crittscott.somestacks.block.StackBlockEntity;
 import com.github.crittscott.somestacks.block.StackRun;
 import com.github.crittscott.somestacks.block.StoragePile;
@@ -10,10 +11,9 @@ import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.ItemOps;
 import com.github.crittscott.somestacks.util.QuarterTurns;
-import com.github.crittscott.somestacks.util.StackGestures;
-import com.github.crittscott.somestacks.util.StackPlacement;
+import com.github.crittscott.somestacks.util.StackGesture;
+import com.github.crittscott.somestacks.util.StackMode;
 import com.github.crittscott.somestacks.util.ViewRay;
-import com.github.crittscott.somestacks.util.ViewRays;
 
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -25,6 +25,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -72,13 +73,21 @@ public final class StackInteractions {
             return true;
         }
 
-        if (StackGestures.togglesPermanence(gesture.modifierDown(), gesture.mode(), held, type)) {
+        StackGesture intent =
+                StackGesture.classify(
+                        type,
+                        gesture.mode(),
+                        gesture.modifierDown(),
+                        player.isShiftKeyDown(),
+                        held,
+                        true,
+                        InteractionHand.MAIN_HAND);
+        if (intent == StackGesture.TOGGLE_PERMANENT) {
             togglePermanent(player, pos);
             return true;
         }
 
-        if (StackGestures.modifiedItemClick(
-                gesture.modifierDown(), gesture.mode(), player.isShiftKeyDown(), held)) {
+        if (intent == StackGesture.DEPOSIT) {
             if (face != Direction.UP
                     || !(player.level().getBlockEntity(pos) instanceof StackBlockEntity stack)
                     || stack.acceptsDepositAlong(ray)) {
@@ -90,7 +99,7 @@ public final class StackInteractions {
             return true;
         }
 
-        if (StackGestures.extracts(gesture.modifierDown(), player.isShiftKeyDown())) {
+        if (intent == StackGesture.EXTRACT) {
             extract(player, pos, type, ray);
             return true;
         }
@@ -102,8 +111,9 @@ public final class StackInteractions {
      * Claims the player's next rotation sound: true at most once per {@link
      * #ROTATION_SOUND_INTERVAL_TICKS}.
      *
-     * @param player the player about to hear a rotation sound
-     * @return true when the sound may play now, in which case the claim is recorded
+     * @param player the player whose rotation would play the sound
+     * @return true when the sound may play now, which records this tick as the player's last
+     *     rotation sound; false while the interval since the last one has not elapsed
      */
     public static boolean claimRotationSound(ServerPlayer player) {
         UUID id = player.getUUID();
@@ -119,7 +129,7 @@ public final class StackInteractions {
     /**
      * Forgets a player's rotation sound pacing when that player disconnects.
      *
-     * @param playerId the UUID of the disconnecting player
+     * @param playerId the UUID of the player who disconnected
      */
     public static void clearRotationSoundPacing(UUID playerId) {
         lastRotationSoundTick.remove(playerId);
@@ -127,7 +137,8 @@ public final class StackInteractions {
 
     /**
      * Deposits the main-hand item into the stack at {@code pos}; a Storage pile that took nothing
-     * because it reached the height limit says so. The callers have checked the hand is not empty.
+     * because it reached the height limit says so. The callers' gesture classification has checked
+     * the hand is not empty.
      */
     private static void deposit(ServerPlayer player, BlockPos pos, BlockType type, ViewRay ray) {
         Level level = player.level();
@@ -144,7 +155,7 @@ public final class StackInteractions {
             returnToHand(player, creative, handStack);
             playSound(level, pos, type.depositSound());
             emitBlockChange(player, pos, level.getBlockState(pos));
-        } else if (stack instanceof StorageStackBE storage && storage.admits(handStack)) {
+        } else if (stack instanceof StorageStackBE storage && type.admits(handStack)) {
             StoragePile pile = storage.pile();
             if (pile != null && pile.height() >= ServerConfig.settings().maxPileHeight()) {
                 notifyMaximumHeight(player);
@@ -158,13 +169,12 @@ public final class StackInteractions {
     }
 
     /** Emits one sensor-visible event for one successful player mutation inside a stack block. */
+    // Identity tells whether the same live block entity is still in place, not merely an equal one.
+    @SuppressWarnings("ReferenceEquality")
     private static void emitSurvivingBlockChange(
             ServerPlayer player, BlockPos pos, BlockEntity edited) {
         Level level = player.level();
-        // Identity asks whether the very block entity the player edited is still the one at pos.
-        @SuppressWarnings("ReferenceEquality")
-        boolean survived = level.getBlockEntity(pos) == edited;
-        if (survived) {
+        if (level.getBlockEntity(pos) == edited) {
             emitBlockChange(player, pos, level.getBlockState(pos));
         }
     }
@@ -190,16 +200,17 @@ public final class StackInteractions {
     /**
      * Handles a loader-native server right-click against a non-stack block when the selected stack
      * belongs in the adjacent position: deposits into a Singles or Bar stack there, otherwise
-     * places the selected type. {@code blockAllowed} and {@code itemAllowed} carry earlier
-     * listeners' verdicts; either false refuses. Returns true when the click is consumed, including
-     * a deposit the destination's own interaction checks refused.
+     * places the selected type where vanilla would place a block for this click. {@code
+     * blockAllowed} and {@code itemAllowed} carry earlier listeners' verdicts; either false
+     * refuses. Returns true when the click is consumed, including a deposit the destination's own
+     * interaction checks refused.
      *
-     * @param player the player who clicked
+     * @param player the clicking player
      * @param hand the hand the click used; only the main hand is handled
-     * @param hit the click's hit on the non-stack block
-     * @param blockAllowed whether earlier listeners allow using the clicked block
-     * @param itemAllowed whether earlier listeners allow using the held item
-     * @return true when the click is consumed
+     * @param hit the clicked block, face, and location
+     * @param blockAllowed whether earlier listeners allowed using the clicked block
+     * @param itemAllowed whether earlier listeners allowed using the held item
+     * @return true when the click is consumed; false when it is left to vanilla
      */
     public static boolean handleAdjacentClick(
             ServerPlayer player,
@@ -218,10 +229,17 @@ public final class StackInteractions {
         }
 
         ServerGestureState.State gesture = ServerGestureState.get(player);
-        ViewRay ray = ViewRays.through(player, hit.getLocation());
+        ViewRay ray = ViewRay.through(player, hit.getLocation());
         ItemStack held = player.getMainHandItem();
-        if (!StackGestures.modifiedItemClick(
-                        gesture.modifierDown(), gesture.mode(), player.isShiftKeyDown(), held)
+        if (StackGesture.classify(
+                                null,
+                                gesture.mode(),
+                                gesture.modifierDown(),
+                                player.isShiftKeyDown(),
+                                held,
+                                true,
+                                hand)
+                        != StackGesture.DEPOSIT
                 || !blockAllowed
                 || !itemAllowed
                 || player.isSpectator()
@@ -239,7 +257,15 @@ public final class StackInteractions {
             return true;
         }
 
-        placeAndDeposit(player, gesture.mode().toBlockType(), destination, hit.getDirection(), ray);
+        BlockPlaceContext context = new BlockPlaceContext(player, hand, held, hit);
+        if (context.canPlace()) {
+            placeAndDeposit(
+                    player,
+                    gesture.mode().toBlockType(),
+                    context.getClickedPos(),
+                    hit.getDirection(),
+                    ray);
+        }
         return true;
     }
 
@@ -247,11 +273,12 @@ public final class StackInteractions {
      * Handles a vanilla use call on an existing stack block. Returns true when the click is a
      * recognized gesture, which consumes it even when the action is refused.
      *
-     * @param player the player who clicked
+     * @param player the clicking player
      * @param hand the hand the click used; only the main hand is handled
-     * @param hit the click's hit on the stack block
+     * @param hit the clicked stack block, face, and location
      * @param clickedType the type of the clicked stack block
-     * @return true when the click is a recognized gesture and is consumed
+     * @return true when the click is a recognized gesture and is consumed; false when it is left to
+     *     vanilla
      */
     public static boolean handleExistingStack(
             ServerPlayer player, InteractionHand hand, BlockHitResult hit, BlockType clickedType) {
@@ -260,23 +287,25 @@ public final class StackInteractions {
         }
 
         ServerGestureState.State gesture = ServerGestureState.get(player);
-        ViewRay ray = ViewRays.through(player, hit.getLocation());
+        ViewRay ray = ViewRay.through(player, hit.getLocation());
         ItemStack held = player.getMainHandItem();
         return applyExistingStack(
                 player, hit.getBlockPos(), clickedType, hit.getDirection(), ray, held, gesture);
     }
 
     /**
-     * Handles the sneaking torch gestures before vanilla bypasses the block's use methods. {@code
-     * blockAllowed} and {@code itemAllowed} carry earlier listeners' verdicts; either false
-     * refuses. Returns true when a rotation gesture was recognized and the click is consumed.
+     * Handles the sneaking torch gestures before vanilla bypasses the block's use methods. Loader
+     * callbacks call this only after earlier listeners have allowed both block and item use; {@code
+     * blockAllowed} and {@code itemAllowed} carry those verdicts. Returns true when a rotation
+     * gesture was recognized and the click is consumed.
      *
-     * @param player the player who clicked
+     * @param player the clicking player
      * @param hand the hand the click used; only the main hand is handled
-     * @param hit the click's hit on the block
-     * @param blockAllowed whether earlier listeners allow using the clicked block
-     * @param itemAllowed whether earlier listeners allow using the held item
-     * @return true when a rotation gesture was recognized and the click is consumed
+     * @param hit the clicked block, face, and location
+     * @param blockAllowed whether earlier listeners allowed using the clicked block
+     * @param itemAllowed whether earlier listeners allowed using the held item
+     * @return true when a rotation gesture was recognized and the click is consumed; false when it
+     *     is left to vanilla
      */
     public static boolean handleSneakingRotation(
             ServerPlayer player,
@@ -299,13 +328,21 @@ public final class StackInteractions {
             return false;
         }
 
-        ItemStack held = player.getMainHandItem();
-        if (StackGestures.rotatesBlock(player.isShiftKeyDown(), held, type)) {
+        StackGesture intent =
+                StackGesture.classify(
+                        type,
+                        StackMode.STORAGE_STACK,
+                        false,
+                        true,
+                        player.getMainHandItem(),
+                        true,
+                        InteractionHand.MAIN_HAND);
+        if (intent == StackGesture.ROTATE_BLOCK) {
             rotateBlock(player, pos, type);
             return true;
         }
-        if (StackGestures.rotatesItem(player.isShiftKeyDown(), held, type)) {
-            rotateItem(player, pos, ViewRays.through(player, hit.getLocation()));
+        if (intent == StackGesture.ROTATE_ITEM) {
+            rotateItem(player, pos, ViewRay.through(player, hit.getLocation()));
             return true;
         }
         return false;
@@ -326,7 +363,7 @@ public final class StackInteractions {
      * gate, the player's item policy, enablement, column height, admission, a supported cell along
      * the ray, and obstruction by the block's shape once it holds the deposit.
      */
-    // placeChecked has just placed a stack block of type at pos, so its block entity is there.
+    // A successful placeChecked has set the stack block at pos, which created its block entity.
     @SuppressWarnings("NullAway")
     private static void placeAndDeposit(
             ServerPlayer player, BlockType type, BlockPos pos, Direction face, ViewRay ray) {
@@ -355,7 +392,7 @@ public final class StackInteractions {
             return;
         }
 
-        BlockState state = StackPlacement.stateFor(type.getBlock(), level, pos);
+        BlockState state = StackBlock.placementState(type.getBlock(), level, pos);
         VoxelShape finalCollision = type.firstDepositShape(level, pos, state, ray);
         ItemStack originalHeldStack = held.copy();
         if (finalCollision == null

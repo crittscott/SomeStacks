@@ -117,9 +117,15 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Class</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="ItemRenderOverrides.WriteResult.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client">ItemRenderOverrides.WriteResult</a></code></div>
+<div class="col-first even-row-color"><code>static final class&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="ItemRenderOverrides.Sandbox.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client">ItemRenderOverrides.Sandbox</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">Runs the override layers against a scratch directory with empty layers, so a check can edit,
+ write, and reload them without touching the player's files.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final record&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="ItemRenderOverrides.WriteResult.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client">ItemRenderOverrides.WriteResult</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Whether <a href="#writeUserFile()"><code>writeUserFile()</code></a> wrote the file, and the message reporting it.</div>
 </div>
 </div>
@@ -145,7 +151,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color"><code>static final net.minecraft.resources.ResourceLocation</code></div>
 <div class="col-second odd-row-color"><code><a href="#RELOAD_LISTENER_ID" class="member-name-link">RELOAD_LISTENER_ID</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">The id this reload listener is registered under with the loader's resource reload hook.</div>
+<div class="block">The id this class registers under as a client resource reload listener.</div>
 </div>
 </div>
 </section>
@@ -160,7 +166,7 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">ItemRenderOverrides</a>()</code></div>
 <div class="col-last even-row-color">
-<div class="block">Creates the listener that the loader's client setup registers for resource reloads.</div>
+<div class="block">Creates a reload listener; every instance loads into the same shared bundled layer.</div>
 </div>
 </div>
 </section>
@@ -244,7 +250,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="RELOAD_LISTENER_ID">
 <h3>RELOAD_LISTENER_ID</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.ResourceLocation</span>&nbsp;<span class="element-name">RELOAD_LISTENER_ID</span></div>
-<div class="block">The id this reload listener is registered under with the loader's resource reload hook.</div>
+<div class="block">The id this class registers under as a client resource reload listener.</div>
 </section>
 </li>
 <li>
@@ -266,7 +272,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;()">
 <h3>ItemRenderOverrides</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">ItemRenderOverrides</span>()</div>
-<div class="block">Creates the listener that the loader's client setup registers for resource reloads.</div>
+<div class="block">Creates a reload listener; every instance loads into the same shared bundled layer.</div>
 </section>
 </li>
 </ul>
@@ -297,7 +303,7 @@ loadScripts(document, 'script');</script>
  client can render, and a dump of a namespace outside it has nothing to write.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>a new sorted set of the registry's item namespaces</dd>
+<dd>a new sorted set of the item registry's namespaces</dd>
 </dl>
 </section>
 </li>
@@ -322,7 +328,7 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>itemId</code> - the item whose override is set</dd>
-<dd><code>config</code> - the override to use for it</dd>
+<dd><code>config</code> - the override that replaces any user override the item had</dd>
 </dl>
 </section>
 </li>
@@ -347,7 +353,7 @@ loadScripts(document, 'script');</script>
  different things from one mode to the next; missing scale and offset take plain defaults.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>stack</code> - the stack to resolve; profiles are cached per item, ignoring components</dd>
+<dd><code>stack</code> - the stack to resolve; only its item is used</dd>
 <dt>Returns:</dt>
 <dd>the complete profile, or null for an empty stack.</dd>
 </dl>
@@ -366,7 +372,7 @@ loadScripts(document, 'script');</script>
  unreadable, so a typo in a hand-edited file never costs the player its contents.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>whether the file was written, with the message to show the player</dd>
+<dd>whether the file was written, with the message reporting the outcome</dd>
 </dl>
 </section>
 </li>

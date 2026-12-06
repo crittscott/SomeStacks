@@ -315,7 +315,7 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>config</code> - the override to check</dd>
 <dt>Returns:</dt>
-<dd>a new override keeping the mode and only the in-range scale and offset</dd>
+<dd>a copy of <code>config</code> with any out-of-range scale or offset set to null</dd>
 </dl>
 </section>
 </li>
@@ -327,8 +327,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Parses every entry, logging malformed entries and fields with the source and item key.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>root</code> - the document's top-level JSON object</dd>
-<dd><code>sourceName</code> - names the document in log messages</dd>
+<dd><code>root</code> - the document's JSON object, keyed by item id</dd>
+<dd><code>sourceName</code> - the name of the document's source, used in log messages</dd>
 <dt>Returns:</dt>
 <dd>the usable entries and the malformed ones</dd>
 </dl>
@@ -338,12 +338,12 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="toJson(java.util.Map)">
 <h3>toJson</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.google.gson.JsonObject</span>&nbsp;<span class="element-name">toJson</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.ResourceLocation,<wbr><a href="ItemRenderConfig.html" title="class in com.github.crittscott.somestacks.renderconfig">ItemRenderConfig</a>&gt;&nbsp;map)</span></div>
-<div class="block">Serializes entries sorted by item id for stable files. Each entry is sanitized first.</div>
+<div class="block">Serializes entries sorted by item id for stable files.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>map</code> - the overrides to write, keyed by item id</dd>
+<dd><code>map</code> - the entries to write, by item id</dd>
 <dt>Returns:</dt>
-<dd>a JSON object keyed by item id</dd>
+<dd>a JSON object holding each sanitized entry under its item id</dd>
 </dl>
 </section>
 </li>

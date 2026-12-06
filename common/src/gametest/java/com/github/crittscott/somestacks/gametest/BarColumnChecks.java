@@ -45,11 +45,55 @@ public final class BarColumnChecks {
     private BarColumnChecks() {}
 
     /**
+     * Stored Bars survive breaking and cascades with block drops disabled. To reproduce in-game:
+     * disable doTileDrops, break a filled Bar column, then extract a support from another. All
+     * stored ingots are returned in packed drops.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    public static void contentsDropWithBlockDropsDisabled(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var dispatcher = server.getCommands().getDispatcher();
+        var source = server.createCommandSourceStack().withSuppressedOutput();
+        try {
+            int previous = dispatcher.execute("gamerule doTileDrops", source);
+            try {
+                dispatcher.execute("gamerule doTileDrops false", source);
+                breakFullColumnAndCheckDrops(helper);
+                // Keep the cascade outside the broken column's drop search area.
+                BarStackBE bars = placeBar(helper, ORIGIN.east(6));
+                Item item = firstBarItem();
+                int upper = firstSupportedBy(0, BarCubeIdx.LAYER_SIZE, 2 * BarCubeIdx.LAYER_SIZE);
+                seedSlot(bars.getItems(), 0, new ItemStack(item));
+                seedSlot(bars.getItems(), upper, new ItemStack(item));
+                int before = droppedNear(helper, bars.getBlockPos(), item);
+                ItemStack extracted = bars.extractAt(0, null);
+                int after = droppedNear(helper, bars.getBlockPos(), item);
+                checkEquals(1, extracted.getCount(), "Extracted support count");
+                checkEquals(
+                        1, after - before, "Unsupported bar drop count with block drops disabled");
+                checkEquals(
+                        2,
+                        after
+                                - before
+                                + GameTestScaffold.count(bars.getItems(), item)
+                                + extracted.getCount(),
+                        "Cascade item conservation with block drops disabled");
+            } finally {
+                dispatcher.execute("gamerule doTileDrops " + (previous != 0), source);
+            }
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException error) {
+            throw new IllegalStateException("Cannot configure block-drops regression", error);
+        }
+        helper.succeed();
+    }
+
+    /**
      * Bar accepts configured ingots on its grounded bottom layer and rejects other items or
      * unsupported positions. To reproduce in-game: deposit a configured ingot into a bottom Bar
      * position, then try a non-ingot and a floating position. Only the grounded ingot is stored.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void validityAndBottomGroundingAreEnforced(GameTestHelper helper) {
         BarStackBE bars = placeBar(helper, ORIGIN);
@@ -70,7 +114,7 @@ public final class BarColumnChecks {
      * deposit a brick, a nether brick, and a resin brick into a Bar Stack, then try a bricks block
      * and brick stairs. Only the three brick items are stored.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void bricksAreBarItemsButBrickBlocksAreNot(GameTestHelper helper) {
         for (Item brick : List.of(Items.BRICK, Items.NETHER_BRICK, Items.RESIN_BRICK)) {
@@ -93,7 +137,7 @@ public final class BarColumnChecks {
      * in-game: place one bottom Bar, then try depositing above both an overlapping and a disjoint
      * position. Only the overlapping Bar remains.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void upperBarRequiresOverlappingSupport(GameTestHelper helper) {
         BarStackBE bars = placeBar(helper, ORIGIN);
@@ -110,8 +154,8 @@ public final class BarColumnChecks {
      * Player extraction cascades through Bars that lose support. To reproduce in-game: build a
      * vertical chain of supported Bars and extract its bottom Bar. The unsupported Bars above drop.
      *
-     * @param helper the GameTest helper running this check
-     * @param playerFactory makes the loader's test player holding the given stack in its main hand
+     * @param helper the GameTest helper running this test
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void playerExtractionDropsUnsupportedBars(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -138,8 +182,8 @@ public final class BarColumnChecks {
      * in-game: support an upper Bar with two lower Bars, then extract one lower support. The upper
      * Bar remains on the other.
      *
-     * @param helper the GameTest helper running this check
-     * @param playerFactory makes the loader's test player holding the given stack in its main hand
+     * @param helper the GameTest helper running this test
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void supportedNeighborSurvivesPlayerExtraction(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -188,7 +232,7 @@ public final class BarColumnChecks {
      * To reproduce in-game: fill a top-layer Bar below, then deposit into an overlapping bottom
      * position of the Bar block above. The cross-oriented overlap supports it.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void differentlyOrientedSeamUsesFootprintOverlap(GameTestHelper helper) {
         BarStackBE lower = placeBar(helper, ORIGIN);
@@ -196,7 +240,7 @@ public final class BarColumnChecks {
         Item barItem = firstBarItem();
         int lowerTop = 56;
         int upperBottom = firstSeamSupportedBy(0);
-        lower.getItems().insertItem(lowerTop, new ItemStack(barItem), false);
+        lower.getItems().insertItem(lowerTop, new ItemStack(barItem));
 
         check(
                 upper.depositAt(upperBottom, new ItemStack(barItem)),
@@ -209,12 +253,12 @@ public final class BarColumnChecks {
      * in-game: place a Bar in the farther position of a bottom-layer row and aim through the empty
      * nearer position. The new Bar occupies the nearer position rather than passing through it.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void depositTraceStopsAtLastEmptyBeforeOccupiedBar(GameTestHelper helper) {
         BarStackBE bars = placeBar(helper, ORIGIN);
         Item barItem = firstBarItem();
-        bars.getItems().insertItem(1, new ItemStack(barItem), false);
+        bars.getItems().insertItem(1, new ItemStack(barItem));
         BlockPos pos = bars.getBlockPos();
         double y = pos.getY() + 1.0 / 16.0;
         double z = pos.getZ() + 2.0 / 16.0;
@@ -230,14 +274,14 @@ public final class BarColumnChecks {
      * reproduce in-game: build supported Bars across a two-block seam and break the lower block.
      * The upper dependent Bars drop and its empty block disappears.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void breakingLowerBlockCollapsesDependentUpperBlock(GameTestHelper helper) {
         BarStackBE lower = placeBar(helper, ORIGIN);
         BarStackBE upper = placeBar(helper, ORIGIN.above());
         Item barItem = firstBarItem();
         int upperBottom = firstSeamSupportedBy(0);
-        lower.getItems().insertItem(56, new ItemStack(barItem), false);
+        lower.getItems().insertItem(56, new ItemStack(barItem));
         upper.depositAt(upperBottom, new ItemStack(barItem));
 
         helper.getLevel()
@@ -253,22 +297,40 @@ public final class BarColumnChecks {
 
     /**
      * Breaking a full Bar column drops all contents without spawning one entity per Bar. To
-     * reproduce in-game: fill a Bar block with one ingot type and break it. Every ingot is returned
-     * in consolidated dropped stacks.
+     * reproduce in-game: fill three stacked Bar blocks with one ingot type and break the bottom
+     * block. Every ingot is returned once in consolidated dropped stacks.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void breakingFullColumnConsolidatesDrops(GameTestHelper helper) {
+        breakFullColumnAndCheckDrops(helper);
+        helper.succeed();
+    }
+
+    private static void breakFullColumnAndCheckDrops(GameTestHelper helper) {
         BarStackBE lower = placeBar(helper, ORIGIN);
         BarStackBE upper = placeBar(helper, ORIGIN.above());
+        BarStackBE top = placeBar(helper, ORIGIN.above(2));
         Item barItem = firstBarItem();
         BlockPos lowerPos = lower.getBlockPos();
         BlockPos upperPos = upper.getBlockPos();
+        BlockPos topPos = top.getBlockPos();
 
         for (int slot = 0; slot < BarStackBE.SLOTS; slot++) {
             seedSlot(lower.getItems(), slot, new ItemStack(barItem));
             seedSlot(upper.getItems(), slot, new ItemStack(barItem));
+            seedSlot(top.getItems(), slot, new ItemStack(barItem));
         }
+
+        GameTestScaffold.checkStateUpdatesPreserveContents(helper, lower);
+        checkEquals(
+                64,
+                GameTestScaffold.count(upper.getItems(), barItem),
+                "State update collapsed the middle Bar block");
+        checkEquals(
+                64,
+                GameTestScaffold.count(top.getItems(), barItem),
+                "State update collapsed the top Bar block");
 
         helper.getLevel().setBlock(lowerPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 
@@ -278,20 +340,20 @@ public final class BarColumnChecks {
         check(
                 helper.getLevel().getBlockEntity(upperPos) == null,
                 "Collapsed upper Bar block remained");
+        check(helper.getLevel().getBlockEntity(topPos) == null, "Collapsed top Bar block remained");
 
         List<ItemEntity> drops =
-                droppedInColumn(helper, lowerPos, upperPos).stream()
+                droppedInColumn(helper, lowerPos, topPos).stream()
                         .filter(entity -> entity.getItem().is(barItem))
                         .toList();
-        checkEquals(2, drops.size(), "Consolidated item-entity count");
+        checkEquals(3, drops.size(), "Consolidated item-entity count");
         checkEquals(
-                128,
+                192,
                 drops.stream().mapToInt(entity -> entity.getItem().getCount()).sum(),
                 "Consolidated item count");
         check(
                 drops.stream().allMatch(entity -> entity.getItem().getCount() == 64),
                 "A full block's bars were not packed into one full stack");
-        helper.succeed();
     }
 
     /**
@@ -299,8 +361,8 @@ public final class BarColumnChecks {
      * in-game: build a dense supported Bar column spanning two blocks and remove its lowest
      * support. All unsupported Bars are returned in consolidated item entities.
      *
-     * @param helper the GameTest helper running this check
-     * @param playerFactory makes the loader's test player holding the given stack in its main hand
+     * @param helper the GameTest helper running this test
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void playerCascadeConsolidatesAcrossBlocks(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -357,8 +419,8 @@ public final class BarColumnChecks {
      * build a supported Bar chain from otherwise identical items carrying distinct components, then
      * remove the support. Each component identity remains a separate drop.
      *
-     * @param helper the GameTest helper running this check
-     * @param playerFactory makes the loader's test player holding the given stack in its main hand
+     * @param helper the GameTest helper running this test
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void collapseDoesNotMergeDifferentComponents(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -403,7 +465,7 @@ public final class BarColumnChecks {
      * <p>To reproduce in-game: compare an empty Bar column, the same column with one Bar, and a
      * full column. Their comparator outputs are 0, at least 1, and 15 respectively.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void comparatorReservesZeroForAnEmptyColumn(GameTestHelper helper) {
         BarStackBE bars = placeBar(helper, ORIGIN);
@@ -411,11 +473,11 @@ public final class BarColumnChecks {
 
         checkEquals(0, signalAt(helper, ORIGIN), "Empty column signal");
 
-        bars.getItems().insertItem(0, new ItemStack(barItem, 1), false);
+        bars.getItems().insertItem(0, new ItemStack(barItem, 1));
         checkEquals(1, signalAt(helper, ORIGIN), "Signal for a single bar in a whole column");
 
         for (int slot = 0; slot < BarStackBE.SLOTS; slot++) {
-            bars.getItems().insertItem(slot, new ItemStack(barItem, 1), false);
+            bars.getItems().insertItem(slot, new ItemStack(barItem, 1));
         }
         checkEquals(15, signalAt(helper, ORIGIN), "Full column signal");
         helper.succeed();
@@ -426,14 +488,14 @@ public final class BarColumnChecks {
      * two-block column with one block full and the other empty, then place comparators against
      * both. Their outputs match.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
         BarStackBE lower = placeBar(helper, ORIGIN);
         placeBar(helper, ORIGIN.above());
         Item barItem = firstBarItem();
         for (int slot = 0; slot < BarStackBE.SLOTS; slot++) {
-            lower.getItems().insertItem(slot, new ItemStack(barItem, 1), false);
+            lower.getItems().insertItem(slot, new ItemStack(barItem, 1));
         }
 
         // Half the column's positions are occupied, and both blocks report that rather than their
@@ -450,14 +512,14 @@ public final class BarColumnChecks {
      * <p>To reproduce in-game: fill the lower half of a two-block Bar column, read its comparator,
      * then remove the empty upper block. The lower block's output rises from half full to full.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
         BarStackBE lower = placeBar(helper, ORIGIN);
         placeBar(helper, ORIGIN.above());
         Item barItem = firstBarItem();
         for (int slot = 0; slot < BarStackBE.SLOTS; slot++) {
-            lower.getItems().insertItem(slot, new ItemStack(barItem, 1), false);
+            lower.getItems().insertItem(slot, new ItemStack(barItem, 1));
         }
         checkEquals(8, signalAt(helper, ORIGIN), "Signal before the block was lost");
 
@@ -468,13 +530,13 @@ public final class BarColumnChecks {
     }
 
     /**
-     * The lowest Bar position in {@code [from, to)} that a single bar at {@code lowerIndex} would
-     * ground, failing the check when there is none.
+     * The first bar position in {@code from} up to {@code to} that is supported when only {@code
+     * lowerIndex} is occupied; fails with an {@link AssertionError} when there is none.
      *
-     * @param lowerIndex the column position of the only occupied bar
-     * @param from the first candidate position, inclusive
-     * @param to the last candidate position, exclusive
-     * @return the first grounded candidate position
+     * @param lowerIndex the only occupied bar position
+     * @param from the first position to consider
+     * @param to the position after the last one to consider
+     * @return the lowest supported position in that range
      */
     public static int firstSupportedBy(int lowerIndex, int from, int to) {
         int[] supported = supportedBy(lowerIndex, from, to);
@@ -485,13 +547,14 @@ public final class BarColumnChecks {
     }
 
     /**
-     * Every Bar position in {@code [from, to)} that a single bar at {@code lowerIndex} would
-     * ground, by {@link BarCubeIdx#isGroundedIn}.
+     * The bar positions in {@code from} up to {@code to} that are supported when only {@code
+     * lowerIndex} is occupied and no Bar Stack lies below, so every bottom-layer position counts as
+     * supported.
      *
-     * @param lowerIndex the column position of the only occupied bar
-     * @param from the first candidate position, inclusive
-     * @param to the last candidate position, exclusive
-     * @return the grounded candidate positions in ascending order; empty when none
+     * @param lowerIndex the only occupied bar position
+     * @param from the first position to consider
+     * @param to the position after the last one to consider
+     * @return the supported positions in ascending order; empty when there are none
      */
     public static int[] supportedBy(int lowerIndex, int from, int to) {
         boolean[] occupancy = new boolean[64];
@@ -499,7 +562,7 @@ public final class BarColumnChecks {
         int[] supported = new int[to - from];
         int count = 0;
         for (int index = from; index < to; index++) {
-            if (BarCubeIdx.isGroundedIn(occupancy, index, null)) {
+            if (BarCubeIdx.isGrounded(index, slot -> occupancy[slot], null)) {
                 supported[count++] = index;
             }
         }
@@ -507,11 +570,13 @@ public final class BarColumnChecks {
     }
 
     /**
-     * The lowest bottom-layer Bar position of an upper block that a single bar at {@code seamIndex}
-     * in the top layer of the block below supports across the seam, failing the check when none is.
+     * The first bottom-layer bar position supported across the block boundary when only {@code
+     * seamIndex} of the top layer below is occupied; fails with an {@link AssertionError} when
+     * there is none.
      *
-     * @param seamIndex the occupied top-layer position below the seam, 0 to 7
-     * @return the first supported bottom-layer position, 0 to 7
+     * @param seamIndex the occupied position within the top layer of the Bar Stack below, from 0 to
+     *     7
+     * @return the lowest supported bottom-layer position
      */
     public static int firstSeamSupportedBy(int seamIndex) {
         boolean[] seam = new boolean[8];

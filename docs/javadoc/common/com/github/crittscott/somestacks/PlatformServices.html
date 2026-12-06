@@ -192,7 +192,7 @@ loadScripts(document, 'script');</script>
  or world logic can run.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>implementation</code> - the selected loader's services</dd>
+<dd><code>implementation</code> - the loader's backend supplying every service</dd>
 </dl>
 </section>
 </li>
@@ -204,8 +204,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Sends one config packet to every connected player as a single broadcast.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>server</code> - the running server whose players receive it</dd>
-<dd><code>packet</code> - the config chunk to send</dd>
+<dd><code>server</code> - the running server whose players receive the packet</dd>
+<dd><code>packet</code> - the config snapshot to send</dd>
 </dl>
 </section>
 </li>
@@ -224,10 +224,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="modConfigFolder()">
 <h3>modConfigFolder</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name">modConfigFolder</span>()</div>
-<div class="block">This mod's directory beneath the game's config directory. The directory may not exist.</div>
+<div class="block">This mod's directory beneath the game's config directory.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the config directory resolved against <a href="SomeStacksCommon.html#MODID"><code>SomeStacksCommon.MODID</code></a></dd>
+<dd>the config directory's <code>somestacks</code> subdirectory path, which may not exist yet</dd>
 </dl>
 </section>
 </li>
@@ -239,7 +239,7 @@ loadScripts(document, 'script');</script>
  protection mods the edit authority queries directly. Call once, last in the entry point.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>loader</code> - the loader's display name for the log line</dd>
+<dd><code>loader</code> - the loader name written in the log line</dd>
 </dl>
 </section>
 </li>
@@ -252,7 +252,7 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>namespace</code> - the mod id to look up</dd>
 <dt>Returns:</dt>
-<dd>the mod's version string, or <code>"unknown"</code></dd>
+<dd>the mod's version string, or <code>"unknown"</code> when no such mod is loaded</dd>
 </dl>
 </section>
 </li>
@@ -264,8 +264,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Sends one config packet to one player.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>player</code> - the player to receive it</dd>
-<dd><code>packet</code> - the config chunk to send</dd>
+<dd><code>player</code> - the connected player to receive the packet</dd>
+<dd><code>packet</code> - the config snapshot to send</dd>
 </dl>
 </section>
 </li>
@@ -276,7 +276,7 @@ loadScripts(document, 'script');</script>
 <div class="block">The installed loader's world-edit authority.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the edit authority the backend supplies</dd>
+<dd>the edit authority supplied by the installed backend</dd>
 </dl>
 </section>
 </li>

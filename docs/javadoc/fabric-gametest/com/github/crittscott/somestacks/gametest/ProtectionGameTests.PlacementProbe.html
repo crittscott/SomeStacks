@@ -91,11 +91,11 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <dl class="notes">
 <dt>Record Components:</dt>
-<dd><code><span id="param-result">result</span></code> - the answer to give; <code>PASS</code> allows, anything else denies</dd>
-<dd><code><span id="param-invoked">invoked</span></code> - set when the protection provider consulted this probe</dd>
-<dd><code><span id="param-sawAir">sawAir</span></code> - set to whether the position was air when the provider consulted it</dd>
-<dd><code><span id="param-actor">actor</span></code> - set to the player the provider was given, or null when it was given none</dd>
-<dd><code><span id="param-syntheticClick">syntheticClick</span></code> - set when a block-use callback fired at the position</dd>
+<dd><code><span id="param-result">result</span></code> - <code>PASS</code> to allow the query; any other value denies it</dd>
+<dd><code><span id="param-invoked">invoked</span></code> - set when <a href="ProtectionGameTests.html#consult(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.entity.player.Player)"><code>ProtectionGameTests.consult(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.entity.player.Player)</code></a> ran for the target</dd>
+<dd><code><span id="param-sawAir">sawAir</span></code> - set to whether the target was air when <a href="ProtectionGameTests.html#consult(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.entity.player.Player)"><code>ProtectionGameTests.consult(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.entity.player.Player)</code></a> ran</dd>
+<dd><code><span id="param-actor">actor</span></code> - the player the last query was for, or null when it had none</dd>
+<dd><code><span id="param-syntheticClick">syntheticClick</span></code> - set when a <code>UseBlockCallback</code> fired at the target</dd>
 </dl>
 <dl class="notes">
 <dt>Enclosing class:</dt>
@@ -104,8 +104,8 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">static record </span><span class="element-name type-name-label">ProtectionGameTests.PlacementProbe</span>(net.minecraft.world.InteractionResult&nbsp;result, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicBoolean.html" title="class or interface in java.util.concurrent.atomic" class="external-link">AtomicBoolean</a>&nbsp;invoked, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicBoolean.html" title="class or interface in java.util.concurrent.atomic" class="external-link">AtomicBoolean</a>&nbsp;sawAir, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicReference.html" title="class or interface in java.util.concurrent.atomic" class="external-link">AtomicReference</a>&lt;net.minecraft.world.entity.player.Player&gt;&nbsp;actor, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicBoolean.html" title="class or interface in java.util.concurrent.atomic" class="external-link">AtomicBoolean</a>&nbsp;syntheticClick)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
-<div class="block">A test's scripted answer to placement and block-use queries at one position, and what those
- queries recorded when they ran.</div>
+<div class="block">What a protection query and the block-use callback observed at one target, and the answer
+ <a href="ProtectionGameTests.html#consult(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.entity.player.Player)"><code>ProtectionGameTests.consult(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.entity.player.Player)</code></a> gives there.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">

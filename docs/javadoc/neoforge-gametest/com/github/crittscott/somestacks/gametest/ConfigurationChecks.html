@@ -90,8 +90,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ConfigurationChecks</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Loader-neutral parsing and policy checks for the render JSON and server TOML configuration
- surfaces.</div>
+<div class="block">Loader-neutral render-override parsing and server-policy checks, run against any config backend.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -143,12 +142,6 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Server commands enforce permissions and save list edits immediately.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#serverConfigLoadsBoundsAndLists(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">serverConfigLoadsBoundsAndLists</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Server policy loads independent fields, clamps numeric bounds, normalizes deny lists, and
- validates TOML policy fields independently.</div>
-</div>
 </div>
 </div>
 </div>
@@ -176,7 +169,7 @@ loadScripts(document, 'script');</script>
  rather than a player-visible action.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -189,22 +182,7 @@ loadScripts(document, 'script');</script>
  boundary.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="serverConfigLoadsBoundsAndLists(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>serverConfigLoadsBoundsAndLists</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">serverConfigLoadsBoundsAndLists</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">Server policy loads independent fields, clamps numeric bounds, normalizes deny lists, and
- validates TOML policy fields independently. To reproduce in-game on Fabric: edit the world's
- <code>somestacks-server.toml</code>, run <code>/ss reload</code>, and verify the height limits, enabled
- stack modes, denied deposits, gallery pacing, and Bar/Singles admission follow each valid
- field while malformed fields revert independently to defaults.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>
@@ -220,8 +198,8 @@ loadScripts(document, 'script');</script>
  still be removed.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
 </dl>
 </section>
 </li>
@@ -235,8 +213,8 @@ loadScripts(document, 'script');</script>
  player growth, and automation growth. No second block appears and every held item remains.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
 </dl>
 </section>
 </li>
@@ -246,12 +224,14 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">serverCommandsEnforcePermissionsAndPersistEdits</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
 <div class="block">Server commands enforce permissions and save list edits immediately. To reproduce in-game:
- try the administrative list commands without permission, then as an operator, and inspect
- <code>somestacks-server.toml</code>. Only the operator edits succeed and they are already on disk.</div>
+ try the administrative list commands without permission, then as an operator, and run <code>
+ /ss reload</code>. Only the operator edits succeed, and they are already in the loader's server
+ config file, so the reload keeps them. Enable galleries and change their required permission
+ while connected: command availability updates without reconnecting.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the loader's test player holding the given stack in its main hand</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
 </dl>
 </section>
 </li>
@@ -264,7 +244,7 @@ loadScripts(document, 'script');</script>
  rule.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </section>
 </li>

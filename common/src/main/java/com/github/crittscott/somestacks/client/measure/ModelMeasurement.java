@@ -1,9 +1,11 @@
 package com.github.crittscott.somestacks.client.measure;
 
+import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.github.crittscott.somestacks.client.CubeRenderHelper;
 import com.github.crittscott.somestacks.client.ItemCapture;
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
@@ -19,7 +21,7 @@ public final class ModelMeasurement {
     private ModelMeasurement() {}
 
     /**
-     * What a measurement found about an item's drawn geometry.
+     * One measurement's outcome.
      *
      * @param gui3d the resolved item model's own dimensionality signal
      * @param flatProjectionAvailable whether the shared 2-D renderer can draw the geometry that
@@ -37,7 +39,7 @@ public final class ModelMeasurement {
      * Measures as the {@code 3d} path draws: the FIXED display context.
      *
      * @param stack the stack to measure
-     * @return what the measurement found, with a failure reason when no usable bounds were found
+     * @return the measured bounds, or the reason none could be measured
      */
     public static Result measure(ItemStack stack) {
         return measure(stack, ItemDisplayContext.FIXED, false);
@@ -48,7 +50,7 @@ public final class ModelMeasurement {
      * counter-rotation that path applies, so the fit accounts for the tilted presentation.
      *
      * @param stack the stack to measure
-     * @return what the measurement found, with a failure reason when no usable bounds were found
+     * @return the measured bounds, or the reason none could be measured
      */
     public static Result measureGui(ItemStack stack) {
         return measure(stack, ItemDisplayContext.GUI, true);
@@ -74,6 +76,14 @@ public final class ModelMeasurement {
             boolean flat = !capture.hasVertexGeometry() && !capture.quads().isEmpty();
             return new Result(capture.gui3d(), flat, bounds, null);
         } catch (Exception e) {
+            // The caller caches the result per item until the next resource reload, so this is
+            // logged once per item and context in each reload cycle.
+            SomeStacksCommon.LOGGER.warn(
+                    "Could not measure {} in the {} context; falling back to {}",
+                    BuiltInRegistries.ITEM.getKey(stack.getItem()),
+                    context.getSerializedName(),
+                    counterRotate ? "the 3d measurement" : "the default 3-D profile",
+                    e);
             return new Result(true, false, null, "measurement threw: " + e);
         }
     }

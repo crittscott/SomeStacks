@@ -78,7 +78,7 @@ public final class TomlPolicyFile {
     /**
      * Writes documented defaults when the file is absent, so an admin finds every field explained.
      *
-     * @param defaults the policy to write when the file is absent
+     * @param defaults the policy written into a new file
      * @return whether the file was absent
      */
     public boolean createIfMissing(Settings defaults) {
@@ -109,11 +109,12 @@ public final class TomlPolicyFile {
     }
 
     /**
-     * Reads the policy. A missing file is created with defaults; a syntax error uses the complete
-     * default policy. A malformed field uses its default and an out-of-range number is clamped.
+     * A missing file is created with defaults; a syntax error uses the complete default policy.
+     * Malformed fields use their defaults and out-of-range numbers are clamped to their bounds.
      *
-     * @param defaults the policy used for a missing file, a syntax error, or a malformed field
-     * @return the policy read, with defaults filled in
+     * @param defaults the policy used for a missing file, an unreadable file, or a malformed field
+     * @return the policy read from the file, or {@code defaults} when the file was missing or could
+     *     not be read
      */
     public Settings read(Settings defaults) {
         if (createIfMissing(defaults)) return defaults;
@@ -161,11 +162,11 @@ public final class TomlPolicyFile {
     }
 
     /**
-     * Writes every field with its explanation and, for bounded numbers, its range. Creates missing
-     * parent directories.
+     * Writes every field with its explanation and, for bounded numbers, its range. Missing parent
+     * directories are created.
      *
      * @param settings the policy to write
-     * @return true when the file was written, false when writing failed
+     * @return true when the file was written; false when writing failed, which is logged
      */
     public boolean write(Settings settings) {
         try {

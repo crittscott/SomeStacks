@@ -122,15 +122,15 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#BAR_STACK" class="member-name-link">BAR_STACK</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The Bar Stack, which accepts items in the <code>somestacks:ingots</code> item tag.</div>
+<div class="block">The Bar Stack, which holds bars in alternating layers.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#SINGLES_STACK" class="member-name-link">SINGLES_STACK</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">The Singles Stack, which holds one item per cell and accepts what Bar does not.</div>
+<div class="block">The Singles Stack, which holds one item per cell in a cubic grid.</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#STORAGE_STACK" class="member-name-link">STORAGE_STACK</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The Storage Stack, which accepts any item from a namespace the server has not disabled.</div>
+<div class="block">The Storage Stack, which holds item stacks as bulk storage.</div>
 </div>
 </div>
 </section>
@@ -222,21 +222,21 @@ the order they are declared.</div>
 <section class="detail" id="STORAGE_STACK">
 <h3>STORAGE_STACK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a></span>&nbsp;<span class="element-name">STORAGE_STACK</span></div>
-<div class="block">The Storage Stack, which accepts any item from a namespace the server has not disabled.</div>
+<div class="block">The Storage Stack, which holds item stacks as bulk storage.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="SINGLES_STACK">
 <h3>SINGLES_STACK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a></span>&nbsp;<span class="element-name">SINGLES_STACK</span></div>
-<div class="block">The Singles Stack, which holds one item per cell and accepts what Bar does not.</div>
+<div class="block">The Singles Stack, which holds one item per cell in a cubic grid.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="BAR_STACK">
 <h3>BAR_STACK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a></span>&nbsp;<span class="element-name">BAR_STACK</span></div>
-<div class="block">The Bar Stack, which accepts items in the <code>somestacks:ingots</code> item tag.</div>
+<div class="block">The Bar Stack, which holds bars in alternating layers.</div>
 </section>
 </li>
 </ul>
@@ -286,9 +286,9 @@ not permitted.)</div>
 <div class="block">The type whose block this is, or null when it names none of the three.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>block</code> - the block to identify</dd>
+<dd><code>block</code> - the block to classify</dd>
 <dt>Returns:</dt>
-<dd>the stack type registered for <code>block</code>, or null when it is not a stack block</dd>
+<dd>the block's stack type, or null when <code>block</code> is not a stack block</dd>
 </dl>
 </section>
 </li>
@@ -300,9 +300,9 @@ not permitted.)</div>
  as <code>admits</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>stack</code> - the item stack offered as a deposit</dd>
+<dd><code>stack</code> - the item stack offered for deposit</dd>
 <dt>Returns:</dt>
-<dd>true when a block of this type would accept <code>stack</code></dd>
+<dd>true when this type accepts the stack</dd>
 </dl>
 </section>
 </li>
@@ -344,12 +344,11 @@ not permitted.)</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>level</code> - the level the block would be placed in</dd>
-<dd><code>pos</code> - the position the new block would occupy</dd>
-<dd><code>state</code> - the block state the new block would be placed with</dd>
-<dd><code>ray</code> - the player's view ray that picks the first deposit's cell</dd>
+<dd><code>pos</code> - the position of the new block</dd>
+<dd><code>state</code> - the block state the new block would have</dd>
+<dd><code>ray</code> - the player's view ray, which picks the cell of the first deposit</dd>
 <dt>Returns:</dt>
-<dd>the new block's collision shape after its first deposit, or null when no supported
-     cell is available</dd>
+<dd>the shape after the first deposit, or null when no supported cell is targeted</dd>
 </dl>
 </section>
 </li>
@@ -360,7 +359,7 @@ not permitted.)</div>
 <div class="block">The registered block of this type.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>this type's stack block</dd>
+<dd>this type's block</dd>
 </dl>
 </section>
 </li>
@@ -369,10 +368,10 @@ not permitted.)</div>
 <h3>isEnabled</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isEnabled</span>()</div>
 <div class="block">Whether the server policy enables this type. Server-side only; the client's copy is <code>
- StackState</code>.</div>
+ ClientServerSettings</code>.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>true when the server config allows blocks of this type to be placed or grown</dd>
+<dd>true when the server config enables this type's block</dd>
 </dl>
 </section>
 </li>

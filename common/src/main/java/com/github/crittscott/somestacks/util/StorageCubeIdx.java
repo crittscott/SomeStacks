@@ -16,7 +16,7 @@ public final class StorageCubeIdx {
     /** Cell width in model pixels, shared by targeting and rendering. */
     public static final double CELL_PIXELS = 4.5;
 
-    /** The 3 x 3 x 3 cell grid: 4.5-pixel cells starting at pixels 1, 6, and 11 on each axis. */
+    /** The block's 3 x 3 x 3 cell grid, with cells starting at 1, 6, and 11 model pixels. */
     public static final CubeGrid GRID = new CubeGrid(3, CELL_PIXELS, 1, 6, 11);
 
     /** Cells along one axis of the grid. */

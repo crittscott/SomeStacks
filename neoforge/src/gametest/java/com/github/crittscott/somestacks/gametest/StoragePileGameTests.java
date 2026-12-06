@@ -1,6 +1,6 @@
 package com.github.crittscott.somestacks.gametest;
 
-import com.github.crittscott.somestacks.SomeStacksNeoForge;
+import com.github.crittscott.somestacks.SomeStacksCommon;
 
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -12,7 +12,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * when a pile fills, capability insertion addressing the specified slot, obstruction refusing
  * growth, and settling consolidating, packing, and sorting.
  */
-@GameTestHolder(SomeStacksNeoForge.MODID)
+@GameTestHolder(SomeStacksCommon.MODID)
 @PrefixGameTestTemplate(false)
 public final class StoragePileGameTests {
     private StoragePileGameTests() {}
@@ -20,7 +20,7 @@ public final class StoragePileGameTests {
     /**
      * See {@link StoragePileChecks#depositFillsCompatiblePartialBeforeEmptySlot}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void depositFillsCompatiblePartialBeforeEmptySlot(GameTestHelper helper) {
@@ -30,7 +30,7 @@ public final class StoragePileGameTests {
     /**
      * See {@link StoragePileChecks#fullPileGrowsByOneBlock}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void fullPileGrowsByOneBlock(GameTestHelper helper) {
@@ -40,7 +40,7 @@ public final class StoragePileGameTests {
     /**
      * See {@link AutomationChecks#storageInsertionAnswersForTheSlotItIsGiven}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 20)
     public static void capabilityInsertionAnswersForTheSlotItIsGiven(GameTestHelper helper) {
@@ -51,7 +51,7 @@ public final class StoragePileGameTests {
     /**
      * See {@link AutomationChecks#storageObstructionPreventsGrowthAndSimulationReportsNoRoom}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void obstructionPreventsGrowthAndSimulationReportsNoRoom(GameTestHelper helper) {
@@ -62,7 +62,7 @@ public final class StoragePileGameTests {
     /**
      * See {@link StoragePileChecks#settleConsolidatesExactIdentityAndPacksDown}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void settleConsolidatesExactIdentityAndPacksDown(GameTestHelper helper) {
@@ -72,7 +72,7 @@ public final class StoragePileGameTests {
     /**
      * See {@link StoragePileChecks#settleWritesOnlyChangedCellsWithFreshStacks}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void settleWritesOnlyChangedCellsWithFreshStacks(GameTestHelper helper) {
@@ -82,7 +82,7 @@ public final class StoragePileGameTests {
     /**
      * See {@link StoragePileChecks#storedLightIsPerOccupiedSlotAndCapped}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 20)
     public static void storedLightIsPerOccupiedSlotAndCapped(GameTestHelper helper) {
@@ -92,7 +92,7 @@ public final class StoragePileGameTests {
     /**
      * See {@link StoragePileChecks#extractionSettlesOnScheduledBlockTick}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 20)
     public static void extractionSettlesOnScheduledBlockTick(GameTestHelper helper) {
@@ -103,7 +103,7 @@ public final class StoragePileGameTests {
     /**
      * See {@link StoragePileChecks#emptyTemporaryPileDisappearsButPermanentPileRemains}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void emptyTemporaryPileDisappearsButPermanentPileRemains(GameTestHelper helper) {
@@ -113,7 +113,7 @@ public final class StoragePileGameTests {
     /**
      * See {@link AutomationChecks#storageFromEveryBlockAddressesTheSamePile}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void capabilityFromEveryBlockAddressesTheSamePile(GameTestHelper helper) {
@@ -124,7 +124,7 @@ public final class StoragePileGameTests {
     /**
      * See {@link StoragePileChecks#comparatorReadsTheWholePileFromEveryBlock}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void comparatorReadsTheWholePileFromEveryBlock(GameTestHelper helper) {
@@ -134,7 +134,7 @@ public final class StoragePileGameTests {
     /**
      * See {@link StoragePileChecks#ordinaryPlacementBelowPermanentPileRepairsDerivedState}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 20)
     public static void ordinaryPlacementBelowPermanentPileRepairsDerivedState(
@@ -145,7 +145,7 @@ public final class StoragePileGameTests {
     /**
      * See {@link StoragePileChecks#breakingMiddleBlockDropsItsContentsAndSplitsThePile}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 20)
     public static void breakingMiddleBlockDropsItsContentsAndSplitsThePile(GameTestHelper helper) {
@@ -155,7 +155,7 @@ public final class StoragePileGameTests {
     /**
      * See {@link StoragePileChecks#comparatorReservesZeroForAnEmptyPile}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void comparatorReservesZeroForAnEmptyPile(GameTestHelper helper) {
@@ -165,10 +165,31 @@ public final class StoragePileGameTests {
     /**
      * See {@link StoragePileChecks#comparatorContributionLoadsAndTracksMutations}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void comparatorContributionLoadsAndTracksMutations(GameTestHelper helper) {
         StoragePileChecks.comparatorContributionLoadsAndTracksMutations(helper);
+    }
+
+    /**
+     * See {@link StoragePileChecks#storageCapAppliesToPlayersAutomationAndSettlement}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = GameTestSupport.TEMPLATE)
+    public static void storageCapAppliesToPlayersAutomationAndSettlement(GameTestHelper helper) {
+        StoragePileChecks.storageCapAppliesToPlayersAutomationAndSettlement(
+                helper, GameTestSupport::automation);
+    }
+
+    /**
+     * See {@link StoragePileChecks#storageDiskMigrationPreservesOverCapContents}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = GameTestSupport.TEMPLATE)
+    public static void storageDiskMigrationPreservesOverCapContents(GameTestHelper helper) {
+        StoragePileChecks.storageDiskMigrationPreservesOverCapContents(helper);
     }
 }

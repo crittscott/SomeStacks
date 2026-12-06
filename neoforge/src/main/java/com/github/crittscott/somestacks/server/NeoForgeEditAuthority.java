@@ -50,7 +50,7 @@ public final class NeoForgeEditAuthority implements EditAuthority {
 
     private boolean placing;
 
-    /** Creates the authority; automation uses each level's NeoForge fake player. */
+    /** Creates the authority. */
     public NeoForgeEditAuthority() {}
 
     /**

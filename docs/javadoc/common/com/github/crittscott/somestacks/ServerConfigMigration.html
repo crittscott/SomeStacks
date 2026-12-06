@@ -150,7 +150,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Converts the world policy before the loader selects its TOML override.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>server</code> - the server whose world is starting</dd>
+<dd><code>server</code> - the server whose world directory holds the policy</dd>
 <dt>Returns:</dt>
 <dd>the world's TOML override path, which may not exist</dd>
 <dt>Throws:</dt>
@@ -164,14 +164,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">convertJson</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;json,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;toml,
  <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;defaults)</span></div>
-<div class="block">Converts the JSON and keeps it as an archive; an existing TOML file is authoritative. Does
- nothing when <code>toml</code> exists or <code>json</code> does not. A JSON file that cannot be read or
- converted is left in place.</div>
+<div class="block">Converts the JSON and keeps it as an archive; an existing TOML file is authoritative. A JSON
+ file that cannot be read is left in place with a warning.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>json</code> - the world's JSON policy file</dd>
-<dd><code>toml</code> - the TOML file to write</dd>
-<dd><code>defaults</code> - the values used for fields the JSON omits or holds malformed</dd>
+<dd><code>json</code> - the JSON policy file to convert</dd>
+<dd><code>toml</code> - the TOML policy file to write; when it already exists nothing is converted</dd>
+<dd><code>defaults</code> - the values used for fields the JSON lacks or holds malformed</dd>
 </dl>
 </section>
 </li>
@@ -184,7 +183,7 @@ loadScripts(document, 'script');</script>
  would have converted on a loader whose native config does not call it.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>server</code> - the server whose world policy directory is inspected</dd>
+<dd><code>server</code> - the server whose world directory holds the policy</dd>
 </dl>
 </section>
 </li>

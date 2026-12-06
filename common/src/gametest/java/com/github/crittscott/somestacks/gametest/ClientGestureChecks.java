@@ -9,14 +9,11 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeSi
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeStorage;
 
 import com.github.crittscott.somestacks.client.ClientGestures;
-import com.github.crittscott.somestacks.client.ClientRenderPacketSink;
-import com.github.crittscott.somestacks.client.ClientRenderToolState;
-import com.github.crittscott.somestacks.client.StackState;
-import com.github.crittscott.somestacks.client.interaction.InteractionContext;
-import com.github.crittscott.somestacks.client.interaction.InteractionRuleRegistry;
+import com.github.crittscott.somestacks.client.ClientServerSettings;
 import com.github.crittscott.somestacks.network.ConfigSyncPkt;
 import com.github.crittscott.somestacks.network.GestureStatePkt;
 import com.github.crittscott.somestacks.util.BlockType;
+import com.github.crittscott.somestacks.util.StackGesture;
 import com.github.crittscott.somestacks.util.StackMode;
 
 import net.minecraft.core.BlockPos;
@@ -27,12 +24,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -51,7 +47,7 @@ public final class ClientGestureChecks {
             boolean shift,
             boolean modifier,
             StackMode mode,
-            boolean claimed) {}
+            boolean consumed) {}
 
     /**
      * Only main-hand clicks that name a gesture are consumed. To reproduce in-game: try plain
@@ -59,8 +55,8 @@ public final class ClientGestureChecks {
      * type, then repeat with an off-hand item and on an ordinary block. Unclaimed clicks retain
      * ordinary use. Toggle Permanent reserves modified clicks against deposit and placement.
      *
-     * @param helper the GameTest helper running this check
-     * @param playerFactory makes the loader's test player holding the given stack in its main hand
+     * @param helper the GameTest helper running this test
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void blockRulesRespectPrecedenceAndHands(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -68,7 +64,7 @@ public final class ClientGestureChecks {
         var singles = placeSingles(helper, ORIGIN.east(3));
         var bars = placeBar(helper, ORIGIN.east(6));
         BlockPos ordinary = helper.absolutePos(ORIGIN.south(3));
-        helper.getLevel().setBlock(ordinary, Blocks.STONE.defaultBlockState(), 3);
+        helper.getLevel().setBlock(ordinary, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         BlockPos[] targets = {
             storage.getBlockPos(), singles.getBlockPos(), bars.getBlockPos(), ordinary
         };
@@ -123,27 +119,32 @@ public final class ClientGestureChecks {
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(click.held()));
                 player.setShiftKeyDown(click.shift());
                 for (InteractionHand hand : InteractionHand.values()) {
-                    InteractionContext ctx =
-                            InteractionContext.forBlockClick(
-                                    player,
-                                    helper.getLevel(),
-                                    hand,
-                                    targets[click.target()],
+                    StackGesture gesture =
+                            StackGesture.classify(
+                                    BlockType.of(
+                                            helper.getLevel()
+                                                    .getBlockState(targets[click.target()])
+                                                    .getBlock()),
                                     click.mode(),
-                                    click.modifier());
-                    InteractionRuleRegistry.processBlockRules(ctx);
+                                    click.modifier(),
+                                    click.shift(),
+                                    player.getMainHandItem(),
+                                    true,
+                                    hand);
+                    boolean expected = hand == InteractionHand.MAIN_HAND && click.consumed();
                     checkEquals(
-                            hand == InteractionHand.MAIN_HAND && click.claimed(),
-                            ctx.shouldCancel(),
+                            expected,
+                            gesture.consumesLocalUse(player.getMainHandItem()),
                             "Cancellation for " + click + " / " + hand);
                 }
             }
-            // A modified click toward a neighboring stack is consumed like any other; the server
-            // decides between that deposit and placement.
-            placeSingles(helper, ORIGIN.south(3).north());
+            // Both clicked and adjacent destinations consume the same client gesture.
+            placeSingles(helper, ORIGIN.north());
             player.setShiftKeyDown(false);
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.APPLE));
-            assertModifiedClickConsumed(player, ordinary);
+            assertConsumed(player, storage.getBlockPos());
+            placeSingles(helper, ORIGIN.south(3).north());
+            assertConsumed(player, ordinary);
         } finally {
             player.setShiftKeyDown(originalShift);
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -158,8 +159,8 @@ public final class ClientGestureChecks {
      * in-game: modifier-click the top face of each stack type while holding an eligible item, with
      * its cells empty and then full. The held item is never used against the block.
      *
-     * @param helper the GameTest helper running this check
-     * @param playerFactory makes the loader's test player holding the given stack in its main hand
+     * @param helper the GameTest helper running this test
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void topFaceModifiedClicksAreConsumed(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -173,15 +174,14 @@ public final class ClientGestureChecks {
             for (var be : List.of(storage, singles, bars)) {
                 // Identity picks the bars fixture entity out of the three being walked.
                 @SuppressWarnings("ReferenceEquality")
-                Item item = be == bars ? firstBarItem() : Items.APPLE;
+                boolean isBars = be == bars;
+                Item item = isBars ? firstBarItem() : Items.APPLE;
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
-                assertModifiedClickConsumed(player, be.getBlockPos());
+                assertConsumed(player, be.getBlockPos());
                 be.getItems().setStackInSlot(0, new ItemStack(item));
-                assertModifiedClickConsumed(player, be.getBlockPos());
-                for (int slot = 0; slot < be.getItems().getSlots(); slot++) {
-                    be.getItems().setStackInSlot(slot, new ItemStack(item, be.slotLimit()));
-                }
-                assertModifiedClickConsumed(player, be.getBlockPos());
+                assertConsumed(player, be.getBlockPos());
+                GameTestScaffold.fill(be, item);
+                assertConsumed(player, be.getBlockPos());
             }
         } finally {
             player.setShiftKeyDown(originalShift);
@@ -190,17 +190,19 @@ public final class ClientGestureChecks {
         helper.succeed();
     }
 
-    private static void assertModifiedClickConsumed(ServerPlayer player, BlockPos pos) {
-        var ctx =
-                InteractionContext.forBlockClick(
-                        player,
-                        player.level(),
-                        InteractionHand.MAIN_HAND,
-                        pos,
+    private static void assertConsumed(ServerPlayer player, BlockPos pos) {
+        StackGesture gesture =
+                StackGesture.classify(
+                        BlockType.of(player.level().getBlockState(pos).getBlock()),
                         StackMode.STORAGE_STACK,
-                        true);
-        InteractionRuleRegistry.processBlockRules(ctx);
-        check(ctx.shouldCancel(), "Modified click at " + pos + " was not consumed");
+                        true,
+                        player.isShiftKeyDown(),
+                        player.getMainHandItem(),
+                        true,
+                        InteractionHand.MAIN_HAND);
+        check(
+                gesture.consumesLocalUse(player.getMainHandItem()),
+                "Modified click at " + pos + " was not consumed");
     }
 
     /**
@@ -211,17 +213,17 @@ public final class ClientGestureChecks {
      * skipped. Clicking a block must not cycle the mode. Then select Storage, have an operator
      * disable Storage and run /ss reload: the hotbar shows Singles mode.
      *
-     * @param helper the GameTest helper running this check
-     * @param playerFactory makes the loader's test player holding the given stack in its main hand
+     * @param helper the GameTest helper running this test
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
-    // The scope only restores gesture state and block-type flags on close; the body never reads it.
+    // The scope only restores gesture state and settings on close; the body never reads it.
     @SuppressWarnings("try")
     public static void airRulesAndDisabledModeCycling(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         ItemStack originalOffhand = player.getOffhandItem().copy();
-        List<String> originalGallery = ClientRenderToolState.genMods();
-        List<String> originalDenied = List.copyOf(ClientRenderToolState.disabledMods());
+        List<String> originalGallery = ClientServerSettings.genMods();
+        List<String> originalDenied = List.copyOf(ClientServerSettings.disabledMods());
         try (GestureStateScope scope = new GestureStateScope()) {
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.DIRT));
             for (boolean occupied : new boolean[] {false, true}) {
@@ -232,14 +234,21 @@ public final class ClientGestureChecks {
                     for (boolean modifier : new boolean[] {false, true}) {
                         for (InteractionHand hand : InteractionHand.values()) {
                             var before = ClientGestures.currentMode();
-                            var ctx =
-                                    InteractionContext.forAirClick(
-                                            player, hand, before, modifier, hittingBlock);
-                            InteractionRuleRegistry.processAirRules(ctx);
+                            var gesture =
+                                    hittingBlock
+                                            ? StackGesture.NONE
+                                            : ClientGestures.processClick(
+                                                    player, hand, null, false, modifier);
                             boolean claimed =
                                     hand == InteractionHand.MAIN_HAND && modifier && !hittingBlock;
                             checkEquals(
-                                    claimed && occupied, ctx.shouldCancel(), "Air cancellation");
+                                    claimed ? StackGesture.CYCLE_MODE : StackGesture.NONE,
+                                    gesture,
+                                    "Air intent");
+                            checkEquals(
+                                    claimed && occupied,
+                                    gesture.consumesLocalUse(player.getMainHandItem()),
+                                    "Air cancellation");
                             checkEquals(
                                     claimed,
                                     before != ClientGestures.currentMode(),
@@ -249,13 +258,14 @@ public final class ClientGestureChecks {
                 }
             }
             for (int mask = 0; mask < 8; mask++) {
-                for (BlockType type : BlockType.values()) StackState.setBlockEnabled(type, true);
+                for (BlockType type : BlockType.values())
+                    ClientServerSettings.setBlockEnabled(type, true);
                 selectMode(StackMode.STORAGE_STACK);
                 BlockType[] types = {
                     BlockType.STORAGE_STACK, BlockType.SINGLES_STACK, BlockType.BAR_STACK
                 };
                 for (int i = 0; i < types.length; i++)
-                    StackState.setBlockEnabled(types[i], (mask & (1 << i)) != 0);
+                    ClientServerSettings.setBlockEnabled(types[i], (mask & (1 << i)) != 0);
                 List<StackMode> expected = new ArrayList<>();
                 if ((mask & 2) != 0) expected.add(StackMode.SINGLES_STACK);
                 if ((mask & 4) != 0) expected.add(StackMode.BAR_STACK);
@@ -268,26 +278,23 @@ public final class ClientGestureChecks {
                 ClientGestures.cycleMode();
                 checkEquals(expected.get(0), ClientGestures.currentMode(), "Cycle wrap " + mask);
             }
-            for (BlockType type : BlockType.values()) StackState.setBlockEnabled(type, true);
+            for (BlockType type : BlockType.values())
+                ClientServerSettings.setBlockEnabled(type, true);
             selectMode(StackMode.STORAGE_STACK);
-            ClientRenderPacketSink.clear();
-            ClientRenderPacketSink.apply(
-                    new ConfigSyncPkt(1, true, true, false, true, true, 0, 0, List.of(), List.of()),
-                    null);
+            ClientServerSettings.apply(
+                    new ConfigSyncPkt(false, true, true, List.of(), List.of()), null);
             checkEquals(
                     StackMode.SINGLES_STACK,
                     ClientGestures.currentMode(),
                     "Published policy kept a disabled mode");
-            ClientRenderPacketSink.apply(
-                    new ConfigSyncPkt(2, true, true, true, true, true, 0, 0, List.of(), List.of()),
-                    null);
+            ClientServerSettings.apply(
+                    new ConfigSyncPkt(true, true, true, List.of(), List.of()), null);
             checkEquals(
                     StackMode.SINGLES_STACK,
                     ClientGestures.currentMode(),
                     "Published policy changed an enabled mode");
         } finally {
-            ClientRenderPacketSink.clear();
-            ClientRenderToolState.replace(originalGallery, originalDenied);
+            ClientServerSettings.replace(originalGallery, originalDenied);
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             player.setItemInHand(InteractionHand.OFF_HAND, originalOffhand);
         }
@@ -300,7 +307,7 @@ public final class ClientGestureChecks {
      * same mode again. The server interprets the first new click correctly. Packet suppression
      * itself requires observing the sender, as this test does.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void gestureSyncSendsChangesAndResets(GameTestHelper helper) {
         try (GestureStateScope scope = new GestureStateScope()) {
@@ -342,22 +349,28 @@ public final class ClientGestureChecks {
         private final List<CustomPacketPayload> sent = new ArrayList<>();
         @Nullable private final Consumer<CustomPacketPayload> previousSender;
         private final StackMode previousMode = ClientGestures.currentMode();
-        private final Map<BlockType, Boolean> previousFlags = new EnumMap<>(BlockType.class);
+        private final boolean[] previousFlags = new boolean[BlockType.values().length];
 
+        // The ordinal indexes this scope's own snapshot array, sized to BlockType.values().
+        @SuppressWarnings("EnumOrdinal")
         private GestureStateScope() {
             for (BlockType type : BlockType.values()) {
-                previousFlags.put(type, StackState.isBlockTypeEnabled(type));
-                StackState.setBlockEnabled(type, true);
+                previousFlags[type.ordinal()] = ClientServerSettings.isBlockTypeEnabled(type);
+                ClientServerSettings.setBlockEnabled(type, true);
             }
             previousSender = ClientGestures.setSender(sent::add);
             ClientGestures.resetSync();
         }
 
+        // The ordinal indexes this scope's own snapshot array, sized to BlockType.values().
+        @SuppressWarnings("EnumOrdinal")
         @Override
         public void close() {
-            for (BlockType type : BlockType.values()) StackState.setBlockEnabled(type, true);
+            for (BlockType type : BlockType.values())
+                ClientServerSettings.setBlockEnabled(type, true);
             selectMode(previousMode);
-            previousFlags.forEach(StackState::setBlockEnabled);
+            for (BlockType type : BlockType.values())
+                ClientServerSettings.setBlockEnabled(type, previousFlags[type.ordinal()]);
             ClientGestures.setSender(previousSender);
             ClientGestures.resetSync();
         }

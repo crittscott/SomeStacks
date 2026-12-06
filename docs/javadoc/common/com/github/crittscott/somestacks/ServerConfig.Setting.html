@@ -141,43 +141,44 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color"><code><a href="#DISABLE_MODS" class="member-name-link">DISABLE_MODS</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block"><code>compatibility.disable_mods</code>: namespaces refused by stacks.</div>
+<div class="block"><code>compatibility.disable_mods</code>: mod ids whose items stacks refuse.</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#ENABLE_BAR_STACK_BLOCK" class="member-name-link">ENABLE_BAR_STACK_BLOCK</a></code></div>
 <div class="col-last even-row-color">
-<div class="block"><code>stacks.enable_bar_stack_block</code>: whether bar stacks may be made.</div>
+<div class="block"><code>stacks.enable_bar_stack_block</code>: whether bar stacks may be created.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#ENABLE_SINGLES_STACK_BLOCK" class="member-name-link">ENABLE_SINGLES_STACK_BLOCK</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block"><code>stacks.enable_singles_stack_block</code>: whether singles stacks may be made.</div>
+<div class="block"><code>stacks.enable_singles_stack_block</code>: whether singles stacks may be created.</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#ENABLE_STORAGE_STACK_BLOCK" class="member-name-link">ENABLE_STORAGE_STACK_BLOCK</a></code></div>
 <div class="col-last even-row-color">
-<div class="block"><code>stacks.enable_storage_stack_block</code>: whether storage stacks may be made.</div>
+<div class="block"><code>stacks.enable_storage_stack_block</code>: whether storage stacks may be created.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#GALLERY_ENABLED" class="member-name-link">GALLERY_ENABLED</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block"><code>render_gallery.enabled</code>: whether the gallery commands exist.</div>
+<div class="block"><code>render_gallery.enabled</code>: whether the gallery commands are available.</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#GEN_ITEMS" class="member-name-link">GEN_ITEMS</a></code></div>
 <div class="col-last even-row-color">
-<div class="block"><code>render_gallery.gen_items</code>: item ids the gallery items form builds.</div>
+<div class="block"><code>render_gallery.gen_items</code>: item ids the gallery <code>items</code> form builds.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#GEN_MODS" class="member-name-link">GEN_MODS</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block"><code>render_gallery.gen_mods</code>: namespaces the gallery list form builds.</div>
+<div class="block"><code>render_gallery.gen_mods</code>: mod ids the gallery <code>list</code> form builds.</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#MAX_PILE_HEIGHT" class="member-name-link">MAX_PILE_HEIGHT</a></code></div>
 <div class="col-last even-row-color">
-<div class="block"><code>piles.max_pile_height</code>: tallest run of one stack type, in blocks.</div>
+<div class="block"><code>piles.max_pile_height</code>: the tallest run of one stack type, in blocks.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#PLACEMENTS_PER_TICK" class="member-name-link">PLACEMENTS_PER_TICK</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block"><code>render_gallery.placements_per_tick</code>: stacks placed per tick.</div>
+<div class="block"><code>render_gallery.placements_per_tick</code>: stacks a gallery places per server tick.</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#REQUIRED_PERMISSION_LEVEL" class="member-name-link">REQUIRED_PERMISSION_LEVEL</a></code></div>
 <div class="col-last even-row-color">
-<div class="block"><code>render_gallery.required_permission_level</code>: level to run galleries.</div>
+<div class="block"><code>render_gallery.required_permission_level</code>: the permission level the gallery
+ commands require.</div>
 </div>
 </div>
 </section>
@@ -201,7 +202,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#get(com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">get</a><wbr>(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;policy)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">This setting's value in <code>policy</code>.</div>
+<div class="block">This setting's value in <code>policy</code>: an Integer, Boolean, or List of String.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#key()" class="member-name-link">key</a>()</code></div>
@@ -231,7 +232,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="ServerConfig.Section.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Section</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#section()" class="member-name-link">section</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">The table that holds this setting.</div>
+<div class="block">The table this setting belongs to.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#valueOf(java.lang.String)" class="member-name-link">valueOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
@@ -268,35 +269,35 @@ the order they are declared.</div>
 <section class="detail" id="MAX_PILE_HEIGHT">
 <h3>MAX_PILE_HEIGHT</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a></span>&nbsp;<span class="element-name">MAX_PILE_HEIGHT</span></div>
-<div class="block"><code>piles.max_pile_height</code>: tallest run of one stack type, in blocks.</div>
+<div class="block"><code>piles.max_pile_height</code>: the tallest run of one stack type, in blocks.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="ENABLE_STORAGE_STACK_BLOCK">
 <h3>ENABLE_STORAGE_STACK_BLOCK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a></span>&nbsp;<span class="element-name">ENABLE_STORAGE_STACK_BLOCK</span></div>
-<div class="block"><code>stacks.enable_storage_stack_block</code>: whether storage stacks may be made.</div>
+<div class="block"><code>stacks.enable_storage_stack_block</code>: whether storage stacks may be created.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="ENABLE_SINGLES_STACK_BLOCK">
 <h3>ENABLE_SINGLES_STACK_BLOCK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a></span>&nbsp;<span class="element-name">ENABLE_SINGLES_STACK_BLOCK</span></div>
-<div class="block"><code>stacks.enable_singles_stack_block</code>: whether singles stacks may be made.</div>
+<div class="block"><code>stacks.enable_singles_stack_block</code>: whether singles stacks may be created.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="ENABLE_BAR_STACK_BLOCK">
 <h3>ENABLE_BAR_STACK_BLOCK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a></span>&nbsp;<span class="element-name">ENABLE_BAR_STACK_BLOCK</span></div>
-<div class="block"><code>stacks.enable_bar_stack_block</code>: whether bar stacks may be made.</div>
+<div class="block"><code>stacks.enable_bar_stack_block</code>: whether bar stacks may be created.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="DISABLE_MODS">
 <h3>DISABLE_MODS</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a></span>&nbsp;<span class="element-name">DISABLE_MODS</span></div>
-<div class="block"><code>compatibility.disable_mods</code>: namespaces refused by stacks.</div>
+<div class="block"><code>compatibility.disable_mods</code>: mod ids whose items stacks refuse.</div>
 </section>
 </li>
 <li>
@@ -310,35 +311,36 @@ the order they are declared.</div>
 <section class="detail" id="GALLERY_ENABLED">
 <h3>GALLERY_ENABLED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a></span>&nbsp;<span class="element-name">GALLERY_ENABLED</span></div>
-<div class="block"><code>render_gallery.enabled</code>: whether the gallery commands exist.</div>
+<div class="block"><code>render_gallery.enabled</code>: whether the gallery commands are available.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="REQUIRED_PERMISSION_LEVEL">
 <h3>REQUIRED_PERMISSION_LEVEL</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a></span>&nbsp;<span class="element-name">REQUIRED_PERMISSION_LEVEL</span></div>
-<div class="block"><code>render_gallery.required_permission_level</code>: level to run galleries.</div>
+<div class="block"><code>render_gallery.required_permission_level</code>: the permission level the gallery
+ commands require.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="PLACEMENTS_PER_TICK">
 <h3>PLACEMENTS_PER_TICK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a></span>&nbsp;<span class="element-name">PLACEMENTS_PER_TICK</span></div>
-<div class="block"><code>render_gallery.placements_per_tick</code>: stacks placed per tick.</div>
+<div class="block"><code>render_gallery.placements_per_tick</code>: stacks a gallery places per server tick.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="GEN_MODS">
 <h3>GEN_MODS</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a></span>&nbsp;<span class="element-name">GEN_MODS</span></div>
-<div class="block"><code>render_gallery.gen_mods</code>: namespaces the gallery list form builds.</div>
+<div class="block"><code>render_gallery.gen_mods</code>: mod ids the gallery <code>list</code> form builds.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="GEN_ITEMS">
 <h3>GEN_ITEMS</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a></span>&nbsp;<span class="element-name">GEN_ITEMS</span></div>
-<div class="block"><code>render_gallery.gen_items</code>: item ids the gallery items form builds.</div>
+<div class="block"><code>render_gallery.gen_items</code>: item ids the gallery <code>items</code> form builds.</div>
 </section>
 </li>
 </ul>
@@ -387,7 +389,7 @@ not permitted.)</div>
 <div class="block">Explanation lines written above the field, without any range line.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the unmodifiable comment lines, in order</dd>
+<dd>the field's explanation lines, unmodifiable</dd>
 </dl>
 </section>
 </li>
@@ -395,12 +397,12 @@ not permitted.)</div>
 <section class="detail" id="get(com.github.crittscott.somestacks.ServerConfig.Settings)">
 <h3>get</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span>&nbsp;<span class="element-name">get</span><wbr><span class="parameters">(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;policy)</span></div>
-<div class="block">This setting's value in <code>policy</code>.</div>
+<div class="block">This setting's value in <code>policy</code>: an Integer, Boolean, or List of String.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>policy</code> - the policy to read</dd>
 <dt>Returns:</dt>
-<dd>the value: an Integer, Boolean, or List of String according to <a href="#kind()"><code>kind()</code></a></dd>
+<dd>the value of this setting's component in <code>policy</code></dd>
 </dl>
 </section>
 </li>
@@ -433,7 +435,7 @@ not permitted.)</div>
 <div class="block">Largest accepted value of an <a href="ServerConfig.Setting.Kind.html#INTEGER"><code>ServerConfig.Setting.Kind.INTEGER</code></a> setting.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the inclusive maximum; 0 for other kinds</dd>
+<dd>the inclusive upper bound; 0 for a setting of another kind</dd>
 </dl>
 </section>
 </li>
@@ -444,7 +446,7 @@ not permitted.)</div>
 <div class="block">Smallest accepted value of an <a href="ServerConfig.Setting.Kind.html#INTEGER"><code>ServerConfig.Setting.Kind.INTEGER</code></a> setting.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the inclusive minimum; 0 for other kinds</dd>
+<dd>the inclusive lower bound; 0 for a setting of another kind</dd>
 </dl>
 </section>
 </li>
@@ -455,7 +457,7 @@ not permitted.)</div>
 <div class="block">The dotted <code>table.field</code> path.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>this setting's path in the policy file</dd>
+<dd>the table name and field name joined by a dot</dd>
 </dl>
 </section>
 </li>
@@ -463,10 +465,10 @@ not permitted.)</div>
 <section class="detail" id="section()">
 <h3>section</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="ServerConfig.Section.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Section</a></span>&nbsp;<span class="element-name">section</span>()</div>
-<div class="block">The table that holds this setting.</div>
+<div class="block">The table this setting belongs to.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>this setting's section</dd>
+<dd>this setting's table</dd>
 </dl>
 </section>
 </li>

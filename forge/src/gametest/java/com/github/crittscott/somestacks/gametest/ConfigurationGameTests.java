@@ -20,7 +20,7 @@ public final class ConfigurationGameTests {
     /**
      * See {@link PolicyParityChecks#commandHelpAndNamespaceLimits}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void commandHelpAndNamespaceLimits(GameTestHelper helper) {
@@ -30,7 +30,7 @@ public final class ConfigurationGameTests {
     /**
      * See {@link ConfigurationChecks#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(
@@ -41,7 +41,7 @@ public final class ConfigurationGameTests {
     /**
      * See {@link ConfigurationChecks#overrideJsonUsesInclusiveBounds}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void overrideJsonUsesInclusiveBounds(GameTestHelper helper) {
@@ -49,19 +49,9 @@ public final class ConfigurationGameTests {
     }
 
     /**
-     * See {@link ConfigurationChecks#serverConfigLoadsBoundsAndLists}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    @GameTest(template = GameTestSupport.TEMPLATE)
-    public static void serverConfigLoadsBoundsAndLists(GameTestHelper helper) {
-        ConfigurationChecks.serverConfigLoadsBoundsAndLists(helper);
-    }
-
-    /**
      * See {@link ConfigurationChecks#denyPoliciesRespectPlayerAutomationAndExistingContents}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void denyPoliciesRespectPlayerAutomationAndExistingContents(
@@ -74,7 +64,7 @@ public final class ConfigurationGameTests {
      * See {@link
      * ConfigurationChecks#disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(
@@ -86,7 +76,7 @@ public final class ConfigurationGameTests {
     /**
      * See {@link ConfigurationChecks#serverCommandsEnforcePermissionsAndPersistEdits}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper helper) {
@@ -97,7 +87,7 @@ public final class ConfigurationGameTests {
     /**
      * See {@link ConfigurationChecks#ingotTagControlsBarAndSinglesAdmission}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void ingotTagControlsBarAndSinglesAdmission(GameTestHelper helper) {
@@ -107,7 +97,7 @@ public final class ConfigurationGameTests {
     /**
      * See {@link TomlPolicyChecks#tomlPolicyParsesRoundTripsAndMigrates}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper helper) {
@@ -118,7 +108,7 @@ public final class ConfigurationGameTests {
      * To reproduce in-game: use /ss deny item add minecraft:diamond as an operator, inspect the
      * loader-managed TOML, and reopen the world. The saved denial is exposed through common policy.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void nativeServerPolicyPersistsCommandLists(GameTestHelper helper) {
@@ -128,7 +118,7 @@ public final class ConfigurationGameTests {
         try {
             ServerConfig.install(config);
             ServerConfig.apply(original);
-            ServerConfig.addListEntry(ServerConfig.DISABLE_ITEMS, "minecraft:diamond");
+            ServerConfig.addListEntry(ServerConfig.ListSetting.DISABLE_ITEMS, "minecraft:diamond");
             GameTestScaffold.check(
                     config.reload().disableItems().contains("minecraft:diamond"),
                     "Command edit did not reach native config values");

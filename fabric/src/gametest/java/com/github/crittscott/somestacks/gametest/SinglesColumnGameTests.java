@@ -10,13 +10,16 @@ import net.minecraft.gametest.framework.GameTestHelper;
  * shifting a column down while carrying each item's rotation with it.
  */
 public final class SinglesColumnGameTests implements FabricGameTest {
-    /** Creates the holder Fabric instantiates from the {@code fabric-gametest} entrypoint. */
+    /**
+     * Creates the test holder; Fabric Loader instantiates it as a {@code fabric-gametest}
+     * entrypoint.
+     */
     public SinglesColumnGameTests() {}
 
     /**
      * See {@link SinglesColumnChecks#standaloneBottomIsGroundedAndFloatingCellIsRejected}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void standaloneBottomIsGroundedAndFloatingCellIsRejected(GameTestHelper helper) {
@@ -26,7 +29,7 @@ public final class SinglesColumnGameTests implements FabricGameTest {
     /**
      * See {@link SinglesColumnChecks#upperCellUsesTheCellImmediatelyBelow}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void upperCellUsesTheCellImmediatelyBelow(GameTestHelper helper) {
@@ -36,7 +39,7 @@ public final class SinglesColumnGameTests implements FabricGameTest {
     /**
      * See {@link SinglesColumnChecks#differentlyRotatedBlocksShareVisualSeamColumns}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void differentlyRotatedBlocksShareVisualSeamColumns(GameTestHelper helper) {
@@ -46,7 +49,7 @@ public final class SinglesColumnGameTests implements FabricGameTest {
     /**
      * See {@link SinglesColumnChecks#extractionShiftsOneColumnAndCarriesItemRotation}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void extractionShiftsOneColumnAndCarriesItemRotation(GameTestHelper helper) {
@@ -57,7 +60,7 @@ public final class SinglesColumnGameTests implements FabricGameTest {
     /**
      * See {@link SinglesColumnChecks#shiftKeepsAnItemItWouldNoLongerAccept}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void shiftKeepsAnItemItWouldNoLongerAccept(GameTestHelper helper) {
@@ -68,7 +71,7 @@ public final class SinglesColumnGameTests implements FabricGameTest {
     /**
      * See {@link SinglesColumnChecks#drawDownKeepsAnItemItWouldNoLongerAccept}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void drawDownKeepsAnItemItWouldNoLongerAccept(GameTestHelper helper) {
@@ -79,7 +82,7 @@ public final class SinglesColumnGameTests implements FabricGameTest {
     /**
      * See {@link SinglesColumnChecks#extractionPreservesAnExistingGap}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void extractionPreservesAnExistingGap(GameTestHelper helper) {
@@ -90,7 +93,7 @@ public final class SinglesColumnGameTests implements FabricGameTest {
     /**
      * See {@link SinglesColumnChecks#extractionDrawsAcrossDifferentlyRotatedBlockBoundary}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void extractionDrawsAcrossDifferentlyRotatedBlockBoundary(GameTestHelper helper) {
@@ -101,7 +104,7 @@ public final class SinglesColumnGameTests implements FabricGameTest {
     /**
      * See {@link AutomationChecks#singlesInsertionAnswersForTheCellItIsGiven}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void storageInsertionAnswersForTheCellItIsGiven(GameTestHelper helper) {
@@ -112,7 +115,7 @@ public final class SinglesColumnGameTests implements FabricGameTest {
     /**
      * See {@link AutomationChecks#singlesWalkFillsFromTheBottom}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void storageWalkFillsTheColumnFromTheBottom(GameTestHelper helper) {
@@ -122,7 +125,7 @@ public final class SinglesColumnGameTests implements FabricGameTest {
     /**
      * See {@link AutomationChecks#singlesExtractionUsesThePlayerGravityPath}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void storageExtractionUsesThePlayerGravityPath(GameTestHelper helper) {
@@ -133,7 +136,7 @@ public final class SinglesColumnGameTests implements FabricGameTest {
     /**
      * See {@link SinglesColumnChecks#depositTraceStopsAtLastEmptyBeforeOccupiedCell}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void depositTraceStopsAtLastEmptyBeforeOccupiedCell(GameTestHelper helper) {
@@ -143,7 +146,7 @@ public final class SinglesColumnGameTests implements FabricGameTest {
     /**
      * See {@link SinglesColumnChecks#depositTraceUsesFarthestCellWhenNothingIsOccupied}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void depositTraceUsesFarthestCellWhenNothingIsOccupied(GameTestHelper helper) {
@@ -153,7 +156,7 @@ public final class SinglesColumnGameTests implements FabricGameTest {
     /**
      * See {@link SinglesColumnChecks#breakingMiddleBlockDropsItsContentsWithoutClosingTheGap}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void breakingMiddleBlockDropsItsContentsWithoutClosingTheGap(GameTestHelper helper) {
@@ -163,7 +166,7 @@ public final class SinglesColumnGameTests implements FabricGameTest {
     /**
      * See {@link SinglesColumnChecks#comparatorReservesZeroForAnEmptyColumn}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void comparatorReservesZeroForAnEmptyColumn(GameTestHelper helper) {
@@ -173,7 +176,7 @@ public final class SinglesColumnGameTests implements FabricGameTest {
     /**
      * See {@link SinglesColumnChecks#comparatorReadsTheWholeColumnFromEveryBlock}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
@@ -183,7 +186,7 @@ public final class SinglesColumnGameTests implements FabricGameTest {
     /**
      * See {@link SinglesColumnChecks#comparatorFollowsAColumnLosingABlock}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {

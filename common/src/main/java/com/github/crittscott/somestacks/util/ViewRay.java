@@ -1,5 +1,6 @@
 package com.github.crittscott.somestacks.util;
 
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -18,18 +19,53 @@ import javax.annotation.Nullable;
  * attribute rather than a fixed distance, so a player whose reach has been raised finds the cells
  * of the block they are looking at.
  *
- * <p>{@link ViewRays} defines the segment's length and reach allowance.
+ * <p>{@link ViewRay#of} defines the segment's length and reach allowance.
  *
- * @param eye the start of the segment, at the player's eye
+ * @param eye the start of the segment, at the player's eye position
  * @param end the far end of the segment, past the player's block reach
  */
 public record ViewRay(Vec3 eye, Vec3 end) {
+    // Vanilla reach allowance plus the distance through the far corner of the clicked block.
+    private static final double BLOCK_CROSSING = 2.0;
+
+    /**
+     * Builds a reach-length ray along the player's look direction.
+     *
+     * @param player the player whose eye position, look direction, and reach are used
+     * @return the ray
+     */
+    public static ViewRay of(Player player) {
+        Vec3 eye = player.getEyePosition(1.0f);
+        double length = player.blockInteractionRange() + BLOCK_CROSSING;
+        return new ViewRay(eye, eye.add(player.getLookAngle().scale(length)));
+    }
+
+    /**
+     * Builds a reach-length ray through the exact point carried by a vanilla block interaction.
+     * When that point is at the eye, the player's look direction is used instead.
+     *
+     * @param player the player whose eye position and reach are used
+     * @param hitLocation the world-space point the interaction hit
+     * @return the ray
+     */
+    public static ViewRay through(Player player, Vec3 hitLocation) {
+        Vec3 eye = player.getEyePosition(1.0f);
+        Vec3 direction = hitLocation.subtract(eye);
+        if (direction.lengthSqr() < 1.0E-8) {
+            direction = player.getLookAngle();
+        } else {
+            direction = direction.normalize();
+        }
+        double length = player.blockInteractionRange() + BLOCK_CROSSING;
+        return new ViewRay(eye, eye.add(direction.scale(length)));
+    }
+
     /**
      * Nearest occupied hit; equal distances retain ascending slot order.
      *
-     * @param slots the block's storage, whose empty slots are skipped
-     * @param boxAt the world-space box of each slot's cell
-     * @return the index of the nearest occupied slot the segment hits, or -1 when it hits none
+     * @param slots the block's slots, read for occupancy
+     * @param boxAt maps a slot index to its world-space box
+     * @return the nearest occupied slot the ray hits, or -1 when it hits none
      */
     public int nearestOccupied(SlotAccess slots, IntFunction<AABB> boxAt) {
         double closest = Double.MAX_VALUE;
@@ -51,12 +87,11 @@ public record ViewRay(Vec3 eye, Vec3 end) {
     /**
      * Last empty hit before the first occupied hit; null slots describe a prospective block.
      *
-     * @param count the number of cells to trace, indexed {@code [0, count)}
-     * @param slots the block's storage, or null when every cell is empty
-     * @param boxAt the world-space box of each cell
-     * @return the index of the last empty cell the segment crosses before the first occupied one
-     *     (the farthest empty cell it crosses when it meets no occupied cell), or -1 when it
-     *     crosses no empty cell before an occupied one
+     * @param count the number of slots to test
+     * @param slots the block's slots, read for occupancy, or null to treat every slot as empty
+     * @param boxAt maps a slot index to its world-space box
+     * @return the last empty slot the ray hits before the nearest occupied one, or -1 when it hits
+     *     no empty slot first
      */
     public int lastEmptyBeforeOccupied(
             int count, @Nullable SlotAccess slots, IntFunction<AABB> boxAt) {

@@ -11,13 +11,16 @@ import net.minecraft.gametest.framework.GameTestHelper;
  * backfills from the top instead.
  */
 public final class BarColumnGameTests implements FabricGameTest {
-    /** Creates the holder Fabric instantiates from the {@code fabric-gametest} entrypoint. */
+    /**
+     * Creates the test holder; Fabric Loader instantiates it as a {@code fabric-gametest}
+     * entrypoint.
+     */
     public BarColumnGameTests() {}
 
     /**
      * See {@link BarColumnChecks#validityAndBottomGroundingAreEnforced}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void validityAndBottomGroundingAreEnforced(GameTestHelper helper) {
@@ -27,7 +30,7 @@ public final class BarColumnGameTests implements FabricGameTest {
     /**
      * See {@link BarColumnChecks#bricksAreBarItemsButBrickBlocksAreNot}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void bricksAreBarItemsButBrickBlocksAreNot(GameTestHelper helper) {
@@ -37,7 +40,7 @@ public final class BarColumnGameTests implements FabricGameTest {
     /**
      * See {@link BarColumnChecks#upperBarRequiresOverlappingSupport}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void upperBarRequiresOverlappingSupport(GameTestHelper helper) {
@@ -47,7 +50,7 @@ public final class BarColumnGameTests implements FabricGameTest {
     /**
      * See {@link BarColumnChecks#playerExtractionDropsUnsupportedBars}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void playerExtractionDropsUnsupportedBars(GameTestHelper helper) {
@@ -58,7 +61,7 @@ public final class BarColumnGameTests implements FabricGameTest {
     /**
      * See {@link BarColumnChecks#supportedNeighborSurvivesPlayerExtraction}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void supportedNeighborSurvivesPlayerExtraction(GameTestHelper helper) {
@@ -69,7 +72,7 @@ public final class BarColumnGameTests implements FabricGameTest {
     /**
      * See {@link BarColumnChecks#differentlyOrientedSeamUsesFootprintOverlap}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void differentlyOrientedSeamUsesFootprintOverlap(GameTestHelper helper) {
@@ -79,7 +82,7 @@ public final class BarColumnGameTests implements FabricGameTest {
     /**
      * See {@link BarColumnChecks#depositTraceStopsAtLastEmptyBeforeOccupiedBar}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void depositTraceStopsAtLastEmptyBeforeOccupiedBar(GameTestHelper helper) {
@@ -89,7 +92,7 @@ public final class BarColumnGameTests implements FabricGameTest {
     /**
      * See {@link AutomationChecks#barAutomationBackfillsWithoutDropping}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void automationBackfillsWithoutDropping(GameTestHelper helper) {
@@ -100,7 +103,7 @@ public final class BarColumnGameTests implements FabricGameTest {
     /**
      * See {@link AutomationChecks#barInsertionAnswersForThePositionItIsGiven}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void storageInsertionAnswersForThePositionItIsGiven(GameTestHelper helper) {
@@ -111,7 +114,7 @@ public final class BarColumnGameTests implements FabricGameTest {
     /**
      * See {@link AutomationChecks#barBackfillKeepsAStoredItemNoLongerAccepted}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void backfillKeepsABarItWouldNoLongerAccept(GameTestHelper helper) {
@@ -122,7 +125,7 @@ public final class BarColumnGameTests implements FabricGameTest {
     /**
      * See {@link AutomationChecks#barSimulationDoesNotMutateExtraction}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void storageSimulationDoesNotMutateExtraction(GameTestHelper helper) {
@@ -133,7 +136,7 @@ public final class BarColumnGameTests implements FabricGameTest {
     /**
      * See {@link BarColumnChecks#breakingLowerBlockCollapsesDependentUpperBlock}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void breakingLowerBlockCollapsesDependentUpperBlock(GameTestHelper helper) {
@@ -143,7 +146,7 @@ public final class BarColumnGameTests implements FabricGameTest {
     /**
      * See {@link BarColumnChecks#breakingFullColumnConsolidatesDrops}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void breakingFullColumnConsolidatesDrops(GameTestHelper helper) {
@@ -153,7 +156,7 @@ public final class BarColumnGameTests implements FabricGameTest {
     /**
      * See {@link BarColumnChecks#playerCascadeConsolidatesAcrossBlocks}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void playerCascadeConsolidatesAcrossBlocks(GameTestHelper helper) {
@@ -164,7 +167,7 @@ public final class BarColumnGameTests implements FabricGameTest {
     /**
      * See {@link BarColumnChecks#collapseDoesNotMergeDifferentComponents}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void collapseDoesNotMergeDifferentComponents(GameTestHelper helper) {
@@ -175,7 +178,7 @@ public final class BarColumnGameTests implements FabricGameTest {
     /**
      * See {@link BarColumnChecks#comparatorReservesZeroForAnEmptyColumn}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void comparatorReservesZeroForAnEmptyColumn(GameTestHelper helper) {
@@ -185,7 +188,7 @@ public final class BarColumnGameTests implements FabricGameTest {
     /**
      * See {@link BarColumnChecks#comparatorReadsTheWholeColumnFromEveryBlock}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
@@ -195,10 +198,20 @@ public final class BarColumnGameTests implements FabricGameTest {
     /**
      * See {@link BarColumnChecks#comparatorFollowsAColumnLosingABlock}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
         BarColumnChecks.comparatorFollowsAColumnLosingABlock(helper);
+    }
+
+    /**
+     * See {@link BarColumnChecks#contentsDropWithBlockDropsDisabled}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void contentsDropWithBlockDropsDisabled(GameTestHelper helper) {
+        BarColumnChecks.contentsDropWithBlockDropsDisabled(helper);
     }
 }

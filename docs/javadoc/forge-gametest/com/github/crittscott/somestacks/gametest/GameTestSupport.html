@@ -133,8 +133,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraftforge.items.IItemHandler</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#capability(net.minecraft.world.level.block.entity.BlockEntity)" class="member-name-link">capability</a><wbr>(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The Forge item-handler capability <code>blockEntity</code> exposes, failing the check when it has
- none.</div>
+<div class="block">The sideless item handler of <code>blockEntity</code>, failing the test when it exposes none.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.server.level.ServerPlayer</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fakePlayer(net.minecraft.server.level.ServerLevel)" class="member-name-link">fakePlayer</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level)</code></div>
@@ -196,10 +195,10 @@ loadScripts(document, 'script');</script>
  capability, as a hopper or pipe reaches it.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>blockEntity</code> - the stack block entity whose capability is wrapped</dd>
+<dd><code>blockEntity</code> - the block entity whose item handler is wrapped</dd>
 <dt>Returns:</dt>
-<dd>a view that forwards each call to that capability; the check fails if the block
-     entity has none</dd>
+<dd>an automation view delegating to that item handler; the test fails if the block
+     entity exposes none</dd>
 </dl>
 </section>
 </li>
@@ -207,13 +206,12 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="capability(net.minecraft.world.level.block.entity.BlockEntity)">
 <h3>capability</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraftforge.items.IItemHandler</span>&nbsp;<span class="element-name">capability</span><wbr><span class="parameters">(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</span></div>
-<div class="block">The Forge item-handler capability <code>blockEntity</code> exposes, failing the check when it has
- none.</div>
+<div class="block">The sideless item handler of <code>blockEntity</code>, failing the test when it exposes none.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>blockEntity</code> - the block entity to query, with no side</dd>
+<dd><code>blockEntity</code> - the block entity to query</dd>
 <dt>Returns:</dt>
-<dd>the item handler, never null</dd>
+<dd>the item handler, never <code>null</code></dd>
 </dl>
 </section>
 </li>
@@ -223,13 +221,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.server.level.ServerPlayer</span>&nbsp;<span class="element-name">fakePlayer</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level)</span></div>
 <div class="block">A synthetic <code>ServerPlayer</code> for <code>level</code>, one per level for the run, standing in
  for the <code>FakePlayerFactory</code> Forge does not ship. Real clicks and breaks reach vanilla
- code that writes to <code>player.connection</code>, so it has a connection that drops every
+ code that writes to <code>player.connection</code>, so it has a connection that never sends a
  packet.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>level</code> - the level the player belongs to</dd>
 <dt>Returns:</dt>
-<dd>the level's shared fake player, created on first use</dd>
+<dd>the level's synthetic player, created on first request</dd>
 </dl>
 </section>
 </li>
@@ -240,10 +238,10 @@ loadScripts(document, 'script');</script>
 <div class="block">A fake-player factory that resets the main hand for each shared check.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper whose level supplies the fake player</dd>
+<dd><code>helper</code> - the GameTest helper whose level the player belongs to</dd>
 <dt>Returns:</dt>
-<dd>a function that puts its argument in the level's fake player's main hand and returns
-     that player</dd>
+<dd>a function that puts its argument in the fake player's main hand and returns that
+     player</dd>
 </dl>
 </section>
 </li>

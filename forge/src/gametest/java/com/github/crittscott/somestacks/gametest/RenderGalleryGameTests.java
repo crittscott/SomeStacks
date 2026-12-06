@@ -18,7 +18,7 @@ public final class RenderGalleryGameTests {
     /**
      * See {@link RenderGalleryChecks#queuedStorageGalleryBuildsFloorRowsAndCompletionTotals}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 100)
     public static void queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(
@@ -30,7 +30,7 @@ public final class RenderGalleryGameTests {
     /**
      * See {@link RenderGalleryChecks#queuedStorageGallerySpreadsWorkAcrossTicks}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(batch = "somestacks_gallery_budget", template = GameTestSupport.TEMPLATE)
     public static void queuedStorageGallerySpreadsWorkAcrossTicks(GameTestHelper helper) {
@@ -41,7 +41,7 @@ public final class RenderGalleryGameTests {
     /**
      * See {@link RenderGalleryChecks#queuedBarGalleryBuildsRowsAndFillsBars}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void queuedBarGalleryBuildsRowsAndFillsBars(GameTestHelper helper) {

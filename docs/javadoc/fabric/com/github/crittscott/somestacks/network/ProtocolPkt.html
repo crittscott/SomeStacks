@@ -123,18 +123,17 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <div class="col-first even-row-color"><code>static final <a href="ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a></code></div>
 <div class="col-second even-row-color"><code><a href="#INSTANCE" class="member-name-link">INSTANCE</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The single instance; the marker carries no data.</div>
+<div class="block">The single instance; the payload carries no data.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.network.codec.StreamCodec<wbr>&lt;net.minecraft.network.FriendlyByteBuf,<wbr><a href="ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a>&gt;</code></div>
 <div class="col-second odd-row-color"><code><a href="#STREAM_CODEC" class="member-name-link">STREAM_CODEC</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">The codec, which writes nothing and always decodes <a href="#INSTANCE"><code>INSTANCE</code></a>.</div>
+<div class="block">Codec that writes nothing and decodes to <a href="#INSTANCE"><code>INSTANCE</code></a>.</div>
 </div>
 <div class="col-first even-row-color"><code>static final net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<wbr>&lt;<a href="ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a>&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#TYPE" class="member-name-link">TYPE</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The payload type, whose id includes the protocol version, so only a peer with the same
- version has registered it.</div>
+<div class="block">The payload type, whose id names the current <code>PROTOCOL_VERSION</code>.</div>
 </div>
 </div>
 </section>
@@ -204,22 +203,21 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <section class="detail" id="INSTANCE">
 <h3>INSTANCE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a></span>&nbsp;<span class="element-name">INSTANCE</span></div>
-<div class="block">The single instance; the marker carries no data.</div>
+<div class="block">The single instance; the payload carries no data.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="TYPE">
 <h3>TYPE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type&lt;<a href="ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a>&gt;</span>&nbsp;<span class="element-name">TYPE</span></div>
-<div class="block">The payload type, whose id includes the protocol version, so only a peer with the same
- version has registered it.</div>
+<div class="block">The payload type, whose id names the current <code>PROTOCOL_VERSION</code>.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="STREAM_CODEC">
 <h3>STREAM_CODEC</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.network.codec.StreamCodec&lt;net.minecraft.network.FriendlyByteBuf,<wbr><a href="ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a>&gt;</span>&nbsp;<span class="element-name">STREAM_CODEC</span></div>
-<div class="block">The codec, which writes nothing and always decodes <a href="#INSTANCE"><code>INSTANCE</code></a>.</div>
+<div class="block">Codec that writes nothing and decodes to <a href="#INSTANCE"><code>INSTANCE</code></a>.</div>
 </section>
 </li>
 </ul>

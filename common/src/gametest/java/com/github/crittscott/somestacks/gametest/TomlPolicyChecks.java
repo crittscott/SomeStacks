@@ -32,7 +32,7 @@ public final class TomlPolicyChecks {
      * world and start it: a world TOML with the same values appears and the JSON is kept as {@code
      * somestacks-server.json.migrated}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     // The scratch resource only deletes the fixture files on close; the body never reads it.
     @SuppressWarnings("try")
@@ -157,7 +157,7 @@ public final class TomlPolicyChecks {
                     17, persistence.read(defaults).maxPileHeight(), "JSON overrode existing TOML");
         } catch (IOException exception) {
             throw new GameTestAssertException(
-                    "Could not prepare or delete TOML persistence fixtures: " + exception);
+                    "Could not prepare or remove TOML persistence fixtures: " + exception);
         }
         helper.succeed();
     }

@@ -82,7 +82,7 @@ public final class AutoRenderProfiles {
      * The measured render profile for {@code stack}'s item, computing and caching it on first
      * request. Later calls for the same item return the cached profile without re-measuring.
      *
-     * @param stack a stack of the item to measure; the profile is cached per item
+     * @param stack the stack whose item is measured
      * @return the item's measured profile
      */
     public static RenderProfile get(ItemStack stack) {
@@ -115,7 +115,7 @@ public final class AutoRenderProfiles {
         try {
             deleted = Files.deleteIfExists(cacheFile);
         } catch (IOException e) {
-            SomeStacksCommon.LOGGER.warn("Failed to delete {}: {}", cacheFile, e.getMessage());
+            SomeStacksCommon.LOGGER.warn("Failed to delete {}", cacheFile, e);
         }
         if (clearedProfiles > 0 || deleted) {
             SomeStacksCommon.LOGGER.info(
@@ -158,7 +158,7 @@ public final class AutoRenderProfiles {
             Files.writeString(cacheFile, PRETTY_GSON.toJson(root));
             dirty = false;
         } catch (IOException e) {
-            SomeStacksCommon.LOGGER.warn("Failed to write {}: {}", cacheFile, e.getMessage());
+            SomeStacksCommon.LOGGER.warn("Failed to write {}", cacheFile, e);
         }
     }
 
@@ -233,7 +233,7 @@ public final class AutoRenderProfiles {
                     cacheFile,
                     skipped);
         } catch (Exception e) {
-            SomeStacksCommon.LOGGER.warn("Failed to read {}: {}", cacheFile, e.getMessage());
+            SomeStacksCommon.LOGGER.warn("Failed to read {}", cacheFile, e);
         }
     }
 

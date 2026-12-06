@@ -7,19 +7,13 @@ import com.github.crittscott.somestacks.network.ConfigSyncNetwork;
 import com.github.crittscott.somestacks.network.ConfigSyncPkt;
 import com.github.crittscott.somestacks.server.ServerGestureState;
 import com.github.crittscott.somestacks.server.StackInteractions;
-import com.github.crittscott.somestacks.util.StackItemStorage;
 import com.mojang.brigadier.CommandDispatcher;
 
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.HashSet;
-import java.util.Set;
 import java.util.UUID;
 
 import javax.annotation.Nullable;
@@ -29,9 +23,7 @@ public final class SomeStacksServer {
     private SomeStacksServer() {}
 
     @Nullable private static ServerConfig.Settings publishedPolicy;
-    private static final Set<SavedItemLocation> reportedSavedItems = new HashSet<>();
-
-    private record SavedItemLocation(ResourceLocation dimension, BlockPos pos) {}
+    @Nullable private static ConfigSyncPkt clientSnapshot;
 
     /**
      * Starts session accounting, loads world policy, then builds the login snapshot. Loader
@@ -41,52 +33,52 @@ public final class SomeStacksServer {
      * @param server the starting server
      */
     public static synchronized void onServerStarting(MinecraftServer server) {
-        reportedSavedItems.clear();
         StackDataMigration.beginSession();
         ServerConfig.loadFor(server);
         ServerConfigMigration.reportRetainedIngots(server);
         publishedPolicy = ServerConfig.settings();
-        ConfigSyncPkt.rebuildCurrent();
-        ServerConfig.logPolicy("Server policy and login snapshot ready", publishedPolicy);
+        clientSnapshot = ConfigSyncPkt.fromSettings(publishedPolicy);
+        logPolicy("Loaded");
+    }
+
+    /**
+     * Records the enabled stack types, run height limit, gallery access and pacing, and deny-list
+     * sizes.
+     */
+    private static void logPolicy(String action) {
+        ServerConfig.Settings policy = ServerConfig.settings();
+        SomeStacksCommon.LOGGER.info(
+                "{} server policy: Storage {}, Singles {}, Bar {}; maximum run height {}; galleries {} at permission {}, {} placements per tick; {} disabled mods, {} disabled items",
+                action,
+                enabledLabel(policy.enableStorageStackBlock()),
+                enabledLabel(policy.enableSinglesStackBlock()),
+                enabledLabel(policy.enableBarStackBlock()),
+                policy.maxPileHeight(),
+                enabledLabel(policy.galleryEnabled()),
+                policy.galleryPermissionLevel(),
+                policy.renderGalleryPlacementsPerTick(),
+                policy.disableMods().size(),
+                policy.disableItems().size());
+    }
+
+    private static String enabledLabel(boolean enabled) {
+        return enabled ? "enabled" : "disabled";
     }
 
     /** Releases the session's policy record and diagnostics after world activity ends. */
     public static synchronized void onServerStopped() {
         publishedPolicy = null;
-        reportedSavedItems.clear();
+        clientSnapshot = null;
         StackDataMigration.endSession();
-    }
-
-    /**
-     * Reports newly retained disk entries on each occurrence, and failed persisted retries once per
-     * dimension and block position per server session. Call only for server disk loads.
-     *
-     * @param level the level the stack was loaded in
-     * @param pos the stack's block position
-     * @param result the outcome of loading the stack's saved items
-     */
-    public static synchronized void reportSavedItems(
-            ServerLevel level, BlockPos pos, StackItemStorage.LoadResult result) {
-        if (result.newlySetAside() == 0 && result.failedRetries() == 0) return;
-        SavedItemLocation location =
-                new SavedItemLocation(level.dimension().location(), pos.immutable());
-        boolean firstReport = reportedSavedItems.add(location);
-        if (result.newlySetAside() > 0 || firstReport) {
-            SomeStacksCommon.LOGGER.warn(
-                    "Kept saved item stack(s) aside in {} at {}: {} newly retained, {} failed retries",
-                    location.dimension(),
-                    pos.toShortString(),
-                    result.newlySetAside(),
-                    result.failedRetries());
-        }
     }
 
     /**
      * Rereads policy on the server thread and publishes it. Returns the number of players re-sent
      * client settings (0 when no client-facing value changed), or -1 when the policy is rejected.
      *
-     * @param server the running server
-     * @return the number of players re-sent client settings, or -1 when the policy is rejected
+     * @param server the running server whose players receive any change
+     * @return the number of players re-sent client settings, or -1 when the reloaded policy was
+     *     rejected and the previous policy stays active
      */
     public static int reloadPolicy(MinecraftServer server) {
         if (!ServerConfig.reload()) return -1;
@@ -94,35 +86,35 @@ public final class SomeStacksServer {
     }
 
     /**
-     * Publishes changed policy and sends client settings only when their values change. The first
-     * publish, or a change to whether the gallery is enabled or to its permission level, also
-     * resends the command tree to every player.
+     * Publishes policy changes from file reloads and persisted command edits exactly once. When
+     * gallery access changed, every player's command tree is re-sent; when a client-facing value
+     * changed, every player is re-sent client settings.
      *
-     * @param server the running server
-     * @return the number of connected players re-sent client settings; 0 when no client-facing
-     *     value changed
+     * @param server the running server whose players receive any change
+     * @return the number of players re-sent client settings; 0 when the policy or its client-facing
+     *     values are unchanged
      */
+    // Reloads and command edits run while a world is up, after onServerStarting set the policy.
+    @SuppressWarnings("NullAway")
     public static int publishPolicy(MinecraftServer server) {
         ServerConfig.Settings previous = publishedPolicy;
         ServerConfig.Settings current = ServerConfig.settings();
         if (current.equals(previous)) return 0;
         publishedPolicy = current;
-        ServerConfig.logPolicy("Applied server policy", current);
-        if (previous == null
-                || previous.galleryEnabled() != current.galleryEnabled()
+        if (previous.galleryEnabled() != current.galleryEnabled()
                 || previous.galleryPermissionLevel() != current.galleryPermissionLevel()) {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 server.getCommands().sendCommands(player);
             }
         }
-        if (previous != null
-                && previous.enableStorageStackBlock() == current.enableStorageStackBlock()
-                && previous.enableSinglesStackBlock() == current.enableSinglesStackBlock()
-                && previous.enableBarStackBlock() == current.enableBarStackBlock()
-                && previous.genMods().equals(current.genMods())
-                && previous.disableMods().equals(current.disableMods())) return 0;
-        ConfigSyncPkt.rebuildCurrent();
-        return ConfigSyncNetwork.syncAllPlayers(server);
+        ConfigSyncPkt next = ConfigSyncPkt.fromSettings(current);
+        int synced = 0;
+        if (!next.equals(clientSnapshot)) {
+            clientSnapshot = next;
+            synced = ConfigSyncNetwork.syncAllPlayers(server, next);
+        }
+        logPolicy("Reloaded");
+        return synced;
     }
 
     /**
@@ -130,8 +122,10 @@ public final class SomeStacksServer {
      *
      * @param player the player who joined
      */
+    // Players join only after onServerStarting built the snapshot and before onServerStopped.
+    @SuppressWarnings("NullAway")
     public static void onPlayerJoined(ServerPlayer player) {
-        ConfigSyncNetwork.syncPlayer(player);
+        ConfigSyncNetwork.syncPlayer(player, clientSnapshot);
     }
 
     /**
@@ -152,8 +146,8 @@ public final class SomeStacksServer {
     /**
      * Registers server commands with the loader's dispatcher and current registry context.
      *
-     * @param dispatcher the loader's server command dispatcher
-     * @param buildContext the registry context for command arguments
+     * @param dispatcher the dispatcher the commands are added to
+     * @param buildContext the registry context command arguments resolve against
      */
     public static void registerCommands(
             CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {

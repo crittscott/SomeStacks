@@ -5,41 +5,29 @@ import com.github.crittscott.somestacks.PlatformServices;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.function.Consumer;
-
-/** Delivery of the cached server configuration snapshot through the platform backend. */
+/** Delivery of the client policy snapshot through the platform backend. */
 public final class ConfigSyncNetwork {
     private ConfigSyncNetwork() {}
 
     /**
-     * Sends the cached sequence after backend installation and startup/reload snapshot rebuild.
+     * Sends the snapshot to one player.
      *
-     * @param player the player to receive every cached chunk
+     * @param player the connected player to receive the snapshot
+     * @param snapshot the client policy snapshot to send
      */
-    public static void syncPlayer(ServerPlayer player) {
-        sendCurrent(packet -> PlatformServices.sendConfig(player, packet));
+    public static void syncPlayer(ServerPlayer player, ConfigSyncPkt snapshot) {
+        PlatformServices.sendConfig(player, snapshot);
     }
 
     /**
-     * Delivers every cached chunk in order on the caller's thread, without rebuilding policy.
-     *
-     * @param sender called once per cached chunk to send it
-     */
-    public static void sendCurrent(Consumer<ConfigSyncPkt> sender) {
-        for (ConfigSyncPkt packet : ConfigSyncPkt.currentPackets()) {
-            sender.accept(packet);
-        }
-    }
-
-    /**
-     * Broadcasts each chunk of the rebuilt snapshot once to all connected players; returns the
-     * connected player count.
+     * Broadcasts the snapshot once to all connected players; returns the connected player count.
      *
      * @param server the running server whose players receive the snapshot
-     * @return the number of connected players
+     * @param snapshot the client policy snapshot to send
+     * @return the number of players connected when the snapshot was broadcast
      */
-    public static int syncAllPlayers(MinecraftServer server) {
-        sendCurrent(packet -> PlatformServices.broadcastConfig(server, packet));
+    public static int syncAllPlayers(MinecraftServer server, ConfigSyncPkt snapshot) {
+        PlatformServices.broadcastConfig(server, snapshot);
         return server.getPlayerList().getPlayerCount();
     }
 }

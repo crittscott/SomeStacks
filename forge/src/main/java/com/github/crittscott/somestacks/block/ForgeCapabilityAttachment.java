@@ -1,6 +1,6 @@
 package com.github.crittscott.somestacks.block;
 
-import com.github.crittscott.somestacks.SomeStacks;
+import com.github.crittscott.somestacks.SomeStacksCommon;
 
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -9,7 +9,6 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.common.util.NonNullSupplier;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -25,42 +24,37 @@ import javax.annotation.Nullable;
  * <p>One {@link LazyOptional} is created per block entity and invalidated through the event's own
  * listener hook when the attached provider is invalidated.
  */
-@Mod.EventBusSubscriber(modid = SomeStacks.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@Mod.EventBusSubscriber(modid = SomeStacksCommon.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ForgeCapabilityAttachment {
     private static final ResourceLocation ITEM_HANDLER_ID =
-            ResourceLocation.fromNamespaceAndPath(SomeStacks.MODID, "item_handler");
+            ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "item_handler");
 
     private ForgeCapabilityAttachment() {}
 
     /**
-     * Attaches the whole-run item handler capability to each stack block entity.
+     * Attaches the item-handler provider to a stack block entity; other block entities are left
+     * alone.
      *
-     * @param event the capability-attachment event for a block entity; other block entities are
-     *     ignored
+     * @param event the capability-attachment event for one block entity
      */
     @SubscribeEvent
     public static void onAttachCapabilities(AttachCapabilitiesEvent<BlockEntity> event) {
         if (event.getObject() instanceof StackBlockEntity stack) {
-            attach(event, () -> new RunItemHandler(stack));
+            LazyOptional<IItemHandler> lazy = LazyOptional.of(() -> new RunItemHandler(stack));
+
+            event.addCapability(
+                    ITEM_HANDLER_ID,
+                    new ICapabilityProvider() {
+                        @Nonnull
+                        @Override
+                        public <T> LazyOptional<T> getCapability(
+                                @Nonnull Capability<T> cap, @Nullable Direction side) {
+                            return cap == ForgeCapabilities.ITEM_HANDLER
+                                    ? lazy.cast()
+                                    : LazyOptional.empty();
+                        }
+                    });
+            event.addListener(lazy::invalidate);
         }
-    }
-
-    private static void attach(
-            AttachCapabilitiesEvent<BlockEntity> event, NonNullSupplier<IItemHandler> handler) {
-        LazyOptional<IItemHandler> lazy = LazyOptional.of(handler);
-
-        event.addCapability(
-                ITEM_HANDLER_ID,
-                new ICapabilityProvider() {
-                    @Nonnull
-                    @Override
-                    public <T> LazyOptional<T> getCapability(
-                            @Nonnull Capability<T> cap, @Nullable Direction side) {
-                        return cap == ForgeCapabilities.ITEM_HANDLER
-                                ? lazy.cast()
-                                : LazyOptional.empty();
-                    }
-                });
-        event.addListener(lazy::invalidate);
     }
 }

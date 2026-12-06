@@ -1,6 +1,6 @@
 package com.github.crittscott.somestacks.gametest;
 
-import com.github.crittscott.somestacks.SomeStacksNeoForge;
+import com.github.crittscott.somestacks.SomeStacksCommon;
 
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -12,7 +12,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * The render-gallery world builder: that a queued gallery lays out its floor and rows as described
  * and reports the totals it finished with, spread across ticks by the configured placement limit.
  */
-@GameTestHolder(SomeStacksNeoForge.MODID)
+@GameTestHolder(SomeStacksCommon.MODID)
 @PrefixGameTestTemplate(false)
 public final class RenderGalleryGameTests {
     private RenderGalleryGameTests() {}
@@ -20,7 +20,7 @@ public final class RenderGalleryGameTests {
     /**
      * See {@link RenderGalleryChecks#queuedStorageGalleryBuildsFloorRowsAndCompletionTotals}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 100)
     public static void queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(
@@ -32,7 +32,7 @@ public final class RenderGalleryGameTests {
     /**
      * See {@link RenderGalleryChecks#queuedStorageGallerySpreadsWorkAcrossTicks}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(batch = "somestacks_gallery_budget", template = GameTestSupport.TEMPLATE)
     public static void queuedStorageGallerySpreadsWorkAcrossTicks(GameTestHelper helper) {
@@ -43,7 +43,7 @@ public final class RenderGalleryGameTests {
     /**
      * See {@link RenderGalleryChecks#queuedBarGalleryBuildsRowsAndFillsBars}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void queuedBarGalleryBuildsRowsAndFillsBars(GameTestHelper helper) {

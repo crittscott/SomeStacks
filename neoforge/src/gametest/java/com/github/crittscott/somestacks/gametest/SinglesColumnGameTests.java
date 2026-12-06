@@ -1,6 +1,6 @@
 package com.github.crittscott.somestacks.gametest;
 
-import com.github.crittscott.somestacks.SomeStacksNeoForge;
+import com.github.crittscott.somestacks.SomeStacksCommon;
 
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -12,7 +12,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * on the one below it, visual columns lining up across differently rotated blocks, and extraction
  * shifting a column down while carrying each item's rotation with it.
  */
-@GameTestHolder(SomeStacksNeoForge.MODID)
+@GameTestHolder(SomeStacksCommon.MODID)
 @PrefixGameTestTemplate(false)
 public final class SinglesColumnGameTests {
     private SinglesColumnGameTests() {}
@@ -20,7 +20,7 @@ public final class SinglesColumnGameTests {
     /**
      * See {@link SinglesColumnChecks#standaloneBottomIsGroundedAndFloatingCellIsRejected}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void standaloneBottomIsGroundedAndFloatingCellIsRejected(GameTestHelper helper) {
@@ -30,7 +30,7 @@ public final class SinglesColumnGameTests {
     /**
      * See {@link SinglesColumnChecks#upperCellUsesTheCellImmediatelyBelow}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void upperCellUsesTheCellImmediatelyBelow(GameTestHelper helper) {
@@ -40,7 +40,7 @@ public final class SinglesColumnGameTests {
     /**
      * See {@link SinglesColumnChecks#differentlyRotatedBlocksShareVisualSeamColumns}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void differentlyRotatedBlocksShareVisualSeamColumns(GameTestHelper helper) {
@@ -50,7 +50,7 @@ public final class SinglesColumnGameTests {
     /**
      * See {@link SinglesColumnChecks#extractionShiftsOneColumnAndCarriesItemRotation}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void extractionShiftsOneColumnAndCarriesItemRotation(GameTestHelper helper) {
@@ -61,7 +61,7 @@ public final class SinglesColumnGameTests {
     /**
      * See {@link SinglesColumnChecks#shiftKeepsAnItemItWouldNoLongerAccept}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void shiftKeepsAnItemItWouldNoLongerAccept(GameTestHelper helper) {
@@ -72,7 +72,7 @@ public final class SinglesColumnGameTests {
     /**
      * See {@link SinglesColumnChecks#drawDownKeepsAnItemItWouldNoLongerAccept}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void drawDownKeepsAnItemItWouldNoLongerAccept(GameTestHelper helper) {
@@ -83,7 +83,7 @@ public final class SinglesColumnGameTests {
     /**
      * See {@link SinglesColumnChecks#extractionPreservesAnExistingGap}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void extractionPreservesAnExistingGap(GameTestHelper helper) {
@@ -94,7 +94,7 @@ public final class SinglesColumnGameTests {
     /**
      * See {@link SinglesColumnChecks#extractionDrawsAcrossDifferentlyRotatedBlockBoundary}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void extractionDrawsAcrossDifferentlyRotatedBlockBoundary(GameTestHelper helper) {
@@ -105,7 +105,7 @@ public final class SinglesColumnGameTests {
     /**
      * See {@link AutomationChecks#singlesInsertionAnswersForTheCellItIsGiven}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void capabilityInsertionAnswersForTheCellItIsGiven(GameTestHelper helper) {
@@ -116,7 +116,7 @@ public final class SinglesColumnGameTests {
     /**
      * See {@link AutomationChecks#singlesWalkFillsFromTheBottom}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void capabilityWalkFillsTheColumnFromTheBottom(GameTestHelper helper) {
@@ -126,7 +126,7 @@ public final class SinglesColumnGameTests {
     /**
      * See {@link AutomationChecks#singlesExtractionUsesThePlayerGravityPath}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void capabilityExtractionUsesThePlayerGravityPath(GameTestHelper helper) {
@@ -137,7 +137,7 @@ public final class SinglesColumnGameTests {
     /**
      * See {@link SinglesColumnChecks#depositTraceStopsAtLastEmptyBeforeOccupiedCell}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void depositTraceStopsAtLastEmptyBeforeOccupiedCell(GameTestHelper helper) {
@@ -147,7 +147,7 @@ public final class SinglesColumnGameTests {
     /**
      * See {@link SinglesColumnChecks#depositTraceUsesFarthestCellWhenNothingIsOccupied}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void depositTraceUsesFarthestCellWhenNothingIsOccupied(GameTestHelper helper) {
@@ -157,7 +157,7 @@ public final class SinglesColumnGameTests {
     /**
      * See {@link SinglesColumnChecks#breakingMiddleBlockDropsItsContentsWithoutClosingTheGap}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void breakingMiddleBlockDropsItsContentsWithoutClosingTheGap(
@@ -168,7 +168,7 @@ public final class SinglesColumnGameTests {
     /**
      * See {@link SinglesColumnChecks#comparatorReservesZeroForAnEmptyColumn}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void comparatorReservesZeroForAnEmptyColumn(GameTestHelper helper) {
@@ -178,7 +178,7 @@ public final class SinglesColumnGameTests {
     /**
      * See {@link SinglesColumnChecks#comparatorReadsTheWholeColumnFromEveryBlock}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
@@ -188,7 +188,7 @@ public final class SinglesColumnGameTests {
     /**
      * See {@link SinglesColumnChecks#comparatorFollowsAColumnLosingABlock}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {

@@ -7,15 +7,11 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.policy;
 
 import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.block.StackBlockEntity;
-import com.github.crittscott.somestacks.client.ClientRenderPacketSink;
-import com.github.crittscott.somestacks.client.ClientRenderToolState;
-import com.github.crittscott.somestacks.client.StackState;
-import com.github.crittscott.somestacks.network.ConfigSyncNetwork;
+import com.github.crittscott.somestacks.client.ClientServerSettings;
 import com.github.crittscott.somestacks.network.ConfigSyncPkt;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.StackItemStorage;
 
-import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -28,6 +24,7 @@ import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -37,430 +34,165 @@ public final class SynchronizationChecks {
     private SynchronizationChecks() {}
 
     /**
-     * Complete snapshots publish flags and both lists only at their final chunk. To reproduce
-     * in-game: configure disabled types and namespace lists, join, and inspect mode cycling and /ss
-     * write list. The maximum policy list fits one packet; explicit chunk fixtures check staging
-     * atomicity.
+     * Complete snapshots publish flags and both lists in one operation. To reproduce in-game:
+     * configure disabled types and namespace lists, join, and inspect mode cycling and /ss write
+     * list. Repeat after a policy edit without reconnecting.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void configSnapshotsRoundTripAndPublishAtomically(GameTestHelper helper) {
-        var original = ServerConfig.settings();
-        List<String> originalGallery = ClientRenderToolState.genMods();
-        List<String> originalDenied = List.copyOf(ClientRenderToolState.disabledMods());
+        var originalGallery = ClientServerSettings.genMods();
+        var originalDenied = List.copyOf(ClientServerSettings.disabledMods());
         boolean[] originalFlags = flags();
-        ClientRenderPacketSink.clear();
         try {
-            for (int size : new int[] {0, 1, ServerConfig.MAX_NAMESPACE_ENTRIES}) {
+            for (int size : new int[] {0, 1, ConfigSyncPkt.MAX_NAMESPACES}) {
                 List<String> gallery = new ArrayList<>();
                 List<String> denied = new ArrayList<>();
                 for (int i = 0; i < size; i++) {
-                    gallery.add("gallery" + i + "a".repeat(240));
-                    denied.add("denied" + i + "b".repeat(240));
+                    String prefix = "namespace" + i;
+                    String namespace =
+                            prefix
+                                    + "a"
+                                            .repeat(
+                                                    ConfigSyncPkt.MAX_NAMESPACE_LENGTH
+                                                            - prefix.length());
+                    gallery.add(namespace);
+                    denied.add(namespace);
                 }
-                boolean[] expectedFlags = {
-                    size == ServerConfig.MAX_NAMESPACE_ENTRIES,
-                    size != ServerConfig.MAX_NAMESPACE_ENTRIES,
-                    size == 0
-                };
-                ServerConfig.apply(
-                        policy(
-                                original,
-                                Map.of(
-                                        ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK,
-                                        expectedFlags[0],
-                                        ServerConfig.Setting.ENABLE_SINGLES_STACK_BLOCK,
-                                        expectedFlags[1],
-                                        ServerConfig.Setting.ENABLE_BAR_STACK_BLOCK,
-                                        expectedFlags[2],
-                                        ServerConfig.Setting.DISABLE_MODS,
-                                        denied,
-                                        ServerConfig.Setting.GEN_MODS,
-                                        gallery)));
-                ConfigSyncPkt.rebuildCurrent();
-                List<ConfigSyncPkt> packets = ConfigSyncPkt.currentPackets();
-                checkEquals(1, packets.size(), "Bounded policy should fit one packet");
-                List<ConfigSyncPkt> sent = new ArrayList<>();
-                ConfigSyncNetwork.sendCurrent(sent::add);
-                checkEquals(packets, sent, "Delivery skipped/reordered cached chunks");
-                List<String> beforeGallery = ClientRenderToolState.genMods();
-                var beforeDenied = ClientRenderToolState.disabledMods();
-                boolean[] beforeFlags = flags();
-                int bytes = 0;
-                for (int i = 0; i < sent.size(); i++) {
-                    ConfigSyncPkt packet = sent.get(i);
-                    checkEquals(i == 0, packet.first(), "First marker");
-                    checkEquals(i == sent.size() - 1, packet.last(), "Last marker");
-                    checkEquals(
-                            packets.get(0).generation(), packet.generation(), "Generation changed");
-                    bytes += packet.budgetBytes();
-                    var raw = Unpooled.buffer();
-                    try {
-                        var buf = registryBuf(raw, helper);
-                        ConfigSyncPkt.STREAM_CODEC.encode(buf, packet);
-                        check(
-                                raw.readableBytes() <= ConfigSyncPkt.MAX_PACKET_BYTES,
-                                "Encoded chunk too large");
-                        ConfigSyncPkt decoded = ConfigSyncPkt.STREAM_CODEC.decode(buf);
-                        checkEquals(packet, decoded, "Chunk codec round trip");
-                        ClientRenderPacketSink.apply(decoded, null);
-                    } finally {
-                        raw.release();
-                    }
-                    if (!packet.last()) {
-                        checkEquals(
-                                beforeGallery,
-                                ClientRenderToolState.genMods(),
-                                "Gallery published early");
-                        checkEquals(
-                                beforeDenied,
-                                ClientRenderToolState.disabledMods(),
-                                "Deny list published early");
-                        check(Arrays.equals(beforeFlags, flags()), "Flags published early");
-                    }
+                var packet = new ConfigSyncPkt(size == 0, size == 1, size > 1, gallery, denied);
+                var raw = Unpooled.buffer();
+                try {
+                    // The two-argument constructor is deprecated on 1.21.4's common classpath yet
+                    // provided by every loader of this checkout.
+                    @SuppressWarnings("deprecation")
+                    var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
+                    ConfigSyncPkt.STREAM_CODEC.encode(buf, packet);
+                    check(
+                            raw.readableBytes() < 132 * 1024,
+                            "Maximum snapshot exceeds its bounded size");
+                    var decoded = ConfigSyncPkt.STREAM_CODEC.decode(buf);
+                    checkEquals(packet, decoded, "Snapshot codec round trip");
+                    checkEquals(0, raw.readableBytes(), "Snapshot decoder left fields unread");
+                    ClientServerSettings.apply(decoded, null);
+                } finally {
+                    raw.release();
                 }
-                check(packets.size() <= ConfigSyncPkt.MAX_GENERATION_CHUNKS, "Chunk budget");
-                check(bytes <= ConfigSyncPkt.MAX_GENERATION_BYTES, "Generation byte budget");
-                checkEquals(gallery, ClientRenderToolState.genMods(), "Published gallery list");
+                checkEquals(gallery, ClientServerSettings.genMods(), "Published gallery list");
                 checkEquals(
                         Set.copyOf(denied),
-                        ClientRenderToolState.disabledMods(),
+                        ClientServerSettings.disabledMods(),
                         "Published deny set");
-                check(Arrays.equals(expectedFlags, flags()), "Published flags");
+                check(
+                        Arrays.equals(new boolean[] {size == 0, size == 1, size > 1}, flags()),
+                        "Published flags");
             }
+            var normalized =
+                    ConfigSyncPkt.fromSettings(
+                            policy(
+                                    ServerConfig.defaults(),
+                                    Map.of(
+                                            ServerConfig.Setting.DISABLE_MODS,
+                                            List.of(" Minecraft ", "minecraft"),
+                                            ServerConfig.Setting.GEN_MODS,
+                                            List.of(" SomeStacks ", "somestacks"))));
+            checkEquals(List.of("minecraft"), normalized.disabledMods(), "Deny normalization");
+            checkEquals(List.of("somestacks"), normalized.genMods(), "Gallery normalization");
+            ClientServerSettings.clear();
+            check(Arrays.equals(new boolean[] {true, true, true}, flags()), "Disconnect defaults");
+            check(ClientServerSettings.genMods().isEmpty(), "Disconnected gallery list survived");
+            check(ClientServerSettings.disabledMods().isEmpty(), "Disconnected deny list survived");
         } finally {
-            ServerConfig.apply(original);
-            ConfigSyncPkt.rebuildCurrent();
-            ClientRenderPacketSink.clear();
-            ClientRenderToolState.replace(originalGallery, originalDenied);
+            ClientServerSettings.replace(originalGallery, originalDenied);
             restoreFlags(originalFlags);
         }
         helper.succeed();
     }
 
     /**
-     * Missing, inconsistent, and superseded generations cannot publish partial settings. No in-game
-     * reproduction applies: these are synthetic interrupted and malformed sequences.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void configStagingChecksSequencesAndTotals(GameTestHelper helper) {
-        var originalGallery = ClientRenderToolState.genMods();
-        var originalDenied = List.copyOf(ClientRenderToolState.disabledMods());
-        boolean[] originalFlags = flags();
-        ClientRenderPacketSink.clear();
-        try {
-            rejects(
-                    () -> ClientRenderPacketSink.apply(chunk(1, false, true, 1, "tail"), null),
-                    "Missing first accepted");
-            ClientRenderPacketSink.apply(chunk(2, true, false, 2, "old"), null);
-            checkEquals(originalGallery, ClientRenderToolState.genMods(), "Missing last published");
-            ClientRenderPacketSink.apply(chunk(3, true, true, 1, "replacement"), null);
-            checkEquals(
-                    List.of("replacement"),
-                    ClientRenderToolState.genMods(),
-                    "New first did not replace staging");
-            rejects(
-                    () -> ClientRenderPacketSink.apply(chunk(2, false, true, 2, "old_tail"), null),
-                    "Old tail accepted");
-            ClientRenderPacketSink.apply(chunk(4, true, false, 2, "first"), null);
-            rejects(
-                    () -> ClientRenderPacketSink.apply(chunk(5, false, true, 2, "tail"), null),
-                    "Mismatched generation accepted");
-            for (ConfigSyncPkt changed :
-                    List.of(
-                            new ConfigSyncPkt(
-                                    6,
-                                    false,
-                                    true,
-                                    false,
-                                    true,
-                                    true,
-                                    2,
-                                    0,
-                                    List.of("tail"),
-                                    List.of()),
-                            new ConfigSyncPkt(
-                                    6,
-                                    false,
-                                    true,
-                                    true,
-                                    false,
-                                    true,
-                                    2,
-                                    0,
-                                    List.of("tail"),
-                                    List.of()),
-                            new ConfigSyncPkt(
-                                    6,
-                                    false,
-                                    true,
-                                    true,
-                                    true,
-                                    false,
-                                    2,
-                                    0,
-                                    List.of("tail"),
-                                    List.of()),
-                            chunk(6, false, true, 3, "tail"),
-                            new ConfigSyncPkt(
-                                    6,
-                                    false,
-                                    true,
-                                    true,
-                                    true,
-                                    true,
-                                    2,
-                                    1,
-                                    List.of("tail"),
-                                    List.of()))) {
-                ClientRenderPacketSink.apply(chunk(6, true, false, 2, "first"), null);
-                rejects(
-                        () -> ClientRenderPacketSink.apply(changed, null),
-                        "Changed metadata accepted");
-                rejects(
-                        () -> ClientRenderPacketSink.apply(chunk(6, false, true, 2, "tail"), null),
-                        "Rejected staging survived");
-            }
-            rejects(
-                    () -> ClientRenderPacketSink.apply(chunk(7, true, true, 2, "only"), null),
-                    "Total underflow accepted");
-            ClientRenderPacketSink.apply(chunk(8, true, false, 1, "first"), null);
-            rejects(
-                    () -> ClientRenderPacketSink.apply(chunk(8, false, true, 1, "extra"), null),
-                    "Total overflow accepted");
-            ClientRenderPacketSink.apply(
-                    new ConfigSyncPkt(
-                            9, true, false, true, true, true, 0, 2, List.of(), List.of("denied")),
-                    null);
-            rejects(
-                    () ->
-                            ClientRenderPacketSink.apply(
-                                    new ConfigSyncPkt(
-                                            9,
-                                            false,
-                                            true,
-                                            true,
-                                            true,
-                                            true,
-                                            0,
-                                            2,
-                                            List.of(),
-                                            List.of("denied")),
-                                    null),
-                    "Duplicate deny entry accepted");
-            checkEquals(
-                    List.of("replacement"),
-                    ClientRenderToolState.genMods(),
-                    "Bad sequence replaced published state");
-            check(
-                    Arrays.equals(new boolean[] {true, true, true}, flags()),
-                    "Bad sequence changed flags");
-            check(ClientRenderToolState.disabledMods().isEmpty(), "Bad sequence changed deny set");
-            ClientRenderPacketSink.apply(chunk(10, true, true, 1, "recovered"), null);
-            checkEquals(
-                    List.of("recovered"),
-                    ClientRenderToolState.genMods(),
-                    "Valid snapshot after rejection failed");
-        } finally {
-            ClientRenderPacketSink.clear();
-            ClientRenderToolState.replace(originalGallery, originalDenied);
-            restoreFlags(originalFlags);
-        }
-        helper.succeed();
-    }
-
-    /**
-     * No in-game reproduction applies: invalid wire counts and namespace encodings must fail
+     * No in-game reproduction applies: hostile list counts, names, and duplicate entries must fail
      * decoding.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void configDecoderRejectsMalformedCountsAndNamespaces(GameTestHelper helper) {
-        for (int[] counts :
-                new int[][] {
-                    {-1, 0, 0, 0},
-                    {4097, 0, 0, 0},
-                    {0, -1, 0, 0},
-                    {0, 4097, 0, 0},
-                    {1, 0, -1, 0},
-                    {1, 0, 2, 0},
-                    {0, 1, 0, -1},
-                    {0, 1, 0, 2}
-                }) {
-            var raw = Unpooled.buffer();
-            try {
-                var buf = registryBuf(raw, helper);
-                writeHeader(buf, 1, counts[0], counts[1]);
-                buf.writeVarInt(counts[2]);
-                buf.writeVarInt(counts[3]);
-                rejects(() -> ConfigSyncPkt.STREAM_CODEC.decode(buf), "Invalid wire count decoded");
-            } finally {
-                raw.release();
+        for (boolean gallery : new boolean[] {true, false}) {
+            for (int count : new int[] {-1, ConfigSyncPkt.MAX_NAMESPACES + 1}) {
+                var raw = Unpooled.buffer();
+                try {
+                    // The two-argument constructor is deprecated on 1.21.4's common classpath yet
+                    // provided by every loader of this checkout.
+                    @SuppressWarnings("deprecation")
+                    var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
+                    writeFlags(buf);
+                    if (!gallery) buf.writeVarInt(0);
+                    buf.writeVarInt(count);
+                    rejects(
+                            () -> ConfigSyncPkt.STREAM_CODEC.decode(buf),
+                            "Invalid wire count decoded");
+                } finally {
+                    raw.release();
+                }
             }
         }
-        for (int generation : new int[] {0, -1}) {
+        for (List<String> namespaces :
+                List.of(
+                        List.of(""),
+                        List.of("Uppercase"),
+                        List.of("bad namespace"),
+                        List.of("a".repeat(ConfigSyncPkt.MAX_NAMESPACE_LENGTH + 1)),
+                        List.of("duplicate", "duplicate"))) {
             var raw = Unpooled.buffer();
             try {
-                var buf = registryBuf(raw, helper);
-                writeHeader(buf, generation, 0, 0);
-                buf.writeVarInt(0);
-                buf.writeVarInt(0);
-                rejects(() -> ConfigSyncPkt.STREAM_CODEC.decode(buf), "Invalid generation decoded");
-            } finally {
-                raw.release();
-            }
-        }
-        for (String namespace : List.of("", "Uppercase", "bad namespace", "a".repeat(257))) {
-            var raw = Unpooled.buffer();
-            try {
-                var buf = registryBuf(raw, helper);
-                writeHeader(buf, 1, 1, 0);
-                buf.writeVarInt(1);
-                buf.writeUtf(namespace);
+                // The two-argument constructor is deprecated on 1.21.4's common classpath yet
+                // provided by every loader of this checkout.
+                @SuppressWarnings("deprecation")
+                var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
+                writeFlags(buf);
+                buf.writeVarInt(namespaces.size());
+                namespaces.forEach(buf::writeUtf);
                 buf.writeVarInt(0);
                 rejects(() -> ConfigSyncPkt.STREAM_CODEC.decode(buf), "Invalid namespace decoded");
             } finally {
                 raw.release();
             }
         }
+        rejects(
+                () ->
+                        new ConfigSyncPkt(
+                                true,
+                                true,
+                                true,
+                                Collections.nCopies(ConfigSyncPkt.MAX_NAMESPACES + 1, "namespace"),
+                                List.of()),
+                "Direct construction bypassed count limit");
         helper.succeed();
     }
 
-    private static void writeHeader(
-            RegistryFriendlyByteBuf buf, int generation, int gallery, int denied) {
-        buf.writeVarInt(generation);
-        for (int i = 0; i < 5; i++) buf.writeBoolean(true);
-        buf.writeVarInt(gallery);
-        buf.writeVarInt(denied);
-    }
-
-    // The two-argument constructor is deprecated on 1.21.4's common classpath yet provided by every
-    // loader of this checkout.
-    @SuppressWarnings("deprecation")
-    private static RegistryFriendlyByteBuf registryBuf(ByteBuf raw, GameTestHelper helper) {
-        return new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
+    private static void writeFlags(RegistryFriendlyByteBuf buf) {
+        buf.writeBoolean(true);
+        buf.writeBoolean(true);
+        buf.writeBoolean(true);
     }
 
     private static boolean[] flags() {
         return new boolean[] {
-            StackState.isBlockTypeEnabled(BlockType.STORAGE_STACK),
-            StackState.isBlockTypeEnabled(BlockType.SINGLES_STACK),
-            StackState.isBlockTypeEnabled(BlockType.BAR_STACK)
+            ClientServerSettings.isBlockTypeEnabled(BlockType.STORAGE_STACK),
+            ClientServerSettings.isBlockTypeEnabled(BlockType.SINGLES_STACK),
+            ClientServerSettings.isBlockTypeEnabled(BlockType.BAR_STACK)
         };
     }
 
     private static void restoreFlags(boolean[] flags) {
-        StackState.setBlockEnabled(BlockType.STORAGE_STACK, flags[0]);
-        StackState.setBlockEnabled(BlockType.SINGLES_STACK, flags[1]);
-        StackState.setBlockEnabled(BlockType.BAR_STACK, flags[2]);
-    }
-
-    /**
-     * No in-game reproduction applies: a chunk whose namespaces exceed the per-packet budget, which
-     * the client's staging totals rely on, is rejected when decoded; an honest server never sends
-     * one.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void configDecoderEnforcesPacketBudget(GameTestHelper helper) {
-        var raw = Unpooled.buffer();
-        var buf = registryBuf(raw, helper);
-        try {
-            int count = ConfigSyncPkt.MAX_PACKET_BYTES / 256 + 1;
-            writeHeader(buf, 1, count, 0);
-            buf.writeVarInt(count);
-            for (int i = 0; i < count; i++) {
-                String index = Integer.toString(i);
-                buf.writeUtf("n".repeat(255 - index.length()) + index);
-            }
-            buf.writeVarInt(0);
-            rejects(
-                    () -> ConfigSyncPkt.STREAM_CODEC.decode(buf),
-                    "Over-budget config chunk decoded");
-            raw.clear();
-            var packet =
-                    new ConfigSyncPkt(
-                            1,
-                            true,
-                            true,
-                            true,
-                            false,
-                            true,
-                            2,
-                            1,
-                            List.of("minecraft", "somestacks"),
-                            List.of("denied"));
-            ConfigSyncPkt.STREAM_CODEC.encode(buf, packet);
-            checkEquals(
-                    packet, ConfigSyncPkt.STREAM_CODEC.decode(buf), "Bounded config round trip");
-        } finally {
-            raw.release();
-        }
-        helper.succeed();
-    }
-
-    /**
-     * No in-game reproduction applies: malicious chunk sequences must clear staging without
-     * publishing an incomplete snapshot; an honest client cannot construct these sequences.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void configStagingRejectsAndClearsInvalidGenerations(GameTestHelper helper) {
-        List<String> published = ClientRenderToolState.genMods();
-        ClientRenderPacketSink.clear();
-        try {
-            ClientRenderPacketSink.apply(chunk(1, true, false, 10, "first"), null);
-            checkEquals(
-                    published, ClientRenderToolState.genMods(), "Incomplete snapshot published");
-            rejects(
-                    () -> ClientRenderPacketSink.apply(chunk(1, false, false, 10), null),
-                    "Empty intermediate chunk accepted");
-            rejects(
-                    () -> ClientRenderPacketSink.apply(chunk(1, false, true, 10, "second"), null),
-                    "Rejected generation retained staging");
-            ClientRenderPacketSink.apply(chunk(2, true, false, 10, "first"), null);
-            rejects(
-                    () -> ClientRenderPacketSink.apply(chunk(2, false, true, 10, "first"), null),
-                    "Duplicate namespace accepted");
-            for (int i = 0; i < ConfigSyncPkt.MAX_GENERATION_CHUNKS; i++) {
-                ClientRenderPacketSink.apply(chunk(3, i == 0, false, 4096, "mod" + i), null);
-            }
-            rejects(
-                    () ->
-                            ClientRenderPacketSink.apply(
-                                    chunk(3, false, false, 4096, "overflow"), null),
-                    "Generation chunk budget was ignored");
-            rejects(
-                    () -> ClientRenderPacketSink.apply(chunk(3, false, true, 4096, "tail"), null),
-                    "Over-budget generation retained staging");
-            checkEquals(published, ClientRenderToolState.genMods(), "Rejected snapshot published");
-        } finally {
-            ClientRenderPacketSink.clear();
-        }
-        helper.succeed();
-    }
-
-    private static ConfigSyncPkt chunk(
-            int generation, boolean first, boolean last, int total, String... namespaces) {
-        return new ConfigSyncPkt(
-                generation,
-                first,
-                last,
-                true,
-                true,
-                true,
-                total,
-                0,
-                List.of(namespaces),
-                List.of());
+        ClientServerSettings.setBlockEnabled(BlockType.STORAGE_STACK, flags[0]);
+        ClientServerSettings.setBlockEnabled(BlockType.SINGLES_STACK, flags[1]);
+        ClientServerSettings.setBlockEnabled(BlockType.BAR_STACK, flags[2]);
     }
 
     /**
      * No in-game reproduction applies: malformed server NBT must leave the displayed inventory
      * untouched rather than run saved-world recovery or retain rejected entries.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void clientInventoryUpdatesRejectMalformedDataAtomically(GameTestHelper helper) {
         for (StackBlockEntity be :
@@ -497,6 +229,13 @@ public final class SynchronizationChecks {
                     .getCompound(0)
                     .remove("Slot");
             rejectedUpdate(helper, be, missingSlot);
+            CompoundTag wrongSlotType = valid.copy();
+            wrongSlotType
+                    .getCompound("Items")
+                    .getList("Items", Tag.TAG_COMPOUND)
+                    .getCompound(0)
+                    .putByte("Slot", (byte) 0);
+            rejectedUpdate(helper, be, wrongSlotType);
             CompoundTag invalidItem = valid.copy();
             invalidItem
                     .getCompound("Items")
@@ -510,9 +249,18 @@ public final class SynchronizationChecks {
             CompoundTag wrongType = valid.copy();
             wrongType.getCompound("Items").putString("Items", "not a list");
             rejectedUpdate(helper, be, wrongType);
+            CompoundTag wrongInventoryType = valid.copy();
+            wrongInventoryType.putString("Items", "not a compound");
+            rejectedUpdate(helper, be, wrongInventoryType);
+            CompoundTag missingInventory = valid.copy();
+            missingInventory.remove("Items");
+            rejectedUpdate(helper, be, missingInventory);
             CompoundTag oldVersion = valid.copy();
             oldVersion.remove("DataVersion");
             rejectedUpdate(helper, be, oldVersion);
+            CompoundTag wrongVersionType = valid.copy();
+            wrongVersionType.putDouble("DataVersion", valid.getInt("DataVersion"));
+            rejectedUpdate(helper, be, wrongVersionType);
             CompoundTag serverOnly = valid.copy();
             serverOnly.putBoolean("Permanent", true);
             rejectedUpdate(helper, be, serverOnly);
@@ -520,7 +268,7 @@ public final class SynchronizationChecks {
             CompoundTag replacement = valid.copy();
             var source = new StackItemStorage(be.getItems().getSlots());
             source.setStackInSlot(1, new ItemStack(Items.DIAMOND));
-            replacement.put("Items", source.serializeNBT(helper.getLevel().registryAccess()));
+            replacement.put("Items", source.save(helper.getLevel().registryAccess()));
             check(
                     be.loadClientUpdate(replacement, helper.getLevel().registryAccess()),
                     "Valid current-format update rejected");
@@ -538,15 +286,23 @@ public final class SynchronizationChecks {
     /**
      * No in-game reproduction applies: malformed rotation metadata invalidates the entire update.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     public static void clientSinglesUpdatesValidateRotationBeforeInventory(GameTestHelper helper) {
         var be = GameTestScaffold.placeSingles(helper, ORIGIN);
-        be.getItems().insertItem(0, new ItemStack(Items.STONE), false);
+        be.getItems().insertItem(0, new ItemStack(Items.STONE));
         CompoundTag valid = be.getUpdateTag(helper.getLevel().registryAccess());
         var replacement = new StackItemStorage(64);
         replacement.setStackInSlot(1, new ItemStack(Items.DIAMOND));
-        CompoundTag changedItems = replacement.serializeNBT(helper.getLevel().registryAccess());
+        CompoundTag changedItems = replacement.save(helper.getLevel().registryAccess());
+        CompoundTag missingRotations = valid.copy();
+        missingRotations.put("Items", changedItems.copy());
+        missingRotations.remove("CubeRotations");
+        rejectedUpdate(helper, be, missingRotations);
+        CompoundTag wrongRotationType = valid.copy();
+        wrongRotationType.put("Items", changedItems.copy());
+        wrongRotationType.put("CubeRotations", new ListTag());
+        rejectedUpdate(helper, be, wrongRotationType);
         for (int[] rotations : new int[][] {new int[1], new int[65]}) {
             CompoundTag invalid = valid.copy();
             invalid.put("Items", changedItems.copy());
@@ -569,9 +325,12 @@ public final class SynchronizationChecks {
 
     private static void rejectedUpdate(
             GameTestHelper helper, StackBlockEntity be, CompoundTag tag) {
+        CompoundTag before = be.getUpdateTag(helper.getLevel().registryAccess());
         check(
                 !be.loadClientUpdate(tag, helper.getLevel().registryAccess()),
                 "Malformed update accepted");
+        var registries = helper.getLevel().registryAccess();
+        checkEquals(before, be.getUpdateTag(registries), "Rejected snapshot changed render state");
         checkEquals(
                 Items.STONE,
                 be.getItems().getStackInSlot(0).getItem(),
@@ -580,9 +339,7 @@ public final class SynchronizationChecks {
                 be.getItems().getStackInSlot(1).isEmpty(),
                 "Rejected update partially changed inventory");
         check(
-                !be.getItems()
-                        .serializeNBT(helper.getLevel().registryAccess())
-                        .contains("SetAside"),
+                !be.getItems().save(helper.getLevel().registryAccess()).contains("SetAside"),
                 "Client retained rejected entries for recovery");
     }
 

@@ -1,6 +1,6 @@
 package com.github.crittscott.somestacks.gametest;
 
-import com.github.crittscott.somestacks.SomeStacksNeoForge;
+import com.github.crittscott.somestacks.SomeStacksCommon;
 
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -8,7 +8,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** NeoForge delegates for loader-neutral interaction and validation checks. */
-@GameTestHolder(SomeStacksNeoForge.MODID)
+@GameTestHolder(SomeStacksCommon.MODID)
 @PrefixGameTestTemplate(false)
 public final class InteractionGameTests {
     private InteractionGameTests() {}
@@ -16,7 +16,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#playerPlacementAwardsCriterionAfterDeposit}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void playerPlacementAwardsCriterionAfterDeposit(GameTestHelper helper) {
@@ -26,7 +26,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#fullMaxHeightDepositExplainsRefusal}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void fullMaxHeightDepositExplainsRefusal(GameTestHelper helper) {
@@ -36,7 +36,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#adventurePlacementAndGrowthShareTheBuildCheck}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void adventurePlacementAndGrowthShareTheBuildCheck(GameTestHelper helper) {
@@ -46,7 +46,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#barGestureDepositRefusesNonIngots}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void barGestureDepositRefusesNonIngots(GameTestHelper helper) {
@@ -57,7 +57,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#malformedGestureStateFailsDuringDecoding}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void malformedGestureStateFailsDuringDecoding(GameTestHelper helper) {
@@ -67,7 +67,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#gestureStateTracksModeAndModifier}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void gestureStateTracksModeAndModifier(GameTestHelper helper) {
@@ -78,7 +78,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#interactionReadsOnlyTheMainHand}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void interactionReadsOnlyTheMainHand(GameTestHelper helper) {
@@ -89,7 +89,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#rotationValidatesHeldItemAndBlockType}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void rotationValidatesHeldItemAndBlockType(GameTestHelper helper) {
@@ -100,7 +100,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#vanillaInteractionReachesDepositExtractAndPlacement}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void vanillaInteractionReachesDepositExtractAndPlacement(GameTestHelper helper) {
@@ -111,7 +111,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#itemRotationTargetsOnlyAnOccupiedCell}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void itemRotationTargetsOnlyAnOccupiedCell(GameTestHelper helper) {
@@ -122,7 +122,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#permanenceRequiresEmptyHandAndHonorsProtection}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void permanenceRequiresEmptyHandAndHonorsProtection(GameTestHelper helper) {
@@ -133,7 +133,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#rotationSoundThrottleSuppressesSameTickAndClears}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 20)
     public static void rotationSoundThrottleSuppressesSameTickAndClears(GameTestHelper helper) {
@@ -144,7 +144,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#playerMutationEmitsBlockChange}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 20)
     public static void playerMutationEmitsBlockChange(GameTestHelper helper) {
@@ -155,7 +155,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#extractionRefusesIncompatibleOrFullHands}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void extractionRefusesIncompatibleOrFullHands(GameTestHelper helper) {
@@ -166,7 +166,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#fullTopFacePlacesTheSelectedStackType}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void fullTopFacePlacesTheSelectedStackType(GameTestHelper helper) {
@@ -177,7 +177,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#everyStackTypeBlocksPistons}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void everyStackTypeBlocksPistons(GameTestHelper helper) {
@@ -187,7 +187,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#extractionEventsFollowBlockSurvival}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void extractionEventsFollowBlockSurvival(GameTestHelper helper) {
@@ -196,29 +196,9 @@ public final class InteractionGameTests {
     }
 
     /**
-     * See {@link SynchronizationChecks#configDecoderEnforcesPacketBudget}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    @GameTest(template = GameTestSupport.TEMPLATE)
-    public static void configDecoderEnforcesPacketBudget(GameTestHelper helper) {
-        SynchronizationChecks.configDecoderEnforcesPacketBudget(helper);
-    }
-
-    /**
-     * See {@link SynchronizationChecks#configStagingRejectsAndClearsInvalidGenerations}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    @GameTest(template = GameTestSupport.TEMPLATE)
-    public static void configStagingRejectsAndClearsInvalidGenerations(GameTestHelper helper) {
-        SynchronizationChecks.configStagingRejectsAndClearsInvalidGenerations(helper);
-    }
-
-    /**
      * See {@link SynchronizationChecks#configSnapshotsRoundTripAndPublishAtomically}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void configSnapshotsRoundTripAndPublishAtomically(GameTestHelper helper) {
@@ -226,19 +206,9 @@ public final class InteractionGameTests {
     }
 
     /**
-     * See {@link SynchronizationChecks#configStagingChecksSequencesAndTotals}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    @GameTest(template = GameTestSupport.TEMPLATE)
-    public static void configStagingChecksSequencesAndTotals(GameTestHelper helper) {
-        SynchronizationChecks.configStagingChecksSequencesAndTotals(helper);
-    }
-
-    /**
      * See {@link SynchronizationChecks#configDecoderRejectsMalformedCountsAndNamespaces}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void configDecoderRejectsMalformedCountsAndNamespaces(GameTestHelper helper) {
@@ -248,7 +218,7 @@ public final class InteractionGameTests {
     /**
      * See {@link ClientGestureChecks#blockRulesRespectPrecedenceAndHands}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void blockRulesRespectPrecedenceAndHands(GameTestHelper helper) {
@@ -259,7 +229,7 @@ public final class InteractionGameTests {
     /**
      * See {@link ClientGestureChecks#topFaceModifiedClicksAreConsumed}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void topFaceModifiedClicksAreConsumed(GameTestHelper helper) {
@@ -270,7 +240,7 @@ public final class InteractionGameTests {
     /**
      * See {@link ClientGestureChecks#airRulesAndDisabledModeCycling}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void airRulesAndDisabledModeCycling(GameTestHelper helper) {
@@ -281,7 +251,7 @@ public final class InteractionGameTests {
     /**
      * See {@link ClientGestureChecks#gestureSyncSendsChangesAndResets}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void gestureSyncSendsChangesAndResets(GameTestHelper helper) {
@@ -291,7 +261,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#disabledTypesRefuseNewBlocksButKeepExistingOnes}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void disabledTypesRefuseNewBlocksButKeepExistingOnes(GameTestHelper helper) {
@@ -302,7 +272,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#maximumHeightRefusesGrowthAndHidesHeadroom}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void maximumHeightRefusesGrowthAndHidesHeadroom(GameTestHelper helper) {
@@ -313,7 +283,7 @@ public final class InteractionGameTests {
     /**
      * See {@link InteractionChecks#deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(

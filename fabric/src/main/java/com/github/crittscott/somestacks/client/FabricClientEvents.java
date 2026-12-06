@@ -1,8 +1,7 @@
 package com.github.crittscott.somestacks.client;
 
-import com.github.crittscott.somestacks.client.interaction.InteractionContext;
-import com.github.crittscott.somestacks.client.interaction.InteractionRuleRegistry;
 import com.github.crittscott.somestacks.server.FabricStackInteractionEvents;
+import com.github.crittscott.somestacks.util.BlockType;
 
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -13,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Feeds Fabric interaction callbacks into the shared ordered gesture rules. */
+/** Feeds Fabric interaction callbacks into the shared gesture classifier. */
 public final class FabricClientEvents {
     private FabricClientEvents() {}
 
@@ -32,16 +31,19 @@ public final class FabricClientEvents {
                 return InteractionResult.PASS;
             }
 
-            InteractionContext context =
-                    InteractionContext.forAirClick(
+            ClientGestures.syncState(FabricClientRendering.STACK_MODE_KEY.isDown());
+            if (ClientGestures.isHittingBlock(Minecraft.getInstance().hitResult))
+                return InteractionResult.PASS;
+            var gesture =
+                    ClientGestures.processClick(
                             player,
                             hand,
-                            ClientGestures.currentMode(),
-                            FabricClientRendering.STACK_MODE_KEY.isDown(),
-                            ClientGestures.isHittingBlock(Minecraft.getInstance().hitResult));
-            ClientGestures.syncState(FabricClientRendering.STACK_MODE_KEY.isDown());
-            InteractionRuleRegistry.processAirRules(context);
-            return context.shouldCancel() ? InteractionResult.FAIL : InteractionResult.PASS;
+                            null,
+                            false,
+                            FabricClientRendering.STACK_MODE_KEY.isDown());
+            return gesture.consumesLocalUse(player.getMainHandItem())
+                    ? InteractionResult.FAIL
+                    : InteractionResult.PASS;
         });
     }
 
@@ -50,24 +52,25 @@ public final class FabricClientEvents {
      * vanilla packet.
      *
      * @param player the player using the block
-     * @param level the level holding the block; only the client level is handled
+     * @param level the level the use happens in; only the client level is handled
      * @param hand the hand used
-     * @param hit the clicked block and face
-     * @return SUCCESS when a gesture rule consumed the click, otherwise PASS
+     * @param hit where the player's use landed on the block
+     * @return {@code SUCCESS} when the click gesture consumes the local use, otherwise {@code
+     *     PASS}, which also covers every server-side call
      */
     public static InteractionResult onUseBlock(
             Player player, Level level, InteractionHand hand, BlockHitResult hit) {
         if (!level.isClientSide) return InteractionResult.PASS;
-        InteractionContext context =
-                InteractionContext.forBlockClick(
-                        player,
-                        level,
-                        hand,
-                        hit.getBlockPos(),
-                        ClientGestures.currentMode(),
-                        FabricClientRendering.STACK_MODE_KEY.isDown());
         ClientGestures.syncState(FabricClientRendering.STACK_MODE_KEY.isDown());
-        InteractionRuleRegistry.processBlockRules(context);
-        return context.shouldCancel() ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        var gesture =
+                ClientGestures.processClick(
+                        player,
+                        hand,
+                        BlockType.of(level.getBlockState(hit.getBlockPos()).getBlock()),
+                        true,
+                        FabricClientRendering.STACK_MODE_KEY.isDown());
+        return gesture.consumesLocalUse(player.getMainHandItem())
+                ? InteractionResult.SUCCESS
+                : InteractionResult.PASS;
     }
 }

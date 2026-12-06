@@ -91,7 +91,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">FabricClientEvents</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Feeds Fabric interaction callbacks into the shared ordered gesture rules.</div>
+<div class="block">Feeds Fabric interaction callbacks into the shared gesture classifier.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -158,11 +158,12 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>player</code> - the player using the block</dd>
-<dd><code>level</code> - the level holding the block; only the client level is handled</dd>
+<dd><code>level</code> - the level the use happens in; only the client level is handled</dd>
 <dd><code>hand</code> - the hand used</dd>
-<dd><code>hit</code> - the clicked block and face</dd>
+<dd><code>hit</code> - where the player's use landed on the block</dd>
 <dt>Returns:</dt>
-<dd>SUCCESS when a gesture rule consumed the click, otherwise PASS</dd>
+<dd><code>SUCCESS</code> when the click gesture consumes the local use, otherwise <code>
+     PASS</code>, which also covers every server-side call</dd>
 </dl>
 </section>
 </li>

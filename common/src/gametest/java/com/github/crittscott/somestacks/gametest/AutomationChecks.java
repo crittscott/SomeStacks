@@ -45,8 +45,8 @@ public final class AutomationChecks {
      * No in-game form: a simulation has no visible effect. This guards that a simulated automation
      * extraction from a Bar Stack reports the bar without changing the stored contents.
      *
-     * @param helper the GameTest helper running this check
-     * @param automation gives the loader's hopper-side automation view of a stack block entity
+     * @param helper the GameTest helper running this test
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void barSimulationDoesNotMutateExtraction(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -69,8 +69,8 @@ public final class AutomationChecks {
      * To reproduce in-game: fill a supported Bar column, automate extraction from its base, and
      * verify the top bar backfills the hole without an item entity being dropped.
      *
-     * @param helper the GameTest helper running this check
-     * @param automation gives the loader's hopper-side automation view of a stack block entity
+     * @param helper the GameTest helper running this test
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void barAutomationBackfillsWithoutDropping(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -91,8 +91,8 @@ public final class AutomationChecks {
      * To reproduce in-game: narrow the ingot rule after storing a bar, then automate extraction
      * below it; backfill retains or drops the now-ineligible stored item without deleting it.
      *
-     * @param helper the GameTest helper running this check
-     * @param automation gives the loader's hopper-side automation view of a stack block entity
+     * @param helper the GameTest helper running this test
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void barBackfillKeepsAStoredItemNoLongerAccepted(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -102,7 +102,7 @@ public final class AutomationChecks {
         check(
                 !BarStackBE.isValidBarItem(new ItemStack(Items.STICK)),
                 "Test needs an item Bar refuses");
-        bars.getItems().insertItem(0, new ItemStack(barItem), false);
+        bars.getItems().insertItem(0, new ItemStack(barItem));
         seedSlot(bars.getItems(), 1, new ItemStack(Items.STICK));
 
         ItemStack extracted = automation.apply(bars).extract(0, 64, false);
@@ -117,8 +117,8 @@ public final class AutomationChecks {
      * To reproduce in-game: target individual Bar positions with automation; unsupported positions
      * refuse insertion while a grounded empty position accepts exactly one bar.
      *
-     * @param helper the GameTest helper running this check
-     * @param automation gives the loader's hopper-side automation view of a stack block entity
+     * @param helper the GameTest helper running this test
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void barInsertionAnswersForThePositionItIsGiven(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -142,8 +142,8 @@ public final class AutomationChecks {
      * still running (as a neighbor woken by that edit could send), and that the next insertion
      * succeeds once the edit ends.
      *
-     * @param helper the GameTest helper running this check
-     * @param automation gives the loader's hopper-side automation view of a stack block entity
+     * @param helper the GameTest helper running this test
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void reentrantStructuralEditIsRefused(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -170,8 +170,8 @@ public final class AutomationChecks {
      * one-block stack of each type, and verify it can address one additional block of empty
      * positions for growth; set it to 1 and verify it addresses only the existing block.
      *
-     * @param helper the GameTest helper running this check
-     * @param automation gives the loader's hopper-side automation view of a stack block entity
+     * @param helper the GameTest helper running this test
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void singleBlocksAdvertiseConfiguredHeadroom(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -208,16 +208,16 @@ public final class AutomationChecks {
      * To reproduce in-game: extract a lower Singles cell through item automation; the item above
      * shifts down by the same gravity path used for player extraction.
      *
-     * @param helper the GameTest helper running this check
-     * @param automation gives the loader's hopper-side automation view of a stack block entity
+     * @param helper the GameTest helper running this test
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void singlesExtractionUsesThePlayerGravityPath(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         int bottom = SinglesCubeIdx.indexFromColumn(0, 0);
         int above = SinglesCubeIdx.indexFromColumn(0, 1);
-        singles.getItems().insertItem(bottom, new ItemStack(Items.STICK), false);
-        singles.getItems().insertItem(above, new ItemStack(Items.PAPER), false);
+        singles.getItems().insertItem(bottom, new ItemStack(Items.STICK));
+        singles.getItems().insertItem(above, new ItemStack(Items.PAPER));
         GameTestScaffold.Automation access = automation.apply(singles);
 
         ItemStack simulated = access.extract(bottom, 64, true);
@@ -239,8 +239,8 @@ public final class AutomationChecks {
      * To reproduce in-game: target individual Singles cells with item automation; an unsupported
      * cell refuses the item while a grounded empty cell accepts exactly one.
      *
-     * @param helper the GameTest helper running this check
-     * @param automation gives the loader's hopper-side automation view of a stack block entity
+     * @param helper the GameTest helper running this test
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void singlesInsertionAnswersForTheCellItIsGiven(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -264,8 +264,8 @@ public final class AutomationChecks {
      * insertion leaves a Singles column and the offered stack unchanged while reporting what one
      * cell would accept.
      *
-     * @param helper the GameTest helper running this check
-     * @param automation gives the loader's hopper-side automation view of a stack block entity
+     * @param helper the GameTest helper running this test
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void singlesSimulationDoesNotMutateAnyStack(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -287,8 +287,8 @@ public final class AutomationChecks {
      * To reproduce in-game: let item automation walk advertised Singles cells in order; the first
      * supported empty cells accept the offered items without mutating the caller's stack.
      *
-     * @param helper the GameTest helper running this check
-     * @param automation gives the loader's hopper-side automation view of a stack block entity
+     * @param helper the GameTest helper running this test
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void singlesWalkFillsFromTheBottom(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -310,14 +310,14 @@ public final class AutomationChecks {
      * To reproduce in-game: connect item automation separately to the lower and upper blocks of one
      * Storage pile; both connections expose the same items and capacity.
      *
-     * @param helper the GameTest helper running this check
-     * @param automation gives the loader's hopper-side automation view of a stack block entity
+     * @param helper the GameTest helper running this test
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void storageFromEveryBlockAddressesTheSamePile(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
         StorageStackBE lower = placeStorage(helper, ORIGIN);
         StorageStackBE upper = placeStorage(helper, ORIGIN.above());
-        lower.getItems().insertItem(0, new ItemStack(Items.STONE, 12), false);
+        lower.getItems().insertItem(0, new ItemStack(Items.STONE, 12));
         GameTestScaffold.Automation lowerAccess = automation.apply(lower);
         GameTestScaffold.Automation upperAccess = automation.apply(upper);
 
@@ -332,8 +332,8 @@ public final class AutomationChecks {
      * compatible stack, refuses an incompatible one, and a moment later the pile packs the stack
      * toward the base.
      *
-     * @param helper the GameTest helper running this check
-     * @param automation gives the loader's hopper-side automation view of a stack block entity
+     * @param helper the GameTest helper running this test
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void storageInsertionAnswersForTheSlotItIsGiven(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -365,14 +365,14 @@ public final class AutomationChecks {
      * To reproduce in-game: fill a Storage pile, obstruct the space above it, and insert through
      * item automation; simulation and mutation both report no room and leave the obstruction.
      *
-     * @param helper the GameTest helper running this check
-     * @param automation gives the loader's hopper-side automation view of a stack block entity
+     * @param helper the GameTest helper running this test
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void storageObstructionPreventsGrowthAndSimulationReportsNoRoom(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
-            storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64), false);
+            storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
         }
         BlockPos above = helper.absolutePos(ORIGIN.above());
         helper.getLevel().setBlock(above, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);

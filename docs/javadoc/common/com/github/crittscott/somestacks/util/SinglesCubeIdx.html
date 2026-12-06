@@ -124,7 +124,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>static final <a href="CubeGrid.html" title="class in com.github.crittscott.somestacks.util">CubeGrid</a></code></div>
 <div class="col-second even-row-color"><code><a href="#GRID" class="member-name-link">GRID</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The 4 x 4 x 4 cell grid: four 4-pixel cells per axis, filling the block without gaps.</div>
+<div class="block">The block's 4 x 4 x 4 cell grid, whose cells are 4 model pixels wide.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final int</code></div>
 <div class="col-second odd-row-color"><code><a href="#GRID_EDGE" class="member-name-link">GRID_EDGE</a></code></div>
@@ -186,17 +186,20 @@ loadScripts(document, 'script');</script>
 <div class="block">Whether a cell has support.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isGroundedIn(boolean%5B%5D,int,int,boolean%5B%5D)" class="member-name-link">isGroundedIn</a><wbr>(boolean[]&nbsp;occupancy,
- int&nbsp;index,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isGrounded(int,java.util.function.IntPredicate,int,boolean%5B%5D)" class="member-name-link">isGrounded</a><wbr>(int&nbsp;index,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a>&nbsp;occupied,
  int&nbsp;blockRotation,
  boolean[]&nbsp;seamBelow)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Applies <a href="#isGrounded(int,com.github.crittscott.somestacks.util.SlotAccess,int,boolean%5B%5D)"><code>isGrounded(int, com.github.crittscott.somestacks.util.SlotAccess, int, boolean[])</code></a> to an occupancy snapshot rather than live slots.</div>
+<div class="block">Evaluates live or proposed local occupancy using the same visual seam rule.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean[]</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#occupancyOf(com.github.crittscott.somestacks.util.SlotAccess)" class="member-name-link">occupancyOf</a><wbr>(<a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;handler)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isSupported(int,java.util.function.IntPredicate,int,java.util.function.IntPredicate)" class="member-name-link">isSupported</a><wbr>(int&nbsp;index,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a>&nbsp;occupied,
+ int&nbsp;blockRotation,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a>&nbsp;seamBelow)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Returns a snapshot of which slots in a block contain items.</div>
+<div class="block">Support from local slots and the lower block's top layer expressed in visual columns.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#seamSupports(int,int,boolean%5B%5D)" class="member-name-link">seamSupports</a><wbr>(int&nbsp;index,
@@ -266,7 +269,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="GRID">
 <h3>GRID</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="CubeGrid.html" title="class in com.github.crittscott.somestacks.util">CubeGrid</a></span>&nbsp;<span class="element-name">GRID</span></div>
-<div class="block">The 4 x 4 x 4 cell grid: four 4-pixel cells per axis, filling the block without gaps.</div>
+<div class="block">The block's 4 x 4 x 4 cell grid, whose cells are 4 model pixels wide.</div>
 </section>
 </li>
 <li>
@@ -324,11 +327,11 @@ loadScripts(document, 'script');</script>
  New blocks are unrotated, so <code>index</code> is already in the visual frame.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>index</code> - the cell's storage index, from 0 to <a href="#CELLS"><code>CELLS</code></a> - 1</dd>
-<dd><code>seamBelow</code> - the top-layer occupancy of the Singles Stack below, indexed by visual
-     column, or null when there is no Singles Stack below</dd>
+<dd><code>index</code> - the local slot index</dd>
+<dd><code>seamBelow</code> - the top-layer occupancy of the Singles Stack below in visual columns, or
+     null when there is no Singles Stack below</dd>
 <dt>Returns:</dt>
-<dd>whether an item at <code>index</code> would be supported in an empty block</dd>
+<dd>true when an item at <code>index</code> would be supported in an otherwise empty block</dd>
 </dl>
 </section>
 </li>
@@ -346,35 +349,57 @@ loadScripts(document, 'script');</script>
  layer is grounded.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>index</code> - the cell's storage index, from 0 to <a href="#CELLS"><code>CELLS</code></a> - 1</dd>
-<dd><code>handler</code> - the block's slots</dd>
+<dd><code>index</code> - the local slot index of the cell</dd>
+<dd><code>handler</code> - the block's slots, read for occupancy of the cell beneath <code>index</code></dd>
 <dd><code>blockRotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
-<dd><code>seamBelow</code> - the top-layer occupancy of the Singles Stack below, indexed by visual
-     column, or null when there is no Singles Stack below</dd>
+<dd><code>seamBelow</code> - the top-layer occupancy of the Singles Stack below in visual columns, or
+     null when there is none</dd>
 <dt>Returns:</dt>
-<dd>whether the cell at <code>index</code> is supported</dd>
+<dd>true when the cell at <code>index</code> is supported</dd>
 </dl>
 </section>
 </li>
 <li>
-<section class="detail" id="isGroundedIn(boolean[],int,int,boolean[])">
-<h3>isGroundedIn</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isGroundedIn</span><wbr><span class="parameters">(boolean[]&nbsp;occupancy,
- int&nbsp;index,
+<section class="detail" id="isGrounded(int,java.util.function.IntPredicate,int,boolean[])">
+<h3>isGrounded</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isGrounded</span><wbr><span class="parameters">(int&nbsp;index,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a>&nbsp;occupied,
  int&nbsp;blockRotation,
  @Nullable
  boolean[]&nbsp;seamBelow)</span></div>
-<div class="block">Applies <a href="#isGrounded(int,com.github.crittscott.somestacks.util.SlotAccess,int,boolean%5B%5D)"><code>isGrounded(int, com.github.crittscott.somestacks.util.SlotAccess, int, boolean[])</code></a> to an occupancy snapshot rather than live slots. Column insertion
- uses this to validate a proposed placement without mutating inventory.</div>
+<div class="block">Evaluates live or proposed local occupancy using the same visual seam rule.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>occupancy</code> - which slots of the block hold items, indexed by storage index</dd>
-<dd><code>index</code> - the cell's storage index, from 0 to <a href="#CELLS"><code>CELLS</code></a> - 1</dd>
+<dd><code>index</code> - the local slot index of the cell</dd>
+<dd><code>occupied</code> - tests whether a local slot index holds an item</dd>
 <dd><code>blockRotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
-<dd><code>seamBelow</code> - the top-layer occupancy of the Singles Stack below, indexed by visual
-     column, or null when there is no Singles Stack below</dd>
+<dd><code>seamBelow</code> - the top-layer occupancy of the Singles Stack below in visual columns, or
+     null when there is none</dd>
 <dt>Returns:</dt>
-<dd>whether the cell at <code>index</code> is supported in that snapshot</dd>
+<dd>true when the cell at <code>index</code> is supported</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="isSupported(int,java.util.function.IntPredicate,int,java.util.function.IntPredicate)">
+<h3>isSupported</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isSupported</span><wbr><span class="parameters">(int&nbsp;index,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a>&nbsp;occupied,
+ int&nbsp;blockRotation,
+ @Nullable
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a>&nbsp;seamBelow)</span></div>
+<div class="block">Support from local slots and the lower block's top layer expressed in visual columns.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the local slot index of the cell</dd>
+<dd><code>occupied</code> - tests whether a local slot index holds an item; consulted above the bottom
+     layer</dd>
+<dd><code>blockRotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
+<dd><code>seamBelow</code> - tests whether a visual column of the Singles Stack below is occupied in its
+     top layer, or null when there is no Singles Stack below</dd>
+<dt>Returns:</dt>
+<dd>true when the cell at <code>index</code> is supported; always true for a bottom-layer cell
+     with a null <code>seamBelow</code></dd>
 </dl>
 </section>
 </li>
@@ -383,16 +408,17 @@ loadScripts(document, 'script');</script>
 <h3>seamSupports</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">seamSupports</span><wbr><span class="parameters">(int&nbsp;index,
  int&nbsp;blockRotation,
+ @Nullable
  boolean[]&nbsp;seamBelow)</span></div>
 <div class="block">Whether the top layer beneath a block occupies the visual column containing <code>index</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>index</code> - the storage index of a bottom-layer cell</dd>
+<dd><code>index</code> - a local slot index; only its storage column is used</dd>
 <dd><code>blockRotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
-<dd><code>seamBelow</code> - the top-layer occupancy of the Singles Stack below, indexed by visual
-     column; a null seam supports nothing</dd>
+<dd><code>seamBelow</code> - the top-layer occupancy of the Singles Stack below in visual columns, or
+     null when there is none</dd>
 <dt>Returns:</dt>
-<dd>whether that visual column is occupied in <code>seamBelow</code></dd>
+<dd>true when that visual column is occupied below; false when <code>seamBelow</code> is null</dd>
 </dl>
 </section>
 </li>
@@ -404,10 +430,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Returns the block-local collision shape of one stored cell.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>storageIndex</code> - the cell's storage index, from 0 to <a href="#CELLS"><code>CELLS</code></a> - 1</dd>
+<dd><code>storageIndex</code> - the cell's local slot index</dd>
 <dd><code>blockRotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
 <dt>Returns:</dt>
-<dd>the cached shape of the cell the stored cell appears in, in block-local coordinates</dd>
+<dd>the cached shape of the cell at its rotated position</dd>
 </dl>
 </section>
 </li>
@@ -436,10 +462,11 @@ loadScripts(document, 'script');</script>
  boundary even when adjacent blocks have different rotations.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>handler</code> - the block's slots</dd>
+<dd><code>handler</code> - the Singles Stack's slots</dd>
 <dd><code>blockRotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
 <dt>Returns:</dt>
-<dd>a new array indexed by visual column, true where the top-layer cell holds an item</dd>
+<dd>a new array of <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> entries indexed by visual column, true where the
+     top-layer cell is not empty</dd>
 </dl>
 </section>
 </li>
@@ -466,7 +493,7 @@ loadScripts(document, 'script');</script>
 <div class="block">The storage column of a slot, the identity a vertical shift works along.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>index</code> - the slot's storage index</dd>
+<dd><code>index</code> - the local slot index</dd>
 <dt>Returns:</dt>
 <dd>the storage column, from 0 to <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> - 1</dd>
 </dl>
@@ -483,20 +510,7 @@ loadScripts(document, 'script');</script>
 <dd><code>storageColumn</code> - the storage column, from 0 to <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> - 1</dd>
 <dd><code>y</code> - the layer, 0 at the bottom</dd>
 <dt>Returns:</dt>
-<dd>the slot's storage index</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="occupancyOf(com.github.crittscott.somestacks.util.SlotAccess)">
-<h3>occupancyOf</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean[]</span>&nbsp;<span class="element-name">occupancyOf</span><wbr><span class="parameters">(<a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;handler)</span></div>
-<div class="block">Returns a snapshot of which slots in a block contain items.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>handler</code> - the block's slots</dd>
-<dt>Returns:</dt>
-<dd>a new array indexed by slot, true where the slot holds an item</dd>
+<dd>the local slot index</dd>
 </dl>
 </section>
 </li>

@@ -122,19 +122,19 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#BLOCK" class="member-name-link">BLOCK</a></code></div>
 <div class="col-last even-row-color">
-<div class="block"><code>block</code>: a block item drawn as its own block.</div>
+<div class="block">The item's block form, drawn by the block renderer.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#GUI" class="member-name-link">GUI</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block"><code>gui</code>: the item's inventory look.</div>
+<div class="block">The item model as drawn in the GUI display context, turned to face as a FIXED display.</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#THREE_D" class="member-name-link">THREE_D</a></code></div>
 <div class="col-last even-row-color">
-<div class="block"><code>3d</code>: the item's ordinary model.</div>
+<div class="block">The item model as drawn in the FIXED display context.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#TWO_D" class="member-name-link">TWO_D</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block"><code>2d</code>: the item's flat art drawn onto the faces of its cell.</div>
+<div class="block">Flat item art projected onto the visible faces of a small background cube.</div>
 </div>
 </div>
 </section>
@@ -158,7 +158,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getId()" class="member-name-link">getId</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">The stable string id used in override JSON, the measured cache, and commands.</div>
+<div class="block">Returns the stable string id of this mode.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#valueOf(java.lang.String)" class="member-name-link">valueOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
@@ -195,28 +195,28 @@ the order they are declared.</div>
 <section class="detail" id="TWO_D">
 <h3>TWO_D</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a></span>&nbsp;<span class="element-name">TWO_D</span></div>
-<div class="block"><code>2d</code>: the item's flat art drawn onto the faces of its cell.</div>
+<div class="block">Flat item art projected onto the visible faces of a small background cube.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="THREE_D">
 <h3>THREE_D</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a></span>&nbsp;<span class="element-name">THREE_D</span></div>
-<div class="block"><code>3d</code>: the item's ordinary model.</div>
+<div class="block">The item model as drawn in the FIXED display context.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="BLOCK">
 <h3>BLOCK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a></span>&nbsp;<span class="element-name">BLOCK</span></div>
-<div class="block"><code>block</code>: a block item drawn as its own block.</div>
+<div class="block">The item's block form, drawn by the block renderer.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="GUI">
 <h3>GUI</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a></span>&nbsp;<span class="element-name">GUI</span></div>
-<div class="block"><code>gui</code>: the item's inventory look.</div>
+<div class="block">The item model as drawn in the GUI display context, turned to face as a FIXED display.</div>
 </section>
 </li>
 </ul>
@@ -262,10 +262,10 @@ not permitted.)</div>
 <section class="detail" id="getId()">
 <h3>getId</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getId</span>()</div>
-<div class="block">The stable string id used in override JSON, the measured cache, and commands.</div>
+<div class="block">Returns the stable string id of this mode.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>this mode's id</dd>
+<dd>the id used in override JSON, the measured cache, and commands</dd>
 </dl>
 </section>
 </li>
@@ -279,7 +279,7 @@ not permitted.)</div>
 <dt>Parameters:</dt>
 <dd><code>s</code> - the id to look up, matched exactly</dd>
 <dt>Returns:</dt>
-<dd>the matching mode, or null</dd>
+<dd>the mode with id <code>s</code>, or null when there is none</dd>
 </dl>
 </section>
 </li>

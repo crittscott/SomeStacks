@@ -4,7 +4,6 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerConfigurationNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.function.BiConsumer;
@@ -28,16 +27,6 @@ public final class FabricNetworking {
     }
 
     /**
-     * Builds one vanilla packet for the payload and sends that same packet to every player.
-     *
-     * @param server the server whose players receive the packet
-     * @param packet a registered play payload
-     */
-    public static void broadcast(MinecraftServer server, CustomPacketPayload packet) {
-        server.getPlayerList().broadcastAll(ServerPlayNetworking.createS2CPacket(packet));
-    }
-
-    /**
      * Registers the server receivers: the configuration-phase protocol marker, whose presence the
      * common entry point checks before play, and the gesture-state payload, handed to {@link
      * GestureStatePkt#handleServer} with its sender.
@@ -46,16 +35,6 @@ public final class FabricNetworking {
         ServerConfigurationNetworking.registerGlobalReceiver(
                 ProtocolPkt.TYPE, (payload, context) -> {});
         registerServer(GestureStatePkt.TYPE, GestureStatePkt::handleServer);
-    }
-
-    /**
-     * Sends a registered play payload to one player.
-     *
-     * @param player the player to send to
-     * @param packet a registered play payload
-     */
-    public static void send(ServerPlayer player, CustomPacketPayload packet) {
-        ServerPlayNetworking.send(player, packet);
     }
 
     private static <T extends CustomPacketPayload> void registerServer(

@@ -124,15 +124,15 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#COMPATIBILITY" class="member-name-link">COMPATIBILITY</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The <code>compatibility</code> table: refused mods and items.</div>
+<div class="block">The <code>compatibility</code> table: mods and items refused by stacks.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#PILES" class="member-name-link">PILES</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">The <code>piles</code> table: pile height.</div>
+<div class="block">The <code>piles</code> table: how tall a pile may grow.</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#RENDER_GALLERY" class="member-name-link">RENDER_GALLERY</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The <code>render_gallery</code> table: the render gallery commands.</div>
+<div class="block">The <code>render_gallery</code> table: the gallery commands and their limits.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#STACKS" class="member-name-link">STACKS</a></code></div>
 <div class="col-last odd-row-color">
@@ -202,7 +202,7 @@ the order they are declared.</div>
 <section class="detail" id="PILES">
 <h3>PILES</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.Section.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Section</a></span>&nbsp;<span class="element-name">PILES</span></div>
-<div class="block">The <code>piles</code> table: pile height.</div>
+<div class="block">The <code>piles</code> table: how tall a pile may grow.</div>
 </section>
 </li>
 <li>
@@ -216,14 +216,14 @@ the order they are declared.</div>
 <section class="detail" id="COMPATIBILITY">
 <h3>COMPATIBILITY</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.Section.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Section</a></span>&nbsp;<span class="element-name">COMPATIBILITY</span></div>
-<div class="block">The <code>compatibility</code> table: refused mods and items.</div>
+<div class="block">The <code>compatibility</code> table: mods and items refused by stacks.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="RENDER_GALLERY">
 <h3>RENDER_GALLERY</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.Section.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Section</a></span>&nbsp;<span class="element-name">RENDER_GALLERY</span></div>
-<div class="block">The <code>render_gallery</code> table: the render gallery commands.</div>
+<div class="block">The <code>render_gallery</code> table: the gallery commands and their limits.</div>
 </section>
 </li>
 </ul>
@@ -272,7 +272,7 @@ not permitted.)</div>
 <div class="block">Explanation lines written above the table.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the unmodifiable comment lines, in order</dd>
+<dd>the table's explanation lines, unmodifiable</dd>
 </dl>
 </section>
 </li>
@@ -294,7 +294,7 @@ not permitted.)</div>
 <div class="block">This table's settings, in file order.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the settings declared in this table</dd>
+<dd>the settings declared in this table, in declaration order</dd>
 </dl>
 </section>
 </li>

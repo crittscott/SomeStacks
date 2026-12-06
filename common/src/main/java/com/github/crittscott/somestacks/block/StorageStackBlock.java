@@ -1,20 +1,14 @@
 package com.github.crittscott.somestacks.block;
 
-import com.github.crittscott.somestacks.util.ItemOps;
+import com.github.crittscott.somestacks.CommonRegistry;
+import com.github.crittscott.somestacks.util.BlockType;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
 
 import javax.annotation.Nullable;
 
@@ -27,40 +21,24 @@ import javax.annotation.Nullable;
  * may need to settle or shrink around the gap, belongs to {@link StoragePile}.
  */
 public class StorageStackBlock extends StackBlock {
+    @Override
+    public BlockType type() {
+        return BlockType.STORAGE_STACK;
+    }
+
     /**
-     * Creates the Storage Stack block, whose default state faces north.
+     * Creates the Storage Stack block.
      *
-     * @param props the block properties, normally {@link StackBlock#storageProperties()}
+     * @param props the block properties it is registered with
      */
-    // Block's constructor has already built the state definition these calls read, as in every
-    // vanilla block that registers its default state in its constructor.
-    @SuppressWarnings("this-escape")
     public StorageStackBlock(Properties props) {
         super(props);
-        registerDefaultState(defaultBlockState().setValue(HORIZONTAL_FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder);
-        builder.add(HORIZONTAL_FACING);
-    }
-
-    @Override
-    public BlockState rotate(BlockState state, Rotation rotation) {
-        return state.setValue(
-                HORIZONTAL_FACING, rotation.rotate(state.getValue(HORIZONTAL_FACING)));
-    }
-
-    @Override
-    public BlockState mirror(BlockState state, Mirror mirror) {
-        return rotate(state, mirror.getRotation(state.getValue(HORIZONTAL_FACING)));
     }
 
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new StorageStackBE(pos, state);
+        return CommonRegistry.storageStackBe().create(pos, state);
     }
 
     @Override
@@ -78,52 +56,21 @@ public class StorageStackBlock extends StackBlock {
         return 0;
     }
 
-    /**
-     * Runs a pile pass scheduled at its base. Structural changes can leave an older tick at a
-     * former base, so only the current base performs the settle.
-     */
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        StoragePile pile = StoragePile.at(level, pos);
-        if (pile != null && pile.basePos().equals(pos)) {
-            pile.settle();
-        }
+    protected void tickRun(StackRun<?> run, BlockPos tickPos) {
+        if (run.basePos().equals(tickPos)) ((StoragePile) run).settle();
     }
 
-    /** Repairs the run-wide state and derived values affected when this block joins a pile. */
     @Override
-    public void onPlace(
-            BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
-        super.onPlace(state, level, pos, oldState, isMoving);
-        if (!oldState.is(this)) {
-            StoragePile.invalidateAround(level, pos);
-            if (!level.isClientSide && level.getBlockEntity(pos) instanceof StorageStackBE placed) {
-                StoragePile.adoptNeighbourState(level, pos, placed);
-                StoragePile.markDirtyAt(level, pos);
-            }
+    protected void afterRunAdded(Level level, BlockPos pos) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof StorageStackBE placed) {
+            StoragePile.adoptNeighbourState(level, pos, placed);
+            StoragePile.markDirtyAt(level, pos);
         }
     }
 
     @Override
-    public void onRemove(
-            BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (!state.is(newState.getBlock())) {
-            ServerPlayer breaker = null;
-            if (level.getBlockEntity(pos) instanceof StorageStackBE sbe) {
-                breaker = sbe.takeBreakingPlayer();
-                ItemOps.dropAllItems(sbe.getItems(), level, pos);
-            }
-            super.onRemove(state, level, pos, newState, isMoving);
-
-            // Before anything resolves a pile again: what the neighbors hold describes a run this
-            // block was part of.
-            StoragePile.invalidateAround(level, pos);
-
-            // Losing a block splits one pile into two, or shortens one. Settle both sides rather
-            // than leaving the remains unpacked until something else touches them. Whatever that
-            // trims is the breaking player's doing, when a player broke the block.
-            StoragePile.markDirtyAfterRemoval(level, pos.below(), breaker);
-            StoragePile.markDirtyAfterRemoval(level, pos.above(), breaker);
-        }
+    protected void afterRunRemoved(ServerLevel level, BlockPos pos) {
+        // Storage publishes only after its scheduled settlement and trim.
     }
 }

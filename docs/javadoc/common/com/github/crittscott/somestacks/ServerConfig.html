@@ -111,8 +111,8 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color">
 <div class="block">Persistence and lifecycle supplied by the selected loader.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final class&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="ServerConfig.ListSetting.html" class="type-name-link" title="class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a></code></div>
+<div class="col-first odd-row-color"><code>static enum&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="ServerConfig.ListSetting.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a></code></div>
 <div class="col-last odd-row-color">
 <div class="block">A command-editable policy list.</div>
 </div>
@@ -152,74 +152,52 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color"><code>static final int</code></div>
 <div class="col-second odd-row-color"><code><a href="#DEFAULT_GALLERY_PERMISSION_LEVEL" class="member-name-link">DEFAULT_GALLERY_PERMISSION_LEVEL</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Default for <code>render_gallery.required_permission_level</code>: admins.</div>
+<div class="block">Default permission level for the gallery commands: the admin level.</div>
 </div>
 <div class="col-first even-row-color"><code>static final int</code></div>
 <div class="col-second even-row-color"><code><a href="#DEFAULT_GALLERY_PLACEMENTS_PER_TICK" class="member-name-link">DEFAULT_GALLERY_PLACEMENTS_PER_TICK</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Default for <code>render_gallery.placements_per_tick</code>.</div>
+<div class="block">Default number of stacks a gallery places per server tick.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final int</code></div>
 <div class="col-second odd-row-color"><code><a href="#DEFAULT_MAX_PILE_HEIGHT" class="member-name-link">DEFAULT_MAX_PILE_HEIGHT</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Default for <code>piles.max_pile_height</code>, in blocks.</div>
-</div>
-<div class="col-first even-row-color"><code>static final <a href="ServerConfig.ListSetting.html" title="class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a></code></div>
-<div class="col-second even-row-color"><code><a href="#DISABLE_ITEMS" class="member-name-link">DISABLE_ITEMS</a></code></div>
-<div class="col-last even-row-color">
-<div class="block">The command-editable <code>compatibility.disable_items</code> list.</div>
-</div>
-<div class="col-first odd-row-color"><code>static final <a href="ServerConfig.ListSetting.html" title="class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#DISABLE_MODS" class="member-name-link">DISABLE_MODS</a></code></div>
-<div class="col-last odd-row-color">
-<div class="block">The command-editable <code>compatibility.disable_mods</code> list.</div>
-</div>
-<div class="col-first even-row-color"><code>static final <a href="ServerConfig.ListSetting.html" title="class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a></code></div>
-<div class="col-second even-row-color"><code><a href="#GEN_ITEMS" class="member-name-link">GEN_ITEMS</a></code></div>
-<div class="col-last even-row-color">
-<div class="block">The command-editable <code>render_gallery.gen_items</code> list.</div>
-</div>
-<div class="col-first odd-row-color"><code>static final <a href="ServerConfig.ListSetting.html" title="class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#GEN_MODS" class="member-name-link">GEN_MODS</a></code></div>
-<div class="col-last odd-row-color">
-<div class="block">The command-editable <code>render_gallery.gen_mods</code> list.</div>
+<div class="block">Default <code>max_pile_height</code>: the tallest run of one stack type, in blocks.</div>
 </div>
 <div class="col-first even-row-color"><code>static final int</code></div>
 <div class="col-second even-row-color"><code><a href="#MAX_GALLERY_PERMISSION_LEVEL" class="member-name-link">MAX_GALLERY_PERMISSION_LEVEL</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Largest accepted <code>render_gallery.required_permission_level</code>: server owners.</div>
+<div class="block">Highest accepted gallery permission level, which limits the commands to owners.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final int</code></div>
 <div class="col-second odd-row-color"><code><a href="#MAX_NAMESPACE_ENTRIES" class="member-name-link">MAX_NAMESPACE_ENTRIES</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Most distinct namespaces accepted in <code>disable_mods</code> or <code>gen_mods</code>; more rejects
- the whole policy or command edit.</div>
+<div class="block">Most distinct namespaces <code>disable_mods</code> or <code>gen_mods</code> may hold.</div>
 </div>
 <div class="col-first even-row-color"><code>static final int</code></div>
 <div class="col-second even-row-color"><code><a href="#MAX_NAMESPACE_LENGTH" class="member-name-link">MAX_NAMESPACE_LENGTH</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Longest namespace, in characters, accepted in <code>disable_mods</code> or <code>gen_mods</code>; a
- longer one rejects the whole policy or command edit.</div>
+<div class="block">Longest namespace accepted in <code>disable_mods</code> or <code>gen_mods</code>, in characters.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final int</code></div>
 <div class="col-second odd-row-color"><code><a href="#MAX_PILE_HEIGHT_LIMIT" class="member-name-link">MAX_PILE_HEIGHT_LIMIT</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Largest accepted <code>piles.max_pile_height</code>, in blocks.</div>
+<div class="block">Largest accepted <code>max_pile_height</code>, in blocks.</div>
 </div>
 <div class="col-first even-row-color"><code>static final int</code></div>
 <div class="col-second even-row-color"><code><a href="#MIN_GALLERY_PERMISSION_LEVEL" class="member-name-link">MIN_GALLERY_PERMISSION_LEVEL</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Smallest accepted <code>render_gallery.required_permission_level</code>: everyone.</div>
+<div class="block">Lowest accepted gallery permission level, which lets everyone run the commands.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final int</code></div>
 <div class="col-second odd-row-color"><code><a href="#MIN_GALLERY_PLACEMENTS_PER_TICK" class="member-name-link">MIN_GALLERY_PLACEMENTS_PER_TICK</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Smallest accepted <code>render_gallery.placements_per_tick</code>.</div>
+<div class="block">Smallest accepted number of stacks a gallery places per server tick.</div>
 </div>
 <div class="col-first even-row-color"><code>static final int</code></div>
 <div class="col-second even-row-color"><code><a href="#MIN_PILE_HEIGHT" class="member-name-link">MIN_PILE_HEIGHT</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Smallest accepted <code>piles.max_pile_height</code>, in blocks.</div>
+<div class="block">Smallest accepted <code>max_pile_height</code>, in blocks.</div>
 </div>
 </div>
 </section>
@@ -236,7 +214,7 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#addListEntry(com.github.crittscott.somestacks.ServerConfig.ListSetting,java.lang.String)" class="member-name-link">addListEntry</a><wbr>(<a href="ServerConfig.ListSetting.html" title="class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a>&nbsp;list,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#addListEntry(com.github.crittscott.somestacks.ServerConfig.ListSetting,java.lang.String)" class="member-name-link">addListEntry</a><wbr>(<a href="ServerConfig.ListSetting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a>&nbsp;list,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Adds an entry to one of the server's text lists, re-bakes the lookup sets, and saves.</div>
@@ -254,14 +232,12 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#bakeServerLists()" class="member-name-link">bakeServerLists</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Rebuilds the lookup sets behind <a href="#isModDisabled(java.lang.String)"><code>isModDisabled(java.lang.String)</code></a> and <a href="#isItemDisabled(net.minecraft.resources.ResourceLocation)"><code>isItemDisabled(net.minecraft.resources.ResourceLocation)</code></a> from the
- current <a href="#DISABLE_MODS"><code>DISABLE_MODS</code></a> and <a href="#DISABLE_ITEMS"><code>DISABLE_ITEMS</code></a> lists.</div>
+<div class="block">Rebuilds the disabled-mod and disabled-item lookup sets from the active policy.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#defaults()" class="member-name-link">defaults</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The policy a world uses when its file sets nothing: every stack type enabled, galleries off,
- and only <a href="#DEFAULT_DISABLE_ITEMS"><code>DEFAULT_DISABLE_ITEMS</code></a> barred.</div>
+<div class="block">The built-in policy: every stack type enabled, galleries off, and only <a href="#DEFAULT_DISABLE_ITEMS"><code>DEFAULT_DISABLE_ITEMS</code></a> barred.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#install(com.github.crittscott.somestacks.ServerConfig.Backend)" class="member-name-link">install</a><wbr>(<a href="ServerConfig.Backend.html" title="interface in com.github.crittscott.somestacks">ServerConfig.Backend</a>&nbsp;implementation)</code></div>
@@ -289,12 +265,10 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Loads and applies this world's policy using the installed backend before world activity.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#logPolicy(java.lang.String,com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">logPolicy</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;heading,
- <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;policy)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#normalizeNamespace(java.lang.String)" class="member-name-link">normalizeNamespace</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Logs <code>policy</code> under <code>heading</code>, including the gallery settings that decide whether
- the gallery commands exist for a player.</div>
+<div class="block">Canonical spelling for configured item namespaces.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#reload()" class="member-name-link">reload</a>()</code></div>
@@ -303,7 +277,7 @@ loadScripts(document, 'script');</script>
  policy.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#removeListEntry(com.github.crittscott.somestacks.ServerConfig.ListSetting,java.lang.String)" class="member-name-link">removeListEntry</a><wbr>(<a href="ServerConfig.ListSetting.html" title="class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a>&nbsp;list,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#removeListEntry(com.github.crittscott.somestacks.ServerConfig.ListSetting,java.lang.String)" class="member-name-link">removeListEntry</a><wbr>(<a href="ServerConfig.ListSetting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a>&nbsp;list,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Removes an entry from one of the server's text lists, re-bakes the lookup sets, and saves.</div>
@@ -311,7 +285,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#save()" class="member-name-link">save</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Saves current policy without changing it.</div>
+<div class="block">Persists policy through the installed backend; false means persistence failed.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#settings()" class="member-name-link">settings</a>()</code></div>
@@ -339,7 +313,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="DEFAULT_MAX_PILE_HEIGHT">
 <h3>DEFAULT_MAX_PILE_HEIGHT</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">DEFAULT_MAX_PILE_HEIGHT</span></div>
-<div class="block">Default for <code>piles.max_pile_height</code>, in blocks.</div>
+<div class="block">Default <code>max_pile_height</code>: the tallest run of one stack type, in blocks.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -354,7 +328,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MIN_PILE_HEIGHT">
 <h3>MIN_PILE_HEIGHT</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MIN_PILE_HEIGHT</span></div>
-<div class="block">Smallest accepted <code>piles.max_pile_height</code>, in blocks.</div>
+<div class="block">Smallest accepted <code>max_pile_height</code>, in blocks.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -369,7 +343,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MAX_PILE_HEIGHT_LIMIT">
 <h3>MAX_PILE_HEIGHT_LIMIT</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MAX_PILE_HEIGHT_LIMIT</span></div>
-<div class="block">Largest accepted <code>piles.max_pile_height</code>, in blocks.</div>
+<div class="block">Largest accepted <code>max_pile_height</code>, in blocks.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -384,7 +358,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="DEFAULT_GALLERY_PLACEMENTS_PER_TICK">
 <h3>DEFAULT_GALLERY_PLACEMENTS_PER_TICK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">DEFAULT_GALLERY_PLACEMENTS_PER_TICK</span></div>
-<div class="block">Default for <code>render_gallery.placements_per_tick</code>.</div>
+<div class="block">Default number of stacks a gallery places per server tick.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -399,7 +373,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MIN_GALLERY_PLACEMENTS_PER_TICK">
 <h3>MIN_GALLERY_PLACEMENTS_PER_TICK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MIN_GALLERY_PLACEMENTS_PER_TICK</span></div>
-<div class="block">Smallest accepted <code>render_gallery.placements_per_tick</code>.</div>
+<div class="block">Smallest accepted number of stacks a gallery places per server tick.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -414,7 +388,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="DEFAULT_GALLERY_PERMISSION_LEVEL">
 <h3>DEFAULT_GALLERY_PERMISSION_LEVEL</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">DEFAULT_GALLERY_PERMISSION_LEVEL</span></div>
-<div class="block">Default for <code>render_gallery.required_permission_level</code>: admins.</div>
+<div class="block">Default permission level for the gallery commands: the admin level.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -429,7 +403,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MIN_GALLERY_PERMISSION_LEVEL">
 <h3>MIN_GALLERY_PERMISSION_LEVEL</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MIN_GALLERY_PERMISSION_LEVEL</span></div>
-<div class="block">Smallest accepted <code>render_gallery.required_permission_level</code>: everyone.</div>
+<div class="block">Lowest accepted gallery permission level, which lets everyone run the commands.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -444,7 +418,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MAX_GALLERY_PERMISSION_LEVEL">
 <h3>MAX_GALLERY_PERMISSION_LEVEL</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MAX_GALLERY_PERMISSION_LEVEL</span></div>
-<div class="block">Largest accepted <code>render_gallery.required_permission_level</code>: server owners.</div>
+<div class="block">Highest accepted gallery permission level, which limits the commands to owners.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -472,8 +446,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MAX_NAMESPACE_LENGTH">
 <h3>MAX_NAMESPACE_LENGTH</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MAX_NAMESPACE_LENGTH</span></div>
-<div class="block">Longest namespace, in characters, accepted in <code>disable_mods</code> or <code>gen_mods</code>; a
- longer one rejects the whole policy or command edit.</div>
+<div class="block">Longest namespace accepted in <code>disable_mods</code> or <code>gen_mods</code>, in characters.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -488,8 +461,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MAX_NAMESPACE_ENTRIES">
 <h3>MAX_NAMESPACE_ENTRIES</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MAX_NAMESPACE_ENTRIES</span></div>
-<div class="block">Most distinct namespaces accepted in <code>disable_mods</code> or <code>gen_mods</code>; more rejects
- the whole policy or command edit.</div>
+<div class="block">Most distinct namespaces <code>disable_mods</code> or <code>gen_mods</code> may hold.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -498,34 +470,6 @@ loadScripts(document, 'script');</script>
 </ul>
 </dd>
 </dl>
-</section>
-</li>
-<li>
-<section class="detail" id="DISABLE_MODS">
-<h3>DISABLE_MODS</h3>
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.ListSetting.html" title="class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a></span>&nbsp;<span class="element-name">DISABLE_MODS</span></div>
-<div class="block">The command-editable <code>compatibility.disable_mods</code> list.</div>
-</section>
-</li>
-<li>
-<section class="detail" id="DISABLE_ITEMS">
-<h3>DISABLE_ITEMS</h3>
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.ListSetting.html" title="class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a></span>&nbsp;<span class="element-name">DISABLE_ITEMS</span></div>
-<div class="block">The command-editable <code>compatibility.disable_items</code> list.</div>
-</section>
-</li>
-<li>
-<section class="detail" id="GEN_MODS">
-<h3>GEN_MODS</h3>
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.ListSetting.html" title="class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a></span>&nbsp;<span class="element-name">GEN_MODS</span></div>
-<div class="block">The command-editable <code>render_gallery.gen_mods</code> list.</div>
-</section>
-</li>
-<li>
-<section class="detail" id="GEN_ITEMS">
-<h3>GEN_ITEMS</h3>
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ServerConfig.ListSetting.html" title="class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a></span>&nbsp;<span class="element-name">GEN_ITEMS</span></div>
-<div class="block">The command-editable <code>render_gallery.gen_items</code> list.</div>
 </section>
 </li>
 </ul>
@@ -544,7 +488,7 @@ loadScripts(document, 'script');</script>
  starts. Does not load or apply policy.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>implementation</code> - the selected loader's persistence</dd>
+<dd><code>implementation</code> - the loader's persistence backend</dd>
 </dl>
 </section>
 </li>
@@ -555,7 +499,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Installed loader persistence.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the backend the loader entry point installed</dd>
+<dd>the backend passed to <a href="#install(com.github.crittscott.somestacks.ServerConfig.Backend)"><code>install(com.github.crittscott.somestacks.ServerConfig.Backend)</code></a></dd>
 </dl>
 </section>
 </li>
@@ -566,7 +510,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Current immutable in-memory policy.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the policy most recently applied</dd>
+<dd>the active policy</dd>
 </dl>
 </section>
 </li>
@@ -574,15 +518,13 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="apply(com.github.crittscott.somestacks.ServerConfig.Settings)">
 <h3>apply</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">apply</span><wbr><span class="parameters">(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;policy)</span></div>
-<div class="block">Validates namespace lists and rebuilds admission sets; does not save or synchronize clients.
- Malformed namespaces are dropped with a warning; the rest are trimmed, lowercased, and
- deduplicated.</div>
+<div class="block">Validates namespace lists and rebuilds admission sets; does not save or synchronize clients.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>policy</code> - the policy to make current</dd>
+<dd><code>policy</code> - the policy to make active; malformed namespaces are dropped with a warning</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if a namespace list holds an overlong namespace or too many
-     entries; the active policy is then unchanged</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - when a namespace list holds an overlong namespace or too
+     many entries; the active policy is then unchanged</dd>
 </dl>
 </section>
 </li>
@@ -590,9 +532,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="loadFor(net.minecraft.server.MinecraftServer)">
 <h3>loadFor</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">loadFor</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server)</span></div>
-<div class="block">Loads and applies this world's policy using the installed backend before world activity. If
- the backend's namespace lists are rejected, the defaults stay applied and a warning is
- logged.</div>
+<div class="block">Loads and applies this world's policy using the installed backend before world activity. When
+ the loaded policy is rejected, the defaults stay active.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>server</code> - the server whose world is starting</dd>
@@ -607,7 +548,8 @@ loadScripts(document, 'script');</script>
  policy.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>true when the reloaded policy was applied, false when it was rejected</dd>
+<dd>true when the reloaded policy was applied; false when it was rejected and the
+     previous policy stays active</dd>
 </dl>
 </section>
 </li>
@@ -615,10 +557,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="save()">
 <h3>save</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">save</span>()</div>
-<div class="block">Saves current policy without changing it.</div>
+<div class="block">Persists policy through the installed backend; false means persistence failed.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>true when the policy was saved, false when saving failed</dd>
+<dd>true when the active policy was saved, false when persistence failed</dd>
 </dl>
 </section>
 </li>
@@ -626,25 +568,23 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="defaults()">
 <h3>defaults</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></span>&nbsp;<span class="element-name">defaults</span>()</div>
-<div class="block">The policy a world uses when its file sets nothing: every stack type enabled, galleries off,
- and only <a href="#DEFAULT_DISABLE_ITEMS"><code>DEFAULT_DISABLE_ITEMS</code></a> barred.</div>
+<div class="block">The built-in policy: every stack type enabled, galleries off, and only <a href="#DEFAULT_DISABLE_ITEMS"><code>DEFAULT_DISABLE_ITEMS</code></a> barred.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the default policy</dd>
+<dd>a new policy holding the default value of every setting</dd>
 </dl>
 </section>
 </li>
 <li>
-<section class="detail" id="logPolicy(java.lang.String,com.github.crittscott.somestacks.ServerConfig.Settings)">
-<h3>logPolicy</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">logPolicy</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;heading,
- <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;policy)</span></div>
-<div class="block">Logs <code>policy</code> under <code>heading</code>, including the gallery settings that decide whether
- the gallery commands exist for a player.</div>
+<section class="detail" id="normalizeNamespace(java.lang.String)">
+<h3>normalizeNamespace</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">normalizeNamespace</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</span></div>
+<div class="block">Canonical spelling for configured item namespaces.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>heading</code> - the log line's prefix, naming the event that produced the policy</dd>
-<dd><code>policy</code> - the policy to log</dd>
+<dd><code>namespace</code> - the namespace as written</dd>
+<dt>Returns:</dt>
+<dd>the namespace trimmed and lowercased</dd>
 </dl>
 </section>
 </li>
@@ -652,35 +592,33 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="bakeServerLists()">
 <h3>bakeServerLists</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">bakeServerLists</span>()</div>
-<div class="block">Rebuilds the lookup sets behind <a href="#isModDisabled(java.lang.String)"><code>isModDisabled(java.lang.String)</code></a> and <a href="#isItemDisabled(net.minecraft.resources.ResourceLocation)"><code>isItemDisabled(net.minecraft.resources.ResourceLocation)</code></a> from the
- current <a href="#DISABLE_MODS"><code>DISABLE_MODS</code></a> and <a href="#DISABLE_ITEMS"><code>DISABLE_ITEMS</code></a> lists. Entries are trimmed and
- lowercased; malformed item ids are skipped with a warning.</div>
+<div class="block">Rebuilds the disabled-mod and disabled-item lookup sets from the active policy. Blank mod
+ entries are skipped; malformed item ids are skipped with a warning.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="isValidNamespace(java.lang.String)">
 <h3>isValidNamespace</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isValidNamespace</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</span></div>
-<div class="block">Validates namespace syntax using the platform's public identifier parser. Does not check
- length.</div>
+<div class="block">Validates namespace syntax using the platform's public identifier parser.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>namespace</code> - the candidate namespace, already trimmed</dd>
+<dd><code>namespace</code> - the namespace to check, already trimmed and lowercased</dd>
 <dt>Returns:</dt>
-<dd>true when <code>namespace</code> is non-empty and a valid identifier namespace</dd>
+<dd>true when the namespace is non-empty and a valid identifier namespace</dd>
 </dl>
 </section>
 </li>
 <li>
 <section class="detail" id="addListEntry(com.github.crittscott.somestacks.ServerConfig.ListSetting,java.lang.String)">
 <h3>addListEntry</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">addListEntry</span><wbr><span class="parameters">(<a href="ServerConfig.ListSetting.html" title="class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a>&nbsp;list,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">addListEntry</span><wbr><span class="parameters">(<a href="ServerConfig.ListSetting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a>&nbsp;list,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</span></div>
 <div class="block">Adds an entry to one of the server's text lists, re-bakes the lookup sets, and saves.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>list</code> - the list to edit</dd>
-<dd><code>entry</code> - the entry to add; for a namespace list it is trimmed and lowercased first</dd>
+<dd><code>list</code> - the list to add to</dd>
+<dd><code>entry</code> - the entry to add; for a mod list it is trimmed and lowercased first</dd>
 <dt>Returns:</dt>
 <dd>whether the entry was added; false when the list already contains it. A failed save
      does not change the result.</dd>
@@ -692,12 +630,12 @@ loadScripts(document, 'script');</script>
 <li>
 <section class="detail" id="removeListEntry(com.github.crittscott.somestacks.ServerConfig.ListSetting,java.lang.String)">
 <h3>removeListEntry</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">removeListEntry</span><wbr><span class="parameters">(<a href="ServerConfig.ListSetting.html" title="class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a>&nbsp;list,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">removeListEntry</span><wbr><span class="parameters">(<a href="ServerConfig.ListSetting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a>&nbsp;list,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</span></div>
 <div class="block">Removes an entry from one of the server's text lists, re-bakes the lookup sets, and saves.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>list</code> - the list to edit</dd>
+<dd><code>list</code> - the list to remove from</dd>
 <dd><code>entry</code> - the entry to remove, matched ignoring case</dd>
 <dt>Returns:</dt>
 <dd>whether an entry was removed; false when the list does not contain it</dd>
@@ -711,9 +649,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Whether items from <code>namespace</code>, in any case, are barred from stacks.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>namespace</code> - the item's namespace</dd>
+<dd><code>namespace</code> - the item namespace to check</dd>
 <dt>Returns:</dt>
-<dd>true when the namespace is in <code>disable_mods</code></dd>
+<dd>true when <code>disable_mods</code> lists the namespace</dd>
 </dl>
 </section>
 </li>
@@ -726,7 +664,7 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>itemId</code> - the item's registry id</dd>
 <dt>Returns:</dt>
-<dd>true when the id is in <code>disable_items</code></dd>
+<dd>true when <code>disable_items</code> lists the item</dd>
 </dl>
 </section>
 </li>

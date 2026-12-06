@@ -37,9 +37,20 @@ public final class ProtectionGameTests {
     private ProtectionGameTests() {}
 
     /**
+     * See {@link ProtectionChecks#adventureExtractionKeepsEmptyBlock}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = GameTestSupport.TEMPLATE)
+    public static void adventureExtractionKeepsEmptyBlock(GameTestHelper helper) {
+        ProtectionChecks.adventureExtractionKeepsEmptyBlock(
+                helper, GameTestSupport.playerFactory(helper));
+    }
+
+    /**
      * See {@link ProtectionChecks#automationUsesSharedIdentity}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void automationUsesSharedIdentity(GameTestHelper helper) {
@@ -50,7 +61,7 @@ public final class ProtectionGameTests {
      * No in-game reproduction applies: a protection listener may message the Forge automation actor
      * even though it has no client connection, and that message must be discarded safely.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void automationActorDiscardsClientMessages(GameTestHelper helper) {
@@ -65,7 +76,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link ProtectionChecks#checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight(
@@ -77,7 +88,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link ProtectionChecks#checkedPlacementRejectsAnObstructingEntity}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void checkedPlacementRejectsAnObstructingEntity(GameTestHelper helper) {
@@ -88,7 +99,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link ProtectionChecks#creativeDepositFillsTheStackWithoutSpendingTheHand}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void creativeDepositFillsTheStackWithoutSpendingTheHand(GameTestHelper helper) {
@@ -104,7 +115,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link ProtectionChecks#settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(GameTestHelper helper) {
@@ -115,7 +126,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link ProtectionChecks#playerExtractionUsesPlayerForCleanup}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void playerExtractionUsesPlayerForCleanup(GameTestHelper helper) {
@@ -126,7 +137,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link ProtectionChecks#playerStorageSettlementUsesPlayerForCleanup}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 20)
     public static void playerStorageSettlementUsesPlayerForCleanup(GameTestHelper helper) {
@@ -139,7 +150,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link ProtectionChecks#placementIntoWaterKeepsTheWater}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void placementIntoWaterKeepsTheWater(GameTestHelper helper) {
@@ -152,7 +163,7 @@ public final class ProtectionGameTests {
      * denial. To reproduce in-game: hold the modifier and click the support beneath an empty
      * Singles cell; it fills when allowed and preserves the held item when a claim denies use.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void adjacentStackConsultsDestinationProtection(GameTestHelper helper) {
@@ -201,7 +212,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link ProtectionChecks#adjacentDepositsFillGroundedCells}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void adjacentDepositsFillGroundedCells(GameTestHelper helper) {
@@ -213,7 +224,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link ProtectionChecks#placementPublicationAnswersToVeto}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 30)
     public static void placementPublicationAnswersToVeto(GameTestHelper helper) {
@@ -232,7 +243,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link ProtectionChecks#playerBarExtractionUsesPlayerForCleanup}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void playerBarExtractionUsesPlayerForCleanup(GameTestHelper helper) {
@@ -243,7 +254,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link ProtectionChecks#mixedStorageSettlementUsesAutomationForCleanup}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void mixedStorageSettlementUsesAutomationForCleanup(GameTestHelper helper) {
@@ -257,7 +268,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link ProtectionChecks#breakingAStackChargesItsCleanupToTheBreaker}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void breakingAStackChargesItsCleanupToTheBreaker(GameTestHelper helper) {
@@ -301,7 +312,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link ProtectionChecks#vetoedPlacementRestoresBlockEntity}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void vetoedPlacementRestoresBlockEntity(GameTestHelper helper) {
@@ -319,10 +330,19 @@ public final class ProtectionGameTests {
                 () -> MinecraftForge.EVENT_BUS.unregister(listener));
     }
 
+    // Growth under protection
+    //
+    // A capability insertion aimed at a slot past what the run holds is the one that grows it, and
+    // it checks the position above the run before promising the caller anything, so a simulation
+    // and the commit that follows agree about a position growth cannot have. The three tests below
+    // stage that with the world border. Spawn protection, the other half of the same predicate,
+    // cannot be staged here: it is implemented on DedicatedServer, and the server running these
+    // tests is not one.
+
     /**
      * See {@link ProtectionChecks#storageGrowthAnswersToProtectionInSimulationAndCommit}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void storageGrowthAnswersToProtectionInSimulationAndCommit(
@@ -334,7 +354,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link ProtectionChecks#singlesGrowthAnswersToProtectionInSimulationAndCommit}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void singlesGrowthAnswersToProtectionInSimulationAndCommit(
@@ -346,7 +366,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link ProtectionChecks#barGrowthAnswersToProtectionInSimulationAndCommit}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void barGrowthAnswersToProtectionInSimulationAndCommit(GameTestHelper helper) {
@@ -354,10 +374,12 @@ public final class ProtectionGameTests {
                 helper, GameTestSupport::automation);
     }
 
+    // Growth through entities
+
     /**
      * See {@link ProtectionChecks#storageGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void storageGrowthRejectsAnObstructingEntityInSimulationAndCommit(
@@ -369,7 +391,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link ProtectionChecks#singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit(
@@ -381,7 +403,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link ProtectionChecks#barGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void barGrowthRejectsAnObstructingEntityInSimulationAndCommit(
@@ -393,7 +415,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link InteractionChecks#deniedCleanupEmitsOnlyBlockChange}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void deniedCleanupEmitsOnlyBlockChange(GameTestHelper helper) {
@@ -402,9 +424,20 @@ public final class ProtectionGameTests {
     }
 
     /**
+     * See {@link ProtectionChecks#placementReplacesClickedVegetation}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = GameTestSupport.TEMPLATE)
+    public static void placementReplacesClickedVegetation(GameTestHelper helper) {
+        ProtectionChecks.placementReplacesClickedVegetation(
+                helper, GameTestSupport.playerFactory(helper));
+    }
+
+    /**
      * See {@link ProtectionChecks#refusedRemovalStillLetsTheBarsAboveComeDown}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void refusedRemovalStillLetsTheBarsAboveComeDown(GameTestHelper helper) {
@@ -415,7 +448,7 @@ public final class ProtectionGameTests {
     /**
      * See {@link InteractionChecks#blockUseDenialFreezesStackGestures}.
      *
-     * @param helper the GameTest helper running this check
+     * @param helper the GameTest helper running this test
      */
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void blockUseDenialFreezesStackGestures(GameTestHelper helper) {

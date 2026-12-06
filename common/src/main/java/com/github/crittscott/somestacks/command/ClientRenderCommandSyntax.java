@@ -19,68 +19,68 @@ import java.util.function.Function;
 
 /** Render command syntax without client implementation dependencies. */
 public final class ClientRenderCommandSyntax {
-    /** The command root literal, {@code ss}. */
+    /** The root literal of the client render commands. */
     public static final String ROOT = "ss";
 
-    /** The literal of the branch that sets or resets one item's render override. */
+    /** The literal of the subcommand that sets or resets one item's render override. */
     public static final String ITEM = "item";
 
-    /** The literal of the branch that writes override files. */
+    /** The literal of the subcommand that writes override files. */
     public static final String WRITE = "write";
 
-    /** Argument name of the item id in the {@code item} branch. */
+    /** Argument name of the item id. */
     public static final String ARG_ITEM = "item";
 
-    /** Argument name of the render mode id in the {@code item} branch. */
+    /** Argument name of the render mode id. */
     public static final String ARG_MODE = "mode";
 
-    /** Argument name of the render scale in the {@code item} branch. */
+    /** Argument name of the render scale. */
     public static final String ARG_SCALE = "scale";
 
-    /** Argument name of the x offset, in cell widths, in the {@code item} branch. */
+    /** Argument name of the X render offset. */
     public static final String ARG_X = "x";
 
-    /** Argument name of the y offset, in cell widths, in the {@code item} branch. */
+    /** Argument name of the Y render offset. */
     public static final String ARG_Y = "y";
 
-    /** Argument name of the z offset, in cell widths, in the {@code item} branch. */
+    /** Argument name of the Z render offset. */
     public static final String ARG_Z = "z";
 
-    /** Argument name of the namespace whose items {@code write <modid>} dumps. */
+    /** Argument name of the namespace to dump. */
     public static final String ARG_MODID = "modid";
 
-    /** Which command form ran, so the client implementation can read the arguments it carries. */
+    /** The operation a parsed render command performs. */
     public enum Action {
-        /** {@code item <item> <mode>}: default scale, no offset. */
+        /** Set an item's mode with the default scale and no offset. */
         ITEM_DEFAULT,
-        /** {@code item <item> <mode> <scale>}: no offset. */
+        /** Set an item's mode and scale with no offset. */
         ITEM_SCALE,
-        /** {@code item <item> <mode> <scale> <x> <y>}: z offset zero. */
+        /** Set an item's mode, scale, and X and Y offset, with zero Z offset. */
         ITEM_XY,
-        /** {@code item <item> <mode> <scale> <x> <y> <z>}. */
+        /** Set an item's mode, scale, and X, Y, and Z offset. */
         ITEM_XYZ,
-        /** {@code item <item> reset}: removes the item's user override. */
+        /** Remove an item's user override. */
         RESET,
-        /** {@code write changed}: saves the user override file. */
+        /** Save the user override layer. */
         WRITE_CHANGED,
-        /** {@code write all}: dumps every installed namespace. */
+        /** Dump every installed namespace the server does not disable. */
         WRITE_ALL,
-        /** {@code write list}: dumps the namespaces in the server's gallery mod list. */
+        /** Dump the namespaces on the server's generation list. */
         WRITE_LIST,
-        /** {@code write <modid>}: dumps one namespace. */
+        /** Dump one named namespace. */
         WRITE_NAMESPACE
     }
 
     private ClientRenderCommandSyntax() {}
 
     /**
-     * Registers the {@code ss item} and {@code ss write} branches on a dispatcher.
+     * Registers the {@code /ss item} and {@code /ss write} command trees.
      *
      * @param <S> the command source type
-     * @param dispatcher the dispatcher to register on
-     * @param commandFor supplies the command that runs each form
-     * @param itemSuggestions suggests item ids for the {@code item} argument
-     * @param namespaceSuggestions suggests namespaces for the {@code modid} argument
+     * @param dispatcher the dispatcher to register into
+     * @param commandFor the command that runs each action
+     * @param itemSuggestions suggestions for the item id argument
+     * @param namespaceSuggestions suggestions for the namespace argument
      */
     public static <S> void register(
             CommandDispatcher<S> dispatcher,

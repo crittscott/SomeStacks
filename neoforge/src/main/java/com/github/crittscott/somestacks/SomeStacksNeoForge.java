@@ -1,8 +1,7 @@
 package com.github.crittscott.somestacks;
 
-import com.github.crittscott.somestacks.client.ClientSetup;
-import com.github.crittscott.somestacks.neoforge.NeoForgePlatformServices;
-import com.github.crittscott.somestacks.network.ModNetworking;
+import com.github.crittscott.somestacks.client.NeoForgeClientSetup;
+import com.github.crittscott.somestacks.network.NeoForgeNetworking;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.api.distmarker.Dist;
@@ -21,20 +20,20 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /**
  * NeoForge entry point: registers the blocks and block entities, the network payloads, the
  * loader-native item-handler capability, and the listeners behind server config loading, login
- * sync, and commands. Client registration is deferred to {@link ClientSetup} so the dedicated
- * server never touches it.
+ * sync, and commands. Client registration is deferred to {@link NeoForgeClientSetup} so the
+ * dedicated server never touches it.
  */
-@Mod(SomeStacksNeoForge.MODID)
+@Mod(SomeStacksCommon.MODID)
 public class SomeStacksNeoForge {
-    /** The mod id, as declared to NeoForge by {@code @Mod}. */
-    public static final String MODID = SomeStacksCommon.MODID;
 
     /**
-     * Constructs the mod, which NeoForge does once at load: installs the platform services and the
-     * server config, and registers content, payloads, and the server event listeners.
+     * Installs the platform services and the server config, registers content and the payload
+     * handlers, subscribes the server lifecycle, player, command, and tick listeners, and on the
+     * physical client runs {@link NeoForgeClientSetup#init}. NeoForge constructs this once from the
+     * {@code @Mod} annotation.
      *
      * @param modBus the mod's event bus
-     * @param container the mod's container, used to register the server config
+     * @param container the mod's container, which registers the server config
      */
     public SomeStacksNeoForge(IEventBus modBus, ModContainer container) {
         PlatformServices.install(new NeoForgePlatformServices());
@@ -44,8 +43,8 @@ public class SomeStacksNeoForge {
         modBus.addListener(config::onLoading);
         modBus.addListener(config::onReloading);
 
-        ModRegistry.init(modBus);
-        modBus.addListener(ModNetworking::onRegisterPayloadHandlers);
+        NeoForgeRegistry.init(modBus);
+        modBus.addListener(NeoForgeNetworking::onRegisterPayloadHandlers);
 
         NeoForge.EVENT_BUS.addListener(this::onServerAboutToStart);
         NeoForge.EVENT_BUS.addListener(this::onPlayerLogin);
@@ -55,7 +54,7 @@ public class SomeStacksNeoForge {
         NeoForge.EVENT_BUS.addListener(this::onServerStopped);
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
-            ClientSetup.init(modBus);
+            NeoForgeClientSetup.init(modBus);
         }
 
         PlatformServices.logStartup("NeoForge");

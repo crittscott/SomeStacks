@@ -19,8 +19,8 @@ public final class ServerGestureState {
      * The player's last reported state, or Storage mode with the modifier released when the client
      * has sent none this session. Never records anything.
      *
-     * @param player the player whose state to look up
-     * @return the recorded state, or the default state when none is recorded
+     * @param player the player whose state to read
+     * @return the player's last reported state, or the default state when none was reported
      */
     public static State get(ServerPlayer player) {
         return states.getOrDefault(player.getUUID(), DEFAULT);
@@ -29,17 +29,16 @@ public final class ServerGestureState {
     /**
      * Records a client's reported state; called on the server thread by {@code GestureStatePkt}.
      *
-     * @param player the player whose client reported the state
-     * @param mode the placement mode the client selected
-     * @param modifierDown whether the client's gesture modifier key is held
+     * @param player the player who reported the state
+     * @param mode the client's selected stack mode
+     * @param modifierDown whether the client's placement modifier is held
      */
     public static void set(ServerPlayer player, StackMode mode, boolean modifierDown) {
         states.put(player.getUUID(), new State(mode, modifierDown));
     }
 
     /**
-     * Forgets a player's recorded state, so {@link #get} returns the default until the client
-     * reports again.
+     * Forgets the state recorded for a player, so a later {@link #get} returns the default.
      *
      * @param playerId the UUID of the player whose state to forget
      */
@@ -48,10 +47,10 @@ public final class ServerGestureState {
     }
 
     /**
-     * A client's reported gesture state.
+     * One player's reported gesture state.
      *
-     * @param mode the placement mode the client selected
-     * @param modifierDown whether the client's gesture modifier key is held
+     * @param mode the selected stack mode
+     * @param modifierDown whether the placement modifier is held
      */
     public record State(StackMode mode, boolean modifierDown) {}
 }

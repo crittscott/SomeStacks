@@ -92,17 +92,17 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <dl class="notes">
 <dt>Record Components:</dt>
-<dd><code><span id="param-maxPileHeight">maxPileHeight</span></code> - tallest run of one stack type, in blocks</dd>
-<dd><code><span id="param-enableStorageStackBlock">enableStorageStackBlock</span></code> - whether storage stacks may be created or grown</dd>
-<dd><code><span id="param-enableSinglesStackBlock">enableSinglesStackBlock</span></code> - whether singles stacks may be created or grown</dd>
-<dd><code><span id="param-enableBarStackBlock">enableBarStackBlock</span></code> - whether bar stacks may be created or grown</dd>
-<dd><code><span id="param-disableMods">disableMods</span></code> - namespaces whose items may not be put into stacks</dd>
+<dd><code><span id="param-maxPileHeight">maxPileHeight</span></code> - the tallest run of one stack type, in blocks</dd>
+<dd><code><span id="param-enableStorageStackBlock">enableStorageStackBlock</span></code> - whether players and automation may create storage stacks</dd>
+<dd><code><span id="param-enableSinglesStackBlock">enableSinglesStackBlock</span></code> - whether players and automation may create singles stacks</dd>
+<dd><code><span id="param-enableBarStackBlock">enableBarStackBlock</span></code> - whether players and automation may create bar stacks</dd>
+<dd><code><span id="param-disableMods">disableMods</span></code> - mod ids whose items players and automation may not put into stacks</dd>
 <dd><code><span id="param-disableItems">disableItems</span></code> - item ids players may not deposit into stacks</dd>
 <dd><code><span id="param-renderGalleryPlacementsPerTick">renderGalleryPlacementsPerTick</span></code> - stacks a gallery places per server tick</dd>
 <dd><code><span id="param-galleryEnabled">galleryEnabled</span></code> - whether the gallery commands are available</dd>
-<dd><code><span id="param-galleryPermissionLevel">galleryPermissionLevel</span></code> - permission level needed to run the gallery commands</dd>
-<dd><code><span id="param-genMods">genMods</span></code> - namespaces the gallery <code>list</code> form builds, one column each</dd>
-<dd><code><span id="param-genItems">genItems</span></code> - item ids the gallery <code>items</code> form builds as one column</dd>
+<dd><code><span id="param-galleryPermissionLevel">galleryPermissionLevel</span></code> - the permission level needed to run the gallery commands</dd>
+<dd><code><span id="param-genMods">genMods</span></code> - mod ids the gallery <code>list</code> form builds</dd>
+<dd><code><span id="param-genItems">genItems</span></code> - item ids the gallery <code>items</code> form builds</dd>
 </dl>
 <dl class="notes">
 <dt>Enclosing class:</dt>
@@ -137,7 +137,7 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genItems)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Copies the namespace and item lists so the record stays immutable.</div>
+<div class="block">Stores the components, replacing each list with an unmodifiable copy.</div>
 </div>
 </div>
 </section>
@@ -265,20 +265,20 @@ loadScripts(document, 'script');</script>
  int&nbsp;galleryPermissionLevel,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genItems)</span></div>
-<div class="block">Copies the namespace and item lists so the record stays immutable.</div>
+<div class="block">Stores the components, replacing each list with an unmodifiable copy.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>maxPileHeight</code> - tallest run of one stack type, in blocks</dd>
-<dd><code>enableStorageStackBlock</code> - whether storage stacks may be created or grown</dd>
-<dd><code>enableSinglesStackBlock</code> - whether singles stacks may be created or grown</dd>
-<dd><code>enableBarStackBlock</code> - whether bar stacks may be created or grown</dd>
-<dd><code>disableMods</code> - namespaces whose items may not be put into stacks</dd>
+<dd><code>maxPileHeight</code> - the tallest run of one stack type, in blocks</dd>
+<dd><code>enableStorageStackBlock</code> - whether players and automation may create storage stacks</dd>
+<dd><code>enableSinglesStackBlock</code> - whether players and automation may create singles stacks</dd>
+<dd><code>enableBarStackBlock</code> - whether players and automation may create bar stacks</dd>
+<dd><code>disableMods</code> - mod ids whose items players and automation may not put into stacks</dd>
 <dd><code>disableItems</code> - item ids players may not deposit into stacks</dd>
 <dd><code>renderGalleryPlacementsPerTick</code> - stacks a gallery places per server tick</dd>
 <dd><code>galleryEnabled</code> - whether the gallery commands are available</dd>
-<dd><code>galleryPermissionLevel</code> - permission level needed to run the gallery commands</dd>
-<dd><code>genMods</code> - namespaces the gallery <code>list</code> form builds, one column each</dd>
-<dd><code>genItems</code> - item ids the gallery <code>items</code> form builds as one column</dd>
+<dd><code>galleryPermissionLevel</code> - the permission level needed to run the gallery commands</dd>
+<dd><code>genMods</code> - mod ids the gallery <code>list</code> form builds</dd>
+<dd><code>genItems</code> - item ids the gallery <code>items</code> form builds</dd>
 </dl>
 </section>
 </li>
@@ -297,7 +297,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Builds a policy from one raw value per declared setting, typed by its <a href="ServerConfig.Setting.Kind.html" title="enum class in com.github.crittscott.somestacks"><code>ServerConfig.Setting.Kind</code></a>: an Integer, a Boolean, or a List of String.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>value</code> - supplies the raw value of each setting</dd>
+<dd><code>value</code> - supplies the raw value for each declared setting</dd>
 <dt>Returns:</dt>
 <dd>the policy holding those values</dd>
 </dl>
@@ -312,9 +312,9 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>changed</code> - the setting to replace</dd>
-<dd><code>value</code> - the new raw value for <code>changed</code></dd>
+<dd><code>value</code> - the setting's new raw value</dd>
 <dt>Returns:</dt>
-<dd>a new policy; this one is unchanged</dd>
+<dd>a new policy that differs from this one only in <code>changed</code></dd>
 </dl>
 </section>
 </li>

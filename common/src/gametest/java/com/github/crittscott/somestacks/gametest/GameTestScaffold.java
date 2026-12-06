@@ -4,6 +4,7 @@ import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.SinglesStackBE;
+import com.github.crittscott.somestacks.block.StackBlock;
 import com.github.crittscott.somestacks.block.StackBlockEntity;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.util.BarCubeIdx;
@@ -17,6 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -47,7 +49,7 @@ import javax.annotation.Nullable;
  * the ordinary rules would not produce and check what happens next.
  */
 public final class GameTestScaffold {
-    /** The position, relative to the test structure, where a check places its first stack block. */
+    /** The structure-relative position where a shared check places its first stack. */
     public static final BlockPos ORIGIN = new BlockPos(2, 1, 2);
 
     private GameTestScaffold() {}
@@ -60,22 +62,22 @@ public final class GameTestScaffold {
      */
     public interface Automation {
         /**
-         * Takes items out of {@code slot} as automation would.
+         * Extracts from one slot as automation does.
          *
-         * @param slot the automation slot to take from
-         * @param amount the most items to take
-         * @param simulate whether to only report what would be taken, changing nothing
-         * @return the items taken, or that would be taken; empty when none
+         * @param slot the slot to extract from
+         * @param amount the most items to extract
+         * @param simulate true to report the result without changing the contents
+         * @return the items extracted, or an empty stack when none were
          */
         ItemStack extract(int slot, int amount, boolean simulate);
 
         /**
-         * Puts {@code stack} into {@code slot} as automation would.
+         * Inserts into one slot as automation does.
          *
-         * @param slot the automation slot to insert into
-         * @param stack what to insert; it is not changed
-         * @param simulate whether to only report what would be left over, changing nothing
-         * @return what was not inserted, empty when all of it fit
+         * @param slot the slot to insert into
+         * @param stack the items to insert; not changed
+         * @param simulate true to report the result without changing the contents
+         * @return what the slot did not take, or an empty stack when it took everything
          */
         ItemStack insert(int slot, ItemStack stack, boolean simulate);
 
@@ -83,8 +85,8 @@ public final class GameTestScaffold {
          * Commits {@code stack} slot by slot from slot 0 upward, as a hopper filling the first slot
          * with room does, and returns what no slot took.
          *
-         * @param stack what to insert; it is copied, not changed
-         * @return what no slot took, empty when all of it went in
+         * @param stack the items to insert; not changed
+         * @return what no slot took, or an empty stack when everything was inserted
          */
         default ItemStack insertWalking(ItemStack stack) {
             ItemStack remaining = stack.copy();
@@ -95,64 +97,118 @@ public final class GameTestScaffold {
         }
 
         /**
-         * The number of slots this automation view exposes.
+         * The number of slots automation sees.
          *
          * @return the slot count
          */
         int slots();
 
         /**
-         * The stack automation sees in {@code slot}.
+         * The contents of one slot as automation sees them.
          *
-         * @param slot the automation slot to read
-         * @return the stack in that slot, empty when the slot is empty
+         * @param slot the slot to read
+         * @return the slot's contents, or an empty stack when the slot is empty
          */
         ItemStack stackAt(int slot);
     }
 
     /**
-     * Places a fresh Storage Stack block and returns its block entity.
+     * Places a Storage Stack block.
      *
-     * @param helper the GameTest helper whose level gets the block
+     * @param helper the GameTest helper whose level receives the block
      * @param relative the position relative to the test structure
-     * @return the new block's block entity
+     * @return the placed block's entity
      */
     public static StorageStackBE placeStorage(GameTestHelper helper, BlockPos relative) {
         return place(helper, relative, CommonRegistry.storageStackBlock(), StorageStackBE.class);
     }
 
     /**
-     * Places a fresh Singles Stack block and returns its block entity.
+     * Places a Singles Stack block.
      *
-     * @param helper the GameTest helper whose level gets the block
+     * @param helper the GameTest helper whose level receives the block
      * @param relative the position relative to the test structure
-     * @return the new block's block entity
+     * @return the placed block's entity
      */
     public static SinglesStackBE placeSingles(GameTestHelper helper, BlockPos relative) {
         return place(helper, relative, CommonRegistry.singlesStackBlock(), SinglesStackBE.class);
     }
 
     /**
-     * Places a fresh Bar Stack block and returns its block entity.
+     * Places a Bar Stack block.
      *
-     * @param helper the GameTest helper whose level gets the block
+     * @param helper the GameTest helper whose level receives the block
      * @param relative the position relative to the test structure
-     * @return the new block's block entity
+     * @return the placed block's entity
      */
     public static BarStackBE placeBar(GameTestHelper helper, BlockPos relative) {
         return place(helper, relative, CommonRegistry.barStackBlock(), BarStackBE.class);
     }
 
     /**
-     * Places {@code block} in its default state and returns its block entity, failing the check
-     * when the block could not be placed or its block entity is not a {@code type}.
+     * State-only changes preserve the entity and contents without drops. To reproduce in-game:
+     * rotate a filled Storage/Singles block, waterlog it, or change its stored light source; no
+     * contents should fall out and supported Bars above it must remain in place.
+     *
+     * @param helper the GameTest helper running the calling test
+     * @param entity a placed stack block entity whose block state the check changes and then
+     *     restores
+     */
+    public static void checkStateUpdatesPreserveContents(
+            GameTestHelper helper, StackBlockEntity entity) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = entity.getBlockPos();
+        BlockState original = level.getBlockState(pos);
+        CompoundTag contents = entity.saveWithoutMetadata(level.registryAccess());
+        int dropsBefore =
+                droppedInColumn(helper, pos, pos).stream()
+                        .mapToInt(drop -> drop.getItem().getCount())
+                        .sum();
+        BlockState changed =
+                original.setValue(
+                                StackBlock.WATERLOGGED, !original.getValue(StackBlock.WATERLOGGED))
+                        .setValue(
+                                StackBlock.LIGHT_LEVEL,
+                                (original.getValue(StackBlock.LIGHT_LEVEL) + 1) % 16);
+        if (changed.hasProperty(StackBlock.HORIZONTAL_FACING)) {
+            changed = changed.cycle(StackBlock.HORIZONTAL_FACING);
+        }
+        level.setBlock(pos, changed, Block.UPDATE_ALL);
+        // The same live block entity must remain; an equal replacement would not.
+        @SuppressWarnings("ReferenceEquality")
+        boolean keptAfterChange = level.getBlockEntity(pos) == entity;
+        check(keptAfterChange, "State update replaced the block entity");
+        checkEquals(
+                contents,
+                entity.saveWithoutMetadata(level.registryAccess()),
+                "State update changed saved contents");
+        level.setBlock(pos, original, Block.UPDATE_ALL);
+        // The same live block entity must remain; an equal replacement would not.
+        @SuppressWarnings("ReferenceEquality")
+        boolean keptAfterRestore = level.getBlockEntity(pos) == entity;
+        check(keptAfterRestore, "Restoring state replaced the block entity");
+        checkEquals(
+                contents,
+                entity.saveWithoutMetadata(level.registryAccess()),
+                "Restoring state changed saved contents");
+        checkEquals(
+                dropsBefore,
+                droppedInColumn(helper, pos, pos).stream()
+                        .mapToInt(drop -> drop.getItem().getCount())
+                        .sum(),
+                "State update dropped items");
+    }
+
+    /**
+     * Places {@code block}'s default state and fails the test unless the position then holds a
+     * block entity of {@code type}.
      *
      * @param <T> the expected block entity class
-     * @param helper the GameTest helper whose level gets the block
+     * @param helper the GameTest helper whose level receives the block
      * @param relative the position relative to the test structure
      * @param block the block to place
      * @param type the block entity class the placed block must have
-     * @return the placed block's block entity
+     * @return the placed block's entity
      */
     public static <T extends BlockEntity> T place(
             GameTestHelper helper, BlockPos relative, Block block, Class<T> type) {
@@ -165,16 +221,15 @@ public final class GameTestScaffold {
         check(
                 type.isInstance(blockEntity),
                 "Expected " + type.getSimpleName() + " at " + relative + ", found " + blockEntity);
-        return Objects.requireNonNull(
-                type.cast(blockEntity), type.getSimpleName() + " at " + relative);
+        return Objects.requireNonNull(type.cast(blockEntity), "No block entity at " + relative);
     }
 
     /**
      * The unrotated block-local box of cell {@code slot} of {@code type}, where a fresh block lays
      * it out.
      *
-     * @param type the stack type whose cell layout to read
-     * @param slot the cell index within that layout
+     * @param type the stack type whose layout to read
+     * @param slot the cell index within that type's layout
      * @return the cell's box in block-local coordinates
      */
     public static AABB cellBox(BlockType type, int slot) {
@@ -189,7 +244,7 @@ public final class GameTestScaffold {
      * Puts a full stack of {@code item} in every slot of {@code block}, bypassing admission.
      *
      * @param block the stack block entity to fill
-     * @param item the item to fill every slot with, at the block's slot limit
+     * @param item the item to store in every slot
      */
     public static void fill(StackBlockEntity block, Item item) {
         for (int slot = 0; slot < block.getItems().getSlots(); slot++) {
@@ -198,9 +253,9 @@ public final class GameTestScaffold {
     }
 
     /**
-     * The first registered item a Bar Stack currently accepts, failing the check when none is.
+     * The first registered item a Bar Stack currently accepts; fails the test when there is none.
      *
-     * @return the first item in registry order that is a valid Bar item
+     * @return that item
      */
     public static Item firstBarItem() {
         for (Item item : BuiltInRegistries.ITEM) {
@@ -212,11 +267,11 @@ public final class GameTestScaffold {
     }
 
     /**
-     * Counts the items of {@code item} across every slot of {@code handler}.
+     * Items of {@code item} across every slot of {@code handler}.
      *
-     * @param handler the slots to count
+     * @param handler the slots to read
      * @param item the item to count
-     * @return the total count, 0 when none
+     * @return the total count
      */
     public static int count(SlotAccess handler, Item item) {
         int total = 0;
@@ -230,10 +285,10 @@ public final class GameTestScaffold {
     }
 
     /**
-     * Counts the slots of {@code handler} that hold anything.
+     * The number of non-empty slots in {@code handler}.
      *
-     * @param handler the slots to count
-     * @return the number of non-empty slots
+     * @param handler the slots to read
+     * @return how many slots hold something
      */
     public static int occupied(SlotAccess handler) {
         int total = 0;
@@ -251,9 +306,10 @@ public final class GameTestScaffold {
      * naming settings rather than listing every record component keeps a swapped pair of same-typed
      * values from compiling into the wrong policy.
      *
-     * @param base the policy every unnamed setting is taken from
-     * @param changes the settings to replace, each mapped to its new value
-     * @return a new policy; {@code base} is not changed
+     * @param base the settings to start from; not changed
+     * @param changes replacement values keyed by setting; a setting not named keeps its value from
+     *     {@code base}
+     * @return the resulting settings
      */
     public static ServerConfig.Settings policy(
             ServerConfig.Settings base, Map<ServerConfig.Setting, ?> changes) {
@@ -266,8 +322,9 @@ public final class GameTestScaffold {
      * previous policy again, including when {@code body} fails. The body runs synchronously on the
      * server thread, so tests sharing the batch never observe the pinned policy.
      *
-     * @param changes the settings to replace in the current policy, each mapped to its new value
-     * @param body the check to run while the changed policy is applied
+     * @param changes replacement values keyed by setting; a setting not named keeps its applied
+     *     value
+     * @param body the code to run under the changed policy
      */
     public static void withPolicy(Map<ServerConfig.Setting, ?> changes, Runnable body) {
         ServerConfig.Settings before = ServerConfig.settings();
@@ -289,9 +346,9 @@ public final class GameTestScaffold {
      * com.github.crittscott.somestacks.block.StorageStackBE#setSlotIfChanged} takes the same route
      * for the same reason.
      *
-     * @param handler the block's item storage to write to
+     * @param handler the stack block's item storage
      * @param slot the slot to overwrite
-     * @param stack the stack to store there, replacing whatever the slot held
+     * @param stack the stack to put in the slot, replacing what was there
      */
     public static void seedSlot(StackItemStorage handler, int slot, ItemStack stack) {
         handler.setStackInSlot(slot, stack);
@@ -300,8 +357,8 @@ public final class GameTestScaffold {
     /**
      * An item {@code type} admits, for a scenario that needs only some valid content.
      *
-     * @param type the stack type to find content for
-     * @return stone for Storage, a stick for Singles, and the first valid Bar item for Bar
+     * @param type the stack type the item is for
+     * @return a sample item for {@code type}
      */
     public static Item sampleItem(BlockType type) {
         return switch (type) {
@@ -316,10 +373,10 @@ public final class GameTestScaffold {
      * block has removed itself from holds none, which is what a caller counting whether an
      * operation conserved its contents wants to see.
      *
-     * @param helper the GameTest helper running this check
-     * @param absolutePos the block position in absolute world coordinates
+     * @param helper the GameTest helper whose level is read
+     * @param absolutePos the stack block's position in world coordinates
      * @param item the item to count
-     * @return the total count of {@code item} in the block, 0 when no stack block is there
+     * @return the stored count of {@code item}, or 0 when no stack block is there
      */
     public static int heldAt(GameTestHelper helper, BlockPos absolutePos, Item item) {
         BlockEntity blockEntity = helper.getLevel().getBlockEntity(absolutePos);
@@ -338,10 +395,11 @@ public final class GameTestScaffold {
     /**
      * Items of {@code item} lying on the ground around {@code center}.
      *
-     * @param helper the GameTest helper running this check
-     * @param center the absolute position searched around, within two blocks of its block
+     * @param helper the GameTest helper whose level is searched
+     * @param center the world position the search box is centered on; the box reaches two blocks
+     *     past that block
      * @param item the item to count
-     * @return the total count of {@code item} in item entities found
+     * @return the total count of {@code item} on item entities in that box
      */
     public static int droppedNear(GameTestHelper helper, BlockPos center, Item item) {
         return helper
@@ -356,10 +414,10 @@ public final class GameTestScaffold {
     /**
      * Item entities around the vertical span from {@code bottom} through {@code top}.
      *
-     * @param helper the GameTest helper running this check
-     * @param bottom one end of the column, in absolute coordinates
-     * @param top the other end of the column, in absolute coordinates
-     * @return every item entity within two blocks of the column's blocks
+     * @param helper the GameTest helper whose level is searched
+     * @param bottom one end of the column, in world coordinates
+     * @param top the other end of the column, in world coordinates
+     * @return the item entities within two blocks of the column
      */
     public static List<ItemEntity> droppedInColumn(
             GameTestHelper helper, BlockPos bottom, BlockPos top) {
@@ -378,9 +436,9 @@ public final class GameTestScaffold {
     /**
      * The comparator output at {@code relative}, read the way a comparator against it reads.
      *
-     * @param helper the GameTest helper running this check
-     * @param relative the block position relative to the test structure
-     * @return the analog output signal, 0 to 15
+     * @param helper the GameTest helper whose level is read
+     * @param relative the position relative to the test structure
+     * @return the analog signal the block there outputs, from 0 to 15
      */
     public static int signalAt(GameTestHelper helper, BlockPos relative) {
         BlockPos absolute = helper.absolutePos(relative);
@@ -391,8 +449,8 @@ public final class GameTestScaffold {
     /**
      * Puts a living placement-blocking entity across the center of {@code relative}.
      *
-     * @param helper the GameTest helper running this check
-     * @param relative the block position relative to the test structure
+     * @param helper the GameTest helper whose level receives the cow
+     * @param relative the position relative to the test structure
      */
     public static void putCowIn(GameTestHelper helper, BlockPos relative) {
         ServerLevel level = helper.getLevel();
@@ -409,9 +467,9 @@ public final class GameTestScaffold {
     /**
      * Runs {@code action} while {@code relative} lies outside the world border, then restores it.
      *
-     * @param helper the GameTest helper running this check
-     * @param relative the block position relative to the test structure to leave outside the border
-     * @param action the check to run while the position is outside the border
+     * @param helper the GameTest helper whose level's world border is moved
+     * @param relative the position relative to the test structure that the border excludes
+     * @param action the code to run while the border excludes the position
      */
     public static void outsideWorldBorder(
             GameTestHelper helper, BlockPos relative, Runnable action) {
@@ -434,9 +492,9 @@ public final class GameTestScaffold {
     }
 
     /**
-     * Fails the GameTest with {@code message} unless {@code condition} holds.
+     * Fails the test with {@code message} unless {@code condition} holds.
      *
-     * @param condition what must be true
+     * @param condition the condition the test requires
      * @param message the failure message
      */
     public static void check(boolean condition, String message) {
@@ -446,11 +504,12 @@ public final class GameTestScaffold {
     }
 
     /**
-     * Fails the GameTest unless {@code expected} equals {@code actual}, reporting both values.
+     * Fails the test unless {@code expected} equals {@code actual}, reporting both values after
+     * {@code message}.
      *
-     * @param expected the value the check requires, possibly null
-     * @param actual the value observed, possibly null
-     * @param message what was compared, prefixed to the failure message
+     * @param expected the required value; may be null
+     * @param actual the observed value; may be null
+     * @param message what was compared, used as the start of the failure message
      */
     public static void checkEquals(
             @Nullable Object expected, @Nullable Object actual, String message) {

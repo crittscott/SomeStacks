@@ -31,7 +31,7 @@ public final class ServerConfigMigration {
     /**
      * Converts the world policy before the loader selects its TOML override.
      *
-     * @param server the server whose world is starting
+     * @param server the server whose world directory holds the policy
      * @return the world's TOML override path, which may not exist
      * @throws IllegalStateException when a JSON policy exists but could not be converted
      */
@@ -48,13 +48,12 @@ public final class ServerConfigMigration {
     }
 
     /**
-     * Converts the JSON and keeps it as an archive; an existing TOML file is authoritative. Does
-     * nothing when {@code toml} exists or {@code json} does not. A JSON file that cannot be read or
-     * converted is left in place.
+     * Converts the JSON and keeps it as an archive; an existing TOML file is authoritative. A JSON
+     * file that cannot be read is left in place with a warning.
      *
-     * @param json the world's JSON policy file
-     * @param toml the TOML file to write
-     * @param defaults the values used for fields the JSON omits or holds malformed
+     * @param json the JSON policy file to convert
+     * @param toml the TOML policy file to write; when it already exists nothing is converted
+     * @param defaults the values used for fields the JSON lacks or holds malformed
      */
     public static void convertJson(Path json, Path toml, ServerConfig.Settings defaults) {
         if (Files.exists(toml) || !Files.exists(json)) return;
@@ -67,7 +66,7 @@ public final class ServerConfigMigration {
      * policy: one kept beside an authoritative world TOML, or one that only {@link #prepareWorld}
      * would have converted on a loader whose native config does not call it.
      *
-     * @param server the server whose world policy directory is inspected
+     * @param server the server whose world directory holds the policy
      */
     public static void reportRetainedIngots(MinecraftServer server) {
         Path file = worldPolicyDirectory(server).resolve(SomeStacksCommon.MODID + "-server.json");

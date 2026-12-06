@@ -57,15 +57,15 @@ import javax.annotation.Nullable;
  */
 public class ItemRenderOverrides
         extends SimplePreparableReloadListener<Map<ResourceLocation, ItemRenderConfig>> {
-    /** The id this reload listener is registered under with the loader's resource reload hook. */
+    /** The id this class registers under as a client resource reload listener. */
     public static final ResourceLocation RELOAD_LISTENER_ID =
             ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "item_render_overrides");
 
     private static final Gson GSON = new GsonBuilder().create();
     private static final Gson PRETTY_GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final Path USER_FILE =
+    private static Path userFile =
             PlatformServices.modConfigFolder().resolve("item_overrides.json");
-    private static final Path GENERATED_DIR =
+    private static Path generatedDir =
             PlatformServices.modConfigFolder().resolve("generated_overrides");
 
     /** Bundled override files: {@code assets/<namespace>/item_render_overrides/**.json}. */
@@ -93,9 +93,6 @@ public class ItemRenderOverrides
 
     private static UserFileState userFileState = UserFileState.UNREAD;
 
-    /** Creates the listener that the loader's client setup registers for resource reloads. */
-    public ItemRenderOverrides() {}
-
     /**
      * Whether the user file has been read. An unreadable file is never overwritten: rendering does
      * not retry it, and each write retries it so a fixed file is picked up.
@@ -110,9 +107,12 @@ public class ItemRenderOverrides
      * Whether {@link #writeUserFile} wrote the file, and the message reporting it.
      *
      * @param written whether the user file was written
-     * @param message the player-facing message reporting the outcome
+     * @param message the message for the player, reporting success or why nothing was written
      */
     public record WriteResult(boolean written, Component message) {}
+
+    /** Creates a reload listener; every instance loads into the same shared bundled layer. */
+    public ItemRenderOverrides() {}
 
     static void clearResolvedProfiles() {
         RESOLVED_PROFILES.clear();
@@ -124,6 +124,76 @@ public class ItemRenderOverrides
      */
     static int generation() {
         return generation;
+    }
+
+    /**
+     * Runs the override layers against a scratch directory with empty layers, so a check can edit,
+     * write, and reload them without touching the player's files. Closing restores the previous
+     * files and layer contents.
+     */
+    public static final class Sandbox implements AutoCloseable {
+        private final Path savedUserFile = userFile;
+        private final Path savedGeneratedDir = generatedDir;
+        private final UserFileState savedState = userFileState;
+        private final Map<ResourceLocation, ItemRenderConfig> savedUser =
+                new HashMap<>(USER_OVERRIDES);
+        private final Map<String, JsonElement> savedSetAside = new TreeMap<>(USER_SET_ASIDE);
+        private final Set<ResourceLocation> savedSessionEdits = new HashSet<>(SESSION_EDITS);
+        private final Map<ResourceLocation, ItemRenderConfig> savedBundled =
+                new HashMap<>(CONFIG_MAP);
+
+        // The override layers are process-wide, so a sandbox redirects them for its lifetime and
+        // close restores the paths it saved.
+        /**
+         * Redirects the user file and generated dumps into {@code directory} and starts with empty
+         * bundled and user layers.
+         *
+         * @param directory the scratch directory that holds the sandboxed files
+         */
+        @SuppressWarnings("StaticAssignmentInConstructor")
+        public Sandbox(Path directory) {
+            userFile = directory.resolve("item_overrides.json");
+            generatedDir = directory.resolve("generated_overrides");
+            CONFIG_MAP.clear();
+            reloadUserFile();
+        }
+
+        /**
+         * The user file the sandboxed layer reads and writes.
+         *
+         * @return the path of the sandboxed user override file
+         */
+        public Path userFile() {
+            return userFile;
+        }
+
+        /**
+         * Discards the in-memory user layer and this session's edits, as a new session would, so
+         * the next use reads the user file afresh.
+         */
+        public void reloadUserFile() {
+            USER_OVERRIDES.clear();
+            USER_SET_ASIDE.clear();
+            SESSION_EDITS.clear();
+            userFileState = UserFileState.UNREAD;
+            clearResolvedProfiles();
+        }
+
+        @Override
+        public void close() {
+            userFile = savedUserFile;
+            generatedDir = savedGeneratedDir;
+            userFileState = savedState;
+            USER_OVERRIDES.clear();
+            USER_OVERRIDES.putAll(savedUser);
+            USER_SET_ASIDE.clear();
+            USER_SET_ASIDE.putAll(savedSetAside);
+            SESSION_EDITS.clear();
+            SESSION_EDITS.addAll(savedSessionEdits);
+            CONFIG_MAP.clear();
+            CONFIG_MAP.putAll(savedBundled);
+            clearResolvedProfiles();
+        }
     }
 
     @Override
@@ -180,7 +250,7 @@ public class ItemRenderOverrides
      * after item registration, so a bundled override file outside this set covers nothing the
      * client can render, and a dump of a namespace outside it has nothing to write.
      *
-     * @return a new sorted set of the registry's item namespaces
+     * @return a new sorted set of the item registry's namespaces
      */
     public static Set<String> installedNamespaces() {
         Set<String> namespaces = new TreeSet<>();
@@ -204,7 +274,7 @@ public class ItemRenderOverrides
      * Changes one in-memory user override; {@link #writeUserFile()} persists the layer.
      *
      * @param itemId the item whose override is set
-     * @param config the override to use for it
+     * @param config the override that replaces any user override the item had
      */
     public static void putUser(ResourceLocation itemId, ItemRenderConfig config) {
         ensureUserFileLoaded();
@@ -236,7 +306,7 @@ public class ItemRenderOverrides
      * owns the presentation: only a missing mode is measured, because scale and offset mean
      * different things from one mode to the next; missing scale and offset take plain defaults.
      *
-     * @param stack the stack to resolve; profiles are cached per item, ignoring components
+     * @param stack the stack to resolve; only its item is used
      * @return the complete profile, or null for an empty stack.
      */
     @Nullable
@@ -276,7 +346,7 @@ public class ItemRenderOverrides
      * <p>A file that could not be read is read again first, and is not written while it stays
      * unreadable, so a typo in a hand-edited file never costs the player its contents.
      *
-     * @return whether the file was written, with the message to show the player
+     * @return whether the file was written, with the message reporting the outcome
      */
     public static WriteResult writeUserFile() {
         if (userFileState == UserFileState.UNREADABLE) {
@@ -287,28 +357,28 @@ public class ItemRenderOverrides
             return new WriteResult(
                     false,
                     Component.translatable(
-                            "somestacks.command.write.unreadable", USER_FILE.toString()));
+                            "somestacks.command.write.unreadable", userFile.toString()));
         }
 
         // A set-aside entry under a full item id replaces the usable part parsed from it.
         JsonObject root = OverrideJsonCodec.toJson(USER_OVERRIDES);
         USER_SET_ASIDE.forEach(root::add);
         try {
-            Files.createDirectories(USER_FILE.getParent());
-            Files.writeString(USER_FILE, PRETTY_GSON.toJson(root));
+            Files.createDirectories(userFile.getParent());
+            Files.writeString(userFile, PRETTY_GSON.toJson(root));
         } catch (IOException e) {
-            SomeStacksCommon.LOGGER.error("Failed to write {}", USER_FILE, e);
+            SomeStacksCommon.LOGGER.error("Failed to write {}", userFile, e);
             return new WriteResult(
                     false,
                     Component.translatable(
                             "somestacks.command.write.failure",
-                            USER_FILE.toString(),
+                            userFile.toString(),
                             e.getMessage()));
         }
         return new WriteResult(
                 true,
                 Component.translatable(
-                        "somestacks.command.write.success", root.size(), USER_FILE.toString()));
+                        "somestacks.command.write.success", root.size(), userFile.toString()));
     }
 
     /**
@@ -351,13 +421,13 @@ public class ItemRenderOverrides
         int itemCount = 0;
         List<String> failed = new ArrayList<>();
         try {
-            Files.createDirectories(GENERATED_DIR);
+            Files.createDirectories(generatedDir);
         } catch (IOException e) {
-            SomeStacksCommon.LOGGER.error("Failed to create {}", GENERATED_DIR, e);
+            SomeStacksCommon.LOGGER.error("Failed to create {}", generatedDir, e);
             report(
                     Component.translatable(
                             "somestacks.command.dump.create_failure",
-                            GENERATED_DIR.toString(),
+                            generatedDir.toString(),
                             e.getMessage()));
             return;
         }
@@ -365,7 +435,7 @@ public class ItemRenderOverrides
         for (Map.Entry<String, Map<ResourceLocation, ItemRenderConfig>> entry :
                 byNamespace.entrySet()) {
             // An installed namespace holds no path separator, so the file stays in the directory.
-            Path file = GENERATED_DIR.resolve(entry.getKey() + ".json");
+            Path file = generatedDir.resolve(entry.getKey() + ".json");
             try {
                 Files.writeString(
                         file, PRETTY_GSON.toJson(OverrideJsonCodec.toJson(entry.getValue())));
@@ -382,12 +452,12 @@ public class ItemRenderOverrides
                                 "somestacks.command.dump.success",
                                 itemCount,
                                 byNamespace.size(),
-                                GENERATED_DIR.toString())
+                                generatedDir.toString())
                         : Component.translatable(
                                 "somestacks.command.dump.partial",
                                 itemCount,
                                 byNamespace.size() - failed.size(),
-                                GENERATED_DIR.toString(),
+                                generatedDir.toString(),
                                 failed.size(),
                                 String.join(", ", failed)));
     }
@@ -407,21 +477,21 @@ public class ItemRenderOverrides
         if (userFileState != UserFileState.UNREAD) {
             return;
         }
-        if (!Files.exists(USER_FILE)) {
+        if (!Files.exists(userFile)) {
             userFileState = UserFileState.LOADED;
             return;
         }
 
         JsonObject json;
         try {
-            json = GSON.fromJson(Files.readString(USER_FILE), JsonObject.class);
+            json = GSON.fromJson(Files.readString(userFile), JsonObject.class);
         } catch (IOException | JsonParseException e) {
             userFileState = UserFileState.UNREADABLE;
             SomeStacksCommon.LOGGER.warn(
                     "Ignoring user render overrides in {} until it is fixed: {}. Resource-pack and"
                             + " measured profiles stay in effect, and /ss write changed will not"
                             + " overwrite the file.",
-                    USER_FILE,
+                    userFile,
                     e.getMessage());
             return;
         }
@@ -430,7 +500,7 @@ public class ItemRenderOverrides
         OverrideJsonCodec.Document document =
                 json == null
                         ? new OverrideJsonCodec.Document(Map.of(), Map.of())
-                        : OverrideJsonCodec.parse(json, USER_FILE.toString());
+                        : OverrideJsonCodec.parse(json, userFile.toString());
         document.entries()
                 .forEach((itemId, config) -> {
                     if (!SESSION_EDITS.contains(itemId)) {
@@ -449,7 +519,7 @@ public class ItemRenderOverrides
                 "Loaded {} user render override(s) from {}; {} malformed entr(ies) kept in the"
                         + " file unchanged",
                 document.entries().size(),
-                USER_FILE,
+                userFile,
                 USER_SET_ASIDE.size());
     }
 }
