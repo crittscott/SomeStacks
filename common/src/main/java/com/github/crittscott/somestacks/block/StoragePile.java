@@ -1,7 +1,9 @@
 package com.github.crittscott.somestacks.block;
 
+import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BlockType;
+import com.github.crittscott.somestacks.util.StackItemStorage;
 import com.github.crittscott.somestacks.util.StackSort;
 
 import net.minecraft.core.BlockPos;
@@ -15,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.function.IntFunction;
 
 import javax.annotation.Nullable;
 
@@ -23,9 +26,9 @@ import javax.annotation.Nullable;
  *
  * <p>Every operation on a Storage Stack resolves the pile it belongs to and acts on the whole
  * column: deposits fill from the base upward whatever block or slot they were aimed at, the
- * capability exposes every block's slots as one flat range, and settling consolidates, sorts and
- * packs the entire height down. The base block's {@code permanent} flag is the pile's, and settling
- * propagates it, so a pile that is split or joined returns to a consistent state.
+ * automation view exposes every block's slots as one flat range, and settling consolidates, sorts
+ * and packs the entire height down. The base block's {@code permanent} flag is the pile's, and
+ * settling propagates it, so a pile that is split or joined returns to a consistent state.
  *
  * <p>An instance describes the run bounds at resolution time. Block entities cache it for the
  * current tick, and placement or removal invalidates every affected cache immediately.
@@ -40,9 +43,10 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      * Stack. Client-side levels never resolve a pile: the pile is server state, and reading its
      * bounds would consult the server config.
      *
-     * @param level the level to look in; anything but a server level yields {@code null}
-     * @param pos any position within the pile
-     * @return the pile, or {@code null} on the client or when {@code pos} holds no Storage Stack
+     * @param level the level to look in; anything other than a server level yields {@code null}
+     * @param pos the position of a block in the pile
+     * @return the pile containing {@code pos}, or {@code null} on the client or when no Storage
+     *     Stack is at {@code pos}
      */
     @Nullable
     public static StoragePile at(Level level, BlockPos pos) {
@@ -57,7 +61,7 @@ public final class StoragePile extends StackRun<StorageStackBE> {
 
     /**
      * Walks the world for the run containing {@code pos}. Every caller reaches this through the
-     * cache {@link StorageStackBE#pile()} keeps, because a capability read resolves the run once
+     * cache {@link StorageStackBE#pile()} keeps, because an automation read resolves the run once
      * per slot and a machine reading the whole handler does that hundreds of times a tick.
      */
     static StoragePile resolve(ServerLevel level, BlockPos pos) {
@@ -75,7 +79,7 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      * class does itself.
      */
     static void invalidateAround(Level level, BlockPos pos) {
-        StackRun.invalidateAround(level, pos, StorageStackBE.class);
+        StackRun.invalidateAround(level, pos, CommonRegistry.storageStackBlock());
     }
 
     /** Marks the pile at {@code pos} for settling, if one is there. */
@@ -84,19 +88,24 @@ public final class StoragePile extends StackRun<StorageStackBE> {
     }
 
     /**
-     * Marks the pile next to a removed block for settling, if one is there. A player who broke the
-     * block is noted as responsible for the cleanup; a removal no player made (null) leaves the
-     * pile's pending cleanup actor as it was.
+     * Notes {@code breaker} as responsible for the cleanup a player's break at {@code removed}
+     * causes: on the base of the pile below, and on the block above, which becomes the base of its
+     * own pile. It runs while the removed block's entity is still present; the settles the removal
+     * schedules on both sides take the note. A removal no player made notes nothing, so it leaves
+     * any pending cleanup actor as it was.
      */
-    static void markDirtyAfterRemoval(Level level, BlockPos pos, @Nullable ServerPlayer breaker) {
-        StoragePile pile = at(level, pos);
-        if (pile == null) {
-            return;
+    static void noteBreakerAround(Level level, BlockPos removed, ServerPlayer breaker) {
+        StorageStackBE base = null;
+        for (BlockPos pos = removed.below();
+                level.getBlockEntity(pos) instanceof StorageStackBE below;
+                pos = pos.below()) {
+            base = below;
         }
-        if (breaker != null) {
-            pile.markDirtyBy(breaker);
-        } else {
-            pile.markDirty();
+        if (base != null) {
+            base.noteCleanupActor(breaker);
+        }
+        if (level.getBlockEntity(removed.above()) instanceof StorageStackBE above) {
+            above.noteCleanupActor(breaker);
         }
     }
 
@@ -108,7 +117,7 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      *
      * @param level the level the block was placed in
      * @param pos the placed block's position
-     * @param placed the placed block's entity, which takes the neighbor's mode and rotation
+     * @param placed the placed block's entity, whose permanence is set from its neighbor
      */
     public static void adoptNeighbourState(Level level, BlockPos pos, StorageStackBE placed) {
         StorageStackBE neighbour = null;
@@ -118,14 +127,14 @@ public final class StoragePile extends StackRun<StorageStackBE> {
             neighbour = above;
         }
         if (neighbour != null) {
-            placed.adoptPileState(neighbour.isPermanent(), neighbour.getRotation());
+            placed.adoptPileState(neighbour.isPermanent());
         }
     }
 
     /**
      * Whether this pile's blocks survive being emptied. The base block's flag is authoritative.
      *
-     * @return {@code true} if the pile is permanent; the pile must not be empty
+     * @return the base block's permanence
      */
     public boolean isPermanent() {
         return blocks.get(0).isPermanent();
@@ -135,8 +144,8 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      * Changes permanence and attributes any resulting deferred cleanup to {@code actor}; null means
      * automation.
      *
-     * @param permanent {@code true} to make every block in the pile survive being emptied
-     * @param actor the player responsible for any resulting cleanup, or {@code null} for automation
+     * @param permanent the new permanence, set on every block in the pile
+     * @param actor the player the change acts for, or {@code null} for automation
      */
     public void setPermanent(boolean permanent, @Nullable ServerPlayer actor) {
         for (StorageStackBE sbe : blocks) {
@@ -159,7 +168,7 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      *
      * @param flatSlot the pile slot to extract, numbered from the bottom block upward
      * @param amount the requested maximum
-     * @param simulate {@code true} to report the result without changing the world
+     * @param simulate whether to only report the result without changing anything
      * @return the extracted items, or an empty stack when the slot is invalid or empty
      */
     @Override
@@ -178,7 +187,7 @@ public final class StoragePile extends StackRun<StorageStackBE> {
             return ItemStack.EMPTY;
         }
         ItemStack extracted =
-                handlerOf(flatSlot).extractItem(flatSlot % StorageStackBE.SLOTS, amount, false);
+                handlerOf(flatSlot).extractItem(flatSlot % StorageStackBE.SLOTS, amount);
         if (!extracted.isEmpty()) {
             markDirtyBy(null);
         }
@@ -191,7 +200,7 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      * Fills the pile from the base upward, ignoring where the deposit was aimed, and grows the
      * column while items remain and the configured height allows it.
      *
-     * @param fromHand the stack to deposit from; it shrinks by the amount taken
+     * @param fromHand the stack to deposit from; shrunk by what moved
      * @param placer the player responsible for any block this deposit creates, or null for
      *     automation, whose growth is attributed to the automation actor and checked against the
      *     same protections
@@ -227,31 +236,19 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      * Puts what it can of {@code stack} into the one slot at {@code flatSlot}, growing the pile
      * when that slot lies in the block above it.
      *
-     * <p>A pile is genuinely a bag, so unlike the Singles and Bar columns its automated insertion
-     * is an ordinary positional one: the slot named takes what a slot takes, and the settle
-     * scheduled behind it packs the pile down from the base on the next tick. Filling from the base
-     * is therefore still what a pile ends up doing, just a tick later than a player's own deposit
-     * does it. Answering for the slot given rather than for the pile is what makes the handler's
-     * slot range mean something: a caller that walks the range and sums what each slot accepts gets
-     * the pile's real capacity; reporting whole-pile capacity at every slot would multiply it.
-     *
-     * <p>An automated insertion carries no player, so growth is checked against the loader-provided
-     * automation actor that would place the block.
+     * <p>Insertion is positional: the slot named takes what a slot takes, and the settle scheduled
+     * behind it packs the pile down from the base on the next tick. Growth requires the slot to lie
+     * in the block above the pile and is checked against the automation actor, since automated
+     * insertion carries no player.
      *
      * @param simulate when true, nothing is stored and the pile does not grow
      * @return how many items were, or would be, taken from {@code stack}
      */
     @Override
     public int insertAt(int flatSlot, ItemStack stack, boolean simulate) {
-        if (!StorageStackBE.isValidStorageItem(stack)) {
-            return 0;
-        }
-        if (flatSlot < 0 || flatSlot >= advertisedSlots()) {
-            return 0;
-        }
-
-        if (simulate) {
-            return Math.min(stack.getCount(), roomAt(flatSlot, stack));
+        int accepted = acceptsAt(flatSlot, stack, this::getSlot);
+        if (simulate || accepted == 0) {
+            return accepted;
         }
 
         int moved;
@@ -264,10 +261,10 @@ public final class StoragePile extends StackRun<StorageStackBE> {
             if (flatSlot >= totalSlots() && !grow(null)) {
                 return 0;
             }
-            ItemStack offer = stack.copy();
+            ItemStack offer = stack.copyWithCount(accepted);
             ItemStack rejected =
-                    handlerOf(flatSlot).insertItem(flatSlot % StorageStackBE.SLOTS, offer, false);
-            moved = stack.getCount() - rejected.getCount();
+                    handlerOf(flatSlot).insertItem(flatSlot % StorageStackBE.SLOTS, offer);
+            moved = accepted - rejected.getCount();
         } finally {
             for (StorageStackBE sbe : blocks) {
                 sbe.endBatch();
@@ -281,24 +278,33 @@ public final class StoragePile extends StackRun<StorageStackBE> {
     }
 
     /**
-     * How much of {@code stack} the one slot at {@code flatSlot} has room for. A slot in the block
-     * above the pile is empty, so it has room for a whole stack — but only where growth would
-     * actually be permitted, which {@link #canGrow} evaluates without side effects, so a simulation
-     * cannot promise a slot the commit would refuse.
+     * How much of {@code stack} the one slot at {@code flatSlot} has room for when it holds what
+     * {@code contents} reports. A slot in the block above the pile is offered only where growth
+     * would actually be permitted, which {@link #canGrow} evaluates without side effects, so a
+     * simulation cannot promise a slot the commit would refuse.
      */
-    private int roomAt(int flatSlot, ItemStack stack) {
-        if (flatSlot >= totalSlots()) {
-            return canGrow() ? stack.getMaxStackSize() : 0;
-        }
-
-        ItemStack inSlot = getSlot(flatSlot);
-        if (inSlot.isEmpty()) {
-            return stack.getMaxStackSize();
-        }
-        if (!ItemStack.isSameItemSameComponents(inSlot, stack)) {
+    @Override
+    public int acceptsAt(int flatSlot, ItemStack stack, IntFunction<ItemStack> contents) {
+        if (!StorageStackBE.isValidStorageItem(stack)) {
             return 0;
         }
-        return Math.max(0, inSlot.getMaxStackSize() - inSlot.getCount());
+        if (flatSlot < 0 || flatSlot >= advertisedSlots()) {
+            return 0;
+        }
+        if (flatSlot >= totalSlots() && !canGrow(null)) {
+            return 0;
+        }
+
+        ItemStack inSlot = contents.apply(flatSlot);
+        int room;
+        if (inSlot.isEmpty()) {
+            room = StackItemStorage.storageSlotLimit(stack);
+        } else if (!ItemStack.isSameItemSameComponents(inSlot, stack)) {
+            return 0;
+        } else {
+            room = Math.max(0, StackItemStorage.storageSlotLimit(inSlot) - inSlot.getCount());
+        }
+        return Math.min(stack.getCount(), room);
     }
 
     /** Compatible partials first, then empty slots, both walked from the base upward. */
@@ -310,7 +316,7 @@ public final class StoragePile extends StackRun<StorageStackBE> {
             if (slot.isEmpty() || !ItemStack.isSameItemSameComponents(slot, from)) {
                 continue;
             }
-            int room = slot.getMaxStackSize() - slot.getCount();
+            int room = StackItemStorage.storageSlotLimit(slot) - slot.getCount();
             if (room > 0) {
                 moved += fillSlot(i, from, Math.min(from.getCount(), room));
             }
@@ -318,7 +324,11 @@ public final class StoragePile extends StackRun<StorageStackBE> {
 
         for (int i = 0; i < totalSlots() && !from.isEmpty(); i++) {
             if (getSlot(i).isEmpty()) {
-                moved += fillSlot(i, from, Math.min(from.getCount(), from.getMaxStackSize()));
+                moved +=
+                        fillSlot(
+                                i,
+                                from,
+                                Math.min(from.getCount(), StackItemStorage.storageSlotLimit(from)));
             }
         }
 
@@ -331,37 +341,37 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      */
     private int fillSlot(int flatSlot, ItemStack from, int amount) {
         ItemStack offer = from.copyWithCount(amount);
-        ItemStack rejected =
-                handlerOf(flatSlot).insertItem(flatSlot % StorageStackBE.SLOTS, offer, false);
+        ItemStack rejected = handlerOf(flatSlot).insertItem(flatSlot % StorageStackBE.SLOTS, offer);
         int used = amount - rejected.getCount();
         from.shrink(used);
         return used;
     }
 
     /**
-     * Whether automation could grow the pile a full block on top: {@link #canGrowSpace} for the
-     * automation actor, and no entity in the way.
+     * Whether the pile could grow a full block on top: {@link #canGrowBlock} and no entity in the
+     * way. Planning and committing share this predicate so that a simulated deposit cannot promise
+     * a block the deposit itself would refuse.
+     *
+     * <p>Spawn protection exempts operators, so the result depends on who is growing the pile: a
+     * player's own deposit is checked against that player, and automation against the level's
+     * automation actor, which is never exempt.
      */
-    private boolean canGrow() {
-        return canGrowSpace(null)
+    private boolean canGrow(@Nullable ServerPlayer placer) {
+        return canGrowBlock(placer)
                 && WorldEdits.isUnobstructed(level, topPos().above(), Shapes.block());
     }
 
     /**
-     * Adds one block on top, opening a batch on it. The placement hook inherits the pile's mode and
-     * rotation.
+     * Adds one block on top. The placement hook inherits its mode; growth uses the base rotation.
      */
-    // A successful placeOnTop has set a Storage Stack above the old top, which created its block
-    // entity.
-    @SuppressWarnings("NullAway")
     private boolean grow(@Nullable ServerPlayer placer) {
-        if (!placeOnTop(placer, Shapes.block())) {
+        if (!canGrow(placer)) {
             return false;
         }
-        StorageStackBE grown = (StorageStackBE) level.getBlockEntity(topPos().above());
 
+        StorageStackBE grown = growBlock(placer, Shapes.block(), StorageStackBE.class);
+        if (grown == null) return false;
         grown.beginBatch();
-        blocks.add(grown);
         return true;
     }
 
@@ -388,7 +398,14 @@ public final class StoragePile extends StackRun<StorageStackBE> {
                 StackKey.consolidate(
                         stored,
                         Comparator.comparing(
-                                stack -> sortKeys.computeIfAbsent(stack, StackSort::key)));
+                                stack -> sortKeys.computeIfAbsent(stack, StackSort::key)),
+                        StackItemStorage::storageSlotLimit);
+        // Preserve live contents when their legal packed form needs additional slots.
+        if (packed.size() > totalSlots()) {
+            publishPendingBlocks();
+            publishComparatorSignal();
+            return;
+        }
         boolean permanent = isPermanent();
 
         for (StorageStackBE sbe : blocks) {
@@ -424,22 +441,6 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      * the pile keeps every block from the refused one down, so what it holds is what stands.
      */
     private void trimEmptyTop(@Nullable ServerPlayer actor) {
-        int keep = blocks.size();
-        while (keep > 0) {
-            StorageStackBE sbe = blocks.get(keep - 1);
-            if (!sbe.isEmpty() || sbe.isPermanent()) {
-                break;
-            }
-            keep--;
-        }
-
-        int removedDownTo = blocks.size();
-        for (int i = blocks.size() - 1; i >= keep; i--) {
-            if (!WorldEdits.removeChecked(actor, level, blocks.get(i).getBlockPos())) {
-                break;
-            }
-            removedDownTo = i;
-        }
-        blocks.subList(removedDownTo, blocks.size()).clear();
+        trimEmptyTop(actor, StorageStackBE::isPermanent);
     }
 }

@@ -13,9 +13,9 @@ public abstract class ShapedStackBlock extends StackBlock {
     private static final VoxelShape FULL_BLOCK_SHAPE = Shapes.block();
 
     /**
-     * Creates a stack block whose outline and collision follow its occupied contents.
+     * Creates a shaped stack block.
      *
-     * @param properties the block properties to register the block with
+     * @param properties the block properties it is registered with
      */
     protected ShapedStackBlock(Properties properties) {
         super(properties);
@@ -25,11 +25,15 @@ public abstract class ShapedStackBlock extends StackBlock {
      * Current local contents' collision shape on either side. Return an empty shape when the block
      * entity is absent or empty.
      *
-     * @param level the level or view holding the block
+     * @param level the level or region holding the block
      * @param pos the block's position
-     * @return the shape of the block's occupied contents, never {@code null}
+     * @return the occupied contents' shape, or an empty shape when there is nothing to collide with
      */
-    protected abstract VoxelShape occupiedShape(BlockGetter level, BlockPos pos);
+    protected VoxelShape occupiedShape(BlockGetter level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof StackBlockEntity member
+                ? member.getCachedShape()
+                : Shapes.empty();
+    }
 
     @Override
     public VoxelShape getShape(

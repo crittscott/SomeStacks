@@ -1,14 +1,24 @@
 package com.github.crittscott.somestacks.gametest;
 
+import static com.github.crittscott.somestacks.gametest.GameTestScaffold.check;
+
+import com.github.crittscott.somestacks.ServerConfig;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
 
-/** Fabric delegates for loader-neutral JSON, server-policy, and command-help checks. */
+/** Fabric TOML server-config checks plus delegates for loader-neutral configuration checks. */
 public final class ConfigurationGameTests implements FabricGameTest {
     private static final String TEMPLATE = FabricGameTestSupport.TEMPLATE;
 
-    /** Creates the test holder; Fabric instantiates it from its fabric-gametest entrypoint. */
+    /**
+     * Creates the test holder; Fabric Loader instantiates it as a {@code fabric-gametest}
+     * entrypoint.
+     */
     public ConfigurationGameTests() {}
 
     /**
@@ -42,13 +52,35 @@ public final class ConfigurationGameTests implements FabricGameTest {
     }
 
     /**
-     * See {@link ConfigurationChecks#serverConfigLoadsBoundsAndLists}.
+     * To reproduce in-game: use /ss deny item add minecraft:diamond as an operator and inspect the
+     * active {@code somestacks-server.toml}. The denial is already saved there.
      *
      * @param helper the GameTest helper running this test
      */
     @GameTest(template = TEMPLATE)
-    public void serverConfigLoadsBoundsAndLists(GameTestHelper helper) {
-        ConfigurationChecks.serverConfigLoadsBoundsAndLists(helper);
+    public void tomlServerPolicyPersistsCommandLists(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerConfig.Backend backend = ServerConfig.backend();
+        ServerConfig.Settings original = ServerConfig.settings();
+        try {
+            check(
+                    server.getCommands()
+                                    .getDispatcher()
+                                    .execute(
+                                            "ss deny item add minecraft:diamond",
+                                            server.createCommandSourceStack().withPermission(4))
+                            > 0,
+                    "Operator deny command failed");
+            check(
+                    backend.reload().disableItems().contains("minecraft:diamond"),
+                    "Deny command was not saved to the active TOML");
+        } catch (CommandSyntaxException e) {
+            throw new GameTestAssertException("Could not run or read the deny command: " + e);
+        } finally {
+            ServerConfig.apply(original);
+            ServerConfig.save();
+        }
+        helper.succeed();
     }
 
     /**

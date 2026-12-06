@@ -112,7 +112,8 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;toml,
  <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;defaults)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Converts the JSON and keeps it as an archive.</div>
+<div class="block">Converts the JSON and keeps it as an archive; an existing TOML file is authoritative, and a
+ JSON retained beside it is only inspected for custom ingot entries.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#prepareWorld(net.minecraft.server.MinecraftServer)" class="member-name-link">prepareWorld</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server)</code></div>
@@ -143,7 +144,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Converts the world policy before the loader selects its TOML override.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>server</code> - the server whose world directory holds the policy files</dd>
+<dd><code>server</code> - the server whose world directory holds the policy</dd>
 <dt>Returns:</dt>
 <dd>the world's TOML override path, which may not exist</dd>
 <dt>Throws:</dt>
@@ -157,13 +158,14 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">convertJson</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;json,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;toml,
  <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;defaults)</span></div>
-<div class="block">Converts the JSON and keeps it as an archive. An existing TOML file is authoritative; a JSON
- retained beside it is only inspected for custom ingot entries.</div>
+<div class="block">Converts the JSON and keeps it as an archive; an existing TOML file is authoritative, and a
+ JSON retained beside it is only inspected for custom ingot entries. A JSON file that cannot
+ be read is left in place with a warning.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>json</code> - the JSON policy file to convert; nothing happens when it does not exist</dd>
+<dd><code>json</code> - the JSON policy file to convert</dd>
 <dd><code>toml</code> - the TOML policy file to write</dd>
-<dd><code>defaults</code> - the policy supplying values for fields the JSON lacks or holds invalidly</dd>
+<dd><code>defaults</code> - the values used for fields the JSON lacks or holds malformed</dd>
 </dl>
 </section>
 </li>

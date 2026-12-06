@@ -43,39 +43,41 @@ public final class ClientRenderCommands {
     private ClientRenderCommands() {}
 
     /**
-     * How a loader reports a command's outcome to its command source type.
+     * How a loader shows command results to the player who ran the command.
      *
      * @param <S> the loader's client command source type
      */
     public interface Feedback<S> {
         /**
-         * Reports a successful outcome.
+         * Shows a message reporting that the command, or a step of it, succeeded.
          *
-         * @param source the command source that ran the command
+         * @param source the source the command ran from
          * @param message the message to show
          */
         void success(S source, Component message);
 
         /**
-         * Reports a failed outcome.
+         * Shows a message reporting why the command failed.
          *
-         * @param source the command source that ran the command
-         * @param message the error message to show
+         * @param source the source the command ran from
+         * @param message the message to show
          */
         void failure(S source, Component message);
     }
 
     // spotless:off
     /**
-     * Registers the render-authoring commands on a loader's client command dispatcher.
+     * Registers the client {@code /ss item} and {@code /ss write} commands, which edit the user
+     * render-override layer and write render-override dumps.
      *
      * @param <S> the loader's client command source type
-     * @param dispatcher the client command dispatcher to register on
-     * @param feedback how command outcomes reach the command source
+     * @param dispatcher the loader's client command dispatcher
+     * @param feedback how results are shown to the player
      */
     public static <S> void register(CommandDispatcher<S> dispatcher, Feedback<S> feedback) {
         ClientRenderCommandSyntax.register(dispatcher, action -> ctx -> switch (action) {
-            case ITEM_DEFAULT -> setItem(ctx, feedback, OverrideJsonCodec.DEFAULT_SCALE, RenderOffset.ZERO);
+            case ITEM_DEFAULT -> setItem(ctx, feedback,
+                    OverrideJsonCodec.DEFAULT_SCALE, RenderOffset.ZERO);
             case ITEM_SCALE -> setItem(ctx, feedback,
                     FloatArgumentType.getFloat(ctx, ARG_SCALE), RenderOffset.ZERO);
             case ITEM_XY, ITEM_XYZ -> setItem(ctx, feedback,
@@ -151,7 +153,7 @@ public final class ClientRenderCommands {
 
     private static <S> int dumpSingle(CommandContext<S> ctx, Feedback<S> feedback) {
         String namespace = StringArgumentType.getString(ctx, ARG_MODID).toLowerCase(Locale.ROOT);
-        if (ClientRenderToolState.isDisabled(namespace)) {
+        if (ClientServerSettings.isDisabled(namespace)) {
             feedback.failure(
                     ctx.getSource(), Component.translatable(SsCommand.MOD_DISABLED, namespace));
             return 0;
@@ -170,7 +172,7 @@ public final class ClientRenderCommands {
         List<String> namespaces = new ArrayList<>(ItemRenderOverrides.installedNamespaces());
         List<String> disabled = new ArrayList<>();
         namespaces.removeIf(namespace -> {
-            if (ClientRenderToolState.isDisabled(namespace)) {
+            if (ClientServerSettings.isDisabled(namespace)) {
                 disabled.add(namespace);
                 return true;
             }
@@ -189,8 +191,8 @@ public final class ClientRenderCommands {
         List<String> unusable = new ArrayList<>();
         Set<String> installed = ItemRenderOverrides.installedNamespaces();
 
-        for (String namespace : ClientRenderToolState.genMods()) {
-            if (ClientRenderToolState.isDisabled(namespace)) {
+        for (String namespace : ClientServerSettings.genMods()) {
+            if (ClientServerSettings.isDisabled(namespace)) {
                 disabled.add(namespace);
             } else if (!installed.contains(namespace)) {
                 unusable.add(namespace);
@@ -201,7 +203,7 @@ public final class ClientRenderCommands {
         if (namespaces.isEmpty()) {
             feedback.failure(
                     ctx.getSource(),
-                    ClientRenderToolState.genMods().isEmpty()
+                    ClientServerSettings.genMods().isEmpty()
                             ? Component.translatable(SsCommand.GEN_MODS_EMPTY)
                             : Component.translatable(
                                     RenderGalleryGenerator.Kind.STORAGE.genModsUnusableKey(),

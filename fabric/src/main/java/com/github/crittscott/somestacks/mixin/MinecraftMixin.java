@@ -2,8 +2,6 @@ package com.github.crittscott.somestacks.mixin;
 
 import com.github.crittscott.somestacks.client.ClientGestures;
 import com.github.crittscott.somestacks.client.FabricClientRendering;
-import com.github.crittscott.somestacks.client.interaction.InteractionContext;
-import com.github.crittscott.somestacks.client.interaction.InteractionRuleRegistry;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -45,14 +43,12 @@ abstract class MinecraftMixin {
             return;
         }
 
-        InteractionContext context =
-                InteractionContext.forAirClick(
-                        player,
-                        InteractionHand.MAIN_HAND,
-                        ClientGestures.currentMode(),
-                        FabricClientRendering.STACK_MODE_KEY.isDown(),
-                        ClientGestures.isHittingBlock(hitResult));
         ClientGestures.syncState(FabricClientRendering.STACK_MODE_KEY.isDown());
-        InteractionRuleRegistry.processAirRules(context);
+        ClientGestures.processClick(
+                player,
+                InteractionHand.MAIN_HAND,
+                null,
+                false,
+                FabricClientRendering.STACK_MODE_KEY.isDown());
     }
 }

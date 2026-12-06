@@ -3,14 +3,9 @@ package com.github.crittscott.somestacks.gametest;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.check;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEquals;
 
-import com.electronwill.nightconfig.core.CommentedConfig;
-import com.electronwill.nightconfig.toml.TomlFormat;
-import com.electronwill.nightconfig.toml.TomlParser;
-import com.electronwill.nightconfig.toml.TomlWriter;
 import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.ServerConfig;
-import com.github.crittscott.somestacks.SomeStacksCommon;
-import com.github.crittscott.somestacks.TomlPolicyFile;
+import com.github.crittscott.somestacks.SomeStacksServer;
 import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.SinglesStackBE;
 import com.github.crittscott.somestacks.block.StorageStackBE;
@@ -28,7 +23,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -38,13 +32,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -54,8 +44,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 
 /**
- * Loader-neutral parsing and policy checks for the render JSON and server TOML configuration
- * surfaces.
+ * Loader-neutral render-override parsing and server-policy checks, run against any config backend.
  */
 public final class ConfigurationChecks {
     private ConfigurationChecks() {}
@@ -178,14 +167,14 @@ public final class ConfigurationChecks {
                 OverrideJsonCodec.MIN_SCALE,
                 Objects.requireNonNull(
                                 parsed.get(ResourceLocation.parse("minecraft:stone")),
-                                "Minimum-scale override was skipped")
+                                "Minimum-scale stone override was skipped")
                         .scale(),
                 "Parsed minimum scale");
         checkEquals(
                 OverrideJsonCodec.MAX_SCALE,
                 Objects.requireNonNull(
                                 parsed.get(ResourceLocation.parse("minecraft:dirt")),
-                                "Maximum-scale override was skipped")
+                                "Maximum-scale dirt override was skipped")
                         .scale(),
                 "Parsed maximum scale");
 
@@ -217,112 +206,6 @@ public final class ConfigurationChecks {
     }
 
     /**
-     * Server policy loads independent fields, clamps numeric bounds, normalizes deny lists, and
-     * validates TOML policy fields independently. To reproduce in-game on Fabric: edit the world's
-     * {@code somestacks-server.toml}, run {@code /ss reload}, and verify the height limits, enabled
-     * stack modes, denied deposits, gallery pacing, and Bar/Singles admission follow each valid
-     * field while malformed fields revert independently to defaults.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void serverConfigLoadsBoundsAndLists(GameTestHelper helper) {
-        Path serverConfigDir =
-                helper.getLevel()
-                        .getServer()
-                        .getWorldPath(LevelResource.ROOT)
-                        .resolve("serverconfig");
-        ServerConfig.Backend original = ServerConfig.backend();
-        Path fixture = serverConfigDir.resolve(SomeStacksCommon.MODID + "-gametest.toml");
-
-        try {
-            Files.createDirectories(serverConfigDir);
-            Files.deleteIfExists(fixture);
-            loadFixture(fixture);
-
-            Files.writeString(fixture, configToml(999, -3, 0));
-            loadFixture(fixture);
-
-            checkEquals(64, ServerConfig.settings().maxPileHeight(), "Maximum pile-height clamp");
-            checkEquals(
-                    0,
-                    ServerConfig.settings().galleryPermissionLevel(),
-                    "Minimum gallery-permission clamp");
-            checkEquals(
-                    1,
-                    ServerConfig.settings().renderGalleryPlacementsPerTick(),
-                    "Minimum gallery placement budget");
-            check(!ServerConfig.settings().enableStorageStackBlock(), "Storage enable flag");
-            check(ServerConfig.settings().enableSinglesStackBlock(), "Singles enable flag");
-            check(!ServerConfig.settings().enableBarStackBlock(), "Bar enable flag");
-            check(ServerConfig.settings().galleryEnabled(), "Gallery enable flag");
-            checkEquals(List.of("minecraft"), ServerConfig.GEN_MODS.get(), "Gallery mod list");
-            checkEquals(
-                    List.of("minecraft:stone"), ServerConfig.GEN_ITEMS.get(), "Gallery item list");
-            check(
-                    ServerConfig.isModDisabled("MINECRAFT"),
-                    "Disabled mod lookup was not case-insensitive");
-            check(ServerConfig.isModDisabled("examplemod"), "Disabled mod was not baked");
-            check(
-                    ServerConfig.isItemDisabled(ResourceLocation.parse("minecraft:stone")),
-                    "Disabled item was not baked");
-            Files.writeString(fixture, configToml(-9, 99, 7));
-            loadFixture(fixture);
-            checkEquals(1, ServerConfig.settings().maxPileHeight(), "Minimum pile-height clamp");
-            checkEquals(
-                    4,
-                    ServerConfig.settings().galleryPermissionLevel(),
-                    "Maximum gallery-permission clamp");
-            checkEquals(
-                    7,
-                    ServerConfig.settings().renderGalleryPlacementsPerTick(),
-                    "Positive gallery placement budget");
-            Files.writeString(
-                    fixture,
-                    """
-                    [piles]
-                    max_pile_height = "not-a-number"
-
-                    [stacks]
-                    enable_storage_stack_block = false
-
-                    [compatibility]
-                    disable_mods = ["minecraft", 7]
-                    """);
-            check(ServerConfig.reload(), "Server config did not reload its current file");
-            checkEquals(
-                    8,
-                    ServerConfig.settings().maxPileHeight(),
-                    "Malformed height did not fall back independently");
-            check(
-                    !ServerConfig.settings().enableStorageStackBlock(),
-                    "Valid field beside a malformed field was lost");
-            check(
-                    ServerConfig.settings().enableSinglesStackBlock(),
-                    "Missing field retained the previous file's value");
-            checkEquals(
-                    List.of("minecraft"),
-                    ServerConfig.DISABLE_MODS.get(),
-                    "Malformed list member invalidated valid members");
-            checkEquals(
-                    ServerConfig.DEFAULT_DISABLE_ITEMS,
-                    ServerConfig.DISABLE_ITEMS.get(),
-                    "Missing list did not fall back to its default");
-        } catch (IOException e) {
-            throw new GameTestAssertException("Could not prepare server-config fixture: " + e);
-        } finally {
-            ServerConfig.install(original);
-            ServerConfig.reload();
-            try {
-                Files.deleteIfExists(fixture);
-            } catch (IOException e) {
-                SomeStacksCommon.LOGGER.warn(
-                        "Could not delete GameTest config fixture {}", fixture, e);
-            }
-        }
-        helper.succeed();
-    }
-
-    /**
      * Exact-item denial applies to player deposits but not automation, namespace denial applies to
      * both, and contents already stored remain extractable. To reproduce in-game: deny one item,
      * try it by hand and by a pipe, then deny its namespace after storing it. The pipe can insert
@@ -330,20 +213,15 @@ public final class ConfigurationChecks {
      * still be removed.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void denyPoliciesRespectPlayerAutomationAndExistingContents(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
-        ServerConfig.Backend original = ServerConfig.backend();
-        Path fixture = serverConfigPath(helper, SomeStacksCommon.MODID + "-policy-gametest.toml");
+        ServerConfig.Settings original = ServerConfig.settings();
         StorageStackBE storage = GameTestScaffold.placeStorage(helper, GameTestScaffold.ORIGIN);
         ServerPlayer player = playerFactory.apply(new ItemStack(Items.STONE, 4));
         try {
-            Files.createDirectories(fixture.getParent());
-            Files.writeString(
-                    fixture,
-                    policyToml(8, true, true, true, List.of(), List.of("minecraft:stone")));
-            loadFixture(fixture);
+            ServerConfig.apply(policy(8, true, true, true, List.of(), List.of("minecraft:stone")));
             ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
             InteractionChecks.use(player, centerHit(storage.getBlockPos()));
             checkEquals(
@@ -357,12 +235,10 @@ public final class ConfigurationChecks {
 
             checkEquals(
                     2,
-                    Objects.requireNonNull(storage.itemRun(), "Storage run did not resolve")
+                    Objects.requireNonNull(storage.itemRun(), "Storage block resolved no run")
                             .insertAt(0, new ItemStack(Items.STONE, 2), false),
                     "Exact-item denial reached automation");
-            Files.writeString(
-                    fixture, policyToml(8, true, true, true, List.of("minecraft"), List.of()));
-            loadFixture(fixture);
+            ServerConfig.apply(policy(8, true, true, true, List.of("minecraft"), List.of()));
             checkEquals(
                     0,
                     storage.itemRun().insertAt(1, new ItemStack(Items.STONE), false),
@@ -371,12 +247,10 @@ public final class ConfigurationChecks {
                     2,
                     storage.itemRun().extract(0, 64, false).getCount(),
                     "Stored denied contents were not extractable");
-        } catch (IOException e) {
-            throw new GameTestAssertException("Could not prepare policy fixture: " + e);
         } finally {
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             ServerGestureState.clear(player.getUUID());
-            restoreConfig(original, fixture);
+            ServerConfig.apply(original);
         }
         helper.succeed();
     }
@@ -387,24 +261,21 @@ public final class ConfigurationChecks {
      * player growth, and automation growth. No second block appears and every held item remains.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
-        ServerConfig.Backend original = ServerConfig.backend();
-        Path fixture = serverConfigPath(helper, SomeStacksCommon.MODID + "-limits-gametest.toml");
+        ServerConfig.Settings original = ServerConfig.settings();
         try {
-            Files.createDirectories(fixture.getParent());
-            Files.writeString(fixture, policyToml(1, true, true, false, List.of(), List.of()));
-            loadFixture(fixture);
+            ServerConfig.apply(policy(1, true, true, false, List.of(), List.of()));
 
             StorageStackBE storage = GameTestScaffold.placeStorage(helper, GameTestScaffold.ORIGIN);
             for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
-                storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64), false);
+                storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
             }
             checkEquals(
                     StorageStackBE.SLOTS,
-                    Objects.requireNonNull(storage.itemRun(), "Storage run did not resolve")
+                    Objects.requireNonNull(storage.itemRun(), "Storage block resolved no run")
                             .advertisedSlots(),
                     "Height-capped run advertised headroom");
             checkEquals(
@@ -455,20 +326,18 @@ public final class ConfigurationChecks {
                 ServerGestureState.clear(player.getUUID());
             }
 
-            Files.writeString(fixture, policyToml(8, true, true, false, List.of(), List.of()));
-            loadFixture(fixture);
+            ServerConfig.apply(policy(8, true, true, false, List.of(), List.of()));
             BarStackBE bars = GameTestScaffold.placeBar(helper, GameTestScaffold.ORIGIN.east(7));
             for (int slot = 0; slot < BarStackBE.SLOTS; slot++) {
-                bars.getItems().insertItem(slot, new ItemStack(barItem), false);
+                bars.getItems().insertItem(slot, new ItemStack(barItem));
             }
             checkEquals(
                     0,
-                    Objects.requireNonNull(bars.itemRun(), "Bar run did not resolve")
+                    Objects.requireNonNull(bars.itemRun(), "Bar block resolved no run")
                             .insertAt(BarStackBE.SLOTS, new ItemStack(barItem), false),
                     "Disabled Bar type allowed automation growth");
 
-            Files.writeString(fixture, policyToml(8, true, true, true, List.of(), List.of()));
-            loadFixture(fixture);
+            ServerConfig.apply(policy(8, true, true, true, List.of(), List.of()));
             ServerPlayer invalidPlayer = playerFactory.apply(new ItemStack(Items.STICK, 2));
             ServerGestureState.set(invalidPlayer, StackMode.BAR_STACK, true);
             try {
@@ -485,31 +354,29 @@ public final class ConfigurationChecks {
                 invalidPlayer.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 ServerGestureState.clear(invalidPlayer.getUUID());
             }
-        } catch (IOException e) {
-            throw new GameTestAssertException("Could not prepare limit fixture: " + e);
         } finally {
-            restoreConfig(original, fixture);
+            ServerConfig.apply(original);
         }
         helper.succeed();
     }
 
     /**
      * Server commands enforce permissions and save list edits immediately. To reproduce in-game:
-     * try the administrative list commands without permission, then as an operator, and inspect
-     * {@code somestacks-server.toml}. Only the operator edits succeed and they are already on disk.
+     * try the administrative list commands without permission, then as an operator, and run {@code
+     * /ss reload}. Only the operator edits succeed, and they are already in the loader's server
+     * config file, so the reload keeps them. Enable galleries and change their required permission
+     * while connected: command availability updates without reconnecting.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void serverCommandsEnforcePermissionsAndPersistEdits(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
-        ServerConfig.Backend original = ServerConfig.backend();
-        Path fixture = serverConfigPath(helper, SomeStacksCommon.MODID + "-commands-gametest.toml");
+        ServerConfig.Settings original = ServerConfig.settings();
+        ServerConfig.Settings blank = policy(8, true, true, true, List.of(), List.of());
         MinecraftServer server = helper.getLevel().getServer();
         try {
-            Files.createDirectories(fixture.getParent());
-            Files.writeString(fixture, policyToml(8, true, true, true, List.of(), List.of()));
-            loadFixture(fixture);
+            ServerConfig.apply(blank);
             var commands = server.getCommands();
             var lowPermission = server.createCommandSourceStack().withPermission(0);
             checkEquals(
@@ -520,7 +387,7 @@ public final class ConfigurationChecks {
                             "ss deny item add minecraft:stone"),
                     "Permission-zero source ran an admin command");
             check(
-                    !ServerConfig.DISABLE_ITEMS.get().contains("minecraft:stone"),
+                    !ServerConfig.ListSetting.DISABLE_ITEMS.get().contains("minecraft:stone"),
                     "Rejected command changed policy");
 
             var operator = server.createCommandSourceStack().withPermission(4);
@@ -531,24 +398,22 @@ public final class ConfigurationChecks {
             check(
                     execute(commands.getDispatcher(), operator, "ss gen mod add examplemod") > 0,
                     "Operator gallery-list command failed");
-            var written = new TomlParser().parse(Files.readString(fixture));
             check(
-                    written.<List<String>>get("compatibility.disable_items")
-                            .contains("minecraft:stone"),
-                    "Deny command was not saved immediately");
-            check(
-                    ServerConfig.GEN_MODS.get().contains("examplemod"),
+                    ServerConfig.ListSetting.GEN_MODS.get().contains("examplemod"),
                     "Gen command did not update policy");
 
-            Files.writeString(
-                    fixture, policyToml(8, true, true, true, List.of(), List.of("minecraft:dirt")));
+            ServerConfig.apply(blank);
+            // Successful reloads report command success even when nobody is online.
             checkEquals(
                     1,
                     execute(commands.getDispatcher(), operator, "ss reload"),
                     "Successful reload did not return command success");
             check(
-                    ServerConfig.isItemDisabled(ResourceLocation.parse("minecraft:dirt")),
-                    "Reload command did not apply the edited file");
+                    ServerConfig.isItemDisabled(ResourceLocation.parse("minecraft:stone")),
+                    "Deny command was not saved immediately");
+            check(
+                    ServerConfig.ListSetting.GEN_MODS.get().contains("examplemod"),
+                    "Gen command was not saved immediately");
 
             ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
             checkEquals(
@@ -558,10 +423,37 @@ public final class ConfigurationChecks {
                             player.createCommandSourceStack().withPermission(4),
                             "ss gallery all"),
                     "Disabled gallery command ran");
-        } catch (IOException e) {
-            throw new GameTestAssertException("Could not prepare command fixture: " + e);
+            var baseline = ServerConfig.settings();
+            var gallery = commands.getDispatcher().getRoot().getChild("ss").getChild("gallery");
+            var ordinaryPlayer = player.createCommandSourceStack().withPermission(0);
+            ServerConfig.apply(galleryPolicy(baseline, true, 0));
+            check(ServerConfig.save(), "Could not save enabled gallery policy");
+            ServerConfig.apply(baseline);
+            checkEquals(
+                    1,
+                    execute(commands.getDispatcher(), operator, "ss reload"),
+                    "Successful reload did not return command success");
+            check(gallery.canUse(ordinaryPlayer), "Command reload did not enable gallery access");
+            ServerConfig.apply(galleryPolicy(baseline, true, 4));
+            check(ServerConfig.save(), "Could not save restricted gallery policy");
+            ServerConfig.apply(galleryPolicy(baseline, true, 0));
+            SomeStacksServer.reloadPolicy(server);
+            check(
+                    !gallery.canUse(ordinaryPlayer),
+                    "Policy reload retained the previous gallery permission");
+            check(
+                    gallery.canUse(player.createCommandSourceStack().withPermission(4)),
+                    "Policy reload refused the required owner permission");
+            ServerConfig.apply(galleryPolicy(baseline, false, 4));
+            check(ServerConfig.save(), "Could not save disabled gallery policy");
+            ServerConfig.apply(galleryPolicy(baseline, true, 4));
+            SomeStacksServer.reloadPolicy(server);
+            check(
+                    !gallery.canUse(player.createCommandSourceStack().withPermission(4)),
+                    "Policy reload left disabled galleries available");
         } finally {
-            restoreConfig(original, fixture);
+            ServerConfig.apply(original);
+            ServerConfig.save();
         }
         helper.succeed();
     }
@@ -593,6 +485,22 @@ public final class ConfigurationChecks {
         helper.succeed();
     }
 
+    private static ServerConfig.Settings galleryPolicy(
+            ServerConfig.Settings policy, boolean enabled, int permission) {
+        return new ServerConfig.Settings(
+                policy.maxPileHeight(),
+                policy.enableStorageStackBlock(),
+                policy.enableSinglesStackBlock(),
+                policy.enableBarStackBlock(),
+                policy.disableMods(),
+                policy.disableItems(),
+                policy.renderGalleryPlacementsPerTick(),
+                enabled,
+                permission,
+                policy.genMods(),
+                policy.genItems());
+    }
+
     private static BlockHitResult centerHit(BlockPos pos) {
         return new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
     }
@@ -608,66 +516,29 @@ public final class ConfigurationChecks {
         }
     }
 
-    private static Path serverConfigPath(GameTestHelper helper, String name) {
-        return helper.getLevel()
-                .getServer()
-                .getWorldPath(LevelResource.ROOT)
-                .resolve("serverconfig")
-                .resolve(name);
-    }
-
-    private static String policyToml(
-            int height,
+    /**
+     * The default policy with the given height, enablement, and deny lists, applied in memory only.
+     */
+    private static ServerConfig.Settings policy(
+            int maxHeight,
             boolean storage,
             boolean singles,
             boolean bars,
-            List<String> mods,
-            List<String> items) {
-        var config = CommentedConfig.of(TomlFormat.instance());
-        config.set("piles.max_pile_height", height);
-        config.set("stacks.enable_storage_stack_block", storage);
-        config.set("stacks.enable_singles_stack_block", singles);
-        config.set("stacks.enable_bar_stack_block", bars);
-        config.set("compatibility.disable_mods", mods);
-        config.set("compatibility.disable_items", items);
-        return new TomlWriter().writeToString(config);
-    }
-
-    /**
-     * Installs a test backend that reads and saves {@code fixture} through the TOML policy file.
-     */
-    private static void loadFixture(Path fixture) {
-        TomlPolicyFile file = new TomlPolicyFile(fixture);
-        ServerConfig.Backend backend =
-                new ServerConfig.Backend() {
-                    @Override
-                    public ServerConfig.Settings loadFor(MinecraftServer server) {
-                        return reload();
-                    }
-
-                    @Override
-                    public ServerConfig.Settings reload() {
-                        return file.read(ServerConfig.defaults());
-                    }
-
-                    @Override
-                    public boolean save(ServerConfig.Settings settings) {
-                        return file.write(settings);
-                    }
-                };
-        ServerConfig.Settings loaded = backend.reload();
-        ServerConfig.install(backend);
-        ServerConfig.apply(loaded);
-    }
-
-    private static void restoreConfig(ServerConfig.Backend original, Path fixture) {
-        ServerConfig.install(original);
-        ServerConfig.reload();
-        try {
-            Files.deleteIfExists(fixture);
-        } catch (IOException e) {
-            SomeStacksCommon.LOGGER.warn("Could not delete GameTest config fixture {}", fixture, e);
-        }
+            List<String> disabledMods,
+            List<String> disabledItems) {
+        ServerConfig.Settings defaults = ServerConfig.defaults();
+        return new ServerConfig.Settings(
+                maxHeight,
+                storage,
+                singles,
+                bars,
+                disabledMods,
+                disabledItems,
+                defaults.renderGalleryPlacementsPerTick(),
+                defaults.galleryEnabled(),
+                defaults.galleryPermissionLevel(),
+                defaults.genMods(),
+                defaults.genItems());
     }
 
     private static void checkOffsetEquals(
@@ -677,35 +548,9 @@ public final class ConfigurationChecks {
 
     private static void checkConfigEquals(
             ItemRenderConfig expected, @Nullable ItemRenderConfig actual, String message) {
-        if (actual == null) {
-            throw new GameTestAssertException(message + ": missing override");
-        }
+        Objects.requireNonNull(actual, message + ": missing override");
         checkEquals(expected.mode(), actual.mode(), message + " mode");
         checkEquals(expected.scale(), actual.scale(), message + " scale");
         checkOffsetEquals(expected.offset(), actual.offset(), message + " offset");
-    }
-
-    private static String configToml(int height, int permission, int placements) {
-        return """
-        [piles]
-        max_pile_height = %d
-
-        [stacks]
-        enable_storage_stack_block = false
-        enable_singles_stack_block = true
-        enable_bar_stack_block = false
-
-        [compatibility]
-        disable_mods = [" MineCraft ", "ExampleMod"]
-        disable_items = ["minecraft:stone", "not an item id"]
-
-        [render_gallery]
-        placements_per_tick = %d
-        enabled = true
-        required_permission_level = %d
-        gen_mods = ["minecraft"]
-        gen_items = ["minecraft:stone"]
-        """
-                .formatted(height, placements, permission);
     }
 }

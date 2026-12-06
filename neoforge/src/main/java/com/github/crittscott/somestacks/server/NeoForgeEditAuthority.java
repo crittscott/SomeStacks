@@ -61,7 +61,7 @@ public final class NeoForgeEditAuthority implements EditAuthority {
 
     private boolean placing;
 
-    /** Creates the authority; the NeoForge platform services hold one for the mod's lifetime. */
+    /** Creates the authority. */
     public NeoForgeEditAuthority() {}
 
     /**

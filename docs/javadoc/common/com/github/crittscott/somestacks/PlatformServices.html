@@ -192,7 +192,7 @@ loadScripts(document, 'script');</script>
  or world logic can run.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>implementation</code> - the loader's backend that every accessor here delegates to</dd>
+<dd><code>implementation</code> - the loader's backend supplying every service</dd>
 </dl>
 </section>
 </li>
@@ -205,7 +205,7 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>server</code> - the running server whose players receive the packet</dd>
-<dd><code>packet</code> - the config packet to send</dd>
+<dd><code>packet</code> - the config snapshot to send</dd>
 </dl>
 </section>
 </li>
@@ -227,7 +227,7 @@ loadScripts(document, 'script');</script>
 <div class="block">This mod's directory beneath the game's config directory.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the config directory resolved with the mod id; it may not exist yet</dd>
+<dd>the config directory's <code>somestacks</code> subdirectory path, which may not exist yet</dd>
 </dl>
 </section>
 </li>
@@ -239,7 +239,7 @@ loadScripts(document, 'script');</script>
  protection mods the edit authority queries directly. Call once, last in the entry point.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>loader</code> - the loader's display name for the log line</dd>
+<dd><code>loader</code> - the loader name written in the log line</dd>
 </dl>
 </section>
 </li>
@@ -252,7 +252,7 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>namespace</code> - the mod id to look up</dd>
 <dt>Returns:</dt>
-<dd>the mod's version string, or "unknown" when no such mod is loaded</dd>
+<dd>the mod's version string, or <code>"unknown"</code> when no such mod is loaded</dd>
 </dl>
 </section>
 </li>
@@ -264,8 +264,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Sends one config packet to one player.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>player</code> - the player to receive the packet</dd>
-<dd><code>packet</code> - the config packet to send</dd>
+<dd><code>player</code> - the connected player to receive the packet</dd>
+<dd><code>packet</code> - the config snapshot to send</dd>
 </dl>
 </section>
 </li>
@@ -276,7 +276,7 @@ loadScripts(document, 'script');</script>
 <div class="block">The installed loader's world-edit authority.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the loader's edit authority</dd>
+<dd>the edit authority supplied by the installed backend</dd>
 </dl>
 </section>
 </li>

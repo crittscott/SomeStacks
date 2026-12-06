@@ -4,6 +4,7 @@ import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.SinglesStackBE;
+import com.github.crittscott.somestacks.block.StackBlock;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 
 import net.minecraft.core.BlockPos;
@@ -23,9 +24,9 @@ import javax.annotation.Nullable;
  * the shape of a new block's first deposit.
  */
 public enum BlockType {
-    /** The Storage Stack, which holds item stacks in a 3 x 3 x 3 grid. */
+    /** The Storage Stack, which holds item stacks as bulk storage. */
     STORAGE_STACK,
-    /** The Singles Stack, which holds single items in a 4 x 4 x 4 grid. */
+    /** The Singles Stack, which holds one item per cell in a cubic grid. */
     SINGLES_STACK,
     /** The Bar Stack, which holds bars in alternating layers. */
     BAR_STACK;
@@ -33,27 +34,20 @@ public enum BlockType {
     /**
      * The type whose block this is, or null when it names none of the three.
      *
-     * @param block the block to identify
-     * @return the matching type, or null
+     * @param block the block to classify
+     * @return the block's stack type, or null when {@code block} is not a stack block
      */
-    // Blocks are registered singletons, so identity names the registered stack block.
     @Nullable
-    @SuppressWarnings("ReferenceEquality")
     public static BlockType of(Block block) {
-        for (BlockType type : values()) {
-            if (type.getBlock() == block) {
-                return type;
-            }
-        }
-        return null;
+        return block instanceof StackBlock stack ? stack.type() : null;
     }
 
     /**
      * Whether this type accepts {@code stack} as a new deposit, the rule its block entities apply
      * as {@code admits}.
      *
-     * @param stack the stack offered as a deposit
-     * @return true when this type accepts {@code stack}
+     * @param stack the item stack offered for deposit
+     * @return true when this type accepts the stack
      */
     public boolean admits(ItemStack stack) {
         return switch (this) {
@@ -97,10 +91,10 @@ public enum BlockType {
      * unrotated, so Singles cells are traced in their storage frame.
      *
      * @param level the level the block would be placed in
-     * @param pos the position the block would occupy
+     * @param pos the position of the new block
      * @param state the block state the new block would have
-     * @param ray the player's view ray, which picks the first deposit's cell
-     * @return the block-local collision shape after the first deposit, or null
+     * @param ray the player's view ray, which picks the cell of the first deposit
+     * @return the shape after the first deposit, or null when no supported cell is targeted
      */
     @Nullable
     public VoxelShape firstDepositShape(Level level, BlockPos pos, BlockState state, ViewRay ray) {
@@ -138,7 +132,7 @@ public enum BlockType {
     /**
      * The registered block of this type.
      *
-     * @return the stack block
+     * @return this type's block
      */
     public Block getBlock() {
         return switch (this) {
@@ -150,7 +144,7 @@ public enum BlockType {
 
     /**
      * Whether the server policy enables this type. Server-side only; the client's copy is {@code
-     * StackState}.
+     * ClientServerSettings}.
      *
      * @return true when the server config enables this type's block
      */

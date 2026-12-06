@@ -107,7 +107,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="ClientRenderCommandSyntax.Action.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks.command">ClientRenderCommandSyntax.Action</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The command form a player ran, which the caller maps to the command that executes it.</div>
+<div class="block">The operation a parsed render command performs.</div>
 </div>
 </div>
 </section>
@@ -134,7 +134,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#ARG_MODID" class="member-name-link">ARG_MODID</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Argument name of the namespace whose overrides are written.</div>
+<div class="block">Argument name of the namespace to dump.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#ARG_SCALE" class="member-name-link">ARG_SCALE</a></code></div>
@@ -144,27 +144,27 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#ARG_X" class="member-name-link">ARG_X</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Argument name of the x offset, in cell widths.</div>
+<div class="block">Argument name of the X render offset.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#ARG_Y" class="member-name-link">ARG_Y</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Argument name of the y offset, in cell widths.</div>
+<div class="block">Argument name of the Y render offset.</div>
 </div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#ARG_Z" class="member-name-link">ARG_Z</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Argument name of the z offset, in cell widths.</div>
+<div class="block">Argument name of the Z render offset.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#ITEM" class="member-name-link">ITEM</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">The literal of the subcommand that changes one item's render override.</div>
+<div class="block">The literal of the subcommand that sets or resets one item's render override.</div>
 </div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#ROOT" class="member-name-link">ROOT</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The command root literal.</div>
+<div class="block">The root literal of the client render commands.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#WRITE" class="member-name-link">WRITE</a></code></div>
@@ -191,7 +191,7 @@ loadScripts(document, 'script');</script>
  com.mojang.brigadier.suggestion.SuggestionProvider&lt;S&gt;&nbsp;itemSuggestions,
  com.mojang.brigadier.suggestion.SuggestionProvider&lt;S&gt;&nbsp;namespaceSuggestions)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Registers the <code>ss item</code> and <code>ss write</code> trees under <a href="#ROOT"><code>ROOT</code></a>.</div>
+<div class="block">Registers the <code>/ss item</code> and <code>/ss write</code> command trees.</div>
 </div>
 </div>
 </div>
@@ -214,7 +214,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="ROOT">
 <h3>ROOT</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">ROOT</span></div>
-<div class="block">The command root literal.</div>
+<div class="block">The root literal of the client render commands.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -229,7 +229,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="ITEM">
 <h3>ITEM</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">ITEM</span></div>
-<div class="block">The literal of the subcommand that changes one item's render override.</div>
+<div class="block">The literal of the subcommand that sets or resets one item's render override.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -304,7 +304,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="ARG_X">
 <h3>ARG_X</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">ARG_X</span></div>
-<div class="block">Argument name of the x offset, in cell widths.</div>
+<div class="block">Argument name of the X render offset.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -319,7 +319,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="ARG_Y">
 <h3>ARG_Y</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">ARG_Y</span></div>
-<div class="block">Argument name of the y offset, in cell widths.</div>
+<div class="block">Argument name of the Y render offset.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -334,7 +334,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="ARG_Z">
 <h3>ARG_Z</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">ARG_Z</span></div>
-<div class="block">Argument name of the z offset, in cell widths.</div>
+<div class="block">Argument name of the Z render offset.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -349,7 +349,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="ARG_MODID">
 <h3>ARG_MODID</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">ARG_MODID</span></div>
-<div class="block">Argument name of the namespace whose overrides are written.</div>
+<div class="block">Argument name of the namespace to dump.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -375,15 +375,15 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="ClientRenderCommandSyntax.Action.html" title="enum class in com.github.crittscott.somestacks.command">ClientRenderCommandSyntax.Action</a>,<wbr>com.mojang.brigadier.Command&lt;S&gt;&gt;&nbsp;commandFor,
  com.mojang.brigadier.suggestion.SuggestionProvider&lt;S&gt;&nbsp;itemSuggestions,
  com.mojang.brigadier.suggestion.SuggestionProvider&lt;S&gt;&nbsp;namespaceSuggestions)</span></div>
-<div class="block">Registers the <code>ss item</code> and <code>ss write</code> trees under <a href="#ROOT"><code>ROOT</code></a>.</div>
+<div class="block">Registers the <code>/ss item</code> and <code>/ss write</code> command trees.</div>
 <dl class="notes">
 <dt>Type Parameters:</dt>
 <dd><code>S</code> - the command source type</dd>
 <dt>Parameters:</dt>
-<dd><code>dispatcher</code> - the dispatcher to register with</dd>
-<dd><code>commandFor</code> - supplies the command that executes each form</dd>
-<dd><code>itemSuggestions</code> - suggests item ids for the item argument</dd>
-<dd><code>namespaceSuggestions</code> - suggests namespaces for the <code>ss write</code> namespace argument</dd>
+<dd><code>dispatcher</code> - the dispatcher to register into</dd>
+<dd><code>commandFor</code> - the command that runs each action</dd>
+<dd><code>itemSuggestions</code> - suggestions for the item id argument</dd>
+<dd><code>namespaceSuggestions</code> - suggestions for the namespace argument</dd>
 </dl>
 </section>
 </li>

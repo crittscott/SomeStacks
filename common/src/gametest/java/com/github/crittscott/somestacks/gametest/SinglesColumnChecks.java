@@ -99,7 +99,7 @@ public final class SinglesColumnChecks {
         int lowerTop = SinglesCubeIdx.indexFromColumn(lowerStorage, 3);
         int upperBottom = SinglesCubeIdx.indexFromColumn(upperStorage, 0);
 
-        lower.getItems().insertItem(lowerTop, new ItemStack(Items.STICK), false);
+        lower.getItems().insertItem(lowerTop, new ItemStack(Items.STICK));
         ItemStack offered = new ItemStack(Items.PAPER);
 
         check(upper.depositAt(upperBottom, offered), "Visual seam did not support the upper block");
@@ -113,7 +113,7 @@ public final class SinglesColumnChecks {
      * extract the bottom item. The other two descend with their orientations unchanged.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void extractionShiftsOneColumnAndCarriesItemRotation(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -122,9 +122,9 @@ public final class SinglesColumnChecks {
         int bottom = SinglesCubeIdx.indexFromColumn(column, 0);
         int middle = SinglesCubeIdx.indexFromColumn(column, 1);
         int top = SinglesCubeIdx.indexFromColumn(column, 2);
-        singles.getItems().insertItem(bottom, new ItemStack(Items.STICK), false);
-        singles.getItems().insertItem(middle, new ItemStack(Items.PAPER), false);
-        singles.getItems().insertItem(top, new ItemStack(Items.APPLE), false);
+        singles.getItems().insertItem(bottom, new ItemStack(Items.STICK));
+        singles.getItems().insertItem(middle, new ItemStack(Items.PAPER));
+        singles.getItems().insertItem(top, new ItemStack(Items.APPLE));
         singles.setCubeRotation(middle, 1);
         singles.setCubeRotation(top, 3);
 
@@ -159,7 +159,7 @@ public final class SinglesColumnChecks {
      * item moves down rather than being lost.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void shiftKeepsAnItemItWouldNoLongerAccept(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -171,7 +171,7 @@ public final class SinglesColumnChecks {
                 "Test needs an item a Singles Stack refuses");
         int bottom = SinglesCubeIdx.indexFromColumn(0, 0);
         int second = SinglesCubeIdx.indexFromColumn(0, 1);
-        singles.getItems().insertItem(bottom, new ItemStack(Items.APPLE), false);
+        singles.getItems().insertItem(bottom, new ItemStack(Items.APPLE));
         seedSlot(singles.getItems(), second, new ItemStack(legacy));
 
         ItemStack extracted = extractCell(playerFactory, singles, bottom);
@@ -191,7 +191,7 @@ public final class SinglesColumnChecks {
      * crosses the seam rather than being lost.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void drawDownKeepsAnItemItWouldNoLongerAccept(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -204,7 +204,7 @@ public final class SinglesColumnChecks {
                 !SinglesStackBE.isValidSinglesItem(new ItemStack(legacy)),
                 "Test needs an item a Singles Stack refuses");
         int bottom = SinglesCubeIdx.indexFromColumn(0, 0);
-        lower.getItems().insertItem(bottom, new ItemStack(Items.APPLE), false);
+        lower.getItems().insertItem(bottom, new ItemStack(Items.APPLE));
         seedSlot(upper.getItems(), bottom, new ItemStack(legacy));
 
         ItemStack extracted = extractCell(playerFactory, lower, bottom);
@@ -224,7 +224,7 @@ public final class SinglesColumnChecks {
      * then extract the bottom item. The gap remains and the upper item descends only one layer.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void extractionPreservesAnExistingGap(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -233,8 +233,8 @@ public final class SinglesColumnChecks {
         int bottom = SinglesCubeIdx.indexFromColumn(column, 0);
         int second = SinglesCubeIdx.indexFromColumn(column, 1);
         int third = SinglesCubeIdx.indexFromColumn(column, 2);
-        singles.getItems().insertItem(bottom, new ItemStack(Items.STICK), false);
-        singles.getItems().insertItem(third, new ItemStack(Items.PAPER), false);
+        singles.getItems().insertItem(bottom, new ItemStack(Items.STICK));
+        singles.getItems().insertItem(third, new ItemStack(Items.PAPER));
 
         extractCell(playerFactory, singles, bottom);
 
@@ -255,7 +255,7 @@ public final class SinglesColumnChecks {
      * seam with its item rotation intact and its emptied block disappears.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void extractionDrawsAcrossDifferentlyRotatedBlockBoundary(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -268,8 +268,8 @@ public final class SinglesColumnChecks {
         int upperColumn = SinglesCubeIdx.storageColumnFromVisual(visualColumn, upper.getRotation());
         int lowerTop = SinglesCubeIdx.indexFromColumn(lowerColumn, 3);
         int upperBottom = SinglesCubeIdx.indexFromColumn(upperColumn, 0);
-        lower.getItems().insertItem(lowerTop, new ItemStack(Items.STICK), false);
-        upper.getItems().insertItem(upperBottom, new ItemStack(Items.PAPER), false);
+        lower.getItems().insertItem(lowerTop, new ItemStack(Items.STICK));
+        upper.getItems().insertItem(upperBottom, new ItemStack(Items.PAPER));
         upper.setCubeRotation(upperBottom, 3);
 
         extractCell(playerFactory, lower, lowerTop);
@@ -316,7 +316,7 @@ public final class SinglesColumnChecks {
      */
     public static void depositTraceStopsAtLastEmptyBeforeOccupiedCell(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
-        singles.getItems().insertItem(8, new ItemStack(Items.STICK), false);
+        singles.getItems().insertItem(8, new ItemStack(Items.STICK));
         BlockPos blockPos = singles.getBlockPos();
 
         int result = singles.depositTarget(traceThroughBlock(blockPos));
@@ -355,9 +355,11 @@ public final class SinglesColumnChecks {
         SinglesStackBE lower = placeSingles(helper, ORIGIN);
         SinglesStackBE middle = placeSingles(helper, ORIGIN.above());
         SinglesStackBE upper = placeSingles(helper, ORIGIN.above(2));
-        lower.getItems().insertItem(0, new ItemStack(Items.STONE), false);
-        middle.getItems().insertItem(0, new ItemStack(Items.DIRT), false);
-        upper.getItems().insertItem(0, new ItemStack(Items.APPLE), false);
+        lower.getItems().insertItem(0, new ItemStack(Items.STONE));
+        middle.getItems().insertItem(0, new ItemStack(Items.DIRT));
+        upper.getItems().insertItem(0, new ItemStack(Items.APPLE));
+
+        GameTestScaffold.checkStateUpdatesPreserveContents(helper, middle);
 
         helper.setBlock(ORIGIN.above(), Blocks.AIR);
 
@@ -408,11 +410,11 @@ public final class SinglesColumnChecks {
 
         checkEquals(0, signalAt(helper, ORIGIN), "Empty column signal");
 
-        singles.getItems().insertItem(0, new ItemStack(Items.STONE, 1), false);
+        singles.getItems().insertItem(0, new ItemStack(Items.STONE, 1));
         checkEquals(1, signalAt(helper, ORIGIN), "Signal for a single item in a whole column");
 
         for (int slot = 0; slot < SinglesStackBE.SLOTS; slot++) {
-            singles.getItems().insertItem(slot, new ItemStack(Items.STONE, 1), false);
+            singles.getItems().insertItem(slot, new ItemStack(Items.STONE, 1));
         }
         checkEquals(15, signalAt(helper, ORIGIN), "Full column signal");
         helper.succeed();
@@ -429,7 +431,7 @@ public final class SinglesColumnChecks {
         SinglesStackBE lower = placeSingles(helper, ORIGIN);
         placeSingles(helper, ORIGIN.above());
         for (int slot = 0; slot < SinglesStackBE.SLOTS; slot++) {
-            lower.getItems().insertItem(slot, new ItemStack(Items.STONE, 1), false);
+            lower.getItems().insertItem(slot, new ItemStack(Items.STONE, 1));
         }
 
         // Half the column's cells are occupied, and both blocks report that rather than their own.
@@ -452,7 +454,7 @@ public final class SinglesColumnChecks {
         SinglesStackBE lower = placeSingles(helper, ORIGIN);
         placeSingles(helper, ORIGIN.above());
         for (int slot = 0; slot < SinglesStackBE.SLOTS; slot++) {
-            lower.getItems().insertItem(slot, new ItemStack(Items.STONE, 1), false);
+            lower.getItems().insertItem(slot, new ItemStack(Items.STONE, 1));
         }
         checkEquals(8, signalAt(helper, ORIGIN), "Signal before the block was lost");
 

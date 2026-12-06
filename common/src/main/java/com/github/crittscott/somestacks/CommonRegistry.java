@@ -47,19 +47,18 @@ public final class CommonRegistry {
         SINGLES_DEPOSIT("block.singles_stack.deposit"),
         /** Played when items are extracted from a singles stack. */
         SINGLES_EXTRACT("block.singles_stack.extract"),
-        /** Played when a singles stack is rotated. */
+        /** Played when a player rotates a whole singles stack block. */
         SINGLES_ROTATE("block.singles_stack.rotate"),
-        /** Played when an item held in a singles stack is rotated. */
+        /** Played when a player rotates one item within a singles stack. */
         SINGLES_ROTATE_ITEM("block.singles_stack.rotate_item"),
         /** Played when items are deposited into a storage stack. */
         STORAGE_DEPOSIT("block.storage_stack.deposit"),
         /** Played when items are extracted from a storage stack. */
         STORAGE_EXTRACT("block.storage_stack.extract"),
-        /** Played when a storage stack is rotated. */
+        /** Played when a player rotates a storage stack block. */
         STORAGE_ROTATE("block.storage_stack.rotate");
 
-        // ResourceLocation is an immutable namespace and path value that Minecraft does not
-        // annotate @Immutable.
+        // ResourceLocation is a value type whose namespace and path are final strings.
         @SuppressWarnings("ImmutableEnumChecker")
         private final ResourceLocation id;
 
@@ -71,16 +70,15 @@ public final class CommonRegistry {
          * The registered event, available once the loader has registered sounds.
          *
          * @return the sound event registered under {@link #id()}
-         * @throws IllegalStateException if no sound event is registered under that id
          */
         public SoundEvent get() {
-            return require(BuiltInRegistries.SOUND_EVENT, id);
+            return lookup(BuiltInRegistries.SOUND_EVENT, id);
         }
 
         /**
-         * The id each loader registers this sound event under.
+         * The id this sound is registered under, in the mod's namespace.
          *
-         * @return this sound's registry id in the mod's namespace
+         * @return the sound event's registry id
          */
         public ResourceLocation id() {
             return id;
@@ -88,60 +86,57 @@ public final class CommonRegistry {
     }
 
     /**
-     * The registered storage stack block.
+     * The registered storage stack block, available once the loader has registered blocks.
      *
      * @return the block registered under {@link #STORAGE_STACK_BLOCK}
-     * @throws IllegalStateException if the block has not been registered
      */
     public static Block storageStackBlock() {
-        return require(BuiltInRegistries.BLOCK, STORAGE_STACK_BLOCK);
+        return lookup(BuiltInRegistries.BLOCK, STORAGE_STACK_BLOCK);
     }
 
     /**
-     * The registered singles stack block.
+     * The registered singles stack block, available once the loader has registered blocks.
      *
      * @return the block registered under {@link #SINGLES_STACK_BLOCK}
-     * @throws IllegalStateException if the block has not been registered
      */
     public static Block singlesStackBlock() {
-        return require(BuiltInRegistries.BLOCK, SINGLES_STACK_BLOCK);
+        return lookup(BuiltInRegistries.BLOCK, SINGLES_STACK_BLOCK);
     }
 
     /**
-     * The registered bar stack block.
+     * The registered bar stack block, available once the loader has registered blocks.
      *
      * @return the block registered under {@link #BAR_STACK_BLOCK}
-     * @throws IllegalStateException if the block has not been registered
      */
     public static Block barStackBlock() {
-        return require(BuiltInRegistries.BLOCK, BAR_STACK_BLOCK);
+        return lookup(BuiltInRegistries.BLOCK, BAR_STACK_BLOCK);
     }
 
     /**
-     * The registered storage stack block entity type.
+     * The registered storage stack block entity type, available once the loader has registered
+     * block entity types.
      *
      * @return the type registered under {@link #STORAGE_STACK_BE}
-     * @throws IllegalStateException if the type has not been registered
      */
     public static BlockEntityType<StorageStackBE> storageStackBe() {
         return blockEntityType(STORAGE_STACK_BE);
     }
 
     /**
-     * The registered singles stack block entity type.
+     * The registered singles stack block entity type, available once the loader has registered
+     * block entity types.
      *
      * @return the type registered under {@link #SINGLES_STACK_BE}
-     * @throws IllegalStateException if the type has not been registered
      */
     public static BlockEntityType<SinglesStackBE> singlesStackBe() {
         return blockEntityType(SINGLES_STACK_BE);
     }
 
     /**
-     * The registered bar stack block entity type.
+     * The registered bar stack block entity type, available once the loader has registered block
+     * entity types.
      *
      * @return the type registered under {@link #BAR_STACK_BE}
-     * @throws IllegalStateException if the type has not been registered
      */
     public static BlockEntityType<BarStackBE> barStackBe() {
         return blockEntityType(BAR_STACK_BE);
@@ -151,17 +146,15 @@ public final class CommonRegistry {
         return ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, path);
     }
 
-    // The containsKey check just above guarantees registry.get finds the entry.
+    // Callers read only this class's ids, which each loader registers during mod setup, before any
+    // reader runs.
     @SuppressWarnings("NullAway")
-    private static <T> T require(Registry<T> registry, ResourceLocation id) {
-        if (!registry.containsKey(id)) {
-            throw new IllegalStateException("Some Stacks registry entry is missing: " + id);
-        }
+    private static <T> T lookup(Registry<T> registry, ResourceLocation id) {
         return registry.get(id);
     }
 
     @SuppressWarnings("unchecked")
     private static <T extends BlockEntity> BlockEntityType<T> blockEntityType(ResourceLocation id) {
-        return (BlockEntityType<T>) require(BuiltInRegistries.BLOCK_ENTITY_TYPE, id);
+        return (BlockEntityType<T>) lookup(BuiltInRegistries.BLOCK_ENTITY_TYPE, id);
     }
 }

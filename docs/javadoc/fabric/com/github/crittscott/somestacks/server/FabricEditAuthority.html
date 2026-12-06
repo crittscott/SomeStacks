@@ -96,7 +96,9 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">FabricEditAuthority</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements com.github.crittscott.somestacks.server.EditAuthority</span></div>
-<div class="block">Fabric protection queries and native block-break lifecycle for player-attributed edits.</div>
+<div class="block">Pure destination permission queries through Common Protection API and, when installed, FTB
+ Chunks, followed by Fabric's native block-break lifecycle. Providers receive the same player
+ identity for queries and committed edits.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -110,7 +112,7 @@ implements com.github.crittscott.somestacks.server.EditAuthority</span></div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">FabricEditAuthority</a>()</code></div>
 <div class="col-last even-row-color">
-<div class="block">Creates the authority, enabling Common Protection API queries when that mod is loaded.</div>
+<div class="block">Creates the authority with no automation actors yet.</div>
 </div>
 </div>
 </section>
@@ -144,7 +146,8 @@ implements com.github.crittscott.somestacks.server.EditAuthority</span></div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#detectedIntegrations()" class="member-name-link">detectedIntegrations</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Common Protection API's presence does not show that a claim mod registered a provider.</div>
+<div class="block">Common Protection API is a required dependency, so it is always queried; its presence does
+ not show that a claim mod registered a provider.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)" class="member-name-link">mayPlace</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;placer,
@@ -192,7 +195,7 @@ implements com.github.crittscott.somestacks.server.EditAuthority</span></div>
 <section class="detail" id="&lt;init&gt;()">
 <h3>FabricEditAuthority</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">FabricEditAuthority</span>()</div>
-<div class="block">Creates the authority, enabling Common Protection API queries when that mod is loaded.</div>
+<div class="block">Creates the authority with no automation actors yet.</div>
 </section>
 </li>
 </ul>
@@ -224,7 +227,8 @@ implements com.github.crittscott.somestacks.server.EditAuthority</span></div>
 <section class="detail" id="detectedIntegrations()">
 <h3>detectedIntegrations</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">detectedIntegrations</span>()</div>
-<div class="block">Common Protection API's presence does not show that a claim mod registered a provider.</div>
+<div class="block">Common Protection API is a required dependency, so it is always queried; its presence does
+ not show that a claim mod registered a provider.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code>detectedIntegrations</code>&nbsp;in interface&nbsp;<code>com.github.crittscott.somestacks.server.EditAuthority</code></dd>

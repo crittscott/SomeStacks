@@ -92,9 +92,9 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <dl class="notes">
 <dt>Record Components:</dt>
-<dd><code><span id="param-mode">mode</span></code> - how the item is drawn, or null to use the measured mode</dd>
-<dd><code><span id="param-scale">scale</span></code> - the item's draw scale, or null for <a href="OverrideJsonCodec.html#DEFAULT_SCALE"><code>OverrideJsonCodec.DEFAULT_SCALE</code></a></dd>
-<dd><code><span id="param-offset">offset</span></code> - the item's offset in cell widths, or null for <a href="RenderOffset.html#ZERO"><code>RenderOffset.ZERO</code></a></dd>
+<dd><code><span id="param-mode">mode</span></code> - how the item is drawn, or null to measure it</dd>
+<dd><code><span id="param-scale">scale</span></code> - the size multiplier for the item in its cell, or null for <a href="OverrideJsonCodec.html#DEFAULT_SCALE"><code>OverrideJsonCodec.DEFAULT_SCALE</code></a></dd>
+<dd><code><span id="param-offset">offset</span></code> - the item's displacement within its cell in cell widths, or null for <a href="RenderOffset.html#ZERO"><code>RenderOffset.ZERO</code></a></dd>
 </dl>
 <hr>
 <div class="type-signature"><span class="modifiers">public record </span><span class="element-name type-name-label">ItemRenderConfig</span>(@Nullable <a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a>&nbsp;mode, @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Float.html" title="class or interface in java.lang" class="external-link">Float</a>&nbsp;scale, @Nullable <a href="RenderOffset.html" title="class in com.github.crittscott.somestacks.renderconfig">RenderOffset</a>&nbsp;offset)
@@ -122,12 +122,12 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color"><code>static final com.mojang.serialization.Codec<wbr>&lt;<a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a>&gt;</code></div>
 <div class="col-second odd-row-color"><code><a href="#MODE_CODEC" class="member-name-link">MODE_CODEC</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Codec for a render mode as its string id; an unknown id is an error.</div>
+<div class="block">Codec of a render mode as its string id; an unknown id fails to decode.</div>
 </div>
 <div class="col-first even-row-color"><code>static final com.mojang.serialization.Codec<wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Float.html" title="class or interface in java.lang" class="external-link">Float</a>&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#SCALE_CODEC" class="member-name-link">SCALE_CODEC</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Codec for a scale within the inclusive file-format bounds.</div>
+<div class="block">Codec of a scale, which fails to decode outside the override file's scale bounds.</div>
 </div>
 </div>
 </section>
@@ -211,14 +211,14 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MODE_CODEC">
 <h3>MODE_CODEC</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">com.mojang.serialization.Codec&lt;<a href="RenderMode.html" title="enum class in com.github.crittscott.somestacks.renderconfig">RenderMode</a>&gt;</span>&nbsp;<span class="element-name">MODE_CODEC</span></div>
-<div class="block">Codec for a render mode as its string id; an unknown id is an error.</div>
+<div class="block">Codec of a render mode as its string id; an unknown id fails to decode.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="SCALE_CODEC">
 <h3>SCALE_CODEC</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">com.mojang.serialization.Codec&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Float.html" title="class or interface in java.lang" class="external-link">Float</a>&gt;</span>&nbsp;<span class="element-name">SCALE_CODEC</span></div>
-<div class="block">Codec for a scale within the inclusive file-format bounds.</div>
+<div class="block">Codec of a scale, which fails to decode outside the override file's scale bounds.</div>
 </section>
 </li>
 <li>

@@ -28,11 +28,16 @@ For Fabric, Forge, and NeoForge.
 - Item rendering caches prepared profiles and presentations, refreshes them after edits or resource reloads, and displays a red "ERR" cube when a flat item model fails to render.
 - `/ss write changed` no longer replaces `config/somestacks/item_overrides.json` when the file cannot be read; it fails, and the log names the file and the problem. Entries in the file that cannot be used are kept exactly as written instead of being dropped on the next save.
 - `/ss gen mod list` shows the list in alphabetical order, the order galleries use. Command messages are whole sentences, so they can be translated, and `/ss help` states list limits and the default scale from the values the mod uses.
+- Bar Stack contents drop when block drops are turned off, like other containers' contents.
+- Placing a stack against grass, snow, or another replaceable block replaces it instead of placing one block further out.
+- Storage slots hold at most 64 items for players, automation, and settlement alike; saved stacks above 64 split into free slots when the world loads.
+- Rendering Bar Stacks reuses prepared presentation between frames, and server settings reach clients as one compact snapshot (network protocol 6).
 - Expanded loader GameTest coverage for interactions, protection, automation, persistence, and migration.
 
 ### Protection integrations
 
-- Fabric supports optional Common Protection API queries and direct FTB Chunks placement/growth checks. NeoForge retains direct FTB Chunks placement checks; Forge and NeoForge also use native protection hooks.
+- Fabric bundles Common Protection API and queries it for placement, growth, neighbor deposits, and removal, so claim mods are respected without a separate install, and it still checks FTB Chunks directly when installed; protection checks no longer simulate right-clicks that other mods could act on. NeoForge retains direct FTB Chunks placement checks; Forge and NeoForge also use native protection hooks.
+- Removing a stack honors vanilla game-mode restrictions, so Adventure-mode extraction no longer removes an emptied block it could not break.
 - The startup log names the mod version, network protocol, and the protection mods queried directly.
 
 ## 0.8.2 — Minecraft 1.21.1 port 

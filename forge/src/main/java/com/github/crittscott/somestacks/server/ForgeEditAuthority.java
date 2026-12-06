@@ -71,7 +71,7 @@ public final class ForgeEditAuthority implements EditAuthority {
 
     private boolean placing;
 
-    /** Creates an edit authority with no cached automation actors. */
+    /** Creates the authority with no automation actors cached yet. */
     public ForgeEditAuthority() {}
 
     /**

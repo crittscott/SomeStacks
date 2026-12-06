@@ -50,8 +50,8 @@ public final class OverrideJsonCodec {
      * entry with a key, value, or field that could not be used, so that a writer of a player's own
      * file can put it back unchanged.
      *
-     * @param entries usable entries by item id
-     * @param malformed unusable entries, verbatim, by their original key
+     * @param entries the usable entries by item id
+     * @param malformed the unusable entries, verbatim, by their original keys
      */
     public record Document(
             Map<ResourceLocation, ItemRenderConfig> entries, Map<String, JsonElement> malformed) {}
@@ -73,7 +73,7 @@ public final class OverrideJsonCodec {
      * receive measured data rather than parsed data, so it validates through here.
      *
      * @param config the override to check
-     * @return a copy with an out-of-range scale or offset set to null
+     * @return a copy of {@code config} with any out-of-range scale or offset set to null
      */
     public static ItemRenderConfig sanitize(ItemRenderConfig config) {
         Float scale = config.scale();
@@ -95,8 +95,8 @@ public final class OverrideJsonCodec {
     /**
      * Parses every entry, logging malformed entries and fields with the source and item key.
      *
-     * @param root the document's top-level JSON object
-     * @param sourceName names the document's source in log messages
+     * @param root the document's JSON object, keyed by item id
+     * @param sourceName the name of the document's source, used in log messages
      * @return the usable entries and the malformed ones
      */
     public static Document parse(JsonObject root, String sourceName) {
@@ -178,8 +178,8 @@ public final class OverrideJsonCodec {
     /**
      * Serializes entries sorted by item id for stable files.
      *
-     * @param map the overrides by item id; each is sanitized before encoding
-     * @return a JSON object keyed by item id
+     * @param map the entries to write, by item id
+     * @return a JSON object holding each sanitized entry under its item id
      */
     public static JsonObject toJson(Map<ResourceLocation, ItemRenderConfig> map) {
         JsonObject root = new JsonObject();

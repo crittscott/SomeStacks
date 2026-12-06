@@ -5,6 +5,8 @@ import net.minecraft.server.MinecraftServer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import javax.annotation.Nullable;
+
 /**
  * Fabric's server policy backend: instance defaults in the config directory with an optional world
  * override. Fabric has no native config system, so {@link TomlPolicyFile} reads and writes the
@@ -12,15 +14,12 @@ import java.nio.file.Path;
  */
 public final class FabricServerConfig implements ServerConfig.Backend {
     private final Path configDirectory;
-
-    // Set by loadFor, which ServerConfig runs at server start before any reload or save.
-    @SuppressWarnings("NullAway.Init")
-    private Path file;
+    @Nullable private Path file;
 
     /**
-     * Creates the backend over the instance config directory.
+     * Creates the backend; no file is selected until {@link #loadFor} runs.
      *
-     * @param configDirectory the directory holding the instance-wide server policy file
+     * @param configDirectory the instance config directory that holds the instance-wide file
      */
     public FabricServerConfig(Path configDirectory) {
         this.configDirectory = configDirectory;
@@ -40,11 +39,15 @@ public final class FabricServerConfig implements ServerConfig.Backend {
         return reload();
     }
 
+    // ServerConfig reloads only after loadFor selected the file at server start.
+    @SuppressWarnings("NullAway")
     @Override
     public ServerConfig.Settings reload() {
         return new TomlPolicyFile(file).read(ServerConfig.defaults());
     }
 
+    // ServerConfig saves only after loadFor selected the file at server start.
+    @SuppressWarnings("NullAway")
     @Override
     public boolean save(ServerConfig.Settings settings) {
         return new TomlPolicyFile(file).write(settings);

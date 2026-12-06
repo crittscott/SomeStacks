@@ -95,7 +95,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ClientCallbackGameTests</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements net.fabricmc.api.ClientModInitializer</span></div>
-<div class="block">Fabric development-client registration for <a href="ClientCallbackChecks.html#run(boolean,java.util.function.BiFunction,java.util.function.Consumer)"><code>ClientCallbackChecks.run(boolean, java.util.function.BiFunction&lt;net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, com.github.crittscott.somestacks.gametest.ClientCallbackChecks.Result&gt;, java.util.function.Consumer&lt;net.minecraft.world.phys.BlockHitResult&gt;)</code></a>. Fabric's <code>
+<div class="block">Fabric development-client registration for <a href="ClientCallbackChecks.html#run(boolean,java.util.function.BiFunction,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate,java.util.function.Consumer)"><code>ClientCallbackChecks.run(boolean, java.util.function.BiFunction&lt;net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, com.github.crittscott.somestacks.gametest.ClientCallbackChecks.Result&gt;, com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate, java.util.function.Consumer&lt;net.minecraft.world.phys.BlockHitResult&gt;)</code></a>. Fabric's <code>
  UseBlockCallback</code> returns one <code>InteractionResult</code> with no separate block-use or item-use
  denial, so this reports only whether the click was consumed.</div>
 </section>
@@ -111,7 +111,8 @@ implements net.fabricmc.api.ClientModInitializer</span></div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">ClientCallbackGameTests</a>()</code></div>
 <div class="col-last even-row-color">
-<div class="block">Creates the client test entrypoint; Fabric instantiates it from fabric.mod.json.</div>
+<div class="block">Creates the initializer; Fabric Loader instantiates it as a <code>client</code> entrypoint of the
+ GameTest mod.</div>
 </div>
 </div>
 </section>
@@ -153,7 +154,8 @@ implements net.fabricmc.api.ClientModInitializer</span></div>
 <section class="detail" id="&lt;init&gt;()">
 <h3>ClientCallbackGameTests</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">ClientCallbackGameTests</span>()</div>
-<div class="block">Creates the client test entrypoint; Fabric instantiates it from fabric.mod.json.</div>
+<div class="block">Creates the initializer; Fabric Loader instantiates it as a <code>client</code> entrypoint of the
+ GameTest mod.</div>
 </section>
 </li>
 </ul>

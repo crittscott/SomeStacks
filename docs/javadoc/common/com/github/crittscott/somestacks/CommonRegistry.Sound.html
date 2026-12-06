@@ -140,11 +140,11 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color"><code><a href="#SINGLES_ROTATE" class="member-name-link">SINGLES_ROTATE</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Played when a singles stack is rotated.</div>
+<div class="block">Played when a player rotates a whole singles stack block.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#SINGLES_ROTATE_ITEM" class="member-name-link">SINGLES_ROTATE_ITEM</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Played when an item held in a singles stack is rotated.</div>
+<div class="block">Played when a player rotates one item within a singles stack.</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#STORAGE_DEPOSIT" class="member-name-link">STORAGE_DEPOSIT</a></code></div>
 <div class="col-last even-row-color">
@@ -156,7 +156,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color"><code><a href="#STORAGE_ROTATE" class="member-name-link">STORAGE_ROTATE</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Played when a storage stack is rotated.</div>
+<div class="block">Played when a player rotates a storage stack block.</div>
 </div>
 </div>
 </section>
@@ -180,7 +180,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.resources.ResourceLocation</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#id()" class="member-name-link">id</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">The id each loader registers this sound event under.</div>
+<div class="block">The id this sound is registered under, in the mod's namespace.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="CommonRegistry.Sound.html" title="enum class in com.github.crittscott.somestacks">CommonRegistry.Sound</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#valueOf(java.lang.String)" class="member-name-link">valueOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
@@ -245,14 +245,14 @@ the order they are declared.</div>
 <section class="detail" id="SINGLES_ROTATE">
 <h3>SINGLES_ROTATE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="CommonRegistry.Sound.html" title="enum class in com.github.crittscott.somestacks">CommonRegistry.Sound</a></span>&nbsp;<span class="element-name">SINGLES_ROTATE</span></div>
-<div class="block">Played when a singles stack is rotated.</div>
+<div class="block">Played when a player rotates a whole singles stack block.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="SINGLES_ROTATE_ITEM">
 <h3>SINGLES_ROTATE_ITEM</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="CommonRegistry.Sound.html" title="enum class in com.github.crittscott.somestacks">CommonRegistry.Sound</a></span>&nbsp;<span class="element-name">SINGLES_ROTATE_ITEM</span></div>
-<div class="block">Played when an item held in a singles stack is rotated.</div>
+<div class="block">Played when a player rotates one item within a singles stack.</div>
 </section>
 </li>
 <li>
@@ -273,7 +273,7 @@ the order they are declared.</div>
 <section class="detail" id="STORAGE_ROTATE">
 <h3>STORAGE_ROTATE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="CommonRegistry.Sound.html" title="enum class in com.github.crittscott.somestacks">CommonRegistry.Sound</a></span>&nbsp;<span class="element-name">STORAGE_ROTATE</span></div>
-<div class="block">Played when a storage stack is rotated.</div>
+<div class="block">Played when a player rotates a storage stack block.</div>
 </section>
 </li>
 </ul>
@@ -323,8 +323,6 @@ not permitted.)</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the sound event registered under <a href="#id()"><code>id()</code></a></dd>
-<dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if no sound event is registered under that id</dd>
 </dl>
 </section>
 </li>
@@ -332,10 +330,10 @@ not permitted.)</div>
 <section class="detail" id="id()">
 <h3>id</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.resources.ResourceLocation</span>&nbsp;<span class="element-name">id</span>()</div>
-<div class="block">The id each loader registers this sound event under.</div>
+<div class="block">The id this sound is registered under, in the mod's namespace.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>this sound's registry id in the mod's namespace</dd>
+<dd>the sound event's registry id</dd>
 </dl>
 </section>
 </li>

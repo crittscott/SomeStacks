@@ -40,6 +40,7 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
 
 import java.util.List;
 import java.util.Map;
@@ -54,6 +55,98 @@ import javax.annotation.Nullable;
 /** Loader-neutral placement and player-deposit protection scenarios. */
 public final class ProtectionChecks {
     private ProtectionChecks() {}
+
+    /**
+     * Adventure players may extract contents but cannot remove the emptied block. To reproduce
+     * in-game: enter Adventure mode and empty a Singles Stack; the item is returned and its block
+     * remains.
+     *
+     * @param helper the GameTest helper running this test
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
+     */
+    public static void adventureExtractionKeepsEmptyBlock(
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
+        ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
+        var previous = player.gameMode.getGameModeForPlayer();
+        var singles = GameTestScaffold.placeSingles(helper, ORIGIN);
+        singles.getItems().setStackInSlot(0, new ItemStack(Items.APPLE));
+        try {
+            player.setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
+            check(!singles.extractAt(0, player).isEmpty(), "Adventure extraction lost the item");
+            // The same live block entity must remain; an equal replacement would not.
+            @SuppressWarnings("ReferenceEquality")
+            boolean kept = helper.getLevel().getBlockEntity(singles.getBlockPos()) == singles;
+            check(kept, "Adventure cleanup removed the block");
+            check(singles.isEmpty(), "Adventure extraction left the item behind");
+        } finally {
+            player.setGameMode(previous);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Ordinary new placement replaces clicked vegetation instead of floating above it. To reproduce
+     * in-game: hold dirt and the modifier in Storage mode and click short grass, thin snow, then
+     * full snow from above. Grass and thin snow are replaced; full snow stays below the new stack.
+     *
+     * @param helper the GameTest helper running this test
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
+     */
+    public static void placementReplacesClickedVegetation(
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
+        var level = helper.getLevel();
+        BlockPos target = helper.absolutePos(ORIGIN);
+        level.setBlock(target.below(), Blocks.DIRT.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(target, Blocks.SHORT_GRASS.defaultBlockState(), Block.UPDATE_ALL);
+        ServerPlayer player = playerFactory.apply(new ItemStack(Items.DIRT));
+        ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
+        try {
+            check(
+                    StackInteractions.handleAdjacentClick(
+                            player,
+                            InteractionHand.MAIN_HAND,
+                            new BlockHitResult(
+                                    Vec3.atCenterOf(target), Direction.UP, target, false),
+                            true,
+                            true),
+                    "Placement gesture was not consumed");
+            check(
+                    level.getBlockState(target).is(CommonRegistry.storageStackBlock()),
+                    "Clicked grass was not replaced");
+            check(level.getBlockState(target.above()).isAir(), "Placement floated above the grass");
+            check(player.getMainHandItem().isEmpty(), "Successful placement did not consume dirt");
+            for (int layers : new int[] {1, 8}) {
+                BlockPos snow = target.east(layers == 1 ? 3 : 6);
+                level.setBlock(snow.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+                var snowState =
+                        Blocks.SNOW
+                                .defaultBlockState()
+                                .setValue(
+                                        net.minecraft.world.level.block.SnowLayerBlock.LAYERS,
+                                        layers);
+                level.setBlock(snow, snowState, Block.UPDATE_ALL);
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT));
+                check(
+                        StackInteractions.handleAdjacentClick(
+                                player,
+                                InteractionHand.MAIN_HAND,
+                                new BlockHitResult(
+                                        Vec3.atCenterOf(snow), Direction.UP, snow, false),
+                                true,
+                                true),
+                        "Snow placement gesture was not consumed");
+                BlockPos placed = layers == 1 ? snow : snow.above();
+                check(
+                        level.getBlockState(placed).is(CommonRegistry.storageStackBlock()),
+                        "Snow placement chose the wrong destination at " + layers + " layers");
+                if (layers == 8)
+                    check(level.getBlockState(snow).equals(snowState), "Full snow was overwritten");
+            }
+        } finally {
+            ServerGestureState.clear(player.getUUID());
+        }
+        helper.succeed();
+    }
 
     /**
      * Every loader attributes automation to the same [SomeStacks] profile. To reproduce in-game:
@@ -75,7 +168,7 @@ public final class ProtectionChecks {
      * vertical limit. Only the in-bounds placement succeeds.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -86,14 +179,24 @@ public final class ProtectionChecks {
 
         check(
                 WorldEdits.placeChecked(
-                        player, level, valid, Blocks.STONE.defaultBlockState(), Direction.DOWN),
+                        player,
+                        level,
+                        valid,
+                        Blocks.STONE.defaultBlockState(),
+                        Direction.DOWN,
+                        Shapes.block()),
                 "Valid checked placement was rejected");
         check(
                 level.getBlockState(valid).is(Blocks.STONE),
                 "Valid checked placement did not change the world");
         check(
                 !WorldEdits.placeChecked(
-                        player, level, invalid, Blocks.STONE.defaultBlockState(), Direction.DOWN),
+                        player,
+                        level,
+                        invalid,
+                        Blocks.STONE.defaultBlockState(),
+                        Direction.DOWN,
+                        Shapes.block()),
                 "Out-of-height checked placement was accepted");
         helper.succeed();
     }
@@ -104,7 +207,7 @@ public final class ProtectionChecks {
      * it. No stack block appears.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void checkedPlacementRejectsAnObstructingEntity(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -115,7 +218,12 @@ public final class ProtectionChecks {
 
         check(
                 !WorldEdits.placeChecked(
-                        player, level, target, Blocks.STONE.defaultBlockState(), Direction.DOWN),
+                        player,
+                        level,
+                        target,
+                        Blocks.STONE.defaultBlockState(),
+                        Direction.DOWN,
+                        Shapes.block()),
                 "Entity-obstructed checked placement was accepted");
         helper.assertBlockNotPresent(Blocks.STONE, ORIGIN);
         helper.succeed();
@@ -127,7 +235,7 @@ public final class ProtectionChecks {
      * the items while the hand retains its original count.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void creativeDepositFillsTheStackWithoutSpendingTheHand(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -162,7 +270,7 @@ public final class ProtectionChecks {
      * and the water remains present.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void placementIntoWaterKeepsTheWater(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -171,6 +279,7 @@ public final class ProtectionChecks {
         BlockPos target = helper.absolutePos(ORIGIN);
         level.setBlock(target, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
         BlockPos support = target.below();
+        level.setBlock(support, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
 
         ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
         try {
@@ -184,7 +293,7 @@ public final class ProtectionChecks {
         check(
                 level.getBlockState(target).getValue(StackBlock.WATERLOGGED),
                 "A stack placed into water was not waterlogged");
-        // Fluids.WATER is the registered singleton a water source reports.
+        // Fluids are registered singletons, so identity names the registered water fluid.
         @SuppressWarnings("ReferenceEquality")
         boolean water = level.getFluidState(target).getType() == Fluids.WATER;
         check(water, "A stack placed into water swallowed the water");
@@ -195,9 +304,10 @@ public final class ProtectionChecks {
      * Exercises neighboring and direct deposits under the loader's destination policy.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      * @param neighborAllowed whether the loader's destination policy currently allows a deposit
-     *     through the neighboring block
+     *     into the stack through the neighboring block; when it does not, the check also confirms
+     *     that a direct click still deposits
      */
     public static void checkAdjacentAndDirectDeposits(
             GameTestHelper helper,
@@ -264,7 +374,7 @@ public final class ProtectionChecks {
      * deposit fills the aimed cell without changing the first item or adding an upper layer.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void adjacentDepositsFillGroundedCells(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
@@ -326,13 +436,13 @@ public final class ProtectionChecks {
     @FunctionalInterface
     public interface RemovalObserver {
         /**
-         * Hooks the loader's native removal of the block at {@code pos}.
+         * Hooks the loader's native block-removal check at {@code pos}.
          *
-         * @param level the level holding the block
-         * @param pos the absolute position of the block to observe
-         * @param observed receives the player charged with each observed removal
-         * @param allowed decides whether that player may remove the block; a refused removal leaves
-         *     the block in place
+         * @param level the level to observe
+         * @param pos the observed block position, in world coordinates
+         * @param observed receives the acting player of each removal attempt at {@code pos}
+         * @param allowed decides whether that player's removal may proceed; a refused removal is
+         *     cancelled through the loader's hook
          * @return an action that unregisters the hook
          */
         Runnable install(
@@ -347,16 +457,15 @@ public final class ProtectionChecks {
      * last bar out of a Bar Stack. Cleanup carries you as the actor and removes the empty block.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
-     * @param observer installs the loader's native block-removal hook, which records the removing
-     *     player and allows or refuses the removal
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
+     * @param observer installs this loader's native block-removal hook
      */
     public static void playerBarExtractionUsesPlayerForCleanup(
             GameTestHelper helper,
             Function<ItemStack, ServerPlayer> playerFactory,
             RemovalObserver observer) {
         BarStackBE bars = GameTestScaffold.placeBar(helper, ORIGIN);
-        bars.getItems().insertItem(0, new ItemStack(GameTestScaffold.firstBarItem()), false);
+        bars.getItems().insertItem(0, new ItemStack(GameTestScaffold.firstBarItem()));
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         AtomicReference<Player> actor = new AtomicReference<>();
         Runnable unregister =
@@ -379,7 +488,7 @@ public final class ProtectionChecks {
         }
         check(!player.getMainHandItem().isEmpty(), "Player extraction returned nothing");
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        // The observer must have recorded this very live player, not merely an equal one.
+        // The event must carry the very live player who extracted.
         @SuppressWarnings("ReferenceEquality")
         boolean carried = actor.get() == player;
         check(carried, "Bar cleanup did not carry the player");
@@ -394,11 +503,9 @@ public final class ProtectionChecks {
      * allowed.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
-     * @param automation gives the loader's automation view of a stack block entity, as a hopper or
-     *     pipe reaches it
-     * @param observer installs the loader's native block-removal hook, which records the removing
-     *     player and allows or refuses the removal
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
+     * @param automation wraps a stack block entity in this loader's automation access
+     * @param observer installs this loader's native block-removal hook
      */
     public static void mixedStorageSettlementUsesAutomationForCleanup(
             GameTestHelper helper,
@@ -406,7 +513,7 @@ public final class ProtectionChecks {
             Function<BlockEntity, GameTestScaffold.Automation> automation,
             RemovalObserver observer) {
         StorageStackBE storage = GameTestScaffold.placeStorage(helper, ORIGIN);
-        storage.getItems().insertItem(0, new ItemStack(Items.STONE, 2), false);
+        storage.getItems().insertItem(0, new ItemStack(Items.STONE, 2));
         ServerPlayer player = playerFactory.apply(new ItemStack(Items.STONE, 63));
         AtomicReference<Player> actor = new AtomicReference<>();
         Runnable unregister =
@@ -455,9 +562,8 @@ public final class ProtectionChecks {
      * with an unsettled empty top, breaks the bottom, and settles the rest.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
-     * @param observer installs the loader's native block-removal hook, which records the removing
-     *     player and allows or refuses the removal
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
+     * @param observer installs this loader's native block-removal hook
      */
     public static void breakingAStackChargesItsCleanupToTheBreaker(
             GameTestHelper helper,
@@ -499,8 +605,7 @@ public final class ProtectionChecks {
         lower.getItems()
                 .insertItem(
                         BarStackBE.SLOTS - BarCubeIdx.LAYER_SIZE,
-                        new ItemStack(GameTestScaffold.firstBarItem()),
-                        false);
+                        new ItemStack(GameTestScaffold.firstBarItem()));
         check(
                 upper.depositAt(
                         BarColumnChecks.firstSeamSupportedBy(0),
@@ -514,8 +619,8 @@ public final class ProtectionChecks {
         StorageStackBE bottom = GameTestScaffold.placeStorage(helper, relative);
         StorageStackBE middle = GameTestScaffold.placeStorage(helper, relative.above());
         StorageStackBE top = GameTestScaffold.placeStorage(helper, relative.above(2));
-        bottom.getItems().insertItem(0, new ItemStack(Items.STONE, 2), false);
-        middle.getItems().insertItem(0, new ItemStack(Items.DIRT), false);
+        bottom.getItems().insertItem(0, new ItemStack(Items.STONE, 2));
+        middle.getItems().insertItem(0, new ItemStack(Items.DIRT));
         BlockPos middlePos = middle.getBlockPos();
         return new BreakScene(
                 bottom.getBlockPos(),
@@ -551,18 +656,17 @@ public final class ProtectionChecks {
         } finally {
             unregister.run();
         }
-        Player remover =
+        Player recorded =
                 Objects.requireNonNull(actor.get(), label + ": cleanup removal was not attempted");
         if (expected != null) {
-            // The observer must have recorded the very live breaking player, not merely an equal
-            // one.
+            // The removal must be charged to the very live player who broke the block.
             @SuppressWarnings("ReferenceEquality")
-            boolean charged = remover == expected;
+            boolean charged = recorded == expected;
             check(charged, label + ": cleanup was not charged to the breaker");
             check(level.getBlockEntity(scene.cleaned()) == null, label + ": cleanup was refused");
         } else {
             checkEquals(
-                    AutomationActor.PROFILE.getId(), remover.getUUID(), label + ": cleanup actor");
+                    AutomationActor.PROFILE.getId(), recorded.getUUID(), label + ": cleanup actor");
             check(
                     level.getBlockEntity(scene.cleaned()) != null,
                     label + ": refused cleanup removed the block");
@@ -572,12 +676,14 @@ public final class ProtectionChecks {
     /**
      * To reproduce in-game: deny stack placement over a modded replaceable container containing
      * items. The refused placement restores the container's contents. This stages the rollback
-     * directly with a chest so no test-only replaceable block registration is needed.
+     * directly with a chest so no test-only replaceable block registration is needed. A second
+     * rollback over an empty permanent Storage Stack must restore permanence without scheduling a
+     * new placement/settlement tick.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
-     * @param installVeto makes the loader refuse block placement
-     * @param removeVeto lifts the refusal {@code installVeto} installed
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
+     * @param installVeto registers this loader's placement veto for the test position
+     * @param removeVeto unregisters that veto
      */
     public static void vetoedPlacementRestoresBlockEntity(
             GameTestHelper helper,
@@ -589,7 +695,7 @@ public final class ProtectionChecks {
         level.setBlock(pos, Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
         ChestBlockEntity chest =
                 (ChestBlockEntity)
-                        Objects.requireNonNull(level.getBlockEntity(pos), "Chest did not place");
+                        Objects.requireNonNull(level.getBlockEntity(pos), "Chest was not placed");
         chest.setItem(0, new ItemStack(Items.DIAMOND, 3));
         installVeto.run();
         try {
@@ -599,7 +705,8 @@ public final class ProtectionChecks {
                             level,
                             pos,
                             CommonRegistry.storageStackBlock().defaultBlockState(),
-                            Direction.DOWN),
+                            Direction.DOWN,
+                            Shapes.block()),
                     "Vetoed placement succeeded");
         } finally {
             removeVeto.run();
@@ -608,10 +715,47 @@ public final class ProtectionChecks {
         ChestBlockEntity restored =
                 (ChestBlockEntity)
                         Objects.requireNonNull(
-                                level.getBlockEntity(pos), "Refused placement left no chest");
+                                level.getBlockEntity(pos), "Rollback did not restore the chest");
         checkEquals(Items.DIAMOND, restored.getItem(0).getItem(), "Restored container item");
         checkEquals(3, restored.getItem(0).getCount(), "Restored container count");
-        helper.succeed();
+
+        StorageStackBE storage = GameTestScaffold.placeStorage(helper, ORIGIN);
+        Objects.requireNonNull(storage.pile(), "Storage pile did not resolve")
+                .setPermanent(true, null);
+        helper.runAfterDelay(
+                3,
+                () -> {
+                    Block storageBlock = CommonRegistry.storageStackBlock();
+                    check(
+                            !level.getBlockTicks().hasScheduledTick(pos, storageBlock),
+                            "Initial permanent stack settlement is still pending");
+                    installVeto.run();
+                    try {
+                        check(
+                                !WorldEdits.placeChecked(
+                                        playerFactory.apply(ItemStack.EMPTY),
+                                        level,
+                                        pos,
+                                        CommonRegistry.barStackBlock().defaultBlockState(),
+                                        Direction.DOWN,
+                                        Shapes.empty()),
+                                "Vetoed stack replacement succeeded");
+                    } finally {
+                        removeVeto.run();
+                    }
+                    helper.assertBlockPresent(storageBlock, ORIGIN);
+                    check(
+                            ((StorageStackBE)
+                                            Objects.requireNonNull(
+                                                    level.getBlockEntity(pos),
+                                                    "Rollback lost the Storage block"))
+                                    .isPermanent(),
+                            "Rollback lost stack permanence");
+                    check(
+                            !level.getBlockTicks().hasScheduledTick(pos, storageBlock),
+                            "Rollback ran the restored stack's placement hook");
+                    helper.succeed();
+                });
     }
 
     /**
@@ -620,9 +764,9 @@ public final class ProtectionChecks {
      * pulses.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
-     * @param installVeto makes the loader refuse block placement
-     * @param removeVeto lifts the refusal {@code installVeto} installed
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
+     * @param installVeto registers this loader's placement veto for the test position
+     * @param removeVeto unregisters that veto
      */
     public static void placementPublicationAnswersToVeto(
             GameTestHelper helper,
@@ -647,7 +791,8 @@ public final class ProtectionChecks {
                                         level,
                                         target,
                                         CommonRegistry.storageStackBlock().defaultBlockState(),
-                                        Direction.DOWN),
+                                        Direction.DOWN,
+                                        Shapes.block()),
                                 "Vetoed placement succeeded");
                     } finally {
                         removeVeto.run();
@@ -666,14 +811,15 @@ public final class ProtectionChecks {
                                                 target,
                                                 CommonRegistry.storageStackBlock()
                                                         .defaultBlockState(),
-                                                Direction.DOWN),
+                                                Direction.DOWN,
+                                                Shapes.block()),
                                         "Accepted placement failed");
                                 ((StorageStackBE)
                                                 Objects.requireNonNull(
                                                         level.getBlockEntity(target),
                                                         "Accepted placement left no Storage block"))
                                         .getItems()
-                                        .insertItem(0, new ItemStack(Items.STONE), false);
+                                        .insertItem(0, new ItemStack(Items.STONE));
                                 helper.runAfterDelay(
                                         3,
                                         () -> {
@@ -694,15 +840,14 @@ public final class ProtectionChecks {
      * empty top block remains; after allowing [SomeStacks], the next settlement removes it.
      *
      * @param helper the GameTest helper running this test
-     * @param observer installs the loader's native block-removal hook, which records the removing
-     *     player and allows or refuses the removal
+     * @param observer installs this loader's native block-removal hook
      */
     public static void settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(
             GameTestHelper helper, RemovalObserver observer) {
         BlockPos topRelative = ORIGIN.above();
         StorageStackBE base = GameTestScaffold.placeStorage(helper, ORIGIN);
         GameTestScaffold.placeStorage(helper, topRelative);
-        base.getItems().insertItem(0, new ItemStack(Items.DIRT), false);
+        base.getItems().insertItem(0, new ItemStack(Items.DIRT));
 
         Runnable unregister =
                 observer.install(
@@ -719,9 +864,7 @@ public final class ProtectionChecks {
             unregister.run();
         }
 
-        StoragePile pile =
-                Objects.requireNonNull(base.pile(), "Pile did not resolve after the refusal");
-        pile.settle();
+        Objects.requireNonNull(base.pile(), "Pile did not resolve after the refusal").settle();
         helper.assertBlockNotPresent(CommonRegistry.storageStackBlock(), topRelative);
         helper.succeed();
     }
@@ -732,16 +875,15 @@ public final class ProtectionChecks {
      * removed.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
-     * @param observer installs the loader's native block-removal hook, which records the removing
-     *     player and allows or refuses the removal
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
+     * @param observer installs this loader's native block-removal hook
      */
     public static void playerExtractionUsesPlayerForCleanup(
             GameTestHelper helper,
             Function<ItemStack, ServerPlayer> playerFactory,
             RemovalObserver observer) {
         SinglesStackBE singles = GameTestScaffold.placeSingles(helper, ORIGIN);
-        singles.getItems().insertItem(0, new ItemStack(Items.STONE), false);
+        singles.getItems().insertItem(0, new ItemStack(Items.STONE));
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         AtomicReference<Player> actor = new AtomicReference<>();
         Runnable unregister =
@@ -764,7 +906,7 @@ public final class ProtectionChecks {
         }
         checkEquals(Items.STONE, player.getMainHandItem().getItem(), "Extracted item");
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        // The observer must have recorded this very live player, not merely an equal one.
+        // The event must carry the very live player who extracted.
         @SuppressWarnings("ReferenceEquality")
         boolean carried = actor.get() == player;
         check(carried, "Cleanup break event did not carry the player");
@@ -778,16 +920,15 @@ public final class ProtectionChecks {
      * the actor and removes the empty block.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
-     * @param observer installs the loader's native block-removal hook, which records the removing
-     *     player and allows or refuses the removal
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
+     * @param observer installs this loader's native block-removal hook
      */
     public static void playerStorageSettlementUsesPlayerForCleanup(
             GameTestHelper helper,
             Function<ItemStack, ServerPlayer> playerFactory,
             RemovalObserver observer) {
         StorageStackBE storage = GameTestScaffold.placeStorage(helper, ORIGIN);
-        storage.getItems().insertItem(0, new ItemStack(Items.STONE), false);
+        storage.getItems().insertItem(0, new ItemStack(Items.STONE));
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         AtomicReference<Player> actor = new AtomicReference<>();
         Runnable unregister =
@@ -816,8 +957,7 @@ public final class ProtectionChecks {
                 2,
                 () -> {
                     unregister.run();
-                    // The observer must have recorded this very live player, not merely an equal
-                    // one.
+                    // The deferred cleanup must carry the very live player who extracted.
                     @SuppressWarnings("ReferenceEquality")
                     boolean retained = actor.get() == player;
                     check(retained, "Deferred cleanup did not retain the player");
@@ -835,9 +975,8 @@ public final class ProtectionChecks {
      * upper block comes down.
      *
      * @param helper the GameTest helper running this test
-     * @param playerFactory puts its argument in a fake player's main hand and returns that player
-     * @param observer installs the loader's native block-removal hook, which records the removing
-     *     player and allows or refuses the removal
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
+     * @param observer installs this loader's native block-removal hook
      */
     public static void refusedRemovalStillLetsTheBarsAboveComeDown(
             GameTestHelper helper,
@@ -902,8 +1041,7 @@ public final class ProtectionChecks {
      * through item automation; it accepts nothing and creates no block.
      *
      * @param helper the GameTest helper running this test
-     * @param automation gives the loader's automation view of a stack block entity, as a hopper or
-     *     pipe reaches it
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void storageGrowthAnswersToProtectionInSimulationAndCommit(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -915,8 +1053,7 @@ public final class ProtectionChecks {
      * insert through item automation; it accepts nothing and creates no block.
      *
      * @param helper the GameTest helper running this test
-     * @param automation gives the loader's automation view of a stack block entity, as a hopper or
-     *     pipe reaches it
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void singlesGrowthAnswersToProtectionInSimulationAndCommit(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -929,8 +1066,7 @@ public final class ProtectionChecks {
      * through item automation; it accepts nothing and creates no block.
      *
      * @param helper the GameTest helper running this test
-     * @param automation gives the loader's automation view of a stack block entity, as a hopper or
-     *     pipe reaches it
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void barGrowthAnswersToProtectionInSimulationAndCommit(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -943,8 +1079,7 @@ public final class ProtectionChecks {
      * item automation; it accepts nothing and does not grow into the entity.
      *
      * @param helper the GameTest helper running this test
-     * @param automation gives the loader's automation view of a stack block entity, as a hopper or
-     *     pipe reaches it
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void storageGrowthRejectsAnObstructingEntityInSimulationAndCommit(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -956,8 +1091,7 @@ public final class ProtectionChecks {
      * through item automation; it accepts nothing and does not grow into the entity.
      *
      * @param helper the GameTest helper running this test
-     * @param automation gives the loader's automation view of a stack block entity, as a hopper or
-     *     pipe reaches it
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
@@ -969,8 +1103,7 @@ public final class ProtectionChecks {
      * item automation; it accepts nothing and does not grow into the entity.
      *
      * @param helper the GameTest helper running this test
-     * @param automation gives the loader's automation view of a stack block entity, as a hopper or
-     *     pipe reaches it
+     * @param automation wraps a stack block entity in this loader's automation access
      */
     public static void barGrowthRejectsAnObstructingEntityInSimulationAndCommit(
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {

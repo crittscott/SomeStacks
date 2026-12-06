@@ -10,7 +10,10 @@ import net.minecraft.gametest.framework.GameTestHelper;
  * shifting a column down while carrying each item's rotation with it.
  */
 public final class SinglesColumnGameTests implements FabricGameTest {
-    /** Creates the test holder; Fabric instantiates it from its fabric-gametest entrypoint. */
+    /**
+     * Creates the test holder; Fabric Loader instantiates it as a {@code fabric-gametest}
+     * entrypoint.
+     */
     public SinglesColumnGameTests() {}
 
     /**

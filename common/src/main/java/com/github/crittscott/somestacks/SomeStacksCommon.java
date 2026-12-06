@@ -10,12 +10,15 @@ import org.slf4j.LoggerFactory;
 public final class SomeStacksCommon {
     private SomeStacksCommon() {}
 
-    /** The mod id, also the namespace of every registry name and resource the mod owns. */
+    /** The mod id: the namespace of the mod's registry names and resources. */
     public static final String MODID = "somestacks";
 
-    /** Network protocol version; client and server must match to connect. */
-    public static final int PROTOCOL_VERSION = 5;
+    /**
+     * Version of the mod's network protocol; each loader's networking uses it to tell whether both
+     * ends of a connection speak the same packets.
+     */
+    public static final int PROTOCOL_VERSION = 6;
 
-    /** The mod's shared logger. */
+    /** The mod's shared logger, named for the mod id. */
     public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
 }

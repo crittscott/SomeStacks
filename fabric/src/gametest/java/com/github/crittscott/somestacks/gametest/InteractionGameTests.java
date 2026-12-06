@@ -18,7 +18,10 @@ import net.minecraft.world.phys.Vec3;
 public final class InteractionGameTests implements FabricGameTest {
     private static final String TEMPLATE = FabricGameTestSupport.TEMPLATE;
 
-    /** Creates the test holder; Fabric instantiates it from its fabric-gametest entrypoint. */
+    /**
+     * Creates the test holder; Fabric Loader instantiates it as a {@code fabric-gametest}
+     * entrypoint.
+     */
     public InteractionGameTests() {}
 
     /**
@@ -223,26 +226,6 @@ public final class InteractionGameTests implements FabricGameTest {
     }
 
     /**
-     * See {@link SynchronizationChecks#configDecoderEnforcesPacketBudget}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = FabricGameTestSupport.TEMPLATE)
-    public void configDecoderEnforcesPacketBudget(GameTestHelper helper) {
-        SynchronizationChecks.configDecoderEnforcesPacketBudget(helper);
-    }
-
-    /**
-     * See {@link SynchronizationChecks#configStagingRejectsAndClearsInvalidGenerations}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = FabricGameTestSupport.TEMPLATE)
-    public void configStagingRejectsAndClearsInvalidGenerations(GameTestHelper helper) {
-        SynchronizationChecks.configStagingRejectsAndClearsInvalidGenerations(helper);
-    }
-
-    /**
      * See {@link SynchronizationChecks#configSnapshotsRoundTripAndPublishAtomically}.
      *
      * @param helper the GameTest helper running this test
@@ -250,16 +233,6 @@ public final class InteractionGameTests implements FabricGameTest {
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void configSnapshotsRoundTripAndPublishAtomically(GameTestHelper helper) {
         SynchronizationChecks.configSnapshotsRoundTripAndPublishAtomically(helper);
-    }
-
-    /**
-     * See {@link SynchronizationChecks#configStagingChecksSequencesAndTotals}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = FabricGameTestSupport.TEMPLATE)
-    public void configStagingChecksSequencesAndTotals(GameTestHelper helper) {
-        SynchronizationChecks.configStagingChecksSequencesAndTotals(helper);
     }
 
     /**

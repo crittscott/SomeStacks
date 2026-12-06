@@ -270,7 +270,7 @@ not permitted.)</div>
 <div class="block">"No namespace of the gen mod list can be shown", taking the two skip counts.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the translation key for this kind</dd>
+<dd>the translation key of that message for this kind</dd>
 </dl>
 </section>
 </li>
@@ -283,10 +283,10 @@ not permitted.)</div>
  created_partial</code>) and subject (<code>mod</code>, <code>mods</code>, or <code>list</code>).</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>phase</code> - the gallery's progress phase</dd>
-<dd><code>subject</code> - what the gallery covers</dd>
+<dd><code>phase</code> - the gallery phase the sentence reports</dd>
+<dd><code>subject</code> - what the gallery was built from</dd>
 <dt>Returns:</dt>
-<dd>the translation key for this kind, phase, and subject</dd>
+<dd>the translation key of that sentence for this kind</dd>
 </dl>
 </section>
 </li>
@@ -297,7 +297,7 @@ not permitted.)</div>
 <div class="block">"Skipped namespaces not loaded or with nothing to show", taking count and list.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the translation key for this kind</dd>
+<dd>the translation key of that message for this kind</dd>
 </dl>
 </section>
 </li>
@@ -308,7 +308,7 @@ not permitted.)</div>
 <div class="block">"A namespace is not loaded or has nothing to show", taking the namespace.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the translation key for this kind</dd>
+<dd>the translation key of that message for this kind</dd>
 </dl>
 </section>
 </li>
@@ -319,7 +319,7 @@ not permitted.)</div>
 <div class="block">Namespaces holding at least one item this kind can show.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the namespaces in id order</dd>
+<dd>those namespaces in id order</dd>
 </dl>
 </section>
 </li>
@@ -331,9 +331,9 @@ not permitted.)</div>
  id are left out, so a gallery never hands players an item barred from stacks.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>modId</code> - the namespace to list</dd>
+<dd><code>modId</code> - the namespace whose items are listed</dd>
 <dt>Returns:</dt>
-<dd>the items, or an empty list when the namespace has none this kind can show</dd>
+<dd>the namespace's showable items; empty when it has none or is not loaded</dd>
 </dl>
 </section>
 </li>

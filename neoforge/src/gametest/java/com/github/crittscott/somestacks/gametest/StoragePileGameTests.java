@@ -1,6 +1,6 @@
 package com.github.crittscott.somestacks.gametest;
 
-import com.github.crittscott.somestacks.SomeStacksNeoForge;
+import com.github.crittscott.somestacks.SomeStacksCommon;
 
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -12,7 +12,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * when a pile fills, capability insertion addressing the specified slot, obstruction refusing
  * growth, and settling consolidating, packing, and sorting.
  */
-@GameTestHolder(SomeStacksNeoForge.MODID)
+@GameTestHolder(SomeStacksCommon.MODID)
 @PrefixGameTestTemplate(false)
 public final class StoragePileGameTests {
     private StoragePileGameTests() {}
@@ -170,5 +170,26 @@ public final class StoragePileGameTests {
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void comparatorContributionLoadsAndTracksMutations(GameTestHelper helper) {
         StoragePileChecks.comparatorContributionLoadsAndTracksMutations(helper);
+    }
+
+    /**
+     * See {@link StoragePileChecks#storageCapAppliesToPlayersAutomationAndSettlement}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = GameTestSupport.TEMPLATE)
+    public static void storageCapAppliesToPlayersAutomationAndSettlement(GameTestHelper helper) {
+        StoragePileChecks.storageCapAppliesToPlayersAutomationAndSettlement(
+                helper, GameTestSupport::automation);
+    }
+
+    /**
+     * See {@link StoragePileChecks#storageDiskMigrationPreservesOverCapContents}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = GameTestSupport.TEMPLATE)
+    public static void storageDiskMigrationPreservesOverCapContents(GameTestHelper helper) {
+        StoragePileChecks.storageDiskMigrationPreservesOverCapContents(helper);
     }
 }

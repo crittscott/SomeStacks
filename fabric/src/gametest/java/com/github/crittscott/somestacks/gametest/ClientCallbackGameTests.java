@@ -9,13 +9,18 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionResult;
 
+import java.util.Objects;
+
 /**
  * Fabric development-client registration for {@link ClientCallbackChecks#run}. Fabric's {@code
  * UseBlockCallback} returns one {@link InteractionResult} with no separate block-use or item-use
  * denial, so this reports only whether the click was consumed.
  */
 public final class ClientCallbackGameTests implements ClientModInitializer {
-    /** Creates the client test entrypoint; Fabric instantiates it from fabric.mod.json. */
+    /**
+     * Creates the initializer; Fabric Loader instantiates it as a {@code client} entrypoint of the
+     * GameTest mod.
+     */
     public ClientCallbackGameTests() {}
 
     /** Registers the local /ssclienttest smoke command in a client running the test mod. */
@@ -28,7 +33,8 @@ public final class ClientCallbackGameTests implements ClientModInitializer {
                             Minecraft client = Minecraft.getInstance();
                             InteractionResult result = FabricClientEvents.onUseBlock(client.player, client.level, hand, hit);
                             return ClientCallbackChecks.Result.consumedOnly(result == InteractionResult.SUCCESS);
-                        }, hit -> {}))));
+                        }, (be, tag, initial) -> be.loadWithComponents(tag,
+                                Objects.requireNonNull(be.getLevel(), "Client stack has no level").registryAccess()), hit -> {}))));
     }
     // spotless:on
 }

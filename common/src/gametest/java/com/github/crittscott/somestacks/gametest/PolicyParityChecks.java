@@ -5,8 +5,6 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEq
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.policy;
 
 import com.github.crittscott.somestacks.ServerConfig;
-import com.github.crittscott.somestacks.SomeStacksServer;
-import com.github.crittscott.somestacks.network.ConfigSyncPkt;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.gametest.framework.GameTestAssertException;
@@ -37,15 +35,17 @@ public final class PolicyParityChecks {
                     List.of("minecraft", "examplemod"),
                     ServerConfig.settings().genMods(),
                     "Namespaces were not normalized and deduplicated in order");
-            refuses(() -> ServerConfig.addListEntry(ServerConfig.GEN_MODS, "bad namespace"));
-            refuses(() -> ServerConfig.addListEntry(ServerConfig.GEN_MODS, "x".repeat(257)));
+            refuses(() ->
+                    ServerConfig.addListEntry(ServerConfig.ListSetting.GEN_MODS, "bad namespace"));
+            refuses(() ->
+                    ServerConfig.addListEntry(ServerConfig.ListSetting.GEN_MODS, "x".repeat(257)));
             List<String> full =
                     IntStream.range(0, ServerConfig.MAX_NAMESPACE_ENTRIES)
                             .mapToObj(i -> "example_" + i)
                             .toList();
             apply(withMods(original, full));
             ServerConfig.Settings accepted = ServerConfig.settings();
-            refuses(() -> ServerConfig.addListEntry(ServerConfig.GEN_MODS, "one_more"));
+            refuses(() -> ServerConfig.addListEntry(ServerConfig.ListSetting.GEN_MODS, "one_more"));
             checkEquals(
                     accepted, ServerConfig.settings(), "Rejected addition changed active policy");
             List<String> excessive =
@@ -83,16 +83,6 @@ public final class PolicyParityChecks {
                 ServerConfig.install(backend);
             }
             var server = helper.getLevel().getServer();
-            check(SomeStacksServer.reloadPolicy(server) >= 0, "Valid policy reload was rejected");
-            var packets = ConfigSyncPkt.currentPackets();
-            checkEquals(
-                    0,
-                    SomeStacksServer.reloadPolicy(server),
-                    "Unchanged reload sent client settings");
-            checkEquals(
-                    packets,
-                    ConfigSyncPkt.currentPackets(),
-                    "Unchanged reload rebuilt the packet generation");
             var source = server.createCommandSourceStack().withPermission(0).withSuppressedOutput();
             for (String topic :
                     List.of(

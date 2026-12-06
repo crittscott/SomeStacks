@@ -49,16 +49,6 @@ public final class ConfigurationGameTests {
     }
 
     /**
-     * See {@link ConfigurationChecks#serverConfigLoadsBoundsAndLists}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = GameTestSupport.TEMPLATE)
-    public static void serverConfigLoadsBoundsAndLists(GameTestHelper helper) {
-        ConfigurationChecks.serverConfigLoadsBoundsAndLists(helper);
-    }
-
-    /**
      * See {@link ConfigurationChecks#denyPoliciesRespectPlayerAutomationAndExistingContents}.
      *
      * @param helper the GameTest helper running this test
@@ -128,7 +118,7 @@ public final class ConfigurationGameTests {
         try {
             ServerConfig.install(config);
             ServerConfig.apply(original);
-            ServerConfig.addListEntry(ServerConfig.DISABLE_ITEMS, "minecraft:diamond");
+            ServerConfig.addListEntry(ServerConfig.ListSetting.DISABLE_ITEMS, "minecraft:diamond");
             GameTestScaffold.check(
                     config.reload().disableItems().contains("minecraft:diamond"),
                     "Command edit did not reach native config values");

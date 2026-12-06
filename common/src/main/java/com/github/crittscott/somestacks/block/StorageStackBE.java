@@ -2,6 +2,7 @@ package com.github.crittscott.somestacks.block;
 
 import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.util.ItemOps;
+import com.github.crittscott.somestacks.util.QuarterTurns;
 import com.github.crittscott.somestacks.util.StorageCubeIdx;
 import com.github.crittscott.somestacks.util.ViewRay;
 
@@ -11,6 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
@@ -20,7 +22,7 @@ import javax.annotation.Nullable;
  * One Storage Stack: 27 item stacks drawn as a 3 x 3 x 3 grid.
  *
  * <p>The block owns its own slots, but it is not the unit of storage. A vertical run of these is a
- * {@link StoragePile}, and deposits, capability access, sorting and packing all act on the whole
+ * {@link StoragePile}, and deposits, automation access, sorting and packing all act on the whole
  * run. Everything here that reaches past this block's own slots resolves the pile first.
  *
  * <p>Automation exposure is loader-specific and lives outside this class: Forge and NeoForge use
@@ -31,14 +33,16 @@ public class StorageStackBE extends StackBlockEntity {
     /** Slots in one block. The pile's flat slot range is this times its height. */
     public static final int SLOTS = StorageCubeIdx.CELLS;
 
-    private static final String TAG_PERMANENT = "Permanent";
+    /** Saved-data key of the permanence flag; it is stripped from client updates. */
+    public static final String TAG_PERMANENT = "Permanent";
 
     private boolean permanent = false;
     @Nullable private ServerPlayer pendingCleanupActor;
     private boolean pendingCleanupUsesAutomation;
 
     /**
-     * Creates an empty, temporary Storage Stack block entity.
+     * Creates the block entity for a Storage Stack block, with {@link #SLOTS} empty slots and
+     * temporary.
      *
      * @param pos the block's position
      * @param state the block's state
@@ -52,7 +56,7 @@ public class StorageStackBE extends StackBlockEntity {
      * disabled. The per-item deny list applies to player deposits only.
      *
      * @param stack the stack to test
-     * @return {@code true} if the item may be stored in a Storage Stack
+     * @return whether {@code stack} is nonempty and from an enabled mod
      */
     public static boolean isValidStorageItem(ItemStack stack) {
         if (stack.isEmpty()) {
@@ -70,15 +74,29 @@ public class StorageStackBE extends StackBlockEntity {
     }
 
     /**
+     * Drops this block's contents. When a player broke the block, the settles the gap schedules on
+     * the piles above and below are noted as that player's cleanup; see {@link
+     * StoragePile#noteBreakerAround}.
+     */
+    @Override
+    protected void dropContentsOnRemoval(ServerLevel serverLevel, BlockPos pos) {
+        super.dropContentsOnRemoval(serverLevel, pos);
+        ServerPlayer breaker = takeBreakingPlayer();
+        if (breaker != null) {
+            StoragePile.noteBreakerAround(serverLevel, pos, breaker);
+        }
+    }
+
+    /**
      * The pile this block belongs to, or null on the client.
      *
-     * <p>Resolved once a tick and held. A machine reading this block's item handler resolves the
+     * <p>Resolved once a tick and held. A machine reading this block's automation view resolves the
      * pile once per slot it walks, which is hundreds of times a tick for one attached storage
      * network, and the run cannot change between two of those reads without passing through the
      * block's own place or remove hook. Those hooks drop the cache; the tick it was taken on is
      * what drops it for anything that edits the world without them.
      *
-     * @return the pile, or {@code null} on the client
+     * @return the pile containing this block, or {@code null} on the client
      */
     @Nullable
     public StoragePile pile() {
@@ -96,9 +114,9 @@ public class StorageStackBE extends StackBlockEntity {
     }
 
     /**
-     * The block's layout rotation, which orients the cell grid.
+     * The layout rotation of the grid, read from the block state's horizontal facing.
      *
-     * @return the rotation in quarter turns
+     * @return the rotation in quarter turns, in {@code [0, 4)}
      */
     public int getRotation() {
         return blockRotation();
@@ -107,10 +125,18 @@ public class StorageStackBE extends StackBlockEntity {
     /**
      * Sets the outer block's rendered layout rotation modulo four.
      *
-     * @param rotation the new layout rotation in quarter turns
+     * @param rotation the new layout rotation in quarter turns; changes nothing off a server level
      */
     public void setRotation(int rotation) {
-        setBlockRotation(rotation);
+        if (level instanceof ServerLevel) {
+            level.setBlock(
+                    getBlockPos(),
+                    getBlockState()
+                            .setValue(
+                                    StackBlock.HORIZONTAL_FACING,
+                                    QuarterTurns.toDirection(rotation)),
+                    Block.UPDATE_ALL);
+        }
     }
 
     /**
@@ -131,10 +157,9 @@ public class StorageStackBE extends StackBlockEntity {
     }
 
     /** Gives a block that has just joined a pile the pile's presentation and mode. */
-    void adoptPileState(boolean permanent, int rotation) {
+    void adoptPileState(boolean permanent) {
         this.permanent = permanent;
         setChanged();
-        setBlockRotation(rotation);
     }
 
     /**
@@ -189,10 +214,10 @@ public class StorageStackBE extends StackBlockEntity {
      * Deposits into the pile this block belongs to, filling from its base upward and growing the
      * column if it must. Which block of the pile the items were offered to makes no difference.
      *
-     * @param fromHand the stack to deposit from; it shrinks by the amount taken
+     * @param fromHand the stack to deposit from; shrunk by what moved
      * @param placer the player responsible for any block this deposit creates, or null for
      *     automation. See {@link StoragePile#deposit}.
-     * @return how many items were deposited; 0 on the client
+     * @return how many items moved; 0 when no pile resolves, as on the client
      */
     public int deposit(ItemStack fromHand, @Nullable ServerPlayer placer) {
         StoragePile pile = pile();
@@ -206,11 +231,11 @@ public class StorageStackBE extends StackBlockEntity {
      *
      * @param index the local slot to take from
      * @param maxCount the most items to take
-     * @param playerHand the stack the receiving hand holds; nothing is taken unless the slot's item
-     *     can join it
-     * @param actor the player responsible for cleanup, or {@code null} for automation
-     * @return the items taken, or an empty stack when the slot is empty or the hand cannot take
-     *     them
+     * @param playerHand the stack in the receiving hand, which must be able to hold the slot's
+     *     item; not modified
+     * @param actor the player responsible for the settle's cleanup, or {@code null} for automation
+     * @return the items taken, or an empty stack when the slot is empty or the hand cannot hold its
+     *     item
      */
     public ItemStack extractAt(
             int index, int maxCount, ItemStack playerHand, @Nullable ServerPlayer actor) {
@@ -225,7 +250,7 @@ public class StorageStackBE extends StackBlockEntity {
 
         int toTake = Math.min(maxCount, inSlot.getCount());
         ItemStack taken = inSlot.copyWithCount(toTake);
-        items.extractItem(index, toTake, false);
+        items.extractItem(index, toTake);
 
         StoragePile pile = pile();
         if (pile != null) {
@@ -257,7 +282,7 @@ public class StorageStackBE extends StackBlockEntity {
 
     @Override
     protected void loadStackData(CompoundTag tag, HolderLookup.Provider registries) {
-        if (tag.contains(TAG_PERMANENT)) permanent = tag.getBoolean(TAG_PERMANENT);
+        permanent = tag.getBoolean(TAG_PERMANENT);
     }
 
     @Override

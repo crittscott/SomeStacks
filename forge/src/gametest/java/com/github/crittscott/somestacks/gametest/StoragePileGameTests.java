@@ -169,4 +169,25 @@ public final class StoragePileGameTests {
     public static void comparatorContributionLoadsAndTracksMutations(GameTestHelper helper) {
         StoragePileChecks.comparatorContributionLoadsAndTracksMutations(helper);
     }
+
+    /**
+     * See {@link StoragePileChecks#storageCapAppliesToPlayersAutomationAndSettlement}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = GameTestSupport.TEMPLATE)
+    public static void storageCapAppliesToPlayersAutomationAndSettlement(GameTestHelper helper) {
+        StoragePileChecks.storageCapAppliesToPlayersAutomationAndSettlement(
+                helper, GameTestSupport::automation);
+    }
+
+    /**
+     * See {@link StoragePileChecks#storageDiskMigrationPreservesOverCapContents}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = GameTestSupport.TEMPLATE)
+    public static void storageDiskMigrationPreservesOverCapContents(GameTestHelper helper) {
+        StoragePileChecks.storageDiskMigrationPreservesOverCapContents(helper);
+    }
 }

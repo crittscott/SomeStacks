@@ -1,6 +1,6 @@
 package com.github.crittscott.somestacks.gametest;
 
-import com.github.crittscott.somestacks.SomeStacksNeoForge;
+import com.github.crittscott.somestacks.SomeStacksCommon;
 
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -12,7 +12,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * on the one below it, visual columns lining up across differently rotated blocks, and extraction
  * shifting a column down while carrying each item's rotation with it.
  */
-@GameTestHolder(SomeStacksNeoForge.MODID)
+@GameTestHolder(SomeStacksCommon.MODID)
 @PrefixGameTestTemplate(false)
 public final class SinglesColumnGameTests {
     private SinglesColumnGameTests() {}

@@ -156,7 +156,7 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>server</code> - the running server whose players receive the packet</dd>
-<dd><code>packet</code> - the config packet to send</dd>
+<dd><code>packet</code> - the config snapshot to send</dd>
 </dl>
 </section>
 </li>
@@ -180,7 +180,7 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>namespace</code> - the mod id to look up</dd>
 <dt>Returns:</dt>
-<dd>the mod's version string, or "unknown" when no such mod is loaded</dd>
+<dd>the mod's version string, or <code>"unknown"</code> when no such mod is loaded</dd>
 </dl>
 </section>
 </li>
@@ -192,8 +192,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Sends one config packet to one player on the loader's play channel.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>player</code> - the player to receive the packet</dd>
-<dd><code>packet</code> - the config packet to send</dd>
+<dd><code>player</code> - the connected player to receive the packet</dd>
+<dd><code>packet</code> - the config snapshot to send</dd>
 </dl>
 </section>
 </li>

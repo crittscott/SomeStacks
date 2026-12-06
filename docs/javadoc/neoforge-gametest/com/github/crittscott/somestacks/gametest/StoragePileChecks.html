@@ -170,6 +170,19 @@ loadScripts(document, 'script');</script>
  own stack, leaving the stacks it read from untouched.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storageCapAppliesToPlayersAutomationAndSettlement(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">storageCapAppliesToPlayersAutomationAndSettlement</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity,<wbr><a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">To reproduce in-game: use an item with max_stack_size=99, fill Storage by hand and through
+ automation, then let it settle.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storageDiskMigrationPreservesOverCapContents(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageDiskMigrationPreservesOverCapContents</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">To reproduce in-game: load a world saved by the released Some Stacks for Minecraft 1.21.1
+ whose Storage block holds stacks above 64.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storedLightIsPerOccupiedSlotAndCapped(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storedLightIsPerOccupiedSlotAndCapped</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">A Storage Stack glows a quarter of each stored block's light per occupied slot, rounded down
@@ -219,7 +232,7 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
-<dd><code>playerFactory</code> - puts its argument in a fake player's main hand and returns that player</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
 </dl>
 </section>
 </li>
@@ -278,7 +291,7 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
-<dd><code>playerFactory</code> - puts its argument in a fake player's main hand and returns that player</dd>
+<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
 </dl>
 </section>
 </li>
@@ -360,6 +373,35 @@ loadScripts(document, 'script');</script>
 <div class="block">To reproduce in-game: fill a Storage pile with mixed stack limits, save and reopen the world,
  then extract an item. Comparators match the contents immediately after loading and again
  after extraction, before the deferred settlement runs.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="storageCapAppliesToPlayersAutomationAndSettlement(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)">
+<h3>storageCapAppliesToPlayersAutomationAndSettlement</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">storageCapAppliesToPlayersAutomationAndSettlement</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity,<wbr><a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</span></div>
+<div class="block">To reproduce in-game: use an item with max_stack_size=99, fill Storage by hand and through
+ automation, then let it settle. Every slot holds at most 64 and a fully filled pile gives
+ comparator strength 15. An item with a smaller maximum still uses that smaller capacity.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>automation</code> - wraps a stack block entity in this loader's automation access</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="storageDiskMigrationPreservesOverCapContents(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>storageDiskMigrationPreservesOverCapContents</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">storageDiskMigrationPreservesOverCapContents</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">To reproduce in-game: load a world saved by the released Some Stacks for Minecraft 1.21.1
+ whose Storage block holds stacks above 64. Spare cubes take the excess. When every cube is
+ occupied, excess remains saved in SetAside and returns after freeing its original cube and
+ loading the block again.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>

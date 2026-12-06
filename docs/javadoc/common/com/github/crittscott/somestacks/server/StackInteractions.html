@@ -127,7 +127,7 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Handles a loader-native server right-click against a non-stack block when the selected stack
  belongs in the adjacent position: deposits into a Singles or Bar stack there, otherwise
- places the selected type.</div>
+ places the selected type where vanilla would place a block for this click.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#handleExistingStack(net.minecraft.server.level.ServerPlayer,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult,com.github.crittscott.somestacks.util.BlockType)" class="member-name-link">handleExistingStack</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
@@ -170,9 +170,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Claims the player's next rotation sound: true at most once per <code>ROTATION_SOUND_INTERVAL_TICKS</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>player</code> - the rotating player</dd>
+<dd><code>player</code> - the player whose rotation would play the sound</dd>
 <dt>Returns:</dt>
-<dd>whether the caller should play the rotation sound now</dd>
+<dd>true when the sound may play now, which records this tick as the player's last
+     rotation sound; false while the interval since the last one has not elapsed</dd>
 </dl>
 </section>
 </li>
@@ -183,7 +184,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Forgets a player's rotation sound pacing when that player disconnects.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>playerId</code> - the disconnecting player's UUID</dd>
+<dd><code>playerId</code> - the UUID of the player who disconnected</dd>
 </dl>
 </section>
 </li>
@@ -197,18 +198,19 @@ loadScripts(document, 'script');</script>
  boolean&nbsp;itemAllowed)</span></div>
 <div class="block">Handles a loader-native server right-click against a non-stack block when the selected stack
  belongs in the adjacent position: deposits into a Singles or Bar stack there, otherwise
- places the selected type. <code>blockAllowed</code> and <code>itemAllowed</code> carry earlier
- listeners' verdicts; either false refuses. Returns true when the click is consumed, including
- a deposit the destination's own interaction checks refused.</div>
+ places the selected type where vanilla would place a block for this click. <code>
+ blockAllowed</code> and <code>itemAllowed</code> carry earlier listeners' verdicts; either false
+ refuses. Returns true when the click is consumed, including a deposit the destination's own
+ interaction checks refused.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>player</code> - the clicking player</dd>
-<dd><code>hand</code> - the hand the click came from; only the main hand is handled</dd>
-<dd><code>hit</code> - the hit on the clicked non-stack block</dd>
-<dd><code>blockAllowed</code> - whether earlier listeners allow using the clicked block</dd>
-<dd><code>itemAllowed</code> - whether earlier listeners allow using the held item</dd>
+<dd><code>hand</code> - the hand the click used; only the main hand is handled</dd>
+<dd><code>hit</code> - the clicked block, face, and location</dd>
+<dd><code>blockAllowed</code> - whether earlier listeners allowed using the clicked block</dd>
+<dd><code>itemAllowed</code> - whether earlier listeners allowed using the held item</dd>
 <dt>Returns:</dt>
-<dd>whether the click is consumed</dd>
+<dd>true when the click is consumed; false when it is left to vanilla</dd>
 </dl>
 </section>
 </li>
@@ -224,11 +226,12 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>player</code> - the clicking player</dd>
-<dd><code>hand</code> - the hand the click came from; only the main hand is handled</dd>
-<dd><code>hit</code> - the hit on the stack block</dd>
-<dd><code>clickedType</code> - the clicked block's stack type</dd>
+<dd><code>hand</code> - the hand the click used; only the main hand is handled</dd>
+<dd><code>hit</code> - the clicked stack block, face, and location</dd>
+<dd><code>clickedType</code> - the type of the clicked stack block</dd>
 <dt>Returns:</dt>
-<dd>whether the click is a recognized gesture</dd>
+<dd>true when the click is a recognized gesture and is consumed; false when it is left to
+     vanilla</dd>
 </dl>
 </section>
 </li>
@@ -240,18 +243,20 @@ loadScripts(document, 'script');</script>
  net.minecraft.world.phys.BlockHitResult&nbsp;hit,
  boolean&nbsp;blockAllowed,
  boolean&nbsp;itemAllowed)</span></div>
-<div class="block">Handles the sneaking torch gestures before vanilla bypasses the block's use methods. <code>
- blockAllowed</code> and <code>itemAllowed</code> carry earlier listeners' verdicts; either false
- refuses. Returns true when a rotation gesture was recognized and the click is consumed.</div>
+<div class="block">Handles the sneaking torch gestures before vanilla bypasses the block's use methods. Loader
+ callbacks call this only after earlier listeners have allowed both block and item use; <code>
+ blockAllowed</code> and <code>itemAllowed</code> carry those verdicts. Returns true when a rotation
+ gesture was recognized and the click is consumed.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>player</code> - the clicking player</dd>
-<dd><code>hand</code> - the hand the click came from; only the main hand is handled</dd>
-<dd><code>hit</code> - the hit on the clicked block</dd>
-<dd><code>blockAllowed</code> - whether earlier listeners allow using the clicked block</dd>
-<dd><code>itemAllowed</code> - whether earlier listeners allow using the held item</dd>
+<dd><code>hand</code> - the hand the click used; only the main hand is handled</dd>
+<dd><code>hit</code> - the clicked block, face, and location</dd>
+<dd><code>blockAllowed</code> - whether earlier listeners allowed using the clicked block</dd>
+<dd><code>itemAllowed</code> - whether earlier listeners allowed using the held item</dd>
 <dt>Returns:</dt>
-<dd>whether the click is a consumed rotation gesture</dd>
+<dd>true when a rotation gesture was recognized and the click is consumed; false when it
+     is left to vanilla</dd>
 </dl>
 </section>
 </li>

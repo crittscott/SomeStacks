@@ -315,7 +315,7 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>config</code> - the override to check</dd>
 <dt>Returns:</dt>
-<dd>a copy with an out-of-range scale or offset set to null</dd>
+<dd>a copy of <code>config</code> with any out-of-range scale or offset set to null</dd>
 </dl>
 </section>
 </li>
@@ -327,8 +327,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Parses every entry, logging malformed entries and fields with the source and item key.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>root</code> - the document's top-level JSON object</dd>
-<dd><code>sourceName</code> - names the document's source in log messages</dd>
+<dd><code>root</code> - the document's JSON object, keyed by item id</dd>
+<dd><code>sourceName</code> - the name of the document's source, used in log messages</dd>
 <dt>Returns:</dt>
 <dd>the usable entries and the malformed ones</dd>
 </dl>
@@ -341,9 +341,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Serializes entries sorted by item id for stable files.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>map</code> - the overrides by item id; each is sanitized before encoding</dd>
+<dd><code>map</code> - the entries to write, by item id</dd>
 <dt>Returns:</dt>
-<dd>a JSON object keyed by item id</dd>
+<dd>a JSON object holding each sanitized entry under its item id</dd>
 </dl>
 </section>
 </li>

@@ -8,15 +8,18 @@ import java.util.List;
 /**
  * Immutable three-axis render offset, expressed in cell widths.
  *
- * @param x offset along the x axis, in cell widths
- * @param y offset along the y axis, in cell widths
- * @param z offset along the z axis, in cell widths
+ * @param x the offset along X, in cell widths
+ * @param y the offset along Y, in cell widths
+ * @param z the offset along Z, in cell widths
  */
 public record RenderOffset(float x, float y, float z) {
     /** No offset. */
     public static final RenderOffset ZERO = new RenderOffset(0.0f, 0.0f, 0.0f);
 
-    /** Codec for a list of exactly three components, each within the offset bounds. */
+    /**
+     * Codec of an offset as a three-element number list, each element within the override file's
+     * offset bounds.
+     */
     public static final Codec<RenderOffset> CODEC =
             Codec.floatRange(OverrideJsonCodec.MIN_OFFSET, OverrideJsonCodec.MAX_OFFSET)
                     .listOf()
@@ -36,7 +39,7 @@ public record RenderOffset(float x, float y, float z) {
     /**
      * Whether every component is finite and within the inclusive offset bounds.
      *
-     * @return true when this offset is valid in the file format
+     * @return true when the offset may be written to an override file
      */
     public boolean isValid() {
         return OverrideJsonCodec.inRange(

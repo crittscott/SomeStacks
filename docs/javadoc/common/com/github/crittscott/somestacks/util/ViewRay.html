@@ -92,8 +92,8 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <dl class="notes">
 <dt>Record Components:</dt>
-<dd><code><span id="param-eye">eye</span></code> - the start of the segment, the player's eye position</dd>
-<dd><code><span id="param-end">end</span></code> - the far end of the segment</dd>
+<dd><code><span id="param-eye">eye</span></code> - the start of the segment, at the player's eye position</dd>
+<dd><code><span id="param-end">end</span></code> - the far end of the segment, past the player's block reach</dd>
 </dl>
 <hr>
 <div class="type-signature"><span class="modifiers">public record </span><span class="element-name type-name-label">ViewRay</span>(net.minecraft.world.phys.Vec3&nbsp;eye, net.minecraft.world.phys.Vec3&nbsp;end)
@@ -106,7 +106,7 @@ loadScripts(document, 'script');</script>
  attribute rather than a fixed distance, so a player whose reach has been raised finds the cells
  of the block they are looking at.
 
- <p><a href="ViewRays.html" title="class in com.github.crittscott.somestacks.util"><code>ViewRays</code></a> defines the segment's length and reach allowance.</div>
+ <p><a href="#of(net.minecraft.world.entity.player.Player)"><code>of(net.minecraft.world.entity.player.Player)</code></a> defines the segment's length and reach allowance.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -131,7 +131,7 @@ loadScripts(document, 'script');</script>
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
 <div id="method-summary-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab1" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab1', 3)" class="table-tab">Static Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button></div>
 <div id="method-summary-table.tabpanel" role="tabpanel">
 <div class="summary-table three-column-summary" aria-labelledby="method-summary-table-tab0">
 <div class="table-header col-first">Modifier and Type</div>
@@ -169,6 +169,17 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntFunction.html" title="class or interface in java.util.function" class="external-link">IntFunction</a>&lt;net.minecraft.world.phys.AABB&gt;&nbsp;boxAt)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Nearest occupied hit; equal distances retain ascending slot order.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#of(net.minecraft.world.entity.player.Player)" class="member-name-link">of</a><wbr>(net.minecraft.world.entity.player.Player&nbsp;player)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Builds a reach-length ray along the player's look direction.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#through(net.minecraft.world.entity.player.Player,net.minecraft.world.phys.Vec3)" class="member-name-link">through</a><wbr>(net.minecraft.world.entity.player.Player&nbsp;player,
+ net.minecraft.world.phys.Vec3&nbsp;hitLocation)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Builds a reach-length ray through the exact point carried by a vanilla block interaction.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
@@ -214,6 +225,35 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
+<section class="detail" id="of(net.minecraft.world.entity.player.Player)">
+<h3>of</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a></span>&nbsp;<span class="element-name">of</span><wbr><span class="parameters">(net.minecraft.world.entity.player.Player&nbsp;player)</span></div>
+<div class="block">Builds a reach-length ray along the player's look direction.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player whose eye position, look direction, and reach are used</dd>
+<dt>Returns:</dt>
+<dd>the ray</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="through(net.minecraft.world.entity.player.Player,net.minecraft.world.phys.Vec3)">
+<h3>through</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a></span>&nbsp;<span class="element-name">through</span><wbr><span class="parameters">(net.minecraft.world.entity.player.Player&nbsp;player,
+ net.minecraft.world.phys.Vec3&nbsp;hitLocation)</span></div>
+<div class="block">Builds a reach-length ray through the exact point carried by a vanilla block interaction.
+ When that point is at the eye, the player's look direction is used instead.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player whose eye position and reach are used</dd>
+<dd><code>hitLocation</code> - the world-space point the interaction hit</dd>
+<dt>Returns:</dt>
+<dd>the ray</dd>
+</dl>
+</section>
+</li>
+<li>
 <section class="detail" id="nearestOccupied(com.github.crittscott.somestacks.util.SlotAccess,java.util.function.IntFunction)">
 <h3>nearestOccupied</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">nearestOccupied</span><wbr><span class="parameters">(<a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;slots,
@@ -221,10 +261,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Nearest occupied hit; equal distances retain ascending slot order.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>slots</code> - the slots to test; only occupied slots are candidates</dd>
-<dd><code>boxAt</code> - the world-space box of each slot index</dd>
+<dd><code>slots</code> - the block's slots, read for occupancy</dd>
+<dd><code>boxAt</code> - maps a slot index to its world-space box</dd>
 <dt>Returns:</dt>
-<dd>the slot whose box the segment enters nearest the eye, or -1 when it hits none</dd>
+<dd>the nearest occupied slot the ray hits, or -1 when it hits none</dd>
 </dl>
 </section>
 </li>
@@ -238,12 +278,12 @@ loadScripts(document, 'script');</script>
 <div class="block">Last empty hit before the first occupied hit; null slots describe a prospective block.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>count</code> - the number of slots to test, indexed from 0</dd>
-<dd><code>slots</code> - the slots' contents, or null to treat every slot as empty</dd>
-<dd><code>boxAt</code> - the world-space box of each slot index</dd>
+<dd><code>count</code> - the number of slots to test</dd>
+<dd><code>slots</code> - the block's slots, read for occupancy, or null to treat every slot as empty</dd>
+<dd><code>boxAt</code> - maps a slot index to its world-space box</dd>
 <dt>Returns:</dt>
-<dd>the farthest empty slot the segment enters before any occupied one, or -1 when no
-     empty slot comes first</dd>
+<dd>the last empty slot the ray hits before the nearest occupied one, or -1 when it hits
+     no empty slot first</dd>
 </dl>
 </section>
 </li>

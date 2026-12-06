@@ -3,8 +3,6 @@ package com.github.crittscott.somestacks;
 import com.github.crittscott.somestacks.ServerConfig.Section;
 import com.github.crittscott.somestacks.ServerConfig.Setting;
 import com.github.crittscott.somestacks.ServerConfig.Settings;
-import com.github.crittscott.somestacks.network.ConfigSyncNetwork;
-import com.github.crittscott.somestacks.network.ConfigSyncPkt;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.common.ForgeConfigSpec;
@@ -18,27 +16,21 @@ import java.util.Map;
 
 import javax.annotation.Nullable;
 
-/** Loader-managed server configuration exposed as one immutable common policy snapshot. */
+/**
+ * Loader-managed server configuration exposed as one immutable common policy snapshot. The spec is
+ * built from {@link ServerConfig}'s declaration of sections and settings.
+ */
 public final class ForgeServerConfig implements ServerConfig.Backend {
-    /** The single server-config backend, registered with Forge by the mod constructor. */
+    /** The one backend, whose {@link #spec} the mod registers as its server config. */
     public static final ForgeServerConfig INSTANCE = new ForgeServerConfig();
 
-    // Set by the loader's Loading event for this spec, which precedes every path() read.
-    @SuppressWarnings("NullAway.Init")
-    private ModConfig loadedConfig;
-
+    @Nullable private ModConfig loadedConfig;
     @Nullable private volatile MinecraftServer runningServer;
 
     /**
-     * The file the loader loaded this spec from.
-     *
-     * @return the full path of the loaded server config file
+     * The server config spec, holding every {@link ServerConfig} setting under its section with the
+     * shared defaults and comments.
      */
-    public Path path() {
-        return loadedConfig.getFullPath();
-    }
-
-    /** The Forge config spec declaring every shared server setting, by section. */
     public final ForgeConfigSpec spec;
 
     private final Map<Setting, ForgeConfigSpec.ConfigValue<?>> values =
@@ -75,66 +67,62 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
         };
     }
 
-    /**
-     * Mod-bus listener for the loader loading this spec's file. Records the loaded config and,
-     * while a server is running with this backend installed, reapplies the policy and resyncs
-     * clients on the server thread.
-     *
-     * @param event the loading event; ignored unless it is for this backend's spec
-     */
-    // The loader's event carries the very spec instance this backend built and registered.
-    @SuppressWarnings("ReferenceEquality")
-    public void onLoading(ModConfigEvent.Loading event) {
-        if (event.getConfig().getSpec() == spec) {
-            loadedConfig = event.getConfig();
-            if (ServerConfig.backend() != this) return;
-            reloadRunningServer();
-        }
-    }
-
-    /**
-     * Mod-bus listener for an edit to this spec's file. Records the reloaded config and, while a
-     * server is running with this backend installed, reapplies the policy and resyncs clients on
-     * the server thread.
-     *
-     * @param event the reloading event; ignored unless it is for this backend's spec
-     */
-    // The loader's event carries the very spec instance this backend built and registered.
-    @SuppressWarnings("ReferenceEquality")
-    public void onReloading(ModConfigEvent.Reloading event) {
-        if (event.getConfig().getSpec() == spec) {
-            loadedConfig = event.getConfig();
-            if (ServerConfig.backend() != this) return;
-            reloadRunningServer();
-        }
-    }
-
     @Override
     public ServerConfig.Settings loadFor(MinecraftServer server) {
         runningServer = server;
         return reload();
     }
 
-    /**
-     * Forgets the running server on server stop, so a later file event does not reload or resync a
-     * stopped server.
-     */
-    public void stop() {
-        runningServer = null;
+    private void onConfigChanged(ModConfig config) {
+        // A config event belongs to this backend only when it carries this very spec object.
+        @SuppressWarnings("ReferenceEquality")
+        boolean ownSpec = config.getSpec() == spec;
+        if (!ownSpec) return;
+        loadedConfig = config;
+        if (ServerConfig.backend() != this) return;
+        MinecraftServer server = runningServer;
+        if (server != null) {
+            server.execute(() -> {
+                // The live server captured here must still be the running one; identity is the
+                // meaning.
+                @SuppressWarnings("ReferenceEquality")
+                boolean stillRunning = runningServer == server;
+                if (stillRunning) SomeStacksServer.reloadPolicy(server);
+            });
+        }
     }
 
-    // The live server captured at queue time must still be the running one; identity is the
-    // meaning.
-    @SuppressWarnings("ReferenceEquality")
-    private void reloadRunningServer() {
-        MinecraftServer server = runningServer;
-        if (server != null)
-            server.execute(() -> {
-                if (runningServer != server) return;
-                ServerConfig.reload();
-                ConfigSyncPkt.rebuildCurrent();
-                ConfigSyncNetwork.syncAllPlayers(server);
-            });
+    /**
+     * Mod-bus listener for the loader loading this spec's file. Records the loaded config and,
+     * while a server is running with this backend installed, reapplies the policy and resyncs
+     * clients on the server thread. A load of another spec's file is ignored.
+     *
+     * @param event the loading event, carrying the loaded config
+     */
+    public void onLoading(ModConfigEvent.Loading event) {
+        onConfigChanged(event.getConfig());
+    }
+
+    /**
+     * Mod-bus listener for an edit to this spec's file. Records the reloaded config and, while a
+     * server is running with this backend installed, reapplies the policy and resyncs clients on
+     * the server thread. A reload of another spec's file is ignored.
+     *
+     * @param event the reloading event, carrying the reloaded config
+     */
+    public void onReloading(ModConfigEvent.Reloading event) {
+        onConfigChanged(event.getConfig());
+    }
+
+    /**
+     * The file the loader loaded this spec's server config from.
+     *
+     * @return the full path of that file
+     */
+    // Read only after the loader's Loading event recorded this spec's loaded server config file.
+    @SuppressWarnings("NullAway")
+    public Path path() {
+        return loadedConfig.getFullPath();
     }
 
     /** Reads the values published by the loader's load/reload lifecycle. */
@@ -146,13 +134,21 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
     }
 
     // The constructor defines a value for every setting, since every setting belongs to a section.
-    @SuppressWarnings({"unchecked", "NullAway"})
     @Override
+    @SuppressWarnings({"unchecked", "NullAway"})
     public boolean save(ServerConfig.Settings settings) {
         for (Setting setting : Setting.values()) {
             ((ForgeConfigSpec.ConfigValue<Object>) values.get(setting)).set(setting.get(settings));
         }
         spec.save();
         return true;
+    }
+
+    /**
+     * Forgets the running server on server stop, so a later file event does not reload or resync a
+     * stopped server.
+     */
+    public void stop() {
+        runningServer = null;
     }
 }

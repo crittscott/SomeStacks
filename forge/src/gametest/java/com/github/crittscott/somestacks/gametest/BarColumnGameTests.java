@@ -201,4 +201,14 @@ public final class BarColumnGameTests {
     public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
         BarColumnChecks.comparatorFollowsAColumnLosingABlock(helper);
     }
+
+    /**
+     * See {@link BarColumnChecks#contentsDropWithBlockDropsDisabled}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = GameTestSupport.TEMPLATE)
+    public static void contentsDropWithBlockDropsDisabled(GameTestHelper helper) {
+        BarColumnChecks.contentsDropWithBlockDropsDisabled(helper);
+    }
 }

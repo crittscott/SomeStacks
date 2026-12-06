@@ -2,19 +2,17 @@ package com.github.crittscott.somestacks.server;
 
 import com.github.crittscott.somestacks.PlatformServices;
 import com.github.crittscott.somestacks.block.StackBlockEntity;
-import com.github.crittscott.somestacks.util.ViewRays;
+import com.github.crittscott.somestacks.util.ViewRay;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
@@ -26,72 +24,81 @@ import javax.annotation.Nullable;
  * EditAuthority}.
  */
 public final class WorldEdits {
-    private static final ThreadLocal<Boolean> consultingAdjacent =
-            ThreadLocal.withInitial(() -> false);
+    // Consultation suppresses recursive gesture dispatch. The loader's placing guard protects
+    // snapshot capture; RunEdit separately protects transaction commits and structural mutation.
+    private static boolean consultingAdjacent;
 
     private WorldEdits() {}
 
     /**
      * Vanilla's own gate on a block interaction: world border and spawn protection.
      *
-     * @param sp the player interacting
-     * @param pos the position interacted with
-     * @return true when vanilla forbids the player to interact at {@code pos}
+     * @param sp the player interacting with the block
+     * @param pos the block's position
+     * @return true when the world border or spawn protection forbids the interaction
      */
     public static boolean isProtected(ServerPlayer sp, BlockPos pos) {
         return !sp.serverLevel().mayInteract(sp, pos);
     }
 
+    /** Resolves player-attributed edits or the level's automation identity in one place. */
+    private static ServerPlayer actor(ServerLevel level, @Nullable ServerPlayer actor) {
+        return actor != null ? actor : automationActor(level);
+    }
+
     /**
      * The one gate on putting a block at {@code pos}, without side effects: build height,
-     * replaceability, vanilla's item-placement check ({@link Player#mayUseItemAt}) for the actor's
-     * main-hand item against the block at {@code pos.relative(placedAgainst)}, world border and
-     * spawn protection, and the loader's protection queries. {@link #placeChecked} applies it to
-     * every placement; player placement and growth simulation ask it first, so they refuse before
-     * promising anything. A null actor uses the level's automation identity.
+     * replaceability, vanilla's item-placement check ({@link ServerPlayer#mayUseItemAt}) for the
+     * actor's main-hand item against the block at {@code pos.relative(placedAgainst)}, world border
+     * and spawn protection, and the loader's protection queries. {@link #placeChecked} applies it
+     * to every placement; player placement and growth simulation ask it first, so they refuse
+     * before promising anything. A null actor uses the level's automation identity.
      *
-     * <p>The item-placement check rather than {@link Player#mayBuild} alone is what an Adventure
-     * mode player's {@code can_place_on} item answers to, so a player who may place a stack by
-     * gesture may also grow one by depositing that item. Automation holds nothing, so only its
-     * build ability counts. Spawn protection exempts operators, so the answer depends on the actor.
+     * <p>The item-placement check rather than {@code mayBuild} alone is what an Adventure mode
+     * player's {@code can_place_on} item answers to, so a player who may place a stack by gesture
+     * may also grow one by depositing that item. Automation holds nothing, so only its build
+     * ability counts. Spawn protection exempts operators, so the answer depends on the actor.
      *
-     * @param actor the player placing the block, or null for automation
+     * @param source the placing player, or null for the level's automation identity
      * @param level the level being edited
-     * @param pos the position the block would go
+     * @param pos the position the block would occupy
      * @param placedAgainst the direction from {@code pos} to the block the new one is placed
      *     against
-     * @return whether the placement passes the gate
+     * @return true when every part of the gate allows the placement
      */
     public static boolean mayPlace(
-            @Nullable ServerPlayer actor,
+            @Nullable ServerPlayer source,
             ServerLevel level,
             BlockPos pos,
             Direction placedAgainst) {
-        ServerPlayer editor = actor != null ? actor : automationActor(level);
+        ServerPlayer actor = actor(level, source);
         return !level.isOutsideBuildHeight(pos)
                 && level.getBlockState(pos).canBeReplaced()
-                && editor.mayUseItemAt(pos, placedAgainst.getOpposite(), editor.getMainHandItem())
-                && !isProtected(editor, pos)
-                && PlatformServices.editAuthority().mayPlace(editor, level, pos);
+                && actor.mayUseItemAt(pos, placedAgainst.getOpposite(), actor.getMainHandItem())
+                && !isProtected(actor, pos)
+                && PlatformServices.editAuthority().mayPlace(actor, level, pos);
     }
 
     /**
      * Consults destination protection without allowing the consultation to execute gestures.
      *
-     * @param player the clicking player
+     * @param player the player whose click would edit the destination
      * @param pos the destination stack's position
-     * @return whether vanilla and the loader's protection listeners allow using {@code pos}; false
-     *     when already consulting
+     * @return true when vanilla and the loader's protection let the player use the destination;
+     *     false during another consultation
      */
+    // PMD.UnusedAssignment: consultingAdjacent is read by the stack gesture listeners the
+    // consultation reaches while it runs, which PMD's flow analysis cannot see.
+    @SuppressWarnings("PMD.UnusedAssignment")
     public static boolean mayUseAdjacent(ServerPlayer player, BlockPos pos) {
         if (isConsultingAdjacent() || isProtected(player, pos)) {
             return false;
         }
-        consultingAdjacent.set(true);
+        consultingAdjacent = true;
         try {
             return PlatformServices.editAuthority().mayUseAdjacent(player, pos);
         } finally {
-            consultingAdjacent.remove();
+            consultingAdjacent = false;
         }
     }
 
@@ -100,23 +107,23 @@ public final class WorldEdits {
      * Every gesture entry point refuses while it is set, so a consulted listener cannot start a
      * gesture.
      *
-     * @return true while a consultation runs on this thread
+     * @return true while a consultation is running on this thread
      */
     public static boolean isConsultingAdjacent() {
-        return consultingAdjacent.get();
+        return consultingAdjacent;
     }
 
     /**
      * Destination hit used by loader protection listeners for a neighboring deposit.
      *
-     * @param player the depositing player, whose view ray is clipped against the destination
+     * @param player the player whose view ray is traced
      * @param pos the destination block's position
-     * @return where the player's view ray hits the destination's interaction shape, or a hit at its
-     *     center facing up when the ray misses it
+     * @return where the player's view ray meets the destination's interaction shape, or a hit on
+     *     the top face at the block's center when it misses
      */
     public static BlockHitResult adjacentHit(ServerPlayer player, BlockPos pos) {
         var level = player.serverLevel();
-        var ray = ViewRays.of(player);
+        var ray = ViewRay.of(player);
         BlockHitResult hit =
                 level.getBlockState(pos)
                         .getInteractionShape(level, pos)
@@ -129,8 +136,8 @@ public final class WorldEdits {
     /**
      * The actor automation-driven growth and removal are attributed to.
      *
-     * @param level the level the automation edits
-     * @return the loader's automation player for that level
+     * @param level the level being edited
+     * @return the loader's automation player for {@code level}
      */
     public static ServerPlayer automationActor(ServerLevel level) {
         return PlatformServices.editAuthority().automationActor(level);
@@ -139,10 +146,10 @@ public final class WorldEdits {
     /**
      * Vanilla's placement obstruction test for a block-local collision shape.
      *
-     * @param level the level to test in
-     * @param pos the block position the shape is placed at
-     * @param localShape the collision shape in block-local coordinates
-     * @return whether no entity obstructs the shape; always true for an empty shape
+     * @param level the level being edited
+     * @param pos the position the shape would occupy
+     * @param localShape the collision shape relative to {@code pos}
+     * @return true when the shape is empty or no entity obstructs it
      */
     public static boolean isUnobstructed(ServerLevel level, BlockPos pos, VoxelShape localShape) {
         return localShape.isEmpty()
@@ -150,83 +157,65 @@ public final class WorldEdits {
     }
 
     /**
-     * {@link #placeChecked(ServerPlayer, ServerLevel, BlockPos, BlockState, Direction, VoxelShape)}
-     * using {@code state}'s own collision shape.
+     * Places {@code state} at {@code pos} after {@link #mayPlace} and an obstruction test. Loader
+     * placement transactions defer publication until protection accepts the edit, restoring
+     * captured state and block-entity data on denial. {@code finalCollision} is the completed
+     * placement's collision shape, since a block-entity stack can start empty and acquire its real
+     * shape only with its first deposit. A null placer uses the level's automation identity.
      *
-     * @param placer the player placing the block
+     * @param source the placing player, or null for the level's automation identity
      * @param level the level being edited
-     * @param pos the position the block goes
+     * @param pos the position to place at
      * @param state the block state to place
      * @param placedAgainst the direction from {@code pos} to the block the new one is placed
      *     against
-     * @return whether the block was placed
+     * @param finalCollision the completed placement's collision shape, relative to {@code pos}
+     * @return true when the block was placed; false when the gate, an obstruction, or the loader
+     *     refused it
      */
     public static boolean placeChecked(
-            ServerPlayer placer,
-            ServerLevel level,
-            BlockPos pos,
-            BlockState state,
-            Direction placedAgainst) {
-        VoxelShape collision = state.getCollisionShape(level, pos, CollisionContext.empty());
-        return placeChecked(placer, level, pos, state, placedAgainst, collision);
-    }
-
-    /**
-     * Places {@code state} at {@code pos} after {@link #mayPlace} and an obstruction test. On Forge
-     * and NeoForge, the placement event's transaction defers publication until protection accepts
-     * the edit, restoring captured state and block-entity data on denial. {@code finalCollision} is
-     * the completed placement's collision shape, since a block-entity stack can start empty and
-     * acquire its real shape only with its first deposit. A null placer uses the level's automation
-     * identity.
-     *
-     * @param placer the player placing the block, or null for automation
-     * @param level the level being edited
-     * @param pos the position the block goes
-     * @param state the block state to place
-     * @param placedAgainst the direction from {@code pos} to the block the new one is placed
-     *     against
-     * @param finalCollision the completed placement's block-local collision shape
-     * @return whether the block was placed
-     */
-    public static boolean placeChecked(
-            @Nullable ServerPlayer placer,
+            @Nullable ServerPlayer source,
             ServerLevel level,
             BlockPos pos,
             BlockState state,
             Direction placedAgainst,
             VoxelShape finalCollision) {
-        ServerPlayer editor = placer != null ? placer : automationActor(level);
-        if (!mayPlace(editor, level, pos, placedAgainst)
+        ServerPlayer placer = actor(level, source);
+        if (!mayPlace(placer, level, pos, placedAgainst)
                 || !isUnobstructed(level, pos, finalCollision)) {
             return false;
         }
-        if (!PlatformServices.editAuthority().place(editor, level, pos, state, placedAgainst)) {
+        if (!PlatformServices.editAuthority().place(placer, level, pos, state, placedAgainst)) {
             return false;
         }
-        BlockState placedState = level.getBlockState(pos);
-        placedState
-                .getBlock()
-                .setPlacedBy(level, pos, placedState, editor, editor.getMainHandItem());
-        level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(editor, placedState));
+        completePlacement(placer, level, pos);
         return true;
     }
 
+    /** Finishes loader-accepted placement with the actor callback and one placement game event. */
+    private static void completePlacement(ServerPlayer placer, ServerLevel level, BlockPos pos) {
+        BlockState placedState = level.getBlockState(pos);
+        placedState
+                .getBlock()
+                .setPlacedBy(level, pos, placedState, placer, placer.getMainHandItem());
+        level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(placer, placedState));
+    }
+
     /**
-     * Removes a stack block on behalf of {@code actor}, preserving that identity through vanilla
-     * protection, loader-native removal events, and the emitted game event. A null actor uses the
-     * level's automation identity. Refuses a stack that still holds set-aside saved items.
+     * Removes a stack block on behalf of a player or automation, preserving that identity through
+     * vanilla protection, loader-native removal events, and the emitted game event.
      *
-     * @param actor the player removing the block, or null for automation
+     * @param source the removing player, or null for the level's automation identity
      * @param level the level being edited
      * @param pos the position of the block to remove
-     * @return whether the block was removed
+     * @return true when the block was removed; false when protection, a restriction, a loader veto,
+     *     or the level refused the removal
      */
     public static boolean removeChecked(
-            @Nullable ServerPlayer actor, ServerLevel level, BlockPos pos) {
-        if (actor == null) {
-            actor = automationActor(level);
-        }
-        if (isProtected(actor, pos)) {
+            @Nullable ServerPlayer source, ServerLevel level, BlockPos pos) {
+        ServerPlayer actor = actor(level, source);
+        if (isProtected(actor, pos)
+                || actor.blockActionRestricted(level, pos, actor.gameMode.getGameModeForPlayer())) {
             return false;
         }
         BlockState state = level.getBlockState(pos);

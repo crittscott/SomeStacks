@@ -39,7 +39,7 @@ loadScripts(document, 'script');</script>
 <ul>
 <li><a href="#nested-class-summary">Nested</a></li>
 <li><a href="#enum-constant-summary">Enum Constants</a></li>
-<li>Field</li>
+<li><a href="#field-summary">Field</a></li>
 <li><a href="#method-summary">Method</a></li>
 </ul>
 </li>
@@ -47,7 +47,7 @@ loadScripts(document, 'script');</script>
 <p>Detail:</p>
 <ul>
 <li><a href="#enum-constant-detail">Enum Constants</a></li>
-<li>Field</li>
+<li><a href="#field-detail">Field</a></li>
 <li><a href="#method-detail">Method</a></li>
 </ul>
 </li>
@@ -59,13 +59,13 @@ loadScripts(document, 'script');</script>
 <li>Summary:&nbsp;</li>
 <li><a href="#nested-class-summary">Nested</a>&nbsp;|&nbsp;</li>
 <li><a href="#enum-constant-summary">Enum Constants</a>&nbsp;|&nbsp;</li>
-<li>Field&nbsp;|&nbsp;</li>
+<li><a href="#field-summary">Field</a>&nbsp;|&nbsp;</li>
 <li><a href="#method-summary">Method</a></li>
 </ul>
 <ul class="sub-nav-list">
 <li>Detail:&nbsp;</li>
 <li><a href="#enum-constant-detail">Enum Constants</a>&nbsp;|&nbsp;</li>
-<li>Field&nbsp;|&nbsp;</li>
+<li><a href="#field-detail">Field</a>&nbsp;|&nbsp;</li>
 <li><a href="#method-detail">Method</a></li>
 </ul>
 </div>
@@ -99,8 +99,8 @@ loadScripts(document, 'script');</script>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Enum.html" title="class or interface in java.lang" class="external-link">Enum</a>&lt;<a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>&gt;</span></div>
 <div class="block">What the placement modifier does next, as cycled by the mode gesture: place one of the three
  stack types, or toggle a Storage pile's permanence. It is the client's selected mode and the
- server's record of it (<code>ServerGestureState</code>); <code>ClientGestures.syncState</code> sends it in
- a <code>GestureStatePkt</code> when it changes.
+ server's record of it (<code>ServerGestureState</code>); the client sends it in a <code>
+ GestureStatePkt</code> when it changes.
 
  <p>Toggle Permanent is a mode but not a stack type, so <a href="#toBlockType()"><code>toBlockType()</code></a> rejects it and
  <a href="#isBlockType()"><code>isBlockType()</code></a> is how callers ask first. The wire id and the cycle order are explicit, so
@@ -127,19 +127,36 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#BAR_STACK" class="member-name-link">BAR_STACK</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Places or fills Bar Stacks.</div>
+<div class="block">Place or deposit into Bar Stacks.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#SINGLES_STACK" class="member-name-link">SINGLES_STACK</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Places or fills Singles Stacks.</div>
+<div class="block">Place or deposit into Singles Stacks.</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#STORAGE_STACK" class="member-name-link">STORAGE_STACK</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Places or fills Storage Stacks.</div>
+<div class="block">Place or deposit into Storage Stacks.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#TOGGLE_PERMANENT" class="member-name-link">TOGGLE_PERMANENT</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Toggles a Storage pile's permanence.</div>
+<div class="block">Toggle whether a Storage pile keeps its empty blocks.</div>
+</div>
+</div>
+</section>
+</li>
+<!-- =========== FIELD SUMMARY =========== -->
+<li>
+<section class="field-summary" id="field-summary">
+<h2>Field Summary</h2>
+<div class="caption"><span>Fields</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Field</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static final net.minecraft.network.codec.StreamCodec<wbr>&lt;io.netty.buffer.ByteBuf,<wbr><a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>&gt;</code></div>
+<div class="col-second even-row-color"><code><a href="#STREAM_CODEC" class="member-name-link">STREAM_CODEC</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Encodes <a href="#id()"><code>id()</code></a>; decoding an id no mode has fails.</div>
 </div>
 </div>
 </section>
@@ -155,44 +172,39 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#byId(int)" class="member-name-link">byId</a><wbr>(int&nbsp;id)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The mode with wire id <code>id</code>, or null when no mode has it.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getTranslationKey()" class="member-name-link">getTranslationKey</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getTranslationKey()" class="member-name-link">getTranslationKey</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The translation key of this mode's display name.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#id()" class="member-name-link">id</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#id()" class="member-name-link">id</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The stable id this mode has in the gesture-state packet.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isBlockType()" class="member-name-link">isBlockType</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isBlockType()" class="member-name-link">isBlockType</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Whether this mode places a stack type, so that <a href="#toBlockType()"><code>toBlockType()</code></a> accepts it.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#next()" class="member-name-link">next</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#next()" class="member-name-link">next</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The mode after this one in the mode gesture's cycle.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toBlockType()" class="member-name-link">toBlockType</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toBlockType()" class="member-name-link">toBlockType</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The stack type this mode places.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#valueOf(java.lang.String)" class="member-name-link">valueOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#valueOf(java.lang.String)" class="member-name-link">valueOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns the enum constant of this class with the specified name.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>[]</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#values()" class="member-name-link">values</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>[]</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#values()" class="member-name-link">values</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns an array containing the constants of this enum class, in
 the order they are declared.</div>
 </div>
@@ -220,28 +232,43 @@ the order they are declared.</div>
 <section class="detail" id="BAR_STACK">
 <h3>BAR_STACK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></span>&nbsp;<span class="element-name">BAR_STACK</span></div>
-<div class="block">Places or fills Bar Stacks.</div>
+<div class="block">Place or deposit into Bar Stacks.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="SINGLES_STACK">
 <h3>SINGLES_STACK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></span>&nbsp;<span class="element-name">SINGLES_STACK</span></div>
-<div class="block">Places or fills Singles Stacks.</div>
+<div class="block">Place or deposit into Singles Stacks.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="STORAGE_STACK">
 <h3>STORAGE_STACK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></span>&nbsp;<span class="element-name">STORAGE_STACK</span></div>
-<div class="block">Places or fills Storage Stacks.</div>
+<div class="block">Place or deposit into Storage Stacks.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="TOGGLE_PERMANENT">
 <h3>TOGGLE_PERMANENT</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></span>&nbsp;<span class="element-name">TOGGLE_PERMANENT</span></div>
-<div class="block">Toggles a Storage pile's permanence.</div>
+<div class="block">Toggle whether a Storage pile keeps its empty blocks.</div>
+</section>
+</li>
+</ul>
+</section>
+</li>
+<!-- ============ FIELD DETAIL =========== -->
+<li>
+<section class="field-details" id="field-detail">
+<h2>Field Details</h2>
+<ul class="member-list">
+<li>
+<section class="detail" id="STREAM_CODEC">
+<h3>STREAM_CODEC</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.network.codec.StreamCodec&lt;io.netty.buffer.ByteBuf,<wbr><a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>&gt;</span>&nbsp;<span class="element-name">STREAM_CODEC</span></div>
+<div class="block">Encodes <a href="#id()"><code>id()</code></a>; decoding an id no mode has fails.</div>
 </section>
 </li>
 </ul>
@@ -280,20 +307,6 @@ not permitted.)</div>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if this enum class has no constant with the specified name</dd>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - if the argument is null</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="byId(int)">
-<h3>byId</h3>
-<div class="member-signature"><span class="annotations">@Nullable
-</span><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></span>&nbsp;<span class="element-name">byId</span><wbr><span class="parameters">(int&nbsp;id)</span></div>
-<div class="block">The mode with wire id <code>id</code>, or null when no mode has it.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>id</code> - the wire id</dd>
-<dt>Returns:</dt>
-<dd>the matching mode, or null</dd>
 </dl>
 </section>
 </li>
@@ -337,7 +350,7 @@ not permitted.)</div>
 <div class="block">The mode after this one in the mode gesture's cycle.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the next mode, wrapping to the first</dd>
+<dd>the next mode, wrapping from <a href="#TOGGLE_PERMANENT"><code>TOGGLE_PERMANENT</code></a> to <a href="#STORAGE_STACK"><code>STORAGE_STACK</code></a></dd>
 </dl>
 </section>
 </li>
@@ -350,7 +363,7 @@ not permitted.)</div>
 <dt>Returns:</dt>
 <dd>the matching block type</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - for <a href="#TOGGLE_PERMANENT"><code>TOGGLE_PERMANENT</code></a></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if this mode is <a href="#TOGGLE_PERMANENT"><code>TOGGLE_PERMANENT</code></a></dd>
 </dl>
 </section>
 </li>

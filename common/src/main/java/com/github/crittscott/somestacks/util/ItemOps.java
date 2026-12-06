@@ -29,8 +29,9 @@ public final class ItemOps {
      * components with room left. This keeps a player's hand from being swapped out mid-gesture.
      *
      * @param hand the stack currently in the hand
-     * @param offer the stack the extraction would give
-     * @return true when {@code offer} is nonempty and the hand can take at least part of it
+     * @param offer the stack an extraction would deliver
+     * @return true when {@code offer} is nonempty and the hand can take some of it; false for an
+     *     empty offer
      */
     public static boolean canTakeIntoHand(ItemStack hand, ItemStack offer) {
         if (offer.isEmpty()) return false;
@@ -43,9 +44,9 @@ public final class ItemOps {
      * Moves as much of {@code incoming} into {@code hand} as it will hold, growing the hand in
      * place. The caller shrinks the source by the amount reported.
      *
+     * @param hand the stack that grows; an empty stack receives nothing
+     * @param incoming the stack to take from, which this method does not modify
      * @return how many items moved, zero when the two do not stack
-     * @param hand the hand's stack, grown in place
-     * @param incoming the stack to merge from, left unchanged
      */
     public static int mergeIntoStack(ItemStack hand, ItemStack incoming) {
         if (hand.isEmpty() || incoming.isEmpty()) return 0;
@@ -56,10 +57,11 @@ public final class ItemOps {
     }
 
     /**
-     * Drops every nonempty handler slot at the block position without mutating the handler.
+     * Drops every nonempty handler slot at the block position. The slot stacks are passed to the
+     * drop as they are: slots are not replaced and no change notification is made.
      *
      * @param handler the slots whose contents are dropped
-     * @param level the level to drop the items in
+     * @param level the level to spawn the item entities in
      * @param pos the block position the items drop at
      */
     public static void dropAllItems(SlotAccess handler, Level level, BlockPos pos) {
@@ -77,7 +79,8 @@ public final class ItemOps {
      *
      * @param player the player receiving the stack
      * @param hand the hand the stack goes into
-     * @param taken the extracted stack; it may be placed in the hand or shrunk
+     * @param taken the extracted stack; it may be placed in the hand directly or shrunk by the
+     *     amount merged
      */
     public static void giveToPlayerOrDrop(Player player, InteractionHand hand, ItemStack taken) {
         ItemStack handStack = player.getItemInHand(hand);
@@ -100,7 +103,7 @@ public final class ItemOps {
      * Whether every slot in the handler is empty.
      *
      * @param handler the slots to check
-     * @return true when no slot holds an item
+     * @return true when no slot holds an item, including when there are no slots
      */
     public static boolean isHandlerEmpty(SlotAccess handler) {
         for (int i = 0; i < handler.getSlots(); i++) {
@@ -114,8 +117,8 @@ public final class ItemOps {
     /**
      * Adds each stored BlockItem's fractional emission, capped at the vanilla maximum of 15.
      *
-     * @param handler the slots whose contents emit light
-     * @return the light level, from 0 to 15
+     * @param handler the slots whose items emit light
+     * @return the light level from 0 to 15
      */
     public static int calculateLightLevelFromItems(SlotAccess handler) {
         int totalLight = 0;
@@ -133,7 +136,7 @@ public final class ItemOps {
      * Whether the server config bars this item's namespace. Disabled contents may still be removed.
      *
      * @param stack the stack to check
-     * @return true when {@code stack} is nonempty and its namespace is disabled
+     * @return true when the item's mod is disabled; false for an empty stack
      */
     public static boolean isItemFromDisabledMod(ItemStack stack) {
         if (stack.isEmpty()) {
@@ -148,8 +151,8 @@ public final class ItemOps {
      * {@link #isItemFromDisabledMod} for a deposit path, telling the player when it refuses.
      *
      * @param stack the stack being deposited
-     * @param player the player to notify
-     * @return true when the deposit is refused
+     * @param player the player shown the refusal message
+     * @return true when the deposit is refused because the item's mod is disabled
      */
     public static boolean checkDisabledModAndNotify(ItemStack stack, Player player) {
         if (isItemFromDisabledMod(stack)) {
@@ -165,7 +168,7 @@ public final class ItemOps {
      * Whether the server config bars this item by id. Disabled contents may still be removed.
      *
      * @param stack the stack to check
-     * @return true when {@code stack} is nonempty and its item id is disabled
+     * @return true when the item is disabled; false for an empty stack
      */
     public static boolean isItemDisabled(ItemStack stack) {
         if (stack.isEmpty()) {
@@ -180,8 +183,8 @@ public final class ItemOps {
      * {@link #isItemDisabled} for a deposit path, telling the player when it refuses.
      *
      * @param stack the stack being deposited
-     * @param player the player to notify
-     * @return true when the deposit is refused
+     * @param player the player shown the refusal message
+     * @return true when the deposit is refused because the item is disabled
      */
     public static boolean checkDisabledItemAndNotify(ItemStack stack, Player player) {
         if (isItemDisabled(stack)) {

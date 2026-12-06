@@ -201,8 +201,7 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>edge</code> - cells along each axis</dd>
 <dd><code>cellPixels</code> - the width of one cell in model pixels</dd>
-<dd><code>starts</code> - the start of each cell along an axis in model pixels, one per cell, in
-     coordinate order</dd>
+<dd><code>starts</code> - the start of each cell along an axis in model pixels, <code>edge</code> entries</dd>
 </dl>
 </section>
 </li>
@@ -232,7 +231,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Cells in one horizontal layer of the grid.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the edge length squared</dd>
+<dd><code>edge * edge</code></dd>
 </dl>
 </section>
 </li>
@@ -243,7 +242,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Cells in the whole grid, and therefore the number of slot indexes.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the edge length cubed</dd>
+<dd><code>edge</code> cubed</dd>
 </dl>
 </section>
 </li>
@@ -254,9 +253,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Converts a bottom-up slot index to its x, y, z coordinates.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>index</code> - the slot index, from 0 to <a href="#cells()"><code>cells()</code></a> - 1</dd>
+<dd><code>index</code> - the slot index, layer by layer from the bottom and row by row within a layer</dd>
 <dt>Returns:</dt>
-<dd>a new array of x, y, and z, in that order</dd>
+<dd>a new array <code>{x, y, z}</code></dd>
 </dl>
 </section>
 </li>
@@ -270,12 +269,12 @@ loadScripts(document, 'script');</script>
 <div class="block">Rotates grid coordinates counterclockwise in quarter turns when viewed from above.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>x</code> - the x coordinate</dd>
-<dd><code>y</code> - the y coordinate, which the rotation leaves unchanged</dd>
-<dd><code>z</code> - the z coordinate</dd>
-<dd><code>rotation</code> - the number of counterclockwise quarter turns; any integer, normalized</dd>
+<dd><code>x</code> - the X coordinate</dd>
+<dd><code>y</code> - the Y coordinate, which rotation leaves unchanged</dd>
+<dd><code>z</code> - the Z coordinate</dd>
+<dd><code>rotation</code> - the counterclockwise quarter turns; any value, normalized modulo four</dd>
 <dt>Returns:</dt>
-<dd>a new array of the rotated x, y, and z, in that order</dd>
+<dd>a new array of the rotated <code>{x, y, z}</code></dd>
 </dl>
 </section>
 </li>
@@ -288,11 +287,11 @@ loadScripts(document, 'script');</script>
 <div class="block"><a href="#localBox(int,int)"><code>localBox(int, int)</code></a> moved to the block at <code>blockPos</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>storageIndex</code> - the cell's slot index in storage order</dd>
-<dd><code>rotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
+<dd><code>storageIndex</code> - the cell's index in storage order</dd>
+<dd><code>rotation</code> - the layout's counterclockwise quarter turns</dd>
 <dd><code>blockPos</code> - the position of the block holding the grid</dd>
 <dt>Returns:</dt>
-<dd>the cell's box in world coordinates</dd>
+<dd>the cell's bounds in world coordinates</dd>
 </dl>
 </section>
 </li>
@@ -304,10 +303,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Returns the cached block-local bounds for one stored cell at the given layout rotation.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>storageIndex</code> - the cell's slot index in storage order</dd>
-<dd><code>rotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
+<dd><code>storageIndex</code> - the cell's index in storage order</dd>
+<dd><code>rotation</code> - the layout's counterclockwise quarter turns</dd>
 <dt>Returns:</dt>
-<dd>the cached box, in block coordinates from 0 to 1</dd>
+<dd>the cell's bounds in block units, relative to the block's origin</dd>
 </dl>
 </section>
 </li>
@@ -319,10 +318,10 @@ loadScripts(document, 'script');</script>
 <div class="block">The cached block-local voxel shape of one stored cell at the given layout rotation.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>storageIndex</code> - the cell's slot index in storage order</dd>
-<dd><code>rotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
+<dd><code>storageIndex</code> - the cell's index in storage order</dd>
+<dd><code>rotation</code> - the layout's counterclockwise quarter turns</dd>
 <dt>Returns:</dt>
-<dd>the cached shape, in block coordinates from 0 to 1</dd>
+<dd>the cell's shape relative to the block's origin</dd>
 </dl>
 </section>
 </li>

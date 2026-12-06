@@ -14,6 +14,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.Collections;
@@ -35,7 +36,7 @@ public final class RenderGalleryChecks {
      * floor and the completion message reports the placed stacks and items.
      *
      * @param helper the GameTest helper running this test
-     * @param player the player who requests the gallery, moved to the test's origin
+     * @param player the player requesting the gallery; the check moves it to the test structure
      */
     public static void queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(
             GameTestHelper helper, ServerPlayer player) {
@@ -102,7 +103,8 @@ public final class RenderGalleryChecks {
      * check uses two isolated jobs and a budget of four, including both phase boundaries.
      *
      * @param helper the GameTest helper running this test
-     * @param player the player who requests the galleries
+     * @param player the player requesting the galleries; the check moves it beside each gallery's
+     *     base
      */
     public static void queuedStorageGallerySpreadsWorkAcrossTicks(
             GameTestHelper helper, ServerPlayer player) {
@@ -119,10 +121,13 @@ public final class RenderGalleryChecks {
                 for (int x = -1; x <= 1; x++) {
                     for (int z = -1; z <= 1; z++) {
                         helper.getLevel()
-                                .setBlock(base.offset(x, -1, z), Blocks.AIR.defaultBlockState(), 3);
+                                .setBlock(
+                                        base.offset(x, -1, z),
+                                        Blocks.AIR.defaultBlockState(),
+                                        Block.UPDATE_ALL);
                     }
                 }
-                helper.getLevel().setBlock(base, Blocks.AIR.defaultBlockState(), 3);
+                helper.getLevel().setBlock(base, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                 player.setPos(base.getX() - 0.5, base.getY(), base.getZ() + 0.5);
                 int index = job;
                 RenderGalleryGenerator.Plan plan =
@@ -184,7 +189,7 @@ public final class RenderGalleryChecks {
      * block's worth of one ingot. The first row is full and the next holds the remainder.
      *
      * @param helper the GameTest helper running this test
-     * @param player the player who requests the gallery
+     * @param player the player requesting the gallery; the check moves it to the test structure
      */
     public static void queuedBarGalleryBuildsRowsAndFillsBars(
             GameTestHelper helper, ServerPlayer player) {

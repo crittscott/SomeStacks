@@ -4,6 +4,8 @@ import com.github.crittscott.somestacks.block.SinglesStackBE;
 
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.function.IntPredicate;
+
 import javax.annotation.Nullable;
 
 /**
@@ -22,7 +24,7 @@ public final class SinglesCubeIdx {
     /** Cell width in model pixels, shared by targeting and rendering. */
     public static final double CELL_PIXELS = 4.0;
 
-    /** The block's grid: four 4-pixel cells along each axis, starting at pixels 0, 4, 8, and 12. */
+    /** The block's 4 x 4 x 4 cell grid, whose cells are 4 model pixels wide. */
     public static final CubeGrid GRID = new CubeGrid(4, CELL_PIXELS, 0, 4, 8, 12);
 
     /** Cells along one axis of the grid. */
@@ -46,13 +48,13 @@ public final class SinglesCubeIdx {
      * no Singles Stack below; otherwise its visual column must be occupied in {@code seamBelow}.
      * New blocks are unrotated, so {@code index} is already in the visual frame.
      *
-     * @param index the slot index the item would occupy in the new block
-     * @param seamBelow the top-layer occupancy of the Singles Stack below, indexed by visual
-     *     column, or null when there is no Singles Stack below
-     * @return true when an item placed at {@code index} in the empty block would be supported
+     * @param index the local slot index
+     * @param seamBelow the top-layer occupancy of the Singles Stack below in visual columns, or
+     *     null when there is no Singles Stack below
+     * @return true when an item at {@code index} would be supported in an otherwise empty block
      */
     public static boolean freshBlockSupports(int index, @Nullable boolean[] seamBelow) {
-        return isGroundedIn(new boolean[SinglesStackBE.SLOTS], index, 0, seamBelow);
+        return isGrounded(index, slot -> false, 0, seamBelow);
     }
 
     /**
@@ -61,68 +63,84 @@ public final class SinglesCubeIdx {
      * Singles Stack underneath. A null seam means there is no Singles Stack below, so the bottom
      * layer is grounded.
      *
-     * @param index the slot index of the cell
-     * @param handler the block's live slots, read for the cell below {@code index}
+     * @param index the local slot index of the cell
+     * @param handler the block's slots, read for occupancy of the cell beneath {@code index}
      * @param blockRotation the block's layout rotation in counterclockwise quarter turns
-     * @param seamBelow the top-layer occupancy of the Singles Stack below, indexed by visual
-     *     column, or null when there is no Singles Stack below
+     * @param seamBelow the top-layer occupancy of the Singles Stack below in visual columns, or
+     *     null when there is none
      * @return true when the cell at {@code index} is supported
      */
     public static boolean isGrounded(
             int index, SlotAccess handler, int blockRotation, @Nullable boolean[] seamBelow) {
-        int[] xyz = GRID.xyzFromIndex(index);
-        int y = xyz[1];
-
-        if (y == 0) return seamBelow == null || seamSupports(index, blockRotation, seamBelow);
-
-        int belowIndex = indexFromColumn(columnFromIndex(index), y - 1);
-
-        return !handler.getStackInSlot(belowIndex).isEmpty();
+        return isGrounded(
+                index, slot -> !handler.getStackInSlot(slot).isEmpty(), blockRotation, seamBelow);
     }
 
     /**
-     * Applies {@link #isGrounded} to an occupancy snapshot rather than live slots. Column insertion
-     * uses this to validate a proposed placement without mutating inventory.
+     * Evaluates live or proposed local occupancy using the same visual seam rule.
      *
-     * @param occupancy which of the block's slots hold items, indexed by slot
-     * @param index the slot index of the cell
+     * @param index the local slot index of the cell
+     * @param occupied tests whether a local slot index holds an item
      * @param blockRotation the block's layout rotation in counterclockwise quarter turns
-     * @param seamBelow the top-layer occupancy of the Singles Stack below, indexed by visual
-     *     column, or null when there is no Singles Stack below
-     * @return true when the cell at {@code index} is supported in {@code occupancy}
+     * @param seamBelow the top-layer occupancy of the Singles Stack below in visual columns, or
+     *     null when there is none
+     * @return true when the cell at {@code index} is supported
      */
-    public static boolean isGroundedIn(
-            boolean[] occupancy, int index, int blockRotation, @Nullable boolean[] seamBelow) {
-        int y = GRID.xyzFromIndex(index)[1];
+    public static boolean isGrounded(
+            int index, IntPredicate occupied, int blockRotation, @Nullable boolean[] seamBelow) {
+        return isSupported(
+                index,
+                occupied,
+                blockRotation,
+                seamBelow == null ? null : column -> seamBelow[column]);
+    }
 
-        if (y == 0) return seamBelow == null || seamSupports(index, blockRotation, seamBelow);
-
-        return occupancy[indexFromColumn(columnFromIndex(index), y - 1)];
+    /**
+     * Support from local slots and the lower block's top layer expressed in visual columns.
+     *
+     * @param index the local slot index of the cell
+     * @param occupied tests whether a local slot index holds an item; consulted above the bottom
+     *     layer
+     * @param blockRotation the block's layout rotation in counterclockwise quarter turns
+     * @param seamBelow tests whether a visual column of the Singles Stack below is occupied in its
+     *     top layer, or null when there is no Singles Stack below
+     * @return true when the cell at {@code index} is supported; always true for a bottom-layer cell
+     *     with a null {@code seamBelow}
+     */
+    public static boolean isSupported(
+            int index, IntPredicate occupied, int blockRotation, @Nullable IntPredicate seamBelow) {
+        if (index < LAYER_SIZE) {
+            return seamBelow == null
+                    || seamBelow.test(
+                            visualColumnFromStorage(columnFromIndex(index), blockRotation));
+        }
+        return occupied.test(index - LAYER_SIZE);
     }
 
     /**
      * Whether the top layer beneath a block occupies the visual column containing {@code index}.
      *
-     * @param index the slot index of a bottom-layer cell
+     * @param index a local slot index; only its storage column is used
      * @param blockRotation the block's layout rotation in counterclockwise quarter turns
-     * @param seamBelow the top-layer occupancy of the Singles Stack below, indexed by visual
-     *     column; null supports nothing
-     * @return true when that visual column is occupied in {@code seamBelow}
+     * @param seamBelow the top-layer occupancy of the Singles Stack below in visual columns, or
+     *     null when there is none
+     * @return true when that visual column is occupied below; false when {@code seamBelow} is null
      */
     public static boolean seamSupports(
             int index, int blockRotation, @Nullable boolean[] seamBelow) {
         if (seamBelow == null) {
             return false;
         }
-        return seamBelow[visualColumnFromStorage(columnFromIndex(index), blockRotation)];
+        return isSupported(
+                index % LAYER_SIZE, slot -> false, blockRotation, column -> seamBelow[column]);
     }
 
     /**
      * Returns the block-local collision shape of one stored cell.
      *
-     * @param storageIndex the cell's slot index in storage order
+     * @param storageIndex the cell's local slot index
      * @param blockRotation the block's layout rotation in counterclockwise quarter turns
-     * @return the cached shape, in block coordinates from 0 to 1
+     * @return the cached shape of the cell at its rotated position
      */
     public static VoxelShape shapeFor(int storageIndex, int blockRotation) {
         return GRID.localShape(storageIndex, blockRotation);
@@ -151,9 +169,10 @@ public final class SinglesCubeIdx {
      * Returns top-layer occupancy in visual columns, the coordinate system shared across a block
      * boundary even when adjacent blocks have different rotations.
      *
-     * @param handler the block's slots
+     * @param handler the Singles Stack's slots
      * @param blockRotation the block's layout rotation in counterclockwise quarter turns
-     * @return a new array, indexed by visual column, true where the top-layer cell is nonempty
+     * @return a new array of {@link #LAYER_SIZE} entries indexed by visual column, true where the
+     *     top-layer cell is not empty
      */
     public static boolean[] topLayerOccupancy(SlotAccess handler, int blockRotation) {
         boolean[] occupancy = new boolean[LAYER_SIZE];
@@ -183,7 +202,7 @@ public final class SinglesCubeIdx {
     /**
      * The storage column of a slot, the identity a vertical shift works along.
      *
-     * @param index the slot index
+     * @param index the local slot index
      * @return the storage column, from 0 to {@link #LAYER_SIZE} - 1
      */
     public static int columnFromIndex(int index) {
@@ -194,24 +213,10 @@ public final class SinglesCubeIdx {
      * The slot holding the cell at {@code y} in a storage column.
      *
      * @param storageColumn the storage column, from 0 to {@link #LAYER_SIZE} - 1
-     * @param y the layer index, 0 at the bottom
-     * @return the slot index
+     * @param y the layer, 0 at the bottom
+     * @return the local slot index
      */
     public static int indexFromColumn(int storageColumn, int y) {
         return y * LAYER_SIZE + storageColumn;
-    }
-
-    /**
-     * Returns a snapshot of which slots in a block contain items.
-     *
-     * @param handler the block's slots
-     * @return a new array, indexed by slot, true where the slot is nonempty
-     */
-    public static boolean[] occupancyOf(SlotAccess handler) {
-        boolean[] occupancy = new boolean[SinglesStackBE.SLOTS];
-        for (int i = 0; i < SinglesStackBE.SLOTS; i++) {
-            occupancy[i] = !handler.getStackInSlot(i).isEmpty();
-        }
-        return occupancy;
     }
 }

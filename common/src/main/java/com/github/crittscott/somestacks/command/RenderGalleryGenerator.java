@@ -71,7 +71,7 @@ public final class RenderGalleryGenerator {
         /**
          * "No namespace of the gen mod list can be shown", taking the two skip counts.
          *
-         * @return the translation key for this kind
+         * @return the translation key of that message for this kind
          */
         public String genModsUnusableKey() {
             return "somestacks.command.gen_mods_unusable." + contents;
@@ -81,9 +81,9 @@ public final class RenderGalleryGenerator {
          * Gallery progress sentence for one phase ({@code building}, {@code created}, or {@code
          * created_partial}) and subject ({@code mod}, {@code mods}, or {@code list}).
          *
-         * @param phase the gallery's progress phase
-         * @param subject what the gallery covers
-         * @return the translation key for this kind, phase, and subject
+         * @param phase the gallery phase the sentence reports
+         * @param subject what the gallery was built from
+         * @return the translation key of that sentence for this kind
          */
         public String messageKey(String phase, String subject) {
             return "somestacks.command.gallery." + id + "." + phase + "." + subject;
@@ -92,7 +92,7 @@ public final class RenderGalleryGenerator {
         /**
          * "Skipped namespaces not loaded or with nothing to show", taking count and list.
          *
-         * @return the translation key for this kind
+         * @return the translation key of that message for this kind
          */
         public String skippedUnusableModsKey() {
             return "somestacks.command.skipped.mods_without_" + contents;
@@ -101,7 +101,7 @@ public final class RenderGalleryGenerator {
         /**
          * "A namespace is not loaded or has nothing to show", taking the namespace.
          *
-         * @return the translation key for this kind
+         * @return the translation key of that message for this kind
          */
         public String unusableModKey() {
             return "somestacks.command.mod_unusable." + contents;
@@ -110,7 +110,7 @@ public final class RenderGalleryGenerator {
         /**
          * Namespaces holding at least one item this kind can show.
          *
-         * @return the namespaces in id order
+         * @return those namespaces in id order
          */
         public List<String> modIds() {
             return List.copyOf(index().keySet());
@@ -120,8 +120,8 @@ public final class RenderGalleryGenerator {
          * The items of one namespace this kind can show, in id order. Items the server disabled by
          * id are left out, so a gallery never hands players an item barred from stacks.
          *
-         * @param modId the namespace to list
-         * @return the items, or an empty list when the namespace has none this kind can show
+         * @param modId the namespace whose items are listed
+         * @return the namespace's showable items; empty when it has none or is not loaded
          */
         public List<Item> itemsIn(String modId) {
             return index().getOrDefault(modId, List.of()).stream()
@@ -196,17 +196,17 @@ public final class RenderGalleryGenerator {
     /**
      * Planned gallery size, known before placement begins.
      *
-     * @param expectedStacks stacks the gallery will place
-     * @param totalItems items the gallery will show across all its stacks
+     * @param expectedStacks how many stacks the gallery will place
+     * @param totalItems how many items the gallery's groups hold in all
      */
     public record Plan(int expectedStacks, int totalItems) {}
 
     /**
      * Actual placement totals for a completed gallery.
      *
-     * @param totalStacks stacks actually placed
-     * @param expectedStacks stacks the gallery planned to place
-     * @param totalItems items the gallery planned to show
+     * @param totalStacks how many stacks were placed
+     * @param expectedStacks how many stacks were planned
+     * @param totalItems how many items the gallery's groups held in all
      */
     public record Result(int totalStacks, int expectedStacks, int totalItems) {}
 
@@ -217,9 +217,9 @@ public final class RenderGalleryGenerator {
      * built over the following ticks; {@code onComplete} runs on the server thread once the last
      * stack is placed, and not at all if the player disconnects first.
      *
-     * @param player the player who requested the gallery; it is built east of their position
-     * @param kind the kind of stacks to build
-     * @param groups the items of each column, in column order
+     * @param player the player the gallery is built beside, starting one block east of them
+     * @param kind the kind of stack the gallery places
+     * @param groups the items of each column, in column order running east
      * @param onComplete receives the placement totals once the gallery is finished
      * @return the gallery's planned size
      */

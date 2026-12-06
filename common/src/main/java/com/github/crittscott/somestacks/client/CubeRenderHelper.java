@@ -13,7 +13,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
@@ -22,7 +21,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -54,8 +52,8 @@ import java.util.function.IntUnaryOperator;
 import javax.annotation.Nullable;
 
 /**
- * Draws stored items inside their cells according to their render profiles. The Storage and Singles
- * renderers hand their whole grid to {@link #renderGridItems}, which positions each cell;
+ * Draws stored items inside their cells according to their render profiles. {@link GridStackBER}
+ * hands a Storage or Singles grid to {@link #renderGridItems}, which positions each cell;
  * everything about how the item itself is presented lives in this class.
  *
  * <p>The {@code 3d}, {@code gui}, and {@code block} modes hand off to Minecraft's own renderers.
@@ -70,7 +68,7 @@ import javax.annotation.Nullable;
 public final class CubeRenderHelper {
     private CubeRenderHelper() {}
 
-    /** The {@code 2d} background cube texture drawn behind an item's projected art. */
+    /** The {@code 2d} background cube texture drawn behind captured item art. */
     public static final ResourceLocation STACK_CUBE_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "block/stack_cube");
 
@@ -79,8 +77,8 @@ public final class CubeRenderHelper {
             ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "block/stack_cube_error");
 
     /**
-     * The id that identifies the reload listener clearing this class's and the measured profiles'
-     * render caches to loaders that require one.
+     * The id of the client reload listener that calls {@link #onResourceReload()} to drop render
+     * caches tied to the replaced resources.
      */
     public static final ResourceLocation RENDER_CACHE_RELOAD_LISTENER_ID =
             ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "render_caches");
@@ -166,21 +164,20 @@ public final class CubeRenderHelper {
     /**
      * Draws every occupied position in a regular Storage or Singles cube grid. {@code pose} is at
      * the block origin; each cell is placed at its corner for {@code blockRotation}, scaled by
-     * {@code renderScale}, and turned by {@code itemRotation}'s quarter turns for that slot. Light
-     * is sampled once, at {@code blockPos}, for every cell.
+     * {@code renderScale}, and turned by {@code itemRotation}'s quarter turns for that slot. Every
+     * cell is drawn with {@code cubeLight}.
      *
-     * @param items the block's stored items, indexed in storage order
-     * @param slots how many slots, from index 0, to draw
-     * @param grid the cell layout mapping each slot to its position in the block
-     * @param blockRotation the block's layout rotation in counterclockwise quarter turns
-     * @param renderScale the scale from an item's unit cube to its cell, in blocks
-     * @param itemRotation maps a slot index to that item's own quarter turns about the vertical
-     *     axis; 0 leaves it unturned
-     * @param level the level the block is in, for light and item models
-     * @param blockPos the block's position, where light is sampled
-     * @param pose the pose stack, at the block origin
+     * @param items the block's slots
+     * @param slots how many slots, starting at 0, to draw
+     * @param grid the cell layout of the block
+     * @param blockRotation the block's quarter turns, which select each slot's cell
+     * @param renderScale the scale applied to each cell's contents
+     * @param itemRotation each slot's own quarter turns about the vertical axis, by slot index
+     * @param level the level the block is in, used when an item's model is prepared
+     * @param cubeLight the packed light every cell is drawn with
+     * @param pose the pose at the block origin
      * @param buffers the buffers to draw into
-     * @param blockRenderer the dispatcher used to draw items rendered as blocks
+     * @param blockRenderer the dispatcher that draws items in their block form
      */
     public static void renderGridItems(
             SlotAccess items,
@@ -190,11 +187,10 @@ public final class CubeRenderHelper {
             float renderScale,
             IntUnaryOperator itemRotation,
             Level level,
-            BlockPos blockPos,
+            int cubeLight,
             PoseStack pose,
             MultiBufferSource buffers,
             BlockRenderDispatcher blockRenderer) {
-        int cubeLight = LevelRenderer.getLightColor(level, blockPos);
         for (int index = 0; index < slots; index++) {
             ItemStack stack = items.getStackInSlot(index);
             if (stack.isEmpty()) {
@@ -270,7 +266,7 @@ public final class CubeRenderHelper {
 
     private static int preparedGeneration = -1;
 
-    // prepared resolves a model for every mode but TWO_D, so the other branches read a set item.
+    // prepareItem resolves an item model for every mode but TWO_D, so item() is set where read.
     @SuppressWarnings("NullAway")
     private static void renderItemInCube(
             ItemStack stack,
@@ -378,6 +374,9 @@ public final class CubeRenderHelper {
         pose.popPose();
     }
 
+    private static final float GUI_Y_COUNTER_ROTATION_DEGREES = -45.0f;
+    private static final float GUI_X_COUNTER_ROTATION_DEGREES = -30.0f;
+
     /**
      * Turns the pose so that an item drawn with the GUI display context faces as it does in a FIXED
      * display instead of tilted like an inventory icon: it cancels the 30-degree tilt and 45
@@ -385,11 +384,11 @@ public final class CubeRenderHelper {
      * {@code gui} render path and GUI measurement both call this, so an item is fitted at the angle
      * it is drawn.
      *
-     * @param pose the pose stack whose top pose is turned
+     * @param pose the pose to turn
      */
     public static void applyGuiCounterRotation(PoseStack pose) {
-        pose.mulPose(Axis.YP.rotationDegrees(-45.0f));
-        pose.mulPose(Axis.XP.rotationDegrees(-30.0f));
+        pose.mulPose(Axis.YP.rotationDegrees(GUI_Y_COUNTER_ROTATION_DEGREES));
+        pose.mulPose(Axis.XP.rotationDegrees(GUI_X_COUNTER_ROTATION_DEGREES));
     }
 
     private static void render2DItem(

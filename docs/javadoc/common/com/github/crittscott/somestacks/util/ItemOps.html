@@ -136,7 +136,7 @@ loadScripts(document, 'script');</script>
  net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Drops every nonempty handler slot at the block position without mutating the handler.</div>
+<div class="block">Drops every nonempty handler slot at the block position.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#giveToPlayerOrDrop(net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand,net.minecraft.world.item.ItemStack)" class="member-name-link">giveToPlayerOrDrop</a><wbr>(net.minecraft.world.entity.player.Player&nbsp;player,
@@ -195,9 +195,10 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>hand</code> - the stack currently in the hand</dd>
-<dd><code>offer</code> - the stack the extraction would give</dd>
+<dd><code>offer</code> - the stack an extraction would deliver</dd>
 <dt>Returns:</dt>
-<dd>true when <code>offer</code> is nonempty and the hand can take at least part of it</dd>
+<dd>true when <code>offer</code> is nonempty and the hand can take some of it; false for an
+     empty offer</dd>
 </dl>
 </section>
 </li>
@@ -210,8 +211,8 @@ loadScripts(document, 'script');</script>
  place. The caller shrinks the source by the amount reported.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>hand</code> - the hand's stack, grown in place</dd>
-<dd><code>incoming</code> - the stack to merge from, left unchanged</dd>
+<dd><code>hand</code> - the stack that grows; an empty stack receives nothing</dd>
+<dd><code>incoming</code> - the stack to take from, which this method does not modify</dd>
 <dt>Returns:</dt>
 <dd>how many items moved, zero when the two do not stack</dd>
 </dl>
@@ -223,11 +224,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">dropAllItems</span><wbr><span class="parameters">(<a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;handler,
  net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
-<div class="block">Drops every nonempty handler slot at the block position without mutating the handler.</div>
+<div class="block">Drops every nonempty handler slot at the block position. The slot stacks are passed to the
+ drop as they are: slots are not replaced and no change notification is made.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>handler</code> - the slots whose contents are dropped</dd>
-<dd><code>level</code> - the level to drop the items in</dd>
+<dd><code>level</code> - the level to spawn the item entities in</dd>
 <dd><code>pos</code> - the block position the items drop at</dd>
 </dl>
 </section>
@@ -244,7 +246,8 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>player</code> - the player receiving the stack</dd>
 <dd><code>hand</code> - the hand the stack goes into</dd>
-<dd><code>taken</code> - the extracted stack; it may be placed in the hand or shrunk</dd>
+<dd><code>taken</code> - the extracted stack; it may be placed in the hand directly or shrunk by the
+     amount merged</dd>
 </dl>
 </section>
 </li>
@@ -257,7 +260,7 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>handler</code> - the slots to check</dd>
 <dt>Returns:</dt>
-<dd>true when no slot holds an item</dd>
+<dd>true when no slot holds an item, including when there are no slots</dd>
 </dl>
 </section>
 </li>
@@ -268,9 +271,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Adds each stored BlockItem's fractional emission, capped at the vanilla maximum of 15.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>handler</code> - the slots whose contents emit light</dd>
+<dd><code>handler</code> - the slots whose items emit light</dd>
 <dt>Returns:</dt>
-<dd>the light level, from 0 to 15</dd>
+<dd>the light level from 0 to 15</dd>
 </dl>
 </section>
 </li>
@@ -283,7 +286,7 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>stack</code> - the stack to check</dd>
 <dt>Returns:</dt>
-<dd>true when <code>stack</code> is nonempty and its namespace is disabled</dd>
+<dd>true when the item's mod is disabled; false for an empty stack</dd>
 </dl>
 </section>
 </li>
@@ -296,9 +299,9 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>stack</code> - the stack being deposited</dd>
-<dd><code>player</code> - the player to notify</dd>
+<dd><code>player</code> - the player shown the refusal message</dd>
 <dt>Returns:</dt>
-<dd>true when the deposit is refused</dd>
+<dd>true when the deposit is refused because the item's mod is disabled</dd>
 </dl>
 </section>
 </li>
@@ -311,7 +314,7 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>stack</code> - the stack to check</dd>
 <dt>Returns:</dt>
-<dd>true when <code>stack</code> is nonempty and its item id is disabled</dd>
+<dd>true when the item is disabled; false for an empty stack</dd>
 </dl>
 </section>
 </li>
@@ -324,9 +327,9 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>stack</code> - the stack being deposited</dd>
-<dd><code>player</code> - the player to notify</dd>
+<dd><code>player</code> - the player shown the refusal message</dd>
 <dt>Returns:</dt>
-<dd>true when the deposit is refused</dd>
+<dd>true when the deposit is refused because the item is disabled</dd>
 </dl>
 </section>
 </li>

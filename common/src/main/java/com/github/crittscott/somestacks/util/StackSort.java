@@ -17,7 +17,7 @@ public final class StackSort {
      * later happens to the stack.
      *
      * @param stack the stack whose identity is keyed
-     * @return a new key
+     * @return a new sort key for the stack
      */
     public static SortKey key(ItemStack stack) {
         return new SortKey(
@@ -31,15 +31,15 @@ public final class StackSort {
      * damage, and at most once per key, since most piles never compare by components.
      */
     public static final class SortKey implements Comparable<SortKey> {
-        private final ResourceLocation itemId;
         private final int damage;
-        private final DataComponentPatch components;
+        private final ResourceLocation itemId;
+        private final DataComponentPatch patch;
         @Nullable private String componentText;
 
-        private SortKey(ResourceLocation itemId, int damage, DataComponentPatch components) {
+        private SortKey(ResourceLocation itemId, int damage, DataComponentPatch patch) {
             this.itemId = itemId;
             this.damage = damage;
-            this.components = components;
+            this.patch = patch;
         }
 
         @Override
@@ -48,15 +48,13 @@ public final class StackSort {
             if (order != 0) return order;
             order = Integer.compare(damage, other.damage);
             if (order != 0) return order;
-            if (components.isEmpty()) return other.components.isEmpty() ? 0 : -1;
-            if (other.components.isEmpty()) return 1;
+            if (patch.isEmpty()) return other.patch.isEmpty() ? 0 : -1;
+            if (other.patch.isEmpty()) return 1;
             return componentText().compareTo(other.componentText());
         }
 
         private String componentText() {
-            if (componentText == null) {
-                componentText = components.toString();
-            }
+            if (componentText == null) componentText = patch.toString();
             return componentText;
         }
     }

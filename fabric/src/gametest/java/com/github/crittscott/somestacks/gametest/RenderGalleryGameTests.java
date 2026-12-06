@@ -10,7 +10,10 @@ import net.minecraft.server.level.ServerPlayer;
  * and reports the totals it finished with, spread across ticks by the configured placement limit.
  */
 public final class RenderGalleryGameTests implements FabricGameTest {
-    /** Creates the test holder; Fabric instantiates it from its fabric-gametest entrypoint. */
+    /**
+     * Creates the test holder; Fabric Loader instantiates it as a {@code fabric-gametest}
+     * entrypoint.
+     */
     public RenderGalleryGameTests() {}
 
     /**

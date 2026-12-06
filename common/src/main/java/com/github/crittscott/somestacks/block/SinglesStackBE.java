@@ -10,13 +10,14 @@ import com.github.crittscott.somestacks.util.ViewRay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -38,14 +39,15 @@ public class SinglesStackBE extends StackBlockEntity {
     /** Cells in one block. The column's flat range is this times its height. */
     public static final int SLOTS = SinglesCubeIdx.CELLS;
 
-    private static final String TAG_CUBE_ROTATIONS = "CubeRotations";
+    /** Saved-data key of the per-cell rendered item rotations, an int array of length SLOTS. */
+    public static final String TAG_CUBE_ROTATIONS = "CubeRotations";
 
     @Nullable private VoxelShape cachedShape = null;
     private int cachedShapeRotation = -1;
     private int[] cubeRotations = new int[SLOTS];
 
     /**
-     * Creates an empty Singles Stack block entity.
+     * Creates the block entity for a Singles Stack block, with {@link #SLOTS} empty cells.
      *
      * @param pos the block's position
      * @param state the block's state
@@ -55,147 +57,14 @@ public class SinglesStackBE extends StackBlockEntity {
     }
 
     @Override
-    public boolean admits(ItemStack stack) {
-        return isValidSinglesItem(stack);
-    }
-
-    @Override
-    public int slotLimit() {
-        return 1;
-    }
-
-    @Override
-    protected void onLocalContentsChanged(int slot) {
-        cachedShape = null;
-    }
-
-    /**
-     * The column this block belongs to, or null on the client.
-     *
-     * <p>Resolved once a tick and held, because a machine reading this block's item handler
-     * resolves the column once per slot it walks. See {@link StorageStackBE#pile()} for the full
-     * reasoning.
-     *
-     * @return the column, or {@code null} on the client
-     */
-    @Nullable
-    public SinglesColumn column() {
-        return (SinglesColumn) itemRun();
-    }
-
-    @Override
-    protected StackRunItemAccess resolveRun(ServerLevel serverLevel) {
-        return SinglesColumn.resolve(serverLevel, getBlockPos());
-    }
-
-    /**
-     * Whether Singles accepts this item. Items from disabled namespaces and items accepted by Bar
-     * are excluded, so widening the reloadable {@code somestacks:ingots} item tag narrows what
-     * Singles accepts.
-     *
-     * @param stack the stack to test
-     * @return {@code true} if the item belongs in a Singles Stack
-     */
-    public static boolean isValidSinglesItem(ItemStack stack) {
-        if (stack.isEmpty()) {
-            return false;
-        }
-        if (ItemOps.isItemFromDisabledMod(stack)) {
-            return false;
-        }
-        return !BarStackBE.isValidBarItem(stack);
-    }
-
-    @Override
-    protected AABB cellBox(int slot) {
-        return SinglesCubeIdx.GRID.localBox(slot, getRotation());
-    }
-
-    /**
-     * The block's layout rotation, which orients the cell grid.
-     *
-     * @return the rotation in quarter turns
-     */
-    public int getRotation() {
-        return blockRotation();
-    }
-
-    /**
-     * Invalidates the local shape and requests {@link #setBlockRotation(int)} modulo four. The
-     * outer block-state update applies immediately on a server level, including during an inventory
-     * batch.
-     *
-     * @param rotation the new layout rotation in quarter turns
-     */
-    public void setRotation(int rotation) {
-        cachedShape = null;
-        setBlockRotation(rotation);
-    }
-
-    /**
-     * The rendered rotation of the item at {@code index}, which must be in {@code [0, SLOTS)}.
-     *
-     * @param index the local cell index
-     * @return the item's rotation in quarter turns, 0 to 3
-     */
-    public int getCubeRotation(int index) {
-        return cubeRotations[index];
-    }
-
-    /**
-     * Sets the rendered item rotation at {@code index} modulo four and publishes immediately unless
-     * a batch is open. The index must be in {@code [0, SLOTS)}.
-     *
-     * @param index the local cell index
-     * @param cubeRot the item's new rotation in quarter turns
-     */
-    public void setCubeRotation(int index, int cubeRot) {
-        cubeRotations[index] = QuarterTurns.normalize(cubeRot);
-        setChanged();
-        if (!isBatching()) {
-            syncToClients();
-        }
-    }
-
-    /**
-     * Builds the union of the occupied cells' boxes at the current layout rotation.
-     *
-     * @return the block-local shape of the occupied cells; empty when none are occupied
-     */
-    public VoxelShape computeShape() {
-        VoxelShape shape = Shapes.empty();
-        int blockRotation = getRotation();
-
-        for (int i = 0; i < items.getSlots(); i++) {
-            ItemStack stack = items.getStackInSlot(i);
-            if (!stack.isEmpty()) {
-                shape = Shapes.or(shape, SinglesCubeIdx.shapeFor(i, blockRotation));
-            }
-        }
-
-        return shape;
-    }
-
-    /**
-     * Returns the occupied-cell shape, rebuilding it only after contents or rotation invalidates
-     * the cache. Shape queries occur frequently enough that they must not rebuild it
-     * unconditionally.
-     *
-     * @return the block-local shape of the occupied cells; empty when none are occupied
-     */
-    public VoxelShape getCachedShape() {
-        int blockRotation = getRotation();
-        if (cachedShape == null || cachedShapeRotation != blockRotation) {
-            cachedShape = computeShape();
-            cachedShapeRotation = blockRotation;
-        }
-        return cachedShape;
-    }
-
-    @Override
     public boolean acceptsDepositAlong(ViewRay ray) {
         int index = depositTarget(ray);
         return index >= 0 && canDepositAt(index);
+    }
+
+    @Override
+    public boolean admits(ItemStack stack) {
+        return isValidSinglesItem(stack);
     }
 
     /** Puts one item into the cell the ray targets; see {@link #depositAt}. */
@@ -213,13 +82,153 @@ public class SinglesStackBE extends StackBlockEntity {
                 : ItemStack.EMPTY;
     }
 
+    @Override
+    public int slotLimit() {
+        return 1;
+    }
+
+    @Override
+    protected void onLocalContentsChanged(int slot) {
+        cachedShape = null;
+    }
+
+    /**
+     * The column this block belongs to, or null on the client.
+     *
+     * <p>Resolved once a tick and held, because a machine reading this block's automation view
+     * resolves the column once per slot it walks. See {@link StorageStackBE#pile()} for the full
+     * reasoning.
+     *
+     * @return the column containing this block, or {@code null} on the client
+     */
+    @Nullable
+    public SinglesColumn column() {
+        return (SinglesColumn) itemRun();
+    }
+
+    @Override
+    protected StackRunItemAccess resolveRun(ServerLevel serverLevel) {
+        return SinglesColumn.resolve(serverLevel, getBlockPos());
+    }
+
+    /**
+     * Whether Singles accepts this item. Items from disabled namespaces and items accepted by Bar
+     * are excluded, so widening the reloadable {@code somestacks:ingots} item tag narrows what
+     * Singles accepts.
+     *
+     * @param stack the stack to test
+     * @return whether {@code stack} is nonempty, from an enabled mod, and not a Bar item
+     */
+    public static boolean isValidSinglesItem(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        if (ItemOps.isItemFromDisabledMod(stack)) {
+            return false;
+        }
+        return !BarStackBE.isValidBarItem(stack);
+    }
+
+    @Override
+    protected AABB cellBox(int slot) {
+        return SinglesCubeIdx.GRID.localBox(slot, getRotation());
+    }
+
+    /**
+     * The layout rotation of the grid, read from the block state's horizontal facing.
+     *
+     * @return the rotation in quarter turns, in {@code [0, 4)}
+     */
+    public int getRotation() {
+        return blockRotation();
+    }
+
+    /**
+     * Invalidates the local shape and changes the native facing on a server level.
+     *
+     * @param rotation the new layout rotation in quarter turns, taken modulo four
+     */
+    public void setRotation(int rotation) {
+        cachedShape = null;
+        if (level instanceof ServerLevel) {
+            level.setBlock(
+                    getBlockPos(),
+                    getBlockState()
+                            .setValue(
+                                    StackBlock.HORIZONTAL_FACING,
+                                    QuarterTurns.toDirection(rotation)),
+                    Block.UPDATE_ALL);
+        }
+    }
+
+    /**
+     * The rendered rotation of the item at {@code index}, which must be in {@code [0, SLOTS)}.
+     *
+     * @param index the cell
+     * @return the item's rotation in quarter turns, in {@code [0, 4)}
+     */
+    public int getCubeRotation(int index) {
+        return cubeRotations[index];
+    }
+
+    /**
+     * Sets the rendered item rotation at {@code index} modulo four and publishes immediately unless
+     * a batch is open. The index must be in {@code [0, SLOTS)}.
+     *
+     * @param index the cell
+     * @param cubeRot the item's rotation in quarter turns; any value, normalized modulo four
+     */
+    public void setCubeRotation(int index, int cubeRot) {
+        cubeRotations[index] = QuarterTurns.normalize(cubeRot);
+        setChanged();
+        if (!isBatching()) {
+            syncToClients();
+        }
+    }
+
+    /**
+     * Builds the union of the occupied cells' boxes at the current layout rotation.
+     *
+     * @return the optimized shape of every occupied cell; empty when the block holds no items
+     */
+    public VoxelShape computeShape() {
+        VoxelShape shape = Shapes.empty();
+        int blockRotation = getRotation();
+
+        for (int i = 0; i < items.getSlots(); i++) {
+            ItemStack stack = items.getStackInSlot(i);
+            if (!stack.isEmpty()) {
+                shape =
+                        Shapes.joinUnoptimized(
+                                shape, SinglesCubeIdx.shapeFor(i, blockRotation), BooleanOp.OR);
+            }
+        }
+
+        return shape.optimize();
+    }
+
+    /**
+     * Returns the occupied-cell shape, rebuilding it only after contents or rotation invalidates
+     * the cache. Shape queries occur frequently enough that they must not rebuild it
+     * unconditionally.
+     */
+    @Override
+    public VoxelShape getCachedShape() {
+        int blockRotation = getRotation();
+        if (cachedShape == null || cachedShapeRotation != blockRotation) {
+            cachedShape = computeShape();
+            cachedShapeRotation = blockRotation;
+        }
+        return cachedShape;
+    }
+
     /**
      * Puts one item from the given stack into the named cell, if that cell is empty and supported
      * and the item is admitted. Refuses rather than redirecting the item elsewhere, so a caller
      * walking cells from the bottom fills the supported ones in order.
      *
      * @param index the cell to fill, in {@code [0, SLOTS)}
-     * @param fromHand the stack the item comes from
+     * @param fromHand the stack to take one item from; shrunk by one when the item moves
      * @return whether the item moved; the hand shrinks by one only then
      */
     public boolean depositAt(int index, ItemStack fromHand) {
@@ -227,7 +236,7 @@ public class SinglesStackBE extends StackBlockEntity {
             return false;
         }
 
-        ItemStack remainder = items.insertItem(index, fromHand.copyWithCount(1), false);
+        ItemStack remainder = items.insertItem(index, fromHand.copyWithCount(1));
 
         if (remainder.isEmpty()) {
             fromHand.shrink(1);
@@ -256,7 +265,7 @@ public class SinglesStackBE extends StackBlockEntity {
         ItemStack extracted;
         beginBatch();
         try {
-            extracted = items.extractItem(index, 1, false);
+            extracted = items.extractItem(index, 1);
             if (extracted.isEmpty()) {
                 return ItemStack.EMPTY;
             }
@@ -270,12 +279,13 @@ public class SinglesStackBE extends StackBlockEntity {
     }
 
     /**
-     * Whether the cell at {@code index} is empty and supported by the cell or seam below.
+     * Whether the index names an empty cell supported in its visual column, including across the
+     * rotation-aware seam with the Singles block below.
      *
-     * @param index the local cell index, in {@code [0, SLOTS)}
-     * @return {@code true} if an item may be deposited there
+     * @param index the local cell, in {@code [0, SLOTS)}
+     * @return whether an item may be deposited at {@code index}
      */
-    // Deposit checks query a placed stack, whose level is set.
+    // Deposit checks and extraction query a placed stack, whose level is set.
     @SuppressWarnings("NullAway")
     public boolean canDepositAt(int index) {
         return items.getStackInSlot(index).isEmpty()
@@ -284,13 +294,11 @@ public class SinglesStackBE extends StackBlockEntity {
     }
 
     /**
-     * The top-layer occupancy, in visual columns, of the Singles Stack directly below {@code pos},
-     * which supports the bottom layer there; null when no Singles Stack is beneath it, so the
-     * bottom layer stands on the world.
+     * The visual-column occupancy supporting the bottom layer at {@code pos}.
      *
-     * @param level the level to look in
-     * @param pos the position whose seam beneath is wanted
-     * @return the occupancy of the top layer below, indexed by visual column, or {@code null}
+     * @param level the level holding the column
+     * @param pos the position whose block below is examined
+     * @return the below block's top-layer occupancy, or {@code null} when no Singles Stack is below
      */
     @Nullable
     public static boolean[] supportSeamBeneath(Level level, BlockPos pos) {
@@ -303,7 +311,7 @@ public class SinglesStackBE extends StackBlockEntity {
     /**
      * Closes the gap one column left behind: every occupied cell above {@code fromY} moves down
      * exactly one layer, carrying its rotation. The shift is positional rather than a compaction,
-     * so gaps that capability inserts created are preserved rather than quietly closed, and it
+     * so gaps that automation inserts created are preserved rather than quietly closed, and it
      * always leaves the top cell of the column empty for the block above to hand down into.
      *
      * <p>The cell moved into is always empty — vacated by the extraction that started the pass,
@@ -319,7 +327,7 @@ public class SinglesStackBE extends StackBlockEntity {
             if (!items.getStackInSlot(sourceIndex).isEmpty()) {
                 int targetIndex = SinglesCubeIdx.indexFromColumn(column, checkY - 1);
 
-                items.setStackInSlot(targetIndex, items.extractItem(sourceIndex, 1, false));
+                items.setStackInSlot(targetIndex, items.extractItem(sourceIndex, 1));
 
                 cubeRotations[targetIndex] = cubeRotations[sourceIndex];
             }
@@ -359,7 +367,7 @@ public class SinglesStackBE extends StackBlockEntity {
                     above.beginBatch();
                     try {
                         be.items.setStackInSlot(
-                                targetIndex, above.items.extractItem(sourceIndex, 1, false));
+                                targetIndex, above.items.extractItem(sourceIndex, 1));
                         // Block rotation turns a cell's position but never the item in it, so the
                         // stored rotation carries an item's facing across a change of frame as is.
                         be.cubeRotations[targetIndex] = above.cubeRotations[sourceIndex];
@@ -433,7 +441,6 @@ public class SinglesStackBE extends StackBlockEntity {
 
     @Override
     protected boolean isValidClientStackData(CompoundTag tag) {
-        if (!tag.contains(TAG_CUBE_ROTATIONS, Tag.TAG_INT_ARRAY)) return false;
         int[] rotations = tag.getIntArray(TAG_CUBE_ROTATIONS);
         if (rotations.length != SLOTS) return false;
         for (int rotation : rotations) {
@@ -444,14 +451,14 @@ public class SinglesStackBE extends StackBlockEntity {
 
     @Override
     protected void loadStackData(CompoundTag tag, HolderLookup.Provider registries) {
-        if (tag.contains(TAG_CUBE_ROTATIONS)) {
-            int[] loaded = tag.getIntArray(TAG_CUBE_ROTATIONS);
-            if (loaded.length == SLOTS) {
-                cubeRotations = loaded.clone();
-                for (int i = 0; i < cubeRotations.length; i++) {
-                    cubeRotations[i] = QuarterTurns.normalize(cubeRotations[i]);
-                }
+        int[] loaded = tag.getIntArray(TAG_CUBE_ROTATIONS);
+        if (loaded.length == SLOTS) {
+            cubeRotations = loaded.clone();
+            for (int i = 0; i < cubeRotations.length; i++) {
+                cubeRotations[i] = QuarterTurns.normalize(cubeRotations[i]);
             }
+        } else {
+            cubeRotations = new int[SLOTS];
         }
         cachedShape = null;
     }

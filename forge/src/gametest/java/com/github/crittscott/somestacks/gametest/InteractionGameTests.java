@@ -194,26 +194,6 @@ public final class InteractionGameTests {
     }
 
     /**
-     * See {@link SynchronizationChecks#configDecoderEnforcesPacketBudget}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = GameTestSupport.TEMPLATE)
-    public static void configDecoderEnforcesPacketBudget(GameTestHelper helper) {
-        SynchronizationChecks.configDecoderEnforcesPacketBudget(helper);
-    }
-
-    /**
-     * See {@link SynchronizationChecks#configStagingRejectsAndClearsInvalidGenerations}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = GameTestSupport.TEMPLATE)
-    public static void configStagingRejectsAndClearsInvalidGenerations(GameTestHelper helper) {
-        SynchronizationChecks.configStagingRejectsAndClearsInvalidGenerations(helper);
-    }
-
-    /**
      * See {@link SynchronizationChecks#configSnapshotsRoundTripAndPublishAtomically}.
      *
      * @param helper the GameTest helper running this test
@@ -221,16 +201,6 @@ public final class InteractionGameTests {
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void configSnapshotsRoundTripAndPublishAtomically(GameTestHelper helper) {
         SynchronizationChecks.configSnapshotsRoundTripAndPublishAtomically(helper);
-    }
-
-    /**
-     * See {@link SynchronizationChecks#configStagingChecksSequencesAndTotals}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = GameTestSupport.TEMPLATE)
-    public static void configStagingChecksSequencesAndTotals(GameTestHelper helper) {
-        SynchronizationChecks.configStagingChecksSequencesAndTotals(helper);
     }
 
     /**

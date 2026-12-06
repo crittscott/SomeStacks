@@ -203,12 +203,12 @@ loadScripts(document, 'script');</script>
  space.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>stack</code> - the item to capture</dd>
-<dd><code>context</code> - the display context to draw it in</dd>
-<dd><code>level</code> - the level used to resolve the item's model, or null for none</dd>
-<dd><code>pose</code> - the pose the item is drawn under; it is not changed</dd>
+<dd><code>stack</code> - the stack to capture</dd>
+<dd><code>context</code> - the display context to resolve and draw the stack in</dd>
+<dd><code>level</code> - the level for model resolution, or null when there is none</dd>
+<dd><code>pose</code> - the pose the stack is drawn under</dd>
 <dt>Returns:</dt>
-<dd>the shared capture, valid until the next capture replaces its contents</dd>
+<dd>the shared capture, whose contents last until the next capture</dd>
 </dl>
 </section>
 </li>
@@ -223,13 +223,13 @@ loadScripts(document, 'script');</script>
 <div class="block">Captures baked quads and tints without transforming vertices for unused bounds.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>stack</code> - the item to capture</dd>
-<dd><code>context</code> - the display context to draw it in</dd>
-<dd><code>level</code> - the level used to resolve the item's model, or null for none</dd>
-<dd><code>pose</code> - the pose the item is drawn under; it is not changed</dd>
+<dd><code>stack</code> - the stack to capture</dd>
+<dd><code>context</code> - the display context to resolve and draw the stack in</dd>
+<dd><code>level</code> - the level for model resolution, or null when there is none</dd>
+<dd><code>pose</code> - the pose the stack is drawn under</dd>
 <dt>Returns:</dt>
-<dd>the shared capture, whose <a href="#bounds()"><code>bounds()</code></a> is null; valid until the next capture
-     replaces its contents</dd>
+<dd>the shared capture, whose contents last until the next capture; its <a href="#bounds()"><code>bounds()</code></a>
+     is always null</dd>
 </dl>
 </section>
 </li>
@@ -262,7 +262,7 @@ loadScripts(document, 'script');</script>
 <div class="block">The baked quads drawn, in drawing order.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the capture's own live list, emptied by the next capture</dd>
+<dd>the captured quads; the list is reused by the next capture</dd>
 </dl>
 </section>
 </li>
@@ -273,7 +273,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Whether any geometry was written vertex by vertex rather than as baked quads.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>true when loose vertices were written</dd>
+<dd>true when some geometry arrived as loose vertices</dd>
 </dl>
 </section>
 </li>
@@ -286,8 +286,7 @@ loadScripts(document, 'script');</script>
  was.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>a new box of the drawn bounds, or null when nothing was drawn or bounds were not
-     recorded</dd>
+<dd>the drawn bounds, or null when nothing was drawn or bounds were not recorded</dd>
 </dl>
 </section>
 </li>

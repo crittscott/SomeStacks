@@ -43,8 +43,9 @@ public final class GameTestSupport {
      * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s item-handler
      * capability, as a hopper or pipe reaches it.
      *
-     * @param blockEntity the stack block entity whose capability to wrap
-     * @return an automation view that delegates every call to that item handler
+     * @param blockEntity the block entity whose item handler is wrapped
+     * @return an automation view delegating to that item handler; the test fails if the block
+     *     entity exposes none
      */
     public static GameTestScaffold.Automation automation(BlockEntity blockEntity) {
         IItemHandler handler = capability(blockEntity);
@@ -72,11 +73,10 @@ public final class GameTestSupport {
     }
 
     /**
-     * The item-handler capability {@code blockEntity} exposes on its unsided face, failing the
-     * running GameTest when it has none.
+     * The sideless item handler of {@code blockEntity}, failing the test when it exposes none.
      *
      * @param blockEntity the block entity to query
-     * @return the block entity's item handler, never null
+     * @return the item handler, never {@code null}
      */
     public static IItemHandler capability(BlockEntity blockEntity) {
         IItemHandler handler =
@@ -88,10 +88,11 @@ public final class GameTestSupport {
 
     /**
      * A synthetic {@link ServerPlayer} for {@code level}, one per level for the run, standing in
-     * for the {@code FakePlayerFactory} Forge does not ship. Built the same way {@link
-     * com.github.crittscott.somestacks.server.ForgeEditAuthority} builds its automation actor.
+     * for the {@code FakePlayerFactory} Forge does not ship. Real clicks and breaks reach vanilla
+     * code that writes to {@code player.connection}, so it has a connection that never sends a
+     * packet.
      *
-     * @param level the server level the player belongs to
+     * @param level the level the player belongs to
      * @return the level's synthetic player, created on first request
      */
     public static ServerPlayer fakePlayer(ServerLevel level) {
@@ -102,9 +103,9 @@ public final class GameTestSupport {
     /**
      * A fake-player factory that resets the main hand for each shared check.
      *
-     * @param helper the GameTest helper whose level supplies the player
-     * @return a function that puts its argument in the level's synthetic player's main hand and
-     *     returns that player
+     * @param helper the GameTest helper whose level the player belongs to
+     * @return a function that puts its argument in the fake player's main hand and returns that
+     *     player
      */
     public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

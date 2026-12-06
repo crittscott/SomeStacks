@@ -4,7 +4,7 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.ORIGIN;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.check;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEquals;
 
-import com.github.crittscott.somestacks.SomeStacksNeoForge;
+import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.github.crittscott.somestacks.server.WorldEdits;
 
 import net.minecraft.core.BlockPos;
@@ -31,10 +31,32 @@ import java.util.function.Predicate;
  * <p>These fire the NeoForge events themselves, so they cover the order a consult and the commit
  * that follows must agree on.
  */
-@GameTestHolder(SomeStacksNeoForge.MODID)
+@GameTestHolder(SomeStacksCommon.MODID)
 @PrefixGameTestTemplate(false)
 public final class ProtectionGameTests {
     private ProtectionGameTests() {}
+
+    /**
+     * See {@link ProtectionChecks#adventureExtractionKeepsEmptyBlock}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = GameTestSupport.TEMPLATE)
+    public static void adventureExtractionKeepsEmptyBlock(GameTestHelper helper) {
+        ProtectionChecks.adventureExtractionKeepsEmptyBlock(
+                helper, GameTestSupport.playerFactory(helper));
+    }
+
+    /**
+     * See {@link ProtectionChecks#placementReplacesClickedVegetation}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = GameTestSupport.TEMPLATE)
+    public static void placementReplacesClickedVegetation(GameTestHelper helper) {
+        ProtectionChecks.placementReplacesClickedVegetation(
+                helper, GameTestSupport.playerFactory(helper));
+    }
 
     /**
      * See {@link ProtectionChecks#automationUsesSharedIdentity}.
@@ -301,6 +323,15 @@ public final class ProtectionGameTests {
                 () -> NeoForge.EVENT_BUS.unregister(listener));
     }
 
+    // Growth under protection
+    //
+    // A capability insertion aimed at a slot past what the run holds is the one that grows it, and
+    // it checks the position above the run before promising the caller anything, so a simulation
+    // and the commit that follows agree about a position growth cannot have. The three tests below
+    // stage that with the world border. Spawn protection, the other half of the same predicate,
+    // cannot be staged here: it is implemented on DedicatedServer, and the server running these
+    // tests is not one.
+
     /**
      * See {@link ProtectionChecks#storageGrowthAnswersToProtectionInSimulationAndCommit}.
      *
@@ -335,6 +366,8 @@ public final class ProtectionGameTests {
         ProtectionChecks.barGrowthAnswersToProtectionInSimulationAndCommit(
                 helper, GameTestSupport::automation);
     }
+
+    // Growth through entities
 
     /**
      * See {@link ProtectionChecks#storageGrowthRejectsAnObstructingEntityInSimulationAndCommit}.

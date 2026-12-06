@@ -6,7 +6,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.client.KeyMapping;
@@ -21,7 +20,7 @@ import org.lwjgl.glfw.GLFW;
 /**
  * Fabric client registration: the three block entity renderers, the key binding, the resource
  * reload listeners behind render overrides, bar textures, and render caches, and measured-cache
- * saving.
+ * saving on client stop.
  */
 public final class FabricClientRendering {
     /**
@@ -72,11 +71,11 @@ public final class FabricClientRendering {
 
     /**
      * Registers the renderers, the key binding, the reload listeners, and measured-cache saving on
-     * disconnect and client stop. Runs once from the client entry point.
+     * client stop. Runs once from the client entry point.
      */
     public static void init() {
-        BlockEntityRenderers.register(FabricRegistry.STORAGE_STACK_BE, StorageStackBER::new);
-        BlockEntityRenderers.register(FabricRegistry.SINGLES_STACK_BE, SinglesStackBER::new);
+        BlockEntityRenderers.register(FabricRegistry.STORAGE_STACK_BE, GridStackBER::storage);
+        BlockEntityRenderers.register(FabricRegistry.SINGLES_STACK_BE, GridStackBER::singles);
         BlockEntityRenderers.register(FabricRegistry.BAR_STACK_BE, BarStackBER::new);
 
         KeyBindingHelper.registerKeyBinding(STACK_MODE_KEY);
@@ -87,8 +86,6 @@ public final class FabricClientRendering {
         clientResources.registerReloadListener(new BarTextureListener());
         clientResources.registerReloadListener(new RenderCacheListener());
 
-        ClientPlayConnectionEvents.DISCONNECT.register(
-                (handler, client) -> AutoRenderProfiles.saveCache());
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> AutoRenderProfiles.saveCache());
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> SomeStacksClient.onStopping());
     }
 }

@@ -1,5 +1,6 @@
 package com.github.crittscott.somestacks.block;
 
+import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.SinglesCubeIdx;
@@ -8,8 +9,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
+import java.util.function.IntFunction;
 
 import javax.annotation.Nullable;
 
@@ -39,9 +42,10 @@ public final class SinglesColumn extends StackRun<SinglesStackBE> {
      * Singles Stack. Client-side levels never resolve a column: its bounds come from the server
      * config.
      *
-     * @param level the level to look in; anything but a server level yields {@code null}
-     * @param pos any position within the column
-     * @return the column, or {@code null} on the client or when {@code pos} holds no Singles Stack
+     * @param level the level to look in; anything other than a server level yields {@code null}
+     * @param pos the position of a block in the column
+     * @return the column containing {@code pos}, or {@code null} on the client or when no Singles
+     *     Stack is at {@code pos}
      */
     @Nullable
     public static SinglesColumn at(Level level, BlockPos pos) {
@@ -67,7 +71,7 @@ public final class SinglesColumn extends StackRun<SinglesStackBE> {
      * {@link StoragePile#invalidateAround} for the reasoning.
      */
     static void invalidateAround(Level level, BlockPos pos) {
-        StackRun.invalidateAround(level, pos, SinglesStackBE.class);
+        StackRun.invalidateAround(level, pos, CommonRegistry.singlesStackBlock());
     }
 
     /**
@@ -107,82 +111,97 @@ public final class SinglesColumn extends StackRun<SinglesStackBE> {
      */
     @Override
     public int insertAt(int flatSlot, ItemStack stack, boolean simulate) {
-        if (!SinglesStackBE.isValidSinglesItem(stack)) {
-            return 0;
-        }
-        if (flatSlot < 0 || flatSlot >= advertisedSlots() || !cellAccepts(flatSlot)) {
-            return 0;
-        }
-        if (simulate) {
-            return 1;
+        int accepted = acceptsAt(flatSlot, stack, this::getSlot);
+        if (simulate || accepted == 0) {
+            return accepted;
         }
         if (flatSlot >= totalSlots() && !grow(flatSlot % SinglesStackBE.SLOTS)) {
             return 0;
         }
 
-        ItemStack one = stack.copyWithCount(1);
-        return handlerOf(flatSlot).insertItem(flatSlot % SinglesStackBE.SLOTS, one, false).isEmpty()
+        return handlerOf(flatSlot)
+                        .insertItem(flatSlot % SinglesStackBE.SLOTS, stack.copyWithCount(1))
+                        .isEmpty()
                 ? 1
                 : 0;
     }
 
     /**
-     * Whether {@code flatSlot} could take an item as the column stands: the cell must be empty and
-     * the cell beneath it occupied, which for a bottom layer means the seam with the Singles Stack
-     * below, and for the bottom block of all means the world.
+     * Whether {@code flatSlot} could take an item when the column holds what {@code contents}
+     * reports: the cell must be empty and the cell beneath it occupied, which for a bottom layer
+     * means the top-layer cell in the same visual column of the block below, and for the bottom
+     * block of all means the world.
      *
-     * <p>A cell in the block above the column is checked against the block growth would put there
-     * (empty, unrotated as a player's own placement is, standing on the column's current top layer)
-     * and against {@link #canGrowSpace} for automation and obstruction by the cell's shape. A
-     * simulation therefore cannot promise a cell the commit would refuse.
+     * <p>A cell in the block above the column is checked against the block growth would put there —
+     * unrotated, as a player's own placement is — and against the side-effect-free checks in {@link
+     * #canGrow(VoxelShape)}. A simulation therefore cannot promise a cell the commit would refuse.
      */
-    private boolean cellAccepts(int flatSlot) {
+    @Override
+    public int acceptsAt(int flatSlot, ItemStack stack, IntFunction<ItemStack> contents) {
+        if (!SinglesStackBE.isValidSinglesItem(stack)) {
+            return 0;
+        }
+        if (flatSlot < 0 || flatSlot >= advertisedSlots() || !contents.apply(flatSlot).isEmpty()) {
+            return 0;
+        }
         int blockIndex = flatSlot / SinglesStackBE.SLOTS;
         int slot = flatSlot % SinglesStackBE.SLOTS;
-
-        if (blockIndex < blocks.size()) {
-            SinglesStackBE be = blocks.get(blockIndex);
-            boolean[] occupancy = SinglesCubeIdx.occupancyOf(be.getItems());
-            if (occupancy[slot]) {
-                return false;
-            }
-            return SinglesCubeIdx.isGroundedIn(
-                    occupancy, slot, be.getRotation(), seamUnder(blockIndex));
+        if (!supporterOf(blockIndex, slot, contents)) {
+            return 0;
         }
+        return blockIndex < blocks.size() || canGrow(SinglesCubeIdx.shapeFor(slot, 0)) ? 1 : 0;
+    }
 
-        return canGrowSpace(null)
-                && WorldEdits.isUnobstructed(
-                        level, topPos().above(), SinglesCubeIdx.shapeFor(slot, 0))
-                && SinglesCubeIdx.isGroundedIn(
-                        new boolean[SinglesStackBE.SLOTS], slot, 0, seamUnder(blockIndex));
+    /** Whether the cell beneath {@code slot} of the block at {@code blockIndex} is occupied. */
+    private boolean supporterOf(int blockIndex, int slot, IntFunction<ItemStack> contents) {
+        int blockStart = blockIndex * SinglesStackBE.SLOTS;
+        return SinglesCubeIdx.isSupported(
+                slot,
+                local -> !contents.apply(blockStart + local).isEmpty(),
+                rotationOf(blockIndex),
+                blockIndex == 0
+                        ? null
+                        : visual -> {
+                            int lowerColumn =
+                                    SinglesCubeIdx.storageColumnFromVisual(
+                                            visual, rotationOf(blockIndex - 1));
+                            return !contents.apply(
+                                            blockStart
+                                                    - SinglesStackBE.SLOTS
+                                                    + SinglesCubeIdx.indexFromColumn(
+                                                            lowerColumn,
+                                                            SinglesCubeIdx.TOP_LAYER_Y))
+                                    .isEmpty();
+                        });
+    }
+
+    /** The layout rotation of the block at {@code blockIndex}; a headroom block grows unrotated. */
+    private int rotationOf(int blockIndex) {
+        return blockIndex < blocks.size() ? blocks.get(blockIndex).getRotation() : 0;
     }
 
     /**
-     * The support the block at {@code blockIndex} rests on: the top-layer occupancy of the block
-     * below, read in visual columns because two stacked blocks may carry different rotations, or
-     * null for the bottom block of the column, which stands on the world and is grounded outright.
+     * Whether growth is permitted and the space above the column could take a block: height,
+     * enablement, build height, replaceability, and every protection check available without side
+     * effects. Simulating and committing share this predicate, so a simulated insertion cannot
+     * promise a block the insertion itself would refuse. Growth carries no player, so protection is
+     * checked against the level's automation actor, which is never exempt from spawn protection.
      */
-    @Nullable
-    private boolean[] seamUnder(int blockIndex) {
-        BlockPos pos =
-                blockIndex < blocks.size()
-                        ? blocks.get(blockIndex).getBlockPos()
-                        : topPos().above();
-        return SinglesStackBE.supportSeamBeneath(level, pos);
+    private boolean canGrow(VoxelShape finalCollision) {
+        return canGrowBlock(null)
+                && WorldEdits.isUnobstructed(level, topPos().above(), finalCollision);
     }
 
     /**
-     * Adds one block on top for an automated insertion at {@code slot}, attributing the placement
-     * to the level's automation actor.
+     * Adds one block on top, attributing the automated placement to the level's automation actor.
      */
     private boolean grow(int slot) {
-        if (!placeOnTop(null, SinglesCubeIdx.shapeFor(slot, 0))) {
+        VoxelShape finalCollision = SinglesCubeIdx.shapeFor(slot, 0);
+        if (!canGrow(finalCollision)) {
             return false;
         }
-        SinglesStackBE grown = (SinglesStackBE) level.getBlockEntity(topPos().above());
 
-        blocks.add(grown);
-        return true;
+        return growBlock(null, finalCollision, SinglesStackBE.class) != null;
     }
 
     // Extraction

@@ -1,12 +1,13 @@
 package com.github.crittscott.somestacks.gametest;
 
-import com.github.crittscott.somestacks.client.ClientEvents;
 import com.github.crittscott.somestacks.client.ClientGestures;
-import com.github.crittscott.somestacks.client.ClientSetup;
+import com.github.crittscott.somestacks.client.NeoForgeClientEvents;
+import com.github.crittscott.somestacks.client.NeoForgeClientSetup;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.phys.BlockHitResult;
@@ -16,11 +17,13 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.extensions.IBlockEntityExtension;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /** NeoForge development-client registration for {@link ClientCallbackChecks#run}. */
@@ -31,19 +34,24 @@ public final class ClientCallbackGameTests {
     /**
      * Registers the local /ssclienttest smoke command in a client running the test mod.
      *
-     * @param event the client command registration event supplying the dispatcher
+     * @param event the client command registration event that receives /ssclienttest
      */
     // spotless:off
     @SubscribeEvent
     public static void register(RegisterClientCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("ssclienttest").executes(ctx ->
-                ClientCallbackChecks.run(ClientSetup.STACK_MODE_KEY.isDown(), (hand, hit) -> {
+                ClientCallbackChecks.run(NeoForgeClientSetup.STACK_MODE_KEY.isDown(), (hand, hit) -> {
                     var click = new PlayerInteractEvent.RightClickBlock(
                             Minecraft.getInstance().player, hand, hit.getBlockPos(), hit);
-                    ClientEvents.onRightClick(click);
+                    NeoForgeClientEvents.onRightClick(click);
                     return ClientCallbackChecks.Result.withDenials(click.isCanceled()
                             && click.getCancellationResult() == InteractionResult.SUCCESS,
                             click.getUseBlock() == TriState.FALSE, click.getUseItem() == TriState.FALSE);
+                }, (be, tag, initial) -> {
+                    var registries = Objects.requireNonNull(be.getLevel(), "Client stack has no level").registryAccess();
+                    IBlockEntityExtension nativeEntity = (IBlockEntityExtension) be;
+                    if (initial) nativeEntity.handleUpdateTag(tag, registries);
+                    else nativeEntity.onDataPacket(null, ClientboundBlockEntityDataPacket.create(be, (entity, access) -> tag), registries);
                 }, ClientCallbackGameTests::earlierCancellationSurvives)));
     }
     // spotless:on

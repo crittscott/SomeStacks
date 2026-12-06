@@ -91,8 +91,8 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">CubeRenderHelper</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Draws stored items inside their cells according to their render profiles. The Storage and Singles
- renderers hand their whole grid to <a href="#renderGridItems(com.github.crittscott.somestacks.util.SlotAccess,int,com.github.crittscott.somestacks.util.CubeGrid,int,float,java.util.function.IntUnaryOperator,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.MultiBufferSource,net.minecraft.client.renderer.block.BlockRenderDispatcher)"><code>renderGridItems(com.github.crittscott.somestacks.util.SlotAccess, int, com.github.crittscott.somestacks.util.CubeGrid, int, float, java.util.function.IntUnaryOperator, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.renderer.block.BlockRenderDispatcher)</code></a>, which positions each cell;
+<div class="block">Draws stored items inside their cells according to their render profiles. <a href="GridStackBER.html" title="class in com.github.crittscott.somestacks.client"><code>GridStackBER</code></a>
+ hands a Storage or Singles grid to <a href="#renderGridItems(com.github.crittscott.somestacks.util.SlotAccess,int,com.github.crittscott.somestacks.util.CubeGrid,int,float,java.util.function.IntUnaryOperator,net.minecraft.world.level.Level,int,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.MultiBufferSource,net.minecraft.client.renderer.block.BlockRenderDispatcher)"><code>renderGridItems(com.github.crittscott.somestacks.util.SlotAccess, int, com.github.crittscott.somestacks.util.CubeGrid, int, float, java.util.function.IntUnaryOperator, net.minecraft.world.level.Level, int, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.renderer.block.BlockRenderDispatcher)</code></a>, which positions each cell;
  everything about how the item itself is presented lives in this class.
 
  <p>The <code>3d</code>, <code>gui</code>, and <code>block</code> modes hand off to Minecraft's own renderers.
@@ -128,14 +128,14 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>static final float</code></div>
 <div class="col-second even-row-color"><code><a href="#CELL_RENDER_SCALE" class="member-name-link">CELL_RENDER_SCALE</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Singles' cell scale, applied by <a href="#renderGridItems(com.github.crittscott.somestacks.util.SlotAccess,int,com.github.crittscott.somestacks.util.CubeGrid,int,float,java.util.function.IntUnaryOperator,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.MultiBufferSource,net.minecraft.client.renderer.block.BlockRenderDispatcher)"><code>renderGridItems(com.github.crittscott.somestacks.util.SlotAccess, int, com.github.crittscott.somestacks.util.CubeGrid, int, float, java.util.function.IntUnaryOperator, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.renderer.block.BlockRenderDispatcher)</code></a> at each cell's corner: an item's
+<div class="block">Singles' cell scale, applied by <a href="#renderGridItems(com.github.crittscott.somestacks.util.SlotAccess,int,com.github.crittscott.somestacks.util.CubeGrid,int,float,java.util.function.IntUnaryOperator,net.minecraft.world.level.Level,int,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.MultiBufferSource,net.minecraft.client.renderer.block.BlockRenderDispatcher)"><code>renderGridItems(com.github.crittscott.somestacks.util.SlotAccess, int, com.github.crittscott.somestacks.util.CubeGrid, int, float, java.util.function.IntUnaryOperator, net.minecraft.world.level.Level, int, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.renderer.block.BlockRenderDispatcher)</code></a> at each cell's corner: an item's
  unit cube becomes <code>RENDER_UNIT_PIXELS</code> pixels of the 16-pixel block.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.resources.ResourceLocation</code></div>
 <div class="col-second odd-row-color"><code><a href="#RENDER_CACHE_RELOAD_LISTENER_ID" class="member-name-link">RENDER_CACHE_RELOAD_LISTENER_ID</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">The id that identifies the reload listener clearing this class's and the measured profiles'
- render caches to loaders that require one.</div>
+<div class="block">The id of the client reload listener that calls <a href="#onResourceReload()"><code>onResourceReload()</code></a> to drop render
+ caches tied to the replaced resources.</div>
 </div>
 <div class="col-first even-row-color"><code>static final net.minecraft.resources.ResourceLocation</code></div>
 <div class="col-second even-row-color"><code><a href="#STACK_CUBE_ERROR_TEXTURE" class="member-name-link">STACK_CUBE_ERROR_TEXTURE</a></code></div>
@@ -145,7 +145,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color"><code>static final net.minecraft.resources.ResourceLocation</code></div>
 <div class="col-second odd-row-color"><code><a href="#STACK_CUBE_TEXTURE" class="member-name-link">STACK_CUBE_TEXTURE</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">The <code>2d</code> background cube texture drawn behind an item's projected art.</div>
+<div class="block">The <code>2d</code> background cube texture drawn behind captured item art.</div>
 </div>
 <div class="col-first even-row-color"><code>static final float</code></div>
 <div class="col-second even-row-color"><code><a href="#STORAGE_CELL_RENDER_SCALE" class="member-name-link">STORAGE_CELL_RENDER_SCALE</a></code></div>
@@ -181,14 +181,14 @@ loadScripts(document, 'script');</script>
  profiles tied to the replaced resources.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#renderGridItems(com.github.crittscott.somestacks.util.SlotAccess,int,com.github.crittscott.somestacks.util.CubeGrid,int,float,java.util.function.IntUnaryOperator,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.MultiBufferSource,net.minecraft.client.renderer.block.BlockRenderDispatcher)" class="member-name-link">renderGridItems</a><wbr>(<a href="../util/SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;items,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#renderGridItems(com.github.crittscott.somestacks.util.SlotAccess,int,com.github.crittscott.somestacks.util.CubeGrid,int,float,java.util.function.IntUnaryOperator,net.minecraft.world.level.Level,int,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.MultiBufferSource,net.minecraft.client.renderer.block.BlockRenderDispatcher)" class="member-name-link">renderGridItems</a><wbr>(<a href="../util/SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;items,
  int&nbsp;slots,
  <a href="../util/CubeGrid.html" title="class in com.github.crittscott.somestacks.util">CubeGrid</a>&nbsp;grid,
  int&nbsp;blockRotation,
  float&nbsp;renderScale,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntUnaryOperator.html" title="class or interface in java.util.function" class="external-link">IntUnaryOperator</a>&nbsp;itemRotation,
  net.minecraft.world.level.Level&nbsp;level,
- net.minecraft.core.BlockPos&nbsp;blockPos,
+ int&nbsp;cubeLight,
  com.mojang.blaze3d.vertex.PoseStack&nbsp;pose,
  net.minecraft.client.renderer.MultiBufferSource&nbsp;buffers,
  net.minecraft.client.renderer.block.BlockRenderDispatcher&nbsp;blockRenderer)</code></div>
@@ -216,7 +216,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="STACK_CUBE_TEXTURE">
 <h3>STACK_CUBE_TEXTURE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.ResourceLocation</span>&nbsp;<span class="element-name">STACK_CUBE_TEXTURE</span></div>
-<div class="block">The <code>2d</code> background cube texture drawn behind an item's projected art.</div>
+<div class="block">The <code>2d</code> background cube texture drawn behind captured item art.</div>
 </section>
 </li>
 <li>
@@ -230,15 +230,15 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="RENDER_CACHE_RELOAD_LISTENER_ID">
 <h3>RENDER_CACHE_RELOAD_LISTENER_ID</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.ResourceLocation</span>&nbsp;<span class="element-name">RENDER_CACHE_RELOAD_LISTENER_ID</span></div>
-<div class="block">The id that identifies the reload listener clearing this class's and the measured profiles'
- render caches to loaders that require one.</div>
+<div class="block">The id of the client reload listener that calls <a href="#onResourceReload()"><code>onResourceReload()</code></a> to drop render
+ caches tied to the replaced resources.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="CELL_RENDER_SCALE">
 <h3>CELL_RENDER_SCALE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">float</span>&nbsp;<span class="element-name">CELL_RENDER_SCALE</span></div>
-<div class="block">Singles' cell scale, applied by <a href="#renderGridItems(com.github.crittscott.somestacks.util.SlotAccess,int,com.github.crittscott.somestacks.util.CubeGrid,int,float,java.util.function.IntUnaryOperator,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.MultiBufferSource,net.minecraft.client.renderer.block.BlockRenderDispatcher)"><code>renderGridItems(com.github.crittscott.somestacks.util.SlotAccess, int, com.github.crittscott.somestacks.util.CubeGrid, int, float, java.util.function.IntUnaryOperator, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.renderer.block.BlockRenderDispatcher)</code></a> at each cell's corner: an item's
+<div class="block">Singles' cell scale, applied by <a href="#renderGridItems(com.github.crittscott.somestacks.util.SlotAccess,int,com.github.crittscott.somestacks.util.CubeGrid,int,float,java.util.function.IntUnaryOperator,net.minecraft.world.level.Level,int,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.MultiBufferSource,net.minecraft.client.renderer.block.BlockRenderDispatcher)"><code>renderGridItems(com.github.crittscott.somestacks.util.SlotAccess, int, com.github.crittscott.somestacks.util.CubeGrid, int, float, java.util.function.IntUnaryOperator, net.minecraft.world.level.Level, int, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.renderer.block.BlockRenderDispatcher)</code></a> at each cell's corner: an item's
  unit cube becomes <code>RENDER_UNIT_PIXELS</code> pixels of the 16-pixel block.</div>
 <dl class="notes">
 <dt>See Also:</dt>
@@ -308,7 +308,7 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="renderGridItems(com.github.crittscott.somestacks.util.SlotAccess,int,com.github.crittscott.somestacks.util.CubeGrid,int,float,java.util.function.IntUnaryOperator,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.MultiBufferSource,net.minecraft.client.renderer.block.BlockRenderDispatcher)">
+<section class="detail" id="renderGridItems(com.github.crittscott.somestacks.util.SlotAccess,int,com.github.crittscott.somestacks.util.CubeGrid,int,float,java.util.function.IntUnaryOperator,net.minecraft.world.level.Level,int,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.MultiBufferSource,net.minecraft.client.renderer.block.BlockRenderDispatcher)">
 <h3>renderGridItems</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">renderGridItems</span><wbr><span class="parameters">(<a href="../util/SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;items,
  int&nbsp;slots,
@@ -317,28 +317,27 @@ loadScripts(document, 'script');</script>
  float&nbsp;renderScale,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntUnaryOperator.html" title="class or interface in java.util.function" class="external-link">IntUnaryOperator</a>&nbsp;itemRotation,
  net.minecraft.world.level.Level&nbsp;level,
- net.minecraft.core.BlockPos&nbsp;blockPos,
+ int&nbsp;cubeLight,
  com.mojang.blaze3d.vertex.PoseStack&nbsp;pose,
  net.minecraft.client.renderer.MultiBufferSource&nbsp;buffers,
  net.minecraft.client.renderer.block.BlockRenderDispatcher&nbsp;blockRenderer)</span></div>
 <div class="block">Draws every occupied position in a regular Storage or Singles cube grid. <code>pose</code> is at
  the block origin; each cell is placed at its corner for <code>blockRotation</code>, scaled by
- <code>renderScale</code>, and turned by <code>itemRotation</code>'s quarter turns for that slot. Light
- is sampled once, at <code>blockPos</code>, for every cell.</div>
+ <code>renderScale</code>, and turned by <code>itemRotation</code>'s quarter turns for that slot. Every
+ cell is drawn with <code>cubeLight</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>items</code> - the block's stored items, indexed in storage order</dd>
-<dd><code>slots</code> - how many slots, from index 0, to draw</dd>
-<dd><code>grid</code> - the cell layout mapping each slot to its position in the block</dd>
-<dd><code>blockRotation</code> - the block's layout rotation in counterclockwise quarter turns</dd>
-<dd><code>renderScale</code> - the scale from an item's unit cube to its cell, in blocks</dd>
-<dd><code>itemRotation</code> - maps a slot index to that item's own quarter turns about the vertical
-     axis; 0 leaves it unturned</dd>
-<dd><code>level</code> - the level the block is in, for light and item models</dd>
-<dd><code>blockPos</code> - the block's position, where light is sampled</dd>
-<dd><code>pose</code> - the pose stack, at the block origin</dd>
+<dd><code>items</code> - the block's slots</dd>
+<dd><code>slots</code> - how many slots, starting at 0, to draw</dd>
+<dd><code>grid</code> - the cell layout of the block</dd>
+<dd><code>blockRotation</code> - the block's quarter turns, which select each slot's cell</dd>
+<dd><code>renderScale</code> - the scale applied to each cell's contents</dd>
+<dd><code>itemRotation</code> - each slot's own quarter turns about the vertical axis, by slot index</dd>
+<dd><code>level</code> - the level the block is in, used when an item's model is prepared</dd>
+<dd><code>cubeLight</code> - the packed light every cell is drawn with</dd>
+<dd><code>pose</code> - the pose at the block origin</dd>
 <dd><code>buffers</code> - the buffers to draw into</dd>
-<dd><code>blockRenderer</code> - the dispatcher used to draw items rendered as blocks</dd>
+<dd><code>blockRenderer</code> - the dispatcher that draws items in their block form</dd>
 </dl>
 </section>
 </li>
@@ -353,7 +352,7 @@ loadScripts(document, 'script');</script>
  it is drawn.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>pose</code> - the pose stack whose top pose is turned</dd>
+<dd><code>pose</code> - the pose to turn</dd>
 </dl>
 </section>
 </li>

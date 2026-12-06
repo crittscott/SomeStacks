@@ -130,7 +130,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#read(com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">read</a><wbr>(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;defaults)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Reads the policy.</div>
+<div class="block">A missing file is created with defaults; a syntax error uses the complete default policy.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#write(com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">write</a><wbr>(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;settings)</code></div>
@@ -180,7 +180,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Writes documented defaults when the file is absent, so an admin finds every field explained.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>defaults</code> - the policy to write when the file is absent</dd>
+<dd><code>defaults</code> - the policy written into a new file</dd>
 <dt>Returns:</dt>
 <dd>whether the file was absent</dd>
 </dl>
@@ -190,14 +190,14 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="read(com.github.crittscott.somestacks.ServerConfig.Settings)">
 <h3>read</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></span>&nbsp;<span class="element-name">read</span><wbr><span class="parameters">(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;defaults)</span></div>
-<div class="block">Reads the policy. A missing file is created with defaults; a syntax error uses the complete
- default policy.</div>
+<div class="block">A missing file is created with defaults; a syntax error uses the complete default policy.
+ Malformed fields use their defaults and out-of-range numbers are clamped to their bounds.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>defaults</code> - the policy used for a missing or unreadable file and for malformed fields</dd>
+<dd><code>defaults</code> - the policy used for a missing file, an unreadable file, or a malformed field</dd>
 <dt>Returns:</dt>
-<dd>the decoded policy, with out-of-range numbers clamped; namespace lists are not yet
-     validated</dd>
+<dd>the policy read from the file, or <code>defaults</code> when the file was missing or could
+     not be read</dd>
 </dl>
 </section>
 </li>
@@ -205,12 +205,13 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="write(com.github.crittscott.somestacks.ServerConfig.Settings)">
 <h3>write</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">write</span><wbr><span class="parameters">(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;settings)</span></div>
-<div class="block">Writes every field with its explanation and, for bounded numbers, its range.</div>
+<div class="block">Writes every field with its explanation and, for bounded numbers, its range. Missing parent
+ directories are created.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>settings</code> - the policy to write</dd>
 <dt>Returns:</dt>
-<dd>true when written, false when writing failed</dd>
+<dd>true when the file was written; false when writing failed, which is logged</dd>
 </dl>
 </section>
 </li>

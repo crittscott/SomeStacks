@@ -2,10 +2,13 @@ package com.github.crittscott.somestacks.client;
 
 import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.github.crittscott.somestacks.network.GestureStatePkt;
+import com.github.crittscott.somestacks.util.BlockType;
+import com.github.crittscott.somestacks.util.StackGesture;
 import com.github.crittscott.somestacks.util.StackMode;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.HitResult;
 
@@ -17,11 +20,11 @@ import javax.annotation.Nullable;
 public final class ClientGestures {
     private ClientGestures() {}
 
-    /** Translation key naming the stack-mode key mapping in the controls screen. */
+    /** Translation key of the stack-mode key mapping's name. */
     public static final String STACK_MODE_KEY_TRANSLATION_KEY =
             "key." + SomeStacksCommon.MODID + ".stack_mode";
 
-    /** Translation key naming this mod's key mapping category in the controls screen. */
+    /** Translation key of the key-mapping category that holds this mod's keys. */
     public static final String KEY_CATEGORY_TRANSLATION_KEY =
             "key.categories." + SomeStacksCommon.MODID;
 
@@ -34,7 +37,7 @@ public final class ClientGestures {
      * Replaces the loader sender and returns its predecessor; null detaches the sender.
      *
      * @param sender the function that sends a payload to the server, or null to detach
-     * @return the sender this replaced, or null when none was installed
+     * @return the sender that was installed before this call, or null if none was
      */
     @Nullable
     public static Consumer<CustomPacketPayload> setSender(
@@ -45,7 +48,7 @@ public final class ClientGestures {
     }
 
     /**
-     * Returns the locally selected placement mode.
+     * Returns the placement mode the player has selected on this client.
      *
      * @return the selected mode; Storage Stack until it is cycled or moved off a type the server
      *     disables
@@ -66,7 +69,7 @@ public final class ClientGestures {
     }
 
     /**
-     * Shows the selected placement mode in the player's action bar.
+     * Shows the selected mode to the player in the action bar.
      *
      * @param player the local player to show the message to
      */
@@ -91,14 +94,14 @@ public final class ClientGestures {
     }
 
     private static boolean isSelectable(StackMode mode) {
-        return !mode.isBlockType() || StackState.isBlockTypeEnabled(mode.toBlockType());
+        return !mode.isBlockType() || ClientServerSettings.isBlockTypeEnabled(mode.toBlockType());
     }
 
     /**
      * Sends only state that changed since the last interaction on this connection, through the
      * sender the loader's client initializer installed.
      *
-     * @param modifierDown whether the stack-mode key is held during this interaction
+     * @param modifierDown whether the stack-mode modifier key is held
      */
     // Each loader's client networking setup installs the sender before any use packet can be sent.
     @SuppressWarnings("NullAway")
@@ -117,11 +120,45 @@ public final class ClientGestures {
     }
 
     /**
+     * Recognizes client intent and performs the client-owned air-cycle action: on {@link
+     * StackGesture#CYCLE_MODE} it advances the mode, sends the new state, and shows the mode.
+     *
+     * @param player the local player who clicked
+     * @param hand the hand the click is for; only the main hand yields a gesture
+     * @param clicked the Some Stacks block type that was clicked, or null for any other target
+     * @param hittingBlock whether the crosshair is on a block rather than in the air
+     * @param modifier whether the stack-mode modifier key is held
+     * @return the recognized gesture, {@link StackGesture#NONE} when the click is not one
+     */
+    public static StackGesture processClick(
+            Player player,
+            InteractionHand hand,
+            @Nullable BlockType clicked,
+            boolean hittingBlock,
+            boolean modifier) {
+        StackGesture gesture =
+                StackGesture.classify(
+                        clicked,
+                        stackMode,
+                        modifier,
+                        player.isShiftKeyDown(),
+                        player.getMainHandItem(),
+                        hittingBlock,
+                        hand);
+        if (gesture == StackGesture.CYCLE_MODE) {
+            cycleMode();
+            syncState(true);
+            displayModeMessage(player);
+        }
+        return gesture;
+    }
+
+    /**
      * Whether an input is the main-hand air click used for empty-hand placement-mode cycling.
      *
-     * @param player the clicking player
-     * @param hit the crosshair hit at the click, or null when there is none
-     * @return whether the main hand is empty and the hit is a miss
+     * @param player the local player
+     * @param hit the current crosshair hit, or null if there is none
+     * @return true when the main hand is empty and the hit is a miss
      */
     public static boolean isEmptyMainHandAirClick(Player player, @Nullable HitResult hit) {
         return player.getMainHandItem().isEmpty()
@@ -132,8 +169,8 @@ public final class ClientGestures {
     /**
      * Classifies the loader's current crosshair hit without consulting the client singleton.
      *
-     * @param hit the crosshair hit, or null when there is none
-     * @return whether the hit is a block hit
+     * @param hit the current crosshair hit, or null if there is none
+     * @return true when the hit is a block
      */
     public static boolean isHittingBlock(@Nullable HitResult hit) {
         return hit != null && hit.getType() == HitResult.Type.BLOCK;

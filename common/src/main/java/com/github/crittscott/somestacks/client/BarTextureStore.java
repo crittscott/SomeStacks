@@ -7,6 +7,11 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
@@ -29,7 +34,9 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
+import java.util.function.Function;
 
 import javax.annotation.Nullable;
 
@@ -45,7 +52,7 @@ import javax.annotation.Nullable;
 public class BarTextureStore
         extends SimplePreparableReloadListener<
                 Map<ResourceLocation, BarTextureStore.BarTextureData>> {
-    /** The id that identifies this reload listener to loaders that require one. */
+    /** The id this store registers under as a client resource reload listener. */
     public static final ResourceLocation RELOAD_LISTENER_ID =
             ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "bar_textures");
 
@@ -53,6 +60,14 @@ public class BarTextureStore
     private static final FileToIdConverter FILES = FileToIdConverter.json("textures/bars");
 
     private static final Gson GSON = new Gson();
+
+    /** Creates a reload listener; every instance loads into the same shared mapping tables. */
+    public BarTextureStore() {}
+
+    /**
+     * Resource-pack mappings; an automatic-tint entry is replaced by its derived tint on first
+     * render.
+     */
     private static final Map<ResourceLocation, BarTextureData> textureMap = new HashMap<>();
 
     /**
@@ -72,31 +87,64 @@ public class BarTextureStore
     private static final String FIELD_TEXTURE = "texture";
     private static final String FIELD_TINT = "tint";
 
+    private static final Codec<Integer> COLOR_CODEC =
+            Codec.STRING.comapFlatMap(
+                    value -> {
+                        Integer color = parseColor(value);
+                        return color == null
+                                ? DataResult.error(() -> "Invalid color: " + value)
+                                : DataResult.success(color);
+                    },
+                    color -> String.format("#%08X", color));
+    private static final Codec<BarTextureData> OBJECT_CODEC =
+            RecordCodecBuilder.create(instance ->
+                    instance.group(
+                                    ResourceLocation.CODEC
+                                            .optionalFieldOf(FIELD_TEXTURE, DEFAULT_TEXTURE)
+                                            .forGetter(BarTextureData::texture),
+                                    COLOR_CODEC
+                                            .optionalFieldOf(FIELD_TINT)
+                                            .forGetter(data ->
+                                                    data.autoTint()
+                                                            ? Optional.empty()
+                                                            : Optional.of(data.color())))
+                            .apply(
+                                    instance,
+                                    (texture, tint) ->
+                                            tint.map(color -> BarTextureData.tinted(texture, color))
+                                                    .orElseGet(
+                                                            () -> BarTextureData.auto(texture))));
+
     /**
-     * Creates the bar-texture reload listener; each loader's client setup instantiates it and
-     * registers it for client resource reloads.
+     * One mapping: a bare texture id, or an object with optional {@code texture} and {@code tint}.
+     * An explicit tint is final, including white to disable tinting. Omitting the tint requests
+     * automatic tinting from the item.
      */
-    public BarTextureStore() {}
+    private static final Codec<BarTextureData> ENTRY_CODEC =
+            Codec.either(ResourceLocation.CODEC, OBJECT_CODEC)
+                    .xmap(
+                            entry -> entry.map(BarTextureData::auto, Function.identity()),
+                            Either::right);
 
     /**
      * A bar's texture and tint. {@code autoTint} is separate from {@code color} because white is a
      * valid authored color meaning "no tint," not a sentinel requesting automatic tinting.
      *
-     * @param texture the bar texture's location
-     * @param color the ARGB tint multiplied into the texture; white leaves it unchanged
-     * @param autoTint whether the tint is still to be derived from the item's own sprite, in which
-     *     case {@code color} is not used
+     * @param texture the block-atlas sprite id the bar is drawn with
+     * @param color the ARGB tint multiplied into the texture; {@link #WHITE} draws it untinted
+     * @param autoTint whether the tint is still to be derived from the item, in which case {@code
+     *     color} is a placeholder
      */
     public record BarTextureData(ResourceLocation texture, int color, boolean autoTint) {
-        /** Opaque white in ARGB, the tint that leaves a texture unchanged. */
+        /** Opaque white ARGB, the tint that leaves the texture unchanged. */
         public static final int WHITE = 0xFFFFFFFF;
 
         /**
          * Creates a mapping whose tint will be derived from the sprite and tint the item draws
          * with.
          *
-         * @param texture the bar texture's location
-         * @return an auto-tinted mapping for that texture
+         * @param texture the block-atlas sprite id the bar is drawn with
+         * @return an automatic-tint mapping for {@code texture}
          */
         public static BarTextureData auto(ResourceLocation texture) {
             return new BarTextureData(texture, WHITE, true);
@@ -105,45 +153,45 @@ public class BarTextureStore
         /**
          * Creates a mapping with its final authored or computed tint.
          *
-         * @param texture the bar texture's location
+         * @param texture the block-atlas sprite id the bar is drawn with
          * @param color the ARGB tint
-         * @return a mapping with that texture and tint
+         * @return a mapping with {@code color} as its final tint
          */
         public static BarTextureData tinted(ResourceLocation texture, int color) {
             return new BarTextureData(texture, color, false);
         }
 
         /**
-         * Returns the tint's red channel.
+         * Returns the red channel of the tint.
          *
-         * @return the red channel of {@code color}, 0 to 255
+         * @return the tint's red component, 0 to 255
          */
         public int red() {
             return FastColor.ARGB32.red(color);
         }
 
         /**
-         * Returns the tint's green channel.
+         * Returns the green channel of the tint.
          *
-         * @return the green channel of {@code color}, 0 to 255
+         * @return the tint's green component, 0 to 255
          */
         public int green() {
             return FastColor.ARGB32.green(color);
         }
 
         /**
-         * Returns the tint's blue channel.
+         * Returns the blue channel of the tint.
          *
-         * @return the blue channel of {@code color}, 0 to 255
+         * @return the tint's blue component, 0 to 255
          */
         public int blue() {
             return FastColor.ARGB32.blue(color);
         }
 
         /**
-         * Returns the tint's alpha channel.
+         * Returns the alpha channel of the tint.
          *
-         * @return the alpha channel of {@code color}, 0 to 255
+         * @return the tint's alpha component, 0 to 255
          */
         public int alpha() {
             return FastColor.ARGB32.alpha(color);
@@ -179,59 +227,27 @@ public class BarTextureStore
                 if (key.startsWith(COMMENT_PREFIX)) continue;
 
                 ResourceLocation itemLoc = ResourceLocation.tryParse(key);
-                BarTextureData data = itemLoc == null ? null : parseEntry(entry.getValue());
-                if (data == null) {
+                if (itemLoc == null) {
                     SomeStacksCommon.LOGGER.warn(
-                            "Skipping bar mapping '{}' in {}: expected an item id mapped to a"
-                                    + " texture id, or to an object with an optional texture id"
-                                    + " and an RRGGBB or AARRGGBB tint",
-                            key,
-                            fileLocation);
+                            "Skipping bar mapping '{}' in {}: not an item id", key, fileLocation);
                     continue;
                 }
-                configMap.put(itemLoc, data);
+                DataResult<BarTextureData> data =
+                        ENTRY_CODEC.parse(JsonOps.INSTANCE, entry.getValue());
+                data.error()
+                        .ifPresent(error ->
+                                SomeStacksCommon.LOGGER.warn(
+                                        "Skipping bar mapping '{}' in {}: expected a texture id, or"
+                                                + " an object with an optional texture id and an"
+                                                + " RRGGBB or AARRGGBB tint ({})",
+                                        key,
+                                        fileLocation,
+                                        error.message()));
+                data.result().ifPresent(mapping -> configMap.put(itemLoc, mapping));
             }
         }
 
         return configMap;
-    }
-
-    /**
-     * One mapping: a bare texture id, or an object with optional {@code texture} and {@code tint}.
-     * An explicit tint is final, including white to disable tinting. Omitting the tint requests
-     * automatic tinting from the item.
-     *
-     * @return the mapping, or null when the value or one of its fields is malformed.
-     */
-    @Nullable
-    private static BarTextureData parseEntry(JsonElement value) {
-        if (isString(value)) {
-            ResourceLocation texture = ResourceLocation.tryParse(value.getAsString());
-            return texture == null ? null : BarTextureData.auto(texture);
-        }
-        if (!value.isJsonObject()) {
-            return null;
-        }
-
-        JsonObject obj = value.getAsJsonObject();
-        ResourceLocation texture = DEFAULT_TEXTURE;
-        if (obj.has(FIELD_TEXTURE)) {
-            JsonElement named = obj.get(FIELD_TEXTURE);
-            texture = isString(named) ? ResourceLocation.tryParse(named.getAsString()) : null;
-            if (texture == null) {
-                return null;
-            }
-        }
-        if (!obj.has(FIELD_TINT)) {
-            return BarTextureData.auto(texture);
-        }
-        JsonElement tint = obj.get(FIELD_TINT);
-        Integer color = isString(tint) ? parseColor(tint.getAsString()) : null;
-        return color == null ? null : BarTextureData.tinted(texture, color);
-    }
-
-    private static boolean isString(JsonElement element) {
-        return element.isJsonPrimitive() && element.getAsJsonPrimitive().isString();
     }
 
     @Override
@@ -240,17 +256,14 @@ public class BarTextureStore
             ResourceManager resourceManager,
             ProfilerFiller profiler) {
         textureMap.clear();
-        textureMap.putAll(prepared);
         unmappedTints.clear();
+        textureMap.putAll(prepared);
         SomeStacksCommon.LOGGER.info("Applied {} bar texture mappings", textureMap.size());
     }
 
     private static int calculateTintFromItemTexture(
             ResourceLocation itemLoc, ResourceManager resourceManager) {
         try {
-            if (!BuiltInRegistries.ITEM.containsKey(itemLoc)) {
-                return BarTextureData.WHITE;
-            }
             Item item = BuiltInRegistries.ITEM.get(itemLoc);
 
             // Rendering multiplies a quad's sprite by its layer's tint, so the derived bar tint
@@ -270,8 +283,7 @@ public class BarTextureStore
                             FastColor.ARGB32.green(first.color()),
                             FastColor.ARGB32.blue(first.color())));
         } catch (Exception e) {
-            SomeStacksCommon.LOGGER.warn(
-                    "Could not auto-calculate tint for {}: {}", itemLoc, e.getMessage(), e);
+            SomeStacksCommon.LOGGER.warn("Could not auto-calculate tint for {}", itemLoc, e);
             return BarTextureData.WHITE;
         }
     }
@@ -390,8 +402,8 @@ public class BarTextureStore
      * cached on first render, when reloaded item models and atlas sprites are ready. Empty stacks
      * use the fallback mapping.
      *
-     * @param stack the stored item whose bar is drawn
-     * @return the item's mapping with its final tint, never auto-tinted and never null
+     * @param stack the stack drawn as a bar
+     * @return the stack's bar texture with a final tint (never automatic)
      */
     public static BarTextureData getTexture(ItemStack stack) {
         if (stack.isEmpty()) return FALLBACK;

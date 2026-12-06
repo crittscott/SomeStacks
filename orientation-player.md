@@ -8,7 +8,7 @@ Code structure: `orientation-code.md`.
 
 Some Stacks turns held items into visible storage: three blocks without block items, recipes, creative-tab entries, or storage screens. Depositing creates a stack; emptying it normally removes it.
 
-Requires Minecraft 1.21.1 and matching client/server builds. Fabric requires Fabric API; Common Protection API is optional.
+Requires Minecraft 1.21.1 and matching client/server builds. Fabric requires Fabric API and bundles Common Protection API.
 
 ## The three stack types
 
@@ -36,13 +36,13 @@ Hold `V` and right-click air to cycle placement mode: Storage, Singles, Bar, Tog
 | Shift-right-click a Storage/Singles Stack with a redstone torch | Rotate that block's layout 90 degrees |
 | Shift-right-click an occupied Singles cell with a soul torch | Rotate that item 90 degrees |
 
-Forge/NeoForge allow deposits into adjacent Singles/Bar Stacks after consulting destination protection; aiming through an empty grounded cell at its support fills that cell. Fabric checks destination block-use callbacks and also Common Protection API when installed.
+Forge/NeoForge allow deposits into adjacent Singles/Bar Stacks after consulting destination protection; aiming through an empty grounded cell at its support fills that cell. Fabric checks Common Protection API.
 
-Only the main hand acts; off-hand items allow cycling. Torches are retained. Rotation shows above the hotbar; sound is limited to once every 4 ticks per player. Storage/Singles turn with structures. Sneaking retains ordinary use except for torch gestures.
+Only the main hand acts; off-hand items allow cycling. Torches are retained. Rotation shows above the hotbar; sound is limited to once every 4 ticks per player. Storage/Singles turn with structures. Sneaking retains ordinary use except for torch gestures. Modified clicks with no stack gesture keep ordinary use; plain extraction attempts stay consumed.
 
 ## Depositing and placing
 
-A placement and its first deposit are atomic: the block is not placed unless the item is valid, the target cell is supported, the final shape is unobstructed and replaceable, the run stays within its height limit, and protection allows the edit. Failed placement leaves nothing behind. Successful player creation fires the placed-block advancement criterion with the original held stack; pile growth does not.
+A placement and its first deposit are atomic: the block is not placed unless the item is valid, the target cell is supported, the final shape is unobstructed and replaceable, the run stays within its height limit, and protection allows the edit. A successful one counts as placing a block for advancements; pile growth does not.
 
 Placement into water waterlogs the stack and keeps the water. A top-face deposit onto an occupied or unsupported top cell adds a new block above the run, of the currently selected type; different types can therefore sit beside or atop one another, and only contiguous same-type blocks share a run.
 
@@ -60,7 +60,7 @@ Plain right-click targets the nearest rendered item along the view ray in the cl
 
 The main hand must be empty or hold the same item and components with room. A plain click on a stack is consumed even when extraction fails, so an unrelated held item is not used against the stack.
 
-Breaking or replacing any stack block drops that block's local contents; no stack block item drops. Storage runs above and below the gap settle independently. Removing a Bar Stack also removes the support seam beneath the Bars above it, so those collapse.
+Breaking or replacing any stack block drops that block's local contents, even with block drops off; no stack block item drops. New stacks replace clicked grass, snow, and similar blocks. Storage runs above and below the gap settle independently. Removing a Bar Stack also removes the support seam beneath the Bars above it, so those collapse.
 
 ## Per-type behavior
 
@@ -99,15 +99,15 @@ Every block exposes the whole run on all six sides: `IItemHandler` on Forge/NeoF
 
 | Type | One slot | Slot limit |
 | --- | --- | --- |
-| Storage | one inventory slot | 64 advertised; the item's own max still applies |
+| Storage | one inventory slot | 64, or the item's own lower max; players, automation, and settlement share the cap |
 | Singles | one display cell | 1 |
 | Bar | one bar position | 1 |
 
-The advertised storage includes every current position plus one block of headroom while below the max height; inserting into headroom can grow the run. Growth is refused when the type is disabled, the space cannot be replaced, an entity blocks the final shape, a height limit is reached, or the loader's edit authority refuses the automation actor. All three loaders present automation under the same `[SomeStacks]` identity so machine and claim policies can recognize it.
+The advertised storage includes every current position plus one block of headroom while below the max height; inserting into headroom can grow the run. Growth is refused when the type is disabled, the space is not replaceable or is blocked, a height limit is reached, or loader authority refuses the `[SomeStacks]` automation identity.
 
 Storage insertion is positional at the moment of the call, then the next settlement packs and sorts. Singles and Bar accept only the exact empty supported position named. For extraction, Storage removes from the named slot then settles, Singles uses the same one-column gravity as player extraction, and Bar moves the column's topmost bar into the hole to avoid the player-extraction collapse.
 
-Reentrant automation during another structural mutation is refused with the ordinary loader failure and can be retried next tick. On Fabric, all accesses to one run share staged contents until the transaction commits, including different sides and different blocks. Singles and Bar allow one structural extraction position per transaction.
+Reentrant structural automation is refused. On Fabric, all accesses to one run share staged contents until the transaction commits, including different sides and different blocks, and insertion is judged against them. Singles and Bar allow one structural extraction per transaction, which blocks insertion and needs no other staged change.
 
 ## Comparators
 
@@ -134,7 +134,7 @@ Forge and NeoForge use loader-managed `somestacks-server.toml`, with per-world o
 | `render_gallery.placements_per_tick` | `64` | Throttles gallery construction |
 | `render_gallery.gen_mods` / `gen_items` | empty | Namespace and item lists used by the `list` and `items` gallery forms |
 
-Disabling a type, item, mod, or ingot category never removes or ejects existing contents. The client receives the enable flags on login and reload, skips disabled types when cycling modes, and moves off a selected type that becomes disabled; placing a disabled type is refused with a message. Data-pack tag changes are picked up on reload.
+Disabling types, items, mods, or ingot categories preserves existing contents. Clients receive enable flags on login and reload, skip disabled types when cycling, and leave a selected type that becomes disabled; placing a disabled type is refused with a message. Data-pack tags refresh on reload.
 
 ## Commands
 
@@ -149,7 +149,7 @@ Disabling a type, item, mod, or ingot category never removes or ejects existing 
 | `/ss gen ...` / `deny ...` | level 2 | Edit gallery lists or disabled lists |
 | `/ss reload` | level 2 | Refresh policy and sync changed client settings; Fabric rereads TOML |
 
-Galleries build east over sandstone, one alphabetized column per mod, spread across ticks, skipping disabled mods and items. Fabric `/ss reload` rereads TOML, using defaults for malformed fields; Forge/NeoForge validate TOML through their config lifecycle. Edit ingot classification through `somestacks:ingots`, applied on `/reload`.
+Galleries build east over sandstone, one alphabetized column per mod, spread across ticks, skipping disabled mods/items. Fabric defaults malformed TOML fields; Forge/NeoForge validate TOML. Edit ingot classification through `somestacks:ingots`, applied on `/reload`.
 
 ## Item appearance
 
@@ -157,7 +157,7 @@ Storage and Singles show items in four modes: `2d` (flat art), `3d` (the FIXED r
 
 Resolution order is local override, resource-pack data, then automatic measurement. A server can distribute profiles through its server resource pack; local overrides keep priority. Measured results cache at `config/somestacks/measured_cache.json` and are invalidated by pack, mod-version, or reload changes.
 
-`/ss item` changes the client's in-memory layer; `/ss write changed` saves it to `config/somestacks/item_overrides.json`, keeping file entries it cannot use verbatim and refusing while the file cannot be read. Namespace forms write complete files to `config/somestacks/generated_overrides/`, which is output only. Servers cannot invoke these commands or request client writes.
+`/ss item` changes the client's in-memory layer; `/ss write changed` saves it to `config/somestacks/item_overrides.json` and refuses while the file is unreadable. Namespace forms write complete files to `config/somestacks/generated_overrides/`, which is output only. Servers cannot invoke these commands or request client writes.
 
 For Bar appearance, resource packs map item ids to textures and tints under `assets/<namespace>/textures/bars/*.json`, with missing tints derived from the item's sprite and color. Bar mappings are not synchronized, so players with different packs may see different bars.
 
@@ -169,13 +169,13 @@ For Bar appearance, resource packs map item ids to textures and tints under `ass
 
 ## Protection and validation
 
-All loaders check vanilla edit limits and native interaction/break hooks. Forge/NeoForge use snapshot-protected placement events. Fabric optionally queries Common Protection API for placement, adjacent use, and removal; Fabric and NeoForge retain direct FTB Chunks placement checks. Player cleanup retains the player; other cleanup uses the shared automation identity.
+Gestures honor vanilla block-use, loader results, build limits, obstruction, border, and spawn. For neighbor deposits, Forge/NeoForge consult destination interaction protection; Fabric consults the bundled Common Protection API for neighbor deposits, placement, growth, and removal. Fabric and NeoForge also check FTB Chunks placement. Removal also honors vanilla game-mode restrictions. Automation uses `[SomeStacks]`; player cleanup retains the player, mixed Storage cleanup uses automation. All loaders fire native break hooks. Surviving edits emit sculk-detectable change; removing the final Single/Bar emits only destruction there.
 
-Gestures use vanilla block-use hits. The server validates the hand, spectator/protection state, item, target, support, enablement, height and obstruction, and recomputes cells along the hit ray. Clients never select cells.
+Gestures use vanilla block-use hits. The server validates the hand, spectator/protection state, item, target, support, enablement, height and obstruction, and recomputes cells along the hit ray.
 
 ## Saved worlds
 
-Preceding-release saves migrate NBT or component-format items and layout rotations on load. Unreadable entries stay saved, prevent automatic cleanup, and retry into free valid slots on load. Recovery warnings name dimension and position. World JSON policy migrates to TOML, retaining the original as `.migrated`; custom ingot entries are reported for data-pack transfer.
+A 1.20.1 world, or one saved by the released 1.21.1 mod, migrates its items and rotations once each block's chunk is attached. Unreadable items stay saved, block automatic cleanup, and return to a free slot once readable. Saved Storage stacks above 64 split into free slots or stay saved. Warnings name dimension and position; retries warn once per location per session. World JSON policy migrates to TOML, keeping the original as `.migrated`; server start logs unread custom `compatibility.ingots` entries for moving into `somestacks:ingots`.
 
 Mod lists: 256 namespaces, 256 characters each; excess preserves policy. Reload reports online players and succeeds with none. Help uses translated usages.
 

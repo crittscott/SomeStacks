@@ -92,11 +92,12 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Record Components:</dt>
 <dd><code><span id="param-consumed">consumed</span></code> - whether the callback consumed the click</dd>
-<dd><code><span id="param-denialsReported">denialsReported</span></code> - whether the callback reports block-use and item-use denial separately</dd>
+<dd><code><span id="param-denialsReported">denialsReported</span></code> - whether the loader's callback reports block-use and item-use denial
+     separately</dd>
 <dd><code><span id="param-blockDenied">blockDenied</span></code> - whether the callback denied block use; meaningful only when <code>
-     denialsReported</code></dd>
+     denialsReported</code> is true</dd>
 <dd><code><span id="param-itemDenied">itemDenied</span></code> - whether the callback denied item use; meaningful only when <code>
-     denialsReported</code></dd>
+     denialsReported</code> is true</dd>
 </dl>
 <dl class="notes">
 <dt>Enclosing class:</dt>
@@ -238,7 +239,7 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>consumed</code> - whether the callback consumed the click</dd>
 <dt>Returns:</dt>
-<dd>a result that reports no denials</dd>
+<dd>a result with <code>denialsReported</code> and both denials false</dd>
 </dl>
 </section>
 </li>
@@ -255,7 +256,7 @@ loadScripts(document, 'script');</script>
 <dd><code>blockDenied</code> - whether the callback denied block use</dd>
 <dd><code>itemDenied</code> - whether the callback denied item use</dd>
 <dt>Returns:</dt>
-<dd>a result that reports both denials</dd>
+<dd>a result with <code>denialsReported</code> set</dd>
 </dl>
 </section>
 </li>

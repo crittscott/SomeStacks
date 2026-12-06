@@ -11,7 +11,10 @@ import net.minecraft.gametest.framework.GameTestHelper;
  * backfills from the top instead.
  */
 public final class BarColumnGameTests implements FabricGameTest {
-    /** Creates the test holder; Fabric instantiates it from its fabric-gametest entrypoint. */
+    /**
+     * Creates the test holder; Fabric Loader instantiates it as a {@code fabric-gametest}
+     * entrypoint.
+     */
     public BarColumnGameTests() {}
 
     /**
@@ -200,5 +203,15 @@ public final class BarColumnGameTests implements FabricGameTest {
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
         BarColumnChecks.comparatorFollowsAColumnLosingABlock(helper);
+    }
+
+    /**
+     * See {@link BarColumnChecks#contentsDropWithBlockDropsDisabled}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void contentsDropWithBlockDropsDisabled(GameTestHelper helper) {
+        BarColumnChecks.contentsDropWithBlockDropsDisabled(helper);
     }
 }

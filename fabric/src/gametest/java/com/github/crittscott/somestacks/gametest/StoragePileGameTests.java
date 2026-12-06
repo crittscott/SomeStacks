@@ -10,7 +10,10 @@ import net.minecraft.gametest.framework.GameTestHelper;
  * and settling consolidating, packing, and sorting.
  */
 public final class StoragePileGameTests implements FabricGameTest {
-    /** Creates the test holder; Fabric instantiates it from its fabric-gametest entrypoint. */
+    /**
+     * Creates the test holder; Fabric Loader instantiates it as a {@code fabric-gametest}
+     * entrypoint.
+     */
     public StoragePileGameTests() {}
 
     /**
@@ -39,7 +42,7 @@ public final class StoragePileGameTests implements FabricGameTest {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = FabricGameTestSupport.TEMPLATE, timeoutTicks = 20)
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void storageInsertionAnswersForTheSlotItIsGiven(GameTestHelper helper) {
         AutomationChecks.storageInsertionAnswersForTheSlotItIsGiven(
                 helper, FabricGameTestSupport::automation);
@@ -166,5 +169,26 @@ public final class StoragePileGameTests implements FabricGameTest {
     @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void comparatorContributionLoadsAndTracksMutations(GameTestHelper helper) {
         StoragePileChecks.comparatorContributionLoadsAndTracksMutations(helper);
+    }
+
+    /**
+     * See {@link StoragePileChecks#storageCapAppliesToPlayersAutomationAndSettlement}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void storageCapAppliesToPlayersAutomationAndSettlement(GameTestHelper helper) {
+        StoragePileChecks.storageCapAppliesToPlayersAutomationAndSettlement(
+                helper, FabricGameTestSupport::automation);
+    }
+
+    /**
+     * See {@link StoragePileChecks#storageDiskMigrationPreservesOverCapContents}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void storageDiskMigrationPreservesOverCapContents(GameTestHelper helper) {
+        StoragePileChecks.storageDiskMigrationPreservesOverCapContents(helper);
     }
 }

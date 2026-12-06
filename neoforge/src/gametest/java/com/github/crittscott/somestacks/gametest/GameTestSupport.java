@@ -36,8 +36,9 @@ public final class GameTestSupport {
      * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s item-handler
      * capability, as a hopper or pipe reaches it.
      *
-     * @param blockEntity the stack block entity to reach; it must expose the capability
-     * @return an automation view that forwards each call to the sideless item handler
+     * @param blockEntity the block entity whose item handler is wrapped
+     * @return an automation view delegating to that item handler; the test fails if the block
+     *     entity exposes none
      */
     public static GameTestScaffold.Automation automation(BlockEntity blockEntity) {
         IItemHandler handler = capability(blockEntity);
@@ -65,25 +66,26 @@ public final class GameTestSupport {
     }
 
     /**
-     * The sideless whole-run item handler exposed on {@code blockEntity}.
+     * The sideless item handler of {@code blockEntity}, failing the test when it exposes none.
      *
-     * @param blockEntity the stack block entity to query; it must be in a server level
-     * @return the item handler, never null
-     * @throws NullPointerException if the block entity has no level or exposes no handler
+     * @param blockEntity the block entity to query
+     * @return the item handler, never {@code null}
      */
     public static IItemHandler capability(BlockEntity blockEntity) {
+        IItemHandler handler = handlerOn(blockEntity, null);
+        GameTestScaffold.check(
+                handler != null, "Missing item-handler capability at " + blockEntity.getBlockPos());
         return Objects.requireNonNull(
-                handlerOn(blockEntity, null),
-                "Missing item-handler capability at " + blockEntity.getBlockPos());
+                handler, "Missing item-handler capability at " + blockEntity.getBlockPos());
     }
 
     /**
      * Whether the whole-run item handler is exposed on {@code side}; {@code null} is the sideless
      * query.
      *
-     * @param blockEntity the stack block entity to query; it must be in a server level
-     * @param side the side to query, or {@code null} for the sideless query
-     * @return true if an item handler is exposed on that side
+     * @param blockEntity the block entity to query
+     * @param side the face to query, or {@code null} for the sideless query
+     * @return {@code true} if an item handler is exposed for that query
      */
     public static boolean capabilityPresent(BlockEntity blockEntity, @Nullable Direction side) {
         return handlerOn(blockEntity, side) != null;
@@ -91,17 +93,15 @@ public final class GameTestSupport {
 
     @Nullable
     private static IItemHandler handlerOn(BlockEntity blockEntity, @Nullable Direction side) {
-        ServerLevel level =
-                (ServerLevel)
+        return ((ServerLevel)
                         Objects.requireNonNull(
-                                blockEntity.getLevel(),
-                                "Block entity at " + blockEntity.getBlockPos() + " has no level");
-        return level.getCapability(
-                Capabilities.ItemHandler.BLOCK,
-                blockEntity.getBlockPos(),
-                blockEntity.getBlockState(),
-                blockEntity,
-                side);
+                                blockEntity.getLevel(), "Capability block entity has no level"))
+                .getCapability(
+                        Capabilities.ItemHandler.BLOCK,
+                        blockEntity.getBlockPos(),
+                        blockEntity.getBlockState(),
+                        blockEntity,
+                        side);
     }
 
     /**
@@ -109,8 +109,8 @@ public final class GameTestSupport {
      * com.github.crittscott.somestacks.server.NeoForgeEditAuthority} uses, and NeoForge still ships
      * {@code FakePlayerFactory}, so there is nothing to reconstruct by hand.
      *
-     * @param level the server level the fake player belongs to
-     * @return the level's shared fake player
+     * @param level the level whose fake player is returned
+     * @return NeoForge's shared Minecraft fake player for {@code level}
      */
     public static ServerPlayer fakePlayer(ServerLevel level) {
         return FakePlayerFactory.getMinecraft(level);
@@ -119,9 +119,9 @@ public final class GameTestSupport {
     /**
      * A fake-player factory that resets the main hand for each shared check.
      *
-     * @param helper the GameTest helper whose level supplies the fake player
-     * @return a factory that puts its argument in the fake player's main hand and returns the
-     *     player; every call returns the same shared fake player
+     * @param helper the GameTest helper whose level the player belongs to
+     * @return a function that puts its argument in the fake player's main hand and returns that
+     *     player
      */
     public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

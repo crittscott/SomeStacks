@@ -22,8 +22,7 @@ public final class CubeGrid {
      *
      * @param edge cells along each axis
      * @param cellPixels the width of one cell in model pixels
-     * @param starts the start of each cell along an axis in model pixels, one per cell, in
-     *     coordinate order
+     * @param starts the start of each cell along an axis in model pixels, {@code edge} entries
      */
     public CubeGrid(int edge, double cellPixels, int... starts) {
         this.edge = edge;
@@ -32,7 +31,7 @@ public final class CubeGrid {
         this.maxCoord = edge - 1;
         this.localBoxes = new AABB[cells];
         this.localShapes = new VoxelShape[cells];
-        this.rotatedIndices = new int[4][cells];
+        this.rotatedIndices = new int[QuarterTurns.COUNT][cells];
         for (int y = 0; y < edge; y++) {
             for (int z = 0; z < edge; z++) {
                 for (int x = 0; x < edge; x++) {
@@ -42,12 +41,6 @@ public final class CubeGrid {
                         rotatedIndices[rotation][index] =
                                 indexFromXYZ(visual[0], visual[1], visual[2]);
                     }
-                    double minX = starts[x] / 16.0;
-                    double minY = starts[y] / 16.0;
-                    double minZ = starts[z] / 16.0;
-                    double size = cellPixels / 16.0;
-                    localBoxes[index] =
-                            new AABB(minX, minY, minZ, minX + size, minY + size, minZ + size);
                     localShapes[index] =
                             Block.box(
                                     starts[x],
@@ -56,6 +49,7 @@ public final class CubeGrid {
                                     starts[x] + cellPixels,
                                     starts[y] + cellPixels,
                                     starts[z] + cellPixels);
+                    localBoxes[index] = localShapes[index].bounds();
                 }
             }
         }
@@ -73,7 +67,7 @@ public final class CubeGrid {
     /**
      * Cells in one horizontal layer of the grid.
      *
-     * @return the edge length squared
+     * @return {@code edge * edge}
      */
     public int layerSize() {
         return layerSize;
@@ -82,7 +76,7 @@ public final class CubeGrid {
     /**
      * Cells in the whole grid, and therefore the number of slot indexes.
      *
-     * @return the edge length cubed
+     * @return {@code edge} cubed
      */
     public int cells() {
         return cells;
@@ -91,8 +85,8 @@ public final class CubeGrid {
     /**
      * Converts a bottom-up slot index to its x, y, z coordinates.
      *
-     * @param index the slot index, from 0 to {@link #cells()} - 1
-     * @return a new array of x, y, and z, in that order
+     * @param index the slot index, layer by layer from the bottom and row by row within a layer
+     * @return a new array {@code {x, y, z}}
      */
     public int[] xyzFromIndex(int index) {
         int y = index / layerSize;
@@ -105,11 +99,11 @@ public final class CubeGrid {
     /**
      * Rotates grid coordinates counterclockwise in quarter turns when viewed from above.
      *
-     * @param x the x coordinate
-     * @param y the y coordinate, which the rotation leaves unchanged
-     * @param z the z coordinate
-     * @param rotation the number of counterclockwise quarter turns; any integer, normalized
-     * @return a new array of the rotated x, y, and z, in that order
+     * @param x the X coordinate
+     * @param y the Y coordinate, which rotation leaves unchanged
+     * @param z the Z coordinate
+     * @param rotation the counterclockwise quarter turns; any value, normalized modulo four
+     * @return a new array of the rotated {@code {x, y, z}}
      */
     public int[] rotateXYZ(int x, int y, int z, int rotation) {
         return switch (QuarterTurns.normalize(rotation)) {
@@ -124,10 +118,10 @@ public final class CubeGrid {
     /**
      * {@link #localBox} moved to the block at {@code blockPos}.
      *
-     * @param storageIndex the cell's slot index in storage order
-     * @param rotation the block's layout rotation in counterclockwise quarter turns
+     * @param storageIndex the cell's index in storage order
+     * @param rotation the layout's counterclockwise quarter turns
      * @param blockPos the position of the block holding the grid
-     * @return the cell's box in world coordinates
+     * @return the cell's bounds in world coordinates
      */
     public AABB worldBox(int storageIndex, int rotation, BlockPos blockPos) {
         return localBox(storageIndex, rotation)
@@ -137,9 +131,9 @@ public final class CubeGrid {
     /**
      * Returns the cached block-local bounds for one stored cell at the given layout rotation.
      *
-     * @param storageIndex the cell's slot index in storage order
-     * @param rotation the block's layout rotation in counterclockwise quarter turns
-     * @return the cached box, in block coordinates from 0 to 1
+     * @param storageIndex the cell's index in storage order
+     * @param rotation the layout's counterclockwise quarter turns
+     * @return the cell's bounds in block units, relative to the block's origin
      */
     public AABB localBox(int storageIndex, int rotation) {
         return localBoxes[rotatedIndices[QuarterTurns.normalize(rotation)][storageIndex]];
@@ -148,9 +142,9 @@ public final class CubeGrid {
     /**
      * The cached block-local voxel shape of one stored cell at the given layout rotation.
      *
-     * @param storageIndex the cell's slot index in storage order
-     * @param rotation the block's layout rotation in counterclockwise quarter turns
-     * @return the cached shape, in block coordinates from 0 to 1
+     * @param storageIndex the cell's index in storage order
+     * @param rotation the layout's counterclockwise quarter turns
+     * @return the cell's shape relative to the block's origin
      */
     public VoxelShape localShape(int storageIndex, int rotation) {
         return localShapes[rotatedIndices[QuarterTurns.normalize(rotation)][storageIndex]];

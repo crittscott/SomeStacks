@@ -138,15 +138,15 @@ loadScripts(document, 'script');</script>
 <div class="block">Vanilla's placement obstruction test for a block-local collision shape.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)" class="member-name-link">mayPlace</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;actor,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)" class="member-name-link">mayPlace</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;source,
  net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.core.Direction&nbsp;placedAgainst)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The one gate on putting a block at <code>pos</code>, without side effects: build height,
- replaceability, vanilla's item-placement check (<code>Player.mayUseItemAt(net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.world.item.ItemStack)</code>) for the actor's
- main-hand item against the block at <code>pos.relative(placedAgainst)</code>, world border and
- spawn protection, and the loader's protection queries.</div>
+ replaceability, vanilla's item-placement check (<code>Player.mayUseItemAt(net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.world.item.ItemStack)</code>) for the
+ actor's main-hand item against the block at <code>pos.relative(placedAgainst)</code>, world border
+ and spawn protection, and the loader's protection queries.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#mayUseAdjacent(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)" class="member-name-link">mayUseAdjacent</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
@@ -155,32 +155,22 @@ loadScripts(document, 'script');</script>
 <div class="block">Consults destination protection without allowing the consultation to execute gestures.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction)" class="member-name-link">placeChecked</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;placer,
- net.minecraft.server.level.ServerLevel&nbsp;level,
- net.minecraft.core.BlockPos&nbsp;pos,
- net.minecraft.world.level.block.state.BlockState&nbsp;state,
- net.minecraft.core.Direction&nbsp;placedAgainst)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block"><a href="#placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction,net.minecraft.world.phys.shapes.VoxelShape)"><code>placeChecked(ServerPlayer, ServerLevel, BlockPos, BlockState, Direction, VoxelShape)</code></a>
- using <code>state</code>'s own collision shape.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction,net.minecraft.world.phys.shapes.VoxelShape)" class="member-name-link">placeChecked</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;placer,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction,net.minecraft.world.phys.shapes.VoxelShape)" class="member-name-link">placeChecked</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;source,
  net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
  net.minecraft.core.Direction&nbsp;placedAgainst,
  net.minecraft.world.phys.shapes.VoxelShape&nbsp;finalCollision)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Places <code>state</code> at <code>pos</code> after <a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)"><code>mayPlace(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.core.Direction)</code></a> and an obstruction test.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#removeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)" class="member-name-link">removeChecked</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;actor,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#removeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)" class="member-name-link">removeChecked</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;source,
  net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Removes a stack block on behalf of <code>actor</code>, preserving that identity through vanilla
- protection, loader-native removal events, and the emitted game event.</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Removes a stack block on behalf of a player or automation, preserving that identity through
+ vanilla protection, loader-native removal events, and the emitted game event.</div>
 </div>
 </div>
 </div>
@@ -207,10 +197,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Vanilla's own gate on a block interaction: world border and spawn protection.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>sp</code> - the player interacting</dd>
-<dd><code>pos</code> - the position interacted with</dd>
+<dd><code>sp</code> - the player interacting with the block</dd>
+<dd><code>pos</code> - the block's position</dd>
 <dt>Returns:</dt>
-<dd>true when vanilla forbids the player to interact at <code>pos</code></dd>
+<dd>true when the world border or spawn protection forbids the interaction</dd>
 </dl>
 </section>
 </li>
@@ -218,30 +208,30 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)">
 <h3>mayPlace</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">mayPlace</span><wbr><span class="parameters">(@Nullable
- net.minecraft.server.level.ServerPlayer&nbsp;actor,
+ net.minecraft.server.level.ServerPlayer&nbsp;source,
  net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.core.Direction&nbsp;placedAgainst)</span></div>
 <div class="block">The one gate on putting a block at <code>pos</code>, without side effects: build height,
- replaceability, vanilla's item-placement check (<code>Player.mayUseItemAt(net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.world.item.ItemStack)</code>) for the actor's
- main-hand item against the block at <code>pos.relative(placedAgainst)</code>, world border and
- spawn protection, and the loader's protection queries. <a href="#placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction)"><code>placeChecked(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.Direction)</code></a> applies it to
- every placement; player placement and growth simulation ask it first, so they refuse before
- promising anything. A null actor uses the level's automation identity.
+ replaceability, vanilla's item-placement check (<code>Player.mayUseItemAt(net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.world.item.ItemStack)</code>) for the
+ actor's main-hand item against the block at <code>pos.relative(placedAgainst)</code>, world border
+ and spawn protection, and the loader's protection queries. <a href="#placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction,net.minecraft.world.phys.shapes.VoxelShape)"><code>placeChecked(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.Direction, net.minecraft.world.phys.shapes.VoxelShape)</code></a> applies it
+ to every placement; player placement and growth simulation ask it first, so they refuse
+ before promising anything. A null actor uses the level's automation identity.
 
- <p>The item-placement check rather than <code>Player.mayBuild()</code> alone is what an Adventure
- mode player's <code>can_place_on</code> item answers to, so a player who may place a stack by
- gesture may also grow one by depositing that item. Automation holds nothing, so only its
- build ability counts. Spawn protection exempts operators, so the answer depends on the actor.</div>
+ <p>The item-placement check rather than <code>mayBuild</code> alone is what an Adventure mode
+ player's <code>can_place_on</code> item answers to, so a player who may place a stack by gesture
+ may also grow one by depositing that item. Automation holds nothing, so only its build
+ ability counts. Spawn protection exempts operators, so the answer depends on the actor.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>actor</code> - the player placing the block, or null for automation</dd>
+<dd><code>source</code> - the placing player, or null for the level's automation identity</dd>
 <dd><code>level</code> - the level being edited</dd>
-<dd><code>pos</code> - the position the block would go</dd>
+<dd><code>pos</code> - the position the block would occupy</dd>
 <dd><code>placedAgainst</code> - the direction from <code>pos</code> to the block the new one is placed
      against</dd>
 <dt>Returns:</dt>
-<dd>whether the placement passes the gate</dd>
+<dd>true when every part of the gate allows the placement</dd>
 </dl>
 </section>
 </li>
@@ -253,11 +243,11 @@ loadScripts(document, 'script');</script>
 <div class="block">Consults destination protection without allowing the consultation to execute gestures.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>player</code> - the clicking player</dd>
+<dd><code>player</code> - the player whose click would edit the destination</dd>
 <dd><code>pos</code> - the destination stack's position</dd>
 <dt>Returns:</dt>
-<dd>whether vanilla and the loader's protection listeners allow using <code>pos</code>; false
-     when already consulting</dd>
+<dd>true when vanilla and the loader's protection let the player use the destination;
+     false during another consultation</dd>
 </dl>
 </section>
 </li>
@@ -270,7 +260,7 @@ loadScripts(document, 'script');</script>
  gesture.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>true while a consultation runs on this thread</dd>
+<dd>true while a consultation is running on this thread</dd>
 </dl>
 </section>
 </li>
@@ -282,11 +272,11 @@ loadScripts(document, 'script');</script>
 <div class="block">Destination hit used by loader protection listeners for a neighboring deposit.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>player</code> - the depositing player, whose view ray is clipped against the destination</dd>
+<dd><code>player</code> - the player whose view ray is traced</dd>
 <dd><code>pos</code> - the destination block's position</dd>
 <dt>Returns:</dt>
-<dd>where the player's view ray hits the destination's interaction shape, or a hit at its
-     center facing up when the ray misses it</dd>
+<dd>where the player's view ray meets the destination's interaction shape, or a hit on
+     the top face at the block's center when it misses</dd>
 </dl>
 </section>
 </li>
@@ -297,9 +287,9 @@ loadScripts(document, 'script');</script>
 <div class="block">The actor automation-driven growth and removal are attributed to.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>level</code> - the level the automation edits</dd>
+<dd><code>level</code> - the level being edited</dd>
 <dt>Returns:</dt>
-<dd>the loader's automation player for that level</dd>
+<dd>the loader's automation player for <code>level</code></dd>
 </dl>
 </section>
 </li>
@@ -312,34 +302,11 @@ loadScripts(document, 'script');</script>
 <div class="block">Vanilla's placement obstruction test for a block-local collision shape.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>level</code> - the level to test in</dd>
-<dd><code>pos</code> - the block position the shape is placed at</dd>
-<dd><code>localShape</code> - the collision shape in block-local coordinates</dd>
-<dt>Returns:</dt>
-<dd>whether no entity obstructs the shape; always true for an empty shape</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction)">
-<h3>placeChecked</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">placeChecked</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;placer,
- net.minecraft.server.level.ServerLevel&nbsp;level,
- net.minecraft.core.BlockPos&nbsp;pos,
- net.minecraft.world.level.block.state.BlockState&nbsp;state,
- net.minecraft.core.Direction&nbsp;placedAgainst)</span></div>
-<div class="block"><a href="#placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction,net.minecraft.world.phys.shapes.VoxelShape)"><code>placeChecked(ServerPlayer, ServerLevel, BlockPos, BlockState, Direction, VoxelShape)</code></a>
- using <code>state</code>'s own collision shape.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>placer</code> - the player placing the block</dd>
 <dd><code>level</code> - the level being edited</dd>
-<dd><code>pos</code> - the position the block goes</dd>
-<dd><code>state</code> - the block state to place</dd>
-<dd><code>placedAgainst</code> - the direction from <code>pos</code> to the block the new one is placed
-     against</dd>
+<dd><code>pos</code> - the position the shape would occupy</dd>
+<dd><code>localShape</code> - the collision shape relative to <code>pos</code></dd>
 <dt>Returns:</dt>
-<dd>whether the block was placed</dd>
+<dd>true when the shape is empty or no entity obstructs it</dd>
 </dl>
 </section>
 </li>
@@ -347,29 +314,29 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction,net.minecraft.world.phys.shapes.VoxelShape)">
 <h3>placeChecked</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">placeChecked</span><wbr><span class="parameters">(@Nullable
- net.minecraft.server.level.ServerPlayer&nbsp;placer,
+ net.minecraft.server.level.ServerPlayer&nbsp;source,
  net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
  net.minecraft.core.Direction&nbsp;placedAgainst,
  net.minecraft.world.phys.shapes.VoxelShape&nbsp;finalCollision)</span></div>
-<div class="block">Places <code>state</code> at <code>pos</code> after <a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)"><code>mayPlace(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.core.Direction)</code></a> and an obstruction test. On Forge
- and NeoForge, the placement event's transaction defers publication until protection accepts
- the edit, restoring captured state and block-entity data on denial. <code>finalCollision</code> is
- the completed placement's collision shape, since a block-entity stack can start empty and
- acquire its real shape only with its first deposit. A null placer uses the level's automation
- identity.</div>
+<div class="block">Places <code>state</code> at <code>pos</code> after <a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)"><code>mayPlace(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.core.Direction)</code></a> and an obstruction test. Loader
+ placement transactions defer publication until protection accepts the edit, restoring
+ captured state and block-entity data on denial. <code>finalCollision</code> is the completed
+ placement's collision shape, since a block-entity stack can start empty and acquire its real
+ shape only with its first deposit. A null placer uses the level's automation identity.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>placer</code> - the player placing the block, or null for automation</dd>
+<dd><code>source</code> - the placing player, or null for the level's automation identity</dd>
 <dd><code>level</code> - the level being edited</dd>
-<dd><code>pos</code> - the position the block goes</dd>
+<dd><code>pos</code> - the position to place at</dd>
 <dd><code>state</code> - the block state to place</dd>
 <dd><code>placedAgainst</code> - the direction from <code>pos</code> to the block the new one is placed
      against</dd>
-<dd><code>finalCollision</code> - the completed placement's block-local collision shape</dd>
+<dd><code>finalCollision</code> - the completed placement's collision shape, relative to <code>pos</code></dd>
 <dt>Returns:</dt>
-<dd>whether the block was placed</dd>
+<dd>true when the block was placed; false when the gate, an obstruction, or the loader
+     refused it</dd>
 </dl>
 </section>
 </li>
@@ -377,19 +344,19 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="removeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)">
 <h3>removeChecked</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">removeChecked</span><wbr><span class="parameters">(@Nullable
- net.minecraft.server.level.ServerPlayer&nbsp;actor,
+ net.minecraft.server.level.ServerPlayer&nbsp;source,
  net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
-<div class="block">Removes a stack block on behalf of <code>actor</code>, preserving that identity through vanilla
- protection, loader-native removal events, and the emitted game event. A null actor uses the
- level's automation identity. Refuses a stack that still holds set-aside saved items.</div>
+<div class="block">Removes a stack block on behalf of a player or automation, preserving that identity through
+ vanilla protection, loader-native removal events, and the emitted game event.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>actor</code> - the player removing the block, or null for automation</dd>
+<dd><code>source</code> - the removing player, or null for the level's automation identity</dd>
 <dd><code>level</code> - the level being edited</dd>
 <dd><code>pos</code> - the position of the block to remove</dd>
 <dt>Returns:</dt>
-<dd>whether the block was removed</dd>
+<dd>true when the block was removed; false when protection, a restriction, a loader veto,
+     or the level refused the removal</dd>
 </dl>
 </section>
 </li>

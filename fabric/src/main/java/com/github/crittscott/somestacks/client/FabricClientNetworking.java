@@ -15,8 +15,8 @@ public final class FabricClientNetworking {
 
     /**
      * Installs the gesture-state sender, answers the configuration-phase protocol marker and
-     * disconnects from a server that lacks it, receives the config snapshot, and clears gesture
-     * sync and staged config on join and disconnect. Runs once from the client entry point.
+     * disconnects from a server that lacks it, receives the config snapshot, and hands join and
+     * disconnect to {@link SomeStacksClient}. Runs once from the client entry point.
      */
     public static void init() {
         ClientGestures.setSender(packet -> ClientPlayNetworking.send(packet));
@@ -31,15 +31,13 @@ public final class FabricClientNetworking {
         });
         ClientPlayNetworking.registerGlobalReceiver(
                 ConfigSyncPkt.TYPE,
-                (payload, context) -> ClientRenderPacketSink.apply(payload, context.player()));
+                (payload, context) -> ClientServerSettings.apply(payload, context.player()));
 
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
-            ClientGestures.resetSync();
-            ClientRenderPacketSink.clear();
+            SomeStacksClient.onJoin();
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-            ClientGestures.resetSync();
-            ClientRenderPacketSink.clear();
+            SomeStacksClient.onDisconnect();
         });
     }
 }
