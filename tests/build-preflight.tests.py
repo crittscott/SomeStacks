@@ -49,6 +49,14 @@ class PreflightTests(unittest.TestCase):
                 self.fixture(guarded, widener, supplied)
                 self.assertFalse(P.inspect(self.root)['blockers'])
 
+    def test_guarded_status_names_whether_a_transformer_is_supplied(self):
+        for supplied, expected in [(True, 'supplied-transformer-preserved'), (False, 'widener-converted')]:
+            with self.subTest(supplied=supplied):
+                for p in self.root.rglob('*.cfg'):
+                    p.unlink()
+                self.fixture(guarded=True, supplied=supplied)
+                self.assertEqual(P.inspect(self.root)['checks'][0]['status'], expected)
+
     def test_other_groovy_is_unknown(self):
         self.fixture()
         self.write('forge/build.gradle', "if (custom()) { loom.getForge().convertAccessWideners(tasks.named('shadowJar'), 'testmod.accesswidener') }")

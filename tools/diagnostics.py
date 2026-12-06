@@ -37,6 +37,62 @@ def origin(task):
     return module, source_set
 
 
+def source_origin(root, path, module, source_set, task, stage):
+    """Attribute a compiler finding by its source path when the path belongs to one module.
+
+    Parallel Gradle output interleaves, and javac can print before its own task header,
+    so the last header can belong to another module or be a non-compile task such as
+    `:forge:classes`. A file under a loader module's own source set is compiled only by
+    that module, so its path is authoritative and keeps baseline identity stable. Common
+    sources are compiled by every loader too, so their task context is kept. Javadoc
+    prints the same format, also before its own header, and its findings must keep their
+    documentation task for the Javadoc audit, so warnings are moved only in the compile
+    stage, which runs no Javadoc, and never under a Javadoc task.
+    """
+    if stage != "compile" or is_javadoc_task(task):
+        return module, source_set, task
+    match = re.match(r"([^/]+)/src/([^/]+)/java/", relative(root, path))
+    if not match or match[1] == "common" or (match[1], match[2]) == (module, source_set):
+        return module, source_set, task
+    module, source_set = match[1], match[2]
+    suffix = "" if source_set == "main" else source_set[:1].upper() + source_set[1:]
+    return module, source_set, ":" + module + ":compile" + suffix + "Java"
+
+
+def is_javadoc_task(task):
+    return "javadoc" in (task or "").rsplit(":", 1)[-1].lower()
+
+
+def documentation_origin(root, path, rule, task, upcoming):
+    """Attribute an early Javadoc warning to the Javadoc task whose header follows it.
+
+    Javadoc can print warnings before its own `> Task` header, under a preceding task
+    such as `:common:classes`; the warning count follows the header. A rule-less
+    warning in the docs stage under a non-Javadoc, non-compile header therefore belongs
+    to the next Javadoc task, provided that task documents the file: `:<module>:javadoc`
+    for a module's main sources, `:<module>:<set>Javadoc` for its other sets, and any
+    loader's task for that set when the sources are common's other sets (each loader
+    compiles them into its own set). Compile headers keep their prerequisite warnings,
+    such as an annotation processor's. Otherwise the header context is kept.
+    """
+    if rule or not upcoming or is_javadoc_task(task) or re.fullmatch(r"compile\w*Java", (task or "").rsplit(":", 1)[-1]):
+        return None
+    match = re.match(r"([^/]+)/src/([^/]+)/java/", relative(root, path))
+    parts = upcoming.rsplit(":", 2)
+    if not match or len(parts) != 3:
+        return None
+    module, name = parts[1], parts[2]
+    if not name.lower().endswith("javadoc"):
+        return None
+    documented_set = name[: -len("javadoc")]
+    documented_set = (documented_set[:1].lower() + documented_set[1:]) or "main"
+    if match[2] != documented_set:
+        return None
+    if match[1] != module and not (match[1] == "common" and documented_set != "main"):
+        return None
+    return upcoming
+
+
 def collect(root, stage, log, started, run, native_exit, new_index=None, baseline=None, fingerprint=None):
     findings, coverage, seen = [], [], set()
 
@@ -60,6 +116,12 @@ def collect(root, stage, log, started, run, native_exit, new_index=None, baselin
         add(tool, "report-error", message, evidence=dict(path=relative(root, path)), **context)
 
     lines = [ANSI.sub("", s).strip() for s in log.read_text(encoding="utf-8-sig", errors="replace").splitlines()]
+    upcoming, following = [None] * len(lines), None
+    for index in range(len(lines) - 1, -1, -1):
+        upcoming[index] = following
+        header = TASK.match(lines[index])
+        if header and is_javadoc_task(header[1]):
+            following = header[1]
     task, failure_block = None, False
     for number, text in enumerate(lines, 1):
         match = TASK.match(text)
@@ -70,12 +132,17 @@ def collect(root, stage, log, started, run, native_exit, new_index=None, baselin
         match = JAVA.match(text)
         if match:
             path, line, column, kind, rule, message = match.groups()
+            module, source_set, origin_task = source_origin(root, path, module, source_set, task, stage)
+            documented = documentation_origin(root, path, rule, task, upcoming[number - 1]) if stage == "docs" else None
+            if documented:
+                origin_task = documented
+                module, source_set = origin(documented)
             details = []
             for following in lines[number:number + 6]:
                 if not following or TASK.match(following) or JAVA.match(following):
                     break
                 details.append(following)
-            add("javac", kind, message, task=task, module=module, source_set=source_set,
+            add("javac", kind, message, task=origin_task, module=module, source_set=source_set,
                 file=path, line=int(line), column=int(column) if column else None,
                 rule=rule, evidence=evidence, details=details, raw=text)
         elif re.match(r"(?i)^warning:", text):
