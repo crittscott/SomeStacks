@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pmd xmlns="http://pmd.sourceforge.net/report/2.0.0" version="7.24.0">
+  <file name="common/src/main/java/Example.java">
+    <violation beginline="72" endline="72" rule="GodClass" priority="3">Coherent class exceeds the advisory metric.</violation>
+  </file>
+  <file name="common/src/main/java/Example.java">
+    <violation beginline="126" endline="126" rule="CognitiveComplexity" priority="3">The method 'execute(Object)' has a cognitive complexity of 21, current threshold is 15</violation>
+  </file>
+</pmd>
