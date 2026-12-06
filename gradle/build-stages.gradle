@@ -1,0 +1,28 @@
+// Stage boundaries share the same task graph as the owner build. A common development JAR may
+// remain a compiler/run prerequisite; production assembly is requested only by modkitPackage.
+def compileStage = tasks.register('modkitCompile') {
+    group = 'verification'
+    description = 'Compiles every Java source set without requesting build or production assembly.'
+}
+def checkStage = tasks.register('modkitChecks') {
+    group = 'verification'
+    description = 'Runs module checks and unit tests separately from compilation and assembly.'
+}
+def dataStage = tasks.register('modkitData') {
+    group = 'verification'
+    description = 'Runs configured native data generators.'
+}
+def packageStage = tasks.register('modkitPackage') {
+    group = 'verification'
+    description = 'Assembles production and source archives separately from compiler analysis.'
+}
+subprojects { module ->
+    module.plugins.withId('java') {
+        module.sourceSets.configureEach { sourceSet ->
+            compileStage.configure { dependsOn module.tasks.named(sourceSet.compileJavaTaskName) }
+        }
+        checkStage.configure { dependsOn module.tasks.named('check') }
+        packageStage.configure { dependsOn module.tasks.named('assemble') }
+    }
+    dataStage.configure { dependsOn module.tasks.matching { it.name == 'runData' } }
+}

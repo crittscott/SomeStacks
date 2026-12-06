@@ -1,0 +1,1 @@
+PMD and archive-failure fixtures are sanitized from previously recorded analysis and Gradle output. Mod identity, absolute workspace paths, artifact names and domain-specific method descriptions have been replaced. The positive CPD group is synthetic; both unqualified and namespaced XML are tested. No fixture contains game or loader implementation source.
