@@ -86,6 +86,10 @@ def inspect(root):
             for path in (widener, supplied):
                 if path.is_file():
                     result['evidence'].append(binding(root, path))
+            if status == 'supplied-transformer-preserved' and not supplied.is_file():
+                # The guard only matters once a mod supplies its own transformer; without one
+                # the common widener is converted as before, so say that instead.
+                check['status'] = status = 'widener-converted'
             if status == 'unconditional-conversion' and widener.is_file() and supplied.is_file():
                 blocker = dict(code='forge-access-transformer-collision', stage='package',
                                message='A supplied Forge access transformer collides with unconditional common-widener conversion on shadowJar.',

@@ -30,3 +30,7 @@
 /tmp/
 /port-*.md
 /handoff*.md
+
+# Python
+__pycache__/
+*.pyc
