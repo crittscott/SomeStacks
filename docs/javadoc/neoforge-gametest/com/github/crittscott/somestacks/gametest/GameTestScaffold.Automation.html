@@ -123,10 +123,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Inserts into one slot as automation does.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default net.minecraft.world.item.ItemStack</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#insertWalking(net.minecraft.world.item.ItemStack)" class="member-name-link">insertWalking</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#insertStacked(net.minecraft.world.item.ItemStack)" class="member-name-link">insertStacked</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
-<div class="block">Commits <code>stack</code> slot by slot from slot 0 upward, as a hopper filling the first slot
- with room does, and returns what no slot took.</div>
+<div class="block">Commits <code>stack</code> into the whole inventory as the loader's own hopper inserts, and
+ returns what was not taken.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#slots()" class="member-name-link">slots</a>()</code></div>
@@ -187,16 +187,18 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="insertWalking(net.minecraft.world.item.ItemStack)">
-<h3>insertWalking</h3>
-<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">insertWalking</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
-<div class="block">Commits <code>stack</code> slot by slot from slot 0 upward, as a hopper filling the first slot
- with room does, and returns what no slot took.</div>
+<section class="detail" id="insertStacked(net.minecraft.world.item.ItemStack)">
+<h3>insertStacked</h3>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">insertStacked</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
+<div class="block">Commits <code>stack</code> into the whole inventory as the loader's own hopper inserts, and
+ returns what was not taken. By default it is offered slot by slot from slot 0 upward, as
+ a Forge or NeoForge hopper fills the first slot with room; a loader whose hopper inserts
+ into the whole storage at once overrides this.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>stack</code> - the items to insert; not changed</dd>
 <dt>Returns:</dt>
-<dd>what no slot took, or an empty stack when everything was inserted</dd>
+<dd>what was not taken, or an empty stack when everything was inserted</dd>
 </dl>
 </section>
 </li>

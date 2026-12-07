@@ -153,44 +153,41 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#acceptsAt(int,net.minecraft.world.item.ItemStack,java.util.function.IntFunction)" class="member-name-link">acceptsAt</a><wbr>(int&nbsp;flatSlot,
- net.minecraft.world.item.ItemStack&nbsp;stack,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntFunction.html" title="class or interface in java.util.function" class="external-link">IntFunction</a>&lt;net.minecraft.world.item.ItemStack&gt;&nbsp;contents)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Whether <code>flatSlot</code> could take a bar when the column holds what <code>contents</code>
- reports: the position must be empty and overlap an occupied bar in the layer beneath it,
- which for a bottom layer means the top layer of the Bar Stack below, and for the bottom block
- of all means the world.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="BarColumn.html" title="class in com.github.crittscott.somestacks.block">BarColumn</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#at(net.minecraft.world.level.Level,net.minecraft.core.BlockPos)" class="member-name-link">at</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="BarColumn.html" title="class in com.github.crittscott.somestacks.block">BarColumn</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#at(net.minecraft.world.level.Level,net.minecraft.core.BlockPos)" class="member-name-link">at</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Resolves the column containing <code>pos</code>, or <code>null</code> when that position holds no Bar
- Stack.</div>
+ Stack or the level is not a server level, where no run resolves.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.item.ItemStack</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extract(int,int,boolean)" class="member-name-link">extract</a><wbr>(int&nbsp;flatSlot,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.item.ItemStack</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extract(int,int,boolean)" class="member-name-link">extract</a><wbr>(int&nbsp;flatSlot,
  int&nbsp;amount,
  boolean&nbsp;simulate)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Takes the bar at <code>flatSlot</code> and fills the hole it leaves with the column's topmost bar.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#insertAt(int,net.minecraft.world.item.ItemStack,boolean)" class="member-name-link">insertAt</a><wbr>(int&nbsp;flatSlot,
- net.minecraft.world.item.ItemStack&nbsp;stack,
- boolean&nbsp;simulate)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected net.minecraft.world.phys.shapes.VoxelShape</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#freshCellShape(int)" class="member-name-link">freshCellShape</a><wbr>(int&nbsp;slot)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The collision a new, unrotated block of this type has once it holds one item in cell <code>
+ slot</code>, which growth tests against entities.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isSupported(int,int,java.util.function.IntFunction)" class="member-name-link">isSupported</a><wbr>(int&nbsp;blockIndex,
+ int&nbsp;slot,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntFunction.html" title="class or interface in java.util.function" class="external-link">IntFunction</a>&lt;net.minecraft.world.item.ItemStack&gt;&nbsp;contents)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Places one bar at <code>flatSlot</code>, growing the column when that position lies in the block
- above it.</div>
+<div class="block">A position is supported when it overlaps an occupied bar in the layer beneath it, which for a
+ bottom layer means the top layer of the Bar Stack below, and for the bottom block of all
+ means the world.</div>
 </div>
 </div>
 </div>
 </div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-com.github.crittscott.somestacks.block.StackRun">Methods inherited from class&nbsp;com.github.crittscott.somestacks.block.<a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a></h3>
-<code><a href="StackRun.html#advertisedSlots()">advertisedSlots</a>, <a href="StackRun.html#baseBlockEntity()">baseBlockEntity</a>, <a href="StackRun.html#basePos()">basePos</a>, <a href="StackRun.html#blockOf(int)">blockOf</a>, <a href="StackRun.html#canGrowBlock(net.minecraft.server.level.ServerPlayer)">canGrowBlock</a>, <a href="StackRun.html#columnHasRoomFor(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.BlockType)">columnHasRoomFor</a>, <a href="StackRun.html#comparatorSignal()">comparatorSignal</a>, <a href="StackRun.html#fillLevel()">fillLevel</a>, <a href="StackRun.html#getSlot(int)">getSlot</a>, <a href="StackRun.html#growBlock(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape,java.lang.Class)">growBlock</a>, <a href="StackRun.html#growthQuery()">growthQuery</a>, <a href="StackRun.html#handlerOf(int)">handlerOf</a>, <a href="StackRun.html#height()">height</a>, <a href="StackRun.html#invalidateAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.Block)">invalidateAround</a>, <a href="StackRun.html#localSlot(int)">localSlot</a>, <a href="StackRun.html#markDirty()">markDirty</a>, <a href="StackRun.html#markDirtyAt(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)">markDirtyAt</a>, <a href="StackRun.html#publishAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)">publishAround</a>, <a href="StackRun.html#publishPending()">publishPending</a>, <a href="StackRun.html#publishPendingBlocks()">publishPendingBlocks</a>, <a href="StackRun.html#resolveBlocks(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,java.lang.Class)">resolveBlocks</a>, <a href="StackRun.html#topPos()">topPos</a>, <a href="StackRun.html#totalSlots()">totalSlots</a>, <a href="StackRun.html#trimEmptyTop(net.minecraft.server.level.ServerPlayer,java.util.function.Predicate)">trimEmptyTop</a></code></div>
+<code><a href="StackRun.html#acceptsAt(int,net.minecraft.world.item.ItemStack,java.util.function.IntFunction)">acceptsAt</a>, <a href="StackRun.html#advertisedSlots()">advertisedSlots</a>, <a href="StackRun.html#baseBlockEntity()">baseBlockEntity</a>, <a href="StackRun.html#basePos()">basePos</a>, <a href="StackRun.html#beginAutomationEdit()">beginAutomationEdit</a>, <a href="StackRun.html#blockOf(int)">blockOf</a>, <a href="StackRun.html#canGrowBlock(net.minecraft.server.level.ServerPlayer)">canGrowBlock</a>, <a href="StackRun.html#columnHasRoomFor(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.BlockType)">columnHasRoomFor</a>, <a href="StackRun.html#comparatorSignal()">comparatorSignal</a>, <a href="StackRun.html#endAutomationEdit()">endAutomationEdit</a>, <a href="StackRun.html#fillLevel()">fillLevel</a>, <a href="StackRun.html#getSlot(int)">getSlot</a>, <a href="StackRun.html#growBlock(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape)">growBlock</a>, <a href="StackRun.html#growthQuery()">growthQuery</a>, <a href="StackRun.html#handlerOf(int)">handlerOf</a>, <a href="StackRun.html#height()">height</a>, <a href="StackRun.html#insertAt(int,net.minecraft.world.item.ItemStack,boolean)">insertAt</a>, <a href="StackRun.html#invalidateAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.Block)">invalidateAround</a>, <a href="StackRun.html#isAutomationEditInProgress()">isAutomationEditInProgress</a>, <a href="StackRun.html#localSlot(int)">localSlot</a>, <a href="StackRun.html#markDirty()">markDirty</a>, <a href="StackRun.html#markDirtyAt(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)">markDirtyAt</a>, <a href="StackRun.html#publishAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)">publishAround</a>, <a href="StackRun.html#publishPending()">publishPending</a>, <a href="StackRun.html#publishPendingBlocks()">publishPendingBlocks</a>, <a href="StackRun.html#resolveBlocks(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,java.lang.Class)">resolveBlocks</a>, <a href="StackRun.html#topPos()">topPos</a>, <a href="StackRun.html#totalSlots()">totalSlots</a>, <a href="StackRun.html#trimEmptyTop(net.minecraft.server.level.ServerPlayer,java.util.function.Predicate)">trimEmptyTop</a></code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-java.lang.Object">Methods inherited from class&nbsp;java.lang.<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></h3>
 <code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#clone()" title="class or interface in java.lang" class="external-link">clone</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" title="class or interface in java.lang" class="external-link">equals</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#finalize()" title="class or interface in java.lang" class="external-link">finalize</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#getClass()" title="class or interface in java.lang" class="external-link">getClass</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#hashCode()" title="class or interface in java.lang" class="external-link">hashCode</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#notify()" title="class or interface in java.lang" class="external-link">notify</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#notifyAll()" title="class or interface in java.lang" class="external-link">notifyAll</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#wait()" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#wait(long)" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#wait(long,int)" title="class or interface in java.lang" class="external-link">wait</a></code></div>
@@ -212,10 +209,10 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="BarColumn.html" title="class in com.github.crittscott.somestacks.block">BarColumn</a></span>&nbsp;<span class="element-name">at</span><wbr><span class="parameters">(net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Resolves the column containing <code>pos</code>, or <code>null</code> when that position holds no Bar
- Stack. Client-side levels never resolve a column: its bounds come from the server config.</div>
+ Stack or the level is not a server level, where no run resolves.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>level</code> - the level to look in; anything other than a server level yields <code>null</code></dd>
+<dd><code>level</code> - the level to look in</dd>
 <dd><code>pos</code> - the position of a block in the column</dd>
 <dt>Returns:</dt>
 <dd>the column containing <code>pos</code>, or <code>null</code> on the client or when no Bar Stack
@@ -224,53 +221,41 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="insertAt(int,net.minecraft.world.item.ItemStack,boolean)">
-<h3>insertAt</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">insertAt</span><wbr><span class="parameters">(int&nbsp;flatSlot,
- net.minecraft.world.item.ItemStack&nbsp;stack,
- boolean&nbsp;simulate)</span></div>
-<div class="block">Places one bar at <code>flatSlot</code>, growing the column when that position lies in the block
- above it.
-
- <p>Answering for the position it was given rather than for the column is what makes the
- handler's slot range mean something: a caller that walks the range and sums what each
- position accepts gets the column's real capacity; reporting whole-column capacity at every
- position would multiply it.
-
- <p>A caller walking the range in ascending order still fills the column, because each
- placement stands before the next position is offered: a filled layer supports the layer above
- it by the time the walk arrives there.</div>
+<section class="detail" id="isSupported(int,int,java.util.function.IntFunction)">
+<h3>isSupported</h3>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isSupported</span><wbr><span class="parameters">(int&nbsp;blockIndex,
+ int&nbsp;slot,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntFunction.html" title="class or interface in java.util.function" class="external-link">IntFunction</a>&lt;net.minecraft.world.item.ItemStack&gt;&nbsp;contents)</span></div>
+<div class="block">A position is supported when it overlaps an occupied bar in the layer beneath it, which for a
+ bottom layer means the top layer of the Bar Stack below, and for the bottom block of all
+ means the world.</div>
 <dl class="notes">
+<dt>Overrides:</dt>
+<dd><code><a href="StackRun.html#isSupported(int,int,java.util.function.IntFunction)">isSupported</a></code>&nbsp;in class&nbsp;<code><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="BarStackBE.html" title="class in com.github.crittscott.somestacks.block">BarStackBE</a>&gt;</code></dd>
 <dt>Parameters:</dt>
-<dd><code>flatSlot</code> - the advertised position</dd>
-<dd><code>stack</code> - the offered stack</dd>
-<dd><code>simulate</code> - when true, nothing is placed</dd>
+<dd><code>blockIndex</code> - the member index from the bottom, up to the run's height for headroom</dd>
+<dd><code>slot</code> - the local cell</dd>
+<dd><code>contents</code> - the stack each run position is taken to hold, by position</dd>
 <dt>Returns:</dt>
-<dd>how many bars were, or would be, taken from <code>stack</code></dd>
+<dd>whether an item at that cell would be supported</dd>
 </dl>
 </section>
 </li>
 <li>
-<section class="detail" id="acceptsAt(int,net.minecraft.world.item.ItemStack,java.util.function.IntFunction)">
-<h3>acceptsAt</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">acceptsAt</span><wbr><span class="parameters">(int&nbsp;flatSlot,
- net.minecraft.world.item.ItemStack&nbsp;stack,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntFunction.html" title="class or interface in java.util.function" class="external-link">IntFunction</a>&lt;net.minecraft.world.item.ItemStack&gt;&nbsp;contents)</span></div>
-<div class="block">Whether <code>flatSlot</code> could take a bar when the column holds what <code>contents</code>
- reports: the position must be empty and overlap an occupied bar in the layer beneath it,
- which for a bottom layer means the top layer of the Bar Stack below, and for the bottom block
- of all means the world.
-
- <p>A position in the block above the column is checked against the side-effect-free checks in
- <code>canGrow(VoxelShape)</code>. A simulation therefore cannot promise a position the commit
- would refuse.</div>
+<section class="detail" id="freshCellShape(int)">
+<h3>freshCellShape</h3>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">freshCellShape</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
+<div class="block"><span class="description-from-type-label">Description copied from class:&nbsp;<code><a href="StackRun.html#freshCellShape(int)">StackRun</a></code></span></div>
+<div class="block">The collision a new, unrotated block of this type has once it holds one item in cell <code>
+ slot</code>, which growth tests against entities. A type whose collision is the full block whatever
+ it holds keeps this default.</div>
 <dl class="notes">
+<dt>Overrides:</dt>
+<dd><code><a href="StackRun.html#freshCellShape(int)">freshCellShape</a></code>&nbsp;in class&nbsp;<code><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="BarStackBE.html" title="class in com.github.crittscott.somestacks.block">BarStackBE</a>&gt;</code></dd>
 <dt>Parameters:</dt>
-<dd><code>flatSlot</code> - the advertised position</dd>
-<dd><code>stack</code> - the offered stack</dd>
-<dd><code>contents</code> - the stack each run position is taken to hold, by position</dd>
+<dd><code>slot</code> - the local cell of the first item</dd>
 <dt>Returns:</dt>
-<dd>how many items of <code>stack</code> the position would accept; 0 when it would refuse</dd>
+<dd>the block-local collision shape</dd>
 </dl>
 </section>
 </li>

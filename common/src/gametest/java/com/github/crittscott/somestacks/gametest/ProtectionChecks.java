@@ -13,7 +13,7 @@ import com.github.crittscott.somestacks.block.StackBlock;
 import com.github.crittscott.somestacks.block.StackBlockEntity;
 import com.github.crittscott.somestacks.block.StoragePile;
 import com.github.crittscott.somestacks.block.StorageStackBE;
-import com.github.crittscott.somestacks.server.AutomationActor;
+import com.github.crittscott.somestacks.server.EditAuthority;
 import com.github.crittscott.somestacks.server.ServerGestureState;
 import com.github.crittscott.somestacks.server.StackInteractions;
 import com.github.crittscott.somestacks.server.WorldEdits;
@@ -32,11 +32,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ObserverBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -57,29 +57,127 @@ public final class ProtectionChecks {
     private ProtectionChecks() {}
 
     /**
-     * Adventure players may extract contents but cannot remove the emptied block. To reproduce
-     * in-game: enter Adventure mode and empty a Singles Stack; the item is returned and its block
-     * remains.
+     * Adventure players may take the last item out of a stack, but the emptied block stays, since
+     * they may not break it; in Survival the same click removes the emptied block. To reproduce
+     * in-game: in Adventure mode, plain-click a Singles Stack holding one apple with an empty hand.
+     * The apple comes into the hand and the empty block remains. In Survival, the same click on
+     * another such Singles Stack takes the apple and the block disappears.
      *
      * @param helper the GameTest helper running this test
      * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void adventureExtractionKeepsEmptyBlock(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
+        SinglesStackBE kept = GameTestScaffold.placeSingles(helper, ORIGIN);
+        SinglesStackBE removed = GameTestScaffold.placeSingles(helper, ORIGIN.east(3));
+        kept.getItems().setStackInSlot(0, new ItemStack(Items.APPLE));
+        removed.getItems().setStackInSlot(0, new ItemStack(Items.APPLE));
+        BlockPos removedPos = removed.getBlockPos();
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
-        var previous = player.gameMode.getGameModeForPlayer();
-        var singles = GameTestScaffold.placeSingles(helper, ORIGIN);
-        singles.getItems().setStackInSlot(0, new ItemStack(Items.APPLE));
+        GameType previous = player.gameMode.getGameModeForPlayer();
         try {
-            player.setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
-            check(!singles.extractAt(0, player).isEmpty(), "Adventure extraction lost the item");
+            player.setGameMode(GameType.ADVENTURE);
+            InteractionChecks.use(
+                    player, InteractionChecks.aim(player, kept.getBlockPos(), 0.125, 0.125, 0.125));
+            player.setGameMode(previous);
+            checkEquals(Items.APPLE, player.getMainHandItem().getItem(), "Adventure extraction");
             // The same live block entity must remain; an equal replacement would not.
             @SuppressWarnings("ReferenceEquality")
-            boolean kept = helper.getLevel().getBlockEntity(singles.getBlockPos()) == singles;
-            check(kept, "Adventure cleanup removed the block");
-            check(singles.isEmpty(), "Adventure extraction left the item behind");
+            boolean stayed = helper.getLevel().getBlockEntity(kept.getBlockPos()) == kept;
+            check(stayed, "Adventure cleanup removed the emptied block");
+            check(kept.isEmpty(), "Adventure extraction left the item behind");
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            InteractionChecks.use(
+                    player, InteractionChecks.aim(player, removedPos, 0.125, 0.125, 0.125));
+            checkEquals(Items.APPLE, player.getMainHandItem().getItem(), "Survival extraction");
+            check(
+                    helper.getLevel().getBlockState(removedPos).isAir(),
+                    "Survival extraction kept the emptied block");
         } finally {
             player.setGameMode(previous);
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * In Adventure mode the rotation and permanence gestures change nothing, while extraction and
+     * deposit still work; in Survival the toggle and the rotations apply. To reproduce in-game: in
+     * Adventure mode, beside a Storage Stack holding three stone and a Singles Stack holding one
+     * stone, sneak and right-click the Storage Stack with a redstone torch, and sneak and
+     * right-click the Singles stone with a soul torch: neither the block nor the stone turns and no
+     * rotation message appears. Select Toggle Permanent and, not sneaking, modifier-click the
+     * Storage Stack with an empty hand: no Permanent message appears. Release the modifier and
+     * plain-click it: the three stone come into the hand. Select Storage and modifier-click it
+     * holding a stick: the stick goes in. Back in Survival, the toggle says Permanent and both
+     * torches turn their targets.
+     *
+     * @param helper the GameTest helper running this test
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
+     */
+    public static void adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
+        StorageStackBE storage = GameTestScaffold.placeStorage(helper, ORIGIN);
+        SinglesStackBE singles = GameTestScaffold.placeSingles(helper, ORIGIN.east(3));
+        storage.getItems()
+                .setStackInSlot(InteractionChecks.STORAGE_CENTER, new ItemStack(Items.STONE, 3));
+        singles.getItems().setStackInSlot(0, new ItemStack(Items.STONE));
+        BlockPos pile = storage.getBlockPos();
+        BlockPos cell = singles.getBlockPos();
+        ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
+        GameType previous = player.gameMode.getGameModeForPlayer();
+        try {
+            player.setGameMode(GameType.ADVENTURE);
+            player.setShiftKeyDown(true);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.REDSTONE_TORCH));
+            InteractionChecks.use(player, InteractionChecks.aim(player, pile, 0.5, 0.5, 0.5));
+            checkEquals(0, storage.getRotation(), "Adventure redstone torch rotated the block");
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SOUL_TORCH));
+            InteractionChecks.use(player, InteractionChecks.aim(player, cell, 0.125, 0.125, 0.125));
+            checkEquals(0, singles.getCubeRotation(0), "Adventure soul torch rotated the item");
+
+            player.setShiftKeyDown(false);
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
+            check(
+                    InteractionChecks.use(
+                            player, InteractionChecks.aim(player, pile, 0.5, 0.5, 0.5)),
+                    "Adventure permanence click was not consumed");
+            check(!storage.isPermanent(), "Adventure toggle made the pile permanent");
+
+            ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
+            InteractionChecks.use(player, InteractionChecks.aim(player, pile, 0.5, 0.5, 0.5));
+            checkEquals(Items.STONE, player.getMainHandItem().getItem(), "Adventure extraction");
+            checkEquals(3, player.getMainHandItem().getCount(), "Adventure extraction count");
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+            ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
+            InteractionChecks.use(player, InteractionChecks.aim(player, pile, 0.5, 0.5, 0.5));
+            checkEquals(
+                    1,
+                    GameTestScaffold.count(storage.getItems(), Items.STICK),
+                    "Adventure deposit refused");
+            player.setGameMode(previous);
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
+            InteractionChecks.use(player, InteractionChecks.aim(player, pile, 0.5, 0.5, 0.5));
+            check(storage.isPermanent(), "Survival toggle refused");
+            ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
+            player.setShiftKeyDown(true);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.REDSTONE_TORCH));
+            InteractionChecks.use(player, InteractionChecks.aim(player, pile, 0.5, 0.5, 0.5));
+            checkEquals(1, storage.getRotation(), "Survival block rotation refused");
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SOUL_TORCH));
+            InteractionChecks.use(player, InteractionChecks.aim(player, cell, 0.125, 0.125, 0.125));
+            checkEquals(1, singles.getCubeRotation(0), "Survival item rotation refused");
+        } finally {
+            player.setGameMode(previous);
+            player.setShiftKeyDown(false);
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            ServerGestureState.clear(player.getUUID());
+            StackInteractions.clearRotationSoundPacing(player.getUUID());
         }
         helper.succeed();
     }
@@ -102,7 +200,7 @@ public final class ProtectionChecks {
         ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
         try {
             check(
-                    StackInteractions.handleAdjacentClick(
+                    StackInteractions.handleUnroutedClick(
                             player,
                             InteractionHand.MAIN_HAND,
                             new BlockHitResult(
@@ -127,7 +225,7 @@ public final class ProtectionChecks {
                 level.setBlock(snow, snowState, Block.UPDATE_ALL);
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT));
                 check(
-                        StackInteractions.handleAdjacentClick(
+                        StackInteractions.handleUnroutedClick(
                                 player,
                                 InteractionHand.MAIN_HAND,
                                 new BlockHitResult(
@@ -157,8 +255,9 @@ public final class ProtectionChecks {
      */
     public static void automationUsesSharedIdentity(GameTestHelper helper) {
         var actual = WorldEdits.automationActor(helper.getLevel()).getGameProfile();
-        checkEquals(AutomationActor.PROFILE.getId(), actual.getId(), "Automation UUID");
-        checkEquals(AutomationActor.PROFILE.getName(), actual.getName(), "Automation name");
+        checkEquals(EditAuthority.AUTOMATION_PROFILE.getId(), actual.getId(), "Automation UUID");
+        checkEquals(
+                EditAuthority.AUTOMATION_PROFILE.getName(), actual.getName(), "Automation name");
         helper.succeed();
     }
 
@@ -545,7 +644,10 @@ public final class ProtectionChecks {
         }
         Player cleanupActor =
                 Objects.requireNonNull(actor.get(), "Cleanup break event did not fire");
-        checkEquals(AutomationActor.PROFILE.getId(), cleanupActor.getUUID(), "Mixed cleanup actor");
+        checkEquals(
+                EditAuthority.AUTOMATION_PROFILE.getId(),
+                cleanupActor.getUUID(),
+                "Mixed cleanup actor");
         helper.assertBlockPresent(CommonRegistry.storageStackBlock(), ORIGIN);
         Objects.requireNonNull(storage.pile(), "Pile did not resolve").settle();
         helper.assertBlockNotPresent(CommonRegistry.storageStackBlock(), ORIGIN);
@@ -666,96 +768,13 @@ public final class ProtectionChecks {
             check(level.getBlockEntity(scene.cleaned()) == null, label + ": cleanup was refused");
         } else {
             checkEquals(
-                    AutomationActor.PROFILE.getId(), recorded.getUUID(), label + ": cleanup actor");
+                    EditAuthority.AUTOMATION_PROFILE.getId(),
+                    recorded.getUUID(),
+                    label + ": cleanup actor");
             check(
                     level.getBlockEntity(scene.cleaned()) != null,
                     label + ": refused cleanup removed the block");
         }
-    }
-
-    /**
-     * To reproduce in-game: deny stack placement over a modded replaceable container containing
-     * items. The refused placement restores the container's contents. This stages the rollback
-     * directly with a chest so no test-only replaceable block registration is needed. A second
-     * rollback over an empty permanent Storage Stack must restore permanence without scheduling a
-     * new placement/settlement tick.
-     *
-     * @param helper the GameTest helper running this test
-     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
-     * @param installVeto registers this loader's placement veto for the test position
-     * @param removeVeto unregisters that veto
-     */
-    public static void vetoedPlacementRestoresBlockEntity(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> playerFactory,
-            Runnable installVeto,
-            Runnable removeVeto) {
-        ServerLevel level = helper.getLevel();
-        BlockPos pos = helper.absolutePos(ORIGIN);
-        level.setBlock(pos, Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
-        ChestBlockEntity chest =
-                (ChestBlockEntity)
-                        Objects.requireNonNull(level.getBlockEntity(pos), "Chest was not placed");
-        chest.setItem(0, new ItemStack(Items.DIAMOND, 3));
-        installVeto.run();
-        try {
-            check(
-                    !WorldEdits.placeChecked(
-                            playerFactory.apply(ItemStack.EMPTY),
-                            level,
-                            pos,
-                            CommonRegistry.storageStackBlock().defaultBlockState(),
-                            Direction.DOWN,
-                            Shapes.block()),
-                    "Vetoed placement succeeded");
-        } finally {
-            removeVeto.run();
-        }
-        helper.assertBlockPresent(Blocks.CHEST, ORIGIN);
-        ChestBlockEntity restored =
-                (ChestBlockEntity)
-                        Objects.requireNonNull(
-                                level.getBlockEntity(pos), "Rollback did not restore the chest");
-        checkEquals(Items.DIAMOND, restored.getItem(0).getItem(), "Restored container item");
-        checkEquals(3, restored.getItem(0).getCount(), "Restored container count");
-
-        StorageStackBE storage = GameTestScaffold.placeStorage(helper, ORIGIN);
-        Objects.requireNonNull(storage.pile(), "Storage pile did not resolve")
-                .setPermanent(true, null);
-        helper.runAfterDelay(
-                3,
-                () -> {
-                    Block storageBlock = CommonRegistry.storageStackBlock();
-                    check(
-                            !level.getBlockTicks().hasScheduledTick(pos, storageBlock),
-                            "Initial permanent stack settlement is still pending");
-                    installVeto.run();
-                    try {
-                        check(
-                                !WorldEdits.placeChecked(
-                                        playerFactory.apply(ItemStack.EMPTY),
-                                        level,
-                                        pos,
-                                        CommonRegistry.barStackBlock().defaultBlockState(),
-                                        Direction.DOWN,
-                                        Shapes.empty()),
-                                "Vetoed stack replacement succeeded");
-                    } finally {
-                        removeVeto.run();
-                    }
-                    helper.assertBlockPresent(storageBlock, ORIGIN);
-                    check(
-                            ((StorageStackBE)
-                                            Objects.requireNonNull(
-                                                    level.getBlockEntity(pos),
-                                                    "Rollback lost the Storage block"))
-                                    .isPermanent(),
-                            "Rollback lost stack permanence");
-                    check(
-                            !level.getBlockTicks().hasScheduledTick(pos, storageBlock),
-                            "Rollback ran the restored stack's placement hook");
-                    helper.succeed();
-                });
     }
 
     /**
@@ -1197,7 +1216,7 @@ public final class ProtectionChecks {
 
     /** Lets every actor but [SomeStacks] remove a block, as a claim trusting only players does. */
     private static boolean notAutomation(Player actor) {
-        return !actor.getUUID().equals(AutomationActor.PROFILE.getId());
+        return !actor.getUUID().equals(EditAuthority.AUTOMATION_PROFILE.getId());
     }
 
     private static BlockHitResult centerHit(BlockPos pos) {

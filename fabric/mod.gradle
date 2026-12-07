@@ -28,6 +28,7 @@ dependencies {
 def gameTestHolders = [
         'ConfigurationGameTests',
         'RenderGalleryGameTests',
+        'RenderDataGameTests',
         'InteractionGameTests',
         'AutomationAndPersistenceGameTests',
         'FabricTransferGameTests',

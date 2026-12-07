@@ -2,10 +2,15 @@ package com.github.crittscott.somestacks.gametest;
 
 import com.github.crittscott.somestacks.SomeStacksCommon;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.function.Consumer;
 
 /**
  * Storage pile behavior in a live level: deposits filling partial stacks before empty ones, growth
@@ -191,5 +196,34 @@ public final class StoragePileGameTests {
     @GameTest(template = GameTestSupport.TEMPLATE)
     public static void storageDiskMigrationPreservesOverCapContents(GameTestHelper helper) {
         StoragePileChecks.storageDiskMigrationPreservesOverCapContents(helper);
+    }
+
+    /**
+     * See {@link StoragePileChecks#comparatorFollowsAContentChange}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 20)
+    public static void comparatorFollowsAContentChange(GameTestHelper helper) {
+        StoragePileChecks.comparatorFollowsAContentChange(helper);
+    }
+
+    /**
+     * See {@link AutomationChecks#vetoedAutomationGrowthIsRememberedForTheTick}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 20)
+    public static void vetoedAutomationGrowthIsRememberedForTheTick(GameTestHelper helper) {
+        BlockPos above = helper.absolutePos(GameTestScaffold.ORIGIN.above());
+        Consumer<BlockEvent.EntityPlaceEvent> deny =
+                event -> {
+                    if (event.getPos().equals(above)) event.setCanceled(true);
+                };
+        AutomationChecks.vetoedAutomationGrowthIsRememberedForTheTick(
+                helper,
+                GameTestSupport::automation,
+                () -> NeoForge.EVENT_BUS.addListener(deny),
+                () -> NeoForge.EVENT_BUS.unregister(deny));
     }
 }

@@ -98,8 +98,6 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
             MultiBufferSource buffers,
             int light,
             int overlay) {
-        if (be.getLevel() == null) return;
-
         List<BarRenderData> bars = prepare(be);
         if (bars.isEmpty()) return;
         VertexConsumer vc = buffers.getBuffer(RenderType.solid());

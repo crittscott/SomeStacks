@@ -364,8 +364,10 @@ public final class ConfigurationChecks {
      * Server commands enforce permissions and save list edits immediately. To reproduce in-game:
      * try the administrative list commands without permission, then as an operator, and run {@code
      * /ss reload}. Only the operator edits succeed, and they are already in the loader's server
-     * config file, so the reload keeps them. Enable galleries and change their required permission
-     * while connected: command availability updates without reconnecting.
+     * config file, so the reload keeps them. As an operator, {@code /ss deny mod add Minecraft}
+     * reports the mod added and Storage Stacks refuse stone deposits; {@code /ss deny mod remove
+     * minecraft} reports it removed and stone deposits again. Enable galleries and change their
+     * required permission while connected: command availability updates without reconnecting.
      *
      * @param helper the GameTest helper running this test
      * @param playerFactory makes this loader's fake player holding the given stack in its main hand
@@ -387,7 +389,7 @@ public final class ConfigurationChecks {
                             "ss deny item add minecraft:stone"),
                     "Permission-zero source ran an admin command");
             check(
-                    !ServerConfig.ListSetting.DISABLE_ITEMS.get().contains("minecraft:stone"),
+                    !ServerConfig.settings().disableItems().contains("minecraft:stone"),
                     "Rejected command changed policy");
 
             var operator = server.createCommandSourceStack().withPermission(4);
@@ -398,8 +400,22 @@ public final class ConfigurationChecks {
             check(
                     execute(commands.getDispatcher(), operator, "ss gen mod add examplemod") > 0,
                     "Operator gallery-list command failed");
+            checkEquals(
+                    1,
+                    execute(commands.getDispatcher(), operator, "ss deny mod add ExampleMod"),
+                    "Operator deny mod command failed");
             check(
-                    ServerConfig.ListSetting.GEN_MODS.get().contains("examplemod"),
+                    ServerConfig.isModDisabled("examplemod"),
+                    "Deny mod command did not bar the namespace in any case");
+            checkEquals(
+                    1,
+                    execute(commands.getDispatcher(), operator, "ss deny mod remove examplemod"),
+                    "Operator deny mod removal failed");
+            check(
+                    !ServerConfig.isModDisabled("examplemod"),
+                    "Deny mod removal left the namespace barred");
+            check(
+                    ServerConfig.settings().genMods().contains("examplemod"),
                     "Gen command did not update policy");
 
             ServerConfig.apply(blank);
@@ -412,7 +428,7 @@ public final class ConfigurationChecks {
                     ServerConfig.isItemDisabled(ResourceLocation.parse("minecraft:stone")),
                     "Deny command was not saved immediately");
             check(
-                    ServerConfig.ListSetting.GEN_MODS.get().contains("examplemod"),
+                    ServerConfig.settings().genMods().contains("examplemod"),
                     "Gen command was not saved immediately");
 
             ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);

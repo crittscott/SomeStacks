@@ -8,7 +8,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.items.IItemHandler;
 
 import java.util.Objects;
@@ -19,8 +21,8 @@ import javax.annotation.Nullable;
 /**
  * NeoForge-native scaffolding for the GameTests: the unprefixed template name, {@code IItemHandler}
  * capability access through {@code Capabilities.ItemHandler.BLOCK} and the shared scenarios'
- * automation view of it, and the level's fake player. Everything loader-neutral lives in {@link
- * GameTestScaffold}.
+ * automation view of it, the level's fake player, and the real logout event. Everything
+ * loader-neutral lives in {@link GameTestScaffold}.
  */
 public final class GameTestSupport {
     /**
@@ -114,6 +116,16 @@ public final class GameTestSupport {
      */
     public static ServerPlayer fakePlayer(ServerLevel level) {
         return FakePlayerFactory.getMinecraft(level);
+    }
+
+    /**
+     * Posts NeoForge's player-logout event for {@code player} on the game bus, as the server does
+     * when a player leaves, so the mod's own logout listener runs.
+     *
+     * @param player the player who leaves
+     */
+    public static void logout(ServerPlayer player) {
+        NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(player));
     }
 
     /**

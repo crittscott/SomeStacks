@@ -49,4 +49,14 @@ public final class RenderGalleryGameTests implements FabricGameTest {
         ServerPlayer player = FakePlayer.get(helper.getLevel());
         RenderGalleryChecks.queuedBarGalleryBuildsRowsAndFillsBars(helper, player);
     }
+
+    /**
+     * See {@link RenderGalleryChecks#namespaceSelectionIgnoresCaseAndReportsSkips}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void namespaceSelectionIgnoresCaseAndReportsSkips(GameTestHelper helper) {
+        RenderGalleryChecks.namespaceSelectionIgnoresCaseAndReportsSkips(helper);
+    }
 }

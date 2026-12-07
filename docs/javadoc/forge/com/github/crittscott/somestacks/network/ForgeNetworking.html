@@ -91,12 +91,18 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ForgeNetworking</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">The mod's single channel and the payload registrations on it. Client and server must agree on the
- protocol version exactly, so both accept only their own, and the mod is required on both sides.
+<div class="block">The mod's single channel, the payload registrations on it, and their handlers. Client and server
+ must agree on the protocol version exactly, so both accept only their own, and the mod is
+ required on both sides.
 
  <p>Registration order is positional per direction. Adding a payload anywhere but the end of its
  <code>serverbound</code>/<code>clientbound</code> block renumbers the ones after it, which is a protocol
- change.</div>
+ change.
+
+ <p>Handlers are registered through <code>addMain</code>, so the channel already runs each one on the
+ receiving side's main thread and marks the packet handled; they only unwrap the sender and
+ dispatch. Client-only work stays behind <code>DistExecutor</code> in <a href="../client/ForgeClientNetworking.html" title="class in com.github.crittscott.somestacks.client"><code>ForgeClientNetworking</code></a>, so
+ a dedicated server never loads a client class.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -109,7 +115,7 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static net.minecraftforge.network.SimpleChannel</code></div>
+<div class="col-first even-row-color"><code>static final net.minecraftforge.network.SimpleChannel</code></div>
 <div class="col-second even-row-color"><code><a href="#CHANNEL" class="member-name-link">CHANNEL</a></code></div>
 <div class="col-last even-row-color">
 <div class="block">The mod's network channel, carrying gesture state to the server and config to clients.</div>
@@ -131,8 +137,8 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#init()" class="member-name-link">init</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Builds <a href="#CHANNEL"><code>CHANNEL</code></a> and registers the gesture-state payload to the server and the config
- snapshot to the client.</div>
+<div class="block">Registers the gesture-state payload to the server and the config snapshot to the client on
+ <a href="#CHANNEL"><code>CHANNEL</code></a>.</div>
 </div>
 </div>
 </div>
@@ -154,7 +160,7 @@ loadScripts(document, 'script');</script>
 <li>
 <section class="detail" id="CHANNEL">
 <h3>CHANNEL</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraftforge.network.SimpleChannel</span>&nbsp;<span class="element-name">CHANNEL</span></div>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraftforge.network.SimpleChannel</span>&nbsp;<span class="element-name">CHANNEL</span></div>
 <div class="block">The mod's network channel, carrying gesture state to the server and config to clients.</div>
 </section>
 </li>
@@ -170,8 +176,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="init()">
 <h3>init</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">init</span>()</div>
-<div class="block">Builds <a href="#CHANNEL"><code>CHANNEL</code></a> and registers the gesture-state payload to the server and the config
- snapshot to the client. Runs once from the mod constructor, on both physical sides.</div>
+<div class="block">Registers the gesture-state payload to the server and the config snapshot to the client on
+ <a href="#CHANNEL"><code>CHANNEL</code></a>. Runs once from the mod constructor, on both physical sides.</div>
 </section>
 </li>
 </ul>

@@ -17,7 +17,9 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.items.IItemHandler;
 
 import java.nio.charset.StandardCharsets;
@@ -30,8 +32,9 @@ import javax.annotation.Nullable;
 
 /**
  * Forge-native scaffolding for the GameTests: the unprefixed template name, {@code IItemHandler}
- * capability access and the shared scenarios' automation view of it, and a synthetic {@link
- * ServerPlayer}. Everything loader-neutral lives in {@link GameTestScaffold}.
+ * capability access and the shared scenarios' automation view of it, a synthetic {@link
+ * ServerPlayer}, and the real logout event. Everything loader-neutral lives in {@link
+ * GameTestScaffold}.
  */
 public final class GameTestSupport {
     /**
@@ -135,6 +138,16 @@ public final class GameTestSupport {
 
         @Override
         public void displayClientMessage(Component message, boolean actionBar) {}
+    }
+
+    /**
+     * Posts Forge's player-logout event for {@code player} on the game bus, as the server does when
+     * a player leaves, so the mod's own logout listener runs.
+     *
+     * @param player the player who leaves
+     */
+    public static void logout(ServerPlayer player) {
+        MinecraftForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(player));
     }
 
     /**

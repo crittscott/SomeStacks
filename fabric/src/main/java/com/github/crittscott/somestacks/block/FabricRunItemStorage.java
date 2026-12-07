@@ -235,7 +235,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
         staged = new HashMap<>();
         structuralExtractionSlot = -1;
 
-        if (!RunEdit.begin()) {
+        if (!StackRun.beginAutomationEdit()) {
             throw new IllegalStateException(
                     "Fabric transfer committed during another run edit at "
                             + blockEntity.getBlockPos());
@@ -288,7 +288,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
                 }
             }
         } finally {
-            RunEdit.end();
+            StackRun.endAutomationEdit();
         }
     }
 
@@ -320,7 +320,9 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
                         : 0;
             }
             StoragePreconditions.notBlankNotNegative(resource, maxAmount);
-            if (maxAmount == 0 || RunEdit.isInProgress() || structuralExtractionSlot >= 0) {
+            if (maxAmount == 0
+                    || StackRun.isAutomationEditInProgress()
+                    || structuralExtractionSlot >= 0) {
                 return 0;
             }
 
@@ -356,7 +358,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
                         : 0;
             }
             StoragePreconditions.notBlankNotNegative(resource, maxAmount);
-            if (maxAmount == 0 || RunEdit.isInProgress()) {
+            if (maxAmount == 0 || StackRun.isAutomationEditInProgress()) {
                 return 0;
             }
             if (isStructural()

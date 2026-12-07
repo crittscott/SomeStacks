@@ -316,6 +316,7 @@ loadScripts(document, 'script');</script>
  int&nbsp;blockRotation,
  float&nbsp;renderScale,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntUnaryOperator.html" title="class or interface in java.util.function" class="external-link">IntUnaryOperator</a>&nbsp;itemRotation,
+ @Nullable
  net.minecraft.world.level.Level&nbsp;level,
  int&nbsp;cubeLight,
  com.mojang.blaze3d.vertex.PoseStack&nbsp;pose,
@@ -333,7 +334,8 @@ loadScripts(document, 'script');</script>
 <dd><code>blockRotation</code> - the block's quarter turns, which select each slot's cell</dd>
 <dd><code>renderScale</code> - the scale applied to each cell's contents</dd>
 <dd><code>itemRotation</code> - each slot's own quarter turns about the vertical axis, by slot index</dd>
-<dd><code>level</code> - the level the block is in, used when an item's model is prepared</dd>
+<dd><code>level</code> - the level the block entity is in, used when an item's model is prepared; the
+     item renderer also prepares models without one</dd>
 <dd><code>cubeLight</code> - the packed light every cell is drawn with</dd>
 <dd><code>pose</code> - the pose at the block origin</dd>
 <dd><code>buffers</code> - the buffers to draw into</dd>
