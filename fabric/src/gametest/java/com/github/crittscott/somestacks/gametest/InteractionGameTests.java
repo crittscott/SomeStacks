@@ -147,25 +147,25 @@ public final class InteractionGameTests {
     }
 
     /**
-     * See {@link InteractionChecks#permanenceRequiresEmptyHandAndHonorsProtection}.
+     * See {@link InteractionChecks#permanenceRequiresAnEmptyHand}.
      *
      * @param helper the GameTest helper running this test
      */
     @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void permanenceRequiresEmptyHandAndHonorsProtection(GameTestHelper helper) {
-        InteractionChecks.permanenceRequiresEmptyHandAndHonorsProtection(
+    public void permanenceRequiresAnEmptyHand(GameTestHelper helper) {
+        InteractionChecks.permanenceRequiresAnEmptyHand(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
     /**
-     * See {@link InteractionChecks#rotationSoundThrottleSuppressesSameTickAndClears}.
+     * See {@link InteractionChecks#logoutResetsGestureStateAndSoundPacing}.
      *
      * @param helper the GameTest helper running this test
      */
     @GameTest(structure = TEMPLATE, maxTicks = 20)
-    public void rotationSoundThrottleSuppressesSameTickAndClears(GameTestHelper helper) {
-        InteractionChecks.rotationSoundThrottleSuppressesSameTickAndClears(
-                helper, FabricGameTestSupport.playerFactory(helper));
+    public void logoutResetsGestureStateAndSoundPacing(GameTestHelper helper) {
+        InteractionChecks.logoutResetsGestureStateAndSoundPacing(
+                helper, FabricGameTestSupport.playerFactory(helper), FabricGameTestSupport::logout);
     }
 
     /**

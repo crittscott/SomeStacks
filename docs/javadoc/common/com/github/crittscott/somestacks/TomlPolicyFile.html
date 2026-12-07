@@ -119,10 +119,10 @@ and writes its policy through it; on every loader, world JSON migration writes i
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Writes documented defaults when the file is absent, so an admin finds every field explained.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#read(com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">read</a><wbr>(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;defaults)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">A missing file is created with defaults; a syntax error uses the complete default policy.</div>
+<div class="block">A missing file is created with defaults.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#write(com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">write</a><wbr>(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;settings)</code></div>
@@ -186,15 +186,16 @@ and writes its policy through it; on every loader, world JSON migration writes i
 <section class="detail" id="read(com.github.crittscott.somestacks.ServerConfig.Settings)">
 <h3>read</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></span>&nbsp;<span class="element-name">read</span><wbr><span class="parameters">(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;defaults)</span></div>
-<div class="block">A missing file is created with defaults; a syntax error uses the complete default policy.</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&gt;</span>&nbsp;<span class="element-name">read</span><wbr><span class="parameters">(<a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;defaults)</span></div>
+<div class="block">A missing file is created with defaults. A file that cannot be read or parsed yields nothing,
+and the caller decides which policy stays in effect.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>defaults</code> - the settings used for a missing file, for an unreadable file, and for each
-    malformed field</dd>
+<dd><code>defaults</code> - the settings that replace a missing file and supply each malformed field</dd>
 <dt>Returns:</dt>
-<dd>the settings read from the file, or <code>defaults</code> when it was missing or could not
-    be read or parsed</dd>
+<dd>the file's policy, with malformed fields replaced by defaults and out-of-range
+    numbers clamped, or <code>defaults</code> when the file was missing; empty when the file could
+    not be read or parsed, which is logged with the file</dd>
 </dl>
 </div>
 </section>

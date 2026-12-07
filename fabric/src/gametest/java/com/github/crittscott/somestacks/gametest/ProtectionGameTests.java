@@ -127,6 +127,19 @@ public final class ProtectionGameTests {
     public ProtectionGameTests() {}
 
     /**
+     * See {@link
+     * ProtectionChecks#adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction}.
+     *
+     * @param helper the GameTest helper running this check
+     */
+    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
+    public void adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
+            GameTestHelper helper) {
+        ProtectionChecks.adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
+                helper, FabricGameTestSupport.playerFactory(helper));
+    }
+
+    /**
      * See {@link ProtectionChecks#adventureExtractionKeepsEmptyBlock}.
      *
      * @param helper the GameTest helper running this check
@@ -358,7 +371,7 @@ public final class ProtectionGameTests {
                     !WorldEdits.mayPlace(player, level, destination, Direction.DOWN),
                     "Player destination query ignored denial");
             check(
-                    com.github.crittscott.somestacks.server.StackInteractions.handleAdjacentClick(
+                    com.github.crittscott.somestacks.server.StackInteractions.handleUnroutedClick(
                             player,
                             net.minecraft.world.InteractionHand.MAIN_HAND,
                             new net.minecraft.world.phys.BlockHitResult(

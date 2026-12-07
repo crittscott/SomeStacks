@@ -486,8 +486,10 @@ public final class AutomationAndPersistenceChecks {
 
     /**
      * Unreadable and unplaceable saved entries remain byte-for-byte in disk data and never enter a
-     * live slot. To reproduce in-game: remove an item-providing mod, open and save the world, then
-     * restore the mod. Its stored item returns instead of having been discarded.
+     * live slot, and the load result names the kept item ids for the server log's warning. To
+     * reproduce in-game: remove an item-providing mod, open and save the world, and see the warning
+     * name the missing item's id; then restore the mod. Its stored item returns instead of having
+     * been discarded.
      *
      * @param helper the GameTest helper running this check
      */
@@ -530,11 +532,13 @@ public final class AutomationAndPersistenceChecks {
 
         var probe = new StackItemStorage(StorageStackBE.SLOTS);
         checkEquals(
-                new com.github.crittscott.somestacks.block.StackDataMigration.LoadResult(4, 0),
+                new com.github.crittscott.somestacks.block.StackDataMigration.LoadResult(
+                        4, 0, List.of("examplemod:gone", "minecraft:stone", "(no id)")),
                 probe.load(registries, storage),
                 "New retention diagnostic counts");
         checkEquals(
-                new com.github.crittscott.somestacks.block.StackDataMigration.LoadResult(0, 4),
+                new com.github.crittscott.somestacks.block.StackDataMigration.LoadResult(
+                        0, 4, List.of("examplemod:gone", "minecraft:stone", "(no id)")),
                 probe.load(registries, probe.save(registries)),
                 "Persisted retry diagnostic counts");
 
@@ -586,7 +590,8 @@ public final class AutomationAndPersistenceChecks {
         }
         inventory.put("SetAside", retries.copy());
         checkEquals(
-                new com.github.crittscott.somestacks.block.StackDataMigration.LoadResult(0, 2),
+                new com.github.crittscott.somestacks.block.StackDataMigration.LoadResult(
+                        0, 2, List.of("minecraft:diamond")),
                 storage.load(registries, inventory),
                 "Recovery counted a restored entry as a failed retry");
         CompoundTag saved = new CompoundTag();

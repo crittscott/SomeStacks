@@ -152,14 +152,14 @@ public class StorageStackBE extends StackBlockEntity {
     void inheritPermanent(boolean value) {
         if (permanent != value) {
             permanent = value;
-            setChanged();
+            markDataChanged();
         }
     }
 
     /** Gives a block that has just joined a pile the pile's presentation and mode. */
     void adoptPileState(boolean permanent) {
         this.permanent = permanent;
-        setChanged();
+        markDataChanged();
     }
 
     /**
@@ -239,10 +239,6 @@ public class StorageStackBE extends StackBlockEntity {
     public ItemStack extractAt(
             int index, int maxCount, ItemStack playerHand, @Nullable ServerPlayer actor) {
         ItemStack inSlot = items.getStackInSlot(index);
-        if (inSlot.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-
         if (!ItemOps.canTakeIntoHand(playerHand, inSlot)) {
             return ItemStack.EMPTY;
         }

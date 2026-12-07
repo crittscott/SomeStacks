@@ -187,4 +187,14 @@ public final class StoragePileGameTests {
     public void storageDiskMigrationPreservesOverCapContents(GameTestHelper helper) {
         StoragePileChecks.storageDiskMigrationPreservesOverCapContents(helper);
     }
+
+    /**
+     * See {@link StoragePileChecks#comparatorFollowsAContentChange}.
+     *
+     * @param helper the GameTest helper running this check
+     */
+    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 20)
+    public void comparatorFollowsAContentChange(GameTestHelper helper) {
+        StoragePileChecks.comparatorFollowsAContentChange(helper);
+    }
 }

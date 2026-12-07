@@ -28,6 +28,12 @@ public final class ClientRenderCommandSyntax {
     /** The literal of the subcommand that writes override files and render dumps. */
     public static final String WRITE = "write";
 
+    /** The form naming every namespace a gallery or dump can show. */
+    public static final String ALL = "all";
+
+    /** The form naming the server's gen mod list. */
+    public static final String LIST = "list";
+
     /** Argument name of the item identifier in {@code /ss item}. */
     public static final String ARG_ITEM = "item";
 
@@ -143,10 +149,10 @@ public final class ClientRenderCommandSyntax {
                         LiteralArgumentBuilder.<S>literal("changed")
                                 .executes(commandFor.apply(Action.WRITE_CHANGED)))
                 .then(
-                        LiteralArgumentBuilder.<S>literal("all")
+                        LiteralArgumentBuilder.<S>literal(ALL)
                                 .executes(commandFor.apply(Action.WRITE_ALL)))
                 .then(
-                        LiteralArgumentBuilder.<S>literal("list")
+                        LiteralArgumentBuilder.<S>literal(LIST)
                                 .executes(commandFor.apply(Action.WRITE_LIST)))
                 .then(
                         RequiredArgumentBuilder.<S, String>argument(

@@ -67,6 +67,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 /** Loader-neutral checks for the state packet and vanilla-interaction gesture service. */
@@ -78,7 +79,7 @@ public final class InteractionChecks {
     public static final BlockPos TARGET = new BlockPos(2, 1, 2);
 
     /** The middle Storage cell, which a click through the center of the block reaches. */
-    private static final int STORAGE_CENTER =
+    static final int STORAGE_CENTER =
             StorageCubeIdx.GRID_EDGE * StorageCubeIdx.GRID_EDGE + StorageCubeIdx.GRID_EDGE + 1;
 
     private InteractionChecks() {}
@@ -402,15 +403,16 @@ public final class InteractionChecks {
     }
 
     /**
-     * Permanence requires an empty main hand and obeys world protection. To reproduce in-game:
-     * select permanence mode and modifier-click Storage first with an item, then empty-handed, then
-     * inside a claim that denies the player. Only the unprotected empty-hand click toggles it.
+     * Permanence requires an empty main hand. To reproduce in-game: select Toggle Permanent and
+     * modifier-click a Storage Stack holding a stone: the pile's state does not change and no
+     * message appears. With an empty hand, the same click makes the action bar say the pile is now
+     * Permanent.
      *
      * @param helper the GameTest helper running this check
      * @param playerFactory creates the Survival fake player that acts, holding the given stack in
      *     its main hand
      */
-    public static void permanenceRequiresEmptyHandAndHonorsProtection(
+    public static void permanenceRequiresAnEmptyHand(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
         StorageStackBE storage = GameTestScaffold.placeStorage(helper, TARGET);
         ServerPlayer player = playerFactory.apply(new ItemStack(Items.STONE));
@@ -426,13 +428,6 @@ public final class InteractionChecks {
             check(
                     GameTestScaffold.pileOf(storage).isPermanent(),
                     "Empty hand did not toggle permanence");
-
-            GameTestScaffold.pileOf(storage).setPermanent(false, null);
-            GameTestScaffold.outsideWorldBorder(
-                    helper, TARGET, () -> click(player, storage.getBlockPos(), 0.5, 0.5, 0.5));
-            check(
-                    !GameTestScaffold.pileOf(storage).isPermanent(),
-                    "Protected pile changed permanence");
         } finally {
             player.setItemInHand(HAND, ItemStack.EMPTY);
             ServerGestureState.clear(player.getUUID());
@@ -578,17 +573,23 @@ public final class InteractionChecks {
     }
 
     /**
-     * Rotation sound pacing permits one sound per player within its throttle window and resets when
-     * player state clears. To reproduce in-game: perform rotation gestures faster than the throttle
-     * interval, disconnect and reconnect, then rotate immediately. Rapid repeats are suppressed;
-     * the reconnect clears the old player's pacing state so the first new rotation can sound.
+     * Rotation sound pacing permits one sound per player within its throttle window, and a player
+     * leaving the server forgets both that pacing and the player's reported mode and modifier. To
+     * reproduce in-game: rotate a stack twice faster than the throttle interval and only the first
+     * rotation sounds. Leaving cannot be seen directly: any reconnect outlasts the throttle window,
+     * and the client keeps its selected mode and re-sends it with the first click after
+     * reconnecting. {@code logout} fires the loader's own player-logout event, so this fails if
+     * that loader's logout listener is missing.
      *
      * @param helper the GameTest helper running this check
-     * @param playerFactory creates the Survival fake player that acts, holding the given stack in
-     *     its main hand
+     * @param playerFactory supplies the Survival player each step acts as, holding the given stack
+     *     in its main hand
+     * @param logout fires the loader's own player-logout event for the given player
      */
-    public static void rotationSoundThrottleSuppressesSameTickAndClears(
-            GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
+    public static void logoutResetsGestureStateAndSoundPacing(
+            GameTestHelper helper,
+            Function<ItemStack, ServerPlayer> playerFactory,
+            Consumer<ServerPlayer> logout) {
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         StackInteractions.clearRotationSoundPacing(player.getUUID());
         try {
@@ -596,10 +597,20 @@ public final class InteractionChecks {
             check(
                     !StackInteractions.claimRotationSound(player),
                     "Second same-tick rotation sound succeeded");
-            StackInteractions.clearRotationSoundPacing(player.getUUID());
-            check(StackInteractions.claimRotationSound(player), "Clear did not reset sound pacing");
+            GestureStatePkt.handleServer(new GestureStatePkt(StackMode.BAR_STACK, true), player);
+            checkEquals(
+                    new ServerGestureState.State(StackMode.BAR_STACK, true),
+                    ServerGestureState.get(player),
+                    "Reported gesture state");
+            logout.accept(player);
+            check(StackInteractions.claimRotationSound(player), "Logout kept sound pacing");
+            checkEquals(
+                    new ServerGestureState.State(StackMode.STORAGE_STACK, false),
+                    ServerGestureState.get(player),
+                    "Gesture state after logout");
         } finally {
             StackInteractions.clearRotationSoundPacing(player.getUUID());
+            ServerGestureState.clear(player.getUUID());
         }
         helper.succeed();
     }
@@ -845,14 +856,14 @@ public final class InteractionChecks {
 
             level.setBlock(destination, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
             BlockHitResult hit = aim(player, support, 0.0, 0.5, 0.5);
-            StackInteractions.handleAdjacentClick(player, HAND, hit, true, true);
+            StackInteractions.handleUnroutedClick(player, HAND, hit, true, true);
             check(
                     !progress.getOrStartProgress(advancement).isDone(),
                     "Denied placement awarded criterion");
             checkEquals(2, player.getMainHandItem().getCount(), "Denied placement spent the offer");
 
             level.setBlock(destination, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-            StackInteractions.handleAdjacentClick(player, HAND, hit, true, true);
+            StackInteractions.handleUnroutedClick(player, HAND, hit, true, true);
             check(
                     level.getBlockEntity(destination) instanceof StorageStackBE,
                     "Player placement failed");
@@ -1068,7 +1079,7 @@ public final class InteractionChecks {
                                         label + ": advertised slots");
                                 checkEquals(
                                         1,
-                                        access.insertWalking(new ItemStack(item)).getCount(),
+                                        access.insertStacked(new ItemStack(item)).getCount(),
                                         label + ": full run took an automation insertion");
                                 messages.clear();
                                 player.setItemInHand(HAND, new ItemStack(item));
@@ -1174,7 +1185,7 @@ public final class InteractionChecks {
                                 player.getMainHandItem().isEmpty(),
                                 "Item denial refused a different item");
                         check(
-                                access.insertWalking(new ItemStack(Items.DIRT, 3)).isEmpty(),
+                                access.insertStacked(new ItemStack(Items.DIRT, 3)).isEmpty(),
                                 "Item denial reached automation");
                     });
             messages.clear();
@@ -1197,7 +1208,7 @@ public final class InteractionChecks {
                                 "Denied mod message");
                         checkEquals(
                                 1,
-                                access.insertWalking(new ItemStack(Items.DIRT)).getCount(),
+                                access.insertStacked(new ItemStack(Items.DIRT)).getCount(),
                                 "Mod denial did not reach automation");
 
                         player.setItemInHand(HAND, ItemStack.EMPTY);

@@ -1,7 +1,7 @@
 package com.github.crittscott.somestacks.mixin;
 
 import com.github.crittscott.somestacks.client.ClientGestures;
-import com.github.crittscott.somestacks.client.FabricClientRendering;
+import com.github.crittscott.somestacks.client.FabricClientSetup;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -20,9 +20,11 @@ import javax.annotation.Nullable;
 /**
  * Supplies Fabric's missing empty-hand, open-air right-click callback. Fabric has no event for this
  * click, and vanilla reaches {@code UseItemCallback} only for a nonempty hand. The injection sits
- * at the head of {@code startUseItem}, before vanilla's own gates, so it applies them itself: no
- * right-click acts while a block is being mined or while the hands are busy, as when steering a
- * boat.
+ * at the head of {@code startUseItem}, before vanilla's own gates, so it reapplies the two that
+ * stop a right-click there: it does nothing while the player is breaking a block ({@code
+ * isDestroying}) or has busy hands ({@code isHandsBusy}, as when steering a boat). It acts only
+ * when the crosshair is at a miss, so it tells {@link ClientGestures#airClick} that no block is
+ * targeted.
  */
 @Mixin(Minecraft.class)
 abstract class MinecraftMixin {
@@ -42,12 +44,10 @@ abstract class MinecraftMixin {
             return;
         }
 
-        ClientGestures.syncState(FabricClientRendering.STACK_MODE_KEY.isDown());
-        ClientGestures.processClick(
+        ClientGestures.airClick(
                 player,
                 InteractionHand.MAIN_HAND,
-                null,
-                false,
-                FabricClientRendering.STACK_MODE_KEY.isDown());
+                FabricClientSetup.STACK_MODE_KEY.isDown(),
+                false);
     }
 }

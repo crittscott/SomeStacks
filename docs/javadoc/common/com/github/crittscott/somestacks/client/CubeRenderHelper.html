@@ -355,8 +355,7 @@ frame instead.</div>
 <section class="detail" id="extractGridItems(com.github.crittscott.somestacks.client.CubeRenderHelper.GridCache,com.github.crittscott.somestacks.util.SlotAccess,int,com.github.crittscott.somestacks.util.CubeGrid,int,float,java.util.function.IntUnaryOperator,net.minecraft.client.renderer.block.BlockModelResolver,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.phys.Vec3,com.github.crittscott.somestacks.client.CubeRenderHelper.GridRenderState)">
 <h3>extractGridItems</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@Nullable
-</span><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CubeRenderHelper.GridCache.html" title="class in com.github.crittscott.somestacks.client">CubeRenderHelper.GridCache</a></span>&nbsp;<span class="element-name">extractGridItems</span><wbr><span class="parameters">(@Nullable
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CubeRenderHelper.GridCache.html" title="class in com.github.crittscott.somestacks.client">CubeRenderHelper.GridCache</a></span>&nbsp;<span class="element-name">extractGridItems</span><wbr><span class="parameters">(@Nullable
  <a href="CubeRenderHelper.GridCache.html" title="class in com.github.crittscott.somestacks.client">CubeRenderHelper.GridCache</a>&nbsp;previous,
  <a href="../util/SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;items,
  int&nbsp;slots,
@@ -385,13 +384,13 @@ extracted into <code>state</code>.</div>
 <dd><code>renderScale</code> - the scale applied to each cell's contents</dd>
 <dd><code>itemRotation</code> - the quarter turns for each slot index</dd>
 <dd><code>blockModels</code> - resolves block models for items drawn in <code>block</code> mode</dd>
-<dd><code>level</code> - the block entity's level; with none, nothing is drawn this frame</dd>
+<dd><code>level</code> - the block entity's level, used when an item's model is prepared; the item
+    renderer also prepares models without one</dd>
 <dd><code>blockPos</code> - the block entity's position</dd>
 <dd><code>cameraPos</code> - the camera position in world coordinates, for picking visible faces</dd>
 <dd><code>state</code> - the render state to receive this frame, whose light is already extracted</dd>
 <dt>Returns:</dt>
-<dd>the grid cache to hand back on the next frame, or <code>previous</code> unchanged when
-    <code>level</code> is null</dd>
+<dd>the grid cache to hand back on the next frame</dd>
 </dl>
 </div>
 </section>

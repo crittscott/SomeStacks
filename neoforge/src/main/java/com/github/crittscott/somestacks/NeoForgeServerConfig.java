@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import javax.annotation.Nullable;
 
@@ -65,7 +66,7 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
     }
 
     @Override
-    public ServerConfig.Settings loadFor(MinecraftServer server) {
+    public Optional<ServerConfig.Settings> loadFor(MinecraftServer server) {
         runningServer = server;
         return reload();
     }
@@ -120,16 +121,18 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
      */
     @SuppressWarnings("NullAway")
     public Path path() {
-
         return loadedConfig.getFullPath();
     }
 
-    /** Reads the values published by the loader's load/reload lifecycle. */
+    /**
+     * Reads the values published by the loader's load/reload lifecycle. The loader parses and
+     * corrects the file itself, so a policy is always present.
+     */
     // The constructor defines a spec value for every setting of every section.
-    @SuppressWarnings("NullAway")
     @Override
-    public ServerConfig.Settings reload() {
-        return Settings.from(setting -> values.get(setting).get());
+    @SuppressWarnings("NullAway")
+    public Optional<ServerConfig.Settings> reload() {
+        return Optional.of(Settings.from(setting -> values.get(setting).get()));
     }
 
     // The constructor defines a spec value for every setting of every section.

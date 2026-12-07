@@ -12,8 +12,6 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-import java.util.Objects;
-
 import javax.annotation.Nullable;
 
 /**
@@ -28,8 +26,6 @@ public final class NeoForgeRunResourceHandler
     private final StackBlockEntity blockEntity;
     private final RunTransferLedger changes = new RunTransferLedger();
     @Nullable private NeoForgeGrowthPlacement growth;
-    private int offerDepth;
-    @Nullable private BlockPos refusedGrowth;
 
     /**
      * Creates the transfer view the run-resources attachment holds for one block entity.
@@ -114,7 +110,7 @@ public final class NeoForgeRunResourceHandler
         NeoForgeRunResourceHandler ledger = ledger();
         if (ledger != this) return ledger.insert(index, resource, amount, transaction);
         if (amount == 0
-                || RunEdit.isInProgress()
+                || StackRun.isAutomationEditInProgress()
                 || !isValid(index, resource)
                 || !changes.allowsInsertion()) return 0;
         ItemStack current = current(index);
@@ -130,8 +126,7 @@ public final class NeoForgeRunResourceHandler
             ServerLevel level = (ServerLevel) blockEntity.getLevel();
             BlockPos pos = run.basePos().above(run.height());
             if (growth == null) {
-                if (Objects.equals(pos, refusedGrowth)) return 0;
-                if (!RunEdit.begin()) return 0;
+                if (!StackRun.beginAutomationEdit()) return 0;
                 NeoForgeGrowthPlacement prepared;
                 try {
                     prepared =
@@ -141,10 +136,13 @@ public final class NeoForgeRunResourceHandler
                                     StackBlock.placementState(
                                             blockEntity.getBlockState().getBlock(), level, pos));
                 } finally {
-                    RunEdit.end();
+                    StackRun.endAutomationEdit();
                 }
                 if (prepared == null) {
-                    if (offerDepth > 0) refusedGrowth = pos;
+                    // Remembered beyond this transaction, so the rest of the tick's offers,
+                    // simulated or not, do not fire the placement event again; acceptsAt refuses
+                    // them.
+                    run.refuseAutomationGrowth();
                     return 0;
                 }
                 updateSnapshots(transaction);
@@ -167,7 +165,6 @@ public final class NeoForgeRunResourceHandler
         if (ledger != this) return ledger.insert(resource, amount, transaction);
         StackRun<?> run = run();
         if (run == null) return 0;
-        offerDepth++;
         try (var query = run.growthQuery()) {
             int inserted = 0;
             int size = size();
@@ -179,8 +176,6 @@ public final class NeoForgeRunResourceHandler
                 }
             }
             return inserted;
-        } finally {
-            if (--offerDepth == 0) refusedGrowth = null;
         }
     }
 
@@ -190,7 +185,8 @@ public final class NeoForgeRunResourceHandler
         TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
         NeoForgeRunResourceHandler ledger = ledger();
         if (ledger != this) return ledger.extract(index, resource, amount, transaction);
-        if (amount == 0 || RunEdit.isInProgress() || index < 0 || index >= size()) return 0;
+        if (amount == 0 || StackRun.isAutomationEditInProgress() || index < 0 || index >= size())
+            return 0;
         if (structural() && !changes.mayExtract(index)) return 0;
         ItemStack current = current(index);
         if (current.isEmpty() || !resource.matches(current)) return 0;
@@ -228,7 +224,8 @@ public final class NeoForgeRunResourceHandler
     protected void onRootCommit(State originalState) {
         NeoForgeGrowthPlacement placement = growth;
         growth = null;
-        if (!RunEdit.begin()) throw new IllegalStateException("Reentrant transfer root commit");
+        if (!StackRun.beginAutomationEdit())
+            throw new IllegalStateException("Reentrant transfer root commit");
         try {
             boolean grows = changes.growsBeyond(run().totalSlots());
             var snapshots = grows ? placement.install() : null;
@@ -236,7 +233,7 @@ public final class NeoForgeRunResourceHandler
             changes.replay(this::run, blockEntity.getBlockPos());
             if (grows) placement.publish(snapshots);
         } finally {
-            RunEdit.end();
+            StackRun.endAutomationEdit();
         }
     }
 

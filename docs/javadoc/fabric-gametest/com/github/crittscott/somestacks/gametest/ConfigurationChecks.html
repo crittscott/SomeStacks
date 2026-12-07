@@ -226,8 +226,11 @@ player growth, and automation growth. No second block appears and every held ite
 <div class="block">Server commands enforce permissions and save list edits immediately through the loader's
 installed configuration. To reproduce in-game: try the administrative list commands without
 permission, then as an operator, then run <code>/ss reload</code>. Only the operator edits
-succeed, and reloading reads them back from the server config. Enable galleries and change
-their required permission while connected: command availability updates without reconnecting.</div>
+succeed, and reloading reads them back from the server config. As an operator, <code>/ss
+deny mod add Minecraft</code> reports the mod added and Storage Stacks refuse stone deposits;
+<code>/ss deny mod remove minecraft</code> reports it removed and stone deposits again. Enable
+galleries and change their required permission while connected: command availability updates
+without reconnecting.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>

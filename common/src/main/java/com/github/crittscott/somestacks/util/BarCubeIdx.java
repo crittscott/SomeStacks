@@ -197,22 +197,6 @@ public final class BarCubeIdx {
     }
 
     /**
-     * Whether the top layer beneath a block overlaps the footprint of {@code index}. Layer 7 runs
-     * north-south and layer 0 east-west, so the alternating pattern continues across a block
-     * boundary and uses the same footprint test as support within a block.
-     *
-     * @param index a block-local bar slot; only its position within its layer is used
-     * @param seamBelow the top-layer occupancy of the block beneath, or null
-     * @return whether an occupied seam position overlaps the footprint; false for a null seam
-     */
-    public static boolean seamSupports(int index, boolean[] seamBelow) {
-        if (seamBelow == null) {
-            return false;
-        }
-        return isSupported(index % LAYER_SIZE, slot -> false, slot -> seamBelow[slot]);
-    }
-
-    /**
      * Returns the block-local collision shape of one bar slot.
      *
      * @param index a block-local bar slot

@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Optional;
 
 import javax.annotation.Nullable;
 
@@ -109,23 +110,25 @@ public final class TomlPolicyFile {
     }
 
     /**
-     * A missing file is created with defaults; a syntax error uses the complete default policy.
+     * A missing file is created with defaults. A file that cannot be read or parsed yields nothing,
+     * and the caller decides which policy stays in effect.
      *
-     * @param defaults the settings used for a missing file, for an unreadable file, and for each
-     *     malformed field
-     * @return the settings read from the file, or {@code defaults} when it was missing or could not
-     *     be read or parsed
+     * @param defaults the settings that replace a missing file and supply each malformed field
+     * @return the file's policy, with malformed fields replaced by defaults and out-of-range
+     *     numbers clamped, or {@code defaults} when the file was missing; empty when the file could
+     *     not be read or parsed, which is logged with the file
      */
-    public Settings read(Settings defaults) {
-        if (createIfMissing(defaults)) return defaults;
+    public Optional<Settings> read(Settings defaults) {
+        if (createIfMissing(defaults)) return Optional.of(defaults);
         try {
-            return decode(new TomlParser().parse(Files.readString(file)), defaults, file);
+            return Optional.of(
+                    decode(new TomlParser().parse(Files.readString(file)), defaults, file));
         } catch (IOException | RuntimeException exception) {
             SomeStacksCommon.LOGGER.warn(
-                    "Failed to read server policy {}; using defaults. Fix it and run /ss reload before editing lists",
+                    "Could not read server policy {}. Fix it and run /ss reload before editing lists by command, since a command edit rewrites the file",
                     file,
                     exception);
-            return defaults;
+            return Optional.empty();
         }
     }
 
