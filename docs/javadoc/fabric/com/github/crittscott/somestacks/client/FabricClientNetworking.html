@@ -91,7 +91,8 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">FabricClientNetworking</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Fabric client receivers and the packet sender used by the shared gesture rules.</div>
+<div class="block">The client half of Fabric networking: the sender <code>ClientGestures</code> uses for gesture state,
+ the configuration-phase protocol check, and the config-snapshot receiver.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -110,8 +111,8 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#init()" class="member-name-link">init</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Installs the gesture-state sender, answers the configuration-phase protocol marker and
- disconnects from a server that lacks it, receives the config snapshot, and hands join and
- disconnect to <code>SomeStacksClient</code>.</div>
+ disconnects from a server that lacks it (naming the server's protocol when it runs another
+ version), and receives the config snapshot.</div>
 </div>
 </div>
 </div>
@@ -135,8 +136,8 @@ loadScripts(document, 'script');</script>
 <h3>init</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">init</span>()</div>
 <div class="block">Installs the gesture-state sender, answers the configuration-phase protocol marker and
- disconnects from a server that lacks it, receives the config snapshot, and hands join and
- disconnect to <code>SomeStacksClient</code>. Runs once from the client entry point.</div>
+ disconnects from a server that lacks it (naming the server's protocol when it runs another
+ version), and receives the config snapshot. Runs once from the client entry point.</div>
 </section>
 </li>
 </ul>

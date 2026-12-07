@@ -40,4 +40,13 @@ public final class RenderGalleryGameTests {
         ServerPlayer player = GameTestSupport.fakePlayer(helper.getLevel());
         RenderGalleryChecks.queuedBarGalleryBuildsRowsAndFillsBars(helper, player);
     }
+
+    /**
+     * See {@link RenderGalleryChecks#namespaceSelectionIgnoresCaseAndReportsSkips}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    public static void namespaceSelectionIgnoresCaseAndReportsSkips(GameTestHelper helper) {
+        RenderGalleryChecks.namespaceSelectionIgnoresCaseAndReportsSkips(helper);
+    }
 }

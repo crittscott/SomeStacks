@@ -52,6 +52,10 @@ loadScripts(document, 'script');</script>
 <a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a>
 <h2 class="title" id="I:A">A</h2>
 <dl class="index">
+<dt><a href="com/github/crittscott/somestacks/client/ForgeClientNetworking.html#applyServerSettings(com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">applyServerSettings(ConfigSyncPkt)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientNetworking.html" title="class in com.github.crittscott.somestacks.client">ForgeClientNetworking</a></dt>
+<dd>
+<div class="block">Installs a received server policy snapshot for the local player.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/server/ForgeEditAuthority.html#automationActor(net.minecraft.server.level.ServerLevel)" class="member-name-link">automationActor(ServerLevel)</a> - Method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/ForgeEditAuthority.html" title="class in com.github.crittscott.somestacks.server">ForgeEditAuthority</a></dt>
 <dd>&nbsp;</dd>
 </dl>
@@ -117,12 +121,19 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a> - Class in <a href="com/github/crittscott/somestacks/client/package-summary.html">com.github.crittscott.somestacks.client</a></dt>
 <dd>
-<div class="block">The client's gesture entry point: the three right-click events feed <code>ClientGestures</code>.</div>
+<div class="block">Forge client game-bus listeners: the three right-click events that feed <code>ClientGestures</code>,
+ client command registration, and the join, disconnect, and shutdown lifecycle of <code>SomeStacksClient</code>.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/client/ForgeClientNetworking.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client">ForgeClientNetworking</a> - Class in <a href="com/github/crittscott/somestacks/client/package-summary.html">com.github.crittscott.somestacks.client</a></dt>
+<dd>
+<div class="block">The client half of Forge networking: the sender <code>ClientGestures</code> uses for gesture state,
+ and installation of received server policy.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientSetup.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client">ForgeClientSetup</a> - Class in <a href="com/github/crittscott/somestacks/client/package-summary.html">com.github.crittscott.somestacks.client</a></dt>
 <dd>
-<div class="block">Client-side registration: the three block entity renderers, the key binding, and the resource
- reload listeners behind render overrides, bar textures, and measured profiles.</div>
+<div class="block">Forge client setup: the client networking (<a href="com/github/crittscott/somestacks/client/ForgeClientNetworking.html" title="class in com.github.crittscott.somestacks.client"><code>ForgeClientNetworking</code></a>) and the mod-bus
+ registration of the three block entity renderers, the key binding, and the resource reload
+ listeners behind render overrides, bar textures, and measured profiles.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/server/ForgeEditAuthority.html" class="type-name-link" title="class in com.github.crittscott.somestacks.server">ForgeEditAuthority</a> - Class in <a href="com/github/crittscott/somestacks/server/package-summary.html">com.github.crittscott.somestacks.server</a></dt>
 <dd>
@@ -136,7 +147,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/network/ForgeNetworking.html" class="type-name-link" title="class in com.github.crittscott.somestacks.network">ForgeNetworking</a> - Class in <a href="com/github/crittscott/somestacks/network/package-summary.html">com.github.crittscott.somestacks.network</a></dt>
 <dd>
-<div class="block">The mod's single channel and the payload registrations on it.</div>
+<div class="block">The mod's single channel, the payload registrations on it, and their handlers.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/ForgePlatformServices.html" class="type-name-link" title="class in com.github.crittscott.somestacks">ForgePlatformServices</a> - Class in <a href="com/github/crittscott/somestacks/package-summary.html">com.github.crittscott.somestacks</a></dt>
 <dd>
@@ -173,7 +184,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/server/ForgeStackInteractionEvents.html" class="type-name-link" title="class in com.github.crittscott.somestacks.server">ForgeStackInteractionEvents</a> - Class in <a href="com/github/crittscott/somestacks/server/package-summary.html">com.github.crittscott.somestacks.server</a></dt>
 <dd>
-<div class="block">Applies Some Stacks gestures from Forge's actual server-side right-click event.</div>
+<div class="block">Applies Some Stacks gestures from Forge's actual server-side right-click event, and keeps a held
+ item's Forge use-first hook from acting before a stack gesture.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:H">H</h2>
@@ -187,20 +199,19 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:I">I</h2>
 <dl class="index">
-<dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#init()" class="member-name-link">init()</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
+<dt><a href="com/github/crittscott/somestacks/client/ForgeClientNetworking.html#init()" class="member-name-link">init()</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientNetworking.html" title="class in com.github.crittscott.somestacks.client">ForgeClientNetworking</a></dt>
 <dd>
-<div class="block">Installs the sender that carries gesture state to the server.</div>
+<div class="block">Routes the shared gesture-state sender through <a href="com/github/crittscott/somestacks/network/ForgeNetworking.html#CHANNEL"><code>ForgeNetworking.CHANNEL</code></a>.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/network/ForgeNetworking.html#init()" class="member-name-link">init()</a> - Static method in class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/ForgeNetworking.html" title="class in com.github.crittscott.somestacks.network">ForgeNetworking</a></dt>
 <dd>
-<div class="block">Builds <a href="com/github/crittscott/somestacks/network/ForgeNetworking.html#CHANNEL"><code>ForgeNetworking.CHANNEL</code></a> and registers the gesture-state payload to the server and the config
- snapshot to the client.</div>
+<div class="block">Registers the gesture-state payload to the server and the config snapshot to the client on
+ <a href="com/github/crittscott/somestacks/network/ForgeNetworking.html#CHANNEL"><code>ForgeNetworking.CHANNEL</code></a>.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientSetup.html#init(net.minecraftforge.eventbus.api.bus.BusGroup)" class="member-name-link">init(BusGroup)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientSetup.html" title="class in com.github.crittscott.somestacks.client">ForgeClientSetup</a></dt>
 <dd>
-<div class="block">Runs once from the mod constructor on the physical client: installs the gesture-state sender,
- subscribes the renderer, key, and reload-listener registrations to the mod bus, and hands
- join, disconnect, and shutdown to <code>SomeStacksClient</code>.</div>
+<div class="block">Runs once from the mod constructor on the physical client: installs the client networking and
+ subscribes the renderer, key, and reload-listener registrations to the mod bus.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/ForgeRegistry.html#init(net.minecraftforge.eventbus.api.bus.BusGroup)" class="member-name-link">init(BusGroup)</a> - Static method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ForgeRegistry.html" title="class in com.github.crittscott.somestacks">ForgeRegistry</a></dt>
 <dd>
@@ -237,9 +248,23 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Storage.html#onDataPacket(net.minecraft.network.Connection,net.minecraft.world.level.storage.ValueInput,net.minecraft.core.HolderLookup.Provider)" class="member-name-link">onDataPacket(Connection, ValueInput, HolderLookup.Provider)</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Storage.html" title="class in com.github.crittscott.somestacks.block">ForgeStackBlockEntities.Storage</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onGameShuttingDown(net.minecraftforge.event.GameShuttingDownEvent)" class="member-name-link">onGameShuttingDown(GameShuttingDownEvent)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
+<dd>
+<div class="block">Runs <code>SomeStacksClient.onStopping()</code> at shutdown, the measured cache's other save point,
+ which also saves measurements made outside a world.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/ForgeServerConfig.html#onLoading(net.minecraftforge.fml.event.config.ModConfigEvent.Loading)" class="member-name-link">onLoading(ModConfigEvent.Loading)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ForgeServerConfig.html" title="class in com.github.crittscott.somestacks">ForgeServerConfig</a></dt>
 <dd>
 <div class="block">Mod-bus listener for the loader loading this spec's file.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onLoggingIn(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn)" class="member-name-link">onLoggingIn(ClientPlayerNetworkEvent.LoggingIn)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
+<dd>
+<div class="block">Runs <code>SomeStacksClient.onJoin()</code> when the client joins a world or server.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onLoggingOut(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut)" class="member-name-link">onLoggingOut(ClientPlayerNetworkEvent.LoggingOut)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
+<dd>
+<div class="block">Runs <code>SomeStacksClient.onDisconnect()</code> when the client leaves a world or server, one of
+ the measured cache's two save points.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onRegisterClientCommands(net.minecraftforge.client.event.RegisterClientCommandsEvent)" class="member-name-link">onRegisterClientCommands(RegisterClientCommandsEvent)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
 <dd>
@@ -251,28 +276,30 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onRightClick(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock)" class="member-name-link">onRightClick(PlayerInteractEvent.RightClickBlock)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
 <dd>
-<div class="block">Runs last, as the server listener and Fabric's gesture phase do, so a listener that handles
- the click earlier keeps it.</div>
+<div class="block">Hands a block click to <code>ClientGestures.blockClick(net.minecraft.world.entity.player.Player, net.minecraft.world.level.Level, net.minecraft.world.InteractionHand, net.minecraft.core.BlockPos, boolean)</code> and, when it claims the click,
+ cancels it and denies both block use and item use.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/server/ForgeStackInteractionEvents.html#onRightClickBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock)" class="member-name-link">onRightClickBlock(PlayerInteractEvent.RightClickBlock)</a> - Static method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/ForgeStackInteractionEvents.html" title="class in com.github.crittscott.somestacks.server">ForgeStackInteractionEvents</a></dt>
 <dd>
 <div class="block">Handles sneaking torch rotation and clicks that reach a stack through a neighboring block,
- passing on the block and item denials earlier listeners set.</div>
+ passing on the block and item denials earlier listeners set, and cancels the click when one
+ ran.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onRightClickEmpty(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickEmpty)" class="member-name-link">onRightClickEmpty(PlayerInteractEvent.RightClickEmpty)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
 <dd>
-<div class="block">Classifies an empty-hand air click and syncs gesture state.</div>
+<div class="block">Hands an empty-hand click at nothing to <code>ClientGestures.airClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, boolean)</code>, which may cycle the
+ mode.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onRightClickItem(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem)" class="member-name-link">onRightClickItem(PlayerInteractEvent.RightClickItem)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
 <dd>
-<div class="block">Classifies an air click with a held item, syncs gesture state, and cancels the item use when
- the gesture claims the click.</div>
+<div class="block">Hands an item use to <code>ClientGestures.airClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, boolean)</code> and cancels the use when it claims the
+ click.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onRightClickSync(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock)" class="member-name-link">onRightClickSync(PlayerInteractEvent.RightClickBlock)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
 <dd>
 <div class="block">Synchronizes gesture state for every client block click, including one a later listener
  cancels, because the vanilla block-use packet that follows still carries the action to the
- server.</div>
+ server and the server must read it with the current mode and modifier state.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:P">P</h2>
@@ -322,8 +349,11 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/SomeStacksForge.html" class="type-name-link" title="class in com.github.crittscott.somestacks">SomeStacksForge</a> - Class in <a href="com/github/crittscott/somestacks/package-summary.html">com.github.crittscott.somestacks</a></dt>
 <dd>
-<div class="block">The mod entry point: registers the blocks and block entities, the network channel, and the
- listeners behind server config loading, login sync, and commands.</div>
+<div class="block">Forge entry point: installs the platform services and the native server config with its loading
+ and reloading listeners, registers content through <a href="com/github/crittscott/somestacks/ForgeRegistry.html" title="class in com.github.crittscott.somestacks"><code>ForgeRegistry</code></a> and the network channel
+ through <a href="com/github/crittscott/somestacks/network/ForgeNetworking.html" title="class in com.github.crittscott.somestacks.network"><code>ForgeNetworking</code></a>, and subscribes server about-to-start and stopped, player login
+ and logout, <code>/ss</code> command registration, the end-of-tick server work, and level unload for
+ the edit authority.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/SomeStacksForge.html#%3Cinit%3E(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext)" class="member-name-link">SomeStacksForge(FMLJavaModLoadingContext)</a> - Constructor for class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/SomeStacksForge.html" title="class in com.github.crittscott.somestacks">SomeStacksForge</a></dt>
 <dd>

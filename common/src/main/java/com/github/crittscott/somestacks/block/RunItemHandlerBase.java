@@ -64,13 +64,13 @@ public abstract class RunItemHandlerBase {
         if (simulate) {
             accepted = run.insertAt(slot, stack, true);
         } else {
-            if (!RunEdit.begin()) {
+            if (!StackRun.beginAutomationEdit()) {
                 return stack;
             }
             try {
                 accepted = run.insertAt(slot, stack, false);
             } finally {
-                RunEdit.end();
+                StackRun.endAutomationEdit();
             }
         }
         return accepted >= stack.getCount()
@@ -97,13 +97,13 @@ public abstract class RunItemHandlerBase {
         if (simulate) {
             return run.extract(slot, amount, true);
         }
-        if (!RunEdit.begin()) {
+        if (!StackRun.beginAutomationEdit()) {
             return ItemStack.EMPTY;
         }
         try {
             return run.extract(slot, amount, false);
         } finally {
-            RunEdit.end();
+            StackRun.endAutomationEdit();
         }
     }
 

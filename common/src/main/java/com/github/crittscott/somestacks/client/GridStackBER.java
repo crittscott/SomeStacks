@@ -93,19 +93,17 @@ public final class GridStackBER<T extends StackBlockEntity> implements BlockEnti
             int light,
             int overlay,
             Vec3 cameraPos) {
-        if (be.getLevel() != null) {
-            CubeRenderHelper.renderGridItems(
-                    be.getItems(),
-                    slots,
-                    grid,
-                    rotation.applyAsInt(be),
-                    scale,
-                    itemRotation.apply(be),
-                    be.getLevel(),
-                    light,
-                    pose,
-                    buffers,
-                    blockRenderer);
-        }
+        CubeRenderHelper.renderGridItems(
+                be.getItems(),
+                slots,
+                grid,
+                rotation.applyAsInt(be),
+                scale,
+                itemRotation.apply(be),
+                be.getLevel(),
+                light,
+                pose,
+                buffers,
+                blockRenderer);
     }
 }

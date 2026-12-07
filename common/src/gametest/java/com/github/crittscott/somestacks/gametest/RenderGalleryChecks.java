@@ -8,9 +8,12 @@ import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.command.RenderGalleryGenerator;
+import com.github.crittscott.somestacks.command.SsCommand;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -21,6 +24,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+
+import javax.annotation.Nullable;
 
 /**
  * The render-gallery world builder: that a queued gallery lays out its floor and rows as described
@@ -241,5 +247,87 @@ public final class RenderGalleryChecks {
                             "Second Bar gallery row contents");
                     helper.succeed();
                 });
+    }
+
+    /**
+     * The gallery and dump forms choose namespaces by one rule that ignores the case of a named
+     * namespace and reports skipped list entries by reason. To reproduce in-game: enable galleries
+     * and, as an operator, run {@code /ss gallery Minecraft} and {@code /ss write Minecraft}; both
+     * act on the minecraft namespace. Run {@code /ss gen mod add examplemod}, {@code /ss gen mod
+     * add minecraft}, and {@code /ss deny mod add minecraft}, then {@code /ss gallery list}: it
+     * fails, counting one disabled and one unusable namespace, and {@code /ss gallery Minecraft}
+     * says the mod is disabled.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    public static void namespaceSelectionIgnoresCaseAndReportsSkips(GameTestHelper helper) {
+        RenderGalleryGenerator.Kind kind = RenderGalleryGenerator.Kind.STORAGE;
+        Set<String> available = Set.of("minecraft", "othermod");
+
+        SsCommand.NamespaceSelection named =
+                SsCommand.selectNamespaces(
+                        SsCommand.NamespaceForm.NAMED,
+                        "Minecraft",
+                        kind,
+                        available,
+                        List.of(),
+                        namespace -> false);
+        checkEquals(List.of("minecraft"), named.chosen(), "Named namespace in another case");
+        check(named.failure() == null, "A usable named namespace failed");
+
+        SsCommand.NamespaceSelection list =
+                SsCommand.selectNamespaces(
+                        SsCommand.NamespaceForm.LIST,
+                        "",
+                        kind,
+                        available,
+                        List.of("othermod", "examplemod", "minecraft"),
+                        "minecraft"::equals);
+        checkEquals(List.of("othermod"), list.chosen(), "Chosen gen list entries");
+        checkEquals(List.of("minecraft"), list.disabled(), "Disabled gen list entries");
+        checkEquals(List.of("examplemod"), list.unusable(), "Unusable gen list entries");
+
+        SsCommand.NamespaceSelection nothingUsable =
+                SsCommand.selectNamespaces(
+                        SsCommand.NamespaceForm.LIST,
+                        "",
+                        kind,
+                        available,
+                        List.of("examplemod", "minecraft"),
+                        "minecraft"::equals);
+        checkEquals(
+                kind.genModsUnusableKey(),
+                failureKey(nothingUsable.failure()),
+                "Gen list with nothing usable");
+
+        SsCommand.NamespaceSelection denied =
+                SsCommand.selectNamespaces(
+                        SsCommand.NamespaceForm.NAMED,
+                        "MINECRAFT",
+                        kind,
+                        available,
+                        List.of(),
+                        "minecraft"::equals);
+        checkEquals(
+                SsCommand.MOD_DISABLED, failureKey(denied.failure()), "Disabled named namespace");
+
+        SsCommand.NamespaceSelection all =
+                SsCommand.selectNamespaces(
+                        SsCommand.NamespaceForm.ALL,
+                        "",
+                        kind,
+                        available,
+                        List.of(),
+                        namespace -> true);
+        checkEquals(
+                SsCommand.ALL_MODS_DISABLED, failureKey(all.failure()), "Every namespace disabled");
+        helper.succeed();
+    }
+
+    @Nullable
+    private static String failureKey(@Nullable Component failure) {
+        return failure != null && failure.getContents() instanceof TranslatableContents contents
+                ? contents.getKey()
+                : null;
     }
 }

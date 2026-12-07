@@ -91,7 +91,10 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ClientGestures</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Shared client gesture state and its loader-specific state-sync sender.</div>
+<div class="block">The client's side of stack gestures: the selected mode, the decision whether a right-click is the
+ mod's, and the mode/modifier state the server reads that click with. Each loader hook passes its
+ own Stack Modifier key state to <a href="#airClick(net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand,boolean)"><code>airClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, boolean)</code></a> or <a href="#blockClick(net.minecraft.world.entity.player.Player,net.minecraft.world.level.Level,net.minecraft.world.InteractionHand,net.minecraft.core.BlockPos,boolean)"><code>blockClick(net.minecraft.world.entity.player.Player, net.minecraft.world.level.Level, net.minecraft.world.InteractionHand, net.minecraft.core.BlockPos, boolean)</code></a> and translates the
+ returned claim into its native result.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -128,60 +131,72 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="../util/StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#currentMode()" class="member-name-link">currentMode</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#airClick(net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand,boolean)" class="member-name-link">airClick</a><wbr>(net.minecraft.world.entity.player.Player&nbsp;player,
+ net.minecraft.world.InteractionHand&nbsp;hand,
+ boolean&nbsp;modifierDown)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Handles a right-click that is not a block click, reading whether the crosshair is on a block
+ from the client.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#airClick(net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand,boolean,boolean)" class="member-name-link">airClick</a><wbr>(net.minecraft.world.entity.player.Player&nbsp;player,
+ net.minecraft.world.InteractionHand&nbsp;hand,
+ boolean&nbsp;modifierDown,
+ boolean&nbsp;hittingBlock)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Handles a right-click that is not a block click: an empty-hand click at open air, or a
+ held-item use.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#blockClick(net.minecraft.world.entity.player.Player,net.minecraft.world.level.Level,net.minecraft.world.InteractionHand,net.minecraft.core.BlockPos,boolean)" class="member-name-link">blockClick</a><wbr>(net.minecraft.world.entity.player.Player&nbsp;player,
+ net.minecraft.world.level.Level&nbsp;level,
+ net.minecraft.world.InteractionHand&nbsp;hand,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ boolean&nbsp;modifierDown)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Handles a right-click on a block.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="../util/StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#currentMode()" class="member-name-link">currentMode</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns the placement mode the player has selected on this client.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#cycleMode()" class="member-name-link">cycleMode</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#cycleMode()" class="member-name-link">cycleMode</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Advances the selected mode along <a href="../util/StackMode.html#next()"><code>StackMode.next()</code></a>, skipping server-disabled block
  types.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#displayModeMessage(net.minecraft.world.entity.player.Player)" class="member-name-link">displayModeMessage</a><wbr>(net.minecraft.world.entity.player.Player&nbsp;player)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#displayModeMessage(net.minecraft.world.entity.player.Player)" class="member-name-link">displayModeMessage</a><wbr>(net.minecraft.world.entity.player.Player&nbsp;player)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Shows the selected mode to the player in the action bar.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isEmptyMainHandAirClick(net.minecraft.world.entity.player.Player,net.minecraft.world.phys.HitResult)" class="member-name-link">isEmptyMainHandAirClick</a><wbr>(net.minecraft.world.entity.player.Player&nbsp;player,
- net.minecraft.world.phys.HitResult&nbsp;hit)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Whether an input is the main-hand air click used for empty-hand placement-mode cycling.</div>
-</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isHittingBlock(net.minecraft.world.phys.HitResult)" class="member-name-link">isHittingBlock</a><wbr>(net.minecraft.world.phys.HitResult&nbsp;hit)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isEmptyMainHandAirClick(net.minecraft.world.entity.player.Player,net.minecraft.world.phys.HitResult)" class="member-name-link">isEmptyMainHandAirClick</a><wbr>(net.minecraft.world.entity.player.Player&nbsp;player,
+ net.minecraft.world.phys.HitResult&nbsp;hit)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Classifies the loader's current crosshair hit without consulting the client singleton.</div>
+<div class="block">Whether an input is the main-hand air click used for empty-hand placement-mode cycling.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#leaveDisabledMode()" class="member-name-link">leaveDisabledMode</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Moves the selection off a block type the current server policy disables, as <a href="#cycleMode()"><code>cycleMode()</code></a> would, so a placement never names a type the server refuses.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="../util/StackGesture.html" title="enum class in com.github.crittscott.somestacks.util">StackGesture</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#processClick(net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand,com.github.crittscott.somestacks.util.BlockType,boolean,boolean)" class="member-name-link">processClick</a><wbr>(net.minecraft.world.entity.player.Player&nbsp;player,
- net.minecraft.world.InteractionHand&nbsp;hand,
- <a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;clicked,
- boolean&nbsp;hittingBlock,
- boolean&nbsp;modifier)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#resetSync()" class="member-name-link">resetSync</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Recognizes client intent and performs the client-owned air-cycle action: on <a href="../util/StackGesture.html#CYCLE_MODE"><code>StackGesture.CYCLE_MODE</code></a> it advances the mode, sends the new state, and shows the mode.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#resetSync()" class="member-name-link">resetSync</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Forces the next interaction to establish state on a new connection.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a><wbr>&lt;net.minecraft.network.protocol.common.custom.CustomPacketPayload&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setSender(java.util.function.Consumer)" class="member-name-link">setSender</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.network.protocol.common.custom.CustomPacketPayload&gt;&nbsp;sender)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a><wbr>&lt;net.minecraft.network.protocol.common.custom.CustomPacketPayload&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setSender(java.util.function.Consumer)" class="member-name-link">setSender</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.network.protocol.common.custom.CustomPacketPayload&gt;&nbsp;sender)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Replaces the loader sender and returns its predecessor; null detaches the sender.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#syncState(boolean)" class="member-name-link">syncState</a><wbr>(boolean&nbsp;modifierDown)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#syncState(boolean)" class="member-name-link">syncState</a><wbr>(boolean&nbsp;modifierDown)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Sends only state that changed since the last interaction on this connection, through the
  sender the loader's client initializer installed.</div>
 </div>
@@ -317,24 +332,72 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="processClick(net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand,com.github.crittscott.somestacks.util.BlockType,boolean,boolean)">
-<h3>processClick</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="../util/StackGesture.html" title="enum class in com.github.crittscott.somestacks.util">StackGesture</a></span>&nbsp;<span class="element-name">processClick</span><wbr><span class="parameters">(net.minecraft.world.entity.player.Player&nbsp;player,
+<section class="detail" id="airClick(net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand,boolean)">
+<h3>airClick</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">airClick</span><wbr><span class="parameters">(net.minecraft.world.entity.player.Player&nbsp;player,
  net.minecraft.world.InteractionHand&nbsp;hand,
- @Nullable
- <a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;clicked,
- boolean&nbsp;hittingBlock,
- boolean&nbsp;modifier)</span></div>
-<div class="block">Recognizes client intent and performs the client-owned air-cycle action: on <a href="../util/StackGesture.html#CYCLE_MODE"><code>StackGesture.CYCLE_MODE</code></a> it advances the mode, sends the new state, and shows the mode.</div>
+ boolean&nbsp;modifierDown)</span></div>
+<div class="block">Handles a right-click that is not a block click, reading whether the crosshair is on a block
+ from the client.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the local player who clicked</dd>
+<dd><code>hand</code> - the hand the click is for</dd>
+<dd><code>modifierDown</code> - whether the stack-mode modifier key is held</dd>
+<dt>Returns:</dt>
+<dd>whether the mod claims the held item's use, so the loader hook cancels it</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#airClick(net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand,boolean,boolean)"><code>airClick(Player, InteractionHand, boolean, boolean)</code></a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="airClick(net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand,boolean,boolean)">
+<h3>airClick</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">airClick</span><wbr><span class="parameters">(net.minecraft.world.entity.player.Player&nbsp;player,
+ net.minecraft.world.InteractionHand&nbsp;hand,
+ boolean&nbsp;modifierDown,
+ boolean&nbsp;hittingBlock)</span></div>
+<div class="block">Handles a right-click that is not a block click: an empty-hand click at open air, or a
+ held-item use. Sends the current state first. An item use aimed at a block follows a block
+ click no gesture claimed and is left to vanilla. At open air, <a href="../util/StackGesture.html#CYCLE_MODE"><code>StackGesture.CYCLE_MODE</code></a>
+ advances the mode, sends the new state, and shows the mode.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>player</code> - the local player who clicked</dd>
 <dd><code>hand</code> - the hand the click is for; only the main hand yields a gesture</dd>
-<dd><code>clicked</code> - the Some Stacks block type that was clicked, or null for any other target</dd>
+<dd><code>modifierDown</code> - whether the stack-mode modifier key is held</dd>
 <dd><code>hittingBlock</code> - whether the crosshair is on a block rather than in the air</dd>
-<dd><code>modifier</code> - whether the stack-mode modifier key is held</dd>
 <dt>Returns:</dt>
-<dd>the recognized gesture, <a href="../util/StackGesture.html#NONE"><code>StackGesture.NONE</code></a> when the click is not one</dd>
+<dd>whether the mod claims the held item's use, so the loader hook cancels it; an
+     empty-hand cycle claims nothing, since there is no item use to take</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="blockClick(net.minecraft.world.entity.player.Player,net.minecraft.world.level.Level,net.minecraft.world.InteractionHand,net.minecraft.core.BlockPos,boolean)">
+<h3>blockClick</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">blockClick</span><wbr><span class="parameters">(net.minecraft.world.entity.player.Player&nbsp;player,
+ net.minecraft.world.level.Level&nbsp;level,
+ net.minecraft.world.InteractionHand&nbsp;hand,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ boolean&nbsp;modifierDown)</span></div>
+<div class="block">Handles a right-click on a block. The state is sent first, because vanilla follows with the
+ block-use packet the server reads with it, whatever this returns.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the local player who clicked</dd>
+<dd><code>level</code> - the level holding the clicked block</dd>
+<dd><code>hand</code> - the hand the click is for</dd>
+<dd><code>pos</code> - the clicked block</dd>
+<dd><code>modifierDown</code> - whether the stack-mode modifier key is held</dd>
+<dt>Returns:</dt>
+<dd>whether the click is a stack gesture (see <a href="../util/StackGesture.html#claimsBlockClick(com.github.crittscott.somestacks.util.BlockType,com.github.crittscott.somestacks.util.StackMode,boolean,boolean,net.minecraft.world.item.ItemStack,net.minecraft.world.InteractionHand)"><code>StackGesture.claimsBlockClick(com.github.crittscott.somestacks.util.BlockType, com.github.crittscott.somestacks.util.StackMode, boolean, boolean, net.minecraft.world.item.ItemStack, net.minecraft.world.InteractionHand)</code></a>), so
+     the loader hook takes it from the block's and the held item's own use</dd>
 </dl>
 </section>
 </li>
@@ -351,20 +414,6 @@ loadScripts(document, 'script');</script>
 <dd><code>hit</code> - the current crosshair hit, or null if there is none</dd>
 <dt>Returns:</dt>
 <dd>true when the main hand is empty and the hit is a miss</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="isHittingBlock(net.minecraft.world.phys.HitResult)">
-<h3>isHittingBlock</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isHittingBlock</span><wbr><span class="parameters">(@Nullable
- net.minecraft.world.phys.HitResult&nbsp;hit)</span></div>
-<div class="block">Classifies the loader's current crosshair hit without consulting the client singleton.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>hit</code> - the current crosshair hit, or null if there is none</dd>
-<dt>Returns:</dt>
-<dd>true when the hit is a block</dd>
 </dl>
 </section>
 </li>

@@ -4,15 +4,19 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.ORIGIN;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.check;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEquals;
 
+import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.server.ForgeEditAuthority;
 import com.github.crittscott.somestacks.server.WorldEdits;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraftforge.common.util.Result;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
@@ -34,6 +38,18 @@ import java.util.function.Predicate;
 public final class ProtectionGameTests {
     /** Creates an instance of this holder; its test functions are static. */
     public ProtectionGameTests() {}
+
+    /**
+     * See {@link
+     * ProtectionChecks#adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    public static void adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
+            GameTestHelper helper) {
+        ProtectionChecks.adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
+                helper, GameTestSupport.playerFactory(helper));
+    }
 
     /**
      * See {@link ProtectionChecks#adventureExtractionKeepsEmptyBlock}.
@@ -298,23 +314,70 @@ public final class ProtectionGameTests {
     }
 
     /**
-     * See {@link ProtectionChecks#vetoedPlacementRestoresBlockEntity}.
+     * To reproduce in-game: put an observer facing the spot above a stone block. Where a protection
+     * mod refuses placement there, select Storage and modifier-click the top of the stone holding
+     * dirt: no stack appears and the observer does not pulse. Where placement is allowed, the same
+     * click places the stack.
+     *
+     * <p>Internally it places an empty Storage Stack into air through {@code
+     * WorldEdits.placeChecked} under an {@code EntityPlaceEvent} listener that cancels it, and
+     * asserts that no neighbor notification is posted before or after the refusal, the air is
+     * restored, and no snapshot capture state is left behind; with the listener allowing it, the
+     * placement notifies neighbors only after the event accepted it.
      *
      * @param helper the GameTest helper running this test
      */
-    public static void vetoedPlacementRestoresBlockEntity(GameTestHelper helper) {
-        BlockPos pos = helper.absolutePos(ORIGIN);
-        Predicate<BlockEvent.EntityPlaceEvent> listener = event -> event.getPos().equals(pos);
-        AtomicReference<EventListener> registration = new AtomicReference<>();
-        ProtectionChecks.vetoedPlacementRestoresBlockEntity(
-                helper,
-                GameTestSupport.playerFactory(helper),
-                () -> registration.set(BlockEvent.EntityPlaceEvent.BUS.addListener(listener)),
-                () ->
-                        BlockEvent.EntityPlaceEvent.BUS.removeListener(
-                                Objects.requireNonNull(
-                                        registration.get(),
-                                        "Placement veto listener was not added")));
+    public static void stackPlacementNotifiesNeighborsOnlyOnceAccepted(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos target = helper.absolutePos(ORIGIN);
+        BlockState stack = CommonRegistry.storageStackBlock().defaultBlockState();
+        int[] neighbors = {0};
+        boolean[] deny = {true};
+        // The listeners match the fixture's own live level object, so identity is the meaning.
+        @SuppressWarnings("ReferenceEquality")
+        Consumer<BlockEvent.NeighborNotifyEvent> observe =
+                event -> {
+                    if (event.getLevel() == level && event.getPos().equals(target)) {
+                        neighbors[0]++;
+                    }
+                };
+        @SuppressWarnings("ReferenceEquality")
+        Predicate<BlockEvent.EntityPlaceEvent> placement =
+                event -> {
+                    if (event.getLevel() == level && event.getPos().equals(target)) {
+                        checkEquals(0, neighbors[0], "Placement published before acceptance");
+                        return deny[0];
+                    }
+                    return false;
+                };
+        EventListener observeListener = BlockEvent.NeighborNotifyEvent.BUS.addListener(observe);
+        EventListener placementListener = BlockEvent.EntityPlaceEvent.BUS.addListener(placement);
+        try {
+            ServerPlayer player = GameTestSupport.fakePlayer(level);
+            check(level.getBlockState(target).isAir(), "Fixture target is not air");
+            check(
+                    !WorldEdits.placeChecked(
+                            player, level, target, stack, Direction.DOWN, Shapes.block()),
+                    "Denied placement accepted");
+            check(level.getBlockState(target).isAir(), "Denied placement left a block");
+            checkEquals(0, neighbors[0], "Denied placement notified neighbors");
+            check(
+                    !level.captureBlockSnapshots
+                            && !level.restoringBlockSnapshots
+                            && level.capturedBlockSnapshots.isEmpty(),
+                    "Snapshot state leaked");
+            deny[0] = false;
+            check(
+                    WorldEdits.placeChecked(
+                            player, level, target, stack, Direction.DOWN, Shapes.block()),
+                    "Accepted placement rejected");
+            check(neighbors[0] > 0, "Accepted placement never notified neighbors");
+            helper.assertBlockPresent(CommonRegistry.storageStackBlock(), ORIGIN);
+        } finally {
+            BlockEvent.NeighborNotifyEvent.BUS.removeListener(observeListener);
+            BlockEvent.EntityPlaceEvent.BUS.removeListener(placementListener);
+        }
+        helper.succeed();
     }
 
     // Growth under protection

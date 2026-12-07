@@ -56,66 +56,74 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/client/NeoForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">NeoForgeClientEvents</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">The client's gesture entry point: the three right-click events feed <code>ClientGestures</code>.</div>
+<div class="block">NeoForge client game-bus listeners: the three right-click events that feed <code>ClientGestures</code>, client command registration, and the join, disconnect, and shutdown lifecycle of
+ <code>SomeStacksClient</code>.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/client/NeoForgeClientSetup.html" title="class in com.github.crittscott.somestacks.client">NeoForgeClientSetup</a></div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/client/NeoForgeClientNetworking.html" title="class in com.github.crittscott.somestacks.client">NeoForgeClientNetworking</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Client-side registration: the three block entity renderers, the key binding, the resource reload
- listeners behind render overrides, bar textures, and measured profiles, and the delivery target
- for the server-to-client configuration payload.</div>
+<div class="block">The client half of NeoForge networking: the sender <code>ClientGestures</code> uses for gesture state,
+ and the receiver that installs received server policy.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/server/NeoForgeEditAuthority.html" title="class in com.github.crittscott.somestacks.server">NeoForgeEditAuthority</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/client/NeoForgeClientSetup.html" title="class in com.github.crittscott.somestacks.client">NeoForgeClientSetup</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">NeoForge client setup: the client networking (<a href="com/github/crittscott/somestacks/client/NeoForgeClientNetworking.html" title="class in com.github.crittscott.somestacks.client"><code>NeoForgeClientNetworking</code></a>) and the mod-bus
+ registration of the three block entity renderers, the key binding, and the resource reload
+ listeners behind render overrides, bar textures, and measured profiles.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/server/NeoForgeEditAuthority.html" title="class in com.github.crittscott.somestacks.server">NeoForgeEditAuthority</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">NeoForge's <code>EditAuthority</code>: the level's fake player stands in for automation, and claim,
  protection, and logging mods are given the chance to veto through the ordinary NeoForge placement
  and break events.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/network/NeoForgeNetworking.html" title="class in com.github.crittscott.somestacks.network">NeoForgeNetworking</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/network/NeoForgeNetworking.html" title="class in com.github.crittscott.somestacks.network">NeoForgeNetworking</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The mod's payloads and their handler registration.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/NeoForgePlatformServices.html" title="class in com.github.crittscott.somestacks">NeoForgePlatformServices</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/NeoForgePlatformServices.html" title="class in com.github.crittscott.somestacks">NeoForgePlatformServices</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">NeoForge implementations of the common platform services.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/NeoForgeRegistry.html" title="class in com.github.crittscott.somestacks">NeoForgeRegistry</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/NeoForgeRegistry.html" title="class in com.github.crittscott.somestacks">NeoForgeRegistry</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The mod's registered blocks, block entity types, and sounds, the NeoForge registration glue
  behind them, and the block entities' item-handler capability.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/NeoForgeServerConfig.html" title="class in com.github.crittscott.somestacks">NeoForgeServerConfig</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/NeoForgeServerConfig.html" title="class in com.github.crittscott.somestacks">NeoForgeServerConfig</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Loader-managed server configuration exposed as one immutable common policy snapshot.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/block/NeoForgeStackBlockEntities.html" title="class in com.github.crittscott.somestacks.block">NeoForgeStackBlockEntities</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/block/NeoForgeStackBlockEntities.html" title="class in com.github.crittscott.somestacks.block">NeoForgeStackBlockEntities</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Native update entry points validate the complete stack snapshot before inherited loading.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/block/NeoForgeStackBlockEntities.Bar.html" title="class in com.github.crittscott.somestacks.block">NeoForgeStackBlockEntities.Bar</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/block/NeoForgeStackBlockEntities.Bar.html" title="class in com.github.crittscott.somestacks.block">NeoForgeStackBlockEntities.Bar</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The Bar column block entity, validating client updates before loading them.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/block/NeoForgeStackBlockEntities.Singles.html" title="class in com.github.crittscott.somestacks.block">NeoForgeStackBlockEntities.Singles</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/block/NeoForgeStackBlockEntities.Singles.html" title="class in com.github.crittscott.somestacks.block">NeoForgeStackBlockEntities.Singles</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The Singles column block entity, validating client updates before loading them.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/block/NeoForgeStackBlockEntities.Storage.html" title="class in com.github.crittscott.somestacks.block">NeoForgeStackBlockEntities.Storage</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/block/NeoForgeStackBlockEntities.Storage.html" title="class in com.github.crittscott.somestacks.block">NeoForgeStackBlockEntities.Storage</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The Storage pile block entity, validating client updates before loading them.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/server/NeoForgeStackInteractionEvents.html" title="class in com.github.crittscott.somestacks.server">NeoForgeStackInteractionEvents</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Applies Some Stacks gestures from NeoForge's actual server-side right-click event.</div>
-</div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/block/RunItemHandler.html" title="class in com.github.crittscott.somestacks.block">RunItemHandler</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/server/NeoForgeStackInteractionEvents.html" title="class in com.github.crittscott.somestacks.server">NeoForgeStackInteractionEvents</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Applies Some Stacks gestures from NeoForge's actual server-side right-click event, and keeps a
+ held item's NeoForge use-first hook from acting before a stack gesture.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/block/RunItemHandler.html" title="class in com.github.crittscott.somestacks.block">RunItemHandler</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">NeoForge item-handler view over whichever complete run owns the attached stack block.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/SomeStacksNeoForge.html" title="class in com.github.crittscott.somestacks">SomeStacksNeoForge</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">NeoForge entry point: registers the blocks and block entities, the network payloads, the
- loader-native item-handler capability, and the listeners behind server config loading, login
- sync, and commands.</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/SomeStacksNeoForge.html" title="class in com.github.crittscott.somestacks">SomeStacksNeoForge</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">NeoForge entry point: installs the platform services and the native server config with its
+ loading and reloading listeners, registers content and the item-handler capability through <a href="com/github/crittscott/somestacks/NeoForgeRegistry.html" title="class in com.github.crittscott.somestacks"><code>NeoForgeRegistry</code></a> and the payload handlers through <a href="com/github/crittscott/somestacks/network/NeoForgeNetworking.html" title="class in com.github.crittscott.somestacks.network"><code>NeoForgeNetworking</code></a>, and subscribes
+ server about-to-start and stopped, player login and logout, <code>/ss</code> command registration, and
+ the end-of-tick server work.</div>
 </div>
 </div>
 </div>

@@ -28,10 +28,11 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import javax.annotation.Nullable;
@@ -55,7 +56,8 @@ import javax.annotation.Nullable;
  *
  * <p>The subcommand names are declared here for this tree and {@link SsHelp}, taking the ones the
  * client tree also registers from {@link ClientRenderCommandSyntax}; the messages both trees send
- * are declared here.
+ * are declared here, as is the namespace selection rule both trees follow ({@link
+ * #selectNamespaces}).
  */
 public final class SsCommand {
     /** Vanilla's gamerule and world-editing level, the gate on the administrative subcommands. */
@@ -74,6 +76,21 @@ public final class SsCommand {
     private static final String ARG_ITEM = ClientRenderCommandSyntax.ARG_ITEM;
     private static final String ARG_MODID = ClientRenderCommandSyntax.ARG_MODID;
 
+    /** The list-editing form of {@code ss deny} and {@code ss gen} that adds an entry. */
+    private static final String ADD = "add";
+
+    /** The item-list half of {@code ss deny} and {@code ss gen}. */
+    private static final String ITEM_ENTRIES = "item";
+
+    /** The form that reports a list, and the gallery form naming the gen mod list. */
+    private static final String LIST = ClientRenderCommandSyntax.LIST;
+
+    /** The namespace-list half of {@code ss deny} and {@code ss gen}. */
+    private static final String MOD_ENTRIES = "mod";
+
+    /** The list-editing form of {@code ss deny} and {@code ss gen} that drops an entry. */
+    private static final String REMOVE = "remove";
+
     /** Messages both this tree and the client tree in {@code ClientRenderCommands} send. */
     public static final String ALL_MODS_DISABLED = "somestacks.command.all_mods_disabled";
 
@@ -87,17 +104,52 @@ public final class SsCommand {
     public static final String SKIPPED_DISABLED_MODS = "somestacks.command.skipped.disabled_mods";
 
     /**
-     * Prefixes of the messages about each server list. Each message is a whole sentence naming its
-     * list, keyed by the prefix plus {@code .added}, {@code .contains}, {@code .empty}, {@code
-     * .entries}, {@code .missing}, or {@code .removed}.
+     * Prefix of the messages about each server list. Each message is a whole sentence naming its
+     * list, keyed by the prefix, the list's setting key, and {@code .added}, {@code .contains},
+     * {@code .empty}, {@code .entries}, {@code .missing}, or {@code .removed}.
      */
-    private static final String DISABLED_MODS_LIST = "somestacks.command.list.disabled_mods";
-
-    private static final String DISABLED_ITEMS_LIST = "somestacks.command.list.disabled_items";
-    private static final String GEN_MODS_LIST = "somestacks.command.list.gen_mods";
-    private static final String GEN_ITEMS_LIST = "somestacks.command.list.gen_items";
+    private static final String LIST_MESSAGE_PREFIX = "somestacks.command.list.";
 
     private SsCommand() {}
+
+    /** Which namespaces a gallery or dump form asks for. */
+    public enum NamespaceForm {
+        /** Every namespace with something to show, skipping disabled ones. */
+        ALL,
+
+        /** The gen mod list, skipping disabled entries and those with nothing to show. */
+        LIST,
+
+        /** One named namespace, failing rather than skipping when it cannot be shown. */
+        NAMED
+    }
+
+    /**
+     * The namespaces one gallery or dump acts on, in id order, with the ones dropped from the
+     * request and why; or, when nothing remains, the failure to report instead.
+     *
+     * @param chosen the namespaces to act on, sorted
+     * @param disabled requested namespaces the server disabled
+     * @param unusable requested namespaces with nothing to show
+     * @param failure the message to report instead when nothing was chosen; null otherwise
+     */
+    public record NamespaceSelection(
+            List<String> chosen,
+            List<String> disabled,
+            List<String> unusable,
+            @Nullable Component failure) {
+        /**
+         * The skip report, worded for what {@code kind} shows.
+         *
+         * @param kind the gallery kind whose messages word the report
+         * @return the disabled and the unusable skips, in that order; either may have no entries
+         */
+        public List<Skips> skips(RenderGalleryGenerator.Kind kind) {
+            return List.of(
+                    new Skips(SKIPPED_DISABLED_MODS, disabled),
+                    new Skips(kind.skippedUnusableModsKey(), unusable));
+        }
+    }
 
     /**
      * Registers the server {@code /ss} command: the {@code gallery} and {@code ingotgallery}
@@ -118,8 +170,10 @@ public final class SsCommand {
                         .then(Commands.literal(COMMAND_RELOAD)
                                 .requires(SsCommand::isAdmin)
                                 .executes(SsCommand::reload))
-                        .then(genTree(buildContext))
-                        .then(denyTree(buildContext))
+                        .then(listEditTree(COMMAND_GEN, buildContext,
+                                ServerConfig.Setting.GEN_MODS, ServerConfig.Setting.GEN_ITEMS))
+                        .then(listEditTree(COMMAND_DENY, buildContext,
+                                ServerConfig.Setting.DISABLE_MODS, ServerConfig.Setting.DISABLE_ITEMS))
                         .then(SsHelp.tree())
         );
     }
@@ -141,104 +195,65 @@ public final class SsCommand {
                     return source.isPlayer() && policy.galleryEnabled()
                             && source.hasPermission(policy.galleryPermissionLevel());
                 })
-                .then(Commands.literal("all")
-                        .executes(ctx -> galleryAll(ctx, kind)))
-                .then(Commands.literal("list")
-                        .executes(ctx -> galleryList(ctx, kind)))
+                .then(Commands.literal(ClientRenderCommandSyntax.ALL)
+                        .executes(ctx -> galleryNamespaces(ctx, kind, NamespaceForm.ALL, "")))
+                .then(Commands.literal(LIST)
+                        .executes(ctx -> galleryNamespaces(ctx, kind, NamespaceForm.LIST, "")))
                 .then(Commands.argument(ARG_MODID, StringArgumentType.word())
                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(kind.modIds(), builder))
-                        .executes(ctx -> gallerySingle(ctx, kind)));
+                        .executes(ctx -> galleryNamespaces(ctx, kind, NamespaceForm.NAMED,
+                                StringArgumentType.getString(ctx, ARG_MODID))));
     }
     // spotless:on
 
     /**
-     * The {@code ss gen} subtree, editing the two lists the gallery commands build from: the
-     * namespaces of {@code ss gallery list} and {@code ss ingotgallery list}, and the items of
-     * {@code ss gallery items}. Describing a gallery is an ordinary config edit and sits with the
-     * other list editors; building the gallery it describes needs the higher level the gallery
-     * commands hold.
+     * The {@code mod add|remove|list} and {@code item add|remove|list} subtree editing one
+     * namespace list and one item list: {@code ss deny} edits the two compatibility lists, {@code
+     * ss gen} the two lists the gallery commands build from (the namespaces of {@code ss gallery
+     * list} and {@code ss ingotgallery list}, and the items of {@code ss gallery items}).
+     * Describing a gallery is an ordinary config edit and sits with the other list editors;
+     * building the gallery it describes needs the higher level the gallery commands hold.
      *
-     * <p>Adding a namespace completes over those that have items at all rather than over one
-     * kind's, since the one list serves both kinds and a namespace with no ingots is still worth
-     * listing for {@code ss gallery list}. An item id is checked against the registry as {@code ss
-     * deny item add} checks one, since a typo would otherwise sit in the list and be skipped by
-     * every gallery.
+     * <p>A namespace is lowercased and syntax-checked but need not be installed, since a server may
+     * bar a mod it does not have yet; adding one completes over the namespaces that have items at
+     * all, since the gen list serves both gallery kinds. An item id is checked against the
+     * registry, where a typo would otherwise sit in the list looking effective.
      */
     // spotless:off
-    private static LiteralArgumentBuilder<CommandSourceStack> genTree(
-            CommandBuildContext buildContext) {
-        return Commands.literal(COMMAND_GEN)
+    private static LiteralArgumentBuilder<CommandSourceStack> listEditTree(
+            String name,
+            CommandBuildContext buildContext,
+            ServerConfig.Setting mods,
+            ServerConfig.Setting items) {
+        return Commands.literal(name)
                 .requires(SsCommand::isAdmin)
-                .then(Commands.literal("mod")
-                        .then(Commands.literal("add")
+                .then(Commands.literal(MOD_ENTRIES)
+                        .then(Commands.literal(ADD)
                                 .then(Commands.argument(ARG_MODID, StringArgumentType.word())
                                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
                                                 RenderGalleryGenerator.Kind.STORAGE.modIds(), builder))
-                                        .executes(ctx -> addEntry(ctx, ServerConfig.ListSetting.GEN_MODS, GEN_MODS_LIST,
+                                        .executes(ctx -> addEntry(ctx, mods,
                                                 StringArgumentType.getString(ctx, ARG_MODID)))))
-                        .then(Commands.literal("remove")
+                        .then(Commands.literal(REMOVE)
                                 .then(Commands.argument(ARG_MODID, StringArgumentType.word())
-                                        .suggests((ctx, builder) -> suggestEntries(ServerConfig.ListSetting.GEN_MODS, builder))
-                                        .executes(ctx -> removeEntry(ctx, ServerConfig.ListSetting.GEN_MODS, GEN_MODS_LIST,
+                                        .suggests((ctx, builder) -> suggestEntries(mods, builder))
+                                        .executes(ctx -> removeEntry(ctx, mods,
                                                 StringArgumentType.getString(ctx, ARG_MODID)))))
-                        .then(Commands.literal("list")
-                                .executes(ctx -> listEntries(ctx, ServerConfig.ListSetting.GEN_MODS, GEN_MODS_LIST))))
-                .then(Commands.literal("item")
-                        .then(Commands.literal("add")
+                        .then(Commands.literal(LIST)
+                                .executes(ctx -> listEntries(ctx, mods))))
+                .then(Commands.literal(ITEM_ENTRIES)
+                        .then(Commands.literal(ADD)
                                 .then(Commands.argument(
                                                 ARG_ITEM,
                                                 ResourceArgument.resource(buildContext, Registries.ITEM))
-                                        .executes(ctx -> addItemEntry(
-                                                ctx, ServerConfig.ListSetting.GEN_ITEMS, GEN_ITEMS_LIST))))
-                        .then(Commands.literal("remove")
+                                        .executes(ctx -> addItemEntry(ctx, items))))
+                        .then(Commands.literal(REMOVE)
                                 .then(Commands.argument(ARG_ITEM, ResourceLocationArgument.id())
-                                        .suggests((ctx, builder) -> suggestEntries(ServerConfig.ListSetting.GEN_ITEMS, builder))
-                                        .executes(ctx -> removeEntry(ctx, ServerConfig.ListSetting.GEN_ITEMS, GEN_ITEMS_LIST,
+                                        .suggests((ctx, builder) -> suggestEntries(items, builder))
+                                        .executes(ctx -> removeEntry(ctx, items,
                                                 ResourceLocationArgument.getId(ctx, ARG_ITEM).toString()))))
-                        .then(Commands.literal("list")
-                                .executes(ctx -> listEntries(ctx, ServerConfig.ListSetting.GEN_ITEMS, GEN_ITEMS_LIST))));
-    }
-    // spotless:on
-
-    /**
-     * The {@code ss deny} subtree, editing the two compatibility lists. A namespace is lowercased
-     * and syntax-checked but need not be installed, since a server may bar a mod it does not have
-     * yet; an item id is checked against the registry, where a typo would otherwise sit in the list
-     * looking effective.
-     */
-    // spotless:off
-    private static LiteralArgumentBuilder<CommandSourceStack> denyTree(
-            CommandBuildContext buildContext) {
-        return Commands.literal(COMMAND_DENY)
-                .requires(SsCommand::isAdmin)
-                .then(Commands.literal("mod")
-                        .then(Commands.literal("add")
-                                .then(Commands.argument(ARG_MODID, StringArgumentType.word())
-                                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-                                                RenderGalleryGenerator.Kind.STORAGE.modIds(), builder))
-                                        .executes(ctx -> addEntry(ctx, ServerConfig.ListSetting.DISABLE_MODS, DISABLED_MODS_LIST,
-                                                StringArgumentType.getString(ctx, ARG_MODID)))))
-                        .then(Commands.literal("remove")
-                                .then(Commands.argument(ARG_MODID, StringArgumentType.word())
-                                        .suggests((ctx, builder) -> suggestEntries(ServerConfig.ListSetting.DISABLE_MODS, builder))
-                                        .executes(ctx -> removeEntry(ctx, ServerConfig.ListSetting.DISABLE_MODS, DISABLED_MODS_LIST,
-                                                StringArgumentType.getString(ctx, ARG_MODID)))))
-                        .then(Commands.literal("list")
-                                .executes(ctx -> listEntries(ctx, ServerConfig.ListSetting.DISABLE_MODS, DISABLED_MODS_LIST))))
-                .then(Commands.literal("item")
-                        .then(Commands.literal("add")
-                                .then(Commands.argument(
-                                                ARG_ITEM,
-                                                ResourceArgument.resource(buildContext, Registries.ITEM))
-                                        .executes(ctx -> addItemEntry(
-                                                ctx, ServerConfig.ListSetting.DISABLE_ITEMS, DISABLED_ITEMS_LIST))))
-                        .then(Commands.literal("remove")
-                                .then(Commands.argument(ARG_ITEM, ResourceLocationArgument.id())
-                                        .suggests((ctx, builder) -> suggestEntries(ServerConfig.ListSetting.DISABLE_ITEMS, builder))
-                                        .executes(ctx -> removeEntry(ctx, ServerConfig.ListSetting.DISABLE_ITEMS, DISABLED_ITEMS_LIST,
-                                                ResourceLocationArgument.getId(ctx, ARG_ITEM).toString()))))
-                        .then(Commands.literal("list")
-                                .executes(ctx -> listEntries(ctx, ServerConfig.ListSetting.DISABLE_ITEMS, DISABLED_ITEMS_LIST))));
+                        .then(Commands.literal(LIST)
+                                .executes(ctx -> listEntries(ctx, items))));
     }
     // spotless:on
 
@@ -247,8 +262,13 @@ public final class SsCommand {
     }
 
     private static CompletableFuture<Suggestions> suggestEntries(
-            ServerConfig.ListSetting list, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(List.copyOf(list.get()), builder);
+            ServerConfig.Setting list, SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(list.strings(ServerConfig.settings()), builder);
+    }
+
+    /** The message about {@code list} for one {@code outcome}, such as {@code added}. */
+    private static String listKey(ServerConfig.Setting list, String outcome) {
+        return LIST_MESSAGE_PREFIX + list.key() + "." + outcome;
     }
 
     /**
@@ -292,123 +312,76 @@ public final class SsCommand {
         }
     }
 
-    /**
-     * The namespaces one gallery invocation acts on, with the ones dropped from the request and
-     * why.
-     */
-    private record Selection(
-            RenderGalleryGenerator.Kind kind,
-            List<String> modIds,
-            List<String> disabledMods,
-            List<String> unusableMods) {
-        private List<Skips> skips() {
-            return List.of(
-                    new Skips(SKIPPED_DISABLED_MODS, disabledMods),
-                    new Skips(kind.skippedUnusableModsKey(), unusableMods));
-        }
-
-        private List<List<Item>> groups() {
-            return modIds.stream().map(kind::itemsIn).toList();
-        }
-    }
-
     /** The items one invocation acts on, with the gen item list entries it dropped and why. */
     private record ItemSelection(List<Item> items, List<Skips> skips) {}
 
     /**
-     * Resolves one explicitly named namespace, failing rather than skipping if it is unusable.
-     * Disabled namespaces are checked before item selection because stack validity would otherwise
-     * make them appear merely empty.
+     * Chooses the namespaces of one gallery or dump; the server gallery forms and the client dump
+     * forms both decide through here. {@link NamespaceForm#ALL} and {@link NamespaceForm#LIST} skip
+     * and report entries that cannot be used, since the list is edited ahead of use and one bad
+     * entry should not withhold the rest; the two reasons are reported apart, because a disabled
+     * namespace is doing what the server was told, while one that is unloaded or holds none of this
+     * kind's items is usually a typo or an entry meant for the other kind. {@link
+     * NamespaceForm#NAMED} fails instead, and checks for a disabled namespace first, since
+     * admission would otherwise make it look merely empty. The named namespace is normalized as the
+     * namespace lists are, so case does not matter.
+     *
+     * @param form which namespaces the command asks for
+     * @param named the namespace a {@link NamespaceForm#NAMED} form gives; unused otherwise
+     * @param kind whose messages to use
+     * @param available the namespaces holding something {@code kind} shows
+     * @param genMods the gen mod list {@link NamespaceForm#LIST} reads, already normalized
+     * @param isDisabled whether the server disabled a namespace
+     * @return the chosen namespaces, sorted, with the skipped ones; a failure message when none was
+     *     chosen
      */
-    @Nullable
-    private static Selection selectSingle(
-            CommandContext<CommandSourceStack> ctx,
+    public static NamespaceSelection selectNamespaces(
+            NamespaceForm form,
+            String named,
             RenderGalleryGenerator.Kind kind,
-            String modId) {
-        if (ServerConfig.isModDisabled(modId)) {
-            ctx.getSource().sendFailure(Component.translatable(MOD_DISABLED, modId));
-            return null;
-        }
-
-        if (kind.itemsIn(modId).isEmpty()) {
-            ctx.getSource().sendFailure(Component.translatable(kind.unusableModKey(), modId));
-            return null;
-        }
-
-        return new Selection(kind, List.of(modId), List.of(), List.of());
-    }
-
-    /**
-     * Every namespace this kind can use, minus those the server disabled; null when none remain.
-     */
-    @Nullable
-    private static Selection selectAll(
-            CommandContext<CommandSourceStack> ctx, RenderGalleryGenerator.Kind kind) {
-        List<String> modIds = new ArrayList<>(kind.modIds());
-        Collections.sort(modIds);
-
-        List<String> disabledMods = new ArrayList<>();
-        modIds.removeIf(modId -> {
-            if (ServerConfig.isModDisabled(modId)) {
-                disabledMods.add(modId);
-                return true;
-            }
-            return kind.itemsIn(modId).isEmpty();
-        });
-
-        if (modIds.isEmpty()) {
-            ctx.getSource().sendFailure(Component.translatable(ALL_MODS_DISABLED));
-            return null;
-        }
-
-        return new Selection(kind, modIds, disabledMods, List.of());
-    }
-
-    /**
-     * The namespaces of the {@code gen_mods} server config list, in id order like every gallery.
-     * Like {@code all} and unlike a single namespace, an entry that cannot be used is skipped and
-     * reported rather than failing the command, since the list is edited ahead of use and one bad
-     * entry should not withhold the rest. The two reasons are reported apart: a namespace the
-     * server disabled is doing what it was told, while one that is unloaded or holds none of this
-     * kind's items is usually a typo or an entry meant for the other kind.
-     */
-    @Nullable
-    private static Selection selectList(
-            CommandContext<CommandSourceStack> ctx, RenderGalleryGenerator.Kind kind) {
-        List<String> modIds = new ArrayList<>();
-        List<String> disabledMods = new ArrayList<>();
-        List<String> unusableMods = new ArrayList<>();
-        Set<String> seen = new HashSet<>();
-
-        for (String entry : ServerConfig.ListSetting.GEN_MODS.get()) {
-            String modId = entry.trim().toLowerCase(Locale.ROOT);
-            if (modId.isEmpty() || !seen.add(modId)) {
-                continue;
-            }
-
-            if (ServerConfig.isModDisabled(modId)) {
-                disabledMods.add(modId);
-            } else if (kind.itemsIn(modId).isEmpty()) {
-                unusableMods.add(modId);
+            Set<String> available,
+            List<String> genMods,
+            Predicate<String> isDisabled) {
+        String namespace = ServerConfig.normalizeNamespace(named);
+        List<String> requested =
+                switch (form) {
+                    case ALL -> List.copyOf(available);
+                    case LIST -> genMods;
+                    case NAMED -> List.of(namespace);
+                };
+        List<String> chosen = new ArrayList<>();
+        List<String> disabled = new ArrayList<>();
+        List<String> unusable = new ArrayList<>();
+        for (String entry : requested) {
+            if (isDisabled.test(entry)) {
+                disabled.add(entry);
+            } else if (!available.contains(entry)) {
+                unusable.add(entry);
             } else {
-                modIds.add(modId);
+                chosen.add(entry);
             }
         }
+        Collections.sort(chosen);
 
-        if (modIds.isEmpty()) {
-            ctx.getSource()
-                    .sendFailure(
-                            seen.isEmpty()
-                                    ? Component.translatable(GEN_MODS_EMPTY)
-                                    : Component.translatable(
-                                            kind.genModsUnusableKey(),
-                                            disabledMods.size(),
-                                            unusableMods.size()));
-            return null;
+        Component failure = null;
+        if (chosen.isEmpty()) {
+            failure =
+                    switch (form) {
+                        case ALL -> Component.translatable(ALL_MODS_DISABLED);
+                        case LIST ->
+                                genMods.isEmpty()
+                                        ? Component.translatable(GEN_MODS_EMPTY)
+                                        : Component.translatable(
+                                                kind.genModsUnusableKey(),
+                                                disabled.size(),
+                                                unusable.size());
+                        case NAMED ->
+                                disabled.isEmpty()
+                                        ? Component.translatable(kind.unusableModKey(), namespace)
+                                        : Component.translatable(MOD_DISABLED, namespace);
+                    };
         }
-
-        Collections.sort(modIds);
-        return new Selection(kind, modIds, disabledMods, unusableMods);
+        return new NamespaceSelection(chosen, disabled, unusable, failure);
     }
 
     /**
@@ -426,18 +399,21 @@ public final class SsCommand {
         List<String> unknownItems = new ArrayList<>();
         Set<String> seen = new HashSet<>();
 
-        for (String entry : ServerConfig.ListSetting.GEN_ITEMS.get()) {
-            String trimmed = entry.trim().toLowerCase(Locale.ROOT);
-            if (trimmed.isEmpty() || !seen.add(trimmed)) {
+        for (String entry : ServerConfig.settings().genItems()) {
+            if (entry.isBlank()) {
+                continue;
+            }
+            ResourceLocation itemId = ServerConfig.parseItemEntry(entry);
+            String label = itemId == null ? entry.trim() : itemId.toString();
+            if (!seen.add(label)) {
                 continue;
             }
 
-            ResourceLocation itemId = ResourceLocation.tryParse(trimmed);
             if (itemId == null || !BuiltInRegistries.ITEM.containsKey(itemId)) {
-                unknownItems.add(trimmed);
+                unknownItems.add(label);
             } else if (ServerConfig.isModDisabled(itemId.getNamespace())
                     || ServerConfig.isItemDisabled(itemId)) {
-                disabledItems.add(trimmed);
+                disabledItems.add(label);
             } else {
                 itemIds.add(itemId);
             }
@@ -466,31 +442,39 @@ public final class SsCommand {
                         new Skips("somestacks.command.skipped.unknown_items", unknownItems)));
     }
 
-    private static int gallerySingle(
-            CommandContext<CommandSourceStack> ctx, RenderGalleryGenerator.Kind kind)
+    /**
+     * Runs one namespace form of a gallery. The kind's showable items are built once here and serve
+     * both the selection and the gallery's columns.
+     */
+    private static int galleryNamespaces(
+            CommandContext<CommandSourceStack> ctx,
+            RenderGalleryGenerator.Kind kind,
+            NamespaceForm form,
+            String named)
             throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
 
-        Selection selection = selectSingle(ctx, kind, StringArgumentType.getString(ctx, ARG_MODID));
-        return selection == null ? 0 : generate(ctx, player, selection);
-    }
-
-    private static int galleryAll(
-            CommandContext<CommandSourceStack> ctx, RenderGalleryGenerator.Kind kind)
-            throws CommandSyntaxException {
-        ServerPlayer player = ctx.getSource().getPlayerOrException();
-
-        Selection selection = selectAll(ctx, kind);
-        return selection == null ? 0 : generate(ctx, player, selection);
-    }
-
-    private static int galleryList(
-            CommandContext<CommandSourceStack> ctx, RenderGalleryGenerator.Kind kind)
-            throws CommandSyntaxException {
-        ServerPlayer player = ctx.getSource().getPlayerOrException();
-
-        Selection selection = selectList(ctx, kind);
-        return selection == null ? 0 : generate(ctx, player, selection);
+        Map<String, List<Item>> showable = kind.showableItems();
+        NamespaceSelection selection =
+                selectNamespaces(
+                        form,
+                        named,
+                        kind,
+                        showable.keySet(),
+                        ServerConfig.settings().genMods(),
+                        ServerConfig::isModDisabled);
+        Component failure = selection.failure();
+        if (failure != null) {
+            ctx.getSource().sendFailure(failure);
+            return 0;
+        }
+        return generate(
+                ctx,
+                player,
+                kind,
+                selection.chosen().stream().map(showable::get).toList(),
+                Subject.of(selection.chosen()),
+                selection.skips(kind));
     }
 
     /**
@@ -511,17 +495,6 @@ public final class SsCommand {
                         List.of(selection.items()),
                         Subject.GEN_ITEMS,
                         selection.skips());
-    }
-
-    private static int generate(
-            CommandContext<CommandSourceStack> ctx, ServerPlayer player, Selection selection) {
-        return generate(
-                ctx,
-                player,
-                selection.kind(),
-                selection.groups(),
-                Subject.of(selection.modIds()),
-                selection.skips());
     }
 
     /**
@@ -591,10 +564,10 @@ public final class SsCommand {
      * nothing or showing nothing.
      */
     private static int addItemEntry(
-            CommandContext<CommandSourceStack> ctx, ServerConfig.ListSetting list, String listKey)
+            CommandContext<CommandSourceStack> ctx, ServerConfig.Setting list)
             throws CommandSyntaxException {
         ResourceLocation itemId = resourceItemId(ctx);
-        return addEntry(ctx, list, listKey, itemId.toString());
+        return addEntry(ctx, list, itemId.toString());
     }
 
     private static ResourceLocation resourceItemId(CommandContext<CommandSourceStack> ctx)
@@ -603,10 +576,7 @@ public final class SsCommand {
     }
 
     private static int addEntry(
-            CommandContext<CommandSourceStack> ctx,
-            ServerConfig.ListSetting list,
-            String listKey,
-            String entry) {
+            CommandContext<CommandSourceStack> ctx, ServerConfig.Setting list, String entry) {
         boolean added;
         try {
             added = ServerConfig.addListEntry(list, entry);
@@ -621,28 +591,26 @@ public final class SsCommand {
             return 0;
         }
         if (!added) {
-            ctx.getSource().sendFailure(Component.translatable(listKey + ".contains", entry));
+            ctx.getSource().sendFailure(Component.translatable(listKey(list, "contains"), entry));
             return 0;
         }
 
-        ctx.getSource().sendSuccess(() -> Component.translatable(listKey + ".added", entry), true);
+        ctx.getSource()
+                .sendSuccess(() -> Component.translatable(listKey(list, "added"), entry), true);
         // Keeps client-local `ss write list` inputs current.
         SomeStacksServer.publishPolicy(ctx.getSource().getServer());
         return 1;
     }
 
     private static int removeEntry(
-            CommandContext<CommandSourceStack> ctx,
-            ServerConfig.ListSetting list,
-            String listKey,
-            String entry) {
+            CommandContext<CommandSourceStack> ctx, ServerConfig.Setting list, String entry) {
         if (!ServerConfig.removeListEntry(list, entry)) {
-            ctx.getSource().sendFailure(Component.translatable(listKey + ".missing", entry));
+            ctx.getSource().sendFailure(Component.translatable(listKey(list, "missing"), entry));
             return 0;
         }
 
         ctx.getSource()
-                .sendSuccess(() -> Component.translatable(listKey + ".removed", entry), true);
+                .sendSuccess(() -> Component.translatable(listKey(list, "removed"), entry), true);
         // Keeps client-local `ss write list` inputs current.
         SomeStacksServer.publishPolicy(ctx.getSource().getServer());
         return 1;
@@ -650,10 +618,11 @@ public final class SsCommand {
 
     /** Reports one of the server's text lists, sorted, since no list's order means anything. */
     private static int listEntries(
-            CommandContext<CommandSourceStack> ctx, ServerConfig.ListSetting list, String listKey) {
-        List<String> entries = new ArrayList<>(list.get());
+            CommandContext<CommandSourceStack> ctx, ServerConfig.Setting list) {
+        List<String> entries = new ArrayList<>(list.strings(ServerConfig.settings()));
         if (entries.isEmpty()) {
-            ctx.getSource().sendSuccess(() -> Component.translatable(listKey + ".empty"), false);
+            ctx.getSource()
+                    .sendSuccess(() -> Component.translatable(listKey(list, "empty")), false);
             return 0;
         }
 
@@ -662,7 +631,7 @@ public final class SsCommand {
                 .sendSuccess(
                         () ->
                                 Component.translatable(
-                                        listKey + ".entries",
+                                        listKey(list, "entries"),
                                         entries.size(),
                                         String.join(", ", entries)),
                         false);

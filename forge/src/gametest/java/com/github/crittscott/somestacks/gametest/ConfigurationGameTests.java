@@ -2,9 +2,11 @@ package com.github.crittscott.somestacks.gametest;
 
 import com.github.crittscott.somestacks.ForgeServerConfig;
 import com.github.crittscott.somestacks.ServerConfig;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -21,6 +23,15 @@ public final class ConfigurationGameTests {
      */
     public static void commandHelpAndNamespaceLimits(GameTestHelper helper) {
         PolicyParityChecks.commandHelpAndNamespaceLimits(helper);
+    }
+
+    /**
+     * See {@link PolicyParityChecks#unreadablePolicyReloadKeepsActivePolicy}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    public static void unreadablePolicyReloadKeepsActivePolicy(GameTestHelper helper) {
+        PolicyParityChecks.unreadablePolicyReloadKeepsActivePolicy(helper);
     }
 
     /**
@@ -101,21 +112,31 @@ public final class ConfigurationGameTests {
      */
     public static void nativeServerPolicyPersistsCommandLists(GameTestHelper helper) {
         ForgeServerConfig config = ForgeServerConfig.INSTANCE;
-        ServerConfig.Settings original = config.reload();
+        ServerConfig.Settings original = config.reload().orElseThrow();
         ServerConfig.Backend previous = ServerConfig.backend();
+        MinecraftServer server = helper.getLevel().getServer();
         try {
             ServerConfig.install(config);
             ServerConfig.apply(original);
-            ServerConfig.addListEntry(ServerConfig.ListSetting.DISABLE_ITEMS, "minecraft:diamond");
+            GameTestScaffold.checkEquals(
+                    1,
+                    server.getCommands()
+                            .getDispatcher()
+                            .execute(
+                                    "ss deny item add minecraft:diamond",
+                                    server.createCommandSourceStack()
+                                            .withPermission(4)
+                                            .withSuppressedOutput()),
+                    "Operator deny command failed");
             GameTestScaffold.check(
-                    config.reload().disableItems().contains("minecraft:diamond"),
+                    config.reload().orElseThrow().disableItems().contains("minecraft:diamond"),
                     "Command edit did not reach native config values");
             GameTestScaffold.check(
                     Files.readString(config.path()).contains("minecraft:diamond"),
                     "Command edit did not reach the loader-managed TOML");
-        } catch (IOException e) {
+        } catch (IOException | CommandSyntaxException e) {
             throw helper.assertionException(
-                    Component.literal("Could not read native config: " + e));
+                    Component.literal("Could not run the command or read native config: " + e));
         } finally {
             config.save(original);
             ServerConfig.install(previous);

@@ -110,7 +110,8 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#calculateLightLevelFromItems(com.github.crittscott.somestacks.util.SlotAccess)" class="member-name-link">calculateLightLevelFromItems</a><wbr>(<a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;handler)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Adds each stored BlockItem's fractional emission, capped at the vanilla maximum of 15.</div>
+<div class="block">Adds each occupied slot's BlockItem light emission divided by <code>LIGHT_SHARE_DIVISOR</code>,
+ rounded down per slot, and caps the sum at the vanilla maximum of 15.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#canTakeIntoHand(net.minecraft.world.item.ItemStack,net.minecraft.world.item.ItemStack)" class="member-name-link">canTakeIntoHand</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;hand,
@@ -268,7 +269,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="calculateLightLevelFromItems(com.github.crittscott.somestacks.util.SlotAccess)">
 <h3>calculateLightLevelFromItems</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">calculateLightLevelFromItems</span><wbr><span class="parameters">(<a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;handler)</span></div>
-<div class="block">Adds each stored BlockItem's fractional emission, capped at the vanilla maximum of 15.</div>
+<div class="block">Adds each occupied slot's BlockItem light emission divided by <code>LIGHT_SHARE_DIVISOR</code>,
+ rounded down per slot, and caps the sum at the vanilla maximum of 15.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>handler</code> - the slots whose items emit light</dd>

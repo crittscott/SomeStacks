@@ -100,8 +100,6 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
             int light,
             int overlay,
             Vec3 cameraPos) {
-        if (be.getLevel() == null) return;
-
         List<BarRenderData> bars = prepare(be);
         if (bars.isEmpty()) return;
         VertexConsumer vc = buffers.getBuffer(RenderType.solid());

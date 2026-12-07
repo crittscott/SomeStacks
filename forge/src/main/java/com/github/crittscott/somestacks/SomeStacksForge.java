@@ -20,9 +20,12 @@ import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 /**
- * The mod entry point: registers the blocks and block entities, the network channel, and the
- * listeners behind server config loading, login sync, and commands. Client registration is deferred
- * to {@link ForgeClientSetup} so the dedicated server never touches it.
+ * Forge entry point: installs the platform services and the native server config with its loading
+ * and reloading listeners, registers content through {@link ForgeRegistry} and the network channel
+ * through {@link ForgeNetworking}, and subscribes server about-to-start and stopped, player login
+ * and logout, {@code /ss} command registration, the end-of-tick server work, and level unload for
+ * the edit authority. Client registration is deferred to {@link ForgeClientSetup} so the dedicated
+ * server never touches it.
  *
  * <p>The mod must be present on both sides; there is no client-optional or server-optional mode.
  */

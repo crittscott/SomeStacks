@@ -531,6 +531,60 @@ public final class StoragePileChecks {
     }
 
     /**
+     * A comparator beside a Storage Stack follows a change to its contents. The stack is made
+     * permanent because an empty temporary Storage Stack is removed by its next settle. To
+     * reproduce in-game: make a Storage Stack permanent (Toggle Permanent mode, hold V, right-click
+     * it with an empty hand), put a comparator reading it, then fill all 27 slots through a hopper;
+     * the comparator rises from 0 to 15.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    public static void comparatorFollowsAContentChange(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos storagePos = helper.absolutePos(ORIGIN);
+        BlockPos comparatorPos = storagePos.east();
+        StorageStackBE storage = placeStorage(helper, ORIGIN);
+        Objects.requireNonNull(storage.pile(), "Pile did not resolve").setPermanent(true, null);
+        check(
+                level.setBlock(
+                        comparatorPos.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL),
+                "Could not place comparator support");
+        check(
+                level.setBlock(
+                        comparatorPos,
+                        Blocks.COMPARATOR
+                                .defaultBlockState()
+                                .setValue(HorizontalDirectionalBlock.FACING, Direction.WEST),
+                        Block.UPDATE_ALL),
+                "Could not place comparator");
+        helper.runAfterDelay(
+                3,
+                () -> {
+                    ComparatorBlockEntity comparator =
+                            (ComparatorBlockEntity)
+                                    Objects.requireNonNull(
+                                            level.getBlockEntity(comparatorPos),
+                                            "Comparator block entity was missing");
+                    checkEquals(0, comparator.getOutputSignal(), "Empty comparator output");
+                    check(
+                            level.getBlockEntity(storagePos) instanceof StorageStackBE,
+                            "Empty permanent Storage Stack did not survive its settle");
+                    for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
+                        storage.getItems().insertItem(slot, new ItemStack(Items.STONE, 64));
+                    }
+                    helper.runAfterDelay(
+                            5,
+                            () -> {
+                                checkEquals(
+                                        15,
+                                        comparator.getOutputSignal(),
+                                        "Comparator output after filling");
+                                helper.succeed();
+                            });
+                });
+    }
+
+    /**
      * To reproduce in-game: fill a Storage pile with mixed stack limits, save and reopen the world,
      * then extract an item. Comparators match the contents immediately after loading and again
      * after extraction, before the deferred settlement runs.

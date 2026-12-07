@@ -24,7 +24,8 @@ import javax.annotation.Nullable;
  */
 public final class WorldEdits {
     // Consultation suppresses recursive gesture dispatch. The loader's placing guard protects
-    // snapshot capture; RunEdit separately protects transaction commits and structural mutation.
+    // snapshot capture; StackRun's automation edit guard separately protects transaction commits
+    // and structural mutation.
     private static boolean consultingAdjacent;
 
     private WorldEdits() {}
@@ -79,18 +80,18 @@ public final class WorldEdits {
     }
 
     /**
-     * Consults destination protection without allowing the consultation to execute gestures.
+     * Consults destination protection without allowing the consultation to execute gestures. Its
+     * one caller is a gesture, which never runs during a consultation, so it is never reentered.
      *
      * @param player the player whose click would edit the destination
      * @param pos the destination stack's position
-     * @return true when vanilla and the loader's protection let the player use the destination;
-     *     false during another consultation
+     * @return true when vanilla and the loader's protection let the player use the destination
      */
     // PMD.UnusedAssignment: consultingAdjacent is read by the stack gesture listeners the
     // consultation reaches while it runs, which PMD's flow analysis cannot see.
     @SuppressWarnings("PMD.UnusedAssignment")
     public static boolean mayUseAdjacent(ServerPlayer player, BlockPos pos) {
-        if (isConsultingAdjacent() || isProtected(player, pos)) {
+        if (isProtected(player, pos)) {
             return false;
         }
         consultingAdjacent = true;
@@ -203,6 +204,11 @@ public final class WorldEdits {
     /**
      * Removes a stack block on behalf of a player or automation, preserving that identity through
      * vanilla protection, loader-native removal events, and the emitted game event.
+     *
+     * <p>Vanilla's game-mode break restriction ({@link ServerPlayer#blockActionRestricted}) applies
+     * as it does to breaking by hand, so an Adventure mode player whose main-hand item may not
+     * break the block leaves an emptied stack standing; this is the removal counterpart of the
+     * item-placement check {@link #mayPlace} applies. Automation acts in Survival mode.
      *
      * @param source the removing player, or null for the level's automation identity
      * @param level the level being edited

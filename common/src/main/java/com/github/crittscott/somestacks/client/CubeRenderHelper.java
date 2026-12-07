@@ -173,7 +173,8 @@ public final class CubeRenderHelper {
      * @param blockRotation the block's quarter turns, which select each slot's cell
      * @param renderScale the scale applied to each cell's contents
      * @param itemRotation each slot's own quarter turns about the vertical axis, by slot index
-     * @param level the level the block is in, used when an item's model is prepared
+     * @param level the level the block entity is in, used when an item's model is prepared; the
+     *     item renderer also prepares models without one
      * @param cubeLight the packed light every cell is drawn with
      * @param pose the pose at the block origin
      * @param buffers the buffers to draw into
@@ -186,7 +187,7 @@ public final class CubeRenderHelper {
             int blockRotation,
             float renderScale,
             IntUnaryOperator itemRotation,
-            Level level,
+            @Nullable Level level,
             int cubeLight,
             PoseStack pose,
             MultiBufferSource buffers,
@@ -272,11 +273,8 @@ public final class CubeRenderHelper {
             MultiBufferSource buffers,
             int light,
             BlockRenderDispatcher blockRenderer,
-            Level level) {
+            @Nullable Level level) {
         PreparedItem prepared = prepared(stack, level);
-        if (prepared == null) {
-            return;
-        }
         RenderProfile profile = prepared.profile();
         float scale = profile.scale();
         RenderOffset offset = profile.offset();
@@ -300,11 +298,10 @@ public final class CubeRenderHelper {
     }
 
     /**
-     * The stack's shared presentation, prepared the first time any grid shows it since the profiles
-     * or resources last changed or its entry was evicted; null for a stack with no profile.
+     * The nonempty stack's shared presentation, prepared the first time any grid shows it since the
+     * profiles or resources last changed or its entry was evicted.
      */
-    @Nullable
-    private static PreparedItem prepared(ItemStack stack, Level level) {
+    private static PreparedItem prepared(ItemStack stack, @Nullable Level level) {
         int generation = ItemRenderOverrides.generation();
         if (generation != preparedGeneration) {
             PREPARED.clear();
@@ -314,19 +311,13 @@ public final class CubeRenderHelper {
         PreparedItem prepared = PREPARED.get(key);
         if (prepared == null) {
             prepared = prepareItem(stack.copy(), level);
-            if (prepared != null) {
-                PREPARED.put(key, prepared);
-            }
+            PREPARED.put(key, prepared);
         }
         return prepared;
     }
 
-    @Nullable
-    private static PreparedItem prepareItem(ItemStack stack, Level level) {
+    private static PreparedItem prepareItem(ItemStack stack, @Nullable Level level) {
         RenderProfile profile = ItemRenderOverrides.resolve(stack);
-        if (profile == null) {
-            return null;
-        }
         if (profile.mode() == RenderMode.TWO_D) {
             return new PreparedItem(profile, captureFlatArt(stack, level), null);
         }
@@ -351,12 +342,7 @@ public final class CubeRenderHelper {
             RenderOffset offset,
             boolean gui) {
         pose.pushPose();
-        pose.scale(finalScale, finalScale, finalScale);
-        pose.translate(
-                CELL_LOCAL_CENTRE / finalScale,
-                CELL_LOCAL_CENTRE / finalScale,
-                CELL_LOCAL_CENTRE / finalScale);
-        pose.translate(offset.x() / finalScale, offset.y() / finalScale, offset.z() / finalScale);
+        applyProfileTransform(pose, finalScale, offset);
         if (gui) {
             applyGuiCounterRotation(pose);
         }
@@ -413,7 +399,8 @@ public final class CubeRenderHelper {
      * shows the outward one, exactly as it does for an item in the hand.
      */
     @Nullable
-    private static List<ItemCapture.TintedQuad> captureFlatArt(ItemStack stack, Level level) {
+    private static List<ItemCapture.TintedQuad> captureFlatArt(
+            ItemStack stack, @Nullable Level level) {
         Item item = stack.getItem();
         if (FLAT_CAPTURE_FAILURES.contains(item)) {
             return null;
@@ -465,12 +452,7 @@ public final class CubeRenderHelper {
         }
 
         pose.pushPose();
-        pose.scale(finalScale, finalScale, finalScale);
-        pose.translate(
-                CELL_LOCAL_CENTRE / finalScale,
-                CELL_LOCAL_CENTRE / finalScale,
-                CELL_LOCAL_CENTRE / finalScale);
-        pose.translate(offset.x() / finalScale, offset.y() / finalScale, offset.z() / finalScale);
+        applyProfileTransform(pose, finalScale, offset);
         pose.mulPose(Axis.YP.rotationDegrees(180));
         pose.translate(-0.5, -0.5, -0.5);
 
@@ -572,6 +554,17 @@ public final class CubeRenderHelper {
                             normal.z()));
         }
         return faces;
+    }
+
+    /**
+     * Scales the item by its profile and centers it in the cell, then applies the profile's offset,
+     * for the presentations that hand the item to one of Minecraft's renderers.
+     */
+    private static void applyProfileTransform(PoseStack pose, float scale, RenderOffset offset) {
+        pose.scale(scale, scale, scale);
+        pose.translate(
+                CELL_LOCAL_CENTRE / scale, CELL_LOCAL_CENTRE / scale, CELL_LOCAL_CENTRE / scale);
+        pose.translate(offset.x() / scale, offset.y() / scale, offset.z() / scale);
     }
 
     /**
