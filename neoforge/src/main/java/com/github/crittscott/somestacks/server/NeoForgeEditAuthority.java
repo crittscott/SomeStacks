@@ -43,7 +43,7 @@ public final class NeoForgeEditAuthority implements EditAuthority {
 
     @Override
     public ServerPlayer automationActor(ServerLevel level) {
-        return FakePlayerFactory.get(level, AutomationActor.PROFILE);
+        return FakePlayerFactory.get(level, AUTOMATION_PROFILE);
     }
 
     @Override
@@ -55,9 +55,6 @@ public final class NeoForgeEditAuthority implements EditAuthority {
     public boolean mayPlace(ServerPlayer placer, ServerLevel level, BlockPos pos) {
         return !(FtbChunksProtection.isLoaded() && FtbChunksProtection.prevents(placer, pos));
     }
-
-    /** The update depth vanilla's {@code Level.setBlock(pos, state, flags)} passes on. */
-    private static final int UPDATE_RECURSION_LIMIT = 512;
 
     private boolean placing;
 
@@ -127,7 +124,7 @@ public final class NeoForgeEditAuthority implements EditAuthority {
                         previous,
                         current,
                         snapshot.getFlags(),
-                        UPDATE_RECURSION_LIMIT);
+                        Block.UPDATE_LIMIT);
             }
             return true;
         } finally {

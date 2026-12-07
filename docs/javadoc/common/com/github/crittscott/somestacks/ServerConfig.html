@@ -112,24 +112,19 @@ loadScripts(document, 'script');</script>
 <div class="block">Persistence and lifecycle supplied by the selected loader.</div>
 </div>
 <div class="col-first odd-row-color"><code>static enum&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="ServerConfig.ListSetting.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a></code></div>
+<div class="col-second odd-row-color"><code><a href="ServerConfig.Section.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">ServerConfig.Section</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">A command-editable policy list.</div>
-</div>
-<div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="ServerConfig.Section.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">ServerConfig.Section</a></code></div>
-<div class="col-last even-row-color">
 <div class="block">A table of the server policy file; its declaration order is the order in the file.</div>
 </div>
-<div class="col-first odd-row-color"><code>static enum&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="ServerConfig.Setting.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="ServerConfig.Setting.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">One field of the server policy file: its table, key, kind, bounds, explanation, and the
  <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks"><code>ServerConfig.Settings</code></a> component it holds.</div>
 </div>
-<div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="ServerConfig.Settings.html" class="type-name-link" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static final record&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="ServerConfig.Settings.html" class="type-name-link" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Immutable policy values.</div>
 </div>
 </div>
@@ -214,7 +209,7 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#addListEntry(com.github.crittscott.somestacks.ServerConfig.ListSetting,java.lang.String)" class="member-name-link">addListEntry</a><wbr>(<a href="ServerConfig.ListSetting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a>&nbsp;list,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#addListEntry(com.github.crittscott.somestacks.ServerConfig.Setting,java.lang.String)" class="member-name-link">addListEntry</a><wbr>(<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&nbsp;list,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Adds an entry to one of the server's text lists, re-bakes the lookup sets, and saves.</div>
@@ -229,55 +224,55 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Installed loader persistence.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#bakeServerLists()" class="member-name-link">bakeServerLists</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#defaults()" class="member-name-link">defaults</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Rebuilds the disabled-mod and disabled-item lookup sets from the active policy.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#defaults()" class="member-name-link">defaults</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The built-in policy: every stack type enabled, galleries off, and only <a href="#DEFAULT_DISABLE_ITEMS"><code>DEFAULT_DISABLE_ITEMS</code></a> barred.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#install(com.github.crittscott.somestacks.ServerConfig.Backend)" class="member-name-link">install</a><wbr>(<a href="ServerConfig.Backend.html" title="interface in com.github.crittscott.somestacks">ServerConfig.Backend</a>&nbsp;implementation)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#install(com.github.crittscott.somestacks.ServerConfig.Backend)" class="member-name-link">install</a><wbr>(<a href="ServerConfig.Backend.html" title="interface in com.github.crittscott.somestacks">ServerConfig.Backend</a>&nbsp;implementation)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Installs loader persistence; each loader entry point calls this once, before any server
  starts.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isItemDisabled(net.minecraft.resources.ResourceLocation)" class="member-name-link">isItemDisabled</a><wbr>(net.minecraft.resources.ResourceLocation&nbsp;itemId)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isItemDisabled(net.minecraft.resources.ResourceLocation)" class="member-name-link">isItemDisabled</a><wbr>(net.minecraft.resources.ResourceLocation&nbsp;itemId)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Whether the item registered as <code>itemId</code> is barred from stacks.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isModDisabled(java.lang.String)" class="member-name-link">isModDisabled</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isModDisabled(java.lang.String)" class="member-name-link">isModDisabled</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Whether items from <code>namespace</code>, in any case, are barred from stacks.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isValidNamespace(java.lang.String)" class="member-name-link">isValidNamespace</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isValidNamespace(java.lang.String)" class="member-name-link">isValidNamespace</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Validates namespace syntax using the platform's public identifier parser.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#loadFor(net.minecraft.server.MinecraftServer)" class="member-name-link">loadFor</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#loadFor(net.minecraft.server.MinecraftServer)" class="member-name-link">loadFor</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Loads and applies this world's policy using the installed backend before world activity.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#normalizeNamespace(java.lang.String)" class="member-name-link">normalizeNamespace</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#normalizeNamespace(java.lang.String)" class="member-name-link">normalizeNamespace</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Canonical spelling for configured item namespaces.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.resources.ResourceLocation</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#parseItemEntry(java.lang.String)" class="member-name-link">parseItemEntry</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The item id a hand-written item list entry names, trimmed and lowercased.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#reload()" class="member-name-link">reload</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Refreshes policy without saving or sending packets; rejected namespaces preserve active
- policy.</div>
+<div class="block">Refreshes policy without saving or sending packets; an unreadable file or rejected namespaces
+ preserve the active policy.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#removeListEntry(com.github.crittscott.somestacks.ServerConfig.ListSetting,java.lang.String)" class="member-name-link">removeListEntry</a><wbr>(<a href="ServerConfig.ListSetting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a>&nbsp;list,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#removeListEntry(com.github.crittscott.somestacks.ServerConfig.Setting,java.lang.String)" class="member-name-link">removeListEntry</a><wbr>(<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&nbsp;list,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Removes an entry from one of the server's text lists, re-bakes the lookup sets, and saves.</div>
@@ -533,7 +528,7 @@ loadScripts(document, 'script');</script>
 <h3>loadFor</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">loadFor</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server)</span></div>
 <div class="block">Loads and applies this world's policy using the installed backend before world activity. When
- the loaded policy is rejected, the defaults stay active.</div>
+ the policy file cannot be read or the loaded policy is rejected, the defaults stay active.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>server</code> - the server whose world's policy is loaded</dd>
@@ -544,12 +539,12 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="reload()">
 <h3>reload</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">reload</span>()</div>
-<div class="block">Refreshes policy without saving or sending packets; rejected namespaces preserve active
- policy.</div>
+<div class="block">Refreshes policy without saving or sending packets; an unreadable file or rejected namespaces
+ preserve the active policy.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>true when the reloaded policy was applied; false when it was rejected and the
-     previous policy stays active</dd>
+<dd>true when the reloaded policy was applied; false when the file could not be read or
+     the policy was rejected, and the previous policy stays active</dd>
 </dl>
 </section>
 </li>
@@ -579,7 +574,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="normalizeNamespace(java.lang.String)">
 <h3>normalizeNamespace</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">normalizeNamespace</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</span></div>
-<div class="block">Canonical spelling for configured item namespaces.</div>
+<div class="block">Canonical spelling for configured item namespaces. The result may still be malformed; <a href="#isValidNamespace(java.lang.String)"><code>isValidNamespace(java.lang.String)</code></a> decides that.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>namespace</code> - the namespace as written</dd>
@@ -589,11 +584,18 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="bakeServerLists()">
-<h3>bakeServerLists</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">bakeServerLists</span>()</div>
-<div class="block">Rebuilds the disabled-mod and disabled-item lookup sets from the active policy. Blank mod
- entries are skipped; malformed item ids are skipped with a warning.</div>
+<section class="detail" id="parseItemEntry(java.lang.String)">
+<h3>parseItemEntry</h3>
+<div class="member-signature"><span class="annotations">@Nullable
+</span><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.resources.ResourceLocation</span>&nbsp;<span class="element-name">parseItemEntry</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</span></div>
+<div class="block">The item id a hand-written item list entry names, trimmed and lowercased. The item need not
+ be registered.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>entry</code> - the entry as written</dd>
+<dt>Returns:</dt>
+<dd>the parsed item id, or null when the entry is malformed</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -610,15 +612,15 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="addListEntry(com.github.crittscott.somestacks.ServerConfig.ListSetting,java.lang.String)">
+<section class="detail" id="addListEntry(com.github.crittscott.somestacks.ServerConfig.Setting,java.lang.String)">
 <h3>addListEntry</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">addListEntry</span><wbr><span class="parameters">(<a href="ServerConfig.ListSetting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a>&nbsp;list,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">addListEntry</span><wbr><span class="parameters">(<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&nbsp;list,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</span></div>
 <div class="block">Adds an entry to one of the server's text lists, re-bakes the lookup sets, and saves.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>list</code> - the list to add to</dd>
-<dd><code>entry</code> - the entry to add; for a mod list it is trimmed and lowercased first</dd>
+<dd><code>list</code> - the <a href="ServerConfig.Setting.Kind.html#STRINGS"><code>ServerConfig.Setting.Kind.STRINGS</code></a> setting to add to</dd>
+<dd><code>entry</code> - the entry to add; for a namespace list it is trimmed and lowercased first</dd>
 <dt>Returns:</dt>
 <dd>whether the entry was added; false when the list already contains it. A failed save
      does not change the result.</dd>
@@ -628,14 +630,14 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="removeListEntry(com.github.crittscott.somestacks.ServerConfig.ListSetting,java.lang.String)">
+<section class="detail" id="removeListEntry(com.github.crittscott.somestacks.ServerConfig.Setting,java.lang.String)">
 <h3>removeListEntry</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">removeListEntry</span><wbr><span class="parameters">(<a href="ServerConfig.ListSetting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListSetting</a>&nbsp;list,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">removeListEntry</span><wbr><span class="parameters">(<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&nbsp;list,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</span></div>
 <div class="block">Removes an entry from one of the server's text lists, re-bakes the lookup sets, and saves.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>list</code> - the list to remove from</dd>
+<dd><code>list</code> - the <a href="ServerConfig.Setting.Kind.html#STRINGS"><code>ServerConfig.Setting.Kind.STRINGS</code></a> setting to remove from</dd>
 <dd><code>entry</code> - the entry to remove, matched ignoring case</dd>
 <dt>Returns:</dt>
 <dd>whether an entry was removed; false when the list does not contain it</dd>

@@ -6,7 +6,7 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEq
 
 import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.block.StorageStackBE;
-import com.github.crittscott.somestacks.server.AutomationActor;
+import com.github.crittscott.somestacks.server.EditAuthority;
 import com.github.crittscott.somestacks.server.WorldEdits;
 
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -146,6 +146,19 @@ public final class ProtectionGameTests implements FabricGameTest {
     }
 
     /**
+     * See {@link
+     * ProtectionChecks#adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
+            GameTestHelper helper) {
+        ProtectionChecks.adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
+                helper, FabricGameTestSupport.playerFactory(helper));
+    }
+
+    /**
      * See {@link ProtectionChecks#adventureExtractionKeepsEmptyBlock}.
      *
      * @param helper the GameTest helper running this test
@@ -188,7 +201,7 @@ public final class ProtectionGameTests implements FabricGameTest {
         check(
                 WorldEdits.automationActor(helper.getLevel())
                         .getGameProfile()
-                        .equals(AutomationActor.PROFILE),
+                        .equals(EditAuthority.AUTOMATION_PROFILE),
                 "Fabric automation actor did not use the shared Some Stacks identity");
         ServerPlayer actor = WorldEdits.automationActor(helper.getLevel());
         check(actor.connection != null, "Automation actor lacks a packet listener");

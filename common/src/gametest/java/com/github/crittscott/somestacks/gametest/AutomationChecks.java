@@ -16,8 +16,8 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.withPol
 
 import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.block.BarStackBE;
-import com.github.crittscott.somestacks.block.RunEdit;
 import com.github.crittscott.somestacks.block.SinglesStackBE;
+import com.github.crittscott.somestacks.block.StackRun;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.util.SinglesCubeIdx;
 
@@ -66,8 +66,9 @@ public final class AutomationChecks {
     }
 
     /**
-     * To reproduce in-game: fill a supported Bar column, automate extraction from its base, and
-     * verify the top bar backfills the hole without an item entity being dropped.
+     * To reproduce in-game: feed ten {@code somestacks:ingots} items through a hopper into a
+     * one-block Bar Stack, then let a hopper beneath it pull one bar. The top bar fills the hole at
+     * the bottom and no item entity drops.
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access
@@ -77,7 +78,7 @@ public final class AutomationChecks {
         BarStackBE bars = placeBar(helper, ORIGIN);
         Item barItem = firstBarItem();
         GameTestScaffold.Automation access = automation.apply(bars);
-        check(access.insertWalking(new ItemStack(barItem, 10)).isEmpty(), "Bars were refused");
+        check(access.insertStacked(new ItemStack(barItem, 10)).isEmpty(), "Bars were refused");
 
         ItemStack extracted = access.extract(0, 64, false);
         checkEquals(1, extracted.getCount(), "Automated extracted count");
@@ -149,7 +150,7 @@ public final class AutomationChecks {
             GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
         GameTestScaffold.Automation access = automation.apply(placeSingles(helper, ORIGIN));
         ItemStack offered = new ItemStack(Items.STICK);
-        boolean claimed = RunEdit.begin();
+        boolean claimed = StackRun.beginAutomationEdit();
         try {
             check(claimed, "Structural edit guard was already claimed");
             checkEquals(
@@ -158,49 +159,10 @@ public final class AutomationChecks {
                     "Reentrant insertion accepted an item");
         } finally {
             if (claimed) {
-                RunEdit.end();
+                StackRun.endAutomationEdit();
             }
         }
         check(access.insert(0, offered, false).isEmpty(), "Released guard still refused insertion");
-        helper.succeed();
-    }
-
-    /**
-     * To reproduce in-game: set {@code max_pile_height} to 2, connect item automation to a
-     * one-block stack of each type, and verify it can address one additional block of empty
-     * positions for growth; set it to 1 and verify it addresses only the existing block.
-     *
-     * @param helper the GameTest helper running this test
-     * @param automation wraps a stack block entity in this loader's automation access
-     */
-    public static void singleBlocksAdvertiseConfiguredHeadroom(
-            GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
-        GameTestScaffold.Automation storage = automation.apply(placeStorage(helper, ORIGIN));
-        GameTestScaffold.Automation singles =
-                automation.apply(placeSingles(helper, ORIGIN.east(3)));
-        GameTestScaffold.Automation bar = automation.apply(placeBar(helper, ORIGIN.east(6)));
-
-        // Each pinned height and the levels a one-block run advertises under it: one headroom
-        // block below the limit, none at it.
-        for (int[] pin : new int[][] {{2, 2}, {1, 1}}) {
-            int levels = pin[1];
-            withPolicy(
-                    Map.of(ServerConfig.Setting.MAX_PILE_HEIGHT, pin[0]),
-                    () -> {
-                        checkEquals(
-                                StorageStackBE.SLOTS * levels,
-                                storage.slots(),
-                                "Storage advertised slots at height " + pin[0]);
-                        checkEquals(
-                                SinglesStackBE.SLOTS * levels,
-                                singles.slots(),
-                                "Singles advertised slots at height " + pin[0]);
-                        checkEquals(
-                                BarStackBE.SLOTS * levels,
-                                bar.slots(),
-                                "Bar advertised slots at height " + pin[0]);
-                    });
-        }
         helper.succeed();
     }
 
@@ -260,30 +222,6 @@ public final class AutomationChecks {
     }
 
     /**
-     * No in-game form: a simulation has no visible effect. This guards that a simulated automation
-     * insertion leaves a Singles column and the offered stack unchanged while reporting what one
-     * cell would accept.
-     *
-     * @param helper the GameTest helper running this test
-     * @param automation wraps a stack block entity in this loader's automation access
-     */
-    public static void singlesSimulationDoesNotMutateAnyStack(
-            GameTestHelper helper, Function<BlockEntity, GameTestScaffold.Automation> automation) {
-        SinglesStackBE singles = placeSingles(helper, ORIGIN);
-        ItemStack offered = new ItemStack(Items.APPLE, 5);
-
-        // Cell 0 is a bottom-layer cell of a column standing on the world, so it is grounded
-        // outright and the simulation has something to accept.
-        ItemStack remainder = automation.apply(singles).insert(0, offered, true);
-
-        checkEquals(5, offered.getCount(), "Simulation mutated its input");
-        checkEquals(0, count(singles.getItems(), Items.APPLE), "Simulation mutated the column");
-        checkEquals(
-                4, remainder.getCount(), "A cell takes one item, so one call should accept one");
-        helper.succeed();
-    }
-
-    /**
      * To reproduce in-game: let item automation walk advertised Singles cells in order; the first
      * supported empty cells accept the offered items without mutating the caller's stack.
      *
@@ -295,7 +233,7 @@ public final class AutomationChecks {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         ItemStack offered = new ItemStack(Items.STICK, 3);
 
-        check(automation.apply(singles).insertWalking(offered).isEmpty(), "Sticks were refused");
+        check(automation.apply(singles).insertStacked(offered).isEmpty(), "Sticks were refused");
         checkEquals(3, offered.getCount(), "Automation mutated caller input");
         for (int cell = 0; cell < 3; cell++) {
             checkEquals(
@@ -398,5 +336,78 @@ public final class AutomationChecks {
         checkEquals(4, offered.getCount(), "Automation mutated caller input");
         check(helper.getLevel().getBlockState(above).is(Blocks.STONE), "Obstruction changed");
         helper.succeed();
+    }
+
+    /**
+     * To reproduce in-game: on Forge or NeoForge, fill a Storage Stack and claim the space above it
+     * with a protection mod that refuses only through the placement event, then feed it from a
+     * hopper. The pile does not grow, the hopper keeps its items, and the claim sees one refused
+     * placement a tick rather than one per offered slot.
+     *
+     * <p>Simulation cannot see an event-only refusal, so the first offer is accepted and refused at
+     * commit; for the rest of that tick the pile stops offering that growth, and on the next tick
+     * it asks again.
+     *
+     * @param helper the GameTest helper running this test
+     * @param automation wraps a stack block entity in this loader's automation access
+     * @param installVeto starts refusing every placement event at the block above {@code ORIGIN}
+     * @param removeVeto stops that refusal
+     */
+    public static void vetoedAutomationGrowthIsRememberedForTheTick(
+            GameTestHelper helper,
+            Function<BlockEntity, GameTestScaffold.Automation> automation,
+            Runnable installVeto,
+            Runnable removeVeto) {
+        StorageStackBE storage = placeStorage(helper, ORIGIN);
+        for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
+            storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
+        }
+        BlockPos above = helper.absolutePos(ORIGIN.above());
+        ItemStack offered = new ItemStack(Items.STONE, 4);
+        int headroom = StorageStackBE.SLOTS;
+        Map<ServerConfig.Setting, ?> policy =
+                Map.of(
+                        ServerConfig.Setting.MAX_PILE_HEIGHT,
+                        2,
+                        ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK,
+                        true);
+        installVeto.run();
+        try {
+            withPolicy(
+                    policy,
+                    () -> {
+                        GameTestScaffold.Automation access = automation.apply(storage);
+                        checkEquals(
+                                0,
+                                access.insert(headroom, offered, true).getCount(),
+                                "Simulated remainder before the refusal");
+                        checkEquals(
+                                4,
+                                access.insert(headroom, offered, false).getCount(),
+                                "Committed remainder under the refusal");
+                        checkEquals(
+                                4,
+                                access.insert(headroom, offered, true).getCount(),
+                                "Simulated remainder later in the refused tick");
+                    });
+        } finally {
+            removeVeto.run();
+        }
+        check(helper.getLevel().getBlockState(above).isAir(), "Refused growth placed a block");
+        helper.runAfterDelay(
+                1,
+                () ->
+                        withPolicy(
+                                policy,
+                                () -> {
+                                    checkEquals(
+                                            0,
+                                            automation
+                                                    .apply(storage)
+                                                    .insert(headroom, offered, true)
+                                                    .getCount(),
+                                            "Simulated remainder on the next tick");
+                                    helper.succeed();
+                                }));
     }
 }

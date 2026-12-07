@@ -150,25 +150,25 @@ public final class InteractionGameTests implements FabricGameTest {
     }
 
     /**
-     * See {@link InteractionChecks#permanenceRequiresEmptyHandAndHonorsProtection}.
+     * See {@link InteractionChecks#permanenceRequiresAnEmptyHand}.
      *
      * @param helper the GameTest helper running this test
      */
     @GameTest(template = TEMPLATE)
-    public void permanenceRequiresEmptyHandAndHonorsProtection(GameTestHelper helper) {
-        InteractionChecks.permanenceRequiresEmptyHandAndHonorsProtection(
+    public void permanenceRequiresAnEmptyHand(GameTestHelper helper) {
+        InteractionChecks.permanenceRequiresAnEmptyHand(
                 helper, FabricGameTestSupport.playerFactory(helper));
     }
 
     /**
-     * See {@link InteractionChecks#rotationSoundThrottleSuppressesSameTickAndClears}.
+     * See {@link InteractionChecks#logoutResetsGestureStateAndSoundPacing}.
      *
      * @param helper the GameTest helper running this test
      */
     @GameTest(template = TEMPLATE, timeoutTicks = 20)
-    public void rotationSoundThrottleSuppressesSameTickAndClears(GameTestHelper helper) {
-        InteractionChecks.rotationSoundThrottleSuppressesSameTickAndClears(
-                helper, FabricGameTestSupport.playerFactory(helper));
+    public void logoutResetsGestureStateAndSoundPacing(GameTestHelper helper) {
+        InteractionChecks.logoutResetsGestureStateAndSoundPacing(
+                helper, FabricGameTestSupport.playerFactory(helper), FabricGameTestSupport::logout);
     }
 
     /**

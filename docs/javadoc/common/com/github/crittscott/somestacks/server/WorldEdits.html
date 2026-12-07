@@ -240,14 +240,14 @@ loadScripts(document, 'script');</script>
 <h3>mayUseAdjacent</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">mayUseAdjacent</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
-<div class="block">Consults destination protection without allowing the consultation to execute gestures.</div>
+<div class="block">Consults destination protection without allowing the consultation to execute gestures. Its
+ one caller is a gesture, which never runs during a consultation, so it is never reentered.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>player</code> - the player whose click would edit the destination</dd>
 <dd><code>pos</code> - the destination stack's position</dd>
 <dt>Returns:</dt>
-<dd>true when vanilla and the loader's protection let the player use the destination;
-     false during another consultation</dd>
+<dd>true when vanilla and the loader's protection let the player use the destination</dd>
 </dl>
 </section>
 </li>
@@ -348,7 +348,12 @@ loadScripts(document, 'script');</script>
  net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Removes a stack block on behalf of a player or automation, preserving that identity through
- vanilla protection, loader-native removal events, and the emitted game event.</div>
+ vanilla protection, loader-native removal events, and the emitted game event.
+
+ <p>Vanilla's game-mode break restriction (<code>Player.blockActionRestricted(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.GameType)</code>) applies
+ as it does to breaking by hand, so an Adventure mode player whose main-hand item may not
+ break the block leaves an emptied stack standing; this is the removal counterpart of the
+ item-placement check <a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)"><code>mayPlace(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.core.Direction)</code></a> applies. Automation acts in Survival mode.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>source</code> - the removing player, or null for the level's automation identity</dd>

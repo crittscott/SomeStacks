@@ -13,7 +13,6 @@ import com.github.crittscott.somestacks.client.ClientServerSettings;
 import com.github.crittscott.somestacks.network.ConfigSyncPkt;
 import com.github.crittscott.somestacks.network.GestureStatePkt;
 import com.github.crittscott.somestacks.util.BlockType;
-import com.github.crittscott.somestacks.util.StackGesture;
 import com.github.crittscott.somestacks.util.StackMode;
 
 import net.minecraft.core.BlockPos;
@@ -35,8 +34,8 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 
 /**
- * Client decision and state checks with explicit hit classification, runnable without a client
- * singleton.
+ * Checks of the click decisions and state sync in {@link ClientGestures}, runnable without a client
+ * singleton: air clicks state whether the crosshair is on a block instead of reading it.
  */
 public final class ClientGestureChecks {
     private ClientGestureChecks() {}
@@ -50,10 +49,11 @@ public final class ClientGestureChecks {
             boolean consumed) {}
 
     /**
-     * Only main-hand clicks that name a gesture are consumed. To reproduce in-game: try plain
-     * extraction, modified deposit, Shift torch rotation, and empty-hand permanence on each stack
-     * type, then repeat with an off-hand item and on an ordinary block. Unclaimed clicks retain
-     * ordinary use. Toggle Permanent reserves modified clicks against deposit and placement.
+     * Only main-hand clicks that name a gesture are consumed, and every block click first sends its
+     * mode and modifier state. To reproduce in-game: try plain extraction, modified deposit, Shift
+     * torch rotation, and empty-hand permanence on each stack type, then repeat with an off-hand
+     * item and on an ordinary block. Unclaimed clicks retain ordinary use. Toggle Permanent
+     * reserves modified clicks against deposit and placement.
      *
      * @param helper the GameTest helper running this test
      * @param playerFactory makes this loader's fake player holding the given stack in its main hand
@@ -113,31 +113,29 @@ public final class ClientGestureChecks {
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         ItemStack originalOffhand = player.getOffhandItem().copy();
         boolean originalShift = player.isShiftKeyDown();
-        try {
+        try (GestureStateScope scope = new GestureStateScope()) {
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.DIRT));
             for (Click click : cases) {
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(click.held()));
                 player.setShiftKeyDown(click.shift());
+                selectMode(click.mode());
                 for (InteractionHand hand : InteractionHand.values()) {
-                    StackGesture gesture =
-                            StackGesture.classify(
-                                    BlockType.of(
-                                            helper.getLevel()
-                                                    .getBlockState(targets[click.target()])
-                                                    .getBlock()),
-                                    click.mode(),
-                                    click.modifier(),
-                                    click.shift(),
-                                    player.getMainHandItem(),
-                                    true,
-                                    hand);
+                    boolean claimed =
+                            ClientGestures.blockClick(
+                                    player,
+                                    helper.getLevel(),
+                                    hand,
+                                    targets[click.target()],
+                                    click.modifier());
                     boolean expected = hand == InteractionHand.MAIN_HAND && click.consumed();
+                    checkEquals(expected, claimed, "Cancellation for " + click + " / " + hand);
                     checkEquals(
-                            expected,
-                            gesture.consumesLocalUse(player.getMainHandItem()),
-                            "Cancellation for " + click + " / " + hand);
+                            new GestureStatePkt(click.mode(), click.modifier()),
+                            scope.sent.get(scope.sent.size() - 1),
+                            "State synced for " + click + " / " + hand);
                 }
             }
+            selectMode(StackMode.STORAGE_STACK);
             // Both clicked and adjacent destinations consume the same client gesture.
             placeSingles(helper, ORIGIN.north());
             player.setShiftKeyDown(false);
@@ -162,6 +160,8 @@ public final class ClientGestureChecks {
      * @param helper the GameTest helper running this test
      * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
+    // The scope supplies the sender and restores gesture state on close; the body never reads it.
+    @SuppressWarnings("try")
     public static void topFaceModifiedClicksAreConsumed(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
         var storage = placeStorage(helper, ORIGIN);
@@ -169,8 +169,9 @@ public final class ClientGestureChecks {
         var bars = placeBar(helper, ORIGIN.east(6));
         ServerPlayer player = playerFactory.apply(new ItemStack(Items.APPLE));
         boolean originalShift = player.isShiftKeyDown();
-        try {
+        try (GestureStateScope scope = new GestureStateScope()) {
             player.setShiftKeyDown(false);
+            selectMode(StackMode.STORAGE_STACK);
             for (var be : List.of(storage, singles, bars)) {
                 // Identity picks the bars fixture entity out of the three being walked.
                 @SuppressWarnings("ReferenceEquality")
@@ -191,17 +192,9 @@ public final class ClientGestureChecks {
     }
 
     private static void assertConsumed(ServerPlayer player, BlockPos pos) {
-        StackGesture gesture =
-                StackGesture.classify(
-                        BlockType.of(player.level().getBlockState(pos).getBlock()),
-                        StackMode.STORAGE_STACK,
-                        true,
-                        player.isShiftKeyDown(),
-                        player.getMainHandItem(),
-                        true,
-                        InteractionHand.MAIN_HAND);
         check(
-                gesture.consumesLocalUse(player.getMainHandItem()),
+                ClientGestures.blockClick(
+                        player, player.level(), InteractionHand.MAIN_HAND, pos, true),
                 "Modified click at " + pos + " was not consumed");
     }
 
@@ -216,8 +209,6 @@ public final class ClientGestureChecks {
      * @param helper the GameTest helper running this test
      * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
-    // The scope only restores gesture state and settings on close; the body never reads it.
-    @SuppressWarnings("try")
     public static void airRulesAndDisabledModeCycling(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
@@ -234,25 +225,19 @@ public final class ClientGestureChecks {
                     for (boolean modifier : new boolean[] {false, true}) {
                         for (InteractionHand hand : InteractionHand.values()) {
                             var before = ClientGestures.currentMode();
-                            var gesture =
-                                    hittingBlock
-                                            ? StackGesture.NONE
-                                            : ClientGestures.processClick(
-                                                    player, hand, null, false, modifier);
-                            boolean claimed =
+                            boolean consumed =
+                                    ClientGestures.airClick(player, hand, modifier, hittingBlock);
+                            boolean cycles =
                                     hand == InteractionHand.MAIN_HAND && modifier && !hittingBlock;
+                            checkEquals(cycles && occupied, consumed, "Air cancellation");
                             checkEquals(
-                                    claimed ? StackGesture.CYCLE_MODE : StackGesture.NONE,
-                                    gesture,
-                                    "Air intent");
-                            checkEquals(
-                                    claimed && occupied,
-                                    gesture.consumesLocalUse(player.getMainHandItem()),
-                                    "Air cancellation");
-                            checkEquals(
-                                    claimed,
+                                    cycles,
                                     before != ClientGestures.currentMode(),
                                     "Air mode change");
+                            checkEquals(
+                                    new GestureStatePkt(ClientGestures.currentMode(), modifier),
+                                    scope.sent.get(scope.sent.size() - 1),
+                                    "Air state sync");
                         }
                     }
                 }
@@ -302,10 +287,15 @@ public final class ClientGestureChecks {
     }
 
     /**
-     * Only changed mode/modifier state is sent; reconnect reset forces the next state packet. To
-     * reproduce in-game: cycle mode and use modified/unmodified gestures, reconnect, and use the
-     * same mode again. The server interprets the first new click correctly. Packet suppression
-     * itself requires observing the sender, as this test does.
+     * Only changed mode/modifier state is sent, and a reconnect makes the next click send it again.
+     * To reproduce in-game: with the Stack Modifier at open air, select Singles Stack; holding an
+     * item and the modifier, click the top of an ordinary block, and a Singles Stack is placed.
+     * Disconnect, rejoin the server, and without cycling repeat that click: a Singles Stack is
+     * placed again, not a Storage Stack. Release the modifier and plain-click the new stack with an
+     * empty hand: the item comes out into the hand.
+     *
+     * <p>That unchanged state is not resent is visible only to the packet sender, which this test
+     * observes.
      *
      * @param helper the GameTest helper running this test
      */

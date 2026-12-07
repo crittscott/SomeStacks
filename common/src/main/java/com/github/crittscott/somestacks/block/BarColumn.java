@@ -1,7 +1,6 @@
 package com.github.crittscott.somestacks.block;
 
 import com.github.crittscott.somestacks.CommonRegistry;
-import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BarCubeIdx;
 import com.github.crittscott.somestacks.util.BlockType;
 
@@ -49,18 +48,15 @@ public final class BarColumn extends StackRun<BarStackBE> {
 
     /**
      * Resolves the column containing {@code pos}, or {@code null} when that position holds no Bar
-     * Stack. Client-side levels never resolve a column: its bounds come from the server config.
+     * Stack or the level is not a server level, where no run resolves.
      *
-     * @param level the level to look in; anything other than a server level yields {@code null}
+     * @param level the level to look in
      * @param pos the position of a block in the column
      * @return the column containing {@code pos}, or {@code null} on the client or when no Bar Stack
      *     is at {@code pos}
      */
     @Nullable
     public static BarColumn at(Level level, BlockPos pos) {
-        if (!(level instanceof ServerLevel)) {
-            return null;
-        }
         if (!(level.getBlockEntity(pos) instanceof BarStackBE be)) {
             return null;
         }
@@ -115,99 +111,30 @@ public final class BarColumn extends StackRun<BarStackBE> {
     // Insertion
 
     /**
-     * Places one bar at {@code flatSlot}, growing the column when that position lies in the block
-     * above it.
-     *
-     * <p>Answering for the position it was given rather than for the column is what makes the
-     * handler's slot range mean something: a caller that walks the range and sums what each
-     * position accepts gets the column's real capacity; reporting whole-column capacity at every
-     * position would multiply it.
-     *
-     * <p>A caller walking the range in ascending order still fills the column, because each
-     * placement stands before the next position is offered: a filled layer supports the layer above
-     * it by the time the walk arrives there.
-     *
-     * @param simulate when true, nothing is placed
-     * @return how many bars were, or would be, taken from {@code stack}
+     * A position is supported when it overlaps an occupied bar in the layer beneath it, which for a
+     * bottom layer means the top layer of the Bar Stack below, and for the bottom block of all
+     * means the world.
      */
     @Override
-    public int insertAt(int flatSlot, ItemStack stack, boolean simulate) {
-        int accepted = acceptsAt(flatSlot, stack, this::getSlot);
-        if (simulate || accepted == 0) {
-            return accepted;
-        }
-        if (flatSlot >= totalSlots() && !grow(flatSlot % BarStackBE.SLOTS)) {
-            return 0;
-        }
-
-        return handlerOf(flatSlot)
-                        .insertItem(flatSlot % BarStackBE.SLOTS, stack.copyWithCount(1))
-                        .isEmpty()
-                ? 1
-                : 0;
-    }
-
-    /**
-     * Whether {@code flatSlot} could take a bar when the column holds what {@code contents}
-     * reports: the position must be empty and overlap an occupied bar in the layer beneath it,
-     * which for a bottom layer means the top layer of the Bar Stack below, and for the bottom block
-     * of all means the world.
-     *
-     * <p>A position in the block above the column is checked against the side-effect-free checks in
-     * {@link #canGrow(VoxelShape)}. A simulation therefore cannot promise a position the commit
-     * would refuse.
-     */
-    @Override
-    public int acceptsAt(int flatSlot, ItemStack stack, IntFunction<ItemStack> contents) {
-        if (!BarStackBE.isValidBarItem(stack)) {
-            return 0;
-        }
-        if (flatSlot < 0 || flatSlot >= advertisedSlots() || !contents.apply(flatSlot).isEmpty()) {
-            return 0;
-        }
-        int blockIndex = flatSlot / BarStackBE.SLOTS;
-        int slot = flatSlot % BarStackBE.SLOTS;
+    protected boolean isSupported(int blockIndex, int slot, IntFunction<ItemStack> contents) {
         int blockStart = blockIndex * BarStackBE.SLOTS;
-        boolean supported =
-                BarCubeIdx.isSupported(
-                        slot,
-                        local -> !contents.apply(blockStart + local).isEmpty(),
-                        blockIndex == 0
-                                ? null
-                                : seam ->
-                                        !contents.apply(
-                                                        blockStart
-                                                                - BarStackBE.SLOTS
-                                                                + BarCubeIdx.TOP_LAYER_START
-                                                                + seam)
-                                                .isEmpty());
-        return supported && (blockIndex < blocks.size() || canGrow(BarCubeIdx.shapeFor(slot)))
-                ? 1
-                : 0;
+        return BarCubeIdx.isSupported(
+                slot,
+                local -> !contents.apply(blockStart + local).isEmpty(),
+                blockIndex == 0
+                        ? null
+                        : seam ->
+                                !contents.apply(
+                                                blockStart
+                                                        - BarStackBE.SLOTS
+                                                        + BarCubeIdx.TOP_LAYER_START
+                                                        + seam)
+                                        .isEmpty());
     }
 
-    /**
-     * Whether growth is permitted and the space above the column could take a block: height,
-     * enablement, build height, replaceability, and every protection check available without side
-     * effects. Simulating and committing share this predicate, so a simulated insertion cannot
-     * promise a block the insertion itself would refuse. Growth carries no player, so protection is
-     * checked against the level's automation actor, which is never exempt from spawn protection.
-     */
-    private boolean canGrow(VoxelShape finalCollision) {
-        return canGrowBlock(null)
-                && WorldEdits.isUnobstructed(level, topPos().above(), finalCollision);
-    }
-
-    /**
-     * Adds one block on top, attributing the automated placement to the level's automation actor.
-     */
-    private boolean grow(int slot) {
-        VoxelShape finalCollision = BarCubeIdx.shapeFor(slot);
-        if (!canGrow(finalCollision)) {
-            return false;
-        }
-
-        return growBlock(null, finalCollision, BarStackBE.class) != null;
+    @Override
+    protected VoxelShape freshCellShape(int slot) {
+        return BarCubeIdx.shapeFor(slot);
     }
 
     // Extraction
@@ -245,12 +172,12 @@ public final class BarColumn extends StackRun<BarStackBE> {
             be.beginBatch();
         }
         try {
-            handlerOf(flatSlot).extractItem(flatSlot % BarStackBE.SLOTS, 1);
+            handlerOf(flatSlot).extractItem(localSlot(flatSlot), 1);
 
             int top = topmostOccupied();
             if (top > flatSlot) {
-                ItemStack moved = handlerOf(top).extractItem(top % BarStackBE.SLOTS, 1);
-                blockOf(flatSlot).relocateInto(flatSlot % BarStackBE.SLOTS, moved);
+                ItemStack moved = handlerOf(top).extractItem(localSlot(top), 1);
+                handlerOf(flatSlot).setStackInSlot(localSlot(flatSlot), moved);
             }
         } finally {
             for (BarStackBE be : blocks) {

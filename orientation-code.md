@@ -10,7 +10,7 @@ See `orientation-player.md` and `orientation-build.md`.
 
 Java 21; Minecraft 1.21.1 on Fabric, Forge 52, and NeoForge 21.1; package `com.github.crittscott.somestacks`, id `somestacks`.
 
-`common` folds into each loader JAR. Forge/NeoForge outer classes use loader prefixes; platform services sit beside entrypoints. `PlatformServices.Backend` supplies paths, versions, networking and edit authority; loaders own gesture/automation adapters. `CommonRegistry` supplies identifiers/lookups.
+`common` folds into each loader JAR. Entry points are `SomeStacks<Loader>`; matching loader classes `<Loader><Job>`. `PlatformServices.Backend` supplies paths, versions, networking and edit authority; loaders own gesture/automation adapters. `CommonRegistry` supplies identifiers/lookups.
 
 Three blocks; no block items, menus, or recipes:
 
@@ -45,13 +45,13 @@ Three blocks; no block items, menus, or recipes:
 | Concern | Forge | NeoForge | Fabric |
 | --- | --- | --- | --- |
 | Metadata | `META-INF/mods.toml` | `META-INF/neoforge.mods.toml` | `fabric.mod.json`, mixin config |
-| Entrypoint | `SomeStacksForge` | `SomeStacksNeoForge` | `SomeStacksFabric` plus client entrypoint |
-| Networking | versioned `SimpleChannel` | versioned payload registrar | payload registry plus a configuration-phase `ProtocolPkt` version marker |
+| Entrypoint | `SomeStacksForge` | `SomeStacksNeoForge` | `SomeStacksFabric`, client `FabricClientSetup` |
+| Networking | versioned `SimpleChannel` | versioned payload registrar | payload registry, configuration-phase `ProtocolPkt` marker |
 | Gestures | interaction/input events | interaction/input events | callbacks plus air-click mixin |
-| Automation | generic whole-run `IItemHandler` | generic whole-run `IItemHandler` | generic Transfer API `Storage<ItemVariant>` |
-| Edit protection | vanilla plus place/break events | vanilla plus place/break events, FTB Chunks placement | vanilla, bundled Common Protection API destination queries, FTB Chunks placement, break callbacks |
+| Automation | whole-run `IItemHandler` via `AttachCapabilitiesEvent` | whole-run `IItemHandler` | Transfer API `Storage<ItemVariant>` |
+| Edit protection | vanilla, place/break events | vanilla, place/break events, FTB Chunks | vanilla, Common Protection API, FTB Chunks, break callbacks |
 
-Forge uses the Forge 52 event bus and `AttachCapabilitiesEvent<BlockEntity>`.
+`*ClientSetup`: renderers, key, reload listeners; `*ClientEvents`: gestures, client commands, join/leave/stop to `SomeStacksClient`; `*ClientNetworking`: gesture sender, policy receive, Fabric handshake.
 
 ## Runtime and movement model
 
@@ -73,23 +73,23 @@ Persistence uses block-entity NBT with a `HolderLookup.Provider` and registry-aw
 
 Storage accepts ordinary nonempty items; Bar accepts the reloadable `somestacks:ingots` item tag; Singles accepts allowed non-Bar items. `disable_mods` applies to gestures and automation, while `disable_items` applies only to player deposits; galleries skip both. Internal settlement, gravity, and backfill never reapply admission rules.
 
-Loader-native views adapt `StackRunItemAccess` and span the run plus one headroom block while growth is allowed. Storage holds min(64, item limit); Singles and Bar hold one item. Forge/NeoForge use native `RunItemHandler` wrappers over common `RunItemHandlerBase`; Fabric keeps one transaction adapter per block entity in an unsaved attachment. Fabric run views share the bottom block's ledger, judge support before growth against staged contents via `acceptsAt`, share one automation growth-permission query per bulk insertion, and on outer commit apply removals, then additions in ascending slot order. A staged Singles/Bar extraction blocks insertion and needs no other pending change. `RunEdit` refuses reentrant automation mutations.
+Loader-native views adapt `StackRunItemAccess` and span the run plus one headroom block while growth is allowed. Storage holds min(64, item limit); Singles/Bar hold one. Forge/NeoForge wrap common `RunItemHandlerBase` in native `RunItemHandler`; Fabric keeps one transaction adapter per block entity in an unsaved attachment. Fabric run views share the bottom block's ledger, judge support against staged contents via `acceptsAt`, share one growth-permission query per bulk insertion, and on outer commit apply removals, then additions in ascending slot order. A staged Singles/Bar extraction blocks insertion and needs no other pending change. `StackRun` refuses reentrant automation edits and keeps a refused automation growth for the tick.
 
 `WorldEdits.mayPlace` is the one placement and growth gate (build height, replaceability, the actor's `mayUseItemAt`, border, spawn, loader authority); `placeChecked` adds obstruction. Automated edits use the `[SomeStacks]` identity. Player-caused cleanup retains the player; automated or mixed Storage settlement uses automation. Fabric and Forge cache a packet-dropping `SyntheticPlayer` per dimension; NeoForge uses its fake-player factory; actors clear on server stop. Forge/NeoForge fire native place events against snapshots and restore denied state. Removal fires native break events. Fabric queries the bundled Common Protection API for placement, neighbor use, and removal; Fabric and NeoForge also query FTB Chunks placement. Removal applies vanilla game-mode restrictions first. Placement completion (`setPlacedBy`, `BLOCK_PLACE`) lives in `WorldEdits`. Outer edits emit `BLOCK_PLACE`/`BLOCK_DESTROY`; player content and rotation edits emit `BLOCK_CHANGE` while the stack survives.
 
 ## Player interaction and networking
 
-`StackGesture` classifies main-hand intent for client and server: permanence, block rotation, item rotation, deposit/placement, then extraction; cell and destination selection are server-only. Loader callbacks supply hit classification. Forge/NeoForge handle block clicks at `LOWEST`, receiving canceled clicks to sync state; cancellation and Fabric `SUCCESS` keep vanilla use packets. A payload sends mode (stable id) and modifier when changed; published policy moves a disabled mode on.
+`StackGesture` classifies main-hand intent for both sides: permanence, block rotation, item rotation, deposit/placement, then extraction; the server picks cells and destinations. Loader hooks call `ClientGestures.airClick`/`blockClick`. Forge/NeoForge take block clicks at `LOWEST` with canceled ones; Fabric syncs in an early phase. Claims (cancel, Fabric `SUCCESS`) keep use packets. A payload sends mode (stable id) and modifier when changed; published policy moves a disabled mode on.
 
-The only play-phase server-to-client payload is one bounded `ConfigSyncPkt` snapshot (protocol 6; 256 unique namespaces of up to 256 characters per list), sent only when the normalized snapshot changes. `ClientServerSettings` publishes it immutably; `SomeStacksClient` owns join/disconnect/stopping. `/ss item` and `/ss write` act locally.
+The only play-phase server-to-client payload is one bounded `ConfigSyncPkt` snapshot (protocol 6; 256 unique namespaces of up to 256 characters per list), sent only when the normalized snapshot changes. `ClientServerSettings` publishes it immutably. `/ss item` and `/ss write` act locally.
 
-`StackBlock.useItemOn` (returning `ItemInteractionResult`) and `useWithoutItem` handle non-sneaking clicks; loader hooks handle sneaking torch rotation and neighbor actions. `StackInteractions` validates hand, spectator, item, support, enablement, height, obstruction, and authority. Placement resolves replaceable targets through `BlockPlaceContext`; placement plus first deposit is atomic and fires `PLACED_BLOCK`. Unhandled uses pass; plain extraction stays consumed. Rotation reads are pure; edits set native facing, inherited before Storage placement. Cells are selected server-side along a ray through the vanilla hit.
+`StackBlock.useItemOn`/`useWithoutItem` take unsneaking clicks (Forge/NeoForge deny item use); hooks send sneak rotation and neighbors to `handleUnroutedClick`. `StackInteractions` validates hand, spectator, item, support, enablement, height, obstruction, authority, and build permission for rotation and permanence. Placement resolves replaceable targets through `BlockPlaceContext`; placement plus first deposit is atomic and fires `PLACED_BLOCK`. Unhandled uses pass; plain extraction stays consumed. Rotation reads are pure; edits set native facing, inherited before Storage placement. Cells are selected server-side along a ray through the vanilla hit.
 
 Neighbor deposits consult Forge/NeoForge right-click events or Fabric's bundled Common Protection API, guarded against recursion. Brigadier handles commands; Fabric forwards unclaimed client `ss` forms.
 
 ## Configuration and presentation
 
-`ServerConfig` publishes immutable policy. Forge/NeoForge use native SERVER configs (`ForgeConfigSpec`/`ModConfigSpec`); TOML overrides live in `<world>/serverconfig/`; specs and `TomlPolicyFile` (Fabric) build from `ServerConfig.Setting`. `/ss deny` and `/ss gen` save through the backend. `/ss reload` and native config events share one server-thread refresh that resyncs only changed client settings and resends command trees on gallery access changes. Bar/Singles classification uses the `somestacks:ingots` tag.
+`ServerConfig` publishes immutable policy. Forge/NeoForge use native SERVER configs; TOML overrides live in `<world>/serverconfig/`; specs and `TomlPolicyFile` (Fabric) build from `ServerConfig.Setting`. `/ss deny`/`gen` save through the backend. `/ss reload` and native config events share one refresh resyncing only changed client settings, and command trees on gallery access changes; an unreadable file keeps current policy (defaults at start). `SsCommand.selectNamespaces` serves galleries and `/ss write`.
 
 `GridStackBER` renders Storage/Singles through `CubeGrid` and `CubeRenderHelper`; Bar uses resource-defined cuboids and tints, and its contents drop as item entities regardless of block drops. Profile precedence is user, resource pack, then measurement. `ItemCapture` records baked quads, tints, and optional bounds. Each distinct stack prepares its model or 2-D plates once in a bounded LRU cleared on reload, so time-dependent models freeze; a throwing 2-D capture draws `stack_cube_error` until reload. Bar caches cuboids, UVs, and tints on the entity until a content update or resource reload. `/ss write changed` keeps malformed entries and refuses an unreadable file. `measured_cache.json` uses format 3 and is keyed by resource packs and owning-mod versions.
 

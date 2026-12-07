@@ -34,7 +34,7 @@ public final class ForgePlatformServices implements PlatformServices.Backend {
         return ModList.get()
                 .getModContainerById(namespace)
                 .map(container -> container.getModInfo().getVersion().toString())
-                .orElse("unknown");
+                .orElse(PlatformServices.UNKNOWN_VERSION);
     }
 
     @Override

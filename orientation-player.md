@@ -169,9 +169,9 @@ For Bar appearance, resource packs map item ids to textures and tints under `ass
 
 ## Protection and validation
 
-Gestures honor vanilla block-use, loader results, build limits, obstruction, border, and spawn. For neighbor deposits, Forge/NeoForge consult destination interaction protection; Fabric consults the bundled Common Protection API for neighbor deposits, placement, growth, and removal. Fabric and NeoForge also check FTB Chunks placement. Removal also honors vanilla game-mode restrictions. Automation uses `[SomeStacks]`; player cleanup retains the player, mixed Storage cleanup uses automation. All loaders fire native break hooks. Surviving edits emit sculk-detectable change; removing the final Single/Bar emits only destruction there.
+Gestures honor vanilla block-use, loader results, build limits, obstruction, border, and spawn. For neighbor deposits, Forge/NeoForge consult destination interaction protection; Fabric consults the bundled Common Protection API for neighbor deposits, placement, growth, and removal. Fabric and NeoForge also check FTB Chunks placement. Adventure players cannot rotate, toggle permanence, or remove empty blocks. Automation uses `[SomeStacks]`; player cleanup retains the player, mixed Storage cleanup uses automation. All loaders fire native break hooks. Surviving edits emit sculk-detectable change; removing the final Single/Bar emits only destruction there.
 
-Gestures use vanilla block-use hits. The server validates the hand, spectator/protection state, item, target, support, enablement, height and obstruction, and recomputes cells along the hit ray.
+Gestures use vanilla block-use hits. The server checks hand, spectator/protection, item, target, support, enablement, height, and obstruction, and picks cells on the ray.
 
 ## Saved worlds
 

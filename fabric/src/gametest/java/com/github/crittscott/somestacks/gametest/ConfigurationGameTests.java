@@ -3,15 +3,27 @@ package com.github.crittscott.somestacks.gametest;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.check;
 
 import com.github.crittscott.somestacks.ServerConfig;
+import com.github.crittscott.somestacks.SomeStacksCommon;
+import com.github.crittscott.somestacks.network.ProtocolPkt;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 
-/** Fabric TOML server-config checks plus delegates for loader-neutral configuration checks. */
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Fabric TOML server-config and protocol-refusal checks plus delegates for loader-neutral
+ * configuration checks.
+ */
 public final class ConfigurationGameTests implements FabricGameTest {
     private static final String TEMPLATE = FabricGameTestSupport.TEMPLATE;
 
@@ -29,6 +41,16 @@ public final class ConfigurationGameTests implements FabricGameTest {
     @GameTest(template = TEMPLATE)
     public void commandHelpAndNamespaceLimits(GameTestHelper helper) {
         PolicyParityChecks.commandHelpAndNamespaceLimits(helper);
+    }
+
+    /**
+     * See {@link PolicyParityChecks#unreadablePolicyReloadKeepsActivePolicy}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = TEMPLATE)
+    public void unreadablePolicyReloadKeepsActivePolicy(GameTestHelper helper) {
+        PolicyParityChecks.unreadablePolicyReloadKeepsActivePolicy(helper);
     }
 
     /**
@@ -72,7 +94,7 @@ public final class ConfigurationGameTests implements FabricGameTest {
                             > 0,
                     "Operator deny command failed");
             check(
-                    backend.reload().disableItems().contains("minecraft:diamond"),
+                    backend.reload().orElseThrow().disableItems().contains("minecraft:diamond"),
                     "Deny command was not saved to the active TOML");
         } catch (CommandSyntaxException e) {
             throw new GameTestAssertException("Could not run or read the deny command: " + e);
@@ -136,5 +158,49 @@ public final class ConfigurationGameTests implements FabricGameTest {
     @GameTest(template = TEMPLATE)
     public void tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper helper) {
         TomlPolicyChecks.tomlPolicyParsesRoundTripsAndMigrates(helper);
+    }
+
+    /**
+     * To reproduce in-game: on a Fabric server running this build, join from a Fabric client
+     * without Some Stacks, then from one whose Some Stacks uses another network protocol. The first
+     * is told the mod is required on both sides; the second is told the server's protocol and to
+     * update Some Stacks. From a client of this build, join a Fabric server whose Some Stacks uses
+     * another protocol; the message names that server's protocol. The fixture checks the message
+     * each side builds from the channels its peer declared; the configuration-phase exchange itself
+     * needs the two-process manual check.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = TEMPLATE)
+    public void protocolRefusalTellsMissingModFromVersionMismatch(GameTestHelper helper) {
+        ResourceLocation unrelated =
+                ResourceLocation.fromNamespaceAndPath("examplemod", "protocol_1");
+        ResourceLocation otherMarker =
+                ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "protocol_999");
+        checkRefusal(
+                ProtocolPkt.refusal(Set.of(unrelated), false),
+                ProtocolPkt.MISSING_MOD_KEY,
+                List.of());
+        checkRefusal(
+                ProtocolPkt.refusal(Set.of(unrelated), true),
+                ProtocolPkt.MISSING_MOD_KEY,
+                List.of());
+        checkRefusal(
+                ProtocolPkt.refusal(Set.of(unrelated, otherMarker), false),
+                ProtocolPkt.VERSION_MISMATCH_KEY,
+                List.of(String.valueOf(SomeStacksCommon.PROTOCOL_VERSION)));
+        checkRefusal(
+                ProtocolPkt.refusal(Set.of(otherMarker), true),
+                ProtocolPkt.VERSION_MISMATCH_KEY,
+                List.of("999"));
+        helper.succeed();
+    }
+
+    private static void checkRefusal(Component message, String key, List<Object> args) {
+        check(
+                message.getContents() instanceof TranslatableContents contents
+                        && contents.getKey().equals(key)
+                        && Arrays.asList(contents.getArgs()).equals(args),
+                "Protocol refusal should use " + key + " with " + args + ", got " + message);
     }
 }

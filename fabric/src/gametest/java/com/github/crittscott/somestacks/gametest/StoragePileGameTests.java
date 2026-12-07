@@ -191,4 +191,14 @@ public final class StoragePileGameTests implements FabricGameTest {
     public void storageDiskMigrationPreservesOverCapContents(GameTestHelper helper) {
         StoragePileChecks.storageDiskMigrationPreservesOverCapContents(helper);
     }
+
+    /**
+     * See {@link StoragePileChecks#comparatorFollowsAContentChange}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE, timeoutTicks = 20)
+    public void comparatorFollowsAContentChange(GameTestHelper helper) {
+        StoragePileChecks.comparatorFollowsAContentChange(helper);
+    }
 }

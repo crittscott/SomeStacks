@@ -95,13 +95,15 @@ loadScripts(document, 'script');</script>
 <dd><code><span id="param-newlySetAside">newlySetAside</span></code> - how many saved entries this load could not read into a slot and set
      aside for the first time</dd>
 <dd><code><span id="param-failedRetries">failedRetries</span></code> - how many previously set-aside entries still could not be read</dd>
+<dd><code><span id="param-setAsideIds">setAsideIds</span></code> - the distinct item ids of every entry set aside after this load, in saved
+     order, with <code>"(no id)"</code> for an entry that names none</dd>
 </dl>
 <dl class="notes">
 <dt>Enclosing class:</dt>
 <dd><code><a href="StackDataMigration.html" title="class in com.github.crittscott.somestacks.block">StackDataMigration</a></code></dd>
 </dl>
 <hr>
-<div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">StackDataMigration.LoadResult</span>(int&nbsp;newlySetAside, int&nbsp;failedRetries)
+<div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">StackDataMigration.LoadResult</span>(int&nbsp;newlySetAside, int&nbsp;failedRetries, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;setAsideIds)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
 <div class="block">Disk recovery counts; failed persisted retries are reported once per location and session.</div>
 </section>
@@ -115,8 +117,9 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(int,int)" class="member-name-link">LoadResult</a><wbr>(int&nbsp;newlySetAside,
- int&nbsp;failedRetries)</code></div>
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(int,int,java.util.List)" class="member-name-link">LoadResult</a><wbr>(int&nbsp;newlySetAside,
+ int&nbsp;failedRetries,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;setAsideIds)</code></div>
 <div class="col-last even-row-color">
 <div class="block">Creates an instance of a <code>LoadResult</code> record class.</div>
 </div>
@@ -154,9 +157,14 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-newlySetAside"><code>newlySetAside</code></a> record component.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setAsideIds()" class="member-name-link">setAsideIds</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-setAsideIds"><code>setAsideIds</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a string representation of this record class.</div>
 </div>
 </div>
@@ -177,15 +185,17 @@ loadScripts(document, 'script');</script>
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(int,int)">
+<section class="detail" id="&lt;init&gt;(int,int,java.util.List)">
 <h3>LoadResult</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">LoadResult</span><wbr><span class="parameters">(int&nbsp;newlySetAside,
- int&nbsp;failedRetries)</span></div>
+ int&nbsp;failedRetries,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;setAsideIds)</span></div>
 <div class="block">Creates an instance of a <code>LoadResult</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>newlySetAside</code> - the value for the <a href="#param-newlySetAside"><code>newlySetAside</code></a> record component</dd>
 <dd><code>failedRetries</code> - the value for the <a href="#param-failedRetries"><code>failedRetries</code></a> record component</dd>
+<dd><code>setAsideIds</code> - the value for the <a href="#param-setAsideIds"><code>setAsideIds</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -227,7 +237,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="equals(java.lang.Object)">
 <h3>equals</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">equals</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</span></div>
-<div class="block">Indicates whether some other object is "equal to" this one. The objects are equal if the other object is of the same class and if all the record components are equal. All components in this record class are compared with '=='.</div>
+<div class="block">Indicates whether some other object is "equal to" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html#equals(java.lang.Object,java.lang.Object)" title="class or interface in java.util" class="external-link"><code>Objects::equals(Object,Object)</code></a>; primitive components are compared with '=='.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html#equals(java.lang.Object)" title="class or interface in java.lang" class="external-link">equals</a></code>&nbsp;in class&nbsp;<code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></code></dd>
@@ -257,6 +267,17 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the value of the <a href="#param-failedRetries"><code>failedRetries</code></a> record component</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="setAsideIds()">
+<h3>setAsideIds</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">setAsideIds</span>()</div>
+<div class="block">Returns the value of the <a href="#param-setAsideIds"><code>setAsideIds</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-setAsideIds"><code>setAsideIds</code></a> record component</dd>
 </dl>
 </section>
 </li>

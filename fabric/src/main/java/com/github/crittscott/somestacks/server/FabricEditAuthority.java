@@ -34,7 +34,7 @@ public final class FabricEditAuthority implements EditAuthority {
     @Override
     public ServerPlayer automationActor(ServerLevel level) {
         return actors.computeIfAbsent(
-                level.dimension(), key -> new SyntheticPlayer(level, AutomationActor.PROFILE));
+                level.dimension(), key -> new SyntheticPlayer(level, AUTOMATION_PROFILE));
     }
 
     /** Releases actors retaining worlds after a server stops. */

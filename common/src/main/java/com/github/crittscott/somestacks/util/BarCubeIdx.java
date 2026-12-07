@@ -186,23 +186,6 @@ public final class BarCubeIdx {
     }
 
     /**
-     * Whether the top layer beneath a block overlaps the footprint of the bottom-layer position
-     * {@code index}. Layer 7 runs north-south and layer 0 east-west, so the alternating pattern
-     * continues across a block boundary and uses the same overlap table as support within a block.
-     *
-     * @param index a local slot index; only its position within its layer is used
-     * @param seamBelow the top-layer occupancy of the Bar Stack below, or null when there is none
-     * @return true when an occupied seam position overlaps the footprint; false when {@code
-     *     seamBelow} is null
-     */
-    public static boolean seamSupports(int index, @Nullable boolean[] seamBelow) {
-        if (seamBelow == null) {
-            return false;
-        }
-        return isSupported(index % LAYER_SIZE, slot -> false, slot -> seamBelow[slot]);
-    }
-
-    /**
      * The positions in the layer beneath {@code index} whose footprints overlap it; for the bottom
      * layer, top-layer positions of the Bar Stack below. The returned array is shared and must not
      * be modified.

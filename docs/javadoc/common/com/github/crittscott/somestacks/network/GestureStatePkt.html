@@ -227,7 +227,9 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <section class="detail" id="STREAM_CODEC">
 <h3>STREAM_CODEC</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.network.codec.StreamCodec&lt;io.netty.buffer.ByteBuf,<wbr><a href="GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a>&gt;</span>&nbsp;<span class="element-name">STREAM_CODEC</span></div>
-<div class="block">Encodes the mode by its wire id followed by the modifier flag.</div>
+<div class="block">Encodes the mode by its wire id followed by the modifier flag. Decoding, on the network
+ thread, rejects an unknown mode id; this is the server's one trust boundary for client
+ gesture input.</div>
 </section>
 </li>
 </ul>

@@ -24,9 +24,13 @@ For Fabric, Forge, and NeoForge.
 - A selected placement type the server disables is replaced by the next enabled mode when the policy arrives, and placing a disabled type or depositing into a full Storage pile at maximum height now explains the refusal.
 - Placing a stack and growing one by depositing answer to the same build check. In Adventure mode, growing a Storage pile now needs a held item whose `can_place_on` names the pile's top block, just as placing a stack does.
 - Forge and NeoForge let another mod's earlier right-click handling on a block take precedence on the client, as it already did on the server and on Fabric.
+- On Forge and NeoForge, a tool that acts on blocks before they are used (such as a modded wrench) no longer acts first on a stack click Some Stacks handles; the stack gesture applies, as on Fabric.
 - On Fabric, the empty-hand mode cycle no longer fires while mining a block or steering a boat.
+- On Fabric, joining with a different version of Some Stacks than the server's now says the versions do not match and names the server's network protocol, instead of saying the mod is missing.
 - Item rendering caches prepared profiles and presentations, refreshes them after edits or resource reloads, and displays a red "ERR" cube when a flat item model fails to render.
 - `/ss write changed` no longer replaces `config/somestacks/item_overrides.json` when the file cannot be read; it fails, and the log names the file and the problem. Entries in the file that cannot be used are kept exactly as written instead of being dropped on the next save.
+- On Fabric, `/ss reload` with a `somestacks-server.toml` that cannot be read reports failure and keeps the active policy instead of reverting to defaults; the log names the file. A world JSON policy that cannot be migrated stops the server with a message naming both files.
+- `/ss gallery` and `/ss ingotgallery` accept a mod id in any case, as `/ss write` does, and both choose and skip mods by the same rules. The server policy log line names the disabled mods and items.
 - `/ss gen mod list` shows the list in alphabetical order, the order galleries use. Command messages are whole sentences, so they can be translated, and `/ss help` states list limits and the default scale from the values the mod uses.
 - Bar Stack contents drop when block drops are turned off, like other containers' contents.
 - Placing a stack against grass, snow, or another replaceable block replaces it instead of placing one block further out.
@@ -38,6 +42,7 @@ For Fabric, Forge, and NeoForge.
 
 - Fabric bundles Common Protection API and queries it for placement, growth, neighbor deposits, and removal, so claim mods are respected without a separate install, and it still checks FTB Chunks directly when installed; protection checks no longer simulate right-clicks that other mods could act on. NeoForge retains direct FTB Chunks placement checks; Forge and NeoForge also use native protection hooks.
 - Removing a stack honors vanilla game-mode restrictions, so Adventure-mode extraction no longer removes an emptied block it could not break.
+- Rotating a stack with a torch and toggling a pile's permanence need build permission, as vanilla's in-place block changes do, so Adventure-mode players can no longer make them; deposits and extractions remain available.
 - The startup log names the mod version, network protocol, and the protection mods queried directly.
 
 ## 0.8.2 — Minecraft 1.21.1 port 

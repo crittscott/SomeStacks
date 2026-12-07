@@ -226,8 +226,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Server commands enforce permissions and save list edits immediately. To reproduce in-game:
  try the administrative list commands without permission, then as an operator, and run <code>
  /ss reload</code>. Only the operator edits succeed, and they are already in the loader's server
- config file, so the reload keeps them. Enable galleries and change their required permission
- while connected: command availability updates without reconnecting.</div>
+ config file, so the reload keeps them. As an operator, <code>/ss deny mod add Minecraft</code>
+ reports the mod added and Storage Stacks refuse stone deposits; <code>/ss deny mod remove
+ minecraft</code> reports it removed and stone deposits again. Enable galleries and change their
+ required permission while connected: command availability updates without reconnecting.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>

@@ -101,8 +101,8 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ClientGestureChecks.html" title="class in com.github.crittscott.somestacks.gametest">ClientGestureChecks</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Client decision and state checks with explicit hit classification, runnable without a client
- singleton.</div>
+<div class="block">Checks of the click decisions and state sync in <code>ClientGestures</code>, runnable without a client
+ singleton: air clicks state whether the crosshair is on a block instead of reading it.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ConfigurationChecks.html" title="class in com.github.crittscott.somestacks.gametest">ConfigurationChecks</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
@@ -127,7 +127,7 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">NeoForge-native scaffolding for the GameTests: the unprefixed template name, <code>IItemHandler</code>
  capability access through <code>Capabilities.ItemHandler.BLOCK</code> and the shared scenarios'
- automation view of it, and the level's fake player.</div>
+ automation view of it, the level's fake player, and the real logout event.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html" title="class in com.github.crittscott.somestacks.gametest">InteractionChecks</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
@@ -158,6 +158,16 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The rules that keep a gesture from writing where it should not: build height, entity obstruction,
  loader-native interaction denial, and world protection.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/RenderDataChecks.html" title="class in com.github.crittscott.somestacks.gametest">RenderDataChecks</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Client resource-pack data rules that need no client: how Bar texture mapping files are parsed,
+ and how the resource-pack render-override layer ranks against the player's own overrides.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/RenderDataGameTests.html" title="class in com.github.crittscott.somestacks.gametest">RenderDataGameTests</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Client resource-pack data rules that need no client: Bar texture mapping parsing and the
+ resource-pack render-override layer's rank against the player's own overrides.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/RenderGalleryChecks.html" title="class in com.github.crittscott.somestacks.gametest">RenderGalleryChecks</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
@@ -203,6 +213,15 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/TomlPolicyChecks.html" title="class in com.github.crittscott.somestacks.gametest">TomlPolicyChecks</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">File-boundary checks; they do not install a backend or change the running world's policy.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/UseFirstChecks.html" title="class in com.github.crittscott.somestacks.gametest">UseFirstChecks</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">A held item's <code>onItemUseFirst</code> hook against stack gestures.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/UseFirstGameTests.html" title="class in com.github.crittscott.somestacks.gametest">UseFirstGameTests</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">NeoForge delegates for <a href="com/github/crittscott/somestacks/gametest/UseFirstChecks.html" title="class in com.github.crittscott.somestacks.gametest"><code>UseFirstChecks</code></a>, and the probe item whose <code>onItemUseFirst</code>
+ the check counts, registered in the test mod's namespace.</div>
 </div>
 </div>
 </div>

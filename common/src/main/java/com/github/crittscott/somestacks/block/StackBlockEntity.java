@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -39,8 +40,8 @@ public abstract class StackBlockEntity extends BlockEntity {
     private static boolean reportedClientUpdateRejection;
 
     /**
-     * This block's own slots; mutations refresh fill, notify {@link #onLocalContentsChanged}, and
-     * schedule or batch publication.
+     * This block's own slots; mutations mark the data changed, refresh fill, drop the cached shape,
+     * and schedule or batch publication.
      */
     protected final StackItemStorage items;
 
@@ -70,6 +71,15 @@ public abstract class StackBlockEntity extends BlockEntity {
     private boolean comparatorDirty;
     @Nullable private StackRunItemAccess cachedRun;
     private long cachedRunTick = Long.MIN_VALUE;
+    @Nullable private VoxelShape cachedShape;
+    private int cachedShapeRotation = -1;
+
+    /**
+     * The game time at which a native place event refused automation growth above this run's base,
+     * or {@link Long#MIN_VALUE}. Read and written only through {@link StackRun}, which keeps the
+     * refusal for the rest of that tick; see {@link StackRun#canGrowBlock}.
+     */
+    long automationGrowthRefusedTick = Long.MIN_VALUE;
 
     /**
      * Creates fixed local storage whose mutations refresh fill, notify the subtype, and batch
@@ -87,9 +97,9 @@ public abstract class StackBlockEntity extends BlockEntity {
                 new StackItemStorage(slots) {
                     @Override
                     protected void onContentsChanged(int slot) {
-                        setChanged();
+                        markDataChanged();
                         refreshSlotContribution(slot);
-                        onLocalContentsChanged(slot);
+                        cachedShape = null;
                         if (isBatching()) {
                             batchTouched = true;
                         } else {
@@ -137,23 +147,62 @@ public abstract class StackBlockEntity extends BlockEntity {
 
     /**
      * Whether a player's modified-item click on this block's top face along {@code ray} deposits
-     * here, rather than placing a new stack above.
+     * here, rather than placing a new stack above. By default, when the ray's deposit cell accepts
+     * a deposit.
      *
      * @param ray the player's view ray
      * @return whether the click deposits into this block
      */
-    public abstract boolean acceptsDepositAlong(ViewRay ray);
+    public boolean acceptsDepositAlong(ViewRay ray) {
+        int index = depositTarget(ray);
+        return index >= 0 && canDepositAt(index);
+    }
 
     /**
      * A player's deposit from {@code hand} into the cell or run {@code ray} targets, shrinking
-     * {@code hand} by what moved. Admission, support, and growth are this method's to check.
+     * {@code hand} by what moved. Admission, support, and growth are this method's to check. By
+     * default, one item into the ray's deposit cell; see {@link #depositAt}.
      *
      * @param ray the player's view ray
      * @param hand the stack in the player's hand; shrunk by the number of items moved
      * @param player the depositing player
      * @return how many items moved
      */
-    public abstract int depositFromHand(ViewRay ray, ItemStack hand, ServerPlayer player);
+    public int depositFromHand(ViewRay ray, ItemStack hand, ServerPlayer player) {
+        int index = depositTarget(ray);
+        return index >= 0 && depositAt(index, hand) ? 1 : 0;
+    }
+
+    /**
+     * Puts one item from {@code fromHand} into the named cell, if {@link #canDepositAt} allows it
+     * and the item is admitted. Refuses rather than redirecting the item elsewhere, so a caller
+     * walking cells from the bottom fills the supported ones in order.
+     *
+     * @param index the local cell to fill
+     * @param fromHand the stack to take one item from; shrunk by one when the item moves
+     * @return whether the item moved; the hand shrinks by one only then
+     */
+    public final boolean depositAt(int index, ItemStack fromHand) {
+        if (fromHand.isEmpty() || !canDepositAt(index)) {
+            return false;
+        }
+        if (!items.insertItem(index, fromHand.copyWithCount(1)).isEmpty()) {
+            return false;
+        }
+        fromHand.shrink(1);
+        return true;
+    }
+
+    /**
+     * Whether a player may deposit into the local cell {@code index}: by default, when it is empty.
+     * Positional types add their support rule.
+     *
+     * @param index the local cell, in {@code [0, getItems().getSlots())}
+     * @return whether an item may be deposited at {@code index}
+     */
+    public boolean canDepositAt(int index) {
+        return items.getStackInSlot(index).isEmpty();
+    }
 
     /**
      * A player's extraction from the occupied cell at {@code index} into a hand currently holding
@@ -234,12 +283,39 @@ public abstract class StackBlockEntity extends BlockEntity {
     }
 
     /**
-     * Full-block contents by default; positional entities supply their cached occupied shape.
+     * The union of the occupied cells' boxes at the current layout, rebuilt only after contents or
+     * layout rotation change, because shape queries are too frequent to rebuild it each time.
      *
-     * @return the block's current collision and outline shape
+     * @return the block's current collision and outline shape; empty when it holds no items
      */
-    public VoxelShape getCachedShape() {
-        return Shapes.block();
+    public final VoxelShape getCachedShape() {
+        int rotation = blockRotation();
+        if (cachedShape == null || cachedShapeRotation != rotation) {
+            cachedShape = computeShape();
+            cachedShapeRotation = rotation;
+        }
+        return cachedShape;
+    }
+
+    private VoxelShape computeShape() {
+        VoxelShape shape = Shapes.empty();
+        for (int i = 0; i < items.getSlots(); i++) {
+            if (!items.getStackInSlot(i).isEmpty()) {
+                shape = Shapes.joinUnoptimized(shape, Shapes.create(cellBox(i)), BooleanOp.OR);
+            }
+        }
+        return shape.optimize();
+    }
+
+    /**
+     * Marks this block entity's saved data changed without the comparator update {@link
+     * #setChanged} also sends: run comparators are published by the run's own pass, which reads
+     * every member's fill, so a per-block neighbor update here would only repeat that work.
+     */
+    protected final void markDataChanged() {
+        if (level != null) {
+            level.blockEntityChanged(getBlockPos());
+        }
     }
 
     /**
@@ -316,16 +392,6 @@ public abstract class StackBlockEntity extends BlockEntity {
         }
         comparatorContribution();
     }
-
-    /**
-     * Invalidates subtype-derived local state after a mutation to {@code 0 <= slot <
-     * getItems().getSlots()}. Runs on either side after dirty/fill updates, even inside a batch,
-     * before deferred publication. Disk and client snapshot loads bypass this hook and must refresh
-     * subtype state in loadStackData.
-     *
-     * @param slot the local slot that changed
-     */
-    protected void onLocalContentsChanged(int slot) {}
 
     /**
      * Loads subtype metadata and refreshes derived state after inventory replacement. Disk data is
@@ -542,7 +608,7 @@ public abstract class StackBlockEntity extends BlockEntity {
         if (pendingBlockRotation != null) applyPendingBlockRotation();
         if (migrationDirty) {
             migrationDirty = false;
-            setChanged();
+            markDataChanged();
         }
         return pendingBlockRotation == null;
     }
@@ -562,7 +628,7 @@ public abstract class StackBlockEntity extends BlockEntity {
                         QuarterTurns.toDirection(pendingBlockRotation));
         if (state == migrated || level.setBlock(getBlockPos(), migrated, Block.UPDATE_ALL)) {
             pendingBlockRotation = null;
-            setChanged();
+            markDataChanged();
         }
     }
 
@@ -611,6 +677,7 @@ public abstract class StackBlockEntity extends BlockEntity {
         reportSavedItems();
         loadStackData(tag, registries);
         refreshComparatorContribution();
+        cachedShape = null;
         finishOrQueueMigration();
     }
 
@@ -678,6 +745,7 @@ public abstract class StackBlockEntity extends BlockEntity {
         pendingBlockRotation = null;
         loadStackData(tag, registries);
         refreshComparatorContribution();
+        cachedShape = null;
         renderCache = null;
         return true;
     }
