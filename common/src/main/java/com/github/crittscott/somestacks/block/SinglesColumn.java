@@ -1,7 +1,6 @@
 package com.github.crittscott.somestacks.block;
 
 import com.github.crittscott.somestacks.CommonRegistry;
-import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.SinglesCubeIdx;
 
@@ -20,10 +19,8 @@ import javax.annotation.Nullable;
  * A maximal contiguous vertical run of Singles Stacks, addressed as one inventory by automation.
  *
  * <p>Cells are a structure, not a bag: a slot index is a position and every item must rest on the
- * cell beneath it or on the seam with the Singles Stack below. So insertion places one item at the
- * cell it is given, and only where that cell is empty and supported, growing the column when the
- * cell lies in the block above it. Refusing an unsupported cell rather than choosing another is
- * what keeps a slot index meaning one place, and no placement can leave an item hanging in the air.
+ * cell beneath it or on the seam with the Singles Stack below. Insertion is the
+ * one-item-per-position insertion of {@link StackRun#insertAt}, with that support rule.
  *
  * <p>Automation uses the same extraction behavior as the player: the target cell is emptied and its
  * visual column shifts down without drops or horizontal movement. Singles cannot use the Bar
@@ -39,8 +36,7 @@ public final class SinglesColumn extends StackRun<SinglesStackBE> {
 
     /**
      * Resolves the column containing {@code pos}, or {@code null} when that position holds no
-     * Singles Stack. Client-side levels never resolve a column: its bounds come from the server
-     * config.
+     * Singles Stack or the level is not a server level, where no run resolves.
      *
      * @param level the level to look in; only a server level resolves a column
      * @param pos any block position in the column
@@ -49,9 +45,6 @@ public final class SinglesColumn extends StackRun<SinglesStackBE> {
      */
     @Nullable
     public static SinglesColumn at(Level level, BlockPos pos) {
-        if (!(level instanceof ServerLevel)) {
-            return null;
-        }
         if (!(level.getBlockEntity(pos) instanceof SinglesStackBE be)) {
             return null;
         }
@@ -95,113 +88,41 @@ public final class SinglesColumn extends StackRun<SinglesStackBE> {
     // Insertion
 
     /**
-     * Places one item at {@code flatSlot}, growing the column when that cell lies in the block
-     * above it.
-     *
-     * <p>Answering for the cell it was given rather than for the column is what makes the handler's
-     * slot range mean something: a caller that walks the range and sums what each cell accepts gets
-     * the column's real capacity; reporting whole-column capacity at every cell would multiply it.
-     *
-     * <p>A caller walking the range in ascending order still fills the column, because each
-     * placement stands before the next cell is offered: a filled layer supports the layer above it
-     * by the time the walk arrives there.
-     *
-     * @param simulate when true, nothing is placed
-     * @return how many items were, or would be, taken from {@code stack}
+     * A cell is supported when the cell beneath it is occupied, which for a bottom layer means the
+     * top-layer cell in the same visual column of the block below, and for the bottom block of all
+     * means the world. A block growth would add is unrotated, as a player's own placement is.
      */
     @Override
-    public int insertAt(int flatSlot, ItemStack stack, boolean simulate) {
-        int accepted = acceptsAt(flatSlot, stack, this::getSlot);
-        if (simulate || accepted == 0) {
-            return accepted;
-        }
-        if (flatSlot >= totalSlots() && !grow(flatSlot % SinglesStackBE.SLOTS)) {
-            return 0;
-        }
-
-        return handlerOf(flatSlot)
-                        .insertItem(flatSlot % SinglesStackBE.SLOTS, stack.copyWithCount(1))
-                        .isEmpty()
-                ? 1
-                : 0;
-    }
-
-    /**
-     * Whether {@code flatSlot} could take an item if every position held what {@code contents}
-     * reports: the cell must be empty and the cell beneath it occupied. A bottom-layer cell rests
-     * on the top-layer cell of the block below in the same visual column, because two stacked
-     * blocks may carry different rotations; the bottom block of all stands on the world.
-     *
-     * <p>A cell in the block above the column is checked against the block growth would put there —
-     * unrotated as a player's own placement is — and against the side-effect-free checks in {@link
-     * #canGrow(VoxelShape)}. A simulation therefore cannot promise a cell the commit would refuse.
-     */
-    @Override
-    public int acceptsAt(int flatSlot, ItemStack stack, IntFunction<ItemStack> contents) {
-        if (!SinglesStackBE.isValidSinglesItem(stack)) {
-            return 0;
-        }
-        if (flatSlot < 0 || flatSlot >= advertisedSlots() || !contents.apply(flatSlot).isEmpty()) {
-            return 0;
-        }
-        int blockIndex = flatSlot / SinglesStackBE.SLOTS;
-        int slot = flatSlot % SinglesStackBE.SLOTS;
+    protected boolean isSupported(int blockIndex, int slot, IntFunction<ItemStack> contents) {
         int blockStart = blockIndex * SinglesStackBE.SLOTS;
-        boolean supported =
-                SinglesCubeIdx.isSupported(
-                        slot,
-                        local -> !contents.apply(blockStart + local).isEmpty(),
-                        rotationOf(blockIndex),
-                        blockIndex == 0
-                                ? null
-                                : visual -> {
-                                    int below =
-                                            SinglesCubeIdx.storageColumnFromVisual(
-                                                    visual, rotationOf(blockIndex - 1));
-                                    return !contents.apply(
-                                                    blockStart
-                                                            - SinglesStackBE.SLOTS
-                                                            + SinglesCubeIdx.indexFromColumn(
-                                                                    below,
-                                                                    SinglesCubeIdx.TOP_LAYER_Y))
-                                            .isEmpty();
-                                });
-        if (!supported) {
-            return 0;
-        }
-        // Support is checked first so unsupported headroom cells never reach the world checks.
-        return blockIndex < blocks.size() || canGrow(SinglesCubeIdx.GRID.localShape(slot, 0))
-                ? 1
-                : 0;
+        return SinglesCubeIdx.isSupported(
+                slot,
+                local -> !contents.apply(blockStart + local).isEmpty(),
+                rotationOf(blockIndex),
+                blockIndex == 0
+                        ? null
+                        : visual -> {
+                            int lowerColumn =
+                                    SinglesCubeIdx.storageColumnFromVisual(
+                                            visual, rotationOf(blockIndex - 1));
+                            return !contents.apply(
+                                            blockStart
+                                                    - SinglesStackBE.SLOTS
+                                                    + SinglesCubeIdx.indexFromColumn(
+                                                            lowerColumn,
+                                                            SinglesCubeIdx.TOP_LAYER_Y))
+                                    .isEmpty();
+                        });
     }
 
-    /** The layout rotation of a run block; headroom is unrotated, as growth places it. */
+    @Override
+    protected VoxelShape freshCellShape(int slot) {
+        return SinglesCubeIdx.shapeFor(slot, 0);
+    }
+
+    /** The layout rotation of the block at {@code blockIndex}; a headroom block grows unrotated. */
     private int rotationOf(int blockIndex) {
         return blockIndex < blocks.size() ? blocks.get(blockIndex).getRotation() : 0;
-    }
-
-    /**
-     * Whether growth is permitted and the space above the column could take a block: height,
-     * enablement, build height, replaceability, and every protection check available without side
-     * effects. Simulating and committing share this predicate, so a simulated insertion cannot
-     * promise a block the insertion itself would refuse. Growth carries no player, so protection is
-     * checked against the level's automation actor, which is never exempt from spawn protection.
-     */
-    private boolean canGrow(VoxelShape finalCollision) {
-        return canGrowBlock(null)
-                && WorldEdits.isUnobstructed(level, topPos().above(), finalCollision);
-    }
-
-    /**
-     * Adds one block on top, attributing the automated placement to the level's automation actor.
-     */
-    private boolean grow(int slot) {
-        VoxelShape finalCollision = SinglesCubeIdx.GRID.localShape(slot, 0);
-        if (!canGrow(finalCollision)) {
-            return false;
-        }
-
-        return growBlock(null, finalCollision, SinglesStackBE.class) != null;
     }
 
     // Extraction
@@ -231,7 +152,6 @@ public final class SinglesColumn extends StackRun<SinglesStackBE> {
             return inSlot.copyWithCount(1);
         }
 
-        return blocks.get(flatSlot / SinglesStackBE.SLOTS)
-                .extractAt(flatSlot % SinglesStackBE.SLOTS, null);
+        return blockOf(flatSlot).extractAt(localSlot(flatSlot), null);
     }
 }

@@ -5,7 +5,6 @@ import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.ItemOps;
 import com.github.crittscott.somestacks.util.QuarterTurns;
 import com.github.crittscott.somestacks.util.SinglesCubeIdx;
-import com.github.crittscott.somestacks.util.ViewRay;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -18,9 +17,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.shapes.BooleanOp;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 
@@ -43,8 +39,6 @@ public class SinglesStackBE extends StackBlockEntity {
     /** Saved-data key of the per-cell rendered item rotations, as an int array. */
     public static final String TAG_CUBE_ROTATIONS = "CubeRotations";
 
-    @Nullable private VoxelShape cachedShape = null;
-    private int cachedShapeRotation = -1;
     private int[] cubeRotations = new int[SLOTS];
 
     /**
@@ -58,21 +52,8 @@ public class SinglesStackBE extends StackBlockEntity {
     }
 
     @Override
-    public boolean acceptsDepositAlong(ViewRay ray) {
-        int index = depositTarget(ray);
-        return index >= 0 && canDepositAt(index);
-    }
-
-    @Override
     public boolean admits(ItemStack stack) {
         return isValidSinglesItem(stack);
-    }
-
-    /** Puts one item into the cell the ray targets; see {@link #depositAt}. */
-    @Override
-    public int depositFromHand(ViewRay ray, ItemStack hand, ServerPlayer player) {
-        int index = depositTarget(ray);
-        return index >= 0 && depositAt(index, hand) ? 1 : 0;
     }
 
     /** Takes the one item only when the hand can hold it; see {@link #extractAt}. */
@@ -86,11 +67,6 @@ public class SinglesStackBE extends StackBlockEntity {
     @Override
     public int slotLimit() {
         return 1;
-    }
-
-    @Override
-    protected void onLocalContentsChanged(int slot) {
-        cachedShape = null;
     }
 
     /**
@@ -145,12 +121,11 @@ public class SinglesStackBE extends StackBlockEntity {
     }
 
     /**
-     * Invalidates the local shape and changes the native facing on a server level.
+     * Changes the native facing on a server level; the cached shape follows the new rotation.
      *
      * @param rotation the new layout rotation, in quarter turns
      */
     public void setRotation(int rotation) {
-        cachedShape = null;
         if (level instanceof ServerLevel) {
             level.setBlock(
                     getBlockPos(),
@@ -181,81 +156,19 @@ public class SinglesStackBE extends StackBlockEntity {
      */
     public void setCubeRotation(int index, int cubeRot) {
         cubeRotations[index] = QuarterTurns.normalize(cubeRot);
-        setChanged();
+        markDataChanged();
         if (!isBatching()) {
             syncToClients();
         }
     }
 
     /**
-     * Builds the union of the occupied cells' boxes at the current layout rotation.
-     *
-     * @return the optimized shape of every occupied cell; empty when no item is held
-     */
-    public VoxelShape computeShape() {
-        VoxelShape shape = Shapes.empty();
-        int blockRotation = getRotation();
-
-        for (int i = 0; i < items.getSlots(); i++) {
-            ItemStack stack = items.getStackInSlot(i);
-            if (!stack.isEmpty()) {
-                shape =
-                        Shapes.joinUnoptimized(
-                                shape,
-                                SinglesCubeIdx.GRID.localShape(i, blockRotation),
-                                BooleanOp.OR);
-            }
-        }
-
-        return shape.optimize();
-    }
-
-    /**
-     * Returns the occupied-cell shape, rebuilding it only after contents or rotation invalidates
-     * the cache. Shape queries occur frequently enough that they must not rebuild it
-     * unconditionally.
-     */
-    @Override
-    public VoxelShape getCachedShape() {
-        int blockRotation = getRotation();
-        if (cachedShape == null || cachedShapeRotation != blockRotation) {
-            cachedShape = computeShape();
-            cachedShapeRotation = blockRotation;
-        }
-        return cachedShape;
-    }
-
-    /**
-     * Puts one item from the given stack into the named cell, if that cell is empty and supported
-     * and the item is admitted. Refuses rather than redirecting the item elsewhere, so a caller
-     * walking cells from the bottom fills the supported ones in order.
-     *
-     * @param index the cell to fill, in {@code [0, SLOTS)}
-     * @param fromHand the stack to take one item from; shrunk by one on success
-     * @return whether the item moved; the hand shrinks by one only then
-     */
-    public boolean depositAt(int index, ItemStack fromHand) {
-        if (fromHand.isEmpty() || !canDepositAt(index)) {
-            return false;
-        }
-
-        ItemStack remainder = items.insertItem(index, fromHand.copyWithCount(1));
-
-        if (remainder.isEmpty()) {
-            fromHand.shrink(1);
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
      * Takes the item out of the named cell and settles the visual column above it downward, drawing
      * items across block seams as needed so nothing is left unsupported.
      *
-     * @param index the cell to empty, in {@code [0, SLOTS)}
+     * @param index the occupied cell to empty, in {@code [0, SLOTS)}
      * @param actor the player structural cleanup is attributed to, or null for automation
-     * @return the extracted item, or empty when the cell held nothing
+     * @return the extracted item
      */
     // Extraction runs on the server against a placed stack, whose level is its live ServerLevel.
     @SuppressWarnings("NullAway")
@@ -268,9 +181,6 @@ public class SinglesStackBE extends StackBlockEntity {
         beginBatch();
         try {
             extracted = items.extractItem(index, 1);
-            if (extracted.isEmpty()) {
-                return ItemStack.EMPTY;
-            }
             shiftColumnDown(column, y);
         } finally {
             endBatchWithoutPublish();
@@ -289,8 +199,9 @@ public class SinglesStackBE extends StackBlockEntity {
      */
     // Deposit checks query a placed stack, whose level is set.
     @SuppressWarnings("NullAway")
+    @Override
     public boolean canDepositAt(int index) {
-        return items.getStackInSlot(index).isEmpty()
+        return super.canDepositAt(index)
                 && SinglesCubeIdx.isGrounded(
                         index, items, getRotation(), supportSeamBeneath(level, getBlockPos()));
     }
@@ -413,7 +324,7 @@ public class SinglesStackBE extends StackBlockEntity {
             return;
         }
 
-        setChanged();
+        markDataChanged();
         schedulePublish();
     }
 
@@ -463,7 +374,6 @@ public class SinglesStackBE extends StackBlockEntity {
         } else {
             cubeRotations = new int[SLOTS];
         }
-        cachedShape = null;
     }
 
     @Override

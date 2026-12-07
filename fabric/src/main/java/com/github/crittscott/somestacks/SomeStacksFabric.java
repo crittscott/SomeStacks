@@ -12,7 +12,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerConfigurationConnectionEvents
 import net.fabricmc.fabric.api.networking.v1.ServerConfigurationNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.network.chat.Component;
 
 /**
  * Fabric's common entry point, run on both physical sides: installs the platform services and the
@@ -41,7 +40,9 @@ public final class SomeStacksFabric implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> SomeStacksServer.onServerStopped());
         ServerConfigurationConnectionEvents.CONFIGURE.register((handler, server) -> {
             if (!ServerConfigurationNetworking.canSend(handler, ProtocolPkt.TYPE)) {
-                handler.disconnect(Component.translatable("somestacks.disconnect.protocol"));
+                handler.disconnect(
+                        ProtocolPkt.refusal(
+                                ServerConfigurationNetworking.getSendable(handler), false));
             }
         });
         ServerPlayConnectionEvents.JOIN.register(

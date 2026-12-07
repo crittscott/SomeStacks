@@ -172,11 +172,13 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
 
     @Override
     protected void onFinalCommit() {
-        if (!RunEdit.begin()) throw new IllegalStateException("Reentrant transfer commit");
+        if (!StackRun.beginAutomationEdit()) {
+            throw new IllegalStateException("Reentrant transfer commit");
+        }
         try {
             changes.replay(this::run, blockEntity.getBlockPos());
         } finally {
-            RunEdit.end();
+            StackRun.endAutomationEdit();
         }
     }
 
@@ -203,7 +205,9 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
                         : 0;
             }
             StoragePreconditions.notBlankNotNegative(resource, maxAmount);
-            if (maxAmount == 0 || RunEdit.isInProgress() || !changes.allowsInsertion()) {
+            if (maxAmount == 0
+                    || StackRun.isAutomationEditInProgress()
+                    || !changes.allowsInsertion()) {
                 return 0;
             }
 
@@ -235,7 +239,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<RunTransferL
             }
             StoragePreconditions.notBlankNotNegative(resource, maxAmount);
             if (maxAmount == 0
-                    || RunEdit.isInProgress()
+                    || StackRun.isAutomationEditInProgress()
                     || blockEntity.itemRun() == null
                     || (isStructural() && !changes.mayExtract(slot))) return 0;
 

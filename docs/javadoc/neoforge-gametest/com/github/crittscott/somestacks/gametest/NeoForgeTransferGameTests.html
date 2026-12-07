@@ -263,7 +263,8 @@ loadScripts(document, 'script');</script>
 <h3>placementVetoRefusesOfferBeforeCommit</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">placementVetoRefusesOfferBeforeCommit</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">To reproduce in-game: deny [SomeStacks] placement in a claim and pump items into headroom.
- The transfer accepts nothing, and neither a committed nor an aborted offer grows the run.</div>
+ The transfer accepts nothing, neither a committed nor an aborted offer grows the run, the
+ claim sees one refused placement that tick, and on a later tick the run asks again.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>

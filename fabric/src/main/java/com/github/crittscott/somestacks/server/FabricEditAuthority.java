@@ -27,7 +27,7 @@ public final class FabricEditAuthority implements EditAuthority {
 
     @Override
     public ServerPlayer automationActor(ServerLevel level) {
-        return FakePlayer.get(level, AutomationActor.PROFILE);
+        return FakePlayer.get(level, AUTOMATION_PROFILE);
     }
 
     /**

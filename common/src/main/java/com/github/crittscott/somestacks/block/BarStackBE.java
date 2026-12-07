@@ -6,7 +6,6 @@ import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BarCubeIdx;
 import com.github.crittscott.somestacks.util.ItemOps;
 import com.github.crittscott.somestacks.util.SlotAccess;
-import com.github.crittscott.somestacks.util.ViewRay;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -19,11 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.shapes.BooleanOp;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -48,8 +43,6 @@ import javax.annotation.Nullable;
 public class BarStackBE extends StackBlockEntity {
     /** Positions in one block. The column's flat range is this times its height. */
     public static final int SLOTS = BarCubeIdx.CELLS;
-
-    @Nullable private VoxelShape cachedShape = null;
 
     /**
      * Set when a cascade removes this block, so its content-removal hook does not start a second
@@ -108,21 +101,8 @@ public class BarStackBE extends StackBlockEntity {
     }
 
     @Override
-    public boolean acceptsDepositAlong(ViewRay ray) {
-        int index = depositTarget(ray);
-        return index >= 0 && canDepositAt(index);
-    }
-
-    @Override
     public boolean admits(ItemStack stack) {
         return isValidBarItem(stack);
-    }
-
-    /** Puts one bar into the position the ray targets; see {@link #depositAt}. */
-    @Override
-    public int depositFromHand(ViewRay ray, ItemStack hand, ServerPlayer player) {
-        int index = depositTarget(ray);
-        return index >= 0 && depositAt(index, hand) ? 1 : 0;
     }
 
     /**
@@ -152,11 +132,6 @@ public class BarStackBE extends StackBlockEntity {
     @Override
     public int slotLimit() {
         return 1;
-    }
-
-    @Override
-    protected void onLocalContentsChanged(int slot) {
-        cachedShape = null;
     }
 
     /** Reloadable data-pack classification of items that belong in Bar rather than Singles. */
@@ -206,66 +181,12 @@ public class BarStackBE extends StackBlockEntity {
     }
 
     /**
-     * Builds the union of the occupied bars' boxes.
-     *
-     * @return the optimized shape of every occupied position; empty when no bar is held
-     */
-    public VoxelShape computeShape() {
-        VoxelShape shape = Shapes.empty();
-
-        for (int i = 0; i < items.getSlots(); i++) {
-            ItemStack stack = items.getStackInSlot(i);
-            if (!stack.isEmpty()) {
-                shape = Shapes.joinUnoptimized(shape, BarCubeIdx.shapeFor(i), BooleanOp.OR);
-            }
-        }
-
-        return shape.optimize();
-    }
-
-    /**
-     * Returns the occupied-bar shape, rebuilding it only after contents invalidate the cache. Shape
-     * queries occur frequently enough that they must not rebuild it unconditionally.
-     */
-    @Override
-    public VoxelShape getCachedShape() {
-        if (cachedShape == null) {
-            cachedShape = computeShape();
-        }
-        return cachedShape;
-    }
-
-    /**
-     * Puts one bar from the given stack into the named position, if that position is empty and
-     * overlapping a bar below and the item is admitted. Refuses rather than redirecting the item
-     * elsewhere, so a caller walking positions from the bottom fills the supported ones in order.
-     *
-     * @param index the position to fill, in {@code [0, SLOTS)}
-     * @param fromHand the stack to take one bar from; shrunk by one on success
-     * @return whether the bar moved; the hand shrinks by one only then
-     */
-    public boolean depositAt(int index, ItemStack fromHand) {
-        if (fromHand.isEmpty() || !canDepositAt(index)) {
-            return false;
-        }
-
-        ItemStack remainder = items.insertItem(index, fromHand.copyWithCount(1));
-
-        if (remainder.isEmpty()) {
-            fromHand.shrink(1);
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
      * The player's extraction: takes one bar and lets go of whatever it was holding up. Automation
      * takes a different path: {@link BarColumn#extract} backfills instead.
      *
-     * @param index the position to empty, in {@code [0, SLOTS)}
+     * @param index the occupied position to empty, in {@code [0, SLOTS)}
      * @param actor the player responsible for cleanup, or null for automation
-     * @return the extracted bar, or an empty stack when the position was empty
+     * @return the bar taken
      */
     // Extraction runs on the server against a placed stack, whose level is its live ServerLevel.
     @SuppressWarnings("NullAway")
@@ -278,31 +199,19 @@ public class BarStackBE extends StackBlockEntity {
         beginBatch();
         try {
             extracted = items.extractItem(index, 1);
-
-            if (!extracted.isEmpty()) {
-                cascadeFrom(
-                        serverLevel,
-                        this,
-                        supportSeamBeneath(level, getBlockPos()),
-                        topBefore,
-                        drops,
-                        actor);
-            }
+            cascadeFrom(
+                    serverLevel,
+                    this,
+                    supportSeamBeneath(level, getBlockPos()),
+                    topBefore,
+                    drops,
+                    actor);
         } finally {
             endBatch();
         }
 
         drops.spawn(serverLevel);
         return extracted;
-    }
-
-    /**
-     * Writes a bar the column already holds into an empty position, without the validity test an
-     * insertion runs. The caller owns the bar and the position it goes to; see {@link
-     * BarColumn#extract} for why validity has no say in a relocation.
-     */
-    void relocateInto(int index, ItemStack bar) {
-        items.setStackInSlot(index, bar);
     }
 
     /**
@@ -313,8 +222,9 @@ public class BarStackBE extends StackBlockEntity {
      */
     // Deposit checks query a placed stack, whose level is set.
     @SuppressWarnings("NullAway")
+    @Override
     public boolean canDepositAt(int index) {
-        return items.getStackInSlot(index).isEmpty()
+        return super.canDepositAt(index)
                 && BarCubeIdx.isGrounded(
                         index,
                         items,
@@ -432,16 +342,8 @@ public class BarStackBE extends StackBlockEntity {
                 continue;
             }
 
-            ItemStack removed = items.extractItem(i, 1);
-            if (!removed.isEmpty()) {
-                occupancy[i] = false;
-                drops.add(getBlockPos(), removed);
-            }
+            occupancy[i] = false;
+            drops.add(getBlockPos(), items.extractItem(i, 1));
         }
-    }
-
-    @Override
-    protected void loadStackData(ValueInput input) {
-        cachedShape = null;
     }
 }

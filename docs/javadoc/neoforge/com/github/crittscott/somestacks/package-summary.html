@@ -108,9 +108,11 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SomeStacksNeoForge.html" title="class in com.github.crittscott.somestacks">SomeStacksNeoForge</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">NeoForge entry point: registers the blocks and block entities, the network payloads, the
- loader-native item-handler capability, and the listeners behind server config loading, login
- sync, and commands.</div>
+<div class="block">NeoForge entry point: installs the platform services and the native server config with its
+ loading and reloading listeners, registers content and the item-resource capability through
+ <a href="NeoForgeRegistry.html" title="class in com.github.crittscott.somestacks"><code>NeoForgeRegistry</code></a> and the payload handlers through <a href="network/NeoForgeNetworking.html" title="class in com.github.crittscott.somestacks.network"><code>NeoForgeNetworking</code></a>, and
+ subscribes server about-to-start and stopped, player login and logout, <code>/ss</code> command
+ registration, and the end-of-tick server work.</div>
 </div>
 </div>
 </div>

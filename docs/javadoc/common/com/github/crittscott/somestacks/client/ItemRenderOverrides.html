@@ -306,10 +306,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">installedNamespaces</span>()</div>
 <div class="block">The namespaces represented in the item registry, in id order. Client resource reloads run
  after item registration, so a bundled override file outside this set covers nothing the
- client can render, and a dump of a namespace outside it has nothing to write.</div>
+ client can render, and a dump of a namespace outside it has nothing to write. Built on the
+ first call, which comes after registration for the same reason, and kept: command suggestions
+ read it on every keystroke.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>a new sorted set of the item registry's namespaces</dd>
+<dd>the item registry's namespaces, sorted and unmodifiable</dd>
 </dl>
 </section>
 </li>
@@ -367,16 +369,16 @@ loadScripts(document, 'script');</script>
 <li>
 <section class="detail" id="resolve(net.minecraft.world.item.ItemStack)">
 <h3>resolve</h3>
-<div class="member-signature"><span class="annotations">@Nullable
-</span><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="RenderProfile.html" title="class in com.github.crittscott.somestacks.client">RenderProfile</a></span>&nbsp;<span class="element-name">resolve</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="RenderProfile.html" title="class in com.github.crittscott.somestacks.client">RenderProfile</a></span>&nbsp;<span class="element-name">resolve</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
 <div class="block">Resolves the item's presentation through the override layers. The first layer with an entry
  owns the presentation: only a missing mode is measured, because scale and offset mean
  different things from one mode to the next; missing scale and offset take plain defaults.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>stack</code> - the stack to resolve; only its item matters, and the profile is cached per item</dd>
+<dd><code>stack</code> - the nonempty stack to resolve; only its item matters, and the profile is cached
+     per item</dd>
 <dt>Returns:</dt>
-<dd>the complete profile, or null for an empty stack.</dd>
+<dd>the complete profile</dd>
 </dl>
 </section>
 </li>

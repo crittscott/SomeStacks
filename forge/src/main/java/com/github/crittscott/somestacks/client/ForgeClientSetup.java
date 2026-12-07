@@ -6,22 +6,19 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.settings.KeyConflictContext;
-import net.minecraftforge.event.GameShuttingDownEvent;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
 
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Client-side registration: the three block entity renderers, the key binding, and the resource
- * reload listeners behind render overrides, bar textures, and measured profiles.
- *
- * <p>Also the measured cache's two save points. It is written when the player leaves a world and
- * when the game shuts down, rather than on every measurement.
+ * Forge client setup: the client networking ({@link ForgeClientNetworking}) and the mod-bus
+ * registration of the three block entity renderers, the key binding, and the resource reload
+ * listeners behind render overrides, bar textures, and measured profiles. Client game-bus listeners
+ * live in {@link ForgeClientEvents}.
  */
 public final class ForgeClientSetup {
     /** The mod's key-binding category, registered with vanilla when this class loads. */
@@ -46,9 +43,8 @@ public final class ForgeClientSetup {
     private ForgeClientSetup() {}
 
     /**
-     * Runs once from the mod constructor on the physical client: installs the gesture-state sender,
-     * subscribes the renderer, key, and reload-listener registrations to the mod bus, and hands
-     * join, disconnect, and shutdown to {@link SomeStacksClient}.
+     * Runs once from the mod constructor on the physical client: installs the client networking and
+     * subscribes the renderer, key, and reload-listener registrations to the mod bus.
      *
      * @param modBus the mod's event bus group the client registration listeners subscribe to
      */
@@ -56,15 +52,12 @@ public final class ForgeClientSetup {
     // getBus(BusGroup), the registration form this setup keeps for them.
     @SuppressWarnings("removal")
     public static void init(BusGroup modBus) {
-        ForgeClientEvents.init();
+        ForgeClientNetworking.init();
         EntityRenderersEvent.RegisterRenderers.getBus(modBus)
                 .addListener(ForgeClientSetup::onRegisterRenderers);
         RegisterKeyMappingsEvent.getBus(modBus).addListener(ForgeClientSetup::onRegisterKeys);
         RegisterClientReloadListenersEvent.getBus(modBus)
                 .addListener(ForgeClientSetup::onRegisterReloadListeners);
-        ClientPlayerNetworkEvent.LoggingIn.BUS.addListener(evt -> SomeStacksClient.onJoin());
-        ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(evt -> SomeStacksClient.onDisconnect());
-        GameShuttingDownEvent.BUS.addListener(evt -> SomeStacksClient.onStopping());
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers evt) {

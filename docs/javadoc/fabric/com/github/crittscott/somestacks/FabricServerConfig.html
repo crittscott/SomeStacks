@@ -129,13 +129,14 @@ implements com.github.crittscott.somestacks.ServerConfig.Backend</span></div>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>com.github.crittscott.somestacks.ServerConfig.Settings</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;com.github.crittscott.somestacks.ServerConfig.Settings&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#loadFor(net.minecraft.server.MinecraftServer)" class="member-name-link">loadFor</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Migrates the world JSON, creates the instance file when absent, and reads only the selected
- file, so a stale instance file is not reported while a world override is in effect.</div>
+<div class="block">Migrates the world JSON, creates the instance file when absent, and selects the world's
+ <code>serverconfig/somestacks-server.toml</code> when it exists, otherwise the instance's <code>
+ config/somestacks-server.toml</code>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>com.github.crittscott.somestacks.ServerConfig.Settings</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;com.github.crittscott.somestacks.ServerConfig.Settings&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#reload()" class="member-name-link">reload</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
@@ -181,19 +182,25 @@ implements com.github.crittscott.somestacks.ServerConfig.Backend</span></div>
 <li>
 <section class="detail" id="loadFor(net.minecraft.server.MinecraftServer)">
 <h3>loadFor</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">com.github.crittscott.somestacks.ServerConfig.Settings</span>&nbsp;<span class="element-name">loadFor</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server)</span></div>
-<div class="block">Migrates the world JSON, creates the instance file when absent, and reads only the selected
- file, so a stale instance file is not reported while a world override is in effect.</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;com.github.crittscott.somestacks.ServerConfig.Settings&gt;</span>&nbsp;<span class="element-name">loadFor</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server)</span></div>
+<div class="block">Migrates the world JSON, creates the instance file when absent, and selects the world's
+ <code>serverconfig/somestacks-server.toml</code> when it exists, otherwise the instance's <code>
+ config/somestacks-server.toml</code>. Only the selected file is read, so a stale instance file is
+ not reported while a world override is in effect; it is also the file later reloads read and
+ command edits save to.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code>loadFor</code>&nbsp;in interface&nbsp;<code>com.github.crittscott.somestacks.ServerConfig.Backend</code></dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - when a world JSON policy could not be migrated, which stops the
+     server from starting on a policy the admin did not choose</dd>
 </dl>
 </section>
 </li>
 <li>
 <section class="detail" id="reload()">
 <h3>reload</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">com.github.crittscott.somestacks.ServerConfig.Settings</span>&nbsp;<span class="element-name">reload</span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;com.github.crittscott.somestacks.ServerConfig.Settings&gt;</span>&nbsp;<span class="element-name">reload</span>()</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code>reload</code>&nbsp;in interface&nbsp;<code>com.github.crittscott.somestacks.ServerConfig.Backend</code></dd>

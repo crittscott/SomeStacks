@@ -16,6 +16,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
@@ -74,8 +75,6 @@ public class BarTextureStore
 
     private static final Identifier DEFAULT_TEXTURE =
             Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "block/minecraft/base_ingot");
-    private static final BarTextureData FALLBACK =
-            BarTextureData.tinted(DEFAULT_TEXTURE, BarTextureData.WHITE);
     private static final float BRIGHTEN_FACTOR = 0.1f;
     private static final int OPAQUE_PIXEL_ALPHA_THRESHOLD = 127;
     private static final String COMMENT_PREFIX = "_comment";
@@ -202,24 +201,44 @@ public class BarTextureStore
     @Override
     protected Map<Identifier, BarTextureData> prepare(
             ResourceManager resourceManager, ProfilerFiller profiler) {
-        Map<Identifier, BarTextureData> configMap = new HashMap<>();
-
-        // Read in file order so that two files mapping one item resolve the same way every reload.
+        Map<Identifier, JsonElement> files = new HashMap<>();
         for (Map.Entry<Identifier, Resource> fileEntry :
-                new TreeMap<>(FILES.listMatchingResources(resourceManager)).entrySet()) {
+                FILES.listMatchingResources(resourceManager).entrySet()) {
             Identifier fileLocation = fileEntry.getKey();
-            JsonObject root;
             try (BufferedReader reader =
                     new BufferedReader(
                             new InputStreamReader(
                                     fileEntry.getValue().open(), StandardCharsets.UTF_8))) {
-                root = GSON.fromJson(reader, JsonObject.class);
+                JsonElement root = GSON.fromJson(reader, JsonElement.class);
+                if (root != null) {
+                    files.put(fileLocation, root);
+                }
             } catch (IOException | JsonParseException e) {
                 SomeStacksCommon.LOGGER.warn(
                         "Failed to process file {}: {}", fileLocation, e.getMessage());
-                continue;
             }
-            if (root == null) {
+        }
+        return parseMappings(files);
+    }
+
+    /**
+     * Parses mapping files, keyed by file location, into item mappings. Files are read in location
+     * order, so when two files map one item the later location wins on every reload. A file that is
+     * not a JSON object, and a malformed entry, is logged and skipped without affecting the rest.
+     * Public so headless GameTests can check these rules, whose reload entry point reads client
+     * resource packs.
+     *
+     * @param files each mapping file's parsed content, keyed by its location
+     * @return the mappings by item id, automatic tints not yet derived
+     */
+    public static Map<Identifier, BarTextureData> parseMappings(
+            Map<Identifier, JsonElement> files) {
+        Map<Identifier, BarTextureData> configMap = new HashMap<>();
+        for (Map.Entry<Identifier, JsonElement> file : new TreeMap<>(files).entrySet()) {
+            Identifier fileLocation = file.getKey();
+            if (!(file.getValue() instanceof JsonObject root)) {
+                SomeStacksCommon.LOGGER.warn(
+                        "Skipping bar mapping file {}: not a JSON object", fileLocation);
                 continue;
             }
 
@@ -247,7 +266,6 @@ public class BarTextureStore
                 data.result().ifPresent(mapping -> configMap.put(itemLoc, mapping));
             }
         }
-
         return configMap;
     }
 
@@ -258,8 +276,20 @@ public class BarTextureStore
             ProfilerFiller profiler) {
         textureMap.clear();
         unmappedTints.clear();
-        textureMap.putAll(prepared);
-        SomeStacksCommon.LOGGER.info("Applied {} bar texture mappings", textureMap.size());
+        int notInstalled = 0;
+        for (Map.Entry<Identifier, BarTextureData> mapping : prepared.entrySet()) {
+            // The bundled mappings cover many mods a client does not have, so absent items are
+            // counted, not warned about one by one.
+            if (BuiltInRegistries.ITEM.containsKey(mapping.getKey())) {
+                textureMap.put(mapping.getKey(), mapping.getValue());
+            } else {
+                notInstalled++;
+            }
+        }
+        SomeStacksCommon.LOGGER.info(
+                "Applied {} bar texture mapping(s); skipped {} for items not installed",
+                textureMap.size(),
+                notInstalled);
     }
 
     private static int calculateTintFromItemTexture(
@@ -300,8 +330,7 @@ public class BarTextureStore
             return BarTextureData.WHITE;
         }
 
-        Identifier texturePath = getTextureIdentifier(spriteName);
-
+        Identifier texturePath = SpriteSource.TEXTURE_ID_CONVERTER.idToFile(spriteName);
         NativeImage image = loadTextureImage(texturePath, resourceManager);
         if (image == null) {
             return BarTextureData.WHITE;
@@ -312,12 +341,6 @@ public class BarTextureStore
         } finally {
             image.close();
         }
-    }
-
-    private static Identifier getTextureIdentifier(Identifier spriteName) {
-        String namespace = spriteName.getNamespace();
-        String path = spriteName.getPath();
-        return Identifier.fromNamespaceAndPath(namespace, "textures/" + path + ".png");
     }
 
     @Nullable
@@ -398,15 +421,12 @@ public class BarTextureStore
 
     /**
      * Resolves an explicit bar mapping or the default texture. Automatic tints are derived and
-     * cached on first render, when reloaded item models and atlas sprites are ready. Empty stacks
-     * use the fallback mapping.
+     * cached on first render, when reloaded item models and atlas sprites are ready.
      *
-     * @param stack the item whose bar is drawn; may be empty
+     * @param stack the nonempty stack whose bar is drawn
      * @return the mapping to draw with, never null and never with automatic tint pending
      */
     public static BarTextureData getTexture(ItemStack stack) {
-        if (stack.isEmpty()) return FALLBACK;
-
         Identifier itemLoc = BuiltInRegistries.ITEM.getKey(stack.getItem());
 
         BarTextureData mapped = textureMap.get(itemLoc);

@@ -58,16 +58,6 @@ public final class AutomationAndPersistenceGameTests {
     }
 
     /**
-     * See {@link AutomationChecks#singleBlocksAdvertiseConfiguredHeadroom}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void singleBlockCapabilitiesAdvertiseConfiguredHeadroom(GameTestHelper helper) {
-        AutomationChecks.singleBlocksAdvertiseConfiguredHeadroom(
-                helper, GameTestSupport::automation);
-    }
-
-    /**
      * See {@link
      * AutomationAndPersistenceChecks#storageDiskSaveRoundTripsItemsRotationAndPermanence}.
      *
@@ -184,16 +174,6 @@ public final class AutomationAndPersistenceGameTests {
      */
     public static void reentrantStructuralEditIsRefused(GameTestHelper helper) {
         AutomationChecks.reentrantStructuralEditIsRefused(helper, GameTestSupport::automation);
-    }
-
-    /**
-     * See {@link AutomationChecks#singlesSimulationDoesNotMutateAnyStack}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void capabilitySimulationDoesNotMutateAnyStack(GameTestHelper helper) {
-        AutomationChecks.singlesSimulationDoesNotMutateAnyStack(
-                helper, GameTestSupport::automation);
     }
 
     /**

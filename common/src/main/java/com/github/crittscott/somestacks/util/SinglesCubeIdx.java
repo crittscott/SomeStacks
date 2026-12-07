@@ -117,24 +117,6 @@ public final class SinglesCubeIdx {
     }
 
     /**
-     * Whether the top layer beneath a block occupies the visual column containing {@code index}.
-     *
-     * @param index a storage slot; only its column is used
-     * @param blockRotation the block's layout rotation in quarter turns
-     * @param seamBelow the top-layer occupancy of the block beneath, indexed by visual column, or
-     *     null when there is none
-     * @return true if the seam's matching visual column is occupied; false for a null seam
-     */
-    public static boolean seamSupports(
-            int index, int blockRotation, @Nullable boolean[] seamBelow) {
-        if (seamBelow == null) {
-            return false;
-        }
-        return isSupported(
-                index % LAYER_SIZE, slot -> false, blockRotation, column -> seamBelow[column]);
-    }
-
-    /**
      * Returns the block-local collision shape of one stored cell.
      *
      * @param storageIndex the slot index of the stored cell

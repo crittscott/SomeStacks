@@ -91,9 +91,9 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ForgeClientEvents</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">The client's gesture entry point: the three right-click events feed <code>ClientGestures</code>. A
- matched block rule is carried by the normal vanilla use packet; the custom packet synchronizes
- only the selected mode and modifier state.
+<div class="block">Forge client game-bus listeners: the three right-click events that feed <code>ClientGestures</code>,
+ client command registration, and the join, disconnect, and shutdown lifecycle of <code>SomeStacksClient</code>. A claimed block gesture is carried by the normal vanilla use packet; the
+ custom packet synchronizes only the selected mode and modifier state.
 
  <p>A canceled event denies both the block use and the item use, so a gesture never also spends
  what the player is holding.</div>
@@ -112,9 +112,21 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#init()" class="member-name-link">init</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onGameShuttingDown(net.minecraftforge.event.GameShuttingDownEvent)" class="member-name-link">onGameShuttingDown</a><wbr>(net.minecraftforge.event.GameShuttingDownEvent&nbsp;event)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Installs the sender that carries gesture state to the server.</div>
+<div class="block">Runs <code>SomeStacksClient.onStopping()</code> at shutdown, the measured cache's other save point,
+ which also saves measurements made outside a world.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onLoggingIn(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn)" class="member-name-link">onLoggingIn</a><wbr>(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn&nbsp;event)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Runs <code>SomeStacksClient.onJoin()</code> when the client joins a world or server.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onLoggingOut(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut)" class="member-name-link">onLoggingOut</a><wbr>(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut&nbsp;event)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Runs <code>SomeStacksClient.onDisconnect()</code> when the client leaves a world or server, one of
+ the measured cache's two save points.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onRegisterClientCommands(net.minecraftforge.client.event.RegisterClientCommandsEvent)" class="member-name-link">onRegisterClientCommands</a><wbr>(net.minecraftforge.client.event.RegisterClientCommandsEvent&nbsp;event)</code></div>
@@ -124,26 +136,27 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onRightClick(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock)" class="member-name-link">onRightClick</a><wbr>(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock&nbsp;evt)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Runs last, as the server listener and Fabric's gesture phase do, so a listener that handles
- the click earlier keeps it.</div>
+<div class="block">Hands a block click to <code>ClientGestures.blockClick(net.minecraft.world.entity.player.Player, net.minecraft.world.level.Level, net.minecraft.world.InteractionHand, net.minecraft.core.BlockPos, boolean)</code> and, when it claims the click,
+ cancels it and denies both block use and item use.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onRightClickEmpty(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickEmpty)" class="member-name-link">onRightClickEmpty</a><wbr>(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickEmpty&nbsp;evt)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Classifies an empty-hand air click and syncs gesture state.</div>
+<div class="block">Hands an empty-hand click at nothing to <code>ClientGestures.airClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, boolean)</code>, which may cycle the
+ mode.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onRightClickItem(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem)" class="member-name-link">onRightClickItem</a><wbr>(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem&nbsp;evt)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Classifies an air click with a held item, syncs gesture state, and cancels the item use when
- the gesture claims the click.</div>
+<div class="block">Hands an item use to <code>ClientGestures.airClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, boolean)</code> and cancels the use when it claims the
+ click.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onRightClickSync(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock)" class="member-name-link">onRightClickSync</a><wbr>(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock&nbsp;evt)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Synchronizes gesture state for every client block click, including one a later listener
  cancels, because the vanilla block-use packet that follows still carries the action to the
- server.</div>
+ server and the server must read it with the current mode and modifier state.</div>
 </div>
 </div>
 </div>
@@ -163,13 +176,6 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="init()">
-<h3>init</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">init</span>()</div>
-<div class="block">Installs the sender that carries gesture state to the server. Runs once at client setup.</div>
-</section>
-</li>
-<li>
 <section class="detail" id="onRegisterClientCommands(net.minecraftforge.client.event.RegisterClientCommandsEvent)">
 <h3>onRegisterClientCommands</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onRegisterClientCommands</span><wbr><span class="parameters">(net.minecraftforge.client.event.RegisterClientCommandsEvent&nbsp;event)</span></div>
@@ -184,8 +190,9 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="onRightClickEmpty(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickEmpty)">
 <h3>onRightClickEmpty</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onRightClickEmpty</span><wbr><span class="parameters">(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickEmpty&nbsp;evt)</span></div>
-<div class="block">Classifies an empty-hand air click and syncs gesture state. <code>HIGHEST</code>, like the item
- click, so the gesture sees the click before any other mod's listener.</div>
+<div class="block">Hands an empty-hand click at nothing to <code>ClientGestures.airClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, boolean)</code>, which may cycle the
+ mode. <code>HIGHEST</code>, like the item click, so the gesture sees the click before any other
+ mod's listener.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>evt</code> - the empty-hand air click event</dd>
@@ -196,9 +203,9 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="onRightClickItem(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem)">
 <h3>onRightClickItem</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">onRightClickItem</span><wbr><span class="parameters">(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem&nbsp;evt)</span></div>
-<div class="block">Classifies an air click with a held item, syncs gesture state, and cancels the item use when
- the gesture claims the click. <code>HIGHEST</code>, so another mod's listener does not use the
- item before a claiming gesture cancels it.</div>
+<div class="block">Hands an item use to <code>ClientGestures.airClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, boolean)</code> and cancels the use when it claims the
+ click. <code>HIGHEST</code>, so another mod's listener does not use the item before a claiming
+ gesture cancels it.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>evt</code> - the held-item air click event</dd>
@@ -214,8 +221,8 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onRightClickSync</span><wbr><span class="parameters">(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock&nbsp;evt)</span></div>
 <div class="block">Synchronizes gesture state for every client block click, including one a later listener
  cancels, because the vanilla block-use packet that follows still carries the action to the
- server. Forge's event bus does not deliver a canceled event to later listeners, so this runs
- apart from <a href="#onRightClick(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock)"><code>onRightClick(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock)</code></a>, first and without cancelling.</div>
+ server and the server must read it with the current mode and modifier state. Forge's event
+ bus does not deliver a canceled event to later listeners, so this runs apart from <a href="#onRightClick(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock)"><code>onRightClick(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock)</code></a>, first and without cancelling.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>evt</code> - the block click event, acted on only on the logical client</dd>
@@ -226,14 +233,51 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="onRightClick(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock)">
 <h3>onRightClick</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">onRightClick</span><wbr><span class="parameters">(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock&nbsp;evt)</span></div>
-<div class="block">Runs last, as the server listener and Fabric's gesture phase do, so a listener that handles
- the click earlier keeps it.</div>
+<div class="block">Hands a block click to <code>ClientGestures.blockClick(net.minecraft.world.entity.player.Player, net.minecraft.world.level.Level, net.minecraft.world.InteractionHand, net.minecraft.core.BlockPos, boolean)</code> and, when it claims the click,
+ cancels it and denies both block use and item use. <code>LOWEST</code>, as the server listener and
+ Fabric's gesture phase run last, so a listener at any higher priority that takes the click
+ keeps it.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>evt</code> - the block click event, acted on only on the logical client</dd>
 <dt>Returns:</dt>
 <dd>true to cancel the event after denying the block and item use because the gesture
      claims the click; false on the logical server or when the gesture leaves the click alone</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="onLoggingIn(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn)">
+<h3>onLoggingIn</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onLoggingIn</span><wbr><span class="parameters">(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn&nbsp;event)</span></div>
+<div class="block">Runs <code>SomeStacksClient.onJoin()</code> when the client joins a world or server.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - the client's login to a world or server</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="onLoggingOut(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut)">
+<h3>onLoggingOut</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onLoggingOut</span><wbr><span class="parameters">(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut&nbsp;event)</span></div>
+<div class="block">Runs <code>SomeStacksClient.onDisconnect()</code> when the client leaves a world or server, one of
+ the measured cache's two save points.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - the client's logout from a world or server</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="onGameShuttingDown(net.minecraftforge.event.GameShuttingDownEvent)">
+<h3>onGameShuttingDown</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onGameShuttingDown</span><wbr><span class="parameters">(net.minecraftforge.event.GameShuttingDownEvent&nbsp;event)</span></div>
+<div class="block">Runs <code>SomeStacksClient.onStopping()</code> at shutdown, the measured cache's other save point,
+ which also saves measurements made outside a world.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - Forge's game shutdown event</dd>
 </dl>
 </section>
 </li>

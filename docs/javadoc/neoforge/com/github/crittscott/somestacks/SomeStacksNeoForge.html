@@ -91,10 +91,11 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">SomeStacksNeoForge</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">NeoForge entry point: registers the blocks and block entities, the network payloads, the
- loader-native item-handler capability, and the listeners behind server config loading, login
- sync, and commands. Client registration is deferred to <a href="client/NeoForgeClientSetup.html" title="class in com.github.crittscott.somestacks.client"><code>NeoForgeClientSetup</code></a> so the
- dedicated server never touches it.</div>
+<div class="block">NeoForge entry point: installs the platform services and the native server config with its
+ loading and reloading listeners, registers content and the item-resource capability through
+ <a href="NeoForgeRegistry.html" title="class in com.github.crittscott.somestacks"><code>NeoForgeRegistry</code></a> and the payload handlers through <a href="network/NeoForgeNetworking.html" title="class in com.github.crittscott.somestacks.network"><code>NeoForgeNetworking</code></a>, and
+ subscribes server about-to-start and stopped, player login and logout, <code>/ss</code> command
+ registration, and the end-of-tick server work. Client registration is deferred to <a href="client/NeoForgeClientSetup.html" title="class in com.github.crittscott.somestacks.client"><code>NeoForgeClientSetup</code></a> so the dedicated server never touches it.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">

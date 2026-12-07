@@ -6,18 +6,26 @@ import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.StackGesture;
 import com.github.crittscott.somestacks.util.StackMode;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 
 import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
 
-/** Shared client gesture state and its loader-specific state-sync sender. */
+/**
+ * The client's side of stack gestures: the selected mode, the decision whether a right-click is the
+ * mod's, and the mode/modifier state the server reads that click with. Each loader hook passes its
+ * own Stack Modifier key state to {@link #airClick} or {@link #blockClick} and translates the
+ * returned claim into its native result.
+ */
 public final class ClientGestures {
     private ClientGestures() {}
 
@@ -120,38 +128,76 @@ public final class ClientGestures {
     }
 
     /**
-     * Recognizes client intent and performs the client-owned air-cycle action. A cycle also sends
-     * the new mode and shows it to the player.
+     * Handles a right-click that is not a block click, reading whether the crosshair is on a block
+     * from the client.
      *
-     * @param player the local player clicking
-     * @param hand the hand the click uses; only the main hand makes a gesture
-     * @param clicked the Some Stacks block type under the crosshair, or null when the target is not
-     *     one or there is no block target
-     * @param hittingBlock whether the click targets a block rather than air
-     * @param modifier whether the stack-mode modifier key is held
-     * @return the recognized gesture, {@link StackGesture#NONE} when the click is not one
+     * @param player the local player who clicked
+     * @param hand the hand the click is for
+     * @param modifierDown whether the stack-mode modifier key is held
+     * @return whether the mod claims the held item's use, so the loader hook cancels it
+     * @see #airClick(Player, InteractionHand, boolean, boolean)
      */
-    public static StackGesture processClick(
-            Player player,
-            InteractionHand hand,
-            @Nullable BlockType clicked,
-            boolean hittingBlock,
-            boolean modifier) {
+    public static boolean airClick(Player player, InteractionHand hand, boolean modifierDown) {
+        return airClick(
+                player, hand, modifierDown, isHittingBlock(Minecraft.getInstance().hitResult));
+    }
+
+    /**
+     * Handles a right-click that is not a block click: an empty-hand click at open air, or a
+     * held-item use. Sends the current state first. An item use aimed at a block follows a block
+     * click no gesture claimed and is left to vanilla. At open air, {@link StackGesture#CYCLE_MODE}
+     * advances the mode, sends the new state, and shows the mode.
+     *
+     * @param player the local player who clicked
+     * @param hand the hand the click is for; only the main hand yields a gesture
+     * @param modifierDown whether the stack-mode modifier key is held
+     * @param hittingBlock whether the crosshair is on a block rather than in the air
+     * @return whether the mod claims the held item's use, so the loader hook cancels it; an
+     *     empty-hand cycle claims nothing, since there is no item use to take
+     */
+    public static boolean airClick(
+            Player player, InteractionHand hand, boolean modifierDown, boolean hittingBlock) {
+        syncState(modifierDown);
+        if (hittingBlock) return false;
         StackGesture gesture =
                 StackGesture.classify(
-                        clicked,
+                        null,
                         stackMode,
-                        modifier,
+                        modifierDown,
                         player.isShiftKeyDown(),
                         player.getMainHandItem(),
-                        hittingBlock,
+                        false,
                         hand);
         if (gesture == StackGesture.CYCLE_MODE) {
             cycleMode();
             syncState(true);
             displayModeMessage(player);
         }
-        return gesture;
+        return gesture.consumesLocalUse(player.getMainHandItem());
+    }
+
+    /**
+     * Handles a right-click on a block. The state is sent first, because vanilla follows with the
+     * block-use packet the server reads with it, whatever this returns.
+     *
+     * @param player the local player who clicked
+     * @param level the level holding the clicked block
+     * @param hand the hand the click is for
+     * @param pos the clicked block
+     * @param modifierDown whether the stack-mode modifier key is held
+     * @return whether the click is a stack gesture (see {@link StackGesture#claimsBlockClick}), so
+     *     the loader hook takes it from the block's and the held item's own use
+     */
+    public static boolean blockClick(
+            Player player, Level level, InteractionHand hand, BlockPos pos, boolean modifierDown) {
+        syncState(modifierDown);
+        return StackGesture.claimsBlockClick(
+                BlockType.of(level.getBlockState(pos).getBlock()),
+                stackMode,
+                modifierDown,
+                player.isShiftKeyDown(),
+                player.getMainHandItem(),
+                hand);
     }
 
     /**
@@ -167,13 +213,7 @@ public final class ClientGestures {
                 && hit.getType() == HitResult.Type.MISS;
     }
 
-    /**
-     * Classifies the loader's current crosshair hit without consulting the client singleton.
-     *
-     * @param hit the crosshair hit, or null when there is none
-     * @return true when the hit targets a block
-     */
-    public static boolean isHittingBlock(@Nullable HitResult hit) {
+    private static boolean isHittingBlock(@Nullable HitResult hit) {
         return hit != null && hit.getType() == HitResult.Type.BLOCK;
     }
 }

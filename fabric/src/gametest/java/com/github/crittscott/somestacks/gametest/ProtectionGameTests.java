@@ -145,6 +145,19 @@ public final class ProtectionGameTests {
     }
 
     /**
+     * See {@link
+     * ProtectionChecks#adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction}.
+     *
+     * @param helper the GameTest helper running this check
+     */
+    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
+    public void adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
+            GameTestHelper helper) {
+        ProtectionChecks.adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
+                helper, FabricGameTestSupport.playerFactory(helper));
+    }
+
+    /**
      * See {@link ProtectionChecks#adventureExtractionKeepsEmptyBlock}.
      *
      * @param helper the GameTest helper running this check

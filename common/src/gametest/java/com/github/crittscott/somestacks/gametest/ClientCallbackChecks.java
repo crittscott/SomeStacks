@@ -503,10 +503,7 @@ public final class ClientCallbackChecks {
                 RenderProfile measured = ItemRenderOverrides.resolve(stone);
 
                 dispatcher.execute("ss item minecraft:stone 2d 1.5 0.25 0.5", new Object());
-                RenderProfile edited =
-                        Objects.requireNonNull(
-                                ItemRenderOverrides.resolve(stone),
-                                "Stone's edited render profile");
+                RenderProfile edited = ItemRenderOverrides.resolve(stone);
                 GameTestScaffold.check(
                         edited.mode() == RenderMode.TWO_D
                                 && edited.scale() == 1.5f

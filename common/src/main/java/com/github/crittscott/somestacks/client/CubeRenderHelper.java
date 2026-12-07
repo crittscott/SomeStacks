@@ -322,15 +322,13 @@ public final class CubeRenderHelper {
      * @param renderScale the scale from an item's unit cube to a cell, such as {@link
      *     #CELL_RENDER_SCALE} or {@link #STORAGE_CELL_RENDER_SCALE}
      * @param itemRotation gives each slot's item rotation in quarter turns about Y
-     * @param level the level the block entity is in; null leaves the frame empty and returns {@code
-     *     previous} unchanged
+     * @param level the level the block entity is in, used when an item's model is prepared; the
+     *     item renderer also prepares models without one
      * @param blockPos the block entity's position
      * @param cameraPos the camera's world position, which decides the visible {@code 2d} faces
      * @param state the render state to fill, whose light is already extracted
-     * @return the grid cache to hand back on the next frame; null only when {@code level} and
-     *     {@code previous} are both null
+     * @return the grid cache to hand back on the next frame
      */
-    @Nullable
     public static GridCache extractGridItems(
             @Nullable GridCache previous,
             SlotAccess items,
@@ -344,9 +342,6 @@ public final class CubeRenderHelper {
             Vec3 cameraPos,
             GridRenderState state) {
         state.frame = Frame.EMPTY;
-        if (level == null) {
-            return previous;
-        }
         GridCache cache =
                 previous != null && previous.isCurrent(blockRotation)
                         ? previous
@@ -383,7 +378,7 @@ public final class CubeRenderHelper {
             int blockRotation,
             float renderScale,
             IntUnaryOperator itemRotation,
-            Level level) {
+            @Nullable Level level) {
         Map<CaptureKey, Integer> entryIndex = new HashMap<>();
         List<Entry> entries = new ArrayList<>();
         List<Cell> cells = new ArrayList<>();
@@ -397,9 +392,6 @@ public final class CubeRenderHelper {
             Integer entry = entryIndex.get(key);
             if (entry == null) {
                 Entry prepared = prepareEntry(stack.copy(), key, level);
-                if (prepared == null) {
-                    continue;
-                }
                 if (prepared.art() != null) {
                     for (PlateBatch batch : prepared.art().plates()) {
                         if (!plateTypes.contains(batch.renderType())) {
@@ -425,12 +417,8 @@ public final class CubeRenderHelper {
                 List.copyOf(plateTypes));
     }
 
-    @Nullable
-    private static Entry prepareEntry(ItemStack stack, CaptureKey key, Level level) {
+    private static Entry prepareEntry(ItemStack stack, CaptureKey key, @Nullable Level level) {
         RenderProfile profile = ItemRenderOverrides.resolve(stack);
-        if (profile == null) {
-            return null;
-        }
         if (profile.mode() == RenderMode.TWO_D) {
             Matrix4f[] faceArt = new Matrix4f[DIRECTIONS.length];
             for (Direction face : DIRECTIONS) {
@@ -593,7 +581,7 @@ public final class CubeRenderHelper {
      * The stack's {@code 2d} art, captured the first time any grid shows it after a reload or
      * eviction.
      */
-    private static FlatArt flatArt(ItemStack stack, CaptureKey key, Level level) {
+    private static FlatArt flatArt(ItemStack stack, CaptureKey key, @Nullable Level level) {
         Item item = stack.getItem();
         if (!FLAT_CAPTURE_FAILURES.contains(item)) {
             try {

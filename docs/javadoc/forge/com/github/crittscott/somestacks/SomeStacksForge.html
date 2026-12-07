@@ -91,9 +91,12 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">SomeStacksForge</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">The mod entry point: registers the blocks and block entities, the network channel, and the
- listeners behind server config loading, login sync, and commands. Client registration is deferred
- to <a href="client/ForgeClientSetup.html" title="class in com.github.crittscott.somestacks.client"><code>ForgeClientSetup</code></a> so the dedicated server never touches it.
+<div class="block">Forge entry point: installs the platform services and the native server config with its loading
+ and reloading listeners, registers content through <a href="ForgeRegistry.html" title="class in com.github.crittscott.somestacks"><code>ForgeRegistry</code></a> and the network channel
+ through <a href="network/ForgeNetworking.html" title="class in com.github.crittscott.somestacks.network"><code>ForgeNetworking</code></a>, and subscribes server about-to-start and stopped, player login
+ and logout, <code>/ss</code> command registration, the end-of-tick server work, and level unload for
+ the edit authority. Client registration is deferred to <a href="client/ForgeClientSetup.html" title="class in com.github.crittscott.somestacks.client"><code>ForgeClientSetup</code></a> so the dedicated
+ server never touches it.
 
  <p>The mod must be present on both sides; there is no client-optional or server-optional mode.</div>
 </section>

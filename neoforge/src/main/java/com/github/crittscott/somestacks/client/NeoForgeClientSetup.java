@@ -2,26 +2,23 @@ package com.github.crittscott.somestacks.client;
 
 import com.github.crittscott.somestacks.NeoForgeRegistry;
 import com.github.crittscott.somestacks.client.measure.AutoRenderProfiles;
-import com.github.crittscott.somestacks.network.NeoForgeNetworking;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.GameShuttingDownEvent;
 
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Client-side registration: the three block entity renderers, the key binding, the resource reload
- * listeners behind render overrides, bar textures, and measured profiles, and the delivery target
- * for the server-to-client configuration payload.
+ * NeoForge client setup: the client networking ({@link NeoForgeClientNetworking}) and the mod-bus
+ * registration of the three block entity renderers, the key binding, and the resource reload
+ * listeners behind render overrides, bar textures, and measured profiles. Client game-bus listeners
+ * live in {@link NeoForgeClientEvents}.
  */
 public final class NeoForgeClientSetup {
     /** The mod's key-binding category, registered through {@code RegisterKeyMappingsEvent}. */
@@ -43,25 +40,16 @@ public final class NeoForgeClientSetup {
     private NeoForgeClientSetup() {}
 
     /**
-     * Runs once from the mod constructor on the physical client: installs the config-snapshot
-     * receiver and the gesture-state sender, subscribes the renderer, key, and reload-listener
-     * registrations to the mod bus, and hands join, disconnect, and shutdown to {@link
-     * SomeStacksClient}.
+     * Runs once from the mod constructor on the physical client: installs the client networking and
+     * subscribes the renderer, key, and reload-listener registrations to the mod bus.
      *
      * @param modBus the mod's event bus
      */
     public static void init(IEventBus modBus) {
-        NeoForgeNetworking.setClientReceiver(ClientServerSettings::apply);
-        NeoForgeClientEvents.init();
+        NeoForgeClientNetworking.init();
         modBus.addListener(NeoForgeClientSetup::onRegisterRenderers);
         modBus.addListener(NeoForgeClientSetup::onRegisterKeys);
         modBus.addListener(NeoForgeClientSetup::onRegisterReloadListeners);
-        NeoForge.EVENT_BUS.addListener(
-                (ClientPlayerNetworkEvent.LoggingIn evt) -> SomeStacksClient.onJoin());
-        NeoForge.EVENT_BUS.addListener(
-                (ClientPlayerNetworkEvent.LoggingOut evt) -> SomeStacksClient.onDisconnect());
-        NeoForge.EVENT_BUS.addListener(
-                (GameShuttingDownEvent evt) -> SomeStacksClient.onStopping());
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers evt) {

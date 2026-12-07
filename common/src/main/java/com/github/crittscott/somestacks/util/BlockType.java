@@ -20,8 +20,8 @@ import javax.annotation.Nullable;
 
 /**
  * The three stack types, as a value that can be looked up in the registry or the server config, and
- * what differs between them before a block of the type exists: admission, enablement, sounds, and
- * the shape of a new block's first deposit.
+ * what differs between them before a block of the type exists: admission, enablement, the sounds of
+ * deposits, extractions, and block rotations, and the shape of a new block's first deposit.
  */
 public enum BlockType {
     /** The Storage Stack, a 3 x 3 x 3 grid of item stacks. */
@@ -143,8 +143,8 @@ public enum BlockType {
     }
 
     /**
-     * Whether the server policy enables this type. Server-side only; the client's copy is {@code
-     * ClientServerSettings}.
+     * Whether the server's published policy enables new blocks of this type, placed or grown.
+     * Server side only: a client reads {@code ClientServerSettings.isBlockTypeEnabled} instead.
      *
      * @return true if the server config enables this type's block
      */
@@ -154,6 +154,20 @@ public enum BlockType {
             case STORAGE_STACK -> policy.enableStorageStackBlock();
             case SINGLES_STACK -> policy.enableSinglesStackBlock();
             case BAR_STACK -> policy.enableBarStackBlock();
+        };
+    }
+
+    /**
+     * The sound played when the layout of a block of this type is rotated.
+     *
+     * @return the registered rotate sound
+     * @throws IllegalStateException for {@link #BAR_STACK}, whose blocks do not rotate
+     */
+    public SoundEvent rotateSound() {
+        return switch (this) {
+            case STORAGE_STACK -> CommonRegistry.Sound.STORAGE_ROTATE.get();
+            case SINGLES_STACK -> CommonRegistry.Sound.SINGLES_ROTATE.get();
+            case BAR_STACK -> throw new IllegalStateException("Bar Stacks do not rotate");
         };
     }
 }

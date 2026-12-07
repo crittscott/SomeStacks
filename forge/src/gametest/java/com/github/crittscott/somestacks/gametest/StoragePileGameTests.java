@@ -1,6 +1,14 @@
 package com.github.crittscott.somestacks.gametest;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.eventbus.api.listener.EventListener;
+
+import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Predicate;
 
 /**
  * Storage pile behavior in a live level: deposits filling partial stacks before empty ones, growth
@@ -168,5 +176,42 @@ public final class StoragePileGameTests {
      */
     public static void storageDiskMigrationPreservesOverCapContents(GameTestHelper helper) {
         StoragePileChecks.storageDiskMigrationPreservesOverCapContents(helper);
+    }
+
+    /**
+     * See {@link StoragePileChecks#comparatorFollowsAContentChange}.
+     *
+     * @param helper the GameTest helper running this check
+     */
+    public static void comparatorFollowsAContentChange(GameTestHelper helper) {
+        StoragePileChecks.comparatorFollowsAContentChange(helper);
+    }
+
+    /**
+     * See {@link AutomationChecks#vetoedAutomationGrowthIsRememberedForTheTick}.
+     *
+     * @param helper the GameTest helper running this check
+     */
+    public static void vetoedAutomationGrowthIsRememberedForTheTick(GameTestHelper helper) {
+        BlockPos above = helper.absolutePos(GameTestScaffold.ORIGIN.above());
+        AtomicInteger refused = new AtomicInteger();
+        Predicate<BlockEvent.EntityPlaceEvent> deny =
+                event -> {
+                    if (!event.getPos().equals(above)) return false;
+                    refused.incrementAndGet();
+                    return true;
+                };
+        AtomicReference<EventListener> listener = new AtomicReference<>();
+        // A simulated insertion places nothing, so only the commit fires the event.
+        AutomationChecks.vetoedAutomationGrowthIsRememberedForTheTick(
+                helper,
+                GameTestSupport::automation,
+                false,
+                () -> listener.set(BlockEvent.EntityPlaceEvent.BUS.addListener(deny)),
+                () ->
+                        BlockEvent.EntityPlaceEvent.BUS.removeListener(
+                                Objects.requireNonNull(
+                                        listener.get(), "Placement veto listener was not added")),
+                refused::get);
     }
 }

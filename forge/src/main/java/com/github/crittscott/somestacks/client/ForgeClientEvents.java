@@ -1,26 +1,25 @@
 package com.github.crittscott.somestacks.client;
 
 import com.github.crittscott.somestacks.SomeStacksCommon;
-import com.github.crittscott.somestacks.network.ForgeNetworking;
-import com.github.crittscott.somestacks.util.BlockType;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.common.util.Result;
+import net.minecraftforge.event.GameShuttingDownEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.PacketDistributor;
 
 /**
- * The client's gesture entry point: the three right-click events feed {@link ClientGestures}. A
- * matched block rule is carried by the normal vanilla use packet; the custom packet synchronizes
- * only the selected mode and modifier state.
+ * Forge client game-bus listeners: the three right-click events that feed {@link ClientGestures},
+ * client command registration, and the join, disconnect, and shutdown lifecycle of {@link
+ * SomeStacksClient}. A claimed block gesture is carried by the normal vanilla use packet; the
+ * custom packet synchronizes only the selected mode and modifier state.
  *
  * <p>A canceled event denies both the block use and the item use, so a gesture never also spends
  * what the player is holding.
@@ -31,12 +30,6 @@ import net.minecraftforge.network.PacketDistributor;
         bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ForgeClientEvents {
     private ForgeClientEvents() {}
-
-    /** Installs the sender that carries gesture state to the server. Runs once at client setup. */
-    public static void init() {
-        ClientGestures.setSender(
-                payload -> ForgeNetworking.CHANNEL.send(payload, PacketDistributor.SERVER.noArg()));
-    }
 
     /**
      * Registers the client-side {@code /ss} subcommands.
@@ -61,29 +54,24 @@ public final class ForgeClientEvents {
     }
 
     /**
-     * Classifies an empty-hand air click and syncs gesture state. {@code HIGHEST}, like the item
-     * click, so the gesture sees the click before any other mod's listener.
+     * Hands an empty-hand click at nothing to {@link ClientGestures#airClick}, which may cycle the
+     * mode. {@code HIGHEST}, like the item click, so the gesture sees the click before any other
+     * mod's listener.
      *
      * @param evt the empty-hand air click event
      */
     @SubscribeEvent(priority = Priority.HIGHEST)
     public static void onRightClickEmpty(PlayerInteractEvent.RightClickEmpty evt) {
         // RightClickEmpty is a pure notification: there is no vanilla action behind an empty-hand
-        // air click to suppress, so the rules run but nothing is canceled.
-        ClientGestures.syncState(ForgeClientSetup.STACK_MODE_KEY.isDown());
-        if (ClientGestures.isHittingBlock(Minecraft.getInstance().hitResult)) return;
-        ClientGestures.processClick(
-                evt.getEntity(),
-                evt.getHand(),
-                null,
-                false,
-                ForgeClientSetup.STACK_MODE_KEY.isDown());
+        // air click to suppress, so the click is handed on but nothing is canceled.
+        ClientGestures.airClick(
+                evt.getEntity(), evt.getHand(), ForgeClientSetup.STACK_MODE_KEY.isDown());
     }
 
     /**
-     * Classifies an air click with a held item, syncs gesture state, and cancels the item use when
-     * the gesture claims the click. {@code HIGHEST}, so another mod's listener does not use the
-     * item before a claiming gesture cancels it.
+     * Hands an item use to {@link ClientGestures#airClick} and cancels the use when it claims the
+     * click. {@code HIGHEST}, so another mod's listener does not use the item before a claiming
+     * gesture cancels it.
      *
      * @param evt the held-item air click event
      * @return true to cancel the event because the gesture claims the click; false on the logical
@@ -93,23 +81,16 @@ public final class ForgeClientEvents {
     public static boolean onRightClickItem(PlayerInteractEvent.RightClickItem evt) {
         if (!evt.getLevel().isClientSide()) return false;
 
-        ClientGestures.syncState(ForgeClientSetup.STACK_MODE_KEY.isDown());
-        if (ClientGestures.isHittingBlock(Minecraft.getInstance().hitResult)) return false;
-        var gesture =
-                ClientGestures.processClick(
-                        evt.getEntity(),
-                        evt.getHand(),
-                        null,
-                        false,
-                        ForgeClientSetup.STACK_MODE_KEY.isDown());
-        return gesture.consumesLocalUse(evt.getEntity().getMainHandItem());
+        return ClientGestures.airClick(
+                evt.getEntity(), evt.getHand(), ForgeClientSetup.STACK_MODE_KEY.isDown());
     }
 
     /**
      * Synchronizes gesture state for every client block click, including one a later listener
      * cancels, because the vanilla block-use packet that follows still carries the action to the
-     * server. Forge's event bus does not deliver a canceled event to later listeners, so this runs
-     * apart from {@link #onRightClick}, first and without cancelling.
+     * server and the server must read it with the current mode and modifier state. Forge's event
+     * bus does not deliver a canceled event to later listeners, so this runs apart from {@link
+     * #onRightClick}, first and without cancelling.
      *
      * @param evt the block click event, acted on only on the logical client
      */
@@ -121,8 +102,10 @@ public final class ForgeClientEvents {
     }
 
     /**
-     * Runs last, as the server listener and Fabric's gesture phase do, so a listener that handles
-     * the click earlier keeps it.
+     * Hands a block click to {@link ClientGestures#blockClick} and, when it claims the click,
+     * cancels it and denies both block use and item use. {@code LOWEST}, as the server listener and
+     * Fabric's gesture phase run last, so a listener at any higher priority that takes the click
+     * keeps it.
      *
      * @param evt the block click event, acted on only on the logical client
      * @return true to cancel the event after denying the block and item use because the gesture
@@ -136,16 +119,13 @@ public final class ForgeClientEvents {
         if (!evt.getLevel().isClientSide()) {
             return false;
         }
-
-        var gesture =
-                ClientGestures.processClick(
+        boolean cancel =
+                ClientGestures.blockClick(
                         evt.getEntity(),
+                        evt.getLevel(),
                         evt.getHand(),
-                        BlockType.of(evt.getLevel().getBlockState(evt.getPos()).getBlock()),
-                        true,
+                        evt.getPos(),
                         ForgeClientSetup.STACK_MODE_KEY.isDown());
-
-        boolean cancel = gesture.consumesLocalUse(evt.getEntity().getMainHandItem());
         if (cancel) {
             evt.setUseBlock(Result.DENY);
             evt.setUseItem(Result.DENY);
@@ -155,5 +135,37 @@ public final class ForgeClientEvents {
             evt.setCancellationResult(InteractionResult.SUCCESS);
         }
         return cancel;
+    }
+
+    /**
+     * Runs {@link SomeStacksClient#onJoin} when the client joins a world or server.
+     *
+     * @param event the client's login to a world or server
+     */
+    @SubscribeEvent
+    public static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
+        SomeStacksClient.onJoin();
+    }
+
+    /**
+     * Runs {@link SomeStacksClient#onDisconnect} when the client leaves a world or server, one of
+     * the measured cache's two save points.
+     *
+     * @param event the client's logout from a world or server
+     */
+    @SubscribeEvent
+    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        SomeStacksClient.onDisconnect();
+    }
+
+    /**
+     * Runs {@link SomeStacksClient#onStopping} at shutdown, the measured cache's other save point,
+     * which also saves measurements made outside a world.
+     *
+     * @param event Forge's game shutdown event
+     */
+    @SubscribeEvent
+    public static void onGameShuttingDown(GameShuttingDownEvent event) {
+        SomeStacksClient.onStopping();
     }
 }

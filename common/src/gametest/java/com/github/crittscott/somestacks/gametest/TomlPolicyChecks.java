@@ -66,7 +66,8 @@ public final class TomlPolicyChecks {
             Files.deleteIfExists(json);
             Files.deleteIfExists(archive);
             TomlPolicyFile persistence = new TomlPolicyFile(toml);
-            checkEquals(defaults, persistence.read(defaults), "Missing TOML did not use defaults");
+            checkEquals(
+                    defaults, readBack(persistence, defaults), "Missing TOML did not use defaults");
             String generated = Files.readString(toml);
             check(generated.contains("existing stacks keep working"), "Missing stack explanation");
             check(generated.contains("/ss deny"), "Missing deny-list explanation");
@@ -98,7 +99,7 @@ public final class TomlPolicyChecks {
                                             ServerConfig.Setting.GEN_ITEMS,
                                             List.of("minecraft:diamond"))));
             check(persistence.write(custom), "Custom policy was not written");
-            checkEquals(custom, persistence.read(defaults), "Custom policy did not read back");
+            checkEquals(custom, readBack(persistence, defaults), "Custom policy did not read back");
 
             Files.writeString(
                     toml,
@@ -116,7 +117,7 @@ public final class TomlPolicyChecks {
                     required_permission_level = 99
                     placements_per_tick = 0
                     """);
-            ServerConfig.Settings parsed = persistence.read(defaults);
+            ServerConfig.Settings parsed = readBack(persistence, defaults);
             checkEquals(
                     defaults.maxPileHeight(),
                     parsed.maxPileHeight(),
@@ -130,7 +131,7 @@ public final class TomlPolicyChecks {
                     parsed.renderGalleryPlacementsPerTick(),
                     "Low placements were not corrected");
             check(persistence.write(parsed), "Parsed policy was not written");
-            checkEquals(parsed, persistence.read(defaults), "TOML round trip failed");
+            checkEquals(parsed, readBack(persistence, defaults), "TOML round trip failed");
 
             Files.writeString(
                     toml,
@@ -140,13 +141,13 @@ public final class TomlPolicyChecks {
                     [render_gallery]
                     required_permission_level = -1
                     """);
-            ServerConfig.Settings low = persistence.read(defaults);
+            ServerConfig.Settings low = readBack(persistence, defaults);
             checkEquals(1, low.maxPileHeight(), "Low height was not corrected");
             checkEquals(0, low.galleryPermissionLevel(), "Low permission was not corrected");
             Files.writeString(toml, "[piles]\nmax_pile_height = 65\n");
             checkEquals(
                     64,
-                    persistence.read(defaults).maxPileHeight(),
+                    readBack(persistence, defaults).maxPileHeight(),
                     "High height was not corrected");
 
             Files.delete(toml);
@@ -155,20 +156,28 @@ public final class TomlPolicyChecks {
                     """
                     {"piles":{"max_pile_height":17},"compatibility":{"disable_items":["minecraft:stone"]}}
                     """);
-            ServerConfigMigration.convertJson(json, toml, defaults);
+            check(
+                    ServerConfigMigration.convertJson(json, toml, defaults),
+                    "JSON migration reported failure");
             check(
                     Files.exists(archive) && !Files.exists(json),
                     "JSON migration did not retain its archive");
             checkEquals(
-                    17, persistence.read(defaults).maxPileHeight(), "Migration lost the height");
+                    17,
+                    readBack(persistence, defaults).maxPileHeight(),
+                    "Migration lost the height");
             checkEquals(
                     List.of("minecraft:stone"),
-                    persistence.read(defaults).disableItems(),
+                    readBack(persistence, defaults).disableItems(),
                     "Migration lost an explicit deny list");
             Files.writeString(json, "{\"piles\":{\"max_pile_height\":2}}");
-            ServerConfigMigration.convertJson(json, toml, defaults);
+            check(
+                    ServerConfigMigration.convertJson(json, toml, defaults),
+                    "A JSON retained beside its TOML reported a failed migration");
             checkEquals(
-                    17, persistence.read(defaults).maxPileHeight(), "JSON overrode existing TOML");
+                    17,
+                    readBack(persistence, defaults).maxPileHeight(),
+                    "JSON overrode existing TOML");
         } catch (IOException exception) {
             throw new GameTestAssertException(
                     Component.literal(
@@ -176,5 +185,21 @@ public final class TomlPolicyChecks {
                     0);
         }
         helper.succeed();
+    }
+
+    /**
+     * Reads {@code persistence} back, failing the check when the file was unreadable.
+     *
+     * @param persistence the policy file to read
+     * @param defaults the policy that fills any setting the file leaves out
+     * @return the policy the file holds
+     */
+    private static ServerConfig.Settings readBack(
+            TomlPolicyFile persistence, ServerConfig.Settings defaults) {
+        return persistence
+                .read(defaults)
+                .orElseThrow(() ->
+                        new GameTestAssertException(
+                                Component.literal("A TOML policy was unreadable"), 0));
     }
 }

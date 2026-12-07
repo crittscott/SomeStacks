@@ -36,7 +36,7 @@ public final class FabricPlatformServices implements PlatformServices.Backend {
         return FabricLoader.getInstance()
                 .getModContainer(namespace)
                 .map(container -> container.getMetadata().getVersion().getFriendlyString())
-                .orElse("unknown");
+                .orElse(PlatformServices.UNKNOWN_VERSION);
     }
 
     @Override

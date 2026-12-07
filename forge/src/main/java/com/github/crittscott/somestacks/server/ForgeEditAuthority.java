@@ -56,11 +56,7 @@ public final class ForgeEditAuthority implements EditAuthority {
      */
     private static final class AutomationPlayer extends ServerPlayer {
         private AutomationPlayer(ServerLevel level) {
-            super(
-                    level.getServer(),
-                    level,
-                    AutomationActor.PROFILE,
-                    ClientInformation.createDefault());
+            super(level.getServer(), level, AUTOMATION_PROFILE, ClientInformation.createDefault());
         }
 
         @Override
@@ -83,9 +79,6 @@ public final class ForgeEditAuthority implements EditAuthority {
     public void clear() {
         actors.clear();
     }
-
-    /** The update depth vanilla's {@code Level.setBlock(pos, state, flags)} passes on. */
-    private static final int UPDATE_RECURSION_LIMIT = 512;
 
     private boolean placing;
 
@@ -161,7 +154,7 @@ public final class ForgeEditAuthority implements EditAuthority {
                         previous,
                         current,
                         snapshot.getFlag(),
-                        UPDATE_RECURSION_LIMIT);
+                        Block.UPDATE_LIMIT);
             }
             return true;
         } finally {

@@ -2,12 +2,10 @@ package com.github.crittscott.somestacks.network;
 
 import com.github.crittscott.somestacks.SomeStacksCommon;
 
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 import java.util.Objects;
@@ -20,9 +18,9 @@ import javax.annotation.Nullable;
  * shared {@code TYPE}/{@code STREAM_CODEC} pair to NeoForge's payload system.
  *
  * <p>The server-to-client payload is delivered to {@link #clientReceiver}, which the physical
- * client installs from {@code NeoForgeClientSetup}; the dedicated server never touches a client
- * rendering class. NeoForge rejects peers whose registrar version does not match the shared
- * protocol version or which omit a required payload.
+ * client installs from {@code NeoForgeClientNetworking}; the dedicated server never touches a
+ * client class. NeoForge rejects peers whose registrar version does not match the shared protocol
+ * version or which omit a required payload.
  */
 public final class NeoForgeNetworking {
     private NeoForgeNetworking() {}
@@ -30,7 +28,7 @@ public final class NeoForgeNetworking {
     @Nullable private static BiConsumer<ConfigSyncPkt, Player> clientReceiver;
 
     /**
-     * Installed once by {@code NeoForgeClientSetup} on the physical client.
+     * Installed once by {@code NeoForgeClientNetworking} on the physical client.
      *
      * @param receiver applies a received config snapshot for the receiving client player; not null
      */
@@ -48,18 +46,15 @@ public final class NeoForgeNetworking {
         PayloadRegistrar registrar =
                 event.registrar(Integer.toString(SomeStacksCommon.PROTOCOL_VERSION));
 
+        // A play-to-server payload's context player is the sending server player.
         registrar.playToServer(
                 GestureStatePkt.TYPE,
                 GestureStatePkt.STREAM_CODEC,
-                toServer(GestureStatePkt::handleServer));
+                (payload, context) ->
+                        GestureStatePkt.handleServer(payload, (ServerPlayer) context.player()));
 
         registrar.playToClient(
                 ConfigSyncPkt.TYPE, ConfigSyncPkt.STREAM_CODEC, NeoForgeNetworking::toClient);
-    }
-
-    private static <T extends CustomPacketPayload> IPayloadHandler<T> toServer(
-            BiConsumer<T, ServerPlayer> handler) {
-        return (payload, context) -> handler.accept(payload, (ServerPlayer) context.player());
     }
 
     private static void toClient(ConfigSyncPkt payload, IPayloadContext context) {

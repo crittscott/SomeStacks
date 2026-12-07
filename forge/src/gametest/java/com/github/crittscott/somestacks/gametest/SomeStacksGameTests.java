@@ -2,9 +2,11 @@ package com.github.crittscott.somestacks.gametest;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegisterEvent;
 
 import java.util.function.Consumer;
 
@@ -85,11 +87,6 @@ public final class SomeStacksGameTests {
                 "automationandpersistencegametests/item_capability_is_available_from_every_side",
                 () -> AutomationAndPersistenceGameTests::itemCapabilityIsAvailableFromEverySide);
         TEST_FUNCTIONS.register(
-                "automationandpersistencegametests/single_block_capabilities_advertise_configured_headroom",
-                () ->
-                        AutomationAndPersistenceGameTests
-                                ::singleBlockCapabilitiesAdvertiseConfiguredHeadroom);
-        TEST_FUNCTIONS.register(
                 "automationandpersistencegametests/storage_disk_save_round_trips_items_rotation_and_permanence",
                 () ->
                         AutomationAndPersistenceGameTests
@@ -127,9 +124,6 @@ public final class SomeStacksGameTests {
         TEST_FUNCTIONS.register(
                 "automationandpersistencegametests/reentrant_structural_edit_is_refused",
                 () -> AutomationAndPersistenceGameTests::reentrantStructuralEditIsRefused);
-        TEST_FUNCTIONS.register(
-                "automationandpersistencegametests/capability_simulation_does_not_mutate_any_stack",
-                () -> AutomationAndPersistenceGameTests::capabilitySimulationDoesNotMutateAnyStack);
         TEST_FUNCTIONS.register(
                 "automationandpersistencegametests/client_inventory_updates_reject_malformed_data_atomically",
                 () ->
@@ -185,12 +179,6 @@ public final class SomeStacksGameTests {
         TEST_FUNCTIONS.register(
                 "interactiongametests/item_rotation_targets_only_an_occupied_cell",
                 () -> InteractionGameTests::itemRotationTargetsOnlyAnOccupiedCell);
-        TEST_FUNCTIONS.register(
-                "interactiongametests/permanence_requires_empty_hand_and_honors_protection",
-                () -> InteractionGameTests::permanenceRequiresEmptyHandAndHonorsProtection);
-        TEST_FUNCTIONS.register(
-                "interactiongametests/rotation_sound_throttle_suppresses_same_tick_and_clears",
-                () -> InteractionGameTests::rotationSoundThrottleSuppressesSameTickAndClears);
         TEST_FUNCTIONS.register(
                 "interactiongametests/player_mutation_emits_block_change",
                 () -> InteractionGameTests::playerMutationEmitsBlockChange);
@@ -271,9 +259,6 @@ public final class SomeStacksGameTests {
         TEST_FUNCTIONS.register(
                 "protectiongametests/mixed_storage_settlement_uses_automation_for_cleanup",
                 () -> ProtectionGameTests::mixedStorageSettlementUsesAutomationForCleanup);
-        TEST_FUNCTIONS.register(
-                "protectiongametests/vetoed_placement_restores_block_entity",
-                () -> ProtectionGameTests::vetoedPlacementRestoresBlockEntity);
         TEST_FUNCTIONS.register(
                 "protectiongametests/storage_growth_answers_to_protection_in_simulation_and_commit",
                 () -> ProtectionGameTests::storageGrowthAnswersToProtectionInSimulationAndCommit);
@@ -462,15 +447,53 @@ public final class SomeStacksGameTests {
         TEST_FUNCTIONS.register(
                 "storagepilegametests/stored_light_is_per_occupied_slot_and_capped",
                 () -> StoragePileGameTests::storedLightIsPerOccupiedSlotAndCapped);
+        TEST_FUNCTIONS.register(
+                "configurationgametests/unreadable_policy_reload_keeps_active_policy",
+                () -> ConfigurationGameTests::unreadablePolicyReloadKeepsActivePolicy);
+        TEST_FUNCTIONS.register(
+                "interactiongametests/logout_resets_gesture_state_and_sound_pacing",
+                () -> InteractionGameTests::logoutResetsGestureStateAndSoundPacing);
+        TEST_FUNCTIONS.register(
+                "interactiongametests/permanence_requires_an_empty_hand",
+                () -> InteractionGameTests::permanenceRequiresAnEmptyHand);
+        TEST_FUNCTIONS.register(
+                "protectiongametests/adventure_mode_refuses_rotation_and_permanence_but_not_deposit_or_extraction",
+                () ->
+                        ProtectionGameTests
+                                ::adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction);
+        TEST_FUNCTIONS.register(
+                "protectiongametests/stack_placement_notifies_neighbors_only_once_accepted",
+                () -> ProtectionGameTests::stackPlacementNotifiesNeighborsOnlyOnceAccepted);
+        TEST_FUNCTIONS.register(
+                "renderdatagametests/bar_mapping_files_parse_tints_and_keep_good_entries",
+                () -> RenderDataGameTests::barMappingFilesParseTintsAndKeepGoodEntries);
+        TEST_FUNCTIONS.register(
+                "renderdatagametests/user_override_beats_pack_override_until_reset",
+                () -> RenderDataGameTests::userOverrideBeatsPackOverrideUntilReset);
+        TEST_FUNCTIONS.register(
+                "rendergallerygametests/namespace_selection_ignores_case_and_reports_skips",
+                () -> RenderGalleryGameTests::namespaceSelectionIgnoresCaseAndReportsSkips);
+        TEST_FUNCTIONS.register(
+                "storagepilegametests/comparator_follows_a_content_change",
+                () -> StoragePileGameTests::comparatorFollowsAContentChange);
+        TEST_FUNCTIONS.register(
+                "storagepilegametests/vetoed_automation_growth_is_remembered_for_the_tick",
+                () -> StoragePileGameTests::vetoedAutomationGrowthIsRememberedForTheTick);
+        TEST_FUNCTIONS.register(
+                "usefirstgametests/claimed_stack_clicks_skip_the_held_items_use_first_hook",
+                () -> UseFirstGameTests::claimedStackClicksSkipTheHeldItemsUseFirstHook);
     }
 
     /**
      * Subscribes the test function register to the mod bus, so the tests above are registered under
-     * the {@code somestacks} namespace.
+     * the {@code somestacks} namespace, and subscribes {@link UseFirstGameTests#registerProbe} to
+     * the registry event, so the use-first probe item is registered.
      *
      * @param context the loading context Forge supplies to the test mod, which provides the mod bus
      */
     public SomeStacksGameTests(FMLJavaModLoadingContext context) {
-        TEST_FUNCTIONS.register(context.getModBusGroup());
+        BusGroup modBus = context.getModBusGroup();
+        TEST_FUNCTIONS.register(modBus);
+        RegisterEvent.getBus(modBus).addListener(UseFirstGameTests::registerProbe);
     }
 }
