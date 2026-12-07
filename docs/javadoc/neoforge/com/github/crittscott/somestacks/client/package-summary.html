@@ -91,13 +91,19 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="NeoForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">NeoForgeClientEvents</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">The client's gesture entry point: the three right-click events feed <code>ClientGestures</code>.</div>
+<div class="block">NeoForge client game-bus listeners: the three right-click events that feed <code>ClientGestures</code>, client command registration, and the join, disconnect, and shutdown lifecycle of
+<code>SomeStacksClient</code>.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="NeoForgeClientSetup.html" title="class in com.github.crittscott.somestacks.client">NeoForgeClientSetup</a></div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="NeoForgeClientNetworking.html" title="class in com.github.crittscott.somestacks.client">NeoForgeClientNetworking</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">Client-side registration: the three block entity renderers, the key binding, the resource reload
-listeners behind render overrides, bar textures, and measured profiles, and the delivery target
-for the native synchronized configuration.</div>
+<div class="block">The client half of NeoForge networking: the sender <code>ClientGestures</code> uses for gesture state,
+and the receiver that installs server policy as NeoForge's native config sync delivers it.</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="NeoForgeClientSetup.html" title="class in com.github.crittscott.somestacks.client">NeoForgeClientSetup</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">NeoForge client setup: the client networking (<a href="NeoForgeClientNetworking.html" title="class in com.github.crittscott.somestacks.client"><code>NeoForgeClientNetworking</code></a>) and the mod-bus
+registration of the three block entity renderers, the key binding, and the resource reload
+listeners behind render overrides, bar textures, and measured profiles.</div>
 </div>
 </div>
 </div>

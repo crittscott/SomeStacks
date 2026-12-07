@@ -84,13 +84,15 @@ public final class GameTestScaffold {
         ItemStack insert(int slot, ItemStack stack, boolean simulate);
 
         /**
-         * Commits {@code stack} slot by slot from slot 0 upward, as a hopper filling the first slot
-         * with room does, and returns what no slot took.
+         * Commits {@code stack} into the whole inventory as the loader's own hopper inserts, and
+         * returns what was not taken. By default it is offered slot by slot from slot 0 upward, as
+         * a Forge or NeoForge hopper fills the first slot with room; a loader whose hopper inserts
+         * into the whole storage at once overrides this.
          *
          * @param stack the items offered; not changed
          * @return what no slot took, empty when everything was inserted
          */
-        default ItemStack insertWalking(ItemStack stack) {
+        default ItemStack insertStacked(ItemStack stack) {
             ItemStack remaining = stack.copy();
             for (int slot = 0; slot < slots() && !remaining.isEmpty(); slot++) {
                 remaining = insert(slot, remaining, false);
@@ -340,9 +342,7 @@ public final class GameTestScaffold {
      * <p>This is how a test reaches the state an {@code ss deny mod} edit or a data pack reload
      * leaves behind: contents a block holds and must keep handing back, which that same block would
      * refuse from a deposit today. Validity gates insertion only, so the stored side of that rule
-     * has to be set up without going through insertion. {@link
-     * com.github.crittscott.somestacks.block.StorageStackBE#setSlotIfChanged} takes the same route
-     * for the same reason.
+     * has to be set up without going through insertion.
      *
      * @param handler the block's item storage
      * @param slot the slot to write

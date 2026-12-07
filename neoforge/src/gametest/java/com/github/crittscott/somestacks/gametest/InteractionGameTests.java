@@ -103,23 +103,23 @@ public final class InteractionGameTests {
     }
 
     /**
-     * See {@link InteractionChecks#permanenceRequiresEmptyHandAndHonorsProtection}.
+     * See {@link InteractionChecks#permanenceRequiresAnEmptyHand}.
      *
      * @param helper the GameTest helper running this check
      */
-    public static void permanenceRequiresEmptyHandAndHonorsProtection(GameTestHelper helper) {
-        InteractionChecks.permanenceRequiresEmptyHandAndHonorsProtection(
+    public static void permanenceRequiresAnEmptyHand(GameTestHelper helper) {
+        InteractionChecks.permanenceRequiresAnEmptyHand(
                 helper, GameTestSupport.playerFactory(helper));
     }
 
     /**
-     * See {@link InteractionChecks#rotationSoundThrottleSuppressesSameTickAndClears}.
+     * See {@link InteractionChecks#logoutResetsGestureStateAndSoundPacing}.
      *
      * @param helper the GameTest helper running this check
      */
-    public static void rotationSoundThrottleSuppressesSameTickAndClears(GameTestHelper helper) {
-        InteractionChecks.rotationSoundThrottleSuppressesSameTickAndClears(
-                helper, GameTestSupport.playerFactory(helper));
+    public static void logoutResetsGestureStateAndSoundPacing(GameTestHelper helper) {
+        InteractionChecks.logoutResetsGestureStateAndSoundPacing(
+                helper, GameTestSupport.playerFactory(helper), GameTestSupport::logout);
     }
 
     /**

@@ -2,13 +2,9 @@ package com.github.crittscott.somestacks.network;
 
 import com.github.crittscott.somestacks.SomeStacksCommon;
 
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
-
-import java.util.function.BiConsumer;
 
 /**
  * Registers the shared gesture payload; NeoForge synchronizes policy through its config lifecycle.
@@ -25,14 +21,11 @@ public final class NeoForgeNetworking {
         PayloadRegistrar registrar =
                 event.registrar(Integer.toString(SomeStacksCommon.PROTOCOL_VERSION));
 
+        // A play-to-server payload's context player is the sending server player.
         registrar.playToServer(
                 GestureStatePkt.TYPE,
                 GestureStatePkt.STREAM_CODEC,
-                toServer(GestureStatePkt::handleServer));
-    }
-
-    private static <T extends CustomPacketPayload> IPayloadHandler<T> toServer(
-            BiConsumer<T, ServerPlayer> handler) {
-        return (payload, context) -> handler.accept(payload, (ServerPlayer) context.player());
+                (payload, context) ->
+                        GestureStatePkt.handleServer(payload, (ServerPlayer) context.player()));
     }
 }

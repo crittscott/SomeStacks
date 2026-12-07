@@ -3,7 +3,6 @@ package com.github.crittscott.somestacks;
 import com.github.crittscott.somestacks.block.StackDataMigration;
 import com.github.crittscott.somestacks.command.RenderGalleryGenerator;
 import com.github.crittscott.somestacks.command.SsCommand;
-import com.github.crittscott.somestacks.network.ConfigSyncNetwork;
 import com.github.crittscott.somestacks.network.ConfigSyncPkt;
 import com.github.crittscott.somestacks.server.ServerGestureState;
 import com.github.crittscott.somestacks.server.StackInteractions;
@@ -14,6 +13,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.List;
 import java.util.UUID;
 
 import javax.annotation.Nullable;
@@ -49,11 +49,14 @@ public final class SomeStacksServer {
     }
 
     /**
-     * Rereads policy on the server thread and publishes it.
+     * Rereads policy on the server thread and publishes it. Returns the number of players re-sent
+     * client settings (0 when no client-facing value changed), or -1 when the policy file could not
+     * be read or the policy is rejected.
      *
-     * @param server the running server whose players receive the published policy
-     * @return the number of players re-sent client settings (0 when no client-facing value
-     *     changed), or -1 when the reread policy is rejected and the current policy stays
+     * @param server the running server whose policy is reread
+     * @return the number of connected players sent the new client snapshot, 0 when no client-facing
+     *     value changed, or -1 when the policy file could not be read or the reread policy is
+     *     rejected
      */
     public static int reloadPolicy(MinecraftServer server) {
         if (!ServerConfig.reload()) return -1;
@@ -86,22 +89,23 @@ public final class SomeStacksServer {
         int synced = 0;
         if (!next.equals(clientSnapshot)) {
             clientSnapshot = next;
-            synced = ConfigSyncNetwork.syncAllPlayers(server, next);
+            PlatformServices.broadcastConfig(server, next);
+            synced = server.getPlayerList().getPlayerCount();
         }
         logPolicy("Applied changed");
         return synced;
     }
 
     /**
-     * Records the stack types, run height, gallery access and pacing, and deny-list sizes policy
-     * now enforces.
+     * Records the stack types, run height, gallery access and pacing policy now enforces, and the
+     * deny lists in full, since they are what makes an item refuse to stack.
      */
     private static void logPolicy(String action) {
         ServerConfig.Settings settings = ServerConfig.settings();
         SomeStacksCommon.LOGGER.info(
                 "Server policy {}: Storage {}, Singles {}, Bar {}, maximum run height {}, "
                         + "galleries {} at permission {}, {} placements per tick, "
-                        + "{} disabled mods, {} disabled items",
+                        + "disabled mods: {}, disabled items: {}",
                 action,
                 enabledLabel(settings.enableStorageStackBlock()),
                 enabledLabel(settings.enableSinglesStackBlock()),
@@ -110,12 +114,17 @@ public final class SomeStacksServer {
                 enabledLabel(settings.galleryEnabled()),
                 settings.galleryPermissionLevel(),
                 settings.renderGalleryPlacementsPerTick(),
-                settings.disableMods().size(),
-                settings.disableItems().size());
+                describe(settings.disableMods()),
+                describe(settings.disableItems()));
     }
 
     private static String enabledLabel(boolean enabled) {
         return enabled ? "enabled" : "disabled";
+    }
+
+    /** A list's entries sorted and comma-separated, or "none". */
+    private static String describe(List<String> entries) {
+        return entries.isEmpty() ? "none" : String.join(", ", entries.stream().sorted().toList());
     }
 
     /**
@@ -126,7 +135,7 @@ public final class SomeStacksServer {
     // Players join only after onServerStarting built clientSnapshot and before onServerStopped.
     @SuppressWarnings("NullAway")
     public static void onPlayerJoined(ServerPlayer player) {
-        ConfigSyncNetwork.syncPlayer(player, clientSnapshot);
+        PlatformServices.sendConfig(player, clientSnapshot);
     }
 
     /**

@@ -13,23 +13,37 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
+import java.util.function.IntFunction;
 import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
 /**
- * Mechanics shared by every maximal vertical run of one stack type, including the one gate on
- * growing a run one block taller. Concrete runs retain their distinct insertion, extraction,
- * settlement, and collapse rules, and what a grown block must hold clear.
+ * Mechanics shared by every maximal vertical run of one stack type: the one gate on growing a run
+ * one block taller, the automation edit guard, and the one-item-per-position insertion Singles and
+ * Bar columns use. Concrete runs retain their distinct extraction, settlement, and collapse rules;
+ * a Storage pile also has its own insertion.
+ *
+ * <p>A run lives at most one tick: block entities cache it for the current tick, and every
+ * structural edit replaces it. A growth placement refused to automation is remembered for the tick
+ * on the run's base block entity.
  *
  * @param <BE> the block entity type of every member of this run
  */
 public abstract class StackRun<BE extends StackBlockEntity> implements StackRunItemAccess {
+    // A run's world edits notify neighbors, and a woken neighbor can reach back into the same run's
+    // handler mid-call: while a batch is open, while the block list is being appended to, or while
+    // a held automation view is being invalidated. The inner call is refused so the run stays in
+    // the state the outer call is building. One flag serves the whole server: every path through
+    // it is a world mutation and therefore runs on the server thread.
+    private static boolean automationEditInProgress;
+
     /** The server level holding this run. */
     protected final ServerLevel level;
 
@@ -73,11 +87,21 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
      * {@code actor} or, when null, the automation identity. Player authority is always queried
      * afresh; automation's is shared within one {@link GrowthQuery}.
      *
+     * <p>This covers every growth check except a loader place-event veto, which is found only when
+     * the event fires: at the placement itself, so a simulation can promise growth the commit is
+     * then refused, or, on NeoForge, at the transfer's tentative placement, so even a simulated
+     * offer finds it. Such a refusal to automation is remembered on the base block entity for the
+     * rest of the tick, so the headroom positions and offers after it do not each fire the event
+     * again; growth resumes on a later tick.
+     *
      * @param actor the player growing the run, or null for automation
-     * @return whether every growth check passes for the space above the top block
+     * @return whether those checks pass for the space above the top block
      */
     protected final boolean canGrowBlock(@Nullable ServerPlayer actor) {
         if (!isBelowMaximumHeight() || !type.isEnabled()) return false;
+        if (actor == null && baseBlockEntity().automationGrowthRefusedTick == level.getGameTime()) {
+            return false;
+        }
         BlockPos above = topPos().above();
         // Build height and replaceability are part of mayPlace too; they are tested here, before
         // the shared automation answer, because that answer outlives a change of top block.
@@ -163,17 +187,16 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
 
     /**
      * Installs checked headroom; subclasses retain collision rules and batching policy. Returns the
-     * new top block entity, or null when placement is refused.
+     * new top block entity, or null when placement is refused. A refusal to automation is
+     * remembered for the tick; see {@link #canGrowBlock}.
      *
      * @param actor the player growing the run, or null for automation
      * @param finalCollision the collision shape the new block will have once filled, which must be
      *     clear of obstructions
-     * @param entityClass the block entity class of the run's members
      * @return the new top block entity, now appended to the run, or null when placement is refused
      */
     @Nullable
-    protected final BE growBlock(
-            @Nullable ServerPlayer actor, VoxelShape finalCollision, Class<BE> entityClass) {
+    protected final BE growBlock(@Nullable ServerPlayer actor, VoxelShape finalCollision) {
         BlockPos above = topPos().above();
         if (!WorldEdits.placeChecked(
                 actor,
@@ -181,10 +204,142 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
                 above,
                 StackBlock.placementState(block, level, above),
                 Direction.DOWN,
-                finalCollision)) return null;
-        BE grown = entityClass.cast(level.getBlockEntity(above));
+                finalCollision)) {
+            if (actor == null) refuseAutomationGrowth();
+            return null;
+        }
+        @SuppressWarnings("unchecked") // placeChecked put this run's block type there.
+        BE grown = (BE) level.getBlockEntity(above);
         blocks.add(grown);
         return grown;
+    }
+
+    /**
+     * Remembers, for the rest of this tick, that the placement event refused automation growth
+     * above this run, so {@link #canGrowBlock} stops offering that growth until a later tick. The
+     * refusal is a fact about the world, not about the offer that found it, so it holds whether or
+     * not that offer commits.
+     */
+    final void refuseAutomationGrowth() {
+        baseBlockEntity().automationGrowthRefusedTick = level.getGameTime();
+    }
+
+    /**
+     * Claims the server-wide automation edit guard on the server thread. An edit that arrives while
+     * another is running is refused with the ordinary failure result for automation: an insertion
+     * keeps its stack and an extraction yields nothing. NeoForge simulations remain available
+     * because they do not commit; Fabric offers are refused because their transaction does not
+     * reveal whether it will commit.
+     *
+     * @return {@code true} when the guard was claimed and must be released with {@link
+     *     #endAutomationEdit()} in a {@code finally}; {@code false} when another edit holds it
+     */
+    public static boolean beginAutomationEdit() {
+        if (automationEditInProgress) {
+            return false;
+        }
+        automationEditInProgress = true;
+        return true;
+    }
+
+    /** Releases the guard after, and only after, a successful {@link #beginAutomationEdit()}. */
+    public static void endAutomationEdit() {
+        automationEditInProgress = false;
+    }
+
+    /**
+     * Whether an outer automation mutation currently owns the edit guard.
+     *
+     * @return {@code true} between a successful {@link #beginAutomationEdit()} and its {@link
+     *     #endAutomationEdit()}
+     */
+    public static boolean isAutomationEditInProgress() {
+        return automationEditInProgress;
+    }
+
+    /**
+     * Inserts one item into only the named position, or reports without mutation whether it would
+     * when simulated; see {@link #acceptsAt}. A position in the advertised headroom grows the run
+     * by one block first, placed through {@link WorldEdits#placeChecked}, which validates the
+     * placement afresh and attributes it to the automation actor. A Storage pile overrides this
+     * with its own insertion.
+     *
+     * <p>Answering for the position it was given rather than for the run is what makes the slot
+     * range mean something: a caller that walks the range and sums what each position accepts gets
+     * the run's real capacity. A caller walking the range in ascending order still fills the run,
+     * because each placement stands before the next position is offered.
+     *
+     * @param simulate when true, nothing is placed
+     * @return how many items were, or would be, taken from {@code stack}: one or zero
+     */
+    @Override
+    public int insertAt(int flatSlot, ItemStack stack, boolean simulate) {
+        int accepted = acceptsAt(flatSlot, stack, this::getSlot);
+        if (simulate || accepted == 0) {
+            return accepted;
+        }
+        int slot = localSlot(flatSlot);
+        if (flatSlot >= totalSlots() && growBlock(null, freshCellShape(slot)) == null) {
+            return 0;
+        }
+        return handlerOf(flatSlot).insertItem(slot, stack.copyWithCount(1)).isEmpty() ? 1 : 0;
+    }
+
+    /**
+     * Whether the named position could take one item when the run holds what {@code contents}
+     * reports: the item must be admitted, the position empty and {@linkplain #isSupported
+     * supported}. Refusing rather than choosing another position is what keeps a slot index meaning
+     * one place, and no insertion can leave an item hanging in the air.
+     *
+     * <p>A position in the block above the run is checked against the block growth would put there,
+     * and against {@link #canGrowBlock} with that cell's shape unobstructed. A Storage pile
+     * overrides this with its own capacity rule.
+     */
+    @Override
+    public int acceptsAt(int flatSlot, ItemStack stack, IntFunction<ItemStack> contents) {
+        if (!type.admits(stack)
+                || flatSlot < 0
+                || flatSlot >= advertisedSlots()
+                || !contents.apply(flatSlot).isEmpty()) {
+            return 0;
+        }
+        int blockIndex = flatSlot / slotsPerBlock;
+        int slot = localSlot(flatSlot);
+        if (!isSupported(blockIndex, slot, contents)) {
+            return 0;
+        }
+        return blockIndex < blocks.size()
+                        || (canGrowBlock(null)
+                                && WorldEdits.isUnobstructed(
+                                        level, topPos().above(), freshCellShape(slot)))
+                ? 1
+                : 0;
+    }
+
+    /**
+     * Whether cell {@code slot} of the member at {@code blockIndex}, or of the block growth would
+     * add when {@code blockIndex} is the run's height, rests on something when the run holds what
+     * {@code contents} reports. A type whose cells need no support keeps this default.
+     *
+     * @param blockIndex the member index from the bottom, up to the run's height for headroom
+     * @param slot the local cell
+     * @param contents the stack each run position is taken to hold, by position
+     * @return whether an item at that cell would be supported
+     */
+    protected boolean isSupported(int blockIndex, int slot, IntFunction<ItemStack> contents) {
+        return true;
+    }
+
+    /**
+     * The collision a new, unrotated block of this type has once it holds one item in cell {@code
+     * slot}, which growth tests against entities. A type whose collision is the full block whatever
+     * it holds keeps this default.
+     *
+     * @param slot the local cell of the first item
+     * @return the block-local collision shape
+     */
+    protected VoxelShape freshCellShape(int slot) {
+        return Shapes.block();
     }
 
     /**

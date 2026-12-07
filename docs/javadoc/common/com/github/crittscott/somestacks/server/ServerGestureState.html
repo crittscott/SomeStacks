@@ -113,7 +113,8 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#clear(java.util.UUID)" class="member-name-link">clear</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerId)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Forgets a player's recorded state, so the next read returns the default.</div>
+<div class="block">Forgets a player's recorded state, so the next read returns the default until their client
+reports again; called when the player disconnects.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ServerGestureState.State.html" title="class in com.github.crittscott.somestacks.server">ServerGestureState.State</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#get(net.minecraft.server.level.ServerPlayer)" class="member-name-link">get</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
@@ -183,7 +184,8 @@ has sent none this session. Never records anything.</div>
 <h3>clear</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clear</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerId)</span></div>
-<div class="block">Forgets a player's recorded state, so the next read returns the default.</div>
+<div class="block">Forgets a player's recorded state, so the next read returns the default until their client
+reports again; called when the player disconnects.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>playerId</code> - the UUID of the player whose state to drop</dd>

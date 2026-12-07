@@ -53,7 +53,13 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
+<li><a href="#field-summary" tabindex="0">Field Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
+<li><a href="#field-detail" tabindex="0">Field Details</a>
+<ol class="toc-list">
+<li><a href="#AUTOMATION_PROFILE" tabindex="0">AUTOMATION_PROFILE</a></li>
+</ol>
+</li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#detectedIntegrations()" tabindex="0">detectedIntegrations()</a></li>
@@ -85,6 +91,24 @@ world logic can run.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
+<!-- =========== FIELD SUMMARY =========== -->
+<li>
+<section class="field-summary" id="field-summary">
+<h2>Field Summary</h2>
+<div class="caption"><span>Fields</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Field</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static final com.mojang.authlib.GameProfile</code></div>
+<div class="col-second even-row-color"><code><a href="#AUTOMATION_PROFILE" class="member-name-link">AUTOMATION_PROFILE</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">The loader-independent identity of Some Stacks automation, which each loader's <a href="#automationActor(net.minecraft.server.level.ServerLevel)"><code>automationActor(ServerLevel)</code></a> uses: the name <code>[SomeStacks]</code> and a name-based UUID derived from the
+UTF-8 bytes of <code>somestacks:automation</code>, the same in every world and session.</div>
+</div>
+</div>
+</section>
+</li>
 <!-- ========== METHOD SUMMARY =========== -->
 <li>
 <section class="method-summary" id="method-summary">
@@ -156,6 +180,24 @@ loader's native events; empty when it queries none.</div>
 </section>
 <section class="details">
 <ul class="details-list">
+<!-- ============ FIELD DETAIL =========== -->
+<li>
+<section class="field-details" id="field-detail">
+<h2>Field Details</h2>
+<ul class="member-list">
+<li>
+<section class="detail" id="AUTOMATION_PROFILE">
+<h3>AUTOMATION_PROFILE</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">static final</span>&nbsp;<span class="return-type">com.mojang.authlib.GameProfile</span>&nbsp;<span class="element-name">AUTOMATION_PROFILE</span></div>
+<div class="block">The loader-independent identity of Some Stacks automation, which each loader's <a href="#automationActor(net.minecraft.server.level.ServerLevel)"><code>automationActor(ServerLevel)</code></a> uses: the name <code>[SomeStacks]</code> and a name-based UUID derived from the
+UTF-8 bytes of <code>somestacks:automation</code>, the same in every world and session.</div>
+</div>
+</section>
+</li>
+</ul>
+</section>
+</li>
 <!-- ============ METHOD DETAIL ========== -->
 <li>
 <section class="method-details" id="method-detail">
@@ -247,7 +289,7 @@ default refuses.</div>
 <dt>Parameters:</dt>
 <dd><code>level</code> - the level the automation acts in</dd>
 <dt>Returns:</dt>
-<dd>the automation identity for that level</dd>
+<dd>the automation identity for that level, a server player carrying <a href="#AUTOMATION_PROFILE"><code>AUTOMATION_PROFILE</code></a></dd>
 </dl>
 </div>
 </section>

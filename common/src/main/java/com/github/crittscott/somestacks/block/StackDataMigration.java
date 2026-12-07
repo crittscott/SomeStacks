@@ -26,6 +26,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -175,8 +176,13 @@ public final class StackDataMigration {
      * @param newlySetAside saved item entries this load could not place and set aside for the first
      *     time
      * @param failedRetries previously set-aside entries that still could not be placed
+     * @param setAsideIds the distinct item IDs of every entry set aside after this load, in saved
+     *     order, with {@code "(no id)"} for an entry that names none
      */
-    public record LoadResult(int newlySetAside, int failedRetries) {}
+    public record LoadResult(int newlySetAside, int failedRetries, List<String> setAsideIds) {}
+
+    /** How the set-aside warning names an entry without a readable item id. */
+    static final String NO_ITEM_ID = "(no id)";
 
     record LoadOutcome(boolean changed, LoadResult result) {}
 
@@ -217,7 +223,8 @@ public final class StackDataMigration {
          * @param ops the dynamic ops, carrying registry access, used to parse each stack
          * @param tag the inventory tag to read
          * @param slots the slot array to fill; every slot is cleared first
-         * @return how many entries were newly set aside and how many set-aside entries still failed
+         * @return how many entries were newly set aside, how many set-aside entries still failed,
+         *     and the item IDs of everything now set aside
          */
         public <T> LoadResult load(DynamicOps<T> ops, CompoundTag tag, ItemStack[] slots) {
             Arrays.fill(slots, ItemStack.EMPTY);
@@ -225,7 +232,14 @@ public final class StackDataMigration {
             read(ops, tag.getListOrEmpty(StackItemStorage.TAG_ITEMS), slots);
             int newlySetAside = retained.size();
             read(ops, tag.getListOrEmpty(StackItemStorage.TAG_SET_ASIDE), slots);
-            return new LoadResult(newlySetAside, retained.size() - newlySetAside);
+            Set<String> ids = new LinkedHashSet<>();
+            for (Tag entry : retained) {
+                ids.add(
+                        entry instanceof CompoundTag itemTag
+                                ? itemTag.getString("id").orElse(NO_ITEM_ID)
+                                : NO_ITEM_ID);
+            }
+            return new LoadResult(newlySetAside, retained.size() - newlySetAside, List.copyOf(ids));
         }
 
         private <T> void read(DynamicOps<T> ops, ListTag entries, ItemStack[] slots) {
@@ -283,11 +297,13 @@ public final class StackDataMigration {
         boolean firstReport = reportedSavedItems.add(location);
         if (result.newlySetAside() > 0 || firstReport) {
             SomeStacksCommon.LOGGER.warn(
-                    "Kept saved item stack(s) aside in {} at {}: {} newly retained, {} failed retries",
+                    "Kept saved item stack(s) aside in {} at {}: {} newly retained, {} failed"
+                            + " retries; item ids: {}",
                     location.dimension(),
                     pos.toShortString(),
                     result.newlySetAside(),
-                    result.failedRetries());
+                    result.failedRetries(),
+                    String.join(", ", result.setAsideIds()));
         }
     }
 

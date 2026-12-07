@@ -8,13 +8,11 @@
 
 Java 25; Minecraft 26.1 (unobfuscated, no mappings) on Fabric and NeoForge; package `com.github.crittscott.somestacks`, id `somestacks`.
 
-`common` folds into loader JARs. `PlatformServices.Backend` supplies paths, versions, networking and edit authority; loaders own adapters. `CommonRegistry` supplies lookups. NeoForge glue uses loader prefixes; platform services sit beside entrypoints.
+`common` folds into each loader JAR. Entry points are `SomeStacks<Loader>`; other loader classes are `<Loader><Job>`. `PlatformServices.Backend` supplies paths, versions, networking and edit authority; loaders own gesture/automation adapters. `CommonRegistry` supplies lookups.
 
 `StackBlock` owns shared lifecycle/comparator plumbing; `StackRun` shares growth and top trimming; geometry has one support predicate per positional type.
 
-Three blocks; no block items, menus, or recipes:
-
-`ShapedStackBlock`: Singles/Bar use content-shaped targeting/outlines/collision, full-block interaction, and empty visual shapes.
+`ShapedStackBlock`: Singles/Bar use content-shaped targeting/outlines/collision, full-block interaction, and empty visual shapes; rays pass through gaps.
 
 | Block | Block entity | Local storage |
 | --- | --- | --- |
@@ -27,75 +25,75 @@ Three blocks; no block items, menus, or recipes:
 | Area | Responsibility |
 | --- | --- |
 | `StackBlock`, `ShapedStackBlock`, `block/*StackBlock` | State, waterlogging, use, shapes, removal, comparators and publication |
-| `StackBlockEntity`, `block/*StackBE` | Inventory, NBT, sync, lighting, batching, shapes, rotations and runs |
-| `StackRun`, `StackRunItemAccess`, `StoragePile`, `SinglesColumn`, `BarColumn` | Runs, slots, publication, comparators, mutation, growth and cleanup |
-| `StackItemStorage`, `SlotAccess` | Mutable local storage and a read-only slot view |
-| `CubeGrid`, `util/*CubeIdx`, `ViewRay` | Grid coordinates, ray selection, geometry, support and seams |
-| `ServerConfig`, `TomlPolicyFile`, `ServerConfigMigration`, loader config adapters | Policy, its `Setting` table, persistence, JSON migration |
+| `StackBlockEntity`, `block/*StackBE` | Inventory, NBT, sync, lighting, batching, `markDataChanged`, shared shape cache, rotations and runs |
+| `StackRun`, `StackRunItemAccess`, `StoragePile`, `SinglesColumn`, `BarColumn` | Runs, slots, publication, comparators, growth and cleanup |
+| `StackItemStorage`, `SlotAccess` | Mutable local storage and read-only slot view |
+| `CubeGrid`, `util/*CubeIdx`, `ViewRay` | Grid coordinates, ray selection, geometry and support |
+| `ServerConfig`, `TomlPolicyFile`, `ServerConfigMigration`, loader config adapters | Policy, `Setting` table, persistence, JSON migration |
 | `WorldEdits`, `EditAuthority` | World edits, automation authority, adjacent-target protection |
 | `StackInteractions`, `ServerGestureState` | Vanilla block-use interpretation and gesture state |
 | `network/*` | Gesture-state and server-to-client synchronization payloads |
 | `renderconfig/*` | Shared render override types, JSON validation, and codecs |
-| `client/*` | Renderers, profiles, measurement, bar textures, client gestures and settings, local profile-authoring commands |
-| `SomeStacksServer`, `SsCommand`, `RenderGalleryGenerator` | Common lifecycle, server administration and galleries |
-| Loader modules | Registration, transport, callbacks, rendering glue, native automation views |
+| `client/*` | Rendering, profiles, measurement, textures, client gestures and commands |
+| `SomeStacksServer`, `SsCommand`, `RenderGalleryGenerator` | Server lifecycle, administration and galleries |
+| Loader modules | Registration, transport, callbacks, rendering, native automation views |
 
 ## Loader integration
 
 | Concern | NeoForge | Fabric |
 | --- | --- | --- |
 | Metadata | `META-INF/neoforge.mods.toml` | `fabric.mod.json`, mixin config |
-| Entrypoint | `SomeStacksNeoForge` | `SomeStacksFabric` plus client entrypoint |
-| Networking | versioned payload registrar | payload registry plus a configuration-phase `ProtocolPkt` version marker |
+| Entrypoint | `SomeStacksNeoForge` | `SomeStacksFabric`, client `FabricClientSetup` |
+| Networking | versioned payload registrar | payload registry, configuration-phase `ProtocolPkt` marker |
 | Gestures | interaction/input events | callbacks plus air-click mixin |
-| Automation | whole-run `ResourceHandler<ItemResource>` | generic Transfer API `Storage<ItemVariant>` |
-| Edit protection | vanilla plus place/break events | vanilla, Common Protection API destination queries, and break callbacks |
+| Automation | whole-run `ResourceHandler<ItemResource>` | Transfer API `Storage<ItemVariant>` |
+| Edit protection | vanilla plus place/break events | vanilla, Common Protection API queries, and break callbacks |
+
+Client: `<Loader>ClientSetup` (Fabric's client entrypoint) registers renderers, key and reload listeners; `<Loader>ClientEvents`: gestures, client commands, join/leave/stop to `SomeStacksClient`; `<Loader>ClientNetworking`: gesture sender, policy receive, Fabric handshake.
 
 ## Runtime and movement model
 
-A maximal vertical run is central. Block entities own local slots; server-only `StackRun` owns resolution, slots, headroom, publication and comparators. All members share one resolved run per tick; structural edits invalidate it.
+A maximal vertical run is central. Block entities own local slots; server-only `StackRun` owns resolution, headroom, publication and comparators. Members share one per-tick resolved run; structural edits invalidate caches.
 
-Block entities do not tick. Mutations batch publication and settlement; cached slot contributions feed comparators. `preRemoveSideEffects` drops contents and cascades; block removal hooks then repair surviving runs.
+Block entities do not tick. Mutations batch client, light, comparator and settlement; comparators use per-slot fill fractions cached on mutation/load. `preRemoveSideEffects` drops contents and cascades; removal hooks then repair surviving runs.
 
 Movement models:
 
-- `StoragePile` is a flat inventory from the base up. Settlement groups exact identities, sorts distinct groups by item id, damage, and lazily memoized component text, restores legal stack sizes, writes only changed slots, packs down, and removes unneeded top blocks unless permanent or protected.
+- `StoragePile` is a flat inventory from the base up. Settlement groups exact identities, sorts by `SortKey` (item id, damage, component text), restores legal stack sizes, packs down, and removes unneeded top blocks unless permanent or protected.
 - `SinglesColumn` is positional. Extraction shifts one visual column down across rotation-aware seams, transports item rotation, preserves unrelated gaps, and does not collapse above a broken block.
-- `BarColumn` is positional and overlap-supported. Player extraction and block removal cascade; automation extraction moves the topmost bar into the opened position instead.
+- `BarColumn` is positional and overlap-supported. Player extraction and block removal cascade; automation extraction moves the top bar into the gap instead.
 
-Persistence uses registry-aware codecs and `ValueInput`/`ValueOutput`. Raw field collection preserves malformed disk/wire types. Encode failure aborts with context. Saved fields: `DataVersion`, `Items`, Storage `Permanent`, Singles `CubeRotations`. Layout rotation uses native `horizontal_facing`; Singles item rotation stays in entity data. Update tags omit `Permanent`, set-aside data, container contents, and book pages.
+Persistence uses `ValueInput`/`ValueOutput` and registry-aware codecs. Raw field collection preserves malformed disk/wire types. Encode failure aborts serialization. All types save `DataVersion` and `Items`; Storage adds `Permanent`, Singles `CubeRotations`. Layout rotation is the block's `horizontal_facing`; Singles item rotation is block-entity data. Update tags omit `Permanent`, set-aside data, container contents, and book pages.
 
-`StackDataMigration` upgrades saved items from the preceding 1.21.11 (0.8.3) release through DataFixerUpper; absent `DataVersion` reads as current. It also owns `SetAside` retention, retries, and load reporting; unreadable entries persist verbatim and retry each load. Warnings identify dimension/position; failed retries warn once per location/session. Client ingress atomically validates format, bounds, unique integer slots, Singles rotations, and server-only fields. Fabric guards native `loadWithComponents` with a client-only mixin; NeoForge uses checked subclass overrides. Both preflight owned data before inherited components; rejection logs once per connection. Over-cap Storage entries split into free slots, then SetAside. Migration marks dirty on attachment. Permanence belongs to the base and survives adoption; rotation setters update native facing.
+`StackDataMigration` owns version upgrades (the preceding 1.21.11 (0.8.3) release, through DataFixerUpper; missing DataVersion means current), SetAside retention/retries, Storage overflow splitting, and diagnostics. Failures keep raw tags and slots; entities defer reporting until attachment. Client ingress atomically rejects malformed inventories, bad slots or rotations, and server-only fields before inherited component loading: Fabric guards native loading with a mixin; NeoForge registered subclasses override native update hooks. Rejection logs once per connection.
 
 ## Admission, automation, and edits
 
-Storage takes nonempty items; Bar takes the reloadable `somestacks:ingots` tag; Singles takes allowed non-Bar items. `disable_mods` applies to gestures and automation, while `disable_items` applies only to player deposits; galleries skip both. Internal settlement, gravity, and backfill never reapply admission rules.
+Storage takes nonempty items; Bar takes the reloadable `somestacks:ingots` tag; Singles takes allowed non-Bar items. `disable_mods` covers gestures and automation, `disable_items` only player deposits; galleries skip both. Settlement, gravity, and backfill never reapply admission.
 
-Loader-native views adapt `StackRunItemAccess` over the run plus one headroom block. Storage capacity is min(64, item limit); Singles/Bar hold one item. Native adapters share the base block's `RunTransferLedger`; unresolved runs expose no slots. `acceptsAt` checks staged support before growth. Bulk offers share a scoped permission query; height, enablement, replaceability and collision stay live, and commit rechecks authority. Root/outer commits remove first, then insert bottom-up. Positional extraction permits one position without other pending positions or later insertion. NeoForge prepares growth through native placement events, restores it silently, then installs/fills/publishes at commit. `RunEdit` refuses reentry.
+Native views expose `StackRunItemAccess` plus one headroom block. Storage holds min(64, item limit); positional slots hold one. Adapters share `RunTransferLedger` staging, rollback, extraction limits, and ordered replay; native transactions stay in each loader. `acceptsAt` checks staged support before growth; bulk insertion shares a permission query and rechecks authority at commit. Outer commits remove first, then insert bottom-up with fresh run resolution. NeoForge prepares growth through native placement events inside the simulation, restores it silently, then installs, fills and publishes at commit. `StackRun` refuses reentrant automation edits (`beginAutomationEdit`/`endAutomationEdit`) and is the one writer of the per-tick memory of a vetoed growth (`refuseAutomationGrowth`), so a placement-event veto is refused once per tick.
 
-`WorldEdits.mayPlace` is the one placement and growth gate (build height, replaceability, the actor's `mayUseItemAt`, border, spawn, loader authority); `placeChecked` adds obstruction and `WorldEdits` owns completion. Automation uses a fake-player `[SomeStacks]` identity. Player cleanup, including the collapse or trimming a break causes, retains the player; automated or mixed Storage settlement uses automation. NeoForge fires place events on tentative placement, restores denials silently, and coalesces growth vetoes per bulk offer. Removal applies game-mode restrictions, then native break events. Fabric queries Common Protection API for placement, neighbor use, and removal, then fires `PlayerBlockBreakEvents`. Player stack creation fires `PLACED_BLOCK`. Outer edits emit `BLOCK_PLACE`/`BLOCK_DESTROY`; surviving content and rotation edits emit `BLOCK_CHANGE`.
+`WorldEdits.mayPlace` is the one placement and growth gate (height, replaceability, the actor's `mayUseItemAt`, border, spawn, loader authority); `placeChecked` adds obstruction. Automation uses the `[SomeStacks]` identity (`EditAuthority.AUTOMATION_PROFILE`) through fake-player factories. Removal applies vanilla game-mode restrictions first. Cleanup keeps the responsible player, including for collapse or trimming a player's break causes; automated or mixed Storage cleanup uses automation. NeoForge fires place events against snapshots and restores denied state; Fabric queries Common Protection API for placement, neighbor use, and removal around break callbacks. Player stack creation fires `PLACED_BLOCK`. Edits emit `BLOCK_PLACE`/`BLOCK_DESTROY`, or `BLOCK_CHANGE` for surviving player edits.
 
 ## Player interaction and networking
 
-`StackGesture` shares pure main-hand intent between client and server: permanence, block rotation, item rotation, modified deposit/placement, then extraction. Targeting stays server-side. Loaders classify hits. NeoForge handles block clicks at `LOWEST`; cancellation and Fabric `SUCCESS` keep vanilla block-use packets. A payload sends mode (stable id) and modifier when changed; published policy moves a disabled mode on.
+`StackGesture` shares pure main-hand intent across sides: permanence, block rotation, item rotation, modified deposit/placement, then extraction; targeting stays server-side. NeoForge takes block clicks at `LOWEST` (Fabric in an early phase) and denies the held item's use, `onItemUseFirst` included, for a claimed click; cancellation and Fabric `SUCCESS` keep vanilla use packets. A payload sends mode (stable id) and modifier on change; policy moves a disabled mode on.
 
-`ClientServerSettings` atomically publishes one bounded `ConfigSyncPkt` snapshot; `SomeStacksClient` owns shared join/disconnect/stopping, and disconnect restores defaults. Fabric sends it as a play payload; NeoForge derives it from native config sync. Protocol 7. `/ss item` and `/ss write` act locally; no server packet requests client writes.
+`ClientServerSettings` publishes immutable policy; `SomeStacksClient` owns the join/disconnect/stopping lifecycle. One bounded `ConfigSyncPkt` snapshot carries policy: Fabric sends it as a play payload at login and on change; NeoForge derives it from native config sync. Lists bound namespace size/count. Protocol 7; Fabric's configuration-phase handshake disconnects with distinct messages for a missing mod and a version mismatch. Disconnect clears settings. Servers cannot request client render writes.
 
-`StackBlock.useItemOn`/`useWithoutItem` handle non-sneaking clicks; loader hooks handle sneaking torch rotation and neighbor actions, forwarding vanilla hits. `StackInteractions` checks hand, spectator, protection, item, support, policy, height, and obstruction; per-type deposit/rotation dispatch reads one entity. New placement replaces contextually via `BlockPlaceContext`; `StackBlock` builds placement and growth state. Placement plus first deposit is atomic. Native use returns `PASS` for unhandled gestures; plain extraction attempts remain consumed. Cells are selected server-side along a ray through the vanilla hit; clients send no cell index.
+`StackBlock.useItemOn`/`useWithoutItem` take non-sneaking clicks; loader hooks send sneaking torch rotation and neighbor clicks to `handleUnroutedClick`. `StackInteractions` validates hand, spectator/protection state, items, support, policy, height, obstruction, and authority, plus build permission for rotation and permanence. New placement resolves replacement through `BlockPlaceContext`; overflow and neighbor deposits keep their target resolution. Placement plus first deposit is atomic. Unhandled uses pass through; plain extraction attempts remain consumed. Rotation reads are pure; edits use native facing, inherited before Storage placement. Cells follow the server ray through the vanilla hit; clients send no cell index.
 
-Neighbor deposits consult NeoForge right-click events or Fabric Common Protection API queries. Guards suppress recursive gestures. Loader authorities own placement permission. Brigadier handles commands; Fabric forwards unclaimed client `ss` forms.
+Neighbor deposits consult NeoForge right-click events or Fabric Common Protection API, without recursion. Fabric forwards unclaimed client `ss` forms.
 
 ## Configuration and presentation
 
-`ServerConfig` owns setting keys/defaults and publishes immutable policy; the NeoForge spec and `TomlPolicyFile` build from `ServerConfig.Setting`. Backends return settings; the facade applies them. NeoForge config events share one handler. NeoForge uses a native synced SERVER `ModConfigSpec`; client load/reload events publish policy. Commented TOML supports `<world>/serverconfig/somestacks-server.toml` overrides. `TomlPolicyFile` reads Fabric TOML from `config/somestacks-server.toml`. `/ss deny` and `/ss gen` save through the backend. Reloads and list edits share server-thread `publishPolicy`, which resends command trees and Fabric snapshots only on change.
+`ServerConfig` publishes immutable policy. NeoForge uses a native synced SERVER config (`<world>/serverconfig/somestacks-server.toml` overrides); specs and `TomlPolicyFile` (Fabric, `config/somestacks-server.toml`) build from `ServerConfig.Setting`. Backends return settings, empty when unreadable; the facade applies them. `/ss deny` and `/ss gen` persist edits. Reloads and list edits share publication: changed client snapshots resync players; gallery access changes resend command trees. An unreadable Fabric file keeps the active policy (defaults at start). Policy logs list gallery access and deny lists.
 
-BERs extract presentation before queued submission using inherited frame light. Storage/Singles share `GridStackBER`, `CubeGrid`, and `CubeRenderHelper`; models cache until content, rotation or profile changes. Bar caches cuboids, UVs and tints until content or resource generation changes. Profiles resolve user, pack, then measurement. `ItemCapture` owns quads/tints/render types; special features disqualify automatic flat projection. 2-D art caches 2,048 recent stacks and submits once per render type/block. Failed captures draw `stack_cube_error` until reload. Block mode submits native features, falling back to FIXED for non-model blocks. Bar UVs cache per sprite; auto-tint reads the first quad. Listeners use `FileToIdConverter`; Bar entries use codecs. Measured caches key format, packs and mod versions. The combined mod pack declares data format 101.1; galleries bypass protection.
-
-Automatic Bar tints resolve on first render; authored colors stay; reload clears computed tints. `/ssclienttest` checks resin's orange tint with default resources. `/ss write changed` keeps malformed entries; it refuses unreadable files.
+BERs extract presentation before queued submission. Storage/Singles share `GridStackBER`, `CubeGrid`, and `CubeRenderHelper`, caching until content, rotation, or profile changes (time-dependent models freeze). Bar caches geometry/UVs/tints until content or resources change. Profiles resolve user, resource pack, then measurement. `ItemCapture` owns quads, tints, and render types; measurement uses vanilla extents. Special features disqualify 2-D projection. Item-atlas art caches 2,048 recent stacks; failures draw stack_cube_error until reload. Block mode submits native features, else FIXED for non-model blocks. Measured caches key format, packs, and mod versions. `/ss write changed` keeps malformed entries and refuses an unreadable file. Data format: 101.1.
 
 2-D axis-ratio selection. Cache format 4.
 
 ## GameTests
 
-`somestacks_gametest` is excluded from `build`. Fabric entrypoints and NeoForge functions/JSON wrap `common/src/gametest` checks, which click through vanilla block use and reach automation through `GameTestScaffold.Automation`. Test data format: 101.1. Loader transfer tests cover staged support, slot replacement, rollback, growth, and movement; NeoForge also covers vetoes. TOML config and protection-provider tests are Fabric-only; shared tests cover drop-rule-off Bars, Adventure cleanup, and grass/snow replacement. `AutomationAndPersistenceChecks` cover persistence. `/ssclienttest` checks native client updates and inherited-component rejection, capture/GUI/profile/grid behavior, and Bar reuse/invalidation. The gallery-budget check runs alone.
+`somestacks_gametest` is excluded from build. Fabric entrypoints and NeoForge functions/JSON wrap common scenarios (`UseFirstGameTests`: NeoForge only), clicking through vanilla block use and reaching automation through `GameTestScaffold.Automation`. Fabric installs a test Common Protection provider. `/ssclienttest` checks callbacks, capture/geometry, GUI extents, caches, queued rendering, and atomic update rejection. Gallery-budget tests run alone.
 

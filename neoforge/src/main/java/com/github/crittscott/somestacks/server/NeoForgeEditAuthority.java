@@ -46,7 +46,7 @@ public final class NeoForgeEditAuthority implements EditAuthority {
 
     @Override
     public ServerPlayer automationActor(ServerLevel level) {
-        return FakePlayerFactory.get(level, AutomationActor.PROFILE);
+        return FakePlayerFactory.get(level, AUTOMATION_PROFILE);
     }
 
     /**

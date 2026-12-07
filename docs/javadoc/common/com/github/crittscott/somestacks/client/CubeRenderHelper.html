@@ -353,8 +353,7 @@ frame instead.</div>
 <section class="detail" id="extractGridItems(com.github.crittscott.somestacks.client.CubeRenderHelper.GridCache,com.github.crittscott.somestacks.util.SlotAccess,int,com.github.crittscott.somestacks.util.CubeGrid,int,float,java.util.function.IntUnaryOperator,net.minecraft.client.renderer.block.BlockModelResolver,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.phys.Vec3,com.github.crittscott.somestacks.client.CubeRenderHelper.GridRenderState)">
 <h3>extractGridItems</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@Nullable
-</span><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CubeRenderHelper.GridCache.html" title="class in com.github.crittscott.somestacks.client">CubeRenderHelper.GridCache</a></span>&nbsp;<span class="element-name">extractGridItems</span><wbr><span class="parameters">(@Nullable
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CubeRenderHelper.GridCache.html" title="class in com.github.crittscott.somestacks.client">CubeRenderHelper.GridCache</a></span>&nbsp;<span class="element-name">extractGridItems</span><wbr><span class="parameters">(@Nullable
  <a href="CubeRenderHelper.GridCache.html" title="class in com.github.crittscott.somestacks.client">CubeRenderHelper.GridCache</a>&nbsp;previous,
  <a href="../util/SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;items,
  int&nbsp;slots,
@@ -383,8 +382,8 @@ extracted into <code>state</code>.</div>
 <dd><code>renderScale</code> - the scale applied to each cell's item</dd>
 <dd><code>itemRotation</code> - gives each slot's item rotation, in quarter turns</dd>
 <dd><code>blockModels</code> - resolves the block model of a block item drawn in <code>block</code> mode</dd>
-<dd><code>level</code> - the block entity's level; when null, nothing is drawn and <code>previous</code> is
-    returned</dd>
+<dd><code>level</code> - the block entity's level, used when an item's model is prepared; the item
+    renderer also prepares models without one</dd>
 <dd><code>blockPos</code> - the block entity's position</dd>
 <dd><code>cameraPos</code> - the camera position, used to select the visible faces of <code>2d</code> cells</dd>
 <dd><code>state</code> - the render state that receives this frame's prepared cells</dd>

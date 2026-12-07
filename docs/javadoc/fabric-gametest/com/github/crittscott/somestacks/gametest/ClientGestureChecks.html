@@ -77,8 +77,8 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ClientGestureChecks</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Client decision and state checks with explicit hit classification, runnable without a client
-singleton.</div>
+<div class="block">Checks of the click decisions and state sync in <code>ClientGestures</code>, runnable without a client
+singleton: air clicks state whether the crosshair is on a block instead of reading it.</div>
 </div>
 </section>
 <section class="summary">
@@ -105,12 +105,13 @@ permanence; a published server policy moves the selection off a type it disables
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#blockRulesRespectPrecedenceAndHands(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">blockRulesRespectPrecedenceAndHands</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Only main-hand clicks that name a gesture are consumed.</div>
+<div class="block">Only main-hand clicks that name a gesture are consumed, and every block click first sends its
+mode and modifier state.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#gestureSyncSendsChangesAndResets(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">gestureSyncSendsChangesAndResets</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Only changed mode/modifier state is sent; reconnect reset forces the next state packet.</div>
+<div class="block">Only changed mode/modifier state is sent, and a reconnect makes the next click send it again.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#topFaceModifiedClicksAreConsumed(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">topFaceModifiedClicksAreConsumed</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
@@ -142,10 +143,11 @@ occupied, or full; the server deposits or places the selected type above.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">blockRulesRespectPrecedenceAndHands</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
-<div class="block">Only main-hand clicks that name a gesture are consumed. To reproduce in-game: try plain
-extraction, modified deposit, Shift torch rotation, and empty-hand permanence on each stack
-type, then repeat with an off-hand item and on an ordinary block. Unclaimed clicks retain
-ordinary use. Toggle Permanent reserves modified clicks against deposit and placement.</div>
+<div class="block">Only main-hand clicks that name a gesture are consumed, and every block click first sends its
+mode and modifier state. To reproduce in-game: try plain extraction, modified deposit, Shift
+torch rotation, and empty-hand permanence on each stack type, then repeat with an off-hand
+item and on an ordinary block. Unclaimed clicks retain ordinary use. Toggle Permanent
+reserves modified clicks against deposit and placement.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -197,10 +199,15 @@ disable Storage and run /ss reload: the hotbar shows Singles mode.</div>
 <h3>gestureSyncSendsChangesAndResets</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">gestureSyncSendsChangesAndResets</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">Only changed mode/modifier state is sent; reconnect reset forces the next state packet. To
-reproduce in-game: cycle mode and use modified/unmodified gestures, reconnect, and use the
-same mode again. The server interprets the first new click correctly. Packet suppression
-itself requires observing the sender, as this test does.</div>
+<div class="block">Only changed mode/modifier state is sent, and a reconnect makes the next click send it again.
+To reproduce in-game: with the Stack Modifier at open air, select Singles Stack; holding an
+item and the modifier, click the top of an ordinary block, and a Singles Stack is placed.
+Disconnect, rejoin the server, and without cycling repeat that click: a Singles Stack is
+placed again, not a Storage Stack. Release the modifier and plain-click the new stack with an
+empty hand: the item comes out into the hand.
+
+<p>That unchanged state is not resent is visible only to the packet sender, which this test
+observes.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>

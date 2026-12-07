@@ -23,7 +23,11 @@ public record GestureStatePkt(StackMode mode, boolean modifierDown) implements C
     public static final Type<GestureStatePkt> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "gesture_state"));
 
-    /** Encodes the mode by its wire id, then the modifier flag. */
+    /**
+     * Encodes the mode by its wire id followed by the modifier flag. Decoding, on the network
+     * thread, rejects an unknown mode id; this is the server's one trust boundary for client
+     * gesture input.
+     */
     public static final StreamCodec<ByteBuf, GestureStatePkt> STREAM_CODEC =
             StreamCodec.composite(
                     StackMode.STREAM_CODEC,

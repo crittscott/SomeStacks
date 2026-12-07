@@ -74,7 +74,14 @@ loadScripts(document, 'script');</script>
 <li><a href="#canGrowBlock(net.minecraft.server.level.ServerPlayer)" tabindex="0">canGrowBlock(ServerPlayer)</a></li>
 <li><a href="#resolveBlocks(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,java.lang.Class)" tabindex="0">resolveBlocks(ServerLevel, BlockPos, Class)</a></li>
 <li><a href="#invalidateAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.Block)" tabindex="0">invalidateAround(Level, BlockPos, Block)</a></li>
-<li><a href="#growBlock(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape,java.lang.Class)" tabindex="0">growBlock(ServerPlayer, VoxelShape, Class)</a></li>
+<li><a href="#growBlock(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape)" tabindex="0">growBlock(ServerPlayer, VoxelShape)</a></li>
+<li><a href="#beginAutomationEdit()" tabindex="0">beginAutomationEdit()</a></li>
+<li><a href="#endAutomationEdit()" tabindex="0">endAutomationEdit()</a></li>
+<li><a href="#isAutomationEditInProgress()" tabindex="0">isAutomationEditInProgress()</a></li>
+<li><a href="#insertAt(int,net.minecraft.world.item.ItemStack,boolean)" tabindex="0">insertAt(int, ItemStack, boolean)</a></li>
+<li><a href="#acceptsAt(int,net.minecraft.world.item.ItemStack,java.util.function.IntFunction)" tabindex="0">acceptsAt(int, ItemStack, IntFunction)</a></li>
+<li><a href="#isSupported(int,int,java.util.function.IntFunction)" tabindex="0">isSupported(int, int, IntFunction)</a></li>
+<li><a href="#freshCellShape(int)" tabindex="0">freshCellShape(int)</a></li>
 <li><a href="#trimEmptyTop(net.minecraft.server.level.ServerPlayer,java.util.function.Predicate)" tabindex="0">trimEmptyTop(ServerPlayer, Predicate)</a></li>
 <li><a href="#markDirtyAt(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)" tabindex="0">markDirtyAt(Level, BlockPos, BiFunction)</a></li>
 <li><a href="#publishAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)" tabindex="0">publishAround(Level, BlockPos, BiFunction)</a></li>
@@ -124,9 +131,14 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public abstract class </span><span class="element-name type-name-label">StackRun&lt;BE extends <a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a>&gt;</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements <a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a></span></div>
-<div class="block">Mechanics shared by every maximal vertical run of one stack type, including the one gate on
-growing a run one block taller. Concrete runs retain their distinct insertion, extraction,
-settlement, and collapse rules, and what a grown block must hold clear.</div>
+<div class="block">Mechanics shared by every maximal vertical run of one stack type: the one gate on growing a run
+one block taller, the automation edit guard, and the one-item-per-position insertion Singles and
+Bar columns use. Concrete runs retain their distinct extraction, settlement, and collapse rules;
+a Storage pile also has its own insertion.
+
+<p>A run lives at most one tick: block entities cache it for the current tick, and every
+structural edit replaces it. A growth placement refused to automation is remembered for the tick
+on the run's base block entity.</div>
 </div>
 </section>
 <section class="summary">
@@ -202,20 +214,33 @@ the top.</div>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#advertisedSlots()" class="member-name-link">advertisedSlots</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#acceptsAt(int,net.minecraft.world.item.ItemStack,java.util.function.IntFunction)" class="member-name-link">acceptsAt</a><wbr>(int&nbsp;flatSlot,
+ net.minecraft.world.item.ItemStack&nbsp;stack,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntFunction.html" title="class or interface in java.util.function" class="external-link">IntFunction</a>&lt;net.minecraft.world.item.ItemStack&gt;&nbsp;contents)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether the named position could take one item when the run holds what <code>contents</code>
+reports: the item must be admitted, the position empty and <a href="#isSupported(int,int,java.util.function.IntFunction)">supported</a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#advertisedSlots()" class="member-name-link">advertisedSlots</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Positions visible to automation, numbered from the bottom block upward.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="#type-param-BE" title="type parameter in StackRun">BE</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#baseBlockEntity()" class="member-name-link">baseBlockEntity</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="#type-param-BE" title="type parameter in StackRun">BE</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#baseBlockEntity()" class="member-name-link">baseBlockEntity</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The member that owns the loader's shared transaction journal.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.core.BlockPos</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#basePos()" class="member-name-link">basePos</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.core.BlockPos</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#basePos()" class="member-name-link">basePos</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Bottom block position of this resolved run.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#beginAutomationEdit()" class="member-name-link">beginAutomationEdit</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Claims the server-wide automation edit guard on the server thread.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final <a href="#type-param-BE" title="type parameter in StackRun">BE</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#blockOf(int)" class="member-name-link">blockOf</a><wbr>(int&nbsp;flatSlot)</code></div>
@@ -243,10 +268,21 @@ form, counting the runs both below and above it, must fit the configured maximum
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Vanilla-style run-wide comparator strength: zero when empty, otherwise floor(fill * 14) + 1.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final double</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fillLevel()" class="member-name-link">fillLevel</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#endAutomationEdit()" class="member-name-link">endAutomationEdit</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Releases the guard after, and only after, a successful <a href="#beginAutomationEdit()"><code>beginAutomationEdit()</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final double</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fillLevel()" class="member-name-link">fillLevel</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Whole-run fill computed from each block's maintained local contribution.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected net.minecraft.world.phys.shapes.VoxelShape</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#freshCellShape(int)" class="member-name-link">freshCellShape</a><wbr>(int&nbsp;slot)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The collision a new, unrotated block of this type has once it holds one item in cell <code>
+slot</code>, which growth tests against entities.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.world.item.ItemStack</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSlot(int)" class="member-name-link">getSlot</a><wbr>(int&nbsp;flatSlot)</code></div>
@@ -254,9 +290,8 @@ form, counting the runs both below and above it, must fit the configured maximum
 <div class="block">The current stack in a run position, or empty for headroom or an invalid position.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final <a href="#type-param-BE" title="type parameter in StackRun">BE</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#growBlock(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape,java.lang.Class)" class="member-name-link">growBlock</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;actor,
- net.minecraft.world.phys.shapes.VoxelShape&nbsp;finalCollision,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;<a href="#type-param-BE" title="type parameter in StackRun">BE</a>&gt;&nbsp;entityClass)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#growBlock(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape)" class="member-name-link">growBlock</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;actor,
+ net.minecraft.world.phys.shapes.VoxelShape&nbsp;finalCollision)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Installs checked headroom; subclasses retain collision rules and batching policy.</div>
 </div>
@@ -275,71 +310,93 @@ form, counting the runs both below and above it, must fit the configured maximum
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Number of existing blocks in this resolved run.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>protected static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#invalidateAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.Block)" class="member-name-link">invalidateAround</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#insertAt(int,net.minecraft.world.item.ItemStack,boolean)" class="member-name-link">insertAt</a><wbr>(int&nbsp;flatSlot,
+ net.minecraft.world.item.ItemStack&nbsp;stack,
+ boolean&nbsp;simulate)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Inserts one item into only the named position, or reports without mutation whether it would
+when simulated; see <a href="#acceptsAt(int,net.minecraft.world.item.ItemStack,java.util.function.IntFunction)"><code>acceptsAt(int, ItemStack, IntFunction)</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>protected static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#invalidateAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.Block)" class="member-name-link">invalidateAround</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.Block&nbsp;block)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Invalidates every cached same-type run a structural change at the position could alter.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#localSlot(int)" class="member-name-link">localSlot</a><wbr>(int&nbsp;flatSlot)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isAutomationEditInProgress()" class="member-name-link">isAutomationEditInProgress</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Whether an outer automation mutation currently owns the edit guard.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isSupported(int,int,java.util.function.IntFunction)" class="member-name-link">isSupported</a><wbr>(int&nbsp;blockIndex,
+ int&nbsp;slot,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntFunction.html" title="class or interface in java.util.function" class="external-link">IntFunction</a>&lt;net.minecraft.world.item.ItemStack&gt;&nbsp;contents)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether cell <code>slot</code> of the member at <code>blockIndex</code>, or of the block growth would
+add when <code>blockIndex</code> is the run's height, rests on something when the run holds what
+<code>contents</code> reports.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#localSlot(int)" class="member-name-link">localSlot</a><wbr>(int&nbsp;flatSlot)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Local index for a validated stored flat slot, with blocks ordered from the base upward.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#markDirty()" class="member-name-link">markDirty</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#markDirty()" class="member-name-link">markDirty</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Coalesces server changes into one next-tick pass on the base; no immediate publication
 occurs.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>protected static &lt;R extends <a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a>&gt;<br>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#markDirtyAt(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)" class="member-name-link">markDirtyAt</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
- net.minecraft.core.BlockPos&nbsp;pos,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/BiFunction.html" title="class or interface in java.util.function" class="external-link">BiFunction</a>&lt;net.minecraft.world.level.Level, net.minecraft.core.BlockPos, R&gt;&nbsp;resolver)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Resolves and schedules a run's deferred pass; a null resolution, including client use, does
-nothing.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>protected static &lt;R extends <a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;?&gt;&gt;<br>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#publishAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)" class="member-name-link">publishAround</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>protected static &lt;R extends <a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a>&gt;<br>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#markDirtyAt(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)" class="member-name-link">markDirtyAt</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/BiFunction.html" title="class or interface in java.util.function" class="external-link">BiFunction</a>&lt;net.minecraft.world.level.Level, net.minecraft.core.BlockPos, R&gt;&nbsp;resolver)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Resolves and schedules a run's deferred pass; a null resolution, including client use, does
+nothing.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>protected static &lt;R extends <a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;?&gt;&gt;<br>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#publishAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)" class="member-name-link">publishAround</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/BiFunction.html" title="class or interface in java.util.function" class="external-link">BiFunction</a>&lt;net.minecraft.world.level.Level, net.minecraft.core.BlockPos, R&gt;&nbsp;resolver)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Publishes comparator changes for runs at and beside a structural edit after cache
 invalidation.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#publishPending()" class="member-name-link">publishPending</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#publishPending()" class="member-name-link">publishPending</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Publishes deferred local changes and then the run-wide comparator signal.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#publishPendingBlocks()" class="member-name-link">publishPendingBlocks</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#publishPendingBlocks()" class="member-name-link">publishPendingBlocks</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Publishes changed local contents and derived light, returning whether anything changed.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>protected static &lt;BE extends <a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a>&gt;<br><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;BE&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#resolveBlocks(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,java.lang.Class)" class="member-name-link">resolveBlocks</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>protected static &lt;BE extends <a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a>&gt;<br><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;BE&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#resolveBlocks(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,java.lang.Class)" class="member-name-link">resolveBlocks</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;BE&gt;&nbsp;blockEntityClass)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Walks the maximal run containing <code>pos</code>, from its bottom block upward.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final net.minecraft.core.BlockPos</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#topPos()" class="member-name-link">topPos</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final net.minecraft.core.BlockPos</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#topPos()" class="member-name-link">topPos</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Top existing block position, excluding advertised headroom.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#totalSlots()" class="member-name-link">totalSlots</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#totalSlots()" class="member-name-link">totalSlots</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Existing slot count; valid stored flat slots satisfy <code>0 &lt;= slot &lt; totalSlots()</code>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#trimEmptyTop(net.minecraft.server.level.ServerPlayer,java.util.function.Predicate)" class="member-name-link">trimEmptyTop</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;actor,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#trimEmptyTop(net.minecraft.server.level.ServerPlayer,java.util.function.Predicate)" class="member-name-link">trimEmptyTop</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;actor,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Predicate.html" title="class or interface in java.util.function" class="external-link">Predicate</a>&lt;<a href="#type-param-BE" title="type parameter in StackRun">BE</a>&gt;&nbsp;keep)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Removes only empty top blocks, stopping at a kept block or a permission refusal.</div>
 </div>
 </div>
@@ -350,7 +407,7 @@ invalidation.</div>
 <code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#clone()" title="class or interface in java.lang" class="external-link">clone</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" title="class or interface in java.lang" class="external-link">equals</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#finalize()" title="class or interface in java.lang" class="external-link">finalize</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#getClass()" title="class or interface in java.lang" class="external-link">getClass</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#hashCode()" title="class or interface in java.lang" class="external-link">hashCode</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#notify()" title="class or interface in java.lang" class="external-link">notify</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#notifyAll()" title="class or interface in java.lang" class="external-link">notifyAll</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait()" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait(long)" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait(long,int)" title="class or interface in java.lang" class="external-link">wait</a></code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-com.github.crittscott.somestacks.block.StackRunItemAccess">Methods inherited from interface&nbsp;<a href="StackRunItemAccess.html#method-summary" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a></h3>
-<code><a href="StackRunItemAccess.html#acceptsAt(int,net.minecraft.world.item.ItemStack,java.util.function.IntFunction)" title="acceptsAt(int, ItemStack, IntFunction)">acceptsAt</a>, <a href="StackRunItemAccess.html#extract(int,int,boolean)" title="extract(int, int, boolean)">extract</a>, <a href="StackRunItemAccess.html#insertAt(int,net.minecraft.world.item.ItemStack,boolean)" title="insertAt(int, ItemStack, boolean)">insertAt</a></code></div>
+<code><a href="StackRunItemAccess.html#extract(int,int,boolean)" title="extract(int, int, boolean)">extract</a></code></div>
 </section>
 </li>
 </ul>
@@ -439,12 +496,19 @@ the top.</div>
 independent of the new block's shape can tell: the height limit, the type's enablement, build
 height, replaceability, and <a href="../server/WorldEdits.html#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)"><code>WorldEdits.mayPlace(ServerPlayer, ServerLevel, BlockPos, Direction)</code></a> for the space above, checked against
 <code>actor</code> or, when null, the automation identity. Player authority is always queried
-afresh; automation's is shared within one <code><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="#type-param-BE" title="type parameter in StackRun">BE</a> extends <a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a>&gt;.<a href="StackRun.GrowthQuery.html" title="class in com.github.crittscott.somestacks.block">GrowthQuery</a></code>.</div>
+afresh; automation's is shared within one <code><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="#type-param-BE" title="type parameter in StackRun">BE</a> extends <a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a>&gt;.<a href="StackRun.GrowthQuery.html" title="class in com.github.crittscott.somestacks.block">GrowthQuery</a></code>.
+
+<p>This covers every growth check except a loader place-event veto, which is found only when
+the event fires: at the placement itself, so a simulation can promise growth the commit is
+then refused, or, on NeoForge, at the transfer's tentative placement, so even a simulated
+offer finds it. Such a refusal to automation is remembered on the base block entity for the
+rest of the tick, so the headroom positions and offers after it do not each fire the event
+again; growth resumes on a later tick.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>actor</code> - the player growing the run, or null for automation</dd>
 <dt>Returns:</dt>
-<dd>whether every growth check passes for the space above the top block</dd>
+<dd>whether those checks pass for the space above the top block</dd>
 </dl>
 </div>
 </section>
@@ -489,24 +553,157 @@ afresh; automation's is shared within one <code><a href="StackRun.html" title="c
 </section>
 </li>
 <li>
-<section class="detail" id="growBlock(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape,java.lang.Class)">
+<section class="detail" id="growBlock(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape)">
 <h3>growBlock</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@Nullable
 </span><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="#type-param-BE" title="type parameter in StackRun">BE</a></span>&nbsp;<span class="element-name">growBlock</span><wbr><span class="parameters">(@Nullable
  net.minecraft.server.level.ServerPlayer&nbsp;actor,
- net.minecraft.world.phys.shapes.VoxelShape&nbsp;finalCollision,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;<a href="#type-param-BE" title="type parameter in StackRun">BE</a>&gt;&nbsp;entityClass)</span></div>
+ net.minecraft.world.phys.shapes.VoxelShape&nbsp;finalCollision)</span></div>
 <div class="block">Installs checked headroom; subclasses retain collision rules and batching policy. Returns the
-new top block entity, or null when placement is refused.</div>
+new top block entity, or null when placement is refused. A refusal to automation is
+remembered for the tick; see <a href="#canGrowBlock(net.minecraft.server.level.ServerPlayer)"><code>canGrowBlock(ServerPlayer)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>actor</code> - the player growing the run, or null for automation</dd>
 <dd><code>finalCollision</code> - the collision shape the new block will have once filled, which must be
     clear of obstructions</dd>
-<dd><code>entityClass</code> - the block entity class of the run's members</dd>
 <dt>Returns:</dt>
 <dd>the new top block entity, now appended to the run, or null when placement is refused</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="beginAutomationEdit()">
+<h3>beginAutomationEdit</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">beginAutomationEdit</span>()</div>
+<div class="block">Claims the server-wide automation edit guard on the server thread. An edit that arrives while
+another is running is refused with the ordinary failure result for automation: an insertion
+keeps its stack and an extraction yields nothing. NeoForge simulations remain available
+because they do not commit; Fabric offers are refused because their transaction does not
+reveal whether it will commit.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd><code>true</code> when the guard was claimed and must be released with <a href="#endAutomationEdit()"><code>endAutomationEdit()</code></a> in a <code>finally</code>; <code>false</code> when another edit holds it</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="endAutomationEdit()">
+<h3>endAutomationEdit</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">endAutomationEdit</span>()</div>
+<div class="block">Releases the guard after, and only after, a successful <a href="#beginAutomationEdit()"><code>beginAutomationEdit()</code></a>.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isAutomationEditInProgress()">
+<h3>isAutomationEditInProgress</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isAutomationEditInProgress</span>()</div>
+<div class="block">Whether an outer automation mutation currently owns the edit guard.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd><code>true</code> between a successful <a href="#beginAutomationEdit()"><code>beginAutomationEdit()</code></a> and its <a href="#endAutomationEdit()"><code>endAutomationEdit()</code></a></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="insertAt(int,net.minecraft.world.item.ItemStack,boolean)">
+<h3>insertAt</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">insertAt</span><wbr><span class="parameters">(int&nbsp;flatSlot,
+ net.minecraft.world.item.ItemStack&nbsp;stack,
+ boolean&nbsp;simulate)</span></div>
+<div class="block">Inserts one item into only the named position, or reports without mutation whether it would
+when simulated; see <a href="#acceptsAt(int,net.minecraft.world.item.ItemStack,java.util.function.IntFunction)"><code>acceptsAt(int, ItemStack, IntFunction)</code></a>. A position in the advertised headroom grows the run
+by one block first, placed through <a href="../server/WorldEdits.html#placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction,net.minecraft.world.phys.shapes.VoxelShape)"><code>WorldEdits.placeChecked(ServerPlayer, ServerLevel, BlockPos, BlockState, Direction, VoxelShape)</code></a>, which validates the
+placement afresh and attributes it to the automation actor. A Storage pile overrides this
+with its own insertion.
+
+<p>Answering for the position it was given rather than for the run is what makes the slot
+range mean something: a caller that walks the range and sums what each position accepts gets
+the run's real capacity. A caller walking the range in ascending order still fills the run,
+because each placement stands before the next position is offered.</div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code><a href="StackRunItemAccess.html#insertAt(int,net.minecraft.world.item.ItemStack,boolean)">insertAt</a></code>&nbsp;in interface&nbsp;<code><a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the advertised position to insert at</dd>
+<dd><code>stack</code> - the items offered; not changed by this call</dd>
+<dd><code>simulate</code> - when true, nothing is placed</dd>
+<dt>Returns:</dt>
+<dd>how many items were, or would be, taken from <code>stack</code>: one or zero</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="acceptsAt(int,net.minecraft.world.item.ItemStack,java.util.function.IntFunction)">
+<h3>acceptsAt</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">acceptsAt</span><wbr><span class="parameters">(int&nbsp;flatSlot,
+ net.minecraft.world.item.ItemStack&nbsp;stack,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntFunction.html" title="class or interface in java.util.function" class="external-link">IntFunction</a>&lt;net.minecraft.world.item.ItemStack&gt;&nbsp;contents)</span></div>
+<div class="block">Whether the named position could take one item when the run holds what <code>contents</code>
+reports: the item must be admitted, the position empty and <a href="#isSupported(int,int,java.util.function.IntFunction)">supported</a>. Refusing rather than choosing another position is what keeps a slot index meaning
+one place, and no insertion can leave an item hanging in the air.
+
+<p>A position in the block above the run is checked against the block growth would put there,
+and against <a href="#canGrowBlock(net.minecraft.server.level.ServerPlayer)"><code>canGrowBlock(ServerPlayer)</code></a> with that cell's shape unobstructed. A Storage pile
+overrides this with its own capacity rule.</div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code><a href="StackRunItemAccess.html#acceptsAt(int,net.minecraft.world.item.ItemStack,java.util.function.IntFunction)">acceptsAt</a></code>&nbsp;in interface&nbsp;<code><a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>flatSlot</code> - the advertised position to insert at</dd>
+<dd><code>stack</code> - the items offered</dd>
+<dd><code>contents</code> - the stack each run position is taken to hold, by position</dd>
+<dt>Returns:</dt>
+<dd>how many of the offered items the position would take</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isSupported(int,int,java.util.function.IntFunction)">
+<h3>isSupported</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isSupported</span><wbr><span class="parameters">(int&nbsp;blockIndex,
+ int&nbsp;slot,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntFunction.html" title="class or interface in java.util.function" class="external-link">IntFunction</a>&lt;net.minecraft.world.item.ItemStack&gt;&nbsp;contents)</span></div>
+<div class="block">Whether cell <code>slot</code> of the member at <code>blockIndex</code>, or of the block growth would
+add when <code>blockIndex</code> is the run's height, rests on something when the run holds what
+<code>contents</code> reports. A type whose cells need no support keeps this default.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockIndex</code> - the member index from the bottom, up to the run's height for headroom</dd>
+<dd><code>slot</code> - the local cell</dd>
+<dd><code>contents</code> - the stack each run position is taken to hold, by position</dd>
+<dt>Returns:</dt>
+<dd>whether an item at that cell would be supported</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="freshCellShape(int)">
+<h3>freshCellShape</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">freshCellShape</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
+<div class="block">The collision a new, unrotated block of this type has once it holds one item in cell <code>
+slot</code>, which growth tests against entities. A type whose collision is the full block whatever
+it holds keeps this default.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the local cell of the first item</dd>
+<dt>Returns:</dt>
+<dd>the block-local collision shape</dd>
 </dl>
 </div>
 </section>

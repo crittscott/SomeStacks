@@ -39,27 +39,34 @@ public final class ServerConfigMigration {
         Path directory = worldPolicyDirectory(server);
         Path json = directory.resolve(SomeStacksCommon.MODID + "-server.json");
         Path toml = directory.resolve(SomeStacksCommon.MODID + "-server.toml");
-        convertJson(json, toml, ServerConfig.defaults());
-        if (Files.exists(json) && !Files.exists(toml)) {
+        if (!convertJson(json, toml, ServerConfig.defaults())) {
             throw new IllegalStateException(
-                    "Repair the JSON server policy before migration: " + json);
+                    "Could not migrate server policy "
+                            + json
+                            + " to "
+                            + toml
+                            + "; see the earlier warning");
         }
         return toml;
     }
 
     /**
-     * Converts the JSON and keeps it as an archive; an existing TOML file is authoritative. Does
-     * nothing when the TOML file exists or the JSON file does not; leaves the JSON in place when it
-     * cannot be read or the TOML cannot be written.
+     * Converts the JSON and keeps it as an archive; an existing TOML file is authoritative. A JSON
+     * file that cannot be read, or whose TOML cannot be written, is left in place with a warning
+     * naming the file.
      *
-     * @param json the JSON policy file to convert
-     * @param toml the TOML policy file to write
-     * @param defaults the settings used for values the JSON file does not give
+     * @param json the JSON policy file to convert; nothing happens when it does not exist
+     * @param toml the TOML file to write; nothing happens when it already exists
+     * @param defaults the settings that supply every value the JSON file lacks or has invalid
+     * @return false when the JSON remains unmigrated because it could not be read or the TOML could
+     *     not be written; true when there was nothing to migrate or migration succeeded
      */
-    public static void convertJson(Path json, Path toml, ServerConfig.Settings defaults) {
-        if (Files.exists(toml) || !Files.exists(json)) return;
+    public static boolean convertJson(Path json, Path toml, ServerConfig.Settings defaults) {
+        if (Files.exists(toml) || !Files.exists(json)) return true;
         ServerConfig.Settings migrated = readJson(json, defaults);
-        if (migrated != null && new TomlPolicyFile(toml).write(migrated)) archive(json);
+        if (migrated == null || !new TomlPolicyFile(toml).write(migrated)) return false;
+        archive(json);
+        return true;
     }
 
     /**
@@ -106,7 +113,7 @@ public final class ServerConfigMigration {
                         reportIngots(file, entry.getValue());
                         continue;
                     }
-                    Object value = jsonValue(entry.getValue());
+                    Object value = jsonValue(entry.getValue(), file);
                     if (value != null) converted.set(key, value);
                     else
                         SomeStacksCommon.LOGGER.warn(
@@ -124,7 +131,7 @@ public final class ServerConfigMigration {
     }
 
     @Nullable
-    private static Object jsonValue(JsonElement value) {
+    private static Object jsonValue(JsonElement value, Path file) {
         if (value.isJsonArray()) {
             List<String> result = new ArrayList<>();
             for (JsonElement entry : value.getAsJsonArray()) {
@@ -132,7 +139,7 @@ public final class ServerConfigMigration {
                     result.add(entry.getAsString());
                 else
                     SomeStacksCommon.LOGGER.warn(
-                            "Ignoring non-string JSON policy list entry {}", entry);
+                            "Ignoring non-string JSON policy list entry {} in {}", entry, file);
             }
             return result;
         }

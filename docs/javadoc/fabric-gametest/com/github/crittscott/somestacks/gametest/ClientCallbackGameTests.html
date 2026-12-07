@@ -121,7 +121,9 @@ denial, so this reports only whether the click was consumed.</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#onInitializeClient()" class="member-name-link">onInitializeClient</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Registers the local /ssclienttest smoke command in a client running the test mod.</div>
+<div class="block">Registers the local /ssclienttest smoke command in a client running the test mod, and a
+default-phase block-use listener that claims a click with <code>SUCCESS</code>, as a claim mod
+does, only while <code>earlierClaimStillSyncs(BlockHitResult)</code> runs.</div>
 </div>
 </div>
 </div>
@@ -162,7 +164,9 @@ denial, so this reports only whether the click was consumed.</div>
 <h3>onInitializeClient</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onInitializeClient</span>()</div>
-<div class="block">Registers the local /ssclienttest smoke command in a client running the test mod.</div>
+<div class="block">Registers the local /ssclienttest smoke command in a client running the test mod, and a
+default-phase block-use listener that claims a click with <code>SUCCESS</code>, as a claim mod
+does, only while <code>earlierClaimStillSyncs(BlockHitResult)</code> runs.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code>onInitializeClient</code>&nbsp;in interface&nbsp;<code>net.fabricmc.api.ClientModInitializer</code></dd>

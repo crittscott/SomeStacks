@@ -1,6 +1,7 @@
 package com.github.crittscott.somestacks.gametest;
 
 import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
@@ -21,8 +22,9 @@ import java.util.function.Function;
 
 /**
  * Fabric-native scaffolding for the GameTests: the namespaced template name, Transfer API storage
- * access and the shared scenarios' automation view of it, and the small transaction helpers used by
- * adapter-specific tests. Everything loader-neutral lives in {@link GameTestScaffold}.
+ * access and the shared scenarios' automation view of it, the small transaction helpers used by
+ * adapter-specific tests, and the real disconnect event. Everything loader-neutral lives in {@link
+ * GameTestScaffold}.
  */
 public final class FabricGameTestSupport {
     /** The namespaced name of the empty structure template every test runs on. */
@@ -32,7 +34,9 @@ public final class FabricGameTestSupport {
 
     /**
      * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s registered Transfer API
-     * storage, as a hopper or pipe reaches it; each call runs in its own outer transaction.
+     * storage, as a hopper or pipe reaches it; each call runs in its own outer transaction. A
+     * slot-addressed call mirrors Forge's {@code IItemHandler}; a stacked insertion is offered to
+     * the whole storage.
      *
      * @param blockEntity the stack block entity to reach
      * @return the automation view of its storage
@@ -48,6 +52,18 @@ public final class FabricGameTestSupport {
             @Override
             public ItemStack insert(int slot, ItemStack stack, boolean simulate) {
                 return insertAt(storage, slot, stack, simulate);
+            }
+
+            // Offers the whole stack to the whole storage in one committed outer transaction, as a
+            // Fabric hopper inserts.
+            @Override
+            public ItemStack insertStacked(ItemStack stack) {
+                long inserted;
+                try (Transaction transaction = Transaction.openOuter()) {
+                    inserted = storage.insert(ItemVariant.of(stack), stack.getCount(), transaction);
+                    transaction.commit();
+                }
+                return stack.copyWithCount(stack.getCount() - (int) inserted);
             }
 
             @Override
@@ -168,6 +184,18 @@ public final class FabricGameTestSupport {
             }
         }
         return total;
+    }
+
+    /**
+     * Invokes Fabric's play-disconnect event for {@code player}'s connection, as the server does
+     * when a player leaves, so the mod's own disconnect listener runs.
+     *
+     * @param player the player who leaves
+     */
+    public static void logout(ServerPlayer player) {
+        ServerPlayConnectionEvents.DISCONNECT
+                .invoker()
+                .onPlayDisconnect(player.connection, player.level().getServer());
     }
 
     /**

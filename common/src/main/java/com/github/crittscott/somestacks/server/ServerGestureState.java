@@ -38,7 +38,8 @@ public final class ServerGestureState {
     }
 
     /**
-     * Forgets a player's recorded state, so the next read returns the default.
+     * Forgets a player's recorded state, so the next read returns the default until their client
+     * reports again; called when the player disconnects.
      *
      * @param playerId the UUID of the player whose state to drop
      */

@@ -62,6 +62,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#INSTANCE" tabindex="0">INSTANCE</a></li>
 <li><a href="#TYPE" tabindex="0">TYPE</a></li>
 <li><a href="#STREAM_CODEC" tabindex="0">STREAM_CODEC</a></li>
+<li><a href="#MISSING_MOD_KEY" tabindex="0">MISSING_MOD_KEY</a></li>
+<li><a href="#VERSION_MISMATCH_KEY" tabindex="0">VERSION_MISMATCH_KEY</a></li>
 </ol>
 </li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
@@ -72,6 +74,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#type()" tabindex="0">type()</a></li>
+<li><a href="#refusal(java.util.Set,boolean)" tabindex="0">refusal(Set, boolean)</a></li>
 <li><a href="#toString()" tabindex="0">toString()</a></li>
 <li><a href="#hashCode()" tabindex="0">hashCode()</a></li>
 <li><a href="#equals(java.lang.Object)" tabindex="0">equals(Object)</a></li>
@@ -99,7 +102,8 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public record </span><span class="element-name type-name-label">ProtocolPkt</span>()
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a>
 implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</span></div>
-<div class="block">Fabric-only configuration-phase registration marker used to require a compatible peer.</div>
+<div class="block">Fabric-only configuration-phase registration marker used to require a compatible peer, and the
+message each side disconnects with when the peer lacks it.</div>
 </div>
 </section>
 <section class="summary">
@@ -127,16 +131,26 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <div class="col-last even-row-color">
 <div class="block">The only instance; the payload carries no data.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final net.minecraft.network.codec.StreamCodec<wbr>&lt;net.minecraft.network.FriendlyByteBuf, <a href="ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a>&gt;</code></div>
-<div class="col-second odd-row-color"><code><a href="#STREAM_CODEC" class="member-name-link">STREAM_CODEC</a></code></div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#MISSING_MOD_KEY" class="member-name-link">MISSING_MOD_KEY</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">Lang key of the disconnect message for a peer without the mod.</div>
+</div>
+<div class="col-first even-row-color"><code>static final net.minecraft.network.codec.StreamCodec<wbr>&lt;net.minecraft.network.FriendlyByteBuf, <a href="ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a>&gt;</code></div>
+<div class="col-second even-row-color"><code><a href="#STREAM_CODEC" class="member-name-link">STREAM_CODEC</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Wire codec: encodes nothing and decodes to <a href="#INSTANCE"><code>INSTANCE</code></a>.</div>
 </div>
-<div class="col-first even-row-color"><code>static final net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<wbr>&lt;<a href="ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a>&gt;</code></div>
-<div class="col-second even-row-color"><code><a href="#TYPE" class="member-name-link">TYPE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static final net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<wbr>&lt;<a href="ProtocolPkt.html" title="class in com.github.crittscott.somestacks.network">ProtocolPkt</a>&gt;</code></div>
+<div class="col-second odd-row-color"><code><a href="#TYPE" class="member-name-link">TYPE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Payload type whose path names <code>SomeStacksCommon.PROTOCOL_VERSION</code>, so peers on
 different protocol versions register different channels.</div>
+</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#VERSION_MISMATCH_KEY" class="member-name-link">VERSION_MISMATCH_KEY</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Lang key of the disconnect message for a peer with a different protocol version.</div>
 </div>
 </div>
 </section>
@@ -161,7 +175,7 @@ different protocol versions register different channels.</div>
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
 <div id="method-summary-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab1" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab1', 3)" class="table-tab">Static Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button></div>
 <div id="method-summary-table.tabpanel" role="tabpanel" aria-labelledby="method-summary-table-tab0">
 <div class="summary-table three-column-summary">
 <div class="table-header col-first">Modifier and Type</div>
@@ -177,14 +191,20 @@ different protocol versions register different channels.</div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a hash code value for this object.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.network.chat.Component</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#refusal(java.util.Set,boolean)" class="member-name-link">refusal</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;net.minecraft.resources.Identifier&gt;&nbsp;peerChannels,
+ boolean&nbsp;peerIsServer)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Why this side refuses a peer that cannot receive this version's marker.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a string representation of this record class.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<wbr>&lt;? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#type()" class="member-name-link">type</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<wbr>&lt;? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#type()" class="member-name-link">type</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -230,6 +250,40 @@ different protocol versions register different channels.</div>
 </div>
 </section>
 </li>
+<li>
+<section class="detail" id="MISSING_MOD_KEY">
+<h3>MISSING_MOD_KEY</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">MISSING_MOD_KEY</span></div>
+<div class="block">Lang key of the disconnect message for a peer without the mod.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.network.ProtocolPkt.MISSING_MOD_KEY">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="VERSION_MISMATCH_KEY">
+<h3>VERSION_MISMATCH_KEY</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">VERSION_MISMATCH_KEY</span></div>
+<div class="block">Lang key of the disconnect message for a peer with a different protocol version.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.network.ProtocolPkt.VERSION_MISMATCH_KEY">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
 </ul>
 </section>
 </li>
@@ -263,6 +317,26 @@ different protocol versions register different channels.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code>type</code>&nbsp;in interface&nbsp;<code>net.minecraft.network.protocol.common.custom.CustomPacketPayload</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="refusal(java.util.Set,boolean)">
+<h3>refusal</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.network.chat.Component</span>&nbsp;<span class="element-name">refusal</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;net.minecraft.resources.Identifier&gt;&nbsp;peerChannels,
+ boolean&nbsp;peerIsServer)</span></div>
+<div class="block">Why this side refuses a peer that cannot receive this version's marker. A peer that declared
+another version's marker has the mod at a different protocol, and the message names the
+server's protocol; a peer that declared none lacks the mod. The text carries an English
+fallback because the server builds it for a client that may lack the key.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>peerChannels</code> - the channels the peer declared it can receive</dd>
+<dd><code>peerIsServer</code> - whether the peer is the server, whose protocol its marker then names</dd>
+<dt>Returns:</dt>
+<dd>the disconnect message to show the player</dd>
 </dl>
 </div>
 </section>

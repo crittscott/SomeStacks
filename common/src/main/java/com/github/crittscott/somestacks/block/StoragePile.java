@@ -4,9 +4,11 @@ import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.StackItemStorage;
-import com.github.crittscott.somestacks.util.StackSort;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -39,9 +41,44 @@ public final class StoragePile extends StackRun<StorageStackBE> {
     }
 
     /**
+     * The sort fields of one item identity that order a settled pile: item id, then damage, then
+     * untagged before component-bearing, then the component patch's text. The patch is immutable,
+     * so the key stays valid whatever later happens to the stack. The patch's text is computed only
+     * when two keys tie on item and damage, and at most once per key, since most piles never
+     * compare by components.
+     */
+    private static final class SortKey implements Comparable<SortKey> {
+        private final int damage;
+        private final Identifier itemId;
+        private final DataComponentPatch patch;
+        @Nullable private String componentText;
+
+        private SortKey(ItemStack stack) {
+            this.itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+            this.damage = stack.getDamageValue();
+            this.patch = stack.getComponentsPatch();
+        }
+
+        @Override
+        public int compareTo(SortKey other) {
+            int order = itemId.compareTo(other.itemId);
+            if (order != 0) return order;
+            order = Integer.compare(damage, other.damage);
+            if (order != 0) return order;
+            if (patch.isEmpty()) return other.patch.isEmpty() ? 0 : -1;
+            if (other.patch.isEmpty()) return 1;
+            return componentText().compareTo(other.componentText());
+        }
+
+        private String componentText() {
+            if (componentText == null) componentText = patch.toString();
+            return componentText;
+        }
+    }
+
+    /**
      * Resolves the pile containing {@code pos}, or {@code null} when that position holds no Storage
-     * Stack. Client-side levels never resolve a pile: the pile is server state, and reading its
-     * bounds would consult the server config.
+     * Stack or the level is not a server level, where no run resolves.
      *
      * @param level the level to look in
      * @param pos a position in the pile
@@ -49,9 +86,6 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      */
     @Nullable
     public static StoragePile at(Level level, BlockPos pos) {
-        if (!(level instanceof ServerLevel)) {
-            return null;
-        }
         if (!(level.getBlockEntity(pos) instanceof StorageStackBE sbe)) {
             return null;
         }
@@ -277,8 +311,8 @@ public final class StoragePile extends StackRun<StorageStackBE> {
     /**
      * How much of {@code stack} the one slot at {@code flatSlot} has room for, reading slot
      * contents through {@code contents}. A slot in the block above the pile counts only where
-     * growth would actually be permitted, which {@link #canGrow} evaluates without side effects, so
-     * a simulation cannot promise a slot the commit would refuse.
+     * {@link #canGrow} allows growth, which it evaluates without side effects and which covers
+     * every check but a loader place-event veto; see {@link #canGrowBlock}.
      */
     @Override
     public int acceptsAt(int flatSlot, ItemStack stack, IntFunction<ItemStack> contents) {
@@ -346,8 +380,8 @@ public final class StoragePile extends StackRun<StorageStackBE> {
 
     /**
      * Whether the pile could grow a full block on top: {@link #canGrowBlock} and no entity in the
-     * way. Planning and committing share this predicate so that a simulated deposit cannot promise
-     * a block the deposit itself would refuse.
+     * way. Planning and committing share this predicate, so a simulated deposit promises a block
+     * only where every check but a loader place-event veto allows it.
      *
      * <p>Spawn protection exempts operators, so the result depends on who is growing the pile: a
      * player's own deposit is checked against that player, and automation against the level's
@@ -366,7 +400,7 @@ public final class StoragePile extends StackRun<StorageStackBE> {
             return false;
         }
 
-        StorageStackBE grown = growBlock(placer, Shapes.block(), StorageStackBE.class);
+        StorageStackBE grown = growBlock(placer, Shapes.block());
         if (grown == null) return false;
         grown.beginBatch();
         return true;
@@ -390,13 +424,11 @@ public final class StoragePile extends StackRun<StorageStackBE> {
             stored.add(getSlot(slot));
         }
         // One sort key per identity: the comparator meets each first-seen stack many times.
-        IdentityHashMap<ItemStack, StackSort.SortKey> sortKeys = new IdentityHashMap<>();
+        IdentityHashMap<ItemStack, SortKey> sortKeys = new IdentityHashMap<>();
+        Comparator<ItemStack> order =
+                Comparator.comparing(stack -> sortKeys.computeIfAbsent(stack, SortKey::new));
         List<StackKey.Piece> packed =
-                StackKey.consolidate(
-                        stored,
-                        Comparator.comparing(
-                                stack -> sortKeys.computeIfAbsent(stack, StackSort::key)),
-                        StackItemStorage::storageSlotLimit);
+                StackKey.consolidate(stored, order, StackItemStorage::storageSlotLimit);
         // Preserve live contents when their legal packed form needs additional slots.
         if (packed.size() > totalSlots()) {
             publishPendingBlocks();

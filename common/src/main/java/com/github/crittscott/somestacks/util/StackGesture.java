@@ -69,6 +69,29 @@ public enum StackGesture {
     }
 
     /**
+     * Whether a right-click on a block is a stack gesture, so the clicking side takes it from the
+     * block's and the held item's own use. Every gesture a block click can make claims it; only the
+     * main hand makes one.
+     *
+     * @param clicked the stack type of the clicked block, or null when it is not a stack block
+     * @param mode the player's selected placement mode
+     * @param modifier whether the placement modifier key is held
+     * @param shift whether shift is held
+     * @param held the item in the main hand
+     * @param hand the hand making the click
+     * @return true when {@link #classify} names a gesture for this block click
+     */
+    public static boolean claimsBlockClick(
+            @Nullable BlockType clicked,
+            StackMode mode,
+            boolean modifier,
+            boolean shift,
+            ItemStack held,
+            InteractionHand hand) {
+        return classify(clicked, mode, modifier, shift, held, true, hand) != NONE;
+    }
+
+    /**
      * Whether this gesture replaces the held item's own local use. Empty-hand air cycling has no
      * local item use to suppress.
      *

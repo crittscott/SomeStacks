@@ -132,7 +132,7 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <div class="col-first even-row-color"><code>static final net.minecraft.network.codec.StreamCodec<wbr>&lt;io.netty.buffer.ByteBuf, <a href="GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a>&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#STREAM_CODEC" class="member-name-link">STREAM_CODEC</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Encodes the mode by its wire id, then the modifier flag.</div>
+<div class="block">Encodes the mode by its wire id followed by the modifier flag.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<wbr>&lt;<a href="GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a>&gt;</code></div>
 <div class="col-second odd-row-color"><code><a href="#TYPE" class="member-name-link">TYPE</a></code></div>
@@ -234,7 +234,9 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <h3>STREAM_CODEC</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.network.codec.StreamCodec&lt;io.netty.buffer.ByteBuf, <a href="GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a>&gt;</span>&nbsp;<span class="element-name">STREAM_CODEC</span></div>
-<div class="block">Encodes the mode by its wire id, then the modifier flag.</div>
+<div class="block">Encodes the mode by its wire id followed by the modifier flag. Decoding, on the network
+thread, rejects an unknown mode id; this is the server's one trust boundary for client
+gesture input.</div>
 </div>
 </section>
 </li>

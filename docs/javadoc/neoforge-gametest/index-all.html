@@ -71,7 +71,17 @@ denial.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.html#adventureExtractionKeepsEmptyBlock(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">adventureExtractionKeepsEmptyBlock(GameTestHelper, Function)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.html" title="class in com.github.crittscott.somestacks.gametest">ProtectionChecks</a></dt>
 <dd>
-<div class="block">Adventure players may extract contents but cannot remove the emptied block.</div>
+<div class="block">Adventure players may take the last item out of a stack, but the emptied block stays, since
+they may not break it; in Survival the same click removes the emptied block.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/ProtectionGameTests.html#adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/ProtectionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">ProtectionGameTests</a></dt>
+<dd>
+<div class="block">See <a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.html#adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ProtectionChecks.adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(GameTestHelper, Function)</code></a>.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.html#adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(GameTestHelper, Function)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.html" title="class in com.github.crittscott.somestacks.gametest">ProtectionChecks</a></dt>
+<dd>
+<div class="block">In Adventure mode the rotation and permanence gestures change nothing, while extraction and
+deposit still work; in Survival the toggle and the rotations apply.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html#adventurePlacementAndGrowthShareTheBuildCheck(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">adventurePlacementAndGrowthShareTheBuildCheck(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html" title="class in com.github.crittscott.somestacks.gametest">InteractionChecks</a></dt>
 <dd>
@@ -147,8 +157,8 @@ NeoForge's item-handler capability or Fabric's Transfer API storage.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html#barAutomationBackfillsWithoutDropping(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">barAutomationBackfillsWithoutDropping(GameTestHelper, Function)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html" title="class in com.github.crittscott.somestacks.gametest">AutomationChecks</a></dt>
 <dd>
-<div class="block">To reproduce in-game: fill a supported Bar column, automate extraction from its base, and
-verify the top bar backfills the hole without an item entity being dropped.</div>
+<div class="block">To reproduce in-game: feed ten <code>somestacks:ingots</code> items through a hopper into a
+one-block Bar Stack, then let a hopper beneath it pull one bar.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html#barBackfillKeepsAStoredItemNoLongerAccepted(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">barBackfillKeepsAStoredItemNoLongerAccepted(GameTestHelper, Function)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html" title="class in com.github.crittscott.somestacks.gametest">AutomationChecks</a></dt>
 <dd>
@@ -208,6 +218,20 @@ item automation; it accepts nothing and does not grow into the entity.</div>
 <div class="block">To reproduce in-game: target individual Bar positions with automation; unsupported positions
 refuse insertion while a grounded empty position accepts exactly one bar.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/RenderDataChecks.html#barMappingFilesParseTintsAndKeepGoodEntries(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">barMappingFilesParseTintsAndKeepGoodEntries(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/RenderDataChecks.html" title="class in com.github.crittscott.somestacks.gametest">RenderDataChecks</a></dt>
+<dd>
+<div class="block">To reproduce in-game: in a resource pack, add <code>assets/somestacks/textures/bars/a.json</code>
+mapping <code>minecraft:iron_ingot</code> to <code>"minecraft:block/iron_block"</code>, <code>
+minecraft:gold_ingot</code> to <code>{"tint": "#FF0000"}</code>, <code>minecraft:copper_ingot</code> to
+<code>{"tint": "80FF0000"}</code>, <code>minecraft:netherite_ingot</code> to <code>{"tint":
+"FFFFFF"}</code>, <code>minecraft:brick</code> to <code>{"tint": "nope"}</code>, and <code>Not An Item!</code> to
+<code>"minecraft:block/stone"</code>; and <code>b.json</code> mapping <code>minecraft:iron_ingot</code> to
+<code>{"texture": "minecraft:block/gold_block"}</code>.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/RenderDataGameTests.html#barMappingFilesParseTintsAndKeepGoodEntries(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">barMappingFilesParseTintsAndKeepGoodEntries(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/RenderDataGameTests.html" title="class in com.github.crittscott.somestacks.gametest">RenderDataGameTests</a></dt>
+<dd>
+<div class="block">See <a href="com/github/crittscott/somestacks/gametest/RenderDataChecks.html#barMappingFilesParseTintsAndKeepGoodEntries(net.minecraft.gametest.framework.GameTestHelper)"><code>RenderDataChecks.barMappingFilesParseTintsAndKeepGoodEntries(GameTestHelper)</code></a>.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html#barSimulationDoesNotMutateExtraction(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">barSimulationDoesNotMutateExtraction(GameTestHelper, Function)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html" title="class in com.github.crittscott.somestacks.gametest">AutomationChecks</a></dt>
 <dd>
 <div class="block">No in-game form: a simulation has no visible effect.</div>
@@ -222,7 +246,8 @@ refuse insertion while a grounded empty position accepts exactly one bar.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/ClientGestureChecks.html#blockRulesRespectPrecedenceAndHands(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">blockRulesRespectPrecedenceAndHands(GameTestHelper, Function)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/ClientGestureChecks.html" title="class in com.github.crittscott.somestacks.gametest">ClientGestureChecks</a></dt>
 <dd>
-<div class="block">Only main-hand clicks that name a gesture are consumed.</div>
+<div class="block">Only main-hand clicks that name a gesture are consumed, and every block click first sends its
+mode and modifier state.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/ProtectionGameTests.html#blockUseDenialFreezesStackGestures(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">blockUseDenialFreezesStackGestures(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/ProtectionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">ProtectionGameTests</a></dt>
 <dd>
@@ -325,10 +350,6 @@ would.</div>
 <div class="block">Whether the whole-run item handler is exposed on <code>side</code>; <code>null</code> is the sideless
 query.</div>
 </dd>
-<dt><a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceGameTests.html#capabilitySimulationDoesNotMutateAnyStack(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">capabilitySimulationDoesNotMutateAnyStack(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceGameTests.html" title="class in com.github.crittscott.somestacks.gametest">AutomationAndPersistenceGameTests</a></dt>
-<dd>
-<div class="block">See <a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html#singlesSimulationDoesNotMutateAnyStack(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>AutomationChecks.singlesSimulationDoesNotMutateAnyStack(GameTestHelper, Function)</code></a>.</div>
-</dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/BarColumnGameTests.html#capabilitySimulationDoesNotMutateExtraction(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">capabilitySimulationDoesNotMutateExtraction(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/BarColumnGameTests.html" title="class in com.github.crittscott.somestacks.gametest">BarColumnGameTests</a></dt>
 <dd>
 <div class="block">See <a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html#barSimulationDoesNotMutateExtraction(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>AutomationChecks.barSimulationDoesNotMutateExtraction(GameTestHelper, Function)</code></a>.</div>
@@ -374,6 +395,15 @@ it out.</div>
 <dd>
 <div class="block">State-only changes preserve the entity and contents without drops.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/UseFirstGameTests.html#claimedStackClicksSkipTheHeldItemsUseFirstHook(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">claimedStackClicksSkipTheHeldItemsUseFirstHook(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/UseFirstGameTests.html" title="class in com.github.crittscott.somestacks.gametest">UseFirstGameTests</a></dt>
+<dd>
+<div class="block">See <a href="com/github/crittscott/somestacks/gametest/UseFirstChecks.html#claimedStackClicksSkipTheHeldItemsUseFirstHook(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,net.minecraft.world.item.Item)"><code>UseFirstChecks.claimedStackClicksSkipTheHeldItemsUseFirstHook(GameTestHelper, Function, Item)</code></a>.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/UseFirstChecks.html#claimedStackClicksSkipTheHeldItemsUseFirstHook(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,net.minecraft.world.item.Item)" class="member-name-link">claimedStackClicksSkipTheHeldItemsUseFirstHook(GameTestHelper, Function, Item)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/UseFirstChecks.html" title="class in com.github.crittscott.somestacks.gametest">UseFirstChecks</a></dt>
+<dd>
+<div class="block">To reproduce: on NeoForge, hold a modded tool that acts on blocks before they respond (a
+wrench or configurator that works through the loader's <code>onItemUseFirst</code>).</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/ClientCallbackChecks.html" class="type-name-link" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks</a> - Class in <a href="com/github/crittscott/somestacks/gametest/package-summary.html">com.github.crittscott.somestacks.gametest</a></dt>
 <dd>
 <div class="block">Development-client assertions for callback cancellation and prepared rendering.</div>
@@ -392,8 +422,8 @@ it out.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/ClientGestureChecks.html" class="type-name-link" title="class in com.github.crittscott.somestacks.gametest">ClientGestureChecks</a> - Class in <a href="com/github/crittscott/somestacks/gametest/package-summary.html">com.github.crittscott.somestacks.gametest</a></dt>
 <dd>
-<div class="block">Client decision and state checks with explicit hit classification, runnable without a client
-singleton.</div>
+<div class="block">Checks of the click decisions and state sync in <code>ClientGestures</code>, runnable without a client
+singleton: air clicks state whether the crosshair is on a block instead of reading it.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceGameTests.html#clientInventoryUpdatesRejectMalformedDataAtomically(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">clientInventoryUpdatesRejectMalformedDataAtomically(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceGameTests.html" title="class in com.github.crittscott.somestacks.gametest">AutomationAndPersistenceGameTests</a></dt>
 <dd>
@@ -457,6 +487,14 @@ the same contents as a larger share of a smaller column.</div>
 <dt><a href="com/github/crittscott/somestacks/gametest/SinglesColumnGameTests.html#comparatorFollowsAColumnLosingABlock(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">comparatorFollowsAColumnLosingABlock(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/SinglesColumnGameTests.html" title="class in com.github.crittscott.somestacks.gametest">SinglesColumnGameTests</a></dt>
 <dd>
 <div class="block">See <a href="com/github/crittscott/somestacks/gametest/SinglesColumnChecks.html#comparatorFollowsAColumnLosingABlock(net.minecraft.gametest.framework.GameTestHelper)"><code>SinglesColumnChecks.comparatorFollowsAColumnLosingABlock(GameTestHelper)</code></a>.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/StoragePileChecks.html#comparatorFollowsAContentChange(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">comparatorFollowsAContentChange(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/StoragePileChecks.html" title="class in com.github.crittscott.somestacks.gametest">StoragePileChecks</a></dt>
+<dd>
+<div class="block">A comparator beside a Storage Stack follows a change to its contents.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/StoragePileGameTests.html#comparatorFollowsAContentChange(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">comparatorFollowsAContentChange(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/StoragePileGameTests.html" title="class in com.github.crittscott.somestacks.gametest">StoragePileGameTests</a></dt>
+<dd>
+<div class="block">See <a href="com/github/crittscott/somestacks/gametest/StoragePileChecks.html#comparatorFollowsAContentChange(net.minecraft.gametest.framework.GameTestHelper)"><code>StoragePileChecks.comparatorFollowsAContentChange(GameTestHelper)</code></a>.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/BarColumnChecks.html#comparatorReadsTheWholeColumnFromEveryBlock(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/BarColumnChecks.html" title="class in com.github.crittscott.somestacks.gametest">BarColumnChecks</a></dt>
 <dd>
@@ -835,8 +873,8 @@ NeoForge's <code>IItemHandler</code> capability or Fabric's Transfer API storage
 <dt><a href="com/github/crittscott/somestacks/gametest/GameTestSupport.html" class="type-name-link" title="class in com.github.crittscott.somestacks.gametest">GameTestSupport</a> - Class in <a href="com/github/crittscott/somestacks/gametest/package-summary.html">com.github.crittscott.somestacks.gametest</a></dt>
 <dd>
 <div class="block">NeoForge-native scaffolding for the GameTests: <code>ResourceHandler</code> capability access through
-<code>Capabilities.Item.BLOCK</code> and the shared scenarios' automation view of it, and the level's
-fake player.</div>
+<code>Capabilities.Item.BLOCK</code> and the shared scenarios' automation view of it, the level's fake
+player, and the real logout event.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html#gestureStateTracksModeAndModifier(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">gestureStateTracksModeAndModifier(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">InteractionGameTests</a></dt>
 <dd>
@@ -848,7 +886,7 @@ fake player.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/ClientGestureChecks.html#gestureSyncSendsChangesAndResets(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">gestureSyncSendsChangesAndResets(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/ClientGestureChecks.html" title="class in com.github.crittscott.somestacks.gametest">ClientGestureChecks</a></dt>
 <dd>
-<div class="block">Only changed mode/modifier state is sent; reconnect reset forces the next state packet.</div>
+<div class="block">Only changed mode/modifier state is sent, and a reconnect makes the next click send it again.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html#gestureSyncSendsChangesAndResets(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">gestureSyncSendsChangesAndResets(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">InteractionGameTests</a></dt>
 <dd>
@@ -888,10 +926,10 @@ fake player.</div>
 <dd>
 <div class="block">Inserts <code>stack</code> into <code>slot</code>.</div>
 </dd>
-<dt><a href="com/github/crittscott/somestacks/gametest/GameTestScaffold.Automation.html#insertWalking(net.minecraft.world.item.ItemStack)" class="member-name-link">insertWalking(ItemStack)</a> - Method in interface com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a></dt>
+<dt><a href="com/github/crittscott/somestacks/gametest/GameTestScaffold.Automation.html#insertStacked(net.minecraft.world.item.ItemStack)" class="member-name-link">insertStacked(ItemStack)</a> - Method in interface com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a></dt>
 <dd>
-<div class="block">Commits <code>stack</code> slot by slot from slot 0 upward, as a hopper filling the first slot
-with room does, and returns what no slot took.</div>
+<div class="block">Commits <code>stack</code> into the whole inventory as the loader's own hopper inserts, and
+returns what was not taken.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.RemovalObserver.html#install(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,java.util.function.Consumer,java.util.function.Predicate)" class="member-name-link">install(ServerLevel, BlockPos, Consumer, Predicate)</a> - Method in interface com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.RemovalObserver.html" title="interface in com.github.crittscott.somestacks.gametest">ProtectionChecks.RemovalObserver</a></dt>
 <dd>
@@ -942,6 +980,20 @@ verify every face exposes the same inventory.</div>
 <dd>
 <div class="block">Applies <code>tag</code> to <code>blockEntity</code> as the loader's client does on receipt.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/GameTestSupport.html#logout(net.minecraft.server.level.ServerPlayer)" class="member-name-link">logout(ServerPlayer)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/GameTestSupport.html" title="class in com.github.crittscott.somestacks.gametest">GameTestSupport</a></dt>
+<dd>
+<div class="block">Posts NeoForge's player-logout event for <code>player</code> on the game bus, as the server does
+when a player leaves, so the mod's own logout listener runs.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html#logoutResetsGestureStateAndSoundPacing(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">logoutResetsGestureStateAndSoundPacing(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">InteractionGameTests</a></dt>
+<dd>
+<div class="block">See <a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html#logoutResetsGestureStateAndSoundPacing(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,java.util.function.Consumer)"><code>InteractionChecks.logoutResetsGestureStateAndSoundPacing(GameTestHelper, Function, Consumer)</code></a>.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html#logoutResetsGestureStateAndSoundPacing(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,java.util.function.Consumer)" class="member-name-link">logoutResetsGestureStateAndSoundPacing(GameTestHelper, Function, Consumer)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html" title="class in com.github.crittscott.somestacks.gametest">InteractionChecks</a></dt>
+<dd>
+<div class="block">Rotation sound pacing permits one sound per player within its throttle window, and a player
+leaving the server forgets both that pacing and the player's reported mode and modifier.</div>
+</dd>
 </dl>
 <h2 class="title" id="I:M">M</h2>
 <dl class="index">
@@ -980,6 +1032,15 @@ same tick.</div>
 </dl>
 <h2 class="title" id="I:N">N</h2>
 <dl class="index">
+<dt><a href="com/github/crittscott/somestacks/gametest/RenderGalleryChecks.html#namespaceSelectionIgnoresCaseAndReportsSkips(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">namespaceSelectionIgnoresCaseAndReportsSkips(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/RenderGalleryChecks.html" title="class in com.github.crittscott.somestacks.gametest">RenderGalleryChecks</a></dt>
+<dd>
+<div class="block">The gallery and dump forms choose namespaces by one rule that ignores the case of a named
+namespace and reports skipped list entries by reason.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/RenderGalleryGameTests.html#namespaceSelectionIgnoresCaseAndReportsSkips(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">namespaceSelectionIgnoresCaseAndReportsSkips(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/RenderGalleryGameTests.html" title="class in com.github.crittscott.somestacks.gametest">RenderGalleryGameTests</a></dt>
+<dd>
+<div class="block">See <a href="com/github/crittscott/somestacks/gametest/RenderGalleryChecks.html#namespaceSelectionIgnoresCaseAndReportsSkips(net.minecraft.gametest.framework.GameTestHelper)"><code>RenderGalleryChecks.namespaceSelectionIgnoresCaseAndReportsSkips(GameTestHelper)</code></a>.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/ConfigurationGameTests.html#nativeServerPolicyPersistsCommandLists(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">nativeServerPolicyPersistsCommandLists(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/ConfigurationGameTests.html" title="class in com.github.crittscott.somestacks.gametest">ConfigurationGameTests</a></dt>
 <dd>
 <div class="block">To reproduce in-game: use /ss deny item add minecraft:diamond as an operator, inspect the
@@ -1042,13 +1103,13 @@ for a writer to keep.</div>
 </dl>
 <h2 class="title" id="I:P">P</h2>
 <dl class="index">
-<dt><a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html#permanenceRequiresEmptyHandAndHonorsProtection(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">permanenceRequiresEmptyHandAndHonorsProtection(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">InteractionGameTests</a></dt>
+<dt><a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html#permanenceRequiresAnEmptyHand(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">permanenceRequiresAnEmptyHand(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">InteractionGameTests</a></dt>
 <dd>
-<div class="block">See <a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html#permanenceRequiresEmptyHandAndHonorsProtection(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.permanenceRequiresEmptyHandAndHonorsProtection(GameTestHelper, Function)</code></a>.</div>
+<div class="block">See <a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html#permanenceRequiresAnEmptyHand(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.permanenceRequiresAnEmptyHand(GameTestHelper, Function)</code></a>.</div>
 </dd>
-<dt><a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html#permanenceRequiresEmptyHandAndHonorsProtection(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">permanenceRequiresEmptyHandAndHonorsProtection(GameTestHelper, Function)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html" title="class in com.github.crittscott.somestacks.gametest">InteractionChecks</a></dt>
+<dt><a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html#permanenceRequiresAnEmptyHand(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">permanenceRequiresAnEmptyHand(GameTestHelper, Function)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html" title="class in com.github.crittscott.somestacks.gametest">InteractionChecks</a></dt>
 <dd>
-<div class="block">Permanence requires an empty main hand and obeys world protection.</div>
+<div class="block">Permanence requires an empty main hand.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/GameTestScaffold.html#place(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos,net.minecraft.world.level.block.Block,java.lang.Class)" class="member-name-link">place(GameTestHelper, BlockPos, Block, Class)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest">GameTestScaffold</a></dt>
 <dd>
@@ -1231,6 +1292,10 @@ planned and completed totals.</div>
 </dl>
 <h2 class="title" id="I:R">R</h2>
 <dl class="index">
+<dt><a href="com/github/crittscott/somestacks/gametest/UseFirstChecks.html#recordUseFirst()" class="member-name-link">recordUseFirst()</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/UseFirstChecks.html" title="class in com.github.crittscott.somestacks.gametest">UseFirstChecks</a></dt>
+<dd>
+<div class="block">Counts one run of a probe item's use-first hook; called by the loaders' probe items.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceGameTests.html#reentrantStructuralEditIsRefused(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">reentrantStructuralEditIsRefused(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceGameTests.html" title="class in com.github.crittscott.somestacks.gametest">AutomationAndPersistenceGameTests</a></dt>
 <dd>
 <div class="block">See <a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html#reentrantStructuralEditIsRefused(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>AutomationChecks.reentrantStructuralEditIsRefused(GameTestHelper, Function)</code></a>.</div>
@@ -1253,6 +1318,10 @@ remains, and protection controls only the world edit.</div>
 <dd>
 <div class="block">Registers the local /ssclienttest smoke command in a client running the test mod.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/UseFirstGameTests.html#registerProbe(net.neoforged.neoforge.registries.RegisterEvent)" class="member-name-link">registerProbe(RegisterEvent)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/UseFirstGameTests.html" title="class in com.github.crittscott.somestacks.gametest">UseFirstGameTests</a></dt>
+<dd>
+<div class="block">Registers the probe item, whose use-first hook records each call and takes the click.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceChecks.html#releasedBarFormatLoads(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">releasedBarFormatLoads(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceChecks.html" title="class in com.github.crittscott.somestacks.gametest">AutomationAndPersistenceChecks</a></dt>
 <dd>
 <div class="block">A Bar block entity saved by the preceding release (Some Stacks for Minecraft 1.21.11) loads
@@ -1271,6 +1340,16 @@ state carries.</div>
 <dt><a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceGameTests.html#releasedSinglesFormatLoads(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">releasedSinglesFormatLoads(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceGameTests.html" title="class in com.github.crittscott.somestacks.gametest">AutomationAndPersistenceGameTests</a></dt>
 <dd>
 <div class="block">See <a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceChecks.html#releasedSinglesFormatLoads(net.minecraft.gametest.framework.GameTestHelper)"><code>AutomationAndPersistenceChecks.releasedSinglesFormatLoads(GameTestHelper)</code></a>.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/RenderDataChecks.html" class="type-name-link" title="class in com.github.crittscott.somestacks.gametest">RenderDataChecks</a> - Class in <a href="com/github/crittscott/somestacks/gametest/package-summary.html">com.github.crittscott.somestacks.gametest</a></dt>
+<dd>
+<div class="block">Client resource-pack data rules that need no client: how Bar texture mapping files are parsed,
+and how the resource-pack render-override layer ranks against the player's own overrides.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/RenderDataGameTests.html" class="type-name-link" title="class in com.github.crittscott.somestacks.gametest">RenderDataGameTests</a> - Class in <a href="com/github/crittscott/somestacks/gametest/package-summary.html">com.github.crittscott.somestacks.gametest</a></dt>
+<dd>
+<div class="block">Client resource-pack data rules that need no client: Bar texture mapping parsing and the
+resource-pack render-override layer's rank against the player's own overrides.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/RenderGalleryChecks.html" class="type-name-link" title="class in com.github.crittscott.somestacks.gametest">RenderGalleryChecks</a> - Class in <a href="com/github/crittscott/somestacks/gametest/package-summary.html">com.github.crittscott.somestacks.gametest</a></dt>
 <dd>
@@ -1294,15 +1373,6 @@ observe the same staged contents, including nested rollback and outer abort.</di
 <dt><a href="com/github/crittscott/somestacks/gametest/ClientCallbackChecks.Result.html#%3Cinit%3E(boolean,boolean,boolean,boolean)" class="member-name-link">Result(boolean, boolean, boolean, boolean)</a> - Constructor for record class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a></dt>
 <dd>
 <div class="block">Creates an instance of a <code>Result</code> record class.</div>
-</dd>
-<dt><a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html#rotationSoundThrottleSuppressesSameTickAndClears(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">rotationSoundThrottleSuppressesSameTickAndClears(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">InteractionGameTests</a></dt>
-<dd>
-<div class="block">See <a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html#rotationSoundThrottleSuppressesSameTickAndClears(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.rotationSoundThrottleSuppressesSameTickAndClears(GameTestHelper, Function)</code></a>.</div>
-</dd>
-<dt><a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html#rotationSoundThrottleSuppressesSameTickAndClears(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">rotationSoundThrottleSuppressesSameTickAndClears(GameTestHelper, Function)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html" title="class in com.github.crittscott.somestacks.gametest">InteractionChecks</a></dt>
-<dd>
-<div class="block">Rotation sound pacing permits one sound per player within its throttle window and resets when
-player state clears.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html#rotationValidatesHeldItemAndBlockType(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">rotationValidatesHeldItemAndBlockType(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">InteractionGameTests</a></dt>
 <dd>
@@ -1392,16 +1462,6 @@ survive the shift that closes the gap beneath it.</div>
 <dd>
 <div class="block">The comparator output at <code>relative</code>, read the way a comparator against it reads.</div>
 </dd>
-<dt><a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceGameTests.html#singleBlockCapabilitiesAdvertiseConfiguredHeadroom(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">singleBlockCapabilitiesAdvertiseConfiguredHeadroom(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceGameTests.html" title="class in com.github.crittscott.somestacks.gametest">AutomationAndPersistenceGameTests</a></dt>
-<dd>
-<div class="block">See <a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html#singleBlocksAdvertiseConfiguredHeadroom(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>AutomationChecks.singleBlocksAdvertiseConfiguredHeadroom(GameTestHelper, Function)</code></a>.</div>
-</dd>
-<dt><a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html#singleBlocksAdvertiseConfiguredHeadroom(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">singleBlocksAdvertiseConfiguredHeadroom(GameTestHelper, Function)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html" title="class in com.github.crittscott.somestacks.gametest">AutomationChecks</a></dt>
-<dd>
-<div class="block">To reproduce in-game: set <code>max_pile_height</code> to 2, connect item automation to a
-one-block stack of each type, and verify it can address one additional block of empty
-positions for growth; set it to 1 and verify it addresses only the existing block.</div>
-</dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/SinglesColumnChecks.html" class="type-name-link" title="class in com.github.crittscott.somestacks.gametest">SinglesColumnChecks</a> - Class in <a href="com/github/crittscott/somestacks/gametest/package-summary.html">com.github.crittscott.somestacks.gametest</a></dt>
 <dd>
 <div class="block">Singles support and gravity in a live level: grounding at the bottom of a column, a cell resting
@@ -1451,10 +1511,6 @@ through item automation; it accepts nothing and does not grow into the entity.</
 <div class="block">To reproduce in-game: target individual Singles cells with item automation; an unsupported
 cell refuses the item while a grounded empty cell accepts exactly one.</div>
 </dd>
-<dt><a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html#singlesSimulationDoesNotMutateAnyStack(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">singlesSimulationDoesNotMutateAnyStack(GameTestHelper, Function)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html" title="class in com.github.crittscott.somestacks.gametest">AutomationChecks</a></dt>
-<dd>
-<div class="block">No in-game form: a simulation has no visible effect.</div>
-</dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html#singlesWalkFillsFromTheBottom(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">singlesWalkFillsFromTheBottom(GameTestHelper, Function)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html" title="class in com.github.crittscott.somestacks.gametest">AutomationChecks</a></dt>
 <dd>
 <div class="block">To reproduce in-game: let item automation walk advertised Singles cells in order; the first
@@ -1476,6 +1532,10 @@ supported empty cells accept the offered items without mutating the caller's sta
 <dd>
 <div class="block">Reads the stack automation sees in <code>slot</code>.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/ProtectionGameTests.html#stackPlacementNotifiesNeighborsOnlyOnceAccepted(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">stackPlacementNotifiesNeighborsOnlyOnceAccepted(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/ProtectionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">ProtectionGameTests</a></dt>
+<dd>
+<div class="block">To reproduce in-game: put an observer facing the spot above a stone block.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/NeoForgeTransferGameTests.html#stagedInsertionIsInvisibleUntilCommit(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">stagedInsertionIsInvisibleUntilCommit(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/NeoForgeTransferGameTests.html" title="class in com.github.crittscott.somestacks.gametest">NeoForgeTransferGameTests</a></dt>
 <dd>
 <div class="block">No in-game reproduction applies: NeoForge automation stages an insertion without publishing
@@ -1492,6 +1552,10 @@ it to the block entity, then publishes the complete edit when the transaction co
 <dt><a href="com/github/crittscott/somestacks/gametest/SinglesColumnGameTests.html#standaloneBottomIsGroundedAndFloatingCellIsRejected(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">standaloneBottomIsGroundedAndFloatingCellIsRejected(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/SinglesColumnGameTests.html" title="class in com.github.crittscott.somestacks.gametest">SinglesColumnGameTests</a></dt>
 <dd>
 <div class="block">See <a href="com/github/crittscott/somestacks/gametest/SinglesColumnChecks.html#standaloneBottomIsGroundedAndFloatingCellIsRejected(net.minecraft.gametest.framework.GameTestHelper)"><code>SinglesColumnChecks.standaloneBottomIsGroundedAndFloatingCellIsRejected(GameTestHelper)</code></a>.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html#STORAGE_CENTER" class="member-name-link">STORAGE_CENTER</a> - Static variable in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html" title="class in com.github.crittscott.somestacks.gametest">InteractionChecks</a></dt>
+<dd>
+<div class="block">The middle Storage cell, which a click through the center of the block reaches.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/StoragePileGameTests.html#storageCapAppliesToPlayersAutomationAndSettlement(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageCapAppliesToPlayersAutomationAndSettlement(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/StoragePileGameTests.html" title="class in com.github.crittscott.somestacks.gametest">StoragePileGameTests</a></dt>
 <dd>
@@ -1646,10 +1710,19 @@ conflict.</div>
 </dl>
 <h2 class="title" id="I:U">U</h2>
 <dl class="index">
+<dt><a href="com/github/crittscott/somestacks/gametest/ConfigurationGameTests.html#unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">unreadablePolicyReloadKeepsActivePolicy(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/ConfigurationGameTests.html" title="class in com.github.crittscott.somestacks.gametest">ConfigurationGameTests</a></dt>
+<dd>
+<div class="block">See <a href="com/github/crittscott/somestacks/gametest/PolicyParityChecks.html#unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)"><code>PolicyParityChecks.unreadablePolicyReloadKeepsActivePolicy(GameTestHelper)</code></a>.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/PolicyParityChecks.html#unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">unreadablePolicyReloadKeepsActivePolicy(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/PolicyParityChecks.html" title="class in com.github.crittscott.somestacks.gametest">PolicyParityChecks</a></dt>
+<dd>
+<div class="block">An unreadable policy file keeps the active policy on reload and fails <code>/ss reload</code>,
+while a server starting with that file runs on the default policy.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceChecks.html#unreadableSavedItemsAreKeptAsideOnDisk(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">unreadableSavedItemsAreKeptAsideOnDisk(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceChecks.html" title="class in com.github.crittscott.somestacks.gametest">AutomationAndPersistenceChecks</a></dt>
 <dd>
 <div class="block">Unreadable and unplaceable saved entries remain byte-for-byte in disk data and never enter a
-live slot.</div>
+live slot, and the load result names the kept item ids for the server log's warning.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceGameTests.html#unreadableSavedItemsAreKeptAsideOnDisk(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">unreadableSavedItemsAreKeptAsideOnDisk(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceGameTests.html" title="class in com.github.crittscott.somestacks.gametest">AutomationAndPersistenceGameTests</a></dt>
 <dd>
@@ -1695,6 +1768,26 @@ still accepts the update.</div>
 block takes: Forge and NeoForge post <code>RightClickBlock</code> and Fabric invokes <code>
 UseBlockCallback</code> first, then the clicked block's own use runs unless a listener stopped it.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/UseFirstChecks.html" class="type-name-link" title="class in com.github.crittscott.somestacks.gametest">UseFirstChecks</a> - Class in <a href="com/github/crittscott/somestacks/gametest/package-summary.html">com.github.crittscott.somestacks.gametest</a></dt>
+<dd>
+<div class="block">A held item's <code>onItemUseFirst</code> hook against stack gestures.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/UseFirstGameTests.html" class="type-name-link" title="class in com.github.crittscott.somestacks.gametest">UseFirstGameTests</a> - Class in <a href="com/github/crittscott/somestacks/gametest/package-summary.html">com.github.crittscott.somestacks.gametest</a></dt>
+<dd>
+<div class="block">NeoForge delegates for <a href="com/github/crittscott/somestacks/gametest/UseFirstChecks.html" title="class in com.github.crittscott.somestacks.gametest"><code>UseFirstChecks</code></a>, and the probe item whose <code>onItemUseFirst</code>
+the check counts, registered in the test mod's namespace.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/RenderDataChecks.html#userOverrideBeatsPackOverrideUntilReset(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">userOverrideBeatsPackOverrideUntilReset(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/RenderDataChecks.html" title="class in com.github.crittscott.somestacks.gametest">RenderDataChecks</a></dt>
+<dd>
+<div class="block">To reproduce in-game: in a resource pack's <code>
+assets/minecraft/item_render_overrides/minecraft.json</code>, give <code>minecraft:apple</code> <code>
+{"mode": "gui", "scale": 1.5}</code> and reload resources: a stored apple draws in gui mode at one
+and a half times its size.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/gametest/RenderDataGameTests.html#userOverrideBeatsPackOverrideUntilReset(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">userOverrideBeatsPackOverrideUntilReset(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/RenderDataGameTests.html" title="class in com.github.crittscott.somestacks.gametest">RenderDataGameTests</a></dt>
+<dd>
+<div class="block">See <a href="com/github/crittscott/somestacks/gametest/RenderDataChecks.html#userOverrideBeatsPackOverrideUntilReset(net.minecraft.gametest.framework.GameTestHelper)"><code>RenderDataChecks.userOverrideBeatsPackOverrideUntilReset(GameTestHelper)</code></a>.</div>
+</dd>
 </dl>
 <h2 class="title" id="I:V">V</h2>
 <dl class="index">
@@ -1715,14 +1808,15 @@ unsupported positions.</div>
 <dd>
 <div class="block">Vanilla block-use interactions reach deposit, extraction, and adjacent placement.</div>
 </dd>
-<dt><a href="com/github/crittscott/somestacks/gametest/ProtectionGameTests.html#vetoedPlacementRestoresBlockEntity(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">vetoedPlacementRestoresBlockEntity(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/ProtectionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">ProtectionGameTests</a></dt>
+<dt><a href="com/github/crittscott/somestacks/gametest/StoragePileGameTests.html#vetoedAutomationGrowthIsRememberedForTheTick(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">vetoedAutomationGrowthIsRememberedForTheTick(GameTestHelper)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/StoragePileGameTests.html" title="class in com.github.crittscott.somestacks.gametest">StoragePileGameTests</a></dt>
 <dd>
-<div class="block">See <a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.html#vetoedPlacementRestoresBlockEntity(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,java.lang.Runnable,java.lang.Runnable)"><code>ProtectionChecks.vetoedPlacementRestoresBlockEntity(GameTestHelper, Function, Runnable, Runnable)</code></a>.</div>
+<div class="block">See <a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html#vetoedAutomationGrowthIsRememberedForTheTick(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,boolean,java.lang.Runnable,java.lang.Runnable,java.util.function.IntSupplier)"><code>AutomationChecks.vetoedAutomationGrowthIsRememberedForTheTick(GameTestHelper, Function, boolean, Runnable, Runnable, IntSupplier)</code></a>.</div>
 </dd>
-<dt><a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.html#vetoedPlacementRestoresBlockEntity(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,java.lang.Runnable,java.lang.Runnable)" class="member-name-link">vetoedPlacementRestoresBlockEntity(GameTestHelper, Function, Runnable, Runnable)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.html" title="class in com.github.crittscott.somestacks.gametest">ProtectionChecks</a></dt>
+<dt><a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html#vetoedAutomationGrowthIsRememberedForTheTick(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,boolean,java.lang.Runnable,java.lang.Runnable,java.util.function.IntSupplier)" class="member-name-link">vetoedAutomationGrowthIsRememberedForTheTick(GameTestHelper, Function, boolean, Runnable, Runnable, IntSupplier)</a> - Static method in class com.github.crittscott.somestacks.gametest.<a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html" title="class in com.github.crittscott.somestacks.gametest">AutomationChecks</a></dt>
 <dd>
-<div class="block">To reproduce in-game: deny stack placement over a modded replaceable container containing
-items.</div>
+<div class="block">To reproduce in-game: on Forge or NeoForge, fill a Storage Stack and claim the space above it
+with a protection mod that refuses only through the placement event, then feed it from a
+hopper.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:W">W</h2>
