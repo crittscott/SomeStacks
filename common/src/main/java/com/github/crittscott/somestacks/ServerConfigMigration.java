@@ -25,6 +25,12 @@ import javax.annotation.Nullable;
 public final class ServerConfigMigration {
     private ServerConfigMigration() {}
 
+    /** File name of the TOML server policy, both the instance file and the world override. */
+    public static final String POLICY_FILE = SomeStacksCommon.MODID + "-server.toml";
+
+    /** File name of the preceding release's world JSON policy. */
+    private static final String LEGACY_POLICY_FILE = SomeStacksCommon.MODID + "-server.json";
+
     private static final Set<String> DEFAULT_INGOTS =
             Set.of("#forge:ingots*", "#c:ingots*", "#somestacks:ingots");
 
@@ -37,8 +43,8 @@ public final class ServerConfigMigration {
      */
     public static Path prepareWorld(MinecraftServer server) {
         Path directory = worldPolicyDirectory(server);
-        Path json = directory.resolve(SomeStacksCommon.MODID + "-server.json");
-        Path toml = directory.resolve(SomeStacksCommon.MODID + "-server.toml");
+        Path json = directory.resolve(LEGACY_POLICY_FILE);
+        Path toml = directory.resolve(POLICY_FILE);
         if (!convertJson(json, toml, ServerConfig.defaults())) {
             throw new IllegalStateException(
                     "Could not migrate server policy "
@@ -77,7 +83,7 @@ public final class ServerConfigMigration {
      * @param server the starting server whose world directory is checked
      */
     public static void reportRetainedIngots(MinecraftServer server) {
-        Path file = worldPolicyDirectory(server).resolve(SomeStacksCommon.MODID + "-server.json");
+        Path file = worldPolicyDirectory(server).resolve(LEGACY_POLICY_FILE);
         if (!Files.exists(file)) return;
         try {
             JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
@@ -181,7 +187,13 @@ public final class ServerConfigMigration {
         }
     }
 
-    private static Path worldPolicyDirectory(MinecraftServer server) {
+    /**
+     * Returns the world directory that holds the world's policy override and its JSON predecessor.
+     *
+     * @param server the server whose world is addressed
+     * @return the world's {@code serverconfig} directory, which may not exist
+     */
+    public static Path worldPolicyDirectory(MinecraftServer server) {
         return server.getWorldPath(LevelResource.ROOT).resolve("serverconfig");
     }
 }

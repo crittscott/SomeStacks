@@ -53,12 +53,19 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
+<li><a href="#field-summary" tabindex="0">Field Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
+<li><a href="#field-detail" tabindex="0">Field Details</a>
+<ol class="toc-list">
+<li><a href="#POLICY_FILE" tabindex="0">POLICY_FILE</a></li>
+</ol>
+</li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#prepareWorld(net.minecraft.server.MinecraftServer)" tabindex="0">prepareWorld(MinecraftServer)</a></li>
 <li><a href="#convertJson(java.nio.file.Path,java.nio.file.Path,com.github.crittscott.somestacks.ServerConfig.Settings)" tabindex="0">convertJson(Path, Path, ServerConfig.Settings)</a></li>
 <li><a href="#reportRetainedIngots(net.minecraft.server.MinecraftServer)" tabindex="0">reportRetainedIngots(MinecraftServer)</a></li>
+<li><a href="#worldPolicyDirectory(net.minecraft.server.MinecraftServer)" tabindex="0">worldPolicyDirectory(MinecraftServer)</a></li>
 </ol>
 </li>
 </ol>
@@ -82,6 +89,23 @@ report of custom ingot entries in a JSON policy that stays in the world.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
+<!-- =========== FIELD SUMMARY =========== -->
+<li>
+<section class="field-summary" id="field-summary">
+<h2>Field Summary</h2>
+<div class="caption"><span>Fields</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Field</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#POLICY_FILE" class="member-name-link">POLICY_FILE</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">File name of the TOML server policy, both the instance file and the world override.</div>
+</div>
+</div>
+</section>
+</li>
 <!-- ========== METHOD SUMMARY =========== -->
 <li>
 <section class="method-summary" id="method-summary">
@@ -112,6 +136,11 @@ report of custom ingot entries in a JSON policy that stays in the world.</div>
 policy: one kept beside an authoritative world TOML, or one that only <a href="#prepareWorld(net.minecraft.server.MinecraftServer)"><code>prepareWorld(MinecraftServer)</code></a>
 would have converted on a loader whose native config does not call it.</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#worldPolicyDirectory(net.minecraft.server.MinecraftServer)" class="member-name-link">worldPolicyDirectory</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Returns the world directory that holds the world's policy override and its JSON predecessor.</div>
+</div>
 </div>
 </div>
 </div>
@@ -124,6 +153,31 @@ would have converted on a loader whose native config does not call it.</div>
 </section>
 <section class="details">
 <ul class="details-list">
+<!-- ============ FIELD DETAIL =========== -->
+<li>
+<section class="field-details" id="field-detail">
+<h2>Field Details</h2>
+<ul class="member-list">
+<li>
+<section class="detail" id="POLICY_FILE">
+<h3>POLICY_FILE</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">POLICY_FILE</span></div>
+<div class="block">File name of the TOML server policy, both the instance file and the world override.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../constant-values.html#com.github.crittscott.somestacks.ServerConfigMigration.POLICY_FILE">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+</ul>
+</section>
+</li>
 <!-- ============ METHOD DETAIL ========== -->
 <li>
 <section class="method-details" id="method-detail">
@@ -179,6 +233,21 @@ would have converted on a loader whose native config does not call it.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>server</code> - the starting server whose world directory is checked</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="worldPolicyDirectory(net.minecraft.server.MinecraftServer)">
+<h3>worldPolicyDirectory</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name">worldPolicyDirectory</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server)</span></div>
+<div class="block">Returns the world directory that holds the world's policy override and its JSON predecessor.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>server</code> - the server whose world is addressed</dd>
+<dt>Returns:</dt>
+<dd>the world's <code>serverconfig</code> directory, which may not exist</dd>
 </dl>
 </div>
 </section>

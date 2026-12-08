@@ -5,6 +5,7 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEq
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.policy;
 
 import com.github.crittscott.somestacks.ServerConfig;
+import com.github.crittscott.somestacks.ServerConfigMigration;
 import com.github.crittscott.somestacks.TomlPolicyFile;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
@@ -13,7 +14,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
-import net.minecraft.world.level.storage.LevelResource;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -140,8 +140,7 @@ public final class PolicyParityChecks {
         ServerConfig.Backend backend = ServerConfig.backend();
         MinecraftServer server = helper.getLevel().getServer();
         Path file =
-                server.getWorldPath(LevelResource.ROOT)
-                        .resolve("serverconfig")
+                ServerConfigMigration.worldPolicyDirectory(server)
                         .resolve("somestacks-unreadable-policy-gametest.toml");
         TomlPolicyFile policyFile = new TomlPolicyFile(file);
         try {

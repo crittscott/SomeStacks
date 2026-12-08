@@ -39,7 +39,7 @@ public class SomeStacksNeoForge {
         NeoForgeServerConfig config = NeoForgeServerConfig.INSTANCE;
         // Named explicitly: worlds from the preceding release keep their somestacks-server.toml.
         container.registerConfig(
-                ModConfig.Type.SYNCED, config.spec, SomeStacksCommon.MODID + "-server.toml");
+                ModConfig.Type.SYNCED, config.spec, ServerConfigMigration.POLICY_FILE);
         ServerConfig.install(config);
         modBus.addListener(config::onLoading);
         modBus.addListener(config::onReloading);

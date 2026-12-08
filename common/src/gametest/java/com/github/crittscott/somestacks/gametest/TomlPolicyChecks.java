@@ -11,7 +11,6 @@ import com.github.crittscott.somestacks.TomlPolicyFile;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.storage.LevelResource;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -37,11 +36,7 @@ public final class TomlPolicyChecks {
      */
     public static void tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper helper) {
         ServerConfig.Settings defaults = ServerConfig.defaults();
-        Path directory =
-                helper.getLevel()
-                        .getServer()
-                        .getWorldPath(LevelResource.ROOT)
-                        .resolve("serverconfig");
+        Path directory = ServerConfigMigration.worldPolicyDirectory(helper.getLevel().getServer());
         Path toml = directory.resolve("somestacks-toml-persistence-gametest.toml");
         Path json = directory.resolve("somestacks-toml-persistence-gametest.json");
         Path archive = json.resolveSibling(json.getFileName() + ".migrated");
