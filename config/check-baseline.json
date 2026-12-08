@@ -1,0 +1,304 @@
+{
+ "schema": 1,
+ "findings": [
+  {
+   "key": [
+    "cpd",
+    "Duplicate",
+    "common/src/main/java/com/github/crittscott/somestacks/block/BarColumn.java",
+    "common/src/main/java/com/github/crittscott/somestacks/block/SinglesColumn.java",
+    "common/src/main/java/com/github/crittscott/somestacks/block/StoragePile.java"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "cpd",
+    "Duplicate",
+    "common/src/main/java/com/github/crittscott/somestacks/client/BarStackBER.java",
+    "common/src/main/java/com/github/crittscott/somestacks/client/BarStackBER.java",
+    "common/src/main/java/com/github/crittscott/somestacks/client/BarStackBER.java"
+   ],
+   "count": 2
+  },
+  {
+   "key": [
+    "cpd",
+    "Duplicate",
+    "common/src/main/java/com/github/crittscott/somestacks/client/BarStackBER.java",
+    "common/src/main/java/com/github/crittscott/somestacks/client/BarStackBER.java"
+   ],
+   "count": 2
+  },
+  {
+   "key": [
+    "cpd",
+    "Duplicate",
+    "common/src/main/java/com/github/crittscott/somestacks/client/CubeRenderHelper.java",
+    "common/src/main/java/com/github/crittscott/somestacks/client/CubeRenderHelper.java"
+   ],
+   "count": 2
+  },
+  {
+   "key": [
+    "cpd",
+    "Duplicate",
+    "fabric/src/main/java/com/github/crittscott/somestacks/FabricPlatformServices.java",
+    "forge/src/main/java/com/github/crittscott/somestacks/ForgePlatformServices.java"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "cpd",
+    "Duplicate",
+    "fabric/src/main/java/com/github/crittscott/somestacks/block/FabricRunItemStorage.java",
+    "fabric/src/main/java/com/github/crittscott/somestacks/block/FabricRunItemStorage.java"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "AvoidDuplicateLiterals",
+    "common/src/main/java/com/github/crittscott/somestacks/CommonRegistry.java",
+    "@SuppressWarnings(\"NullAway.Init\")"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "AvoidDuplicateLiterals",
+    "common/src/main/java/com/github/crittscott/somestacks/block/StackBlock.java",
+    "@SuppressWarnings(\"deprecation\")"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "AvoidDuplicateLiterals",
+    "common/src/main/java/com/github/crittscott/somestacks/server/StackInteractions.java",
+    "@SuppressWarnings(\"NullAway\")"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "CognitiveComplexity",
+    "common/src/main/java/com/github/crittscott/somestacks/client/measure/AutoRenderProfiles.java",
+    "private static void loadCacheOnce() {"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "CognitiveComplexity",
+    "common/src/main/java/com/github/crittscott/somestacks/client/renderconfig/OverrideJsonCodec.java",
+    "public static Document parse(JsonObject root, String sourceName) {"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "CognitiveComplexity",
+    "common/src/main/java/com/github/crittscott/somestacks/command/SsCommand.java",
+    "private static ItemSelection selectItems(CommandContext<CommandSourceStack> ctx) {"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "CognitiveComplexity",
+    "fabric/src/main/java/com/github/crittscott/somestacks/ServerConfigMigration.java",
+    "private static ServerConfig.Settings readJson(Path file, ServerConfig.Settings defaults) {"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "CognitiveComplexity",
+    "fabric/src/main/java/com/github/crittscott/somestacks/block/FabricRunItemStorage.java",
+    "protected void onFinalCommit() {"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "ExcessiveParameterList",
+    "common/src/main/java/com/github/crittscott/somestacks/client/BarStackBER.java",
+    "private static void quad("
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "ExcessiveParameterList",
+    "common/src/main/java/com/github/crittscott/somestacks/client/CubeRenderHelper.java",
+    "static void vertex("
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "GodClass",
+    "common/src/main/java/com/github/crittscott/somestacks/block/StackBlockEntity.java",
+    "public abstract class StackBlockEntity extends BlockEntity {"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "GodClass",
+    "common/src/main/java/com/github/crittscott/somestacks/block/StackRun.java",
+    "public abstract class StackRun<BE extends StackBlockEntity> {"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "GodClass",
+    "common/src/main/java/com/github/crittscott/somestacks/block/StoragePile.java",
+    "public final class StoragePile extends StackRun<StorageStackBE> {"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "GodClass",
+    "common/src/main/java/com/github/crittscott/somestacks/client/CubeRenderHelper.java",
+    "public final class CubeRenderHelper {"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "GodClass",
+    "common/src/main/java/com/github/crittscott/somestacks/client/measure/AutoRenderProfiles.java",
+    "public final class AutoRenderProfiles {"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "GodClass",
+    "common/src/main/java/com/github/crittscott/somestacks/command/SsCommand.java",
+    "public final class SsCommand {"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "GodClass",
+    "common/src/main/java/com/github/crittscott/somestacks/server/StackInteractions.java",
+    "public final class StackInteractions {"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "GodClass",
+    "fabric/src/main/java/com/github/crittscott/somestacks/block/FabricRunItemStorage.java",
+    "public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunItemStorage.State>"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "MagicNumber",
+    "common/src/main/java/com/github/crittscott/somestacks/block/StackBlockEntity.java",
+    "case EAST -> 3;"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "MagicNumber",
+    "common/src/main/java/com/github/crittscott/somestacks/client/BarTextureStore.java",
+    "if (colorStr.length() == 6) {"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "MagicNumber",
+    "common/src/main/java/com/github/crittscott/somestacks/client/BarTextureStore.java",
+    "return FastColor.ARGB32.multiply(left, right) | 0xFF000000;"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "MagicNumber",
+    "common/src/main/java/com/github/crittscott/somestacks/client/BarTextureStore.java",
+    "| 0xFF000000"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "MagicNumber",
+    "common/src/main/java/com/github/crittscott/somestacks/client/BarTextureStore.java",
+    "} else if (colorStr.length() == 8) {"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "MagicNumber",
+    "common/src/main/java/com/github/crittscott/somestacks/client/CubeRenderHelper.java",
+    ": 0xFFFFFFFF;"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "MagicNumber",
+    "common/src/main/java/com/github/crittscott/somestacks/client/CubeRenderHelper.java",
+    "List<FaceTarget> faces = new ArrayList<>(3);"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "MagicNumber",
+    "common/src/main/java/com/github/crittscott/somestacks/util/ViewRay.java",
+    "if (direction.lengthSqr() < 1.0E-8) {"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "MagicNumber",
+    "fabric/src/main/java/com/github/crittscott/somestacks/client/FabricRenderPlatform.java",
+    "return provider == null ? 0xFFFFFFFF : provider.getColor(stack, tintIndex);"
+   ],
+   "count": 1
+  }
+ ]
+}
