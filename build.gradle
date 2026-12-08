@@ -274,6 +274,7 @@ tasks.register('cleanDev', Delete) {
 
 apply from: 'gradle/build-stages.gradle'
 apply from: 'gradle/code-analysis.gradle'
+apply from: 'gradle/check.gradle'
 
 // The mod's own additions to the root project: repositories, properties for resource expansion, and tasks.
 if (file('mod.gradle').exists()) {

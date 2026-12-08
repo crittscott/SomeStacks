@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="check"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+    <description>
+        Rules ./check runs over production sources. A new finding at priority 1 or 2 blocks; priority 3 and lower are printed as advisory.
+        Suppress an accepted exception once, in code with @SuppressWarnings("PMD.RuleName") and a reason comment, or by path in config/check-exclusions.txt.
+    </description>
+
+    <rule ref="category/java/bestpractices.xml/UnusedAssignment"><priority>2</priority></rule>
+    <rule ref="category/java/design.xml/SingularField"><priority>2</priority></rule>
+    <rule ref="category/java/design.xml/UselessOverridingMethod"><priority>2</priority></rule>
+    <rule ref="category/java/bestpractices.xml/UnusedPrivateMethod"><priority>2</priority></rule>
+
+    <rule ref="category/java/design.xml/CognitiveComplexity"><priority>3</priority></rule>
+    <rule ref="category/java/design.xml/GodClass"><priority>3</priority></rule>
+    <rule ref="category/java/design.xml/ExcessiveParameterList"><priority>3</priority></rule>
+    <!-- Candidate under measurement: repeated string literals that several places must agree on. -->
+    <rule ref="category/java/errorprone.xml/AvoidDuplicateLiterals"><priority>3</priority></rule>
+
+    <rule name="MagicNumber" language="java" message="Magic number {0}: name it as a constant"
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <description>
+            A numeric literal outside a static final initializer. Allowed everyday values: 0, 1, 2, 0.5, 16 (pixels per block, hex radix), 255 (a color channel) and right angles in degrees.
+            Annotations, enum constant arguments, array indices and switch labels are exempt.
+        </description>
+        <priority>2</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+//NumericLiteral
+  [not(@ValueAsDouble = (0, 1, 2, 0.5, 16, 255, 90, 180, 270, 360))]
+  [not(ancestor::FieldDeclaration[pmd-java:modifiers() = 'static' and pmd-java:modifiers() = 'final'])]
+  [not(ancestor::Annotation)]
+  [not(ancestor::EnumConstant)]
+  [not(ancestor::SwitchLabel)]
+  [not(parent::ArrayAccess and preceding-sibling::*)]
+  [not(parent::UnaryExpression/parent::ArrayAccess)]
+]]></value>
+            </property>
+        </properties>
+    </rule>
+</ruleset>
