@@ -21,8 +21,6 @@ import javax.annotation.Nullable;
  * @param state the block state to place
  */
 public record NeoForgeGrowthPlacement(ServerLevel level, BlockPos pos, BlockState state) {
-    private static final int UPDATE_RECURSION_LIMIT = 512;
-
     /**
      * Consults the native placement event against a tentative block, then restores it silently;
      * null when a snapshot capture or restore is already under way, or the placement is refused.
@@ -91,7 +89,7 @@ public record NeoForgeGrowthPlacement(ServerLevel level, BlockPos pos, BlockStat
                     previous,
                     current,
                     Block.UPDATE_ALL,
-                    UPDATE_RECURSION_LIMIT);
+                    Block.UPDATE_LIMIT);
         }
     }
 

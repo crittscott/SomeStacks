@@ -579,7 +579,7 @@ public final class BarColumnChecks {
         boolean[] seam = new boolean[8];
         seam[seamIndex] = true;
         for (int index = 0; index < 8; index++) {
-            if (BarCubeIdx.seamSupports(index, seam)) {
+            if (BarCubeIdx.isSupported(index, slot -> false, slot -> seam[slot])) {
                 return index;
             }
         }

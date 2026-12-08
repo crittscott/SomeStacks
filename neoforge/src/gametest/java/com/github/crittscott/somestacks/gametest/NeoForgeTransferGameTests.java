@@ -374,7 +374,8 @@ public final class NeoForgeTransferGameTests {
 
     /**
      * To reproduce in-game: deny [SomeStacks] placement in a claim and pump items into headroom.
-     * The transfer accepts nothing, and neither a committed nor an aborted offer grows the run.
+     * The transfer accepts nothing, neither a committed nor an aborted offer grows the run, the
+     * claim sees one refused placement that tick, and on a later tick the run asks again.
      *
      * @param helper the GameTest helper running this check
      */
@@ -418,17 +419,24 @@ public final class NeoForgeTransferGameTests {
         } finally {
             NeoForge.EVENT_BUS.unregister(deny);
         }
-        checkEquals(4, events[0], "One placement probe per direct or bulk offer");
-        try (Transaction transaction = Transaction.open(null)) {
-            checkEquals(
-                    1,
-                    handler.insert(
-                            StorageStackBE.SLOTS, ItemResource.of(Items.STONE), 1, transaction),
-                    "A stale denial survived removal of the protection listener");
-        }
+        checkEquals(1, events[0], "Placement events refused in one tick");
         check(helper.getLevel().getBlockEntity(above) == null, "Veto left a block entity");
         checkEquals(0, GameTestSupport.count(handler, Items.STONE), "Veto kept items");
-        helper.succeed();
+        helper.runAfterDelay(
+                1,
+                () -> {
+                    try (Transaction transaction = Transaction.open(null)) {
+                        checkEquals(
+                                1,
+                                handler.insert(
+                                        StorageStackBE.SLOTS,
+                                        ItemResource.of(Items.STONE),
+                                        1,
+                                        transaction),
+                                "A denial outlived its tick and the protection listener");
+                    }
+                    helper.succeed();
+                });
     }
 
     /**

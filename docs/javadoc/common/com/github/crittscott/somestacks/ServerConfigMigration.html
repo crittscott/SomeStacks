@@ -93,7 +93,7 @@ report of custom ingot entries in a JSON policy that stays in the world.</div>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#convertJson(java.nio.file.Path,java.nio.file.Path,com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">convertJson</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;json,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;toml,
  <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;defaults)</code></div>
@@ -150,15 +150,20 @@ would have converted on a loader whose native config does not call it.</div>
 <section class="detail" id="convertJson(java.nio.file.Path,java.nio.file.Path,com.github.crittscott.somestacks.ServerConfig.Settings)">
 <h3>convertJson</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">convertJson</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;json,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">convertJson</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;json,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;toml,
  <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;defaults)</span></div>
-<div class="block">Converts the JSON and keeps it as an archive; an existing TOML file is authoritative.</div>
+<div class="block">Converts the JSON and keeps it as an archive; an existing TOML file is authoritative. A JSON
+file that cannot be read, or whose TOML cannot be written, is left in place with a warning
+naming the file.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>json</code> - the released JSON policy file</dd>
-<dd><code>toml</code> - the TOML file to write</dd>
-<dd><code>defaults</code> - the policy supplying values the JSON lacks</dd>
+<dd><code>json</code> - the JSON policy to convert; nothing happens when it does not exist</dd>
+<dd><code>toml</code> - the TOML policy to write; nothing happens when it already exists</dd>
+<dd><code>defaults</code> - the settings used for fields the JSON lacks or holds malformed</dd>
+<dt>Returns:</dt>
+<dd>false when the JSON remains unmigrated because it could not be read or the TOML could
+    not be written; true when there was nothing to migrate or migration succeeded</dd>
 </dl>
 </div>
 </section>

@@ -14,8 +14,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-import java.util.function.BooleanSupplier;
-
 import javax.annotation.Nullable;
 
 /**
@@ -26,7 +24,8 @@ import javax.annotation.Nullable;
  */
 public final class WorldEdits {
     // Consultation suppresses recursive gesture dispatch. The loader's placing guard protects
-    // snapshot capture; RunEdit separately protects transaction commits and structural mutation.
+    // snapshot capture; StackRun's automation edit guard separately protects transaction commits
+    // and structural mutation.
     private static boolean consultingAdjacent;
 
     private WorldEdits() {}
@@ -81,44 +80,31 @@ public final class WorldEdits {
     }
 
     /**
-     * Consults destination protection without allowing the consultation to execute gestures.
+     * Consults destination protection without allowing the consultation to execute gestures. Its
+     * one caller is a gesture, which never runs during a consultation, so it is never reentered.
      *
      * @param player the player whose neighboring click would edit the destination
-     * @param pos the position of the destination stack
-     * @return whether vanilla and the loader's protection allow the edit; false while another
-     *     consultation is running
-     */
-    public static boolean mayUseAdjacent(ServerPlayer player, BlockPos pos) {
-        return !isProtected(player, pos)
-                && consulting(() -> PlatformServices.editAuthority().mayUseAdjacent(player, pos));
-    }
-
-    /**
-     * Runs a protection consultation that fires loader events, refusing it when one is already
-     * running so a listener cannot re-enter a stack gesture through it.
-     *
-     * @param consultation the protection query to run
-     * @return the consultation's answer, or false when a consultation is already running
+     * @param pos the destination stack's position, in the player's level
+     * @return true when vanilla protection and the loader's authority both allow the edit
      */
     // PMD.UnusedAssignment: consultingAdjacent is read by the stack gesture listeners the
     // consultation reaches while it runs, which PMD's flow analysis cannot see.
     @SuppressWarnings("PMD.UnusedAssignment")
-    public static boolean consulting(BooleanSupplier consultation) {
-        if (isConsultingAdjacent()) {
+    public static boolean mayUseAdjacent(ServerPlayer player, BlockPos pos) {
+        if (isProtected(player, pos)) {
             return false;
         }
         consultingAdjacent = true;
         try {
-            return consultation.getAsBoolean();
+            return PlatformServices.editAuthority().mayUseAdjacent(player, pos);
         } finally {
             consultingAdjacent = false;
         }
     }
 
     /**
-     * Whether this thread is inside {@link #mayUseAdjacent}'s consultation of other listeners.
-     * Every gesture entry point refuses while it is set, so a consulted listener cannot start a
-     * gesture.
+     * Whether {@link #mayUseAdjacent}'s consultation of other listeners is running. Every gesture
+     * entry point refuses while it is set, so a consulted listener cannot start a gesture.
      *
      * @return whether a consultation is running
      */
@@ -225,11 +211,16 @@ public final class WorldEdits {
      * Removes a stack block on behalf of a player or automation, preserving that identity through
      * vanilla protection, loader-native removal events, and the emitted game event.
      *
-     * @param source the player the removal is attributed to, or null for automation
-     * @param level the level to remove the block from
-     * @param pos the position of the block
-     * @return whether the block was removed; false when protection, a veto, or the removal itself
-     *     failed
+     * <p>Vanilla's game-mode break restriction ({@link ServerPlayer#blockActionRestricted}) applies
+     * as it does to breaking by hand, so an Adventure mode player whose main-hand item may not
+     * break the block leaves an emptied stack standing; this is the removal counterpart of the
+     * item-placement check {@link #mayPlace} applies. Automation acts in Survival mode.
+     *
+     * @param source the player removing the block, or null for automation
+     * @param level the level holding the block
+     * @param pos the block's position
+     * @return true when the block was removed; false when protection, a game-mode restriction, a
+     *     loader veto, or the level refused it
      */
     public static boolean removeChecked(
             @Nullable ServerPlayer source, ServerLevel level, BlockPos pos) {

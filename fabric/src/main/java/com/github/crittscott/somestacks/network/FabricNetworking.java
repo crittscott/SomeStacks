@@ -3,10 +3,6 @@ package com.github.crittscott.somestacks.network;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerConfigurationNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.server.level.ServerPlayer;
-
-import java.util.function.BiConsumer;
 
 /**
  * Fabric payload registration and server receivers around the shared packet codecs and handlers.
@@ -32,18 +28,14 @@ public final class FabricNetworking {
 
     /**
      * Registers the server receivers: the configuration-phase protocol marker, whose presence the
-     * common entry point checks before play, and the gesture-state payload, handed to {@link
-     * GestureStatePkt#handleServer} with its sender.
+     * common entry point checks before play, and the gesture-state payload, which Fabric hands to
+     * {@link GestureStatePkt#handleServer} with its sender on the server thread.
      */
     public static void initServer() {
         ServerConfigurationNetworking.registerGlobalReceiver(
                 ProtocolPkt.TYPE, (payload, context) -> {});
-        registerServer(GestureStatePkt.TYPE, GestureStatePkt::handleServer);
-    }
-
-    private static <T extends CustomPacketPayload> void registerServer(
-            CustomPacketPayload.Type<T> type, BiConsumer<T, ServerPlayer> handler) {
         ServerPlayNetworking.registerGlobalReceiver(
-                type, (payload, context) -> handler.accept(payload, context.player()));
+                GestureStatePkt.TYPE,
+                (payload, context) -> GestureStatePkt.handleServer(payload, context.player()));
     }
 }

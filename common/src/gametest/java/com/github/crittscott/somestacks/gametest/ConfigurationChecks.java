@@ -8,8 +8,6 @@ import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.SomeStacksServer;
 import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.SinglesStackBE;
-import com.github.crittscott.somestacks.block.StackBlockEntity;
-import com.github.crittscott.somestacks.block.StackRunItemAccess;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.renderconfig.ItemRenderConfig;
 import com.github.crittscott.somestacks.renderconfig.OverrideJsonCodec;
@@ -167,14 +165,14 @@ public final class ConfigurationChecks {
                 OverrideJsonCodec.MIN_SCALE,
                 Objects.requireNonNull(
                                 parsed.get(Identifier.parse("minecraft:stone")),
-                                "Minimum-scale override was skipped")
+                                "Stone bounds override was skipped")
                         .scale(),
                 "Parsed minimum scale");
         checkEquals(
                 OverrideJsonCodec.MAX_SCALE,
                 Objects.requireNonNull(
                                 parsed.get(Identifier.parse("minecraft:dirt")),
-                                "Maximum-scale override was skipped")
+                                "Dirt bounds override was skipped")
                         .scale(),
                 "Parsed maximum scale");
 
@@ -235,16 +233,17 @@ public final class ConfigurationChecks {
 
             checkEquals(
                     2,
-                    serverRun(storage).insertAt(0, new ItemStack(Items.STONE, 2), false),
+                    Objects.requireNonNull(storage.itemRun(), "Storage run did not resolve")
+                            .insertAt(0, new ItemStack(Items.STONE, 2), false),
                     "Exact-item denial reached automation");
             ServerConfig.apply(policy(8, true, true, true, List.of("minecraft"), List.of()));
             checkEquals(
                     0,
-                    serverRun(storage).insertAt(1, new ItemStack(Items.STONE), false),
+                    storage.itemRun().insertAt(1, new ItemStack(Items.STONE), false),
                     "Namespace denial did not reach automation");
             checkEquals(
                     2,
-                    serverRun(storage).extract(0, 64, false).getCount(),
+                    storage.itemRun().extract(0, 64, false).getCount(),
                     "Stored denied contents were not extractable");
         } finally {
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -274,11 +273,12 @@ public final class ConfigurationChecks {
             }
             checkEquals(
                     StorageStackBE.SLOTS,
-                    serverRun(storage).advertisedSlots(),
+                    Objects.requireNonNull(storage.itemRun(), "Storage run did not resolve")
+                            .advertisedSlots(),
                     "Height-capped run advertised headroom");
             checkEquals(
                     0,
-                    serverRun(storage)
+                    storage.itemRun()
                             .insertAt(StorageStackBE.SLOTS, new ItemStack(Items.STONE), false),
                     "Height-capped automation grew the run");
             ServerPlayer depositor = playerFactory.apply(new ItemStack(Items.STONE));
@@ -331,7 +331,8 @@ public final class ConfigurationChecks {
             }
             checkEquals(
                     0,
-                    serverRun(bars).insertAt(BarStackBE.SLOTS, new ItemStack(barItem), false),
+                    Objects.requireNonNull(bars.itemRun(), "Bar run did not resolve")
+                            .insertAt(BarStackBE.SLOTS, new ItemStack(barItem), false),
                     "Disabled Bar type allowed automation growth");
 
             ServerConfig.apply(policy(8, true, true, true, List.of(), List.of()));
@@ -361,8 +362,11 @@ public final class ConfigurationChecks {
      * Server commands enforce permissions and save list edits immediately through the loader's
      * installed configuration. To reproduce in-game: try the administrative list commands without
      * permission, then as an operator, then run {@code /ss reload}. Only the operator edits
-     * succeed, and reloading reads them back from the server config. Enable galleries and change
-     * their required permission while connected: command availability updates without reconnecting.
+     * succeed, and reloading reads them back from the server config. As an operator, {@code /ss
+     * deny mod add Minecraft} reports the mod added and Storage Stacks refuse stone deposits;
+     * {@code /ss deny mod remove minecraft} reports it removed and stone deposits again. Enable
+     * galleries and change their required permission while connected: command availability updates
+     * without reconnecting.
      *
      * @param helper the GameTest helper running this check
      * @param playerFactory makes the Survival fake player holding the given main-hand stack
@@ -387,7 +391,7 @@ public final class ConfigurationChecks {
                             "ss deny item add minecraft:stone"),
                     "Permission-zero source ran an admin command");
             check(
-                    !ServerConfig.ListSetting.DISABLE_ITEMS.get().contains("minecraft:stone"),
+                    !ServerConfig.settings().disableItems().contains("minecraft:stone"),
                     "Rejected command changed policy");
 
             var operator =
@@ -399,8 +403,22 @@ public final class ConfigurationChecks {
             check(
                     execute(commands.getDispatcher(), operator, "ss gen mod add examplemod") > 0,
                     "Operator gallery-list command failed");
+            checkEquals(
+                    1,
+                    execute(commands.getDispatcher(), operator, "ss deny mod add ExampleMod"),
+                    "Operator deny mod command failed");
             check(
-                    ServerConfig.ListSetting.GEN_MODS.get().contains("examplemod"),
+                    ServerConfig.isModDisabled("examplemod"),
+                    "Deny mod command did not bar the namespace in any case");
+            checkEquals(
+                    1,
+                    execute(commands.getDispatcher(), operator, "ss deny mod remove examplemod"),
+                    "Operator deny mod removal failed");
+            check(
+                    !ServerConfig.isModDisabled("examplemod"),
+                    "Deny mod removal left the namespace barred");
+            check(
+                    ServerConfig.settings().genMods().contains("examplemod"),
                     "Gen command did not update policy");
 
             ServerConfig.apply(policy(8, true, true, true, List.of(), List.of()));
@@ -409,10 +427,10 @@ public final class ConfigurationChecks {
                     execute(commands.getDispatcher(), operator, "ss reload"),
                     "Successful reload did not return command success");
             check(
-                    ServerConfig.isItemDisabled(Identifier.parse("minecraft:stone")),
+                    ServerConfig.settings().disableItems().contains("minecraft:stone"),
                     "Deny command was not saved immediately");
             check(
-                    ServerConfig.ListSetting.GEN_MODS.get().contains("examplemod"),
+                    ServerConfig.settings().genMods().contains("examplemod"),
                     "Gen command was not saved immediately");
 
             ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
@@ -562,9 +580,5 @@ public final class ConfigurationChecks {
         checkEquals(expected.mode(), present.mode(), message + " mode");
         checkEquals(expected.scale(), present.scale(), message + " scale");
         checkOffsetEquals(expected.offset(), present.offset(), message + " offset");
-    }
-
-    private static StackRunItemAccess serverRun(StackBlockEntity block) {
-        return Objects.requireNonNull(block.itemRun(), "Fixture block has no server-side run");
     }
 }

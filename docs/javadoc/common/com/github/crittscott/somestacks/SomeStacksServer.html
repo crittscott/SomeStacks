@@ -185,12 +185,14 @@ before world loading and player joins.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">reloadPolicy</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server)</span></div>
 <div class="block">Rereads policy on the server thread and publishes it. Returns the number of players re-sent
-client settings (0 when no client-facing value changed), or -1 when the policy is rejected.</div>
+client settings (0 when no client-facing value changed), or -1 when the policy file could not
+be read or the policy is rejected.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>server</code> - the running server</dd>
 <dt>Returns:</dt>
-<dd>the number of players re-sent client settings, or -1 when the policy is rejected</dd>
+<dd>the number of players re-sent client settings, or -1 when the policy file could not
+    be read or the reread policy is rejected and the current policy stays in force</dd>
 </dl>
 </div>
 </section>

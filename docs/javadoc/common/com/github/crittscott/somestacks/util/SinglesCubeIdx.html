@@ -72,7 +72,6 @@ loadScripts(document, 'script');</script>
 <li><a href="#isGrounded(int,com.github.crittscott.somestacks.util.SlotAccess,int,boolean%5B%5D)" tabindex="0">isGrounded(int, SlotAccess, int, boolean[])</a></li>
 <li><a href="#isGrounded(int,java.util.function.IntPredicate,int,boolean%5B%5D)" tabindex="0">isGrounded(int, IntPredicate, int, boolean[])</a></li>
 <li><a href="#isSupported(int,java.util.function.IntPredicate,int,java.util.function.IntPredicate)" tabindex="0">isSupported(int, IntPredicate, int, IntPredicate)</a></li>
-<li><a href="#seamSupports(int,int,boolean%5B%5D)" tabindex="0">seamSupports(int, int, boolean[])</a></li>
 <li><a href="#shapeFor(int,int)" tabindex="0">shapeFor(int, int)</a></li>
 <li><a href="#storageColumnFromVisual(int,int)" tabindex="0">storageColumnFromVisual(int, int)</a></li>
 <li><a href="#topLayerOccupancy(com.github.crittscott.somestacks.util.SlotAccess,int)" tabindex="0">topLayerOccupancy(SlotAccess, int)</a></li>
@@ -207,36 +206,29 @@ differently.</div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Support from local slots and the lower block's top layer expressed in visual columns.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#seamSupports(int,int,boolean%5B%5D)" class="member-name-link">seamSupports</a><wbr>(int&nbsp;index,
- int&nbsp;blockRotation,
- boolean[]&nbsp;seamBelow)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Whether the top layer beneath a block occupies the visual column containing <code>index</code>.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.phys.shapes.VoxelShape</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#shapeFor(int,int)" class="member-name-link">shapeFor</a><wbr>(int&nbsp;storageIndex,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.phys.shapes.VoxelShape</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#shapeFor(int,int)" class="member-name-link">shapeFor</a><wbr>(int&nbsp;storageIndex,
  int&nbsp;blockRotation)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns the block-local collision shape of one stored cell.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storageColumnFromVisual(int,int)" class="member-name-link">storageColumnFromVisual</a><wbr>(int&nbsp;visualColumn,
- int&nbsp;blockRotation)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The storage column a visual column occupies under a block rotation, the inverse of <a href="#visualColumnFromStorage(int,int)"><code>visualColumnFromStorage(int, int)</code></a>.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean[]</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#topLayerOccupancy(com.github.crittscott.somestacks.util.SlotAccess,int)" class="member-name-link">topLayerOccupancy</a><wbr>(<a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;handler,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storageColumnFromVisual(int,int)" class="member-name-link">storageColumnFromVisual</a><wbr>(int&nbsp;visualColumn,
  int&nbsp;blockRotation)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The storage column a visual column occupies under a block rotation, the inverse of <a href="#visualColumnFromStorage(int,int)"><code>visualColumnFromStorage(int, int)</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean[]</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#topLayerOccupancy(com.github.crittscott.somestacks.util.SlotAccess,int)" class="member-name-link">topLayerOccupancy</a><wbr>(<a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;handler,
+ int&nbsp;blockRotation)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns top-layer occupancy in visual columns, the coordinate system shared across a block
 boundary even when adjacent blocks have different rotations.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#visualColumnFromStorage(int,int)" class="member-name-link">visualColumnFromStorage</a><wbr>(int&nbsp;storageColumn,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#visualColumnFromStorage(int,int)" class="member-name-link">visualColumnFromStorage</a><wbr>(int&nbsp;storageColumn,
  int&nbsp;blockRotation)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The visual column a storage column occupies under a block rotation.</div>
 </div>
 </div>
@@ -426,27 +418,6 @@ layer is grounded.</div>
 <dt>Returns:</dt>
 <dd>whether the cell below <code>index</code> is occupied, or <code>index</code> is in the bottom
     layer and grounded by the seam</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="seamSupports(int,int,boolean[])">
-<h3>seamSupports</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">seamSupports</span><wbr><span class="parameters">(int&nbsp;index,
- int&nbsp;blockRotation,
- @Nullable
- boolean[]&nbsp;seamBelow)</span></div>
-<div class="block">Whether the top layer beneath a block occupies the visual column containing <code>index</code>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>index</code> - a bottom-layer slot index</dd>
-<dd><code>blockRotation</code> - the block's layout rotation in quarter turns</dd>
-<dd><code>seamBelow</code> - the top-layer occupancy of the Singles Stack below, by visual column, or
-    null when there is none</dd>
-<dt>Returns:</dt>
-<dd>whether the seam supports <code>index</code>; true when there is no Singles Stack below</dd>
 </dl>
 </div>
 </section>

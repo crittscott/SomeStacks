@@ -20,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.Map;
+import java.util.Objects;
 
 /** Development-client checks through the real profile resolution and mutation entry points. */
 public final class RenderProfileChecks extends ItemRenderOverrides {
@@ -90,11 +91,12 @@ public final class RenderProfileChecks extends ItemRenderOverrides {
         apply(resources, Minecraft.getInstance().getResourceManager(), InactiveProfiler.INSTANCE);
     }
 
-    // Every caller passes an expected config with its mode, scale, and offset all set.
-    @SuppressWarnings("NullAway")
     private static void assertProfile(ItemStack stack, ItemRenderConfig expected, String message) {
         checkEquals(
-                new RenderProfile(expected.mode(), expected.scale(), expected.offset()),
+                new RenderProfile(
+                        Objects.requireNonNull(expected.mode(), "Expected profile mode"),
+                        Objects.requireNonNull(expected.scale(), "Expected profile scale"),
+                        Objects.requireNonNull(expected.offset(), "Expected profile offset")),
                 resolve(stack),
                 message);
     }

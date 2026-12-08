@@ -102,8 +102,8 @@ backfills from the top instead.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ClientGestureChecks.html" title="class in com.github.crittscott.somestacks.gametest">ClientGestureChecks</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Client decision and state checks with explicit hit classification, runnable without a client
-singleton.</div>
+<div class="block">Checks of the click decisions and state sync in <code>ClientGestures</code>, runnable without a client
+singleton: air clicks state whether the crosshair is on a block instead of reading it.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ConfigurationChecks.html" title="class in com.github.crittscott.somestacks.gametest">ConfigurationChecks</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
@@ -111,13 +111,14 @@ singleton.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ConfigurationGameTests.html" title="class in com.github.crittscott.somestacks.gametest">ConfigurationGameTests</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Fabric delegates for loader-neutral checks, plus checks of Fabric's TOML server config.</div>
+<div class="block">Fabric delegates for loader-neutral checks, plus checks of Fabric's TOML server config and of the
+protocol refusal message.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/FabricGameTestSupport.html" title="class in com.github.crittscott.somestacks.gametest">FabricGameTestSupport</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Fabric-native scaffolding for the GameTests: the namespaced template name, Transfer API storage
-access and the shared scenarios' automation view of it, and the small transaction helpers used by
-adapter-specific tests.</div>
+access and the shared scenarios' automation view of it, the small transaction helpers used by
+adapter-specific tests, and the real disconnect event.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/FabricTransferGameTests.html" title="class in com.github.crittscott.somestacks.gametest">FabricTransferGameTests</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
@@ -169,6 +170,16 @@ destination consultation, actor-preserving cleanup, and growth checks in simulat
 <div class="block">A block position in one level, the key under which a test arms a protection refusal, a block
 use denial or a removal probe for the registered hooks to find.</div>
 </div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/RenderDataChecks.html" title="class in com.github.crittscott.somestacks.gametest">RenderDataChecks</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Client resource-pack data rules that need no client: how Bar texture mapping files are parsed,
+and how the resource-pack render-override layer ranks against the player's own overrides.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/RenderDataGameTests.html" title="class in com.github.crittscott.somestacks.gametest">RenderDataGameTests</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Client resource-pack data rules that need no client: Bar texture mapping parsing and the
+resource-pack render-override layer's rank against the player's own overrides.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/RenderGalleryChecks.html" title="class in com.github.crittscott.somestacks.gametest">RenderGalleryChecks</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The render-gallery world builder: that a queued gallery lays out its floor and rows as described
@@ -213,6 +224,10 @@ and settling consolidating, packing, and sorting.</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/TomlPolicyChecks.html" title="class in com.github.crittscott.somestacks.gametest">TomlPolicyChecks</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">File-boundary checks; they do not install a backend or change the running world's policy.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/UseFirstChecks.html" title="class in com.github.crittscott.somestacks.gametest">UseFirstChecks</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">A held item's <code>onItemUseFirst</code> hook against stack gestures.</div>
 </div>
 </div>
 </div>

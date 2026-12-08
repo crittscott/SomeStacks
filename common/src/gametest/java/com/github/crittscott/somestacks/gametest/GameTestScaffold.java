@@ -88,13 +88,15 @@ public final class GameTestScaffold {
         ItemStack insert(int slot, ItemStack stack, boolean simulate);
 
         /**
-         * Commits {@code stack} slot by slot from slot 0 upward, as a hopper filling the first slot
-         * with room does, and returns what no slot took.
+         * Commits {@code stack} into the whole inventory as the loader's own hopper inserts, and
+         * returns what was not taken. By default it is offered slot by slot from slot 0 upward, as
+         * a Forge or NeoForge hopper fills the first slot with room; a loader whose hopper inserts
+         * into the whole storage at once overrides this.
          *
          * @param stack the items offered; left unchanged
          * @return what no slot took, empty when every item was inserted
          */
-        default ItemStack insertWalking(ItemStack stack) {
+        default ItemStack insertStacked(ItemStack stack) {
             ItemStack remaining = stack.copy();
             for (int slot = 0; slot < slots() && !remaining.isEmpty(); slot++) {
                 remaining = insert(slot, remaining, false);
@@ -181,8 +183,8 @@ public final class GameTestScaffold {
         level.setBlock(pos, changed, Block.UPDATE_ALL);
         // The same live block entity must remain; an equal replacement would not.
         @SuppressWarnings("ReferenceEquality")
-        boolean keptOnUpdate = level.getBlockEntity(pos) == entity;
-        check(keptOnUpdate, "State update replaced the block entity");
+        boolean keptAfterChange = level.getBlockEntity(pos) == entity;
+        check(keptAfterChange, "State update replaced the block entity");
         checkEquals(
                 contents,
                 entity.saveWithoutMetadata(level.registryAccess()),
@@ -190,8 +192,8 @@ public final class GameTestScaffold {
         level.setBlock(pos, original, Block.UPDATE_ALL);
         // The same live block entity must remain; an equal replacement would not.
         @SuppressWarnings("ReferenceEquality")
-        boolean keptOnRestore = level.getBlockEntity(pos) == entity;
-        check(keptOnRestore, "Restoring state replaced the block entity");
+        boolean keptAfterRestore = level.getBlockEntity(pos) == entity;
+        check(keptAfterRestore, "Restoring state replaced the block entity");
         checkEquals(
                 contents,
                 entity.saveWithoutMetadata(level.registryAccess()),
@@ -226,7 +228,7 @@ public final class GameTestScaffold {
         check(
                 type.isInstance(blockEntity),
                 "Expected " + type.getSimpleName() + " at " + relative + ", found " + blockEntity);
-        return Objects.requireNonNull(type.cast(blockEntity), "No block entity at " + relative);
+        return Objects.requireNonNull(type.cast(blockEntity), "Placed block entity is absent");
     }
 
     /**
@@ -346,9 +348,7 @@ public final class GameTestScaffold {
      * <p>This is how a test reaches the state an {@code ss deny mod} edit or a data pack reload
      * leaves behind: contents a block holds and must keep handing back, which that same block would
      * refuse from a deposit today. Validity gates insertion only, so the stored side of that rule
-     * has to be set up without going through insertion. {@link
-     * com.github.crittscott.somestacks.block.StorageStackBE#setSlotIfChanged} takes the same route
-     * for the same reason.
+     * has to be set up without going through insertion.
      *
      * @param handler the storage to write
      * @param slot the slot index
