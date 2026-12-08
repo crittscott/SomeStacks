@@ -8,16 +8,17 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Objects;
-
-import javax.annotation.Nullable;
 
 /** The active loader's paths, networking, and world-edit services. */
 public final class PlatformServices {
+    /** The version {@link #modVersion} reports for a namespace that is not loaded. */
+    public static final String UNKNOWN_VERSION = "unknown";
+
     /** All required services supplied together by the selected loader. */
     public interface Backend {
         /**
-         * Sends one packet object to every connected player through the loader's broadcast.
+         * Sends one packet object to every connected player through the loader's broadcast, or does
+         * nothing on a loader that delivers policy through its own config sync.
          *
          * @param server the running server whose players receive the packet
          * @param packet the config packet to send
@@ -32,15 +33,17 @@ public final class PlatformServices {
         Path configFolder();
 
         /**
-         * The loaded version of the mod with this namespace, or "unknown" when none is loaded.
+         * The loaded version of the mod with this namespace, or {@link
+         * PlatformServices#UNKNOWN_VERSION} when none is loaded.
          *
          * @param namespace the mod id to look up
-         * @return the mod's version string, or "unknown" when no such mod is loaded
+         * @return the mod's version string, or {@link PlatformServices#UNKNOWN_VERSION}
          */
         String modVersion(String namespace);
 
         /**
-         * Sends one config packet to one player on the loader's play channel.
+         * Sends one config packet to one player on the loader's play channel, or does nothing on a
+         * loader that delivers policy through its own config sync.
          *
          * @param player the player who receives the packet
          * @param packet the config packet to send
@@ -55,7 +58,9 @@ public final class PlatformServices {
         EditAuthority editAuthority();
     }
 
-    @Nullable private static Backend backend;
+    // Set by each loader entry point's install call before any accessor can run.
+    @SuppressWarnings("NullAway.Init")
+    private static Backend backend;
 
     private PlatformServices() {}
 
@@ -69,18 +74,15 @@ public final class PlatformServices {
         backend = implementation;
     }
 
-    private static Backend backend() {
-        return Objects.requireNonNull(backend, "Platform services have not been installed");
-    }
-
     /**
-     * Sends one config packet to every connected player as a single broadcast.
+     * Sends one config packet to every connected player as a single broadcast, or does nothing on a
+     * loader that delivers policy through its own config sync.
      *
      * @param server the running server whose players receive the packet
      * @param packet the config packet to send
      */
     public static void broadcastConfig(MinecraftServer server, ConfigSyncPkt packet) {
-        backend().broadcastConfig(server, packet);
+        backend.broadcastConfig(server, packet);
     }
 
     /**
@@ -89,7 +91,7 @@ public final class PlatformServices {
      * @return the loader's config directory path
      */
     public static Path configFolder() {
-        return backend().configFolder();
+        return backend.configFolder();
     }
 
     /**
@@ -120,23 +122,24 @@ public final class PlatformServices {
     }
 
     /**
-     * The installed version of the namespace, or "unknown" when it is not loaded.
+     * The installed version of the namespace, or {@link #UNKNOWN_VERSION} when it is not loaded.
      *
      * @param namespace the mod id to look up
-     * @return the mod's version string, or "unknown" when no such mod is loaded
+     * @return the mod's version string, or {@link #UNKNOWN_VERSION}
      */
     public static String modVersion(String namespace) {
-        return backend().modVersion(namespace);
+        return backend.modVersion(namespace);
     }
 
     /**
-     * Sends one config packet to one player.
+     * Sends one config packet to one player, or does nothing on a loader that delivers policy
+     * through its own config sync.
      *
      * @param player the player who receives the packet
      * @param packet the config packet to send
      */
     public static void sendConfig(ServerPlayer player, ConfigSyncPkt packet) {
-        backend().sendConfig(player, packet);
+        backend.sendConfig(player, packet);
     }
 
     /**
@@ -145,6 +148,6 @@ public final class PlatformServices {
      * @return the edit authority the installed backend supplies
      */
     public static EditAuthority editAuthority() {
-        return backend().editAuthority();
+        return backend.editAuthority();
     }
 }

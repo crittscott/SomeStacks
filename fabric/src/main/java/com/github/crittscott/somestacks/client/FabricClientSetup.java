@@ -4,7 +4,7 @@ import com.github.crittscott.somestacks.FabricRegistry;
 import com.github.crittscott.somestacks.client.measure.AutoRenderProfiles;
 import com.mojang.blaze3d.platform.InputConstants;
 
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.client.KeyMapping;
@@ -15,11 +15,12 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Fabric client registration: the three block entity renderers, the key binding, the resource
- * reload listeners behind render overrides, bar textures, and render caches, and measured-cache
- * saving on client stop.
+ * Fabric's client entry point and client setup: the three block entity renderers, the key binding,
+ * and the resource reload listeners behind render overrides, bar textures, and render caches; then
+ * the client networking ({@link FabricClientNetworking}) and client events ({@link
+ * FabricClientEvents}).
  */
-public final class FabricClientRendering {
+public final class FabricClientSetup implements ClientModInitializer {
     private static final KeyMapping.Category CATEGORY =
             KeyMapping.Category.register(ClientGestures.KEY_CATEGORY_ID);
 
@@ -34,13 +35,15 @@ public final class FabricClientRendering {
                     GLFW.GLFW_KEY_V,
                     CATEGORY);
 
-    private FabricClientRendering() {}
+    /** Creates the client entry point; Fabric instantiates it from fabric.mod.json. */
+    public FabricClientSetup() {}
 
     /**
-     * Registers the renderers, the key binding, the reload listeners, and measured-cache saving on
-     * client stop. Runs once from the client entry point.
+     * Registers the renderers, the key binding, and the reload listeners, then the client
+     * networking and client events. Fabric runs this once, on the physical client only.
      */
-    public static void init() {
+    @Override
+    public void onInitializeClient() {
         BlockEntityRenderers.register(FabricRegistry.STORAGE_STACK_BE, GridStackBER::storage);
         BlockEntityRenderers.register(FabricRegistry.SINGLES_STACK_BE, GridStackBER::singles);
         BlockEntityRenderers.register(FabricRegistry.BAR_STACK_BE, BarStackBER::new);
@@ -60,6 +63,7 @@ public final class FabricClientRendering {
                             CubeRenderHelper.onResourceReload();
                         });
 
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> SomeStacksClient.onStopping());
+        FabricClientNetworking.init();
+        FabricClientEvents.init();
     }
 }

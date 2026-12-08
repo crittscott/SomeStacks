@@ -21,7 +21,7 @@ import net.minecraft.world.level.lighting.LightEngine;
 public final class ItemOps {
     private ItemOps() {}
 
-    /** Share of a stored block's own emission that a cell holding it contributes. */
+    /** Divides a stored block's own emission to give the light one slot holding it adds. */
     private static final int LIGHT_SHARE_DIVISOR = 4;
 
     /**
@@ -114,7 +114,8 @@ public final class ItemOps {
     }
 
     /**
-     * Adds each stored BlockItem's fractional emission, capped at the vanilla maximum of 15.
+     * Adds each occupied slot's BlockItem light emission divided by {@link #LIGHT_SHARE_DIVISOR},
+     * rounded down per slot, and caps the sum at the vanilla maximum of 15.
      *
      * @param handler the stored slots
      * @return the light level, from 0 to 15

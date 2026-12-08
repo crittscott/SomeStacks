@@ -16,8 +16,11 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 /**
  * Immutable server policy, its file declaration ({@link Section}, {@link Setting}), command edits,
@@ -34,17 +37,19 @@ public final class ServerConfig {
          * activity.
          *
          * @param server the starting server whose world's policy is loaded
-         * @return the loaded policy
+         * @return the loaded policy; empty when its file could not be read, after the backend
+         *     logged which file and why
          */
-        Settings loadFor(MinecraftServer server);
+        Optional<Settings> loadFor(MinecraftServer server);
 
         /**
-         * Returns validated policy from disk or the loader's published values; parsing fallback is
-         * backend-owned.
+         * Returns validated policy from disk or the loader's published values; a malformed field
+         * falls back as the backend decides.
          *
-         * @return the reread policy
+         * @return the reread policy; empty when its file could not be read, after the backend
+         *     logged which file and why
          */
-        Settings reload();
+        Optional<Settings> reload();
 
         /**
          * Persists the supplied policy; returns whether saving succeeded, without applying it here.
@@ -155,25 +160,29 @@ public final class ServerConfig {
      *     {@link #MAX_NAMESPACE_ENTRIES} entries; the current policy is then left unchanged
      */
     public static void apply(Settings policy) {
-        settings =
-                policy.with(
-                                Setting.DISABLE_MODS,
-                                prepareNamespaces(policy.disableMods(), Setting.DISABLE_MODS.key()))
-                        .with(
-                                Setting.GEN_MODS,
-                                prepareNamespaces(policy.genMods(), Setting.GEN_MODS.key()));
+        Settings prepared = policy;
+        for (Setting setting : Setting.values()) {
+            if (setting.holdsNamespaces()) {
+                prepared =
+                        prepared.with(
+                                setting,
+                                prepareNamespaces(setting.strings(policy), setting.path()));
+            }
+        }
+        settings = prepared;
         bakeServerLists();
     }
 
     /**
-     * Loads and applies this world's policy using the installed backend before world activity.
+     * Loads and applies this world's policy using the installed backend before world activity. When
+     * the policy file cannot be read or the loaded policy is rejected, the defaults stay active.
      *
      * @param server the starting server whose world's policy is loaded
      */
     public static void loadFor(MinecraftServer server) {
         apply(defaults());
         try {
-            apply(backend.loadFor(server));
+            apply(readable(backend.loadFor(server)));
         } catch (IllegalArgumentException rejected) {
             SomeStacksCommon.LOGGER.warn(
                     "Keeping default server policy: {}", rejected.getMessage());
@@ -181,14 +190,15 @@ public final class ServerConfig {
     }
 
     /**
-     * Refreshes policy without saving or sending packets; rejected namespaces preserve active
-     * policy.
+     * Refreshes policy without saving or sending packets; an unreadable file or rejected namespaces
+     * preserve the active policy.
      *
-     * @return whether the reread policy was applied; false when it was rejected
+     * @return whether the reread policy was applied; false when the file could not be read or the
+     *     policy was rejected
      */
     public static boolean reload() {
         try {
-            apply(backend.reload());
+            apply(readable(backend.reload()));
             return true;
         } catch (IllegalArgumentException rejected) {
             SomeStacksCommon.LOGGER.warn(
@@ -198,7 +208,19 @@ public final class ServerConfig {
     }
 
     /**
-     * Persists policy through the installed backend; false means persistence failed.
+     * The stored policy, or a rejection naming the reason when its file could not be read.
+     *
+     * @param stored the policy a backend read, empty when its file could not be read
+     * @return the stored policy
+     * @throws IllegalArgumentException when {@code stored} is empty
+     */
+    private static Settings readable(Optional<Settings> stored) {
+        return stored.orElseThrow(
+                () -> new IllegalArgumentException("the server policy file could not be read"));
+    }
+
+    /**
+     * Persists policy through the installed backend.
      *
      * @return whether the current policy was saved
      */
@@ -551,6 +573,27 @@ public final class ServerConfig {
         }
 
         /**
+         * This {@link Kind#STRINGS} setting's entries in {@code policy}.
+         *
+         * @param policy the policy to read
+         * @return the list's entries, unmodifiable
+         */
+        @SuppressWarnings("unchecked")
+        public List<String> strings(Settings policy) {
+            return (List<String>) component.apply(policy);
+        }
+
+        /**
+         * Whether this setting lists item namespaces, which publication normalizes and bounds by
+         * {@link ServerConfig#MAX_NAMESPACE_LENGTH} and {@link ServerConfig#MAX_NAMESPACE_ENTRIES}.
+         *
+         * @return true for {@link #DISABLE_MODS} and {@link #GEN_MODS}
+         */
+        public boolean holdsNamespaces() {
+            return this == DISABLE_MODS || this == GEN_MODS;
+        }
+
+        /**
          * The field name within its table.
          *
          * @return the TOML key, without the table name
@@ -605,38 +648,6 @@ public final class ServerConfig {
         }
     }
 
-    /** A command-editable policy list. */
-    public enum ListSetting {
-        /** The {@link Setting#DISABLE_MODS} list. */
-        DISABLE_MODS(Setting.DISABLE_MODS),
-        /** The {@link Setting#DISABLE_ITEMS} list. */
-        DISABLE_ITEMS(Setting.DISABLE_ITEMS),
-        /** The {@link Setting#GEN_MODS} list. */
-        GEN_MODS(Setting.GEN_MODS),
-        /** The {@link Setting#GEN_ITEMS} list. */
-        GEN_ITEMS(Setting.GEN_ITEMS);
-
-        private final Setting setting;
-
-        ListSetting(Setting setting) {
-            this.setting = setting;
-        }
-
-        /**
-         * This list's entries in the current policy.
-         *
-         * @return the current entries, unmodifiable
-         */
-        @SuppressWarnings("unchecked")
-        public List<String> get() {
-            return (List<String>) setting.get(settings);
-        }
-
-        private void set(List<String> value) {
-            apply(settings.with(setting, value));
-        }
-    }
-
     /**
      * The vanilla permission check the configured gallery permission level names.
      *
@@ -647,7 +658,8 @@ public final class ServerConfig {
     }
 
     /**
-     * Canonical spelling for configured item namespaces.
+     * Canonical spelling for configured item namespaces. The result may still be malformed; {@link
+     * #isValidNamespace} decides that.
      *
      * @param namespace the namespace as written
      * @return the namespace trimmed and lowercased
@@ -657,30 +669,36 @@ public final class ServerConfig {
     }
 
     /**
-     * Rebuilds the disabled-mod and disabled-item lookup sets from the current policy. Blank mod
-     * entries are skipped and malformed item ids are logged and skipped.
+     * The item id a hand-written item list entry names, trimmed and lowercased. The item need not
+     * be registered.
+     *
+     * @param entry the entry as written
+     * @return the parsed item id, or null when the entry is malformed
      */
-    public static void bakeServerLists() {
-        Set<String> mods = new HashSet<>();
-        for (String entry : ListSetting.DISABLE_MODS.get()) {
-            String modId = normalizeNamespace(entry);
-            if (!modId.isEmpty()) {
-                mods.add(modId);
-            }
-        }
+    @Nullable
+    public static Identifier parseItemEntry(String entry) {
+        return Identifier.tryParse(entry.trim().toLowerCase(Locale.ROOT));
+    }
 
+    /**
+     * Rebuilds the disabled-mod and disabled-item lookup sets from the active policy, whose
+     * namespaces {@link #apply} already prepared. Malformed item ids are skipped with a warning.
+     */
+    private static void bakeServerLists() {
         Set<Identifier> items = new HashSet<>();
-        for (String entry : ListSetting.DISABLE_ITEMS.get()) {
-            Identifier itemId = Identifier.tryParse(entry.trim().toLowerCase(Locale.ROOT));
+        for (String entry : settings.disableItems()) {
+            Identifier itemId = parseItemEntry(entry);
             if (itemId == null) {
                 SomeStacksCommon.LOGGER.warn(
-                        "Ignoring malformed item id \"{}\" in disable_items", entry);
+                        "Ignoring malformed item id \"{}\" in {}",
+                        entry,
+                        Setting.DISABLE_ITEMS.path());
                 continue;
             }
             items.add(itemId);
         }
 
-        disabledMods = Set.copyOf(mods);
+        disabledMods = Set.copyOf(settings.disableMods());
         disabledItems = Set.copyOf(items);
     }
 
@@ -698,7 +716,7 @@ public final class ServerConfig {
     private static List<String> prepareNamespaces(List<String> entries, String label) {
         Set<String> result = new LinkedHashSet<>();
         for (String entry : entries) {
-            String namespace = entry.trim().toLowerCase(Locale.ROOT);
+            String namespace = normalizeNamespace(entry);
             if (namespace.isEmpty()) continue;
             if (!isValidNamespace(namespace)) {
                 SomeStacksCommon.LOGGER.warn(
@@ -719,20 +737,21 @@ public final class ServerConfig {
     /**
      * Adds an entry to one of the server's text lists, re-bakes the lookup sets, and saves.
      *
-     * @param list the list to edit
-     * @param entry the entry to add; a mod-id list's entry is trimmed and lowercased first
+     * @param list the {@link Setting.Kind#STRINGS} setting to edit
+     * @param entry the entry to add; a mod-id list's entry is trimmed and lowercased first, and a
+     *     case-insensitive duplicate is not added
      * @return whether the entry was added; false when the list already contains it. A failed save
      *     does not change the result.
      * @throws IllegalArgumentException for an invalid or overlong namespace, or a full list
      */
-    public static boolean addListEntry(ListSetting list, String entry) {
-        if (list == ListSetting.DISABLE_MODS || list == ListSetting.GEN_MODS) {
-            entry = entry.trim().toLowerCase(Locale.ROOT);
+    public static boolean addListEntry(Setting list, String entry) {
+        if (list.holdsNamespaces()) {
+            entry = normalizeNamespace(entry);
             if (entry.length() > MAX_NAMESPACE_LENGTH || !isValidNamespace(entry)) {
                 throw new IllegalArgumentException("Invalid namespace");
             }
         }
-        List<String> updated = new ArrayList<>(list.get());
+        List<String> updated = new ArrayList<>(list.strings(settings));
         for (String existing : updated) {
             if (existing.equalsIgnoreCase(entry)) {
                 return false;
@@ -740,7 +759,7 @@ public final class ServerConfig {
         }
 
         updated.add(entry);
-        list.set(updated);
+        apply(settings.with(list, updated));
         save();
         return true;
     }
@@ -748,17 +767,17 @@ public final class ServerConfig {
     /**
      * Removes an entry from one of the server's text lists, re-bakes the lookup sets, and saves.
      *
-     * @param list the list to edit
+     * @param list the {@link Setting.Kind#STRINGS} setting to edit
      * @param entry the entry to remove, matched ignoring case
      * @return whether an entry was removed; false when the list does not contain it
      */
-    public static boolean removeListEntry(ListSetting list, String entry) {
-        List<String> updated = new ArrayList<>(list.get());
+    public static boolean removeListEntry(Setting list, String entry) {
+        List<String> updated = new ArrayList<>(list.strings(settings));
         if (!updated.removeIf(existing -> existing.equalsIgnoreCase(entry))) {
             return false;
         }
 
-        list.set(updated);
+        apply(settings.with(list, updated));
         save();
         return true;
     }
@@ -770,7 +789,7 @@ public final class ServerConfig {
      * @return whether that namespace is in the disabled-mods list
      */
     public static boolean isModDisabled(String namespace) {
-        return disabledMods.contains(namespace.toLowerCase(Locale.ROOT));
+        return disabledMods.contains(normalizeNamespace(namespace));
     }
 
     /**

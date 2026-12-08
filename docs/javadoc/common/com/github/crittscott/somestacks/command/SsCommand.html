@@ -67,6 +67,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#register(com.mojang.brigadier.CommandDispatcher,net.minecraft.commands.CommandBuildContext)" tabindex="0">register(CommandDispatcher, CommandBuildContext)</a></li>
+<li><a href="#selectNamespaces(com.github.crittscott.somestacks.command.SsCommand.NamespaceForm,java.lang.String,com.github.crittscott.somestacks.command.RenderGalleryGenerator.Kind,java.util.Set,java.util.List,java.util.function.Predicate)" tabindex="0">selectNamespaces(SsCommand.NamespaceForm, String, RenderGalleryGenerator.Kind, Set, List, Predicate)</a></li>
 </ol>
 </li>
 </ol>
@@ -102,7 +103,7 @@ gated by nothing, so a player who cannot run a subcommand can still read what it
 
 <p>The subcommand names are declared here for this tree and <code>SsHelp</code>, taking the ones the
 client tree also registers from <a href="ClientRenderCommandSyntax.html" title="class in com.github.crittscott.somestacks.command"><code>ClientRenderCommandSyntax</code></a>; the messages both trees send
-are declared here.</div>
+are declared here, as is the namespace selection rule both trees follow (<a href="#selectNamespaces(com.github.crittscott.somestacks.command.SsCommand.NamespaceForm,java.lang.String,com.github.crittscott.somestacks.command.RenderGalleryGenerator.Kind,java.util.Set,java.util.List,java.util.function.Predicate)"><code>selectNamespaces(SsCommand.NamespaceForm, String, RenderGalleryGenerator.Kind, Set, List, Predicate)</code></a>).</div>
 </div>
 </section>
 <section class="summary">
@@ -116,6 +117,17 @@ are declared here.</div>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Class</div>
 <div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="SsCommand.NamespaceForm.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks.command">SsCommand.NamespaceForm</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Which namespaces a gallery or dump form asks for.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final record&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="SsCommand.NamespaceSelection.html" class="type-name-link" title="class in com.github.crittscott.somestacks.command">SsCommand.NamespaceSelection</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">The namespaces one gallery or dump acts on, in id order, with the ones dropped from the
+request and why; or, when nothing remains, the failure to report instead.</div>
+</div>
 <div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="SsCommand.Skips.html" class="type-name-link" title="class in com.github.crittscott.somestacks.command">SsCommand.Skips</a></code></div>
 <div class="col-last even-row-color">
@@ -136,7 +148,7 @@ are declared here.</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#ALL_MODS_DISABLED" class="member-name-link">ALL_MODS_DISABLED</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Messages both this tree and the client tree in <code>ClientRenderCommands</code> send.</div>
+<div class="block">"Every loaded mod is disabled in the server config", taking no arguments.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#GEN_MODS_EMPTY" class="member-name-link">GEN_MODS_EMPTY</a></code></div>
@@ -174,6 +186,17 @@ are declared here.</div>
 <div class="block">Registers the server <code>/ss</code> command tree: the gallery subcommands, <code>reload</code>,
 <code>gen</code>, <code>deny</code>, and <code>help</code>.</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="SsCommand.NamespaceSelection.html" title="class in com.github.crittscott.somestacks.command">SsCommand.NamespaceSelection</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#selectNamespaces(com.github.crittscott.somestacks.command.SsCommand.NamespaceForm,java.lang.String,com.github.crittscott.somestacks.command.RenderGalleryGenerator.Kind,java.util.Set,java.util.List,java.util.function.Predicate)" class="member-name-link">selectNamespaces</a><wbr>(<a href="SsCommand.NamespaceForm.html" title="enum class in com.github.crittscott.somestacks.command">SsCommand.NamespaceForm</a>&nbsp;form,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;named,
+ <a href="RenderGalleryGenerator.Kind.html" title="enum class in com.github.crittscott.somestacks.command">RenderGalleryGenerator.Kind</a>&nbsp;kind,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;available,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Predicate.html" title="class or interface in java.util.function" class="external-link">Predicate</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;isDisabled)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Chooses the namespaces of one gallery or dump; the server gallery forms and the client dump
+forms both decide through here.</div>
+</div>
 </div>
 </div>
 </div>
@@ -196,7 +219,7 @@ are declared here.</div>
 <h3>ALL_MODS_DISABLED</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">ALL_MODS_DISABLED</span></div>
-<div class="block">Messages both this tree and the client tree in <code>ClientRenderCommands</code> send.</div>
+<div class="block">"Every loaded mod is disabled in the server config", taking no arguments.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -279,6 +302,39 @@ are declared here.</div>
 <dt>Parameters:</dt>
 <dd><code>dispatcher</code> - the server command dispatcher to register into</dd>
 <dd><code>buildContext</code> - the registry context that item arguments resolve against</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="selectNamespaces(com.github.crittscott.somestacks.command.SsCommand.NamespaceForm,java.lang.String,com.github.crittscott.somestacks.command.RenderGalleryGenerator.Kind,java.util.Set,java.util.List,java.util.function.Predicate)">
+<h3>selectNamespaces</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="SsCommand.NamespaceSelection.html" title="class in com.github.crittscott.somestacks.command">SsCommand.NamespaceSelection</a></span>&nbsp;<span class="element-name">selectNamespaces</span><wbr><span class="parameters">(<a href="SsCommand.NamespaceForm.html" title="enum class in com.github.crittscott.somestacks.command">SsCommand.NamespaceForm</a>&nbsp;form,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;named,
+ <a href="RenderGalleryGenerator.Kind.html" title="enum class in com.github.crittscott.somestacks.command">RenderGalleryGenerator.Kind</a>&nbsp;kind,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;available,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Predicate.html" title="class or interface in java.util.function" class="external-link">Predicate</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;isDisabled)</span></div>
+<div class="block">Chooses the namespaces of one gallery or dump; the server gallery forms and the client dump
+forms both decide through here. <a href="SsCommand.NamespaceForm.html#ALL"><code>SsCommand.NamespaceForm.ALL</code></a> and <a href="SsCommand.NamespaceForm.html#LIST"><code>SsCommand.NamespaceForm.LIST</code></a> skip
+and report entries that cannot be used, since the list is edited ahead of use and one bad
+entry should not withhold the rest; the two reasons are reported apart, because a disabled
+namespace is doing what the server was told, while one that is unloaded or holds none of this
+kind's items is usually a typo or an entry meant for the other kind. <a href="SsCommand.NamespaceForm.html#NAMED"><code>SsCommand.NamespaceForm.NAMED</code></a> fails instead, and checks for a disabled namespace first, since
+admission would otherwise make it look merely empty. The named namespace is normalized as the
+namespace lists are, so case does not matter.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>form</code> - which namespaces the command asks for</dd>
+<dd><code>named</code> - the namespace a <a href="SsCommand.NamespaceForm.html#NAMED"><code>SsCommand.NamespaceForm.NAMED</code></a> form gives; unused otherwise</dd>
+<dd><code>kind</code> - whose messages to use</dd>
+<dd><code>available</code> - the namespaces holding something <code>kind</code> shows</dd>
+<dd><code>genMods</code> - the gen mod list <a href="SsCommand.NamespaceForm.html#LIST"><code>SsCommand.NamespaceForm.LIST</code></a> reads, already normalized</dd>
+<dd><code>isDisabled</code> - whether the server disabled a namespace</dd>
+<dt>Returns:</dt>
+<dd>the chosen namespaces, sorted, with the skipped ones; a failure message when none was
+    chosen</dd>
 </dl>
 </div>
 </section>

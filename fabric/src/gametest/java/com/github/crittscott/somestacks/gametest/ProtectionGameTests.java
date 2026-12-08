@@ -85,10 +85,10 @@ public final class ProtectionGameTests {
                         if (!GROWTH_REFUSALS.contains(new TestTarget(level, pos))) return true;
                         // Growth must be queried as the level's one cached automation fake player.
                         @SuppressWarnings("ReferenceEquality")
-                        boolean isAutomationActor =
+                        boolean askedByActor =
                                 player == WorldEdits.automationActor((ServerLevel) level);
                         check(
-                                isAutomationActor,
+                                askedByActor,
                                 "Growth query used someone other than the automation actor");
                         return false;
                     }
@@ -125,6 +125,19 @@ public final class ProtectionGameTests {
 
     /** Creates the test holder, which Fabric instantiates from its fabric-gametest entrypoint. */
     public ProtectionGameTests() {}
+
+    /**
+     * See {@link
+     * ProtectionChecks#adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction}.
+     *
+     * @param helper the GameTest helper running this check
+     */
+    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
+    public void adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
+            GameTestHelper helper) {
+        ProtectionChecks.adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
+                helper, FabricGameTestSupport.playerFactory(helper));
+    }
 
     /**
      * See {@link ProtectionChecks#adventureExtractionKeepsEmptyBlock}.
@@ -358,7 +371,7 @@ public final class ProtectionGameTests {
                     !WorldEdits.mayPlace(player, level, destination, Direction.DOWN),
                     "Player destination query ignored denial");
             check(
-                    com.github.crittscott.somestacks.server.StackInteractions.handleAdjacentClick(
+                    com.github.crittscott.somestacks.server.StackInteractions.handleUnroutedClick(
                             player,
                             net.minecraft.world.InteractionHand.MAIN_HAND,
                             new net.minecraft.world.phys.BlockHitResult(

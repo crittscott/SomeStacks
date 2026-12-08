@@ -33,10 +33,8 @@ public final class FabricStackInteractionEvents {
                         return InteractionResult.PASS;
                     }
                     ServerPlayer serverPlayer = (ServerPlayer) player;
-                    return (StackInteractions.handleSneakingRotation(
-                                            serverPlayer, hand, hit, true, true)
-                                    || StackInteractions.handleAdjacentClick(
-                                            serverPlayer, hand, hit, true, true))
+                    return StackInteractions.handleUnroutedClick(
+                                    serverPlayer, hand, hit, true, true)
                             ? InteractionResult.SUCCESS
                             : InteractionResult.PASS;
                 });

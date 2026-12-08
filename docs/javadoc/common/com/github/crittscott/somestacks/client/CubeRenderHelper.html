@@ -355,8 +355,7 @@ frame instead.</div>
 <section class="detail" id="extractGridItems(com.github.crittscott.somestacks.client.CubeRenderHelper.GridCache,com.github.crittscott.somestacks.util.SlotAccess,int,com.github.crittscott.somestacks.util.CubeGrid,int,float,java.util.function.IntUnaryOperator,net.minecraft.client.renderer.block.BlockModelResolver,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.phys.Vec3,com.github.crittscott.somestacks.client.CubeRenderHelper.GridRenderState)">
 <h3>extractGridItems</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@Nullable
-</span><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CubeRenderHelper.GridCache.html" title="class in com.github.crittscott.somestacks.client">CubeRenderHelper.GridCache</a></span>&nbsp;<span class="element-name">extractGridItems</span><wbr><span class="parameters">(@Nullable
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CubeRenderHelper.GridCache.html" title="class in com.github.crittscott.somestacks.client">CubeRenderHelper.GridCache</a></span>&nbsp;<span class="element-name">extractGridItems</span><wbr><span class="parameters">(@Nullable
  <a href="CubeRenderHelper.GridCache.html" title="class in com.github.crittscott.somestacks.client">CubeRenderHelper.GridCache</a>&nbsp;previous,
  <a href="../util/SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;items,
  int&nbsp;slots,
@@ -385,13 +384,13 @@ extracted into <code>state</code>.</div>
 <dd><code>renderScale</code> - the block units an item's unit cube spans, such as <a href="#CELL_RENDER_SCALE"><code>CELL_RENDER_SCALE</code></a></dd>
 <dd><code>itemRotation</code> - each slot's own item rotation, in quarter turns</dd>
 <dd><code>blockModels</code> - resolves block models for cells shown in <code>block</code> mode</dd>
-<dd><code>level</code> - the block entity's level, or null when it has none and nothing is drawn</dd>
+<dd><code>level</code> - the block entity's level, used when an item's model is prepared, or null; the
+    item renderer also prepares models without one</dd>
 <dd><code>blockPos</code> - the block's position, against which <code>cameraPos</code> is made block-local</dd>
 <dd><code>cameraPos</code> - the camera's world position, which decides the visible <code>2d</code> faces</dd>
 <dd><code>state</code> - the render state that receives this frame, with its light already extracted</dd>
 <dt>Returns:</dt>
-<dd>the grid cache to hand back on the next frame, or <code>previous</code> unchanged (which
-    may be null) when <code>level</code> is null.</dd>
+<dd>the grid cache to hand back on the next frame</dd>
 </dl>
 </div>
 </section>

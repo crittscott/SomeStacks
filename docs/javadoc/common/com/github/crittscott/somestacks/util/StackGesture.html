@@ -72,6 +72,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#values()" tabindex="0">values()</a></li>
 <li><a href="#valueOf(java.lang.String)" tabindex="0">valueOf(String)</a></li>
 <li><a href="#classify(com.github.crittscott.somestacks.util.BlockType,com.github.crittscott.somestacks.util.StackMode,boolean,boolean,net.minecraft.world.item.ItemStack,boolean,net.minecraft.world.InteractionHand)" tabindex="0">classify(BlockType, StackMode, boolean, boolean, ItemStack, boolean, InteractionHand)</a></li>
+<li><a href="#claimsBlockClick(com.github.crittscott.somestacks.util.BlockType,com.github.crittscott.somestacks.util.StackMode,boolean,boolean,net.minecraft.world.item.ItemStack,net.minecraft.world.InteractionHand)" tabindex="0">claimsBlockClick(BlockType, StackMode, boolean, boolean, ItemStack, InteractionHand)</a></li>
 <li><a href="#consumesLocalUse(net.minecraft.world.item.ItemStack)" tabindex="0">consumesLocalUse(ItemStack)</a></li>
 </ol>
 </li>
@@ -161,31 +162,42 @@ callers.</div>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="StackGesture.html" title="enum class in com.github.crittscott.somestacks.util">StackGesture</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#classify(com.github.crittscott.somestacks.util.BlockType,com.github.crittscott.somestacks.util.StackMode,boolean,boolean,net.minecraft.world.item.ItemStack,boolean,net.minecraft.world.InteractionHand)" class="member-name-link">classify</a><wbr>(<a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;clicked,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#claimsBlockClick(com.github.crittscott.somestacks.util.BlockType,com.github.crittscott.somestacks.util.StackMode,boolean,boolean,net.minecraft.world.item.ItemStack,net.minecraft.world.InteractionHand)" class="member-name-link">claimsBlockClick</a><wbr>(<a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;clicked,
+ <a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>&nbsp;mode,
+ boolean&nbsp;modifier,
+ boolean&nbsp;shift,
+ net.minecraft.world.item.ItemStack&nbsp;held,
+ net.minecraft.world.InteractionHand&nbsp;hand)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Whether a right-click on a block is a stack gesture, so the clicking side takes it from the
+block's and the held item's own use.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="StackGesture.html" title="enum class in com.github.crittscott.somestacks.util">StackGesture</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#classify(com.github.crittscott.somestacks.util.BlockType,com.github.crittscott.somestacks.util.StackMode,boolean,boolean,net.minecraft.world.item.ItemStack,boolean,net.minecraft.world.InteractionHand)" class="member-name-link">classify</a><wbr>(<a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;clicked,
  <a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>&nbsp;mode,
  boolean&nbsp;modifier,
  boolean&nbsp;shift,
  net.minecraft.world.item.ItemStack&nbsp;held,
  boolean&nbsp;hittingBlock,
  net.minecraft.world.InteractionHand&nbsp;hand)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Classifies a click into the gesture it makes, by hand, held item, modifier keys, stack mode,
 and what was clicked.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#consumesLocalUse(net.minecraft.world.item.ItemStack)" class="member-name-link">consumesLocalUse</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;held)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#consumesLocalUse(net.minecraft.world.item.ItemStack)" class="member-name-link">consumesLocalUse</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;held)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Whether this gesture replaces the held item's own use on the client.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="StackGesture.html" title="enum class in com.github.crittscott.somestacks.util">StackGesture</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#valueOf(java.lang.String)" class="member-name-link">valueOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="StackGesture.html" title="enum class in com.github.crittscott.somestacks.util">StackGesture</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#valueOf(java.lang.String)" class="member-name-link">valueOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns the enum constant of this class with the specified name.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="StackGesture.html" title="enum class in com.github.crittscott.somestacks.util">StackGesture</a>[]</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#values()" class="member-name-link">values</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="StackGesture.html" title="enum class in com.github.crittscott.somestacks.util">StackGesture</a>[]</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#values()" class="member-name-link">values</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns an array containing the constants of this enum class, in
 the order they are declared.</div>
 </div>
@@ -341,6 +353,34 @@ and what was clicked. Only main-hand clicks make gestures.</div>
 <dd><code>hand</code> - the hand that clicked</dd>
 <dt>Returns:</dt>
 <dd>the gesture, or <a href="#NONE"><code>NONE</code></a> when the click is not a stack gesture</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="claimsBlockClick(com.github.crittscott.somestacks.util.BlockType,com.github.crittscott.somestacks.util.StackMode,boolean,boolean,net.minecraft.world.item.ItemStack,net.minecraft.world.InteractionHand)">
+<h3>claimsBlockClick</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">claimsBlockClick</span><wbr><span class="parameters">(@Nullable
+ <a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;clicked,
+ <a href="StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>&nbsp;mode,
+ boolean&nbsp;modifier,
+ boolean&nbsp;shift,
+ net.minecraft.world.item.ItemStack&nbsp;held,
+ net.minecraft.world.InteractionHand&nbsp;hand)</span></div>
+<div class="block">Whether a right-click on a block is a stack gesture, so the clicking side takes it from the
+block's and the held item's own use. Every gesture a block click can make claims it; only the
+main hand makes one.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>clicked</code> - the stack type of the clicked block, or null when it is not a stack block</dd>
+<dd><code>mode</code> - the player's selected placement mode</dd>
+<dd><code>modifier</code> - whether the placement modifier key is held</dd>
+<dd><code>shift</code> - whether shift is held</dd>
+<dd><code>held</code> - the item in the main hand</dd>
+<dd><code>hand</code> - the hand making the click</dd>
+<dt>Returns:</dt>
+<dd>true when <a href="#classify(com.github.crittscott.somestacks.util.BlockType,com.github.crittscott.somestacks.util.StackMode,boolean,boolean,net.minecraft.world.item.ItemStack,boolean,net.minecraft.world.InteractionHand)"><code>classify(BlockType, StackMode, boolean, boolean, ItemStack, boolean, InteractionHand)</code></a> names a gesture for this block click</dd>
 </dl>
 </div>
 </section>

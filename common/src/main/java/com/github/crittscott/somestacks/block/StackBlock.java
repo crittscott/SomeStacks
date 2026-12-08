@@ -144,9 +144,14 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
         return commonProperties(MapColor.METAL);
     }
 
+    /**
+     * Properties every stack shares. A stack drops its contents, never itself, so it has no loot
+     * table.
+     */
     private static BlockBehaviour.Properties commonProperties(MapColor mapColor) {
         return BlockBehaviour.Properties.of()
                 .mapColor(mapColor)
+                .noLootTable()
                 .noOcclusion()
                 .pushReaction(PushReaction.BLOCK)
                 .strength(DESTROY_TIME, EXPLOSION_RESISTANCE)

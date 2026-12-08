@@ -53,7 +53,13 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
+<li><a href="#field-summary" tabindex="0">Field Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
+<li><a href="#field-detail" tabindex="0">Field Details</a>
+<ol class="toc-list">
+<li><a href="#GESTURE_SYNC_PHASE" tabindex="0">GESTURE_SYNC_PHASE</a></li>
+</ol>
+</li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#init()" tabindex="0">init()</a></li>
@@ -75,11 +81,31 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">FabricClientEvents</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Feeds Fabric interaction callbacks into the shared gesture classifier.</div>
+<div class="block">Fabric client event callbacks: the interaction callbacks that feed <code>ClientGestures</code>, client
+command registration with pass-through of the server's forms, and the join, disconnect, and
+client-stop lifecycle of <code>SomeStacksClient</code>.</div>
 </div>
 </section>
 <section class="summary">
 <ul class="summary-list">
+<!-- =========== FIELD SUMMARY =========== -->
+<li>
+<section class="field-summary" id="field-summary">
+<h2>Field Summary</h2>
+<div class="caption"><span>Fields</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Field</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static final net.minecraft.resources.Identifier</code></div>
+<div class="col-second even-row-color"><code><a href="#GESTURE_SYNC_PHASE" class="member-name-link">GESTURE_SYNC_PHASE</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Block-use phase ahead of the default one, where the gesture state is sent for every block
+click.</div>
+</div>
+</div>
+</section>
+</li>
 <!-- ========== METHOD SUMMARY =========== -->
 <li>
 <section class="method-summary" id="method-summary">
@@ -94,8 +120,10 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#init()" class="member-name-link">init</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Registers the client block-use listener in the shared gesture phase and the item-use listener
-for air clicks with a held item.</div>
+<div class="block">Registers the client gesture-state sync listener ahead of the default block-use phase, the
+client block-use listener in the shared gesture phase, the item-use listener for air clicks
+with a held item, the client <code>/ss</code> subcommands, and the join, disconnect, and
+client-stop hand-offs to <code>SomeStacksClient</code>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.InteractionResult</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onUseBlock(net.minecraft.world.entity.player.Player,net.minecraft.world.level.Level,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult)" class="member-name-link">onUseBlock</a><wbr>(net.minecraft.world.entity.player.Player&nbsp;player,
@@ -103,8 +131,8 @@ for air clicks with a held item.</div>
  net.minecraft.world.InteractionHand&nbsp;hand,
  net.minecraft.world.phys.BlockHitResult&nbsp;hit)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Handles Fabric's client block-use callback; SUCCESS consumes local use while retaining the
-vanilla packet.</div>
+<div class="block">Handles Fabric's client block-use callback by handing the click to <code>ClientGestures.blockClick(Player, Level, InteractionHand, BlockPos, boolean)</code>; SUCCESS consumes local use while Fabric still sends the vanilla
+packet.</div>
 </div>
 </div>
 </div>
@@ -118,6 +146,27 @@ vanilla packet.</div>
 </section>
 <section class="details">
 <ul class="details-list">
+<!-- ============ FIELD DETAIL =========== -->
+<li>
+<section class="field-details" id="field-detail">
+<h2>Field Details</h2>
+<ul class="member-list">
+<li>
+<section class="detail" id="GESTURE_SYNC_PHASE">
+<h3>GESTURE_SYNC_PHASE</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.Identifier</span>&nbsp;<span class="element-name">GESTURE_SYNC_PHASE</span></div>
+<div class="block">Block-use phase ahead of the default one, where the gesture state is sent for every block
+click. Fabric's client hook sends the block-use packet when a listener's result consumes the
+action, as <code>SUCCESS</code> does, and stops calling listeners at the first non-<code>PASS</code>
+result, so a click an earlier listener takes never reaches <a href="#onUseBlock(net.minecraft.world.entity.player.Player,net.minecraft.world.level.Level,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult)"><code>onUseBlock(Player, Level, InteractionHand, BlockHitResult)</code></a>; the server
+must still read that packet with the current mode and modifier state.</div>
+</div>
+</section>
+</li>
+</ul>
+</section>
+</li>
 <!-- ============ METHOD DETAIL ========== -->
 <li>
 <section class="method-details" id="method-detail">
@@ -128,8 +177,10 @@ vanilla packet.</div>
 <h3>init</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">init</span>()</div>
-<div class="block">Registers the client block-use listener in the shared gesture phase and the item-use listener
-for air clicks with a held item. Runs once from the client entry point.</div>
+<div class="block">Registers the client gesture-state sync listener ahead of the default block-use phase, the
+client block-use listener in the shared gesture phase, the item-use listener for air clicks
+with a held item, the client <code>/ss</code> subcommands, and the join, disconnect, and
+client-stop hand-offs to <code>SomeStacksClient</code>. Runs once from the client entry point.</div>
 </div>
 </section>
 </li>
@@ -141,8 +192,8 @@ for air clicks with a held item. Runs once from the client entry point.</div>
  net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.world.InteractionHand&nbsp;hand,
  net.minecraft.world.phys.BlockHitResult&nbsp;hit)</span></div>
-<div class="block">Handles Fabric's client block-use callback; SUCCESS consumes local use while retaining the
-vanilla packet.</div>
+<div class="block">Handles Fabric's client block-use callback by handing the click to <code>ClientGestures.blockClick(Player, Level, InteractionHand, BlockPos, boolean)</code>; SUCCESS consumes local use while Fabric still sends the vanilla
+packet.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>player</code> - the local player using the block</dd>

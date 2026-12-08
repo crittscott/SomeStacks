@@ -59,6 +59,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" tabindex="0">queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(GameTestHelper, ServerPlayer)</a></li>
 <li><a href="#queuedStorageGallerySpreadsWorkAcrossTicks(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" tabindex="0">queuedStorageGallerySpreadsWorkAcrossTicks(GameTestHelper, ServerPlayer)</a></li>
 <li><a href="#queuedBarGalleryBuildsRowsAndFillsBars(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" tabindex="0">queuedBarGalleryBuildsRowsAndFillsBars(GameTestHelper, ServerPlayer)</a></li>
+<li><a href="#namespaceSelectionIgnoresCaseAndReportsSkips(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">namespaceSelectionIgnoresCaseAndReportsSkips(GameTestHelper)</a></li>
 </ol>
 </li>
 </ol>
@@ -94,22 +95,28 @@ and reports the totals it finished with, spread across ticks by the configured p
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#queuedBarGalleryBuildsRowsAndFillsBars(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" class="member-name-link">queuedBarGalleryBuildsRowsAndFillsBars</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#namespaceSelectionIgnoresCaseAndReportsSkips(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">namespaceSelectionIgnoresCaseAndReportsSkips</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">A Bar gallery lays out rows and fills each block up to its capacity before starting the next.</div>
+<div class="block">The gallery and dump forms choose namespaces by one rule that ignores the case of a named
+namespace and reports skipped list entries by reason.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" class="member-name-link">queuedStorageGalleryBuildsFloorRowsAndCompletionTotals</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#queuedBarGalleryBuildsRowsAndFillsBars(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" class="member-name-link">queuedBarGalleryBuildsRowsAndFillsBars</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A Bar gallery lays out rows and fills each block up to its capacity before starting the next.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" class="member-name-link">queuedStorageGalleryBuildsFloorRowsAndCompletionTotals</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">A queued Storage gallery builds its sandstone floor, one column per item group, and reports
 planned and completed totals.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#queuedStorageGallerySpreadsWorkAcrossTicks(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" class="member-name-link">queuedStorageGallerySpreadsWorkAcrossTicks</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#queuedStorageGallerySpreadsWorkAcrossTicks(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" class="member-name-link">queuedStorageGallerySpreadsWorkAcrossTicks</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Gallery placement obeys the configured per-tick budget.</div>
 </div>
 </div>
@@ -178,6 +185,25 @@ block's worth of one ingot. The first row is full and the next holds the remaind
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
 <dd><code>player</code> - the loader's fake player that queues the gallery and receives its messages</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="namespaceSelectionIgnoresCaseAndReportsSkips(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>namespaceSelectionIgnoresCaseAndReportsSkips</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">namespaceSelectionIgnoresCaseAndReportsSkips</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">The gallery and dump forms choose namespaces by one rule that ignores the case of a named
+namespace and reports skipped list entries by reason. To reproduce in-game: enable galleries
+and, as an operator, run <code>/ss gallery Minecraft</code> and <code>/ss write Minecraft</code>; both
+act on the minecraft namespace. Run <code>/ss gen mod add examplemod</code>, <code>/ss gen mod
+add minecraft</code>, and <code>/ss deny mod add minecraft</code>, then <code>/ss gallery list</code>: it
+fails, counting one disabled and one unusable namespace, and <code>/ss gallery Minecraft</code>
+says the mod is disabled.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
 </dl>
 </div>
 </section>

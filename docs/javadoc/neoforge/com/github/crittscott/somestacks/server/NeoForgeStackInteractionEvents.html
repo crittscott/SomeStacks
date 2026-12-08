@@ -74,7 +74,8 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">NeoForgeStackInteractionEvents</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Applies Some Stacks gestures from NeoForge's actual server-side right-click event.</div>
+<div class="block">Applies Some Stacks gestures from NeoForge's actual server-side right-click event, and keeps a
+held item's NeoForge use-first hook from acting before a stack gesture.</div>
 </div>
 </section>
 <section class="summary">
@@ -94,7 +95,8 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onRightClickBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock)" class="member-name-link">onRightClickBlock</a><wbr>(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock&nbsp;event)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Handles sneaking torch rotation and clicks that reach a stack through a neighboring block,
-passing on the block and item denials earlier listeners set.</div>
+passing on the block and item denials earlier listeners set, and cancels the click when one
+ran.</div>
 </div>
 </div>
 </div>
@@ -119,9 +121,14 @@ passing on the block and item denials earlier listeners set.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onRightClickBlock</span><wbr><span class="parameters">(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock&nbsp;event)</span></div>
 <div class="block">Handles sneaking torch rotation and clicks that reach a stack through a neighboring block,
-passing on the block and item denials earlier listeners set. Runs at <code>LOWEST</code> so
-protection mods and other listeners decide first; a click an earlier listener cancels never
-arrives.</div>
+passing on the block and item denials earlier listeners set, and cancels the click when one
+ran. Otherwise, a main-hand click on a stack block whose own use applies the gesture the
+client claims (see <code>StackInteractions.reachesStackGesture(ServerPlayer, InteractionHand, BlockPos)</code>) has its item use denied:
+NeoForge still calls the block's use methods, which apply the gesture, but skips the held
+item's <code>onItemUseFirst</code>, which would otherwise run first and could take the click. The
+destination probe <code>WorldEdits.mayUseAdjacent(ServerPlayer, BlockPos)</code> posts is left alone, since it must report
+only other listeners' verdicts. Runs at <code>LOWEST</code> so protection mods and other listeners
+decide first; a click an earlier listener cancels never arrives.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>event</code> - the server-side block click; canceled with block and item use denied when a
