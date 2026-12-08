@@ -1,6 +1,12 @@
 package com.github.crittscott.somestacks.gametest;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.BlockEvent;
+
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 
 /**
  * Storage pile behavior in a live level: deposits filling partial stacks before empty ones, growth
@@ -167,5 +173,39 @@ public final class StoragePileGameTests {
      */
     public static void storageDiskMigrationPreservesOverCapContents(GameTestHelper helper) {
         StoragePileChecks.storageDiskMigrationPreservesOverCapContents(helper);
+    }
+
+    /**
+     * See {@link StoragePileChecks#comparatorFollowsAContentChange}.
+     *
+     * @param helper the GameTest helper running this check
+     */
+    public static void comparatorFollowsAContentChange(GameTestHelper helper) {
+        StoragePileChecks.comparatorFollowsAContentChange(helper);
+    }
+
+    /**
+     * See {@link AutomationChecks#vetoedAutomationGrowthIsRememberedForTheTick}.
+     *
+     * @param helper the GameTest helper running this check
+     */
+    public static void vetoedAutomationGrowthIsRememberedForTheTick(GameTestHelper helper) {
+        BlockPos above = helper.absolutePos(GameTestScaffold.ORIGIN.above());
+        AtomicInteger refused = new AtomicInteger();
+        Consumer<BlockEvent.EntityPlaceEvent> deny =
+                event -> {
+                    if (event.getPos().equals(above)) {
+                        refused.incrementAndGet();
+                        event.setCanceled(true);
+                    }
+                };
+        // The transfer's tentative placement fires the event inside the uncommitted transaction.
+        AutomationChecks.vetoedAutomationGrowthIsRememberedForTheTick(
+                helper,
+                GameTestSupport::automation,
+                true,
+                () -> NeoForge.EVENT_BUS.addListener(deny),
+                () -> NeoForge.EVENT_BUS.unregister(deny),
+                refused::get);
     }
 }

@@ -1,0 +1,8 @@
+Port 1.20.1 review fixes for Adventure rules, use-first clicks, and reloads
+
+Adventure players can no longer rotate stacks or toggle permanence, NeoForge
+skips a held item's use-first hook for claimed stack clicks, and StackRun guards
+automation edits and remembers refused growth per tick on Fabric and NeoForge.
+An unreadable policy file keeps the active policy on /ss reload.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

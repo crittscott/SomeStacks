@@ -10,16 +10,24 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
-/** Applies Some Stacks gestures from NeoForge's actual server-side right-click event. */
+/**
+ * Applies Some Stacks gestures from NeoForge's actual server-side right-click event, and keeps a
+ * held item's NeoForge use-first hook from acting before a stack gesture.
+ */
 @EventBusSubscriber(modid = SomeStacksCommon.MODID)
 public final class NeoForgeStackInteractionEvents {
     private NeoForgeStackInteractionEvents() {}
 
     /**
      * Handles sneaking torch rotation and clicks that reach a stack through a neighboring block,
-     * passing on the block and item denials earlier listeners set. Runs at {@code LOWEST} so
-     * protection mods and other listeners decide first; a click an earlier listener cancels never
-     * arrives.
+     * passing on the block and item denials earlier listeners set, and cancels the click when one
+     * ran. Otherwise, a main-hand click on a stack block whose own use applies the gesture the
+     * client claims (see {@link StackInteractions#reachesStackGesture}) has its item use denied:
+     * NeoForge still calls the block's use methods, which apply the gesture, but skips the held
+     * item's {@code onItemUseFirst}, which would otherwise run first and could take the click. The
+     * destination probe {@link WorldEdits#mayUseAdjacent} posts is left alone, since it must report
+     * only other listeners' verdicts. Runs at {@code LOWEST} so protection mods and other listeners
+     * decide first; a click an earlier listener cancels never arrives.
      *
      * @param event the block click event; only server-side firings are handled
      */
@@ -32,24 +40,15 @@ public final class NeoForgeStackInteractionEvents {
         ServerPlayer player = (ServerPlayer) event.getEntity();
         boolean blockAllowed = event.getUseBlock() != TriState.FALSE;
         boolean itemAllowed = event.getUseItem() != TriState.FALSE;
-        boolean handled =
-                StackInteractions.handleSneakingRotation(
-                                player,
-                                event.getHand(),
-                                event.getHitVec(),
-                                blockAllowed,
-                                itemAllowed)
-                        || StackInteractions.handleAdjacentClick(
-                                player,
-                                event.getHand(),
-                                event.getHitVec(),
-                                blockAllowed,
-                                itemAllowed);
-        if (handled) {
+        if (StackInteractions.handleUnroutedClick(
+                player, event.getHand(), event.getHitVec(), blockAllowed, itemAllowed)) {
             event.setCanceled(true);
             event.setUseBlock(TriState.FALSE);
             event.setUseItem(TriState.FALSE);
             event.setCancellationResult(InteractionResult.SUCCESS);
+        } else if (blockAllowed
+                && StackInteractions.reachesStackGesture(player, event.getHand(), event.getPos())) {
+            event.setUseItem(TriState.FALSE);
         }
     }
 }

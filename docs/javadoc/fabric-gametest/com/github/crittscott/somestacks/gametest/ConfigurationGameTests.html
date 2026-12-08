@@ -63,6 +63,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#commandHelpAndNamespaceLimits(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">commandHelpAndNamespaceLimits(GameTestHelper)</a></li>
+<li><a href="#unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">unreadablePolicyReloadKeepsActivePolicy(GameTestHelper)</a></li>
 <li><a href="#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(GameTestHelper)</a></li>
 <li><a href="#overrideJsonUsesInclusiveBounds(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">overrideJsonUsesInclusiveBounds(GameTestHelper)</a></li>
 <li><a href="#tomlServerPolicyPersistsCommandLists(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">tomlServerPolicyPersistsCommandLists(GameTestHelper)</a></li>
@@ -71,6 +72,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper)</a></li>
 <li><a href="#ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">ingotTagControlsBarAndSinglesAdmission(GameTestHelper)</a></li>
 <li><a href="#tomlPolicyParsesRoundTripsAndMigrates(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper)</a></li>
+<li><a href="#protocolRefusalTellsMissingModFromVersionMismatch(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">protocolRefusalTellsMissingModFromVersionMismatch(GameTestHelper)</a></li>
 </ol>
 </li>
 </ol>
@@ -88,7 +90,8 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ConfigurationGameTests</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Fabric delegates for loader-neutral checks, plus checks of Fabric's TOML server config.</div>
+<div class="block">Fabric delegates for loader-neutral checks, plus checks of Fabric's TOML server config and of the
+protocol refusal message.</div>
 </div>
 </section>
 <section class="summary">
@@ -151,20 +154,31 @@ fabric-gametest</code> entrypoint in fabric.mod.json.</div>
 <div class="block">See <a href="ConfigurationChecks.html#overrideJsonUsesInclusiveBounds(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.overrideJsonUsesInclusiveBounds(GameTestHelper)</code></a>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">serverCommandsEnforcePermissionsAndPersistEdits</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#protocolRefusalTellsMissingModFromVersionMismatch(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">protocolRefusalTellsMissingModFromVersionMismatch</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">See <a href="ConfigurationChecks.html#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper, Function)</code></a>.</div>
+<div class="block">To reproduce in-game: on a Fabric server running this build, join from a Fabric client
+without Some Stacks, then from one whose Some Stacks uses another network protocol.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tomlPolicyParsesRoundTripsAndMigrates(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">tomlPolicyParsesRoundTripsAndMigrates</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">serverCommandsEnforcePermissionsAndPersistEdits</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">See <a href="TomlPolicyChecks.html#tomlPolicyParsesRoundTripsAndMigrates(net.minecraft.gametest.framework.GameTestHelper)"><code>TomlPolicyChecks.tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper)</code></a>.</div>
+<div class="block">See <a href="ConfigurationChecks.html#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper, Function)</code></a>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tomlServerPolicyPersistsCommandLists(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">tomlServerPolicyPersistsCommandLists</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tomlPolicyParsesRoundTripsAndMigrates(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">tomlPolicyParsesRoundTripsAndMigrates</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">See <a href="TomlPolicyChecks.html#tomlPolicyParsesRoundTripsAndMigrates(net.minecraft.gametest.framework.GameTestHelper)"><code>TomlPolicyChecks.tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper)</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tomlServerPolicyPersistsCommandLists(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">tomlServerPolicyPersistsCommandLists</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">To reproduce in-game: use /ss deny item add minecraft:diamond as an operator and inspect the
 active <code>somestacks-server.toml</code>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">unreadablePolicyReloadKeepsActivePolicy</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">See <a href="PolicyParityChecks.html#unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)"><code>PolicyParityChecks.unreadablePolicyReloadKeepsActivePolicy(GameTestHelper)</code></a>.</div>
 </div>
 </div>
 </div>
@@ -212,6 +226,21 @@ fabric-gametest</code> entrypoint in fabric.mod.json.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>unreadablePolicyReloadKeepsActivePolicy</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations">@GameTest(structure="somestacks:somestacks_empty",
+          maxTicks=100)
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">unreadablePolicyReloadKeepsActivePolicy</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">See <a href="PolicyParityChecks.html#unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)"><code>PolicyParityChecks.unreadablePolicyReloadKeepsActivePolicy(GameTestHelper)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
 </dl>
 </div>
 </section>
@@ -333,6 +362,27 @@ active <code>somestacks-server.toml</code>. The denial is already saved there.</
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="protocolRefusalTellsMissingModFromVersionMismatch(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>protocolRefusalTellsMissingModFromVersionMismatch</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations">@GameTest(structure="somestacks:somestacks_empty",
+          maxTicks=100)
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">protocolRefusalTellsMissingModFromVersionMismatch</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">To reproduce in-game: on a Fabric server running this build, join from a Fabric client
+without Some Stacks, then from one whose Some Stacks uses another network protocol. The first
+is told the mod is required on both sides; the second is told the server's protocol and to
+update Some Stacks. From a client of this build, join a Fabric server whose Some Stacks uses
+another protocol; the message names that server's protocol. The fixture checks the message
+each side builds from the channels its peer declared; the configuration-phase exchange itself
+needs the two-process manual check.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
 </dl>
 </div>
 </section>

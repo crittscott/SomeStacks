@@ -167,7 +167,7 @@ position holds one bar, so full means every position of every block occupied.</d
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#firstSeamSupportedBy(int)" class="member-name-link">firstSeamSupportedBy</a><wbr>(int&nbsp;seamIndex)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The first bottom-layer bar position that a single bar at <code>seamIndex</code> in the seam below
-supports, as <code>BarCubeIdx.seamSupports(int, boolean[])</code> decides.</div>
+supports, as <code>BarCubeIdx.isSupported(int, IntPredicate, IntPredicate)</code> decides.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#firstSupportedBy(int,int,int)" class="member-name-link">firstSupportedBy</a><wbr>(int&nbsp;lowerIndex,
@@ -515,7 +515,7 @@ grounds, as <code>BarCubeIdx.isGrounded(int, SlotAccess, boolean[])</code> decid
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">firstSeamSupportedBy</span><wbr><span class="parameters">(int&nbsp;seamIndex)</span></div>
 <div class="block">The first bottom-layer bar position that a single bar at <code>seamIndex</code> in the seam below
-supports, as <code>BarCubeIdx.seamSupports(int, boolean[])</code> decides.</div>
+supports, as <code>BarCubeIdx.isSupported(int, IntPredicate, IntPredicate)</code> decides.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>seamIndex</code> - the only occupied seam position, from 0 to 7</dd>

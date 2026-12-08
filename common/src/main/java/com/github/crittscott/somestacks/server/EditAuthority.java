@@ -1,6 +1,8 @@
 package com.github.crittscott.somestacks.server;
 
 import com.github.crittscott.somestacks.PlatformServices;
+import com.github.crittscott.somestacks.SomeStacksCommon;
+import com.mojang.authlib.GameProfile;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -9,7 +11,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.UUID;
 
 import javax.annotation.Nullable;
 
@@ -21,6 +25,18 @@ import javax.annotation.Nullable;
  * world logic can run.
  */
 public interface EditAuthority {
+    /**
+     * The loader-independent identity of Some Stacks automation, which each loader's {@link
+     * #automationActor} uses: the name {@code [SomeStacks]} and a name-based UUID derived from the
+     * UTF-8 bytes of {@code somestacks:automation}, the same in every world and session.
+     */
+    GameProfile AUTOMATION_PROFILE =
+            new GameProfile(
+                    UUID.nameUUIDFromBytes(
+                            (SomeStacksCommon.MODID + ":automation")
+                                    .getBytes(StandardCharsets.UTF_8)),
+                    "[SomeStacks]");
+
     /**
      * Display names of installed protection mods this authority queries directly, beyond the
      * loader's native events; empty when it queries none.
@@ -79,7 +95,8 @@ public interface EditAuthority {
      * The actor automation-driven growth and removal are attributed to.
      *
      * @param level the level the automation acts in
-     * @return the loader's fake player carrying {@link AutomationActor#PROFILE}
+     * @return the automation identity for that level, a server player carrying {@link
+     *     #AUTOMATION_PROFILE}
      */
     ServerPlayer automationActor(ServerLevel level);
 

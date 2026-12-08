@@ -17,10 +17,12 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * NeoForge entry point: registers the blocks and block entities, the network payloads, the
- * loader-native item-handler capability, and the listeners behind server config loading, native
- * config sync, and commands. Client registration is deferred to {@link NeoForgeClientSetup} so the
- * dedicated server never touches it.
+ * NeoForge entry point: installs the platform services and the native server config, which NeoForge
+ * synchronizes to clients, with its loading and reloading listeners, registers content and the
+ * item-resource capability through {@link NeoForgeRegistry} and the payload handlers through {@link
+ * NeoForgeNetworking}, and subscribes server about-to-start and stopped, player logout, {@code /ss}
+ * command registration, and the end-of-tick server work. Client registration is deferred to {@link
+ * NeoForgeClientSetup} so the dedicated server never touches it.
  */
 @Mod(SomeStacksCommon.MODID)
 public class SomeStacksNeoForge {

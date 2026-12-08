@@ -571,7 +571,7 @@ public final class BarColumnChecks {
 
     /**
      * The first bottom-layer bar position that a single bar at {@code seamIndex} in the seam below
-     * supports, as {@link BarCubeIdx#seamSupports} decides.
+     * supports, as {@link BarCubeIdx#isSupported} decides.
      *
      * @param seamIndex the only occupied seam position, from 0 to 7
      * @return the lowest supported bottom-layer position, from 0 to 7
@@ -581,7 +581,7 @@ public final class BarColumnChecks {
         boolean[] seam = new boolean[8];
         seam[seamIndex] = true;
         for (int index = 0; index < 8; index++) {
-            if (BarCubeIdx.seamSupports(index, seam)) {
+            if (BarCubeIdx.isSupported(index, slot -> false, slot -> seam[slot])) {
                 return index;
             }
         }

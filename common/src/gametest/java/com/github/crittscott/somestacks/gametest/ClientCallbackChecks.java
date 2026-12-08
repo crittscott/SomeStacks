@@ -217,10 +217,7 @@ public final class ClientCallbackChecks {
                 ItemRenderOverrides.CONFIG_MAP.put(
                         stoneId, new ItemRenderConfig(RenderMode.BLOCK, 2.0f, null));
                 ItemRenderOverrides.removeUser(stoneId);
-                RenderProfile bundled =
-                        Objects.requireNonNull(
-                                ItemRenderOverrides.resolve(stone),
-                                "Bundled stone has no render profile");
+                RenderProfile bundled = ItemRenderOverrides.resolve(stone);
                 GameTestScaffold.check(
                         bundled.mode() == RenderMode.BLOCK
                                 && bundled.scale() == 2.0f
@@ -228,10 +225,7 @@ public final class ClientCallbackChecks {
                         "A bundled resource override did not take precedence over measurement");
 
                 dispatcher.execute("ss item minecraft:stone 2d 1.5 0.25 0.5", new Object());
-                RenderProfile edited =
-                        Objects.requireNonNull(
-                                ItemRenderOverrides.resolve(stone),
-                                "Edited stone has no render profile");
+                RenderProfile edited = ItemRenderOverrides.resolve(stone);
                 GameTestScaffold.check(
                         edited.mode() == RenderMode.TWO_D
                                 && edited.scale() == 1.5f

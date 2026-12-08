@@ -308,12 +308,13 @@ public class StackItemStorage implements SlotAccess {
     /**
      * Loads slot contents from NBT, setting aside every item tag that cannot be placed. The tag
      * must already be in the running game's format. Ordinary entries take precedence over retries;
-     * loading bypasses admission and does not call contents-change hooks. The caller reports
-     * returned retention counts once it knows the world location.
+     * loading bypasses admission and does not call contents-change hooks. The caller reports the
+     * returned retention once it knows the world location.
      *
      * @param registries the registry context for item components
      * @param nbt the saved form to load
-     * @return the counts of entries newly set aside and of retries that failed again
+     * @return the counts of entries newly set aside and of retries that failed again, and the item
+     *     IDs of everything now set aside
      */
     public StackDataMigration.LoadResult load(HolderLookup.Provider registries, CompoundTag nbt) {
         return load(RegistryOps.create(NbtOps.INSTANCE, registries), nbt);

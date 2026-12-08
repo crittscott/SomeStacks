@@ -355,8 +355,7 @@ frame instead.</div>
 <section class="detail" id="extractGridItems(com.github.crittscott.somestacks.client.CubeRenderHelper.GridCache,com.github.crittscott.somestacks.util.SlotAccess,int,com.github.crittscott.somestacks.util.CubeGrid,int,float,java.util.function.IntUnaryOperator,net.minecraft.client.renderer.block.BlockModelResolver,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.phys.Vec3,com.github.crittscott.somestacks.client.CubeRenderHelper.GridRenderState)">
 <h3>extractGridItems</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@Nullable
-</span><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CubeRenderHelper.GridCache.html" title="class in com.github.crittscott.somestacks.client">CubeRenderHelper.GridCache</a></span>&nbsp;<span class="element-name">extractGridItems</span><wbr><span class="parameters">(@Nullable
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CubeRenderHelper.GridCache.html" title="class in com.github.crittscott.somestacks.client">CubeRenderHelper.GridCache</a></span>&nbsp;<span class="element-name">extractGridItems</span><wbr><span class="parameters">(@Nullable
  <a href="CubeRenderHelper.GridCache.html" title="class in com.github.crittscott.somestacks.client">CubeRenderHelper.GridCache</a>&nbsp;previous,
  <a href="../util/SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;items,
  int&nbsp;slots,
@@ -377,21 +376,21 @@ itemRotation</code>'s quarter turns for that slot. Every cell is drawn with the 
 extracted into <code>state</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>previous</code> - the cache this method returned on the last frame, or null</dd>
-<dd><code>items</code> - the block entity's slots</dd>
-<dd><code>slots</code> - the number of slots to draw, from slot 0</dd>
-<dd><code>grid</code> - the cell layout of the block's grid</dd>
-<dd><code>blockRotation</code> - the block's layout rotation, in quarter turns</dd>
-<dd><code>renderScale</code> - the scale applied to each cell's item</dd>
-<dd><code>itemRotation</code> - the quarter turns of the item in a slot, by slot index</dd>
-<dd><code>blockModels</code> - the resolver for block-item models</dd>
-<dd><code>level</code> - the level holding the block entity, or null before it has one</dd>
+<dd><code>previous</code> - the cache this method returned for the block entity last frame, or null</dd>
+<dd><code>items</code> - the block entity's slots, read only when the cache is rebuilt</dd>
+<dd><code>slots</code> - the number of slots in <code>items</code> to show</dd>
+<dd><code>grid</code> - the block's cell layout, mapping a slot to its cell box</dd>
+<dd><code>blockRotation</code> - the block's layout rotation in quarter turns</dd>
+<dd><code>renderScale</code> - the scale applied to each cell's contents</dd>
+<dd><code>itemRotation</code> - the quarter turns for each slot index</dd>
+<dd><code>blockModels</code> - resolves block models for items drawn in <code>block</code> mode</dd>
+<dd><code>level</code> - the block entity's level, used when an item's model is prepared; the item
+    renderer also prepares models without one</dd>
 <dd><code>blockPos</code> - the block entity's position</dd>
-<dd><code>cameraPos</code> - the camera position in world coordinates, used to select visible faces</dd>
-<dd><code>state</code> - the render state to fill with this frame</dd>
+<dd><code>cameraPos</code> - the camera position in world coordinates, for picking visible faces</dd>
+<dd><code>state</code> - the render state to receive this frame, whose light is already extracted</dd>
 <dt>Returns:</dt>
-<dd>the grid cache to hand back on the next frame; <code>previous</code>, possibly null, when
-    <code>level</code> is null</dd>
+<dd>the grid cache to hand back on the next frame</dd>
 </dl>
 </div>
 </section>

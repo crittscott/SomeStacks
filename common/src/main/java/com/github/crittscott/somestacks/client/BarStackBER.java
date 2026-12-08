@@ -117,10 +117,6 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE, BarStackBER.
             @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
         BlockEntityRenderer.super.extractRenderState(
                 be, state, partialTick, cameraPos, crumblingOverlay);
-        state.bars = List.of();
-        if (be.getLevel() == null) {
-            return;
-        }
         if (be.renderCache() instanceof BarCache cache
                 && cache.generation() == resourceGeneration) {
             state.bars = cache.bars();

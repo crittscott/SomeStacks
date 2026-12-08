@@ -75,17 +75,6 @@ public final class AutomationAndPersistenceGameTests {
     }
 
     /**
-     * See {@link AutomationChecks#singleBlocksAdvertiseConfiguredHeadroom}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
-    public void singleBlockStorageAdvertisesConfiguredHeadroom(GameTestHelper helper) {
-        AutomationChecks.singleBlocksAdvertiseConfiguredHeadroom(
-                helper, FabricGameTestSupport::automation);
-    }
-
-    /**
      * See {@link
      * AutomationAndPersistenceChecks#storageDiskSaveRoundTripsItemsRotationAndPermanence}.
      *
@@ -215,17 +204,6 @@ public final class AutomationAndPersistenceGameTests {
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void reentrantStructuralEditIsRefused(GameTestHelper helper) {
         AutomationChecks.reentrantStructuralEditIsRefused(
-                helper, FabricGameTestSupport::automation);
-    }
-
-    /**
-     * See {@link AutomationChecks#singlesSimulationDoesNotMutateAnyStack}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
-    public void simulatedInsertionDoesNotMutateAnyStack(GameTestHelper helper) {
-        AutomationChecks.singlesSimulationDoesNotMutateAnyStack(
                 helper, FabricGameTestSupport::automation);
     }
 

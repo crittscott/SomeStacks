@@ -1,31 +1,24 @@
 package com.github.crittscott.somestacks.client;
 
 import com.github.crittscott.somestacks.NeoForgeRegistry;
-import com.github.crittscott.somestacks.NeoForgeServerConfig;
 import com.github.crittscott.somestacks.client.measure.AutoRenderProfiles;
-import com.github.crittscott.somestacks.network.ConfigSyncPkt;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.GameShuttingDownEvent;
 
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Client-side registration: the three block entity renderers, the key binding, the resource reload
- * listeners behind render overrides, bar textures, and measured profiles, and the delivery target
- * for the native synchronized configuration.
+ * NeoForge client setup: the client networking ({@link NeoForgeClientNetworking}) and the mod-bus
+ * registration of the three block entity renderers, the key binding, and the resource reload
+ * listeners behind render overrides, bar textures, and measured profiles. Client game-bus listeners
+ * live in {@link NeoForgeClientEvents}.
  */
 public final class NeoForgeClientSetup {
     /** The mod's key-binding category, registered through {@code RegisterKeyMappingsEvent}. */
@@ -47,39 +40,16 @@ public final class NeoForgeClientSetup {
     private NeoForgeClientSetup() {}
 
     /**
-     * Runs once from the mod constructor on the physical client: publishes policy from the native
-     * config load and reload events, installs the gesture-state sender, subscribes the renderer,
-     * key, and reload-listener registrations to the mod bus, and hands join, disconnect, and
-     * shutdown to {@link SomeStacksClient}.
+     * Runs once from the mod constructor on the physical client: installs the client networking and
+     * subscribes the renderer, key, and reload-listener registrations to the mod bus.
      *
      * @param modBus this mod's event bus
      */
     public static void init(IEventBus modBus) {
-        modBus.addListener((ModConfigEvent.Loading event) -> applyPolicy(event.getConfig()));
-        modBus.addListener((ModConfigEvent.Reloading event) -> applyPolicy(event.getConfig()));
-        NeoForgeClientEvents.init();
+        NeoForgeClientNetworking.init(modBus);
         modBus.addListener(NeoForgeClientSetup::onRegisterRenderers);
         modBus.addListener(NeoForgeClientSetup::onRegisterKeys);
         modBus.addListener(NeoForgeClientSetup::onRegisterReloadListeners);
-        NeoForge.EVENT_BUS.addListener(
-                (ClientPlayerNetworkEvent.LoggingIn evt) -> SomeStacksClient.onJoin());
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut evt) -> {
-            SomeStacksClient.onDisconnect();
-        });
-        NeoForge.EVENT_BUS.addListener(
-                (GameShuttingDownEvent evt) -> SomeStacksClient.onStopping());
-    }
-
-    private static void applyPolicy(ModConfig config) {
-        NeoForgeServerConfig backend = NeoForgeServerConfig.INSTANCE;
-        // A config event concerns the server policy only when it carries that backend's very spec
-        // object.
-        @SuppressWarnings("ReferenceEquality")
-        boolean serverSpec = config.getSpec() == backend.spec;
-        if (!serverSpec) return;
-        ConfigSyncPkt snapshot = ConfigSyncPkt.fromSettings(backend.reload());
-        Minecraft client = Minecraft.getInstance();
-        client.execute(() -> ClientServerSettings.apply(snapshot, client.player));
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers evt) {

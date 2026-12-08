@@ -54,7 +54,13 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
 <li><a href="#nested-class-summary" tabindex="0">Nested Class Summary</a></li>
+<li><a href="#field-summary" tabindex="0">Field Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
+<li><a href="#field-detail" tabindex="0">Field Details</a>
+<ol class="toc-list">
+<li><a href="#UNKNOWN_VERSION" tabindex="0">UNKNOWN_VERSION</a></li>
+</ol>
+</li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#install(com.github.crittscott.somestacks.PlatformServices.Backend)" tabindex="0">install(PlatformServices.Backend)</a></li>
@@ -100,6 +106,23 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color"><code><a href="PlatformServices.Backend.html" class="type-name-link" title="interface in com.github.crittscott.somestacks">PlatformServices.Backend</a></code></div>
 <div class="col-last even-row-color">
 <div class="block">All required services supplied together by the selected loader.</div>
+</div>
+</div>
+</section>
+</li>
+<!-- =========== FIELD SUMMARY =========== -->
+<li>
+<section class="field-summary" id="field-summary">
+<h2>Field Summary</h2>
+<div class="caption"><span>Fields</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Field</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#UNKNOWN_VERSION" class="member-name-link">UNKNOWN_VERSION</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">The version <a href="#modVersion(java.lang.String)"><code>modVersion(String)</code></a> reports for a namespace that is not loaded.</div>
 </div>
 </div>
 </section>
@@ -152,7 +175,7 @@ protection mods the edit authority queries directly.</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#modVersion(java.lang.String)" class="member-name-link">modVersion</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The installed version of the namespace, or "unknown" when it is not loaded.</div>
+<div class="block">The installed version of the namespace, or <a href="#UNKNOWN_VERSION"><code>UNKNOWN_VERSION</code></a> when it is not loaded.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#sendConfig(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">sendConfig</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
@@ -173,6 +196,31 @@ the loader syncs policy through its own config system.</div>
 </section>
 <section class="details">
 <ul class="details-list">
+<!-- ============ FIELD DETAIL =========== -->
+<li>
+<section class="field-details" id="field-detail">
+<h2>Field Details</h2>
+<ul class="member-list">
+<li>
+<section class="detail" id="UNKNOWN_VERSION">
+<h3>UNKNOWN_VERSION</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">UNKNOWN_VERSION</span></div>
+<div class="block">The version <a href="#modVersion(java.lang.String)"><code>modVersion(String)</code></a> reports for a namespace that is not loaded.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../constant-values.html#com.github.crittscott.somestacks.PlatformServices.UNKNOWN_VERSION">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+</ul>
+</section>
+</li>
 <!-- ============ METHOD DETAIL ========== -->
 <li>
 <section class="method-details" id="method-detail">
@@ -253,12 +301,12 @@ protection mods the edit authority queries directly. Call once, last in the entr
 <h3>modVersion</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">modVersion</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</span></div>
-<div class="block">The installed version of the namespace, or "unknown" when it is not loaded.</div>
+<div class="block">The installed version of the namespace, or <a href="#UNKNOWN_VERSION"><code>UNKNOWN_VERSION</code></a> when it is not loaded.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>namespace</code> - the mod id to look up</dd>
 <dt>Returns:</dt>
-<dd>the mod's version string, or <code>"unknown"</code></dd>
+<dd>the mod's version string, or <a href="#UNKNOWN_VERSION"><code>UNKNOWN_VERSION</code></a></dd>
 </dl>
 </div>
 </section>
