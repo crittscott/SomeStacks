@@ -8,7 +8,10 @@ import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.SinglesStackBE;
 import com.github.crittscott.somestacks.block.StorageStackBE;
+import com.github.crittscott.somestacks.server.ServerGestureState;
+import com.github.crittscott.somestacks.server.StackInteractions;
 import com.github.crittscott.somestacks.server.WorldEdits;
+import com.github.crittscott.somestacks.util.StackMode;
 
 import eu.pb4.common.protection.api.CommonProtection;
 import eu.pb4.common.protection.api.ProtectionProvider;
@@ -26,6 +29,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -35,6 +39,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 
 import java.util.List;
@@ -366,21 +372,17 @@ public final class ProtectionGameTests {
                 FabricGameTestSupport.playerFactory(helper).apply(new ItemStack(Items.DIRT));
         var key = new TestTarget(level, destination);
         PLACEMENT_REFUSALS.add(key);
-        com.github.crittscott.somestacks.server.ServerGestureState.set(
-                player, com.github.crittscott.somestacks.util.StackMode.STORAGE_STACK, true);
+        ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
         try {
             check(
                     !WorldEdits.mayPlace(player, level, destination, Direction.DOWN),
                     "Player destination query ignored denial");
             check(
-                    com.github.crittscott.somestacks.server.StackInteractions.handleUnroutedClick(
+                    StackInteractions.handleUnroutedClick(
                             player,
-                            net.minecraft.world.InteractionHand.MAIN_HAND,
-                            new net.minecraft.world.phys.BlockHitResult(
-                                    net.minecraft.world.phys.Vec3.atCenterOf(origin),
-                                    Direction.UP,
-                                    origin,
-                                    false),
+                            InteractionHand.MAIN_HAND,
+                            new BlockHitResult(
+                                    Vec3.atCenterOf(origin), Direction.UP, origin, false),
                             true,
                             true),
                     "Placement click was not consumed");
@@ -391,7 +393,7 @@ public final class ProtectionGameTests {
                     1, player.getMainHandItem().getCount(), "Denied placement spent the held item");
         } finally {
             PLACEMENT_REFUSALS.remove(key);
-            com.github.crittscott.somestacks.server.ServerGestureState.clear(player.getUUID());
+            ServerGestureState.clear(player.getUUID());
         }
         helper.succeed();
     }

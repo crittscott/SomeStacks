@@ -15,6 +15,7 @@ import com.github.crittscott.somestacks.block.SinglesStackBE;
 import com.github.crittscott.somestacks.block.SinglesStackBlock;
 import com.github.crittscott.somestacks.block.StackBlock;
 import com.github.crittscott.somestacks.block.StackBlockEntity;
+import com.github.crittscott.somestacks.block.StackDataMigration;
 import com.github.crittscott.somestacks.block.StoragePile;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.block.StorageStackBlock;
@@ -532,12 +533,12 @@ public final class AutomationAndPersistenceChecks {
 
         var probe = new StackItemStorage(StorageStackBE.SLOTS);
         checkEquals(
-                new com.github.crittscott.somestacks.block.StackDataMigration.LoadResult(
+                new StackDataMigration.LoadResult(
                         4, 0, List.of("examplemod:gone", "minecraft:stone", "(no id)")),
                 probe.load(registries, storage),
                 "New retention diagnostic counts");
         checkEquals(
-                new com.github.crittscott.somestacks.block.StackDataMigration.LoadResult(
+                new StackDataMigration.LoadResult(
                         0, 4, List.of("examplemod:gone", "minecraft:stone", "(no id)")),
                 probe.load(registries, probe.save(registries)),
                 "Persisted retry diagnostic counts");
@@ -590,8 +591,7 @@ public final class AutomationAndPersistenceChecks {
         }
         inventory.put("SetAside", retries.copy());
         checkEquals(
-                new com.github.crittscott.somestacks.block.StackDataMigration.LoadResult(
-                        0, 2, List.of("minecraft:diamond")),
+                new StackDataMigration.LoadResult(0, 2, List.of("minecraft:diamond")),
                 storage.load(registries, inventory),
                 "Recovery counted a restored entry as a failed retry");
         CompoundTag saved = new CompoundTag();

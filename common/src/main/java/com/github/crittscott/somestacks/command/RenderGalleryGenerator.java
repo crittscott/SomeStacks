@@ -69,6 +69,15 @@ public final class RenderGalleryGenerator {
         }
 
         /**
+         * How many items one gallery stack of this kind shows.
+         *
+         * @return the items per stack
+         */
+        int itemsPerStack() {
+            return itemsPerStack;
+        }
+
+        /**
          * "No namespace of the gen mod list can be shown", taking the two skip counts.
          *
          * @return the translation key, taking the disabled count and the unusable count

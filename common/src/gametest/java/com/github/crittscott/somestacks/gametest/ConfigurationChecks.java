@@ -17,6 +17,7 @@ import com.github.crittscott.somestacks.server.ServerGestureState;
 import com.github.crittscott.somestacks.util.StackMode;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.commands.CommandSourceStack;
@@ -533,7 +534,7 @@ public final class ConfigurationChecks {
     }
 
     private static int execute(
-            com.mojang.brigadier.CommandDispatcher<CommandSourceStack> dispatcher,
+            CommandDispatcher<CommandSourceStack> dispatcher,
             CommandSourceStack source,
             String command) {
         try {

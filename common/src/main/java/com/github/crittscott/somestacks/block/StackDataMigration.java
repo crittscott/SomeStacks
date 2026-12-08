@@ -47,6 +47,7 @@ public final class StackDataMigration {
             Codec.PASSTHROUGH.xmap(
                     dynamic -> dynamic.convert(NbtOps.INSTANCE).getValue(),
                     tag -> new Dynamic<>(NbtOps.INSTANCE, tag));
+    private static final String ITEM_ID_FIELD = "id";
     private static final String ITEM_COUNT_FIELD = "count";
     private static final String[] PERSISTED_FIELDS = {
         StackBlockEntity.TAG_DATA_VERSION,
@@ -233,7 +234,7 @@ public final class StackDataMigration {
             for (Tag entry : retained) {
                 ids.add(
                         entry instanceof CompoundTag itemTag
-                                ? itemTag.getString("id").orElse(NO_ITEM_ID)
+                                ? itemTag.getString(ITEM_ID_FIELD).orElse(NO_ITEM_ID)
                                 : NO_ITEM_ID);
             }
             return new LoadResult(newlySetAside, retained.size() - newlySetAside, List.copyOf(ids));

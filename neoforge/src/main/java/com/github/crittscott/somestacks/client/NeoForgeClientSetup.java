@@ -24,15 +24,15 @@ public final class NeoForgeClientSetup {
             new KeyMapping.Category(ClientGestures.KEY_CATEGORY_ID);
 
     /**
-     * The stack modifier, {@code V} by default and rebindable. Held rather than pressed: every
-     * gesture asks whether it is down at the moment of the click.
+     * The stack modifier, {@link ClientGestures#DEFAULT_STACK_MODE_KEY} by default and rebindable.
+     * Held rather than pressed: every gesture asks whether it is down at the moment of the click.
      */
     public static final KeyMapping STACK_MODE_KEY =
             new KeyMapping(
                     ClientGestures.STACK_MODE_KEY_TRANSLATION_KEY,
                     KeyConflictContext.IN_GAME,
                     InputConstants.Type.KEYBOARD,
-                    InputConstants.KEY_V,
+                    ClientGestures.DEFAULT_STACK_MODE_KEY,
                     CATEGORY);
 
     private NeoForgeClientSetup() {}

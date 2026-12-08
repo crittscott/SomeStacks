@@ -3,6 +3,7 @@ package com.github.crittscott.somestacks.client;
 import com.github.crittscott.somestacks.PlatformServices;
 import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.github.crittscott.somestacks.client.measure.AutoRenderProfiles;
+import com.github.crittscott.somestacks.command.SsCommand;
 import com.github.crittscott.somestacks.renderconfig.ItemRenderConfig;
 import com.github.crittscott.somestacks.renderconfig.OverrideJsonCodec;
 import com.github.crittscott.somestacks.renderconfig.RenderMode;
@@ -65,10 +66,11 @@ public class ItemRenderOverrides
 
     private static final Gson GSON = new GsonBuilder().create();
     private static final Gson PRETTY_GSON = new GsonBuilder().setPrettyPrinting().create();
+
     private static Path userFile =
-            PlatformServices.modConfigFolder().resolve("item_overrides.json");
+            PlatformServices.modConfigFolder().resolve(OverrideJsonCodec.USER_FILE_NAME);
     private static Path generatedDir =
-            PlatformServices.modConfigFolder().resolve("generated_overrides");
+            PlatformServices.modConfigFolder().resolve(OverrideJsonCodec.GENERATED_DIR_NAME);
 
     /** Bundled override files: {@code assets/<namespace>/item_render_overrides/**.json}. */
     private static final FileToIdConverter FILES = FileToIdConverter.json("item_render_overrides");
@@ -158,8 +160,8 @@ public class ItemRenderOverrides
          */
         @SuppressWarnings("StaticAssignmentInConstructor")
         public Sandbox(Path directory) {
-            userFile = directory.resolve("item_overrides.json");
-            generatedDir = directory.resolve("generated_overrides");
+            userFile = directory.resolve(OverrideJsonCodec.USER_FILE_NAME);
+            generatedDir = directory.resolve(OverrideJsonCodec.GENERATED_DIR_NAME);
             CONFIG_MAP.clear();
             reloadUserFile();
         }
@@ -482,7 +484,7 @@ public class ItemRenderOverrides
                                 byNamespace.size() - failed.size(),
                                 generatedDir.toString(),
                                 failed.size(),
-                                String.join(", ", failed)));
+                                SsCommand.formatList(failed)));
     }
 
     private static void report(Component message) {

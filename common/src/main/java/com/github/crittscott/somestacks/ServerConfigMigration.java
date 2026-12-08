@@ -31,6 +31,9 @@ public final class ServerConfigMigration {
     /** File name of the preceding release's world JSON policy. */
     private static final String LEGACY_POLICY_FILE = SomeStacksCommon.MODID + "-server.json";
 
+    /** The released JSON policy's compatibility field listing custom ingot entries. */
+    private static final String LEGACY_INGOTS_FIELD = "ingots";
+
     private static final Set<String> DEFAULT_INGOTS =
             Set.of("#forge:ingots*", "#c:ingots*", "#somestacks:ingots");
 
@@ -89,7 +92,7 @@ public final class ServerConfigMigration {
             JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
             JsonElement section = root.get(ServerConfig.Section.COMPATIBILITY.key());
             if (section != null && section.isJsonObject()) {
-                JsonElement ingots = section.getAsJsonObject().get("ingots");
+                JsonElement ingots = section.getAsJsonObject().get(LEGACY_INGOTS_FIELD);
                 if (ingots != null) reportIngots(file, ingots);
             }
         } catch (IOException | RuntimeException exception) {
@@ -115,7 +118,7 @@ public final class ServerConfigMigration {
                 for (var entry : element.getAsJsonObject().entrySet()) {
                     String key = section.key() + "." + entry.getKey();
                     if (section == ServerConfig.Section.COMPATIBILITY
-                            && entry.getKey().equals("ingots")) {
+                            && entry.getKey().equals(LEGACY_INGOTS_FIELD)) {
                         reportIngots(file, entry.getValue());
                         continue;
                     }

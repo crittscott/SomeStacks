@@ -26,6 +26,9 @@ import javax.annotation.Nullable;
  * when they cannot run it.
  */
 final class SsHelp {
+    /** The argument of {@code ss help} naming the subcommand to describe. */
+    private static final String ARG_COMMAND = "command";
+
     private SsHelp() {}
 
     /** Who may run a subcommand, phrased for the player reading about it. */
@@ -71,7 +74,9 @@ final class SsHelp {
                         "somestacks.command.help.gallery.usage.3",
                         "somestacks.command.help.gallery.usage.4"),
                 List.of(
-                        detail("somestacks.command.help.gallery.detail.1"),
+                        detail(
+                                "somestacks.command.help.gallery.detail.1",
+                                RenderGalleryGenerator.Kind.STORAGE.itemsPerStack()),
                         detail("somestacks.command.help.gallery.detail.2"),
                         detail("somestacks.command.help.gallery.detail.3"),
                         detail("somestacks.command.help.gallery.detail.4"),
@@ -86,7 +91,9 @@ final class SsHelp {
                         "somestacks.command.help.ingotgallery.usage.2",
                         "somestacks.command.help.ingotgallery.usage.3"),
                 List.of(
-                        detail("somestacks.command.help.ingotgallery.detail.1"),
+                        detail(
+                                "somestacks.command.help.ingotgallery.detail.1",
+                                RenderGalleryGenerator.Kind.BAR.itemsPerStack()),
                         detail("somestacks.command.help.ingotgallery.detail.2"))),
 
         WRITE(
@@ -99,10 +106,16 @@ final class SsHelp {
                         "somestacks.command.help.write.usage.3",
                         "somestacks.command.help.write.usage.4"),
                 List.of(
-                        detail("somestacks.command.help.write.detail.1"),
-                        detail("somestacks.command.help.write.detail.2"),
+                        detail(
+                                "somestacks.command.help.write.detail.1",
+                                OverrideJsonCodec.USER_FILE_NAME),
+                        detail(
+                                "somestacks.command.help.write.detail.2",
+                                OverrideJsonCodec.GENERATED_DIR_NAME),
                         detail("somestacks.command.help.write.detail.3"),
-                        detail("somestacks.command.help.write.detail.4"))),
+                        detail(
+                                "somestacks.command.help.write.detail.4",
+                                OverrideJsonCodec.GENERATED_DIR_NAME))),
 
         RELOAD(
                 SsCommand.COMMAND_RELOAD,
@@ -203,7 +216,7 @@ final class SsHelp {
         return Commands.literal(SsCommand.COMMAND_HELP)
                 .executes(SsHelp::index)
                 .then(
-                        Commands.argument("command", StringArgumentType.word())
+                        Commands.argument(ARG_COMMAND, StringArgumentType.word())
                                 .suggests((ctx, builder) ->
                                         SharedSuggestionProvider.suggest(Topic.names(), builder))
                                 .executes(SsHelp::topic));
@@ -236,7 +249,7 @@ final class SsHelp {
     }
 
     private static int topic(CommandContext<CommandSourceStack> ctx) {
-        String name = StringArgumentType.getString(ctx, "command");
+        String name = StringArgumentType.getString(ctx, ARG_COMMAND);
         Topic topic = Topic.byName(name);
 
         if (topic == null) {
@@ -245,7 +258,7 @@ final class SsHelp {
                             Component.translatable(
                                     "somestacks.command.help.unknown",
                                     name,
-                                    String.join(", ", Topic.names())));
+                                    SsCommand.formatList(Topic.names())));
             return 0;
         }
 

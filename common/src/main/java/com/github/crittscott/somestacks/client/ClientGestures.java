@@ -5,6 +5,7 @@ import com.github.crittscott.somestacks.network.GestureStatePkt;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.StackGesture;
 import com.github.crittscott.somestacks.util.StackMode;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -32,6 +33,9 @@ public final class ClientGestures {
     /** The translation key naming the stack-mode key mapping in the controls screen. */
     public static final String STACK_MODE_KEY_TRANSLATION_KEY =
             "key." + SomeStacksCommon.MODID + ".stack_mode";
+
+    /** The stack-mode key mapping's default key, which players may rebind. */
+    public static final int DEFAULT_STACK_MODE_KEY = InputConstants.KEY_V;
 
     /** The id of the mod's key mapping category in the controls screen. */
     public static final Identifier KEY_CATEGORY_ID =

@@ -67,6 +67,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#register(com.mojang.brigadier.CommandDispatcher,net.minecraft.commands.CommandBuildContext)" tabindex="0">register(CommandDispatcher, CommandBuildContext)</a></li>
+<li><a href="#formatList(java.util.Collection)" tabindex="0">formatList(Collection)</a></li>
 <li><a href="#selectNamespaces(com.github.crittscott.somestacks.command.SsCommand.NamespaceForm,java.lang.String,com.github.crittscott.somestacks.command.RenderGalleryGenerator.Kind,java.util.Set,java.util.List,java.util.function.Predicate)" tabindex="0">selectNamespaces(SsCommand.NamespaceForm, String, RenderGalleryGenerator.Kind, Set, List, Predicate)</a></li>
 </ol>
 </li>
@@ -180,21 +181,26 @@ them, taking the count and the namespace list.</div>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#register(com.mojang.brigadier.CommandDispatcher,net.minecraft.commands.CommandBuildContext)" class="member-name-link">register</a><wbr>(com.mojang.brigadier.CommandDispatcher&lt;net.minecraft.commands.CommandSourceStack&gt;&nbsp;dispatcher,
- net.minecraft.commands.CommandBuildContext&nbsp;buildContext)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.network.chat.Component</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#formatList(java.util.Collection)" class="member-name-link">formatList</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;entries)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A list of entries as a player reads it in chat: in the given order, comma-separated.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#register(com.mojang.brigadier.CommandDispatcher,net.minecraft.commands.CommandBuildContext)" class="member-name-link">register</a><wbr>(com.mojang.brigadier.CommandDispatcher&lt;net.minecraft.commands.CommandSourceStack&gt;&nbsp;dispatcher,
+ net.minecraft.commands.CommandBuildContext&nbsp;buildContext)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Registers the server side of <code>/ss</code>: the galleries, reload, the gen and deny lists, and
 help.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="SsCommand.NamespaceSelection.html" title="class in com.github.crittscott.somestacks.command">SsCommand.NamespaceSelection</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#selectNamespaces(com.github.crittscott.somestacks.command.SsCommand.NamespaceForm,java.lang.String,com.github.crittscott.somestacks.command.RenderGalleryGenerator.Kind,java.util.Set,java.util.List,java.util.function.Predicate)" class="member-name-link">selectNamespaces</a><wbr>(<a href="SsCommand.NamespaceForm.html" title="enum class in com.github.crittscott.somestacks.command">SsCommand.NamespaceForm</a>&nbsp;form,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="SsCommand.NamespaceSelection.html" title="class in com.github.crittscott.somestacks.command">SsCommand.NamespaceSelection</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#selectNamespaces(com.github.crittscott.somestacks.command.SsCommand.NamespaceForm,java.lang.String,com.github.crittscott.somestacks.command.RenderGalleryGenerator.Kind,java.util.Set,java.util.List,java.util.function.Predicate)" class="member-name-link">selectNamespaces</a><wbr>(<a href="SsCommand.NamespaceForm.html" title="enum class in com.github.crittscott.somestacks.command">SsCommand.NamespaceForm</a>&nbsp;form,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;named,
  <a href="RenderGalleryGenerator.Kind.html" title="enum class in com.github.crittscott.somestacks.command">RenderGalleryGenerator.Kind</a>&nbsp;kind,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;available,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Predicate.html" title="class or interface in java.util.function" class="external-link">Predicate</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;isDisabled)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Chooses the namespaces of one gallery or dump; the server gallery forms and the client dump
 forms both decide through here.</div>
 </div>
@@ -305,6 +311,21 @@ help.</div>
 <dt>Parameters:</dt>
 <dd><code>dispatcher</code> - the server command dispatcher</dd>
 <dd><code>buildContext</code> - registry access for the item arguments of the list subcommands</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="formatList(java.util.Collection)">
+<h3>formatList</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.network.chat.Component</span>&nbsp;<span class="element-name">formatList</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;entries)</span></div>
+<div class="block">A list of entries as a player reads it in chat: in the given order, comma-separated.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>entries</code> - the entries, in the order they are shown</dd>
+<dt>Returns:</dt>
+<dd>the list as one component, empty when there are no entries</dd>
 </dl>
 </div>
 </section>

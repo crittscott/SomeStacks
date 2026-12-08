@@ -26,6 +26,12 @@ public final class OverrideJsonCodec {
     /** Scale of an entry that names none, and of {@code ss item} given none. */
     public static final float DEFAULT_SCALE = 1.0f;
 
+    /** The user override file's name within the mod's config folder. */
+    public static final String USER_FILE_NAME = "item_overrides.json";
+
+    /** The dump output directory's name within the mod's config folder. */
+    public static final String GENERATED_DIR_NAME = "generated_overrides";
+
     private static final String FIELD_MODE = "mode";
     private static final String FIELD_OFFSET = "offset";
     private static final String FIELD_SCALE = "scale";

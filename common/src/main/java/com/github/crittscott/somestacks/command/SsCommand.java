@@ -19,11 +19,13 @@ import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -292,12 +294,20 @@ public final class SsCommand {
                 if (!skip.entries().isEmpty()) {
                     send.accept(
                             Component.translatable(
-                                    skip.key(),
-                                    skip.entries().size(),
-                                    String.join(", ", skip.entries())));
+                                    skip.key(), skip.entries().size(), formatList(skip.entries())));
                 }
             }
         }
+    }
+
+    /**
+     * A list of entries as a player reads it in chat: in the given order, comma-separated.
+     *
+     * @param entries the entries, in the order they are shown
+     * @return the list as one component, empty when there are no entries
+     */
+    public static Component formatList(Collection<String> entries) {
+        return ComponentUtils.formatList(entries, Component.literal(", "), Component::literal);
     }
 
     /**
@@ -634,7 +644,7 @@ public final class SsCommand {
                                 Component.translatable(
                                         listKey(list, "entries"),
                                         entries.size(),
-                                        String.join(", ", entries)),
+                                        formatList(entries)),
                         false);
         return entries.size();
     }

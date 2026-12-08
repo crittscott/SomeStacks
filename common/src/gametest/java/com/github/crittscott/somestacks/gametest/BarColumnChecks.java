@@ -16,6 +16,7 @@ import com.github.crittscott.somestacks.util.BarCubeIdx;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.StackMode;
 import com.github.crittscott.somestacks.util.ViewRay;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -82,7 +83,7 @@ public final class BarColumnChecks {
             } finally {
                 dispatcher.execute("gamerule minecraft:block_drops " + (previous != 0), source);
             }
-        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException error) {
+        } catch (CommandSyntaxException error) {
             throw new IllegalStateException("Cannot configure block-drops regression", error);
         }
         helper.succeed();

@@ -13,6 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.redstone.Redstone;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -534,7 +535,7 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
         return blocks.isEmpty() ? 0.0 : sum / totalSlots();
     }
 
-    private static final int MAX_COMPARATOR_SIGNAL = 15;
+    private static final int MAX_COMPARATOR_SIGNAL = Redstone.SIGNAL_MAX;
 
     /**
      * Vanilla-style run-wide comparator strength: zero when empty, otherwise floor(fill * 14) + 1.

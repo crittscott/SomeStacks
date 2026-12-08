@@ -59,6 +59,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#field-detail" tabindex="0">Field Details</a>
 <ol class="toc-list">
 <li><a href="#DEFAULT_SCALE" tabindex="0">DEFAULT_SCALE</a></li>
+<li><a href="#USER_FILE_NAME" tabindex="0">USER_FILE_NAME</a></li>
+<li><a href="#GENERATED_DIR_NAME" tabindex="0">GENERATED_DIR_NAME</a></li>
 <li><a href="#MAX_OFFSET" tabindex="0">MAX_OFFSET</a></li>
 <li><a href="#MAX_SCALE" tabindex="0">MAX_SCALE</a></li>
 <li><a href="#MIN_OFFSET" tabindex="0">MIN_OFFSET</a></li>
@@ -129,25 +131,35 @@ field is logged and skipped while the entry's valid fields are kept.</div>
 <div class="col-last even-row-color">
 <div class="block">Scale of an entry that names none, and of <code>ss item</code> given none.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final float</code></div>
-<div class="col-second odd-row-color"><code><a href="#MAX_OFFSET" class="member-name-link">MAX_OFFSET</a></code></div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#GENERATED_DIR_NAME" class="member-name-link">GENERATED_DIR_NAME</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">The dump output directory's name within the mod's config folder.</div>
+</div>
+<div class="col-first even-row-color"><code>static final float</code></div>
+<div class="col-second even-row-color"><code><a href="#MAX_OFFSET" class="member-name-link">MAX_OFFSET</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Inclusive offset bounds in cell widths.</div>
 </div>
-<div class="col-first even-row-color"><code>static final float</code></div>
-<div class="col-second even-row-color"><code><a href="#MAX_SCALE" class="member-name-link">MAX_SCALE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static final float</code></div>
+<div class="col-second odd-row-color"><code><a href="#MAX_SCALE" class="member-name-link">MAX_SCALE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Inclusive scale bounds shared by authored overrides and automatic measurement.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final float</code></div>
-<div class="col-second odd-row-color"><code><a href="#MIN_OFFSET" class="member-name-link">MIN_OFFSET</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static final float</code></div>
+<div class="col-second even-row-color"><code><a href="#MIN_OFFSET" class="member-name-link">MIN_OFFSET</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Inclusive lower offset bound in cell widths.</div>
 </div>
-<div class="col-first even-row-color"><code>static final float</code></div>
-<div class="col-second even-row-color"><code><a href="#MIN_SCALE" class="member-name-link">MIN_SCALE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static final float</code></div>
+<div class="col-second odd-row-color"><code><a href="#MIN_SCALE" class="member-name-link">MIN_SCALE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Inclusive lower scale bound shared by authored overrides and automatic measurement.</div>
+</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#USER_FILE_NAME" class="member-name-link">USER_FILE_NAME</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">The user override file's name within the mod's config folder.</div>
 </div>
 </div>
 </section>
@@ -214,6 +226,40 @@ field is logged and skipped while the entry's valid fields are kept.</div>
 <dd>
 <ul class="tag-list">
 <li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.renderconfig.OverrideJsonCodec.DEFAULT_SCALE">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="USER_FILE_NAME">
+<h3>USER_FILE_NAME</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">USER_FILE_NAME</span></div>
+<div class="block">The user override file's name within the mod's config folder.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.renderconfig.OverrideJsonCodec.USER_FILE_NAME">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="GENERATED_DIR_NAME">
+<h3>GENERATED_DIR_NAME</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">GENERATED_DIR_NAME</span></div>
+<div class="block">The dump output directory's name within the mod's config folder.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.renderconfig.OverrideJsonCodec.GENERATED_DIR_NAME">Constant Field Values</a></li>
 </ul>
 </dd>
 </dl>

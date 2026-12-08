@@ -26,7 +26,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import java.util.Arrays;
-import java.util.stream.Collectors;
 
 /**
  * Client-only render-authoring commands; no server packet can invoke these operations.
@@ -110,9 +109,10 @@ public final class ClientRenderCommands {
                     Component.translatable(
                             "somestacks.command.unknown_render_mode",
                             modeString,
-                            Arrays.stream(RenderMode.values())
-                                    .map(RenderMode::getId)
-                                    .collect(Collectors.joining(", "))));
+                            SsCommand.formatList(
+                                    Arrays.stream(RenderMode.values())
+                                            .map(RenderMode::getId)
+                                            .toList())));
             return 0;
         }
 

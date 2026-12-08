@@ -36,6 +36,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ObserverBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
@@ -217,11 +218,7 @@ public final class ProtectionChecks {
                 BlockPos snow = target.east(layers == 1 ? 3 : 6);
                 level.setBlock(snow.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
                 var snowState =
-                        Blocks.SNOW
-                                .defaultBlockState()
-                                .setValue(
-                                        net.minecraft.world.level.block.SnowLayerBlock.LAYERS,
-                                        layers);
+                        Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, layers);
                 level.setBlock(snow, snowState, Block.UPDATE_ALL);
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT));
                 check(
