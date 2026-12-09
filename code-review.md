@@ -1,5 +1,5 @@
 
-For routine acceptance of a coherent change, follow change-workflow.md and use one independent focused reviewer. The seventeen-topic procedure below is for a requested periodic project review, not for every implementation batch. Both kinds of reviewer are read-only with respect to production code and never run validation. A focused reviewer may write its assessment report and record Ready through the runner.
+For routine acceptance of a coherent change, follow change-workflow.md and use one independent focused reviewer. The seventeen-topic procedure below is for a requested periodic project review, not for every implementation batch. To fix a periodic review's findings, use the `/fix-review` skill. Both kinds of reviewer are read-only with respect to production code and never run validation. A focused reviewer may write its assessment report and record Ready through the runner.
 
 ## Periodic project review
 
