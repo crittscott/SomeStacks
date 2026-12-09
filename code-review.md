@@ -3,7 +3,7 @@ For routine acceptance of a coherent change, follow change-workflow.md and use o
 
 ## Periodic project review
 
-Main agent: spawn one subagent for each topic, with at most four running at once. Send the entire text after the Prompt marker through the end of this file as the task message. Replace only <topic title> and <topic description> with the exact title and description from the assigned list item. Copy everything else verbatim, including the report format and severity criteria. Do not summarize the prompt, send a reference in its place, or add instructions that change the scope, finding threshold, or deliverable. Check each outgoing task message against the template before sending it.
+Main agent: spawn one subagent for each topic, with at most two running at once, or fewer when the owner asks. Send the entire text after the Prompt marker through the end of this file as the task message. Replace only <topic title> and <topic description> with the exact title and description from the assigned list item. Copy everything else verbatim, including the report format and severity criteria. Do not summarize the prompt, send a reference in its place, or add instructions that change the scope, finding threshold, or deliverable. Check each outgoing task message against the template before sending it.
 
 Topics:
 1. Dead-code: Do we have dead code or duplicated code?
