@@ -27,6 +27,8 @@ For Fabric, Forge, and NeoForge.
 - On Forge and NeoForge, a tool that acts on blocks before they are used (such as a modded wrench) no longer acts first on a stack click Some Stacks handles; the stack gesture applies, as on Fabric.
 - On Fabric, the empty-hand mode cycle no longer fires while mining a block or steering a boat.
 - On Fabric, joining with a different version of Some Stacks than the server's now says the versions do not match and names the server's network protocol, instead of saying the mod is missing.
+- Bars dropped by breaking or collapsing a Bar Stack now spill like a broken chest's contents, as several smaller stacks spread across the block instead of one full stack at its center.
+- When the server policy file cannot be read, the log names the file once and then reports that the defaults are in use; policy edits by command are logged as changes rather than reloads.
 - Item rendering caches prepared profiles and presentations, refreshes them after edits or resource reloads, and displays a red "ERR" cube when a flat item model fails to render.
 - `/ss write changed` no longer replaces `config/somestacks/item_overrides.json` when the file cannot be read; it fails, and the log names the file and the problem. Entries in the file that cannot be used are kept exactly as written instead of being dropped on the next save.
 - On Fabric, `/ss reload` with a `somestacks-server.toml` that cannot be read reports failure and keeps the active policy instead of reverting to defaults; the log names the file. A world JSON policy that cannot be migrated stops the server with a message naming both files.
@@ -36,6 +38,8 @@ For Fabric, Forge, and NeoForge.
 - Placing a stack against grass, snow, or another replaceable block replaces it instead of placing one block further out.
 - Storage slots hold at most 64 items for players, automation, and settlement alike; saved stacks above 64 split into free slots when the world loads.
 - Rendering Bar Stacks reuses prepared presentation between frames, and server settings reach clients as one compact snapshot (network protocol 6).
+- On Fabric, deposits through a neighboring block now respect FTB Chunks claims.
+- On Fabric, automation acts as Fabric API's fake player, so claim mods that exempt machines recognize it.
 - Expanded loader GameTest coverage for interactions, protection, automation, persistence, and migration.
 
 ### Protection integrations

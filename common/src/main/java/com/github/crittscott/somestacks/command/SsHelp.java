@@ -71,7 +71,9 @@ final class SsHelp {
                         "somestacks.command.help.gallery.usage.3",
                         "somestacks.command.help.gallery.usage.4"),
                 List.of(
-                        detail("somestacks.command.help.gallery.detail.1"),
+                        detail(
+                                "somestacks.command.help.gallery.detail.1",
+                                RenderGalleryGenerator.Kind.STORAGE.itemsPerStack()),
                         detail("somestacks.command.help.gallery.detail.2"),
                         detail("somestacks.command.help.gallery.detail.3"),
                         detail("somestacks.command.help.gallery.detail.4"),
@@ -86,7 +88,9 @@ final class SsHelp {
                         "somestacks.command.help.ingotgallery.usage.2",
                         "somestacks.command.help.ingotgallery.usage.3"),
                 List.of(
-                        detail("somestacks.command.help.ingotgallery.detail.1"),
+                        detail(
+                                "somestacks.command.help.ingotgallery.detail.1",
+                                RenderGalleryGenerator.Kind.BAR.itemsPerStack()),
                         detail("somestacks.command.help.ingotgallery.detail.2"))),
 
         WRITE(
@@ -219,13 +223,12 @@ final class SsHelp {
         for (Topic topic : Topic.values()) {
             send(
                     ctx,
-                    Component.translatable("somestacks.command.help.index_command", topic.name)
-                            .withStyle(ChatFormatting.YELLOW)
-                            .append(
-                                    Component.translatable(
-                                                    "somestacks.command.help.index_summary",
-                                                    Component.translatable(topic.summaryKey))
-                                            .withStyle(ChatFormatting.GRAY)));
+                    Component.translatable(
+                                    "somestacks.command.help.index_line",
+                                    topic.name,
+                                    Component.translatable(topic.summaryKey)
+                                            .withStyle(ChatFormatting.GRAY))
+                            .withStyle(ChatFormatting.YELLOW));
         }
 
         send(

@@ -106,20 +106,6 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#denyPoliciesRespectPlayerAutomationAndExistingContents(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">denyPoliciesRespectPlayerAutomationAndExistingContents</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Exact-item denial applies to player deposits but not automation, namespace denial applies to
- both, and contents already stored remain extractable.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Disabled types and the maximum run height refuse placement and growth without spending the
- input.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">ingotTagControlsBarAndSinglesAdmission</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">To reproduce in-game: add an item to somestacks:ingots with a data pack and reload.</div>
@@ -137,9 +123,17 @@ loadScripts(document, 'script');</script>
 <div class="block">Render scale and offset bounds are inclusive, finite, and shared by authored file values.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">serverCommandsEnforcePermissionsAndPersistEdits</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Consumer)" class="member-name-link">policyReachesConnectedPlayersOnlyWhenItChanges</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.server.level.ServerPlayer&gt;&nbsp;join)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A joining player receives the policy players see once; afterwards a change to it reaches
+ every connected player once, while a server-only change or a reload that changes nothing
+ sends nothing.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">serverCommandsEnforcePermissionsAndPersistEdits</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Server commands enforce permissions and save list edits immediately.</div>
 </div>
 </div>
@@ -187,38 +181,6 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="denyPoliciesRespectPlayerAutomationAndExistingContents(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)">
-<h3>denyPoliciesRespectPlayerAutomationAndExistingContents</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">denyPoliciesRespectPlayerAutomationAndExistingContents</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
-<div class="block">Exact-item denial applies to player deposits but not automation, namespace denial applies to
- both, and contents already stored remain extractable. To reproduce in-game: deny one item,
- try it by hand and by a pipe, then deny its namespace after storing it. The pipe can insert
- through the exact-item rule, the namespace rule refuses new input, and the old contents can
- still be removed.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)">
-<h3>disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
-<div class="block">Disabled types and the maximum run height refuse placement and growth without spending the
- input. To reproduce in-game: disable Bar placement, cap runs at one block, and try placement,
- player growth, and automation growth. No second block appears and every held item remains.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-<dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
-</dl>
-</section>
-</li>
-<li>
 <section class="detail" id="serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)">
 <h3>serverCommandsEnforcePermissionsAndPersistEdits</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">serverCommandsEnforcePermissionsAndPersistEdits</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
@@ -234,6 +196,26 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
 <dd><code>playerFactory</code> - makes this loader's fake player holding the given stack in its main hand</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Consumer)">
+<h3>policyReachesConnectedPlayersOnlyWhenItChanges</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">policyReachesConnectedPlayersOnlyWhenItChanges</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.server.level.ServerPlayer&gt;&nbsp;join)</span></div>
+<div class="block">A joining player receives the policy players see once; afterwards a change to it reaches
+ every connected player once, while a server-only change or a reload that changes nothing
+ sends nothing. To reproduce in-game: with a second player connected, run <code>/ss deny mod
+ add minecraft</code> as an operator; without reconnecting, that player's <code>/ss write</code> and
+ stack hints treat minecraft items as disabled at once. The packet counts themselves have no
+ in-game form: this guards that an item denial, which clients never use, and an unchanged
+ <code>/ss reload</code> resend nothing.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>join</code> - fires this loader's own player-join event for a player already on the server's
+     player list</dd>
 </dl>
 </section>
 </li>

@@ -2,6 +2,7 @@ package com.github.crittscott.somestacks.block;
 
 import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.server.WorldEdits;
+import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.ItemOps;
 import com.github.crittscott.somestacks.util.QuarterTurns;
 import com.github.crittscott.somestacks.util.SinglesCubeIdx;
@@ -13,9 +14,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+
+import java.util.function.IntPredicate;
 
 import javax.annotation.Nullable;
 
@@ -47,12 +49,7 @@ public class SinglesStackBE extends StackBlockEntity {
      * @param state the block's state
      */
     public SinglesStackBE(BlockPos pos, BlockState state) {
-        super(CommonRegistry.singlesStackBe(), pos, state, SLOTS);
-    }
-
-    @Override
-    public boolean admits(ItemStack stack) {
-        return isValidSinglesItem(stack);
+        super(CommonRegistry.singlesStackBe(), pos, state, SLOTS, BlockType.SINGLES_STACK);
     }
 
     /** Takes the one item only when the hand can hold it; see {@link #extractAt}. */
@@ -68,72 +65,14 @@ public class SinglesStackBE extends StackBlockEntity {
         return 1;
     }
 
-    /**
-     * The column this block belongs to, or null on the client.
-     *
-     * <p>Resolved once a tick and held, because a machine reading this block's automation view
-     * resolves the column once per slot it walks. See {@link StorageStackBE#pile()} for the full
-     * reasoning.
-     *
-     * @return the column containing this block, or {@code null} on the client
-     */
-    @Nullable
-    public SinglesColumn column() {
-        return (SinglesColumn) itemRun();
-    }
-
     @Override
-    protected StackRunItemAccess resolveRun(ServerLevel serverLevel) {
+    protected SinglesColumn resolveRun(ServerLevel serverLevel) {
         return SinglesColumn.resolve(serverLevel, getBlockPos());
-    }
-
-    /**
-     * Whether Singles accepts this item. Items from disabled namespaces and items accepted by Bar
-     * are excluded, so widening the reloadable {@code somestacks:ingots} item tag narrows what
-     * Singles accepts.
-     *
-     * @param stack the stack to test
-     * @return whether {@code stack} is nonempty, from an enabled mod, and not a Bar item
-     */
-    public static boolean isValidSinglesItem(ItemStack stack) {
-        if (stack.isEmpty()) {
-            return false;
-        }
-        if (ItemOps.isItemFromDisabledMod(stack)) {
-            return false;
-        }
-        return !BarStackBE.isValidBarItem(stack);
     }
 
     @Override
     protected AABB cellBox(int slot) {
         return SinglesCubeIdx.GRID.localBox(slot, getRotation());
-    }
-
-    /**
-     * The layout rotation of the grid, read from the block state's horizontal facing.
-     *
-     * @return the rotation in quarter turns, in {@code [0, 4)}
-     */
-    public int getRotation() {
-        return blockRotation();
-    }
-
-    /**
-     * Changes the native facing on a server level; the cached shape follows the new rotation.
-     *
-     * @param rotation the new layout rotation in quarter turns, taken modulo four
-     */
-    public void setRotation(int rotation) {
-        if (level instanceof ServerLevel) {
-            level.setBlock(
-                    getBlockPos(),
-                    getBlockState()
-                            .setValue(
-                                    StackBlock.HORIZONTAL_FACING,
-                                    QuarterTurns.toDirection(rotation)),
-                    Block.UPDATE_ALL);
-        }
     }
 
     /**
@@ -202,21 +141,26 @@ public class SinglesStackBE extends StackBlockEntity {
     @Override
     public boolean canDepositAt(int index) {
         return super.canDepositAt(index)
-                && SinglesCubeIdx.isGrounded(
-                        index, items, getRotation(), supportSeamBeneath(level, getBlockPos()));
+                && SinglesCubeIdx.isSupported(
+                        index,
+                        local -> !items.getStackInSlot(local).isEmpty(),
+                        getRotation(),
+                        supportSeamBeneath(level, getBlockPos()));
     }
 
     /**
-     * The visual-column occupancy supporting the bottom layer at {@code pos}.
+     * The live seam supporting the bottom layer at {@code pos}; see {@link SinglesCubeIdx#seamOf}.
      *
      * @param level the level holding the column
      * @param pos the position whose block below is examined
-     * @return the below block's top-layer occupancy, or {@code null} when no Singles Stack is below
+     * @return the below block's top-layer occupancy by visual column, or {@code null} when no
+     *     Singles Stack is below
      */
     @Nullable
-    public static boolean[] supportSeamBeneath(Level level, BlockPos pos) {
+    static IntPredicate supportSeamBeneath(Level level, BlockPos pos) {
         if (level.getBlockEntity(pos.below()) instanceof SinglesStackBE below) {
-            return SinglesCubeIdx.topLayerOccupancy(below.items, below.getRotation());
+            return SinglesCubeIdx.seamOf(
+                    local -> !below.items.getStackInSlot(local).isEmpty(), below.getRotation());
         }
         return null;
     }
@@ -376,7 +320,7 @@ public class SinglesStackBE extends StackBlockEntity {
     }
 
     @Override
-    protected void saveStackData(CompoundTag tag, HolderLookup.Provider registries) {
+    protected void saveClientStackData(CompoundTag tag, HolderLookup.Provider registries) {
         // IntArrayTag holds the array it is given, and an integrated server hands its update
         // packets to the client unserialized: both sides must get their own copy, or the client
         // renders the server's in-progress rotations against its own not-yet-updated items.

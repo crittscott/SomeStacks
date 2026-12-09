@@ -37,7 +37,7 @@ loadScripts(document, 'script');</script>
 <li>
 <p>Summary:</p>
 <ul>
-<li>Nested</li>
+<li><a href="#nested-class-summary">Nested</a></li>
 <li>Field</li>
 <li>Constr</li>
 <li><a href="#method-summary">Method</a></li>
@@ -57,7 +57,7 @@ loadScripts(document, 'script');</script>
 <div id="navbar-sub-list">
 <ul class="sub-nav-list">
 <li>Summary:&nbsp;</li>
-<li>Nested&nbsp;|&nbsp;</li>
+<li><a href="#nested-class-summary">Nested</a>&nbsp;|&nbsp;</li>
 <li>Field&nbsp;|&nbsp;</li>
 <li>Constr&nbsp;|&nbsp;</li>
 <li><a href="#method-summary">Method</a></li>
@@ -99,6 +99,24 @@ loadScripts(document, 'script');</script>
 </section>
 <section class="summary">
 <ul class="summary-list">
+<!-- ======== NESTED CLASS SUMMARY ======== -->
+<li>
+<section class="nested-class-summary" id="nested-class-summary">
+<h2>Nested Class Summary</h2>
+<div class="caption"><span>Nested Classes</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Class</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="StackInteractions.UseFirstRouting.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks.server">StackInteractions.UseFirstRouting</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">What a loader whose server right-click event can deny the held item's use-first hook does
+ with a click; see <a href="#routeUseFirstClick(net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult,boolean,boolean)"><code>routeUseFirstClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, boolean, boolean)</code></a>.</div>
+</div>
+</div>
+</section>
+</li>
 <!-- ========== METHOD SUMMARY =========== -->
 <li>
 <section class="method-summary" id="method-summary">
@@ -140,13 +158,15 @@ loadScripts(document, 'script');</script>
  or a modified click on a neighboring block when the selected stack belongs in the adjacent
  position.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#reachesStackGesture(net.minecraft.server.level.ServerPlayer,net.minecraft.world.InteractionHand,net.minecraft.core.BlockPos)" class="member-name-link">reachesStackGesture</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="StackInteractions.UseFirstRouting.html" title="enum class in com.github.crittscott.somestacks.server">StackInteractions.UseFirstRouting</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#routeUseFirstClick(net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult,boolean,boolean)" class="member-name-link">routeUseFirstClick</a><wbr>(net.minecraft.world.entity.player.Player&nbsp;player,
  net.minecraft.world.InteractionHand&nbsp;hand,
- net.minecraft.core.BlockPos&nbsp;pos)</code></div>
+ net.minecraft.world.phys.BlockHitResult&nbsp;hit,
+ boolean&nbsp;blockAllowed,
+ boolean&nbsp;itemAllowed)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Whether a click at <code>pos</code> is a stack gesture, by the rule the client claims it with
- applied to the player's reported gesture state, that the stack block's own use applies.</div>
+<div class="block">Routes a loader-native right-click on a loader whose event can deny the held item's use-first
+ hook.</div>
 </div>
 </div>
 </div>
@@ -240,25 +260,31 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="reachesStackGesture(net.minecraft.server.level.ServerPlayer,net.minecraft.world.InteractionHand,net.minecraft.core.BlockPos)">
-<h3>reachesStackGesture</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">reachesStackGesture</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
+<section class="detail" id="routeUseFirstClick(net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult,boolean,boolean)">
+<h3>routeUseFirstClick</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="StackInteractions.UseFirstRouting.html" title="enum class in com.github.crittscott.somestacks.server">StackInteractions.UseFirstRouting</a></span>&nbsp;<span class="element-name">routeUseFirstClick</span><wbr><span class="parameters">(net.minecraft.world.entity.player.Player&nbsp;player,
  net.minecraft.world.InteractionHand&nbsp;hand,
- net.minecraft.core.BlockPos&nbsp;pos)</span></div>
-<div class="block">Whether a click at <code>pos</code> is a stack gesture, by the rule the client claims it with
- applied to the player's reported gesture state, that the stack block's own use applies. Only
- a nonsneaking click on a stack block qualifies. A sneaking click skips the block's use when
- the player holds anything, so its gestures, the torch rotations, run from <a href="#handleUnroutedClick(net.minecraft.server.level.ServerPlayer,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult,boolean,boolean)"><code>handleUnroutedClick(net.minecraft.server.level.ServerPlayer, net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, boolean, boolean)</code></a>; one that declines leaves the torch its own use. A modified click on
- another block is either applied there or refused, and denying the item would change a click
- the mod does not act on. The destination probe <a href="WorldEdits.html#mayUseAdjacent(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)"><code>WorldEdits.mayUseAdjacent(net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos)</code></a> posts never
- qualifies, since it must report only other listeners' verdicts.</div>
+ net.minecraft.world.phys.BlockHitResult&nbsp;hit,
+ boolean&nbsp;blockAllowed,
+ boolean&nbsp;itemAllowed)</span></div>
+<div class="block">Routes a loader-native right-click on a loader whose event can deny the held item's use-first
+ hook. A client-side firing, whose player is not a <code>ServerPlayer</code>, passes. Sneaking
+ torch rotation and clicks that reach a stack through a neighboring block run here through
+ <a href="#handleUnroutedClick(net.minecraft.server.level.ServerPlayer,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult,boolean,boolean)"><code>handleUnroutedClick(net.minecraft.server.level.ServerPlayer, net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, boolean, boolean)</code></a>. Otherwise, a click on a stack block whose own use applies the
+ gesture the client claims (see <code>reachesStackGesture(net.minecraft.server.level.ServerPlayer, net.minecraft.world.InteractionHand, net.minecraft.core.BlockPos)</code>) keeps block use but has item use
+ denied: the loader still calls the block's use methods, which apply the gesture, but skips
+ the held item's use-first hook, which would otherwise run first and could take the click. The
+ destination probe <a href="WorldEdits.html#mayUseAdjacent(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)"><code>WorldEdits.mayUseAdjacent(net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos)</code></a> posts is left alone, since it must report
+ only other listeners' verdicts.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>player</code> - the clicking player</dd>
+<dd><code>player</code> - the clicking player, on either side</dd>
 <dd><code>hand</code> - the hand the click used</dd>
-<dd><code>pos</code> - the clicked block</dd>
+<dd><code>hit</code> - the clicked block, face, and location</dd>
+<dd><code>blockAllowed</code> - whether earlier listeners allowed using the clicked block</dd>
+<dd><code>itemAllowed</code> - whether earlier listeners allowed using the held item</dd>
 <dt>Returns:</dt>
-<dd>true when the stack block's use will apply a gesture for this click</dd>
+<dd>how the listener answers the click</dd>
 </dl>
 </section>
 </li>

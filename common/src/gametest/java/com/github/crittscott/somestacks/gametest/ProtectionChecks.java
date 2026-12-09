@@ -25,6 +25,7 @@ import com.github.crittscott.somestacks.util.StackMode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -36,7 +37,9 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ObserverBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -217,11 +220,7 @@ public final class ProtectionChecks {
                 BlockPos snow = target.east(layers == 1 ? 3 : 6);
                 level.setBlock(snow.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
                 var snowState =
-                        Blocks.SNOW
-                                .defaultBlockState()
-                                .setValue(
-                                        net.minecraft.world.level.block.SnowLayerBlock.LAYERS,
-                                        layers);
+                        Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, layers);
                 level.setBlock(snow, snowState, Block.UPDATE_ALL);
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT));
                 check(
@@ -531,6 +530,20 @@ public final class ProtectionChecks {
         }
     }
 
+    /** A loader placement refusal whose returned action lifts it. */
+    @FunctionalInterface
+    public interface PlacementVeto {
+        /**
+         * Refuses every placement at {@code pos} through the loader's own placement hook, as a
+         * claim or protection mod does.
+         *
+         * @param level the level the refusal applies in
+         * @param pos the refused position, in world coordinates
+         * @return an action that lifts the refusal
+         */
+        Runnable vetoAt(ServerLevel level, BlockPos pos);
+    }
+
     /** Native removal observation whose returned action unregisters the hook. */
     @FunctionalInterface
     public interface RemovalObserver {
@@ -778,31 +791,37 @@ public final class ProtectionChecks {
     }
 
     /**
-     * To reproduce in-game: face an observer toward a denied placement position. A rejected
-     * placement produces no observer pulse; after permitting the same placement, the observer
-     * pulses.
+     * A loader placement veto leaves no trace of the refused block, and an allowed placement still
+     * publishes to its neighbors. To reproduce in-game: face an observer toward a position a
+     * protection mod denies, and another toward the denied position above a full Storage Stack.
+     * Neither a rejected placement nor a rejected growth pulses its observer, and the Storage Stack
+     * below keeps its contents; after permitting the placement, its observer pulses.
      *
      * @param helper the GameTest helper running this test
      * @param playerFactory makes this loader's fake player holding the given stack in its main hand
-     * @param installVeto registers this loader's placement veto for the test position
-     * @param removeVeto unregisters that veto
+     * @param veto refuses placement at a position through this loader's placement hook
      */
     public static void placementPublicationAnswersToVeto(
             GameTestHelper helper,
             Function<ItemStack, ServerPlayer> playerFactory,
-            Runnable installVeto,
-            Runnable removeVeto) {
+            PlacementVeto veto) {
         ServerLevel level = helper.getLevel();
         BlockPos target = helper.absolutePos(ORIGIN);
         BlockPos observer = target.west();
-        level.setBlock(
-                observer,
-                Blocks.OBSERVER.defaultBlockState().setValue(ObserverBlock.FACING, Direction.EAST),
-                Block.UPDATE_ALL);
+        StorageStackBE run = GameTestScaffold.placeStorage(helper, ORIGIN.east(3));
+        GameTestScaffold.fill(run, Items.STONE);
+        BlockPos grown = run.getBlockPos().above();
+        BlockPos growthObserver = grown.west();
+        BlockState watchingEast =
+                Blocks.OBSERVER.defaultBlockState().setValue(ObserverBlock.FACING, Direction.EAST);
+        level.setBlock(observer, watchingEast, Block.UPDATE_ALL);
+        level.setBlock(growthObserver, watchingEast, Block.UPDATE_ALL);
+        CompoundTag runContents = run.saveWithoutMetadata(level.registryAccess());
         helper.runAfterDelay(
                 6,
                 () -> {
-                    installVeto.run();
+                    Runnable liftPlacement = veto.vetoAt(level, target);
+                    Runnable liftGrowth = veto.vetoAt(level, grown);
                     try {
                         check(
                                 !WorldEdits.placeChecked(
@@ -813,8 +832,18 @@ public final class ProtectionChecks {
                                         Direction.DOWN,
                                         Shapes.block()),
                                 "Vetoed placement succeeded");
+                        check(
+                                !WorldEdits.placeChecked(
+                                        playerFactory.apply(ItemStack.EMPTY),
+                                        level,
+                                        grown,
+                                        CommonRegistry.storageStackBlock().defaultBlockState(),
+                                        Direction.DOWN,
+                                        Shapes.block()),
+                                "Vetoed growth succeeded");
                     } finally {
-                        removeVeto.run();
+                        liftPlacement.run();
+                        liftGrowth.run();
                     }
                     helper.runAfterDelay(
                             3,
@@ -823,6 +852,17 @@ public final class ProtectionChecks {
                                         !level.getBlockState(observer)
                                                 .getValue(ObserverBlock.POWERED),
                                         "Denied placement pulsed its observer");
+                                check(
+                                        !level.getBlockState(growthObserver)
+                                                .getValue(ObserverBlock.POWERED),
+                                        "Denied growth pulsed its neighbor's observer");
+                                check(
+                                        level.getBlockState(grown).isAir(),
+                                        "Denied growth left a block above the run");
+                                checkEquals(
+                                        runContents,
+                                        run.saveWithoutMetadata(level.registryAccess()),
+                                        "Denied growth changed the run below");
                                 check(
                                         WorldEdits.placeChecked(
                                                 playerFactory.apply(ItemStack.EMPTY),
@@ -850,6 +890,85 @@ public final class ProtectionChecks {
                                         });
                             });
                 });
+    }
+
+    /**
+     * A player's placement and growth clicks answer to a protection mod's placement veto: refused,
+     * they place nothing and keep the held items; allowed, both work. To reproduce in-game: inside
+     * a claim that denies you building, select Storage and modifier-click the top of a stone block
+     * holding dirt, then modifier-click a Storage Stack filled with full stacks of stone. No stack
+     * appears, the pile does not grow, and you keep all the dirt. Outside the claim, the first
+     * click places a Storage Stack holding dirt and the second grows the pile by a block.
+     *
+     * @param helper the GameTest helper running this test
+     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
+     * @param veto refuses placement at a position through this loader's placement hook
+     */
+    public static void playerPlacementAndGrowthAnswerToLoaderVeto(
+            GameTestHelper helper,
+            Function<ItemStack, ServerPlayer> playerFactory,
+            PlacementVeto veto) {
+        ServerLevel level = helper.getLevel();
+        BlockPos support = helper.absolutePos(ORIGIN);
+        BlockPos placed = support.above();
+        level.setBlock(support, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+        StorageStackBE pile = GameTestScaffold.placeStorage(helper, ORIGIN.east(3));
+        GameTestScaffold.fill(pile, Items.STONE);
+        BlockPos grown = pile.getBlockPos().above();
+        ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
+        ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
+        try {
+            GameTestScaffold.withPolicy(
+                    Map.of(
+                            ServerConfig.Setting.MAX_PILE_HEIGHT,
+                            2,
+                            ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK,
+                            true),
+                    () -> {
+                        Runnable liftPlacement = veto.vetoAt(level, placed);
+                        Runnable liftGrowth = veto.vetoAt(level, grown);
+                        try {
+                            player.setItemInHand(
+                                    InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT, 2));
+                            InteractionChecks.use(
+                                    player, InteractionChecks.aimDown(player, support, 0.5, 0.5));
+                            check(level.getBlockState(placed).isAir(), "Vetoed placement placed");
+                            checkEquals(
+                                    2,
+                                    player.getMainHandItem().getCount(),
+                                    "Vetoed placement spent the hand");
+                            InteractionChecks.use(
+                                    player,
+                                    InteractionChecks.aimDown(
+                                            player, pile.getBlockPos(), 0.5, 0.5));
+                            check(level.getBlockState(grown).isAir(), "Vetoed growth grew");
+                            checkEquals(
+                                    2,
+                                    player.getMainHandItem().getCount(),
+                                    "Vetoed growth spent the hand");
+                        } finally {
+                            liftPlacement.run();
+                            liftGrowth.run();
+                        }
+                        InteractionChecks.use(
+                                player, InteractionChecks.aimDown(player, support, 0.5, 0.5));
+                        check(
+                                level.getBlockState(placed).is(CommonRegistry.storageStackBlock()),
+                                "Allowed placement was refused");
+                        player.setItemInHand(
+                                InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT, 2));
+                        InteractionChecks.use(
+                                player,
+                                InteractionChecks.aimDown(player, pile.getBlockPos(), 0.5, 0.5));
+                        check(
+                                level.getBlockState(grown).is(CommonRegistry.storageStackBlock()),
+                                "Allowed growth was refused");
+                    });
+        } finally {
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            ServerGestureState.clear(player.getUUID());
+        }
+        helper.succeed();
     }
 
     /**
@@ -1132,41 +1251,52 @@ public final class ProtectionChecks {
     /**
      * Fills a one-block run of {@code type}, checks that four items aimed at its headroom are
      * credited growth while the space above is open, then refused in simulation and commit while
-     * the space lies outside the world border.
+     * the space lies outside the world border. The refusal is checked on the next tick, because a
+     * run keeps its automation growth answer for the tick it lives.
      */
     private static void checkProtectedGrowth(
             GameTestHelper helper,
             Function<BlockEntity, GameTestScaffold.Automation> automation,
             BlockType type,
             int creditedRemainder) {
+        Map<ServerConfig.Setting, Object> policy =
+                Map.of(ServerConfig.Setting.MAX_PILE_HEIGHT, 2, enableSetting(type), true);
+        StackBlockEntity full = fullBlock(helper, type);
+        GameTestScaffold.Automation access = automation.apply(full);
+        ItemStack offered = new ItemStack(GameTestScaffold.sampleItem(type), 4);
+        int headroom = full.getItems().getSlots();
         GameTestScaffold.withPolicy(
-                Map.of(ServerConfig.Setting.MAX_PILE_HEIGHT, 2, enableSetting(type), true),
+                policy,
+                () ->
+                        checkEquals(
+                                creditedRemainder,
+                                access.insert(headroom, offered, true).getCount(),
+                                "A full run with free headroom did not credit growth"));
+        helper.runAfterDelay(
+                1,
                 () -> {
-                    StackBlockEntity full = fullBlock(helper, type);
-                    GameTestScaffold.Automation access = automation.apply(full);
-                    ItemStack offered = new ItemStack(GameTestScaffold.sampleItem(type), 4);
-                    int headroom = full.getItems().getSlots();
-                    checkEquals(
-                            creditedRemainder,
-                            access.insert(headroom, offered, true).getCount(),
-                            "A full run with free headroom did not credit growth");
-                    GameTestScaffold.outsideWorldBorder(
-                            helper,
-                            ORIGIN.above(),
-                            () -> {
-                                checkEquals(
-                                        4,
-                                        access.insert(headroom, offered, true).getCount(),
-                                        "Simulated remainder");
-                                checkEquals(
-                                        4,
-                                        access.insert(headroom, offered, false).getCount(),
-                                        "Committed remainder");
-                            });
+                    GameTestScaffold.withPolicy(
+                            policy,
+                            () ->
+                                    GameTestScaffold.outsideWorldBorder(
+                                            helper,
+                                            ORIGIN.above(),
+                                            () -> {
+                                                checkEquals(
+                                                        4,
+                                                        access.insert(headroom, offered, true)
+                                                                .getCount(),
+                                                        "Simulated remainder");
+                                                checkEquals(
+                                                        4,
+                                                        access.insert(headroom, offered, false)
+                                                                .getCount(),
+                                                        "Committed remainder");
+                                            }));
                     checkEquals(4, offered.getCount(), "Input stack must not be mutated");
                     helper.assertBlockNotPresent(type.getBlock(), ORIGIN.above());
+                    helper.succeed();
                 });
-        helper.succeed();
     }
 
     /**

@@ -35,16 +35,6 @@ public final class InteractionGameTests implements FabricGameTest {
     }
 
     /**
-     * See {@link InteractionChecks#fullMaxHeightDepositExplainsRefusal}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = TEMPLATE)
-    public void fullMaxHeightDepositExplainsRefusal(GameTestHelper helper) {
-        InteractionChecks.fullMaxHeightDepositExplainsRefusal(helper);
-    }
-
-    /**
      * See {@link InteractionChecks#adventurePlacementAndGrowthShareTheBuildCheck}.
      *
      * @param helper the GameTest helper running this test

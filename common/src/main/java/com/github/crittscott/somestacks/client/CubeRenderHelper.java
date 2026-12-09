@@ -77,8 +77,8 @@ public final class CubeRenderHelper {
             ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "block/stack_cube_error");
 
     /**
-     * The id of the client reload listener that calls {@link #onResourceReload()} to drop render
-     * caches tied to the replaced resources.
+     * The id of the client reload listener that calls {@link SomeStacksClient#onResourceReload()}
+     * to drop render caches tied to the replaced resources.
      */
     public static final ResourceLocation RENDER_CACHE_RELOAD_LISTENER_ID =
             ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "render_caches");
@@ -469,7 +469,7 @@ public final class CubeRenderHelper {
         try {
             blockRenderer.renderSingleBlock(
                     blockState, pose, buffers, light, OverlayTexture.NO_OVERLAY);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             // A third-party block model that cannot be baked or drawn on its own. The model path
             // works from the pose it is handed and never pushes, so the stack is where we left it.
             pose.popPose();

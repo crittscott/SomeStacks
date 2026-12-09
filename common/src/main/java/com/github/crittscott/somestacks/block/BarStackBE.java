@@ -4,6 +4,7 @@ import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BarCubeIdx;
+import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.ItemOps;
 import com.github.crittscott.somestacks.util.SlotAccess;
 
@@ -13,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.Containers;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -25,6 +26,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.IntPredicate;
 
 import javax.annotation.Nullable;
 
@@ -57,7 +59,7 @@ public class BarStackBE extends StackBlockEntity {
      * @param state the block's state
      */
     public BarStackBE(BlockPos pos, BlockState state) {
-        super(CommonRegistry.barStackBe(), pos, state, SLOTS);
+        super(CommonRegistry.barStackBe(), pos, state, SLOTS, BlockType.BAR_STACK);
     }
 
     /**
@@ -82,27 +84,16 @@ public class BarStackBE extends StackBlockEntity {
             }
         }
 
+        /** Spawns the packed drops, scattered from each block as a broken container's are. */
         void spawn(ServerLevel level) {
             dropsByPosition.forEach((pos, drops) -> {
                 for (StackKey.Piece piece :
                         StackKey.consolidate(drops, null, ItemStack::getMaxStackSize)) {
-                    ItemEntity entity =
-                            new ItemEntity(
-                                    level,
-                                    pos.getX() + 0.5,
-                                    pos.getY() + 0.5,
-                                    pos.getZ() + 0.5,
-                                    piece.toStack());
-                    entity.setDefaultPickUpDelay();
-                    level.addFreshEntity(entity);
+                    Containers.dropItemStack(
+                            level, pos.getX(), pos.getY(), pos.getZ(), piece.toStack());
                 }
             });
         }
-    }
-
-    @Override
-    public boolean admits(ItemStack stack) {
-        return isValidBarItem(stack);
     }
 
     /**
@@ -140,38 +131,8 @@ public class BarStackBE extends StackBlockEntity {
                     Registries.ITEM,
                     ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "ingots"));
 
-    /**
-     * Accepts nonempty tagged items whose namespaces are not disabled by server policy.
-     *
-     * @param stack the stack to test
-     * @return whether {@code stack} is nonempty, in {@link #INGOTS}, and from an enabled mod
-     */
-    public static boolean isValidBarItem(ItemStack stack) {
-        if (stack.isEmpty()) {
-            return false;
-        }
-        if (ItemOps.isItemFromDisabledMod(stack)) {
-            return false;
-        }
-        return stack.is(INGOTS);
-    }
-
-    /**
-     * The column this block belongs to, or null on the client.
-     *
-     * <p>Resolved once a tick and held, because a machine reading this block's automation view
-     * resolves the column once per slot it walks. See {@link StorageStackBE#pile()} for the full
-     * reasoning.
-     *
-     * @return the column containing this block, or {@code null} on the client
-     */
-    @Nullable
-    public BarColumn column() {
-        return (BarColumn) itemRun();
-    }
-
     @Override
-    protected StackRunItemAccess resolveRun(ServerLevel serverLevel) {
+    protected BarColumn resolveRun(ServerLevel serverLevel) {
         return BarColumn.resolve(serverLevel, getBlockPos());
     }
 
@@ -225,26 +186,24 @@ public class BarStackBE extends StackBlockEntity {
     @Override
     public boolean canDepositAt(int index) {
         return super.canDepositAt(index)
-                && BarCubeIdx.isGrounded(
+                && BarCubeIdx.isSupported(
                         index,
-                        items,
-                        index < BarCubeIdx.LAYER_SIZE
-                                ? supportSeamBeneath(level, getBlockPos())
-                                : null);
+                        local -> !items.getStackInSlot(local).isEmpty(),
+                        supportSeamBeneath(level, getBlockPos()));
     }
 
     /**
-     * Top-layer occupancy of the Bar Stack below {@code pos}, or null when no Bar Stack is beneath
-     * it. A null seam grounds a bottom-layer deposit directly on the world.
+     * The live seam supporting the bottom layer at {@code pos}; see {@link BarCubeIdx#seamOf}. A
+     * null seam grounds a bottom-layer bar directly on the world.
      *
      * @param level the level holding the column
      * @param pos the position whose block below is examined
      * @return the below block's top-layer occupancy, or {@code null} when no Bar Stack is below
      */
     @Nullable
-    public static boolean[] supportSeamBeneath(Level level, BlockPos pos) {
+    static IntPredicate supportSeamBeneath(Level level, BlockPos pos) {
         if (level.getBlockEntity(pos.below()) instanceof BarStackBE below) {
-            return BarCubeIdx.topLayerOccupancy(below.items);
+            return BarCubeIdx.seamOf(local -> !below.items.getStackInSlot(local).isEmpty());
         }
         return null;
     }
@@ -262,12 +221,12 @@ public class BarStackBE extends StackBlockEntity {
     static void cascadeFrom(
             ServerLevel columnLevel,
             BarStackBE start,
-            @Nullable boolean[] seamBelow,
+            @Nullable IntPredicate seamBelow,
             boolean[] topBefore,
             DropBatch drops,
             @Nullable ServerPlayer actor) {
         BarStackBE be = start;
-        boolean[] seam = seamBelow;
+        IntPredicate seam = seamBelow;
         boolean[] before = topBefore;
 
         while (true) {
@@ -304,7 +263,7 @@ public class BarStackBE extends StackBlockEntity {
             }
 
             be = above;
-            seam = after;
+            seam = position -> after[position];
             before = BarCubeIdx.topLayerOccupancy(above.items);
         }
     }
@@ -320,7 +279,7 @@ public class BarStackBE extends StackBlockEntity {
             cascadeFrom(
                     level,
                     above,
-                    BarCubeIdx.emptySeam(),
+                    position -> false,
                     BarCubeIdx.topLayerOccupancy(above.items),
                     drops,
                     actor);
@@ -333,11 +292,11 @@ public class BarStackBE extends StackBlockEntity {
      * the time a layer is reached, the layer it rests on is final, whether that is the layer below
      * it here or the seam. Callers batch; this does not publish.
      */
-    private void dropUnsupported(@Nullable boolean[] seamBelow, DropBatch drops) {
+    private void dropUnsupported(@Nullable IntPredicate seamBelow, DropBatch drops) {
         boolean[] occupancy = BarCubeIdx.occupancyOf(items);
 
         for (int i = 0; i < SLOTS; i++) {
-            if (!occupancy[i] || BarCubeIdx.isGrounded(i, slot -> occupancy[slot], seamBelow)) {
+            if (!occupancy[i] || BarCubeIdx.isSupported(i, slot -> occupancy[slot], seamBelow)) {
                 continue;
             }
 

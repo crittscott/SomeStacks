@@ -6,9 +6,9 @@ import com.github.crittscott.somestacks.block.StackBlock;
 import com.github.crittscott.somestacks.block.StackBlockEntity;
 import com.github.crittscott.somestacks.client.BarStackBER;
 import com.github.crittscott.somestacks.client.ClientRenderCommands;
-import com.github.crittscott.somestacks.client.CubeRenderHelper;
 import com.github.crittscott.somestacks.client.ItemRenderOverrides;
 import com.github.crittscott.somestacks.client.RenderProfile;
+import com.github.crittscott.somestacks.client.SomeStacksClient;
 import com.github.crittscott.somestacks.client.measure.AutoRenderProfiles;
 import com.github.crittscott.somestacks.renderconfig.ItemRenderConfig;
 import com.github.crittscott.somestacks.renderconfig.OverrideJsonCodec;
@@ -52,7 +52,11 @@ import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
-/** Development-client assertions for the loader callback's cancellation result. */
+/**
+ * Development-client assertions behind {@code /ssclienttest}: the loader use-block callback's
+ * results, Bar presentation caching, native client-update ingress, render-profile layers, and the
+ * client-side {@code /ss item} and {@code /ss write} commands.
+ */
 public final class ClientCallbackChecks {
     private ClientCallbackChecks() {}
 
@@ -299,7 +303,7 @@ public final class ClientCallbackChecks {
             @SuppressWarnings("ReferenceEquality")
             boolean reused = first == bars.renderCache();
             GameTestScaffold.check(reused, "Bar presentation rebuilt without changes");
-            CubeRenderHelper.onResourceReload();
+            SomeStacksClient.onResourceReload();
             frame.run();
             // Invalidation must replace the cached presentation object with a new one.
             @SuppressWarnings("ReferenceEquality")
@@ -413,7 +417,7 @@ public final class ClientCallbackChecks {
         ItemRenderConfig pack =
                 new ItemRenderConfig(RenderMode.GUI, 0.8f, new RenderOffset(0.1f, 0.2f, 0.3f));
         ItemRenderOverrides.CONFIG_MAP.put(id, pack);
-        CubeRenderHelper.onResourceReload();
+        SomeStacksClient.onResourceReload();
         GameTestScaffold.checkEquals(
                 profileOf(pack),
                 ItemRenderOverrides.resolve(stone),
@@ -450,14 +454,14 @@ public final class ClientCallbackChecks {
         ItemRenderConfig replacement =
                 new ItemRenderConfig(RenderMode.THREE_D, 0.4f, new RenderOffset(0.0f, 0.1f, 0.0f));
         ItemRenderOverrides.CONFIG_MAP.put(id, replacement);
-        CubeRenderHelper.onResourceReload();
+        SomeStacksClient.onResourceReload();
         GameTestScaffold.checkEquals(
                 profileOf(replacement),
                 ItemRenderOverrides.resolve(stone),
                 "A resource reload left the replaced pack profile resolved");
 
         ItemRenderOverrides.CONFIG_MAP.remove(id);
-        CubeRenderHelper.onResourceReload();
+        SomeStacksClient.onResourceReload();
     }
 
     /**

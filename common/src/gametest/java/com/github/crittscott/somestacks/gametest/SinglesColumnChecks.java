@@ -12,20 +12,27 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.signalA
 
 import com.github.crittscott.somestacks.block.SinglesStackBE;
 import com.github.crittscott.somestacks.server.ServerGestureState;
+import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.SinglesCubeIdx;
 import com.github.crittscott.somestacks.util.StackMode;
 import com.github.crittscott.somestacks.util.ViewRay;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Objects;
 import java.util.function.Function;
 
 /**
@@ -47,7 +54,7 @@ public final class SinglesColumnChecks {
     public static void standaloneBottomIsGroundedAndFloatingCellIsRejected(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         check(
-                SinglesStackBE.isValidSinglesItem(new ItemStack(Items.STICK)),
+                BlockType.SINGLES_STACK.admits(new ItemStack(Items.STICK)),
                 "Stick is not valid for Singles tests");
 
         ItemStack grounded = new ItemStack(Items.STICK, 2);
@@ -167,7 +174,7 @@ public final class SinglesColumnChecks {
         BlockPos pos = singles.getBlockPos();
         Item legacy = firstBarItem();
         check(
-                !SinglesStackBE.isValidSinglesItem(new ItemStack(legacy)),
+                !BlockType.SINGLES_STACK.admits(new ItemStack(legacy)),
                 "Test needs an item a Singles Stack refuses");
         int bottom = SinglesCubeIdx.indexFromColumn(0, 0);
         int second = SinglesCubeIdx.indexFromColumn(0, 1);
@@ -201,7 +208,7 @@ public final class SinglesColumnChecks {
         BlockPos upperPos = upper.getBlockPos();
         Item legacy = firstBarItem();
         check(
-                !SinglesStackBE.isValidSinglesItem(new ItemStack(legacy)),
+                !BlockType.SINGLES_STACK.admits(new ItemStack(legacy)),
                 "Test needs an item a Singles Stack refuses");
         int bottom = SinglesCubeIdx.indexFromColumn(0, 0);
         lower.getItems().insertItem(bottom, new ItemStack(Items.APPLE));
@@ -462,5 +469,67 @@ public final class SinglesColumnChecks {
 
         checkEquals(15, signalAt(helper, ORIGIN), "Signal after the block was lost");
         helper.succeed();
+    }
+
+    /**
+     * Joining two columns refreshes the comparators beside every block of the joined column, even
+     * when the joined fill reads the same as the lower column did alone.
+     *
+     * <p>To reproduce in-game: put one item in a Singles block, leave a gap above it, place an
+     * empty Singles block above the gap with a comparator against it, then fill the gap with
+     * another Singles block. The comparator turns on, reading the joined column's fill.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    public static void comparatorFollowsJoinedColumns(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos topRelative = ORIGIN.above(2);
+        BlockPos comparatorPos = helper.absolutePos(topRelative).east();
+        SinglesStackBE lower = placeSingles(helper, ORIGIN);
+        placeSingles(helper, topRelative);
+        check(
+                level.setBlock(
+                        comparatorPos.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL),
+                "Could not place comparator support");
+        check(
+                level.setBlock(
+                        comparatorPos,
+                        Blocks.COMPARATOR
+                                .defaultBlockState()
+                                .setValue(HorizontalDirectionalBlock.FACING, Direction.WEST),
+                        Block.UPDATE_ALL),
+                "Could not place comparator");
+        lower.getItems().insertItem(0, new ItemStack(Items.STONE, 1));
+
+        helper.runAfterDelay(
+                3,
+                () -> {
+                    checkEquals(1, signalAt(helper, ORIGIN), "Lower column signal");
+                    checkEquals(0, comparatorOutput(level, comparatorPos), "Upper comparator");
+
+                    placeSingles(helper, ORIGIN.above());
+
+                    helper.runAfterDelay(
+                            4,
+                            () -> {
+                                // One item still reads 1 across three blocks, the same value the
+                                // lower column published alone.
+                                checkEquals(1, signalAt(helper, topRelative), "Joined signal");
+                                checkEquals(
+                                        1,
+                                        comparatorOutput(level, comparatorPos),
+                                        "Upper comparator after joining");
+                                helper.succeed();
+                            });
+                });
+    }
+
+    private static int comparatorOutput(Level level, BlockPos comparatorPos) {
+        ComparatorBlockEntity comparator =
+                (ComparatorBlockEntity)
+                        Objects.requireNonNull(
+                                level.getBlockEntity(comparatorPos),
+                                "Comparator block entity was missing");
+        return comparator.getOutputSignal();
     }
 }

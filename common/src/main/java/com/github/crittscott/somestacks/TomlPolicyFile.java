@@ -125,7 +125,7 @@ public final class TomlPolicyFile {
                     decode(new TomlParser().parse(Files.readString(file)), defaults, file));
         } catch (IOException | RuntimeException exception) {
             SomeStacksCommon.LOGGER.warn(
-                    "Could not read server policy {}. Fix it and run /ss reload before editing lists by command, since a command edit rewrites the file",
+                    "Could not read server policy {}; the active policy stays in effect. Fix it and run /ss reload before editing lists by command, since a command edit rewrites the file",
                     file,
                     exception);
             return Optional.empty();

@@ -98,8 +98,9 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public enum </span><span class="element-name type-name-label">BlockType</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Enum.html" title="class or interface in java.lang" class="external-link">Enum</a>&lt;<a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&gt;</span></div>
 <div class="block">The three stack types, as a value that can be looked up in the registry or the server config, and
- what differs between them before a block of the type exists: admission, enablement, the sounds of
- deposits, extractions, and block rotations, and the shape of a new block's first deposit.</div>
+ what differs between them before a block of the type exists: admission, enablement, whether the
+ block rotates, the sounds of deposits, extractions, and block rotations, and the shape of a new
+ block's first deposit.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -149,43 +150,56 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#admits(net.minecraft.world.item.ItemStack)" class="member-name-link">admits</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Whether this type accepts <code>stack</code> as a new deposit, the rule its block entities apply
- as <code>admits</code>.</div>
+<div class="block">Whether this type accepts <code>stack</code> as a new player or automation deposit, the rule its
+ block entities apply as <code>admits</code>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.sounds.SoundEvent</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#depositSound()" class="member-name-link">depositSound</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The sound played when an item is deposited into a block of this type.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.sounds.SoundEvent</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extractSound()" class="member-name-link">extractSound</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#enabledAmong(boolean,boolean,boolean)" class="member-name-link">enabledAmong</a><wbr>(boolean&nbsp;storage,
+ boolean&nbsp;singles,
+ boolean&nbsp;bar)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Picks this type's flag from one per-type set of enablement flags, so the server's policy and
+ the client's copy of it map types to flags the same way.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.sounds.SoundEvent</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extractSound()" class="member-name-link">extractSound</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The sound played when an item is extracted from a block of this type.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.phys.shapes.VoxelShape</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#firstDepositShape(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,com.github.crittscott.somestacks.util.ViewRay)" class="member-name-link">firstDepositShape</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.phys.shapes.VoxelShape</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#firstDepositShape(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,com.github.crittscott.somestacks.util.ViewRay)" class="member-name-link">firstDepositShape</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
  <a href="ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The collision shape a new block of this type in <code>state</code> at <code>pos</code> would have once
  it holds the first deposit along <code>ray</code>, or null when that deposit would find no
  supported cell.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.block.Block</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getBlock()" class="member-name-link">getBlock</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.block.Block</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getBlock()" class="member-name-link">getBlock</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The registered block of this type.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isEnabled()" class="member-name-link">isEnabled</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isEnabled()" class="member-name-link">isEnabled</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Whether the server's published policy enables new blocks of this type, placed or grown.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#of(net.minecraft.world.level.block.Block)" class="member-name-link">of</a><wbr>(net.minecraft.world.level.block.Block&nbsp;block)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#of(net.minecraft.world.level.block.Block)" class="member-name-link">of</a><wbr>(net.minecraft.world.level.block.Block&nbsp;block)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The type whose block this is, or null when it names none of the three.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#rotates()" class="member-name-link">rotates</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether blocks of this type have a layout facing that a player can rotate.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.sounds.SoundEvent</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#rotateSound()" class="member-name-link">rotateSound</a>()</code></div>
@@ -301,8 +315,11 @@ not permitted.)</div>
 <section class="detail" id="admits(net.minecraft.world.item.ItemStack)">
 <h3>admits</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">admits</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
-<div class="block">Whether this type accepts <code>stack</code> as a new deposit, the rule its block entities apply
- as <code>admits</code>.</div>
+<div class="block">Whether this type accepts <code>stack</code> as a new player or automation deposit, the rule its
+ block entities apply as <code>admits</code>. No type takes an empty stack or an item from a
+ namespace the server disables; Bar takes only the reloadable <code>somestacks:ingots</code> item
+ tag and Singles everything else, so widening the tag narrows what Singles accepts. The
+ per-item deny list applies to player deposits only and is not part of this rule.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>stack</code> - the item stack offered for deposit</dd>
@@ -344,8 +361,8 @@ not permitted.)</div>
 <div class="block">The collision shape a new block of this type in <code>state</code> at <code>pos</code> would have once
  it holds the first deposit along <code>ray</code>, or null when that deposit would find no
  supported cell. Changes nothing. A new block starts empty and takes its real shape only with
- its first deposit, so placement tests obstruction against this shape. New blocks are
- unrotated, so Singles cells are traced in their storage frame.</div>
+ its first deposit, so placement tests obstruction against this shape. Singles and Bar answer
+ through their run's rule for a new block (<a href="../block/SinglesColumn.html#firstDepositShape(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.ViewRay)"><code>SinglesColumn.firstDepositShape(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, com.github.crittscott.somestacks.util.ViewRay)</code></a>, <a href="../block/BarColumn.html#firstDepositShape(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.ViewRay)"><code>BarColumn.firstDepositShape(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, com.github.crittscott.somestacks.util.ViewRay)</code></a>).</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>level</code> - the level the block would be placed in</dd>
@@ -377,6 +394,35 @@ not permitted.)</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>true when the server config enables this type's block</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="enabledAmong(boolean,boolean,boolean)">
+<h3>enabledAmong</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">enabledAmong</span><wbr><span class="parameters">(boolean&nbsp;storage,
+ boolean&nbsp;singles,
+ boolean&nbsp;bar)</span></div>
+<div class="block">Picks this type's flag from one per-type set of enablement flags, so the server's policy and
+ the client's copy of it map types to flags the same way.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storage</code> - whether the Storage Stack is enabled</dd>
+<dd><code>singles</code> - whether the Singles Stack is enabled</dd>
+<dd><code>bar</code> - whether the Bar Stack is enabled</dd>
+<dt>Returns:</dt>
+<dd>the flag of this type</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="rotates()">
+<h3>rotates</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">rotates</span>()</div>
+<div class="block">Whether blocks of this type have a layout facing that a player can rotate.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true for Storage and Singles, false for Bar</dd>
 </dl>
 </section>
 </li>

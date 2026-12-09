@@ -1023,9 +1023,10 @@ public final class InteractionChecks {
      * headroom, while one more block of allowed height lets automation grow it. To reproduce
      * in-game: set {@code max_pile_height} to 1, run /ss reload, and fill a one-block Storage,
      * Singles, and Bar Stack. A hopper feeding each adds nothing, a modifier-click on its top adds
-     * no block above, and the action bar says the stack is at its maximum height. With 2 and a full
-     * two-block run of each, the same holds. Raising the limit by one lets the hopper grow each run
-     * by one block.
+     * no block above, and the action bar says the stack is at its maximum height; after one stack
+     * is taken out of the Storage Stack's top block, the same click deposits with no message. With
+     * 2 and a full two-block run of each, the same holds. Raising the limit by one lets the hopper
+     * grow each run by one block.
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access
@@ -1049,13 +1050,13 @@ public final class InteractionChecks {
                     BlockPos base = typeColumn.south(3 * (height - 1));
                     StackBlockEntity bottom = placeType(helper, type, base);
                     GameTestScaffold.fill(bottom, item);
-                    BlockPos top = bottom.getBlockPos();
+                    StackBlockEntity top = bottom;
                     for (int above = 1; above < height; above++) {
-                        StackBlockEntity block = placeType(helper, type, base.above(above));
-                        GameTestScaffold.fill(block, item);
-                        top = block.getBlockPos();
+                        top = placeType(helper, type, base.above(above));
+                        GameTestScaffold.fill(top, item);
                     }
-                    BlockPos topPos = top;
+                    StackBlockEntity topBlock = top;
+                    BlockPos topPos = top.getBlockPos();
                     int pinned = height;
                     String label = type + " at height " + pinned;
                     GameTestScaffold.Automation access = automation.apply(bottom);
@@ -1088,6 +1089,20 @@ public final class InteractionChecks {
                                 check(
                                         level.getBlockState(topPos.above()).isAir(),
                                         label + ": run grew past its maximum");
+                                if (type == BlockType.STORAGE_STACK) {
+                                    ItemStack full = topBlock.getItems().getStackInSlot(0).copy();
+                                    GameTestScaffold.seedSlot(
+                                            topBlock.getItems(), 0, ItemStack.EMPTY);
+                                    use(player, aimDown(player, topPos, cell.x, cell.z));
+                                    check(
+                                            player.getMainHandItem().isEmpty(),
+                                            label + ": run with a free slot refused the deposit");
+                                    checkEquals(
+                                            1,
+                                            messages.size(),
+                                            label + ": accepted deposit sent a refusal message");
+                                    GameTestScaffold.seedSlot(topBlock.getItems(), 0, full);
+                                }
                             });
                     GameTestScaffold.withPolicy(
                             Map.of(
@@ -1126,8 +1141,8 @@ public final class InteractionChecks {
      * of a stone block, deposits and places nothing, keeps the dirt, and the action bar says dirt
      * is disabled; stone still deposits, and a hopper still feeds dirt in. Replace the entry with
      * {@code minecraft} on {@code disable_mods} and reload: the dirt click is refused with a
-     * message naming the mod, the hopper stops, and a plain click still takes stone out. Clear both
-     * lists and reload: the dirt deposits.
+     * message naming the mod, the hopper stops, a hopper below still pulls stone out, and a plain
+     * click still takes stone out. Clear both lists and reload: the dirt deposits.
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access
@@ -1202,6 +1217,10 @@ public final class InteractionChecks {
                                 1,
                                 access.insertStacked(new ItemStack(Items.DIRT)).getCount(),
                                 "Mod denial did not reach automation");
+                        ItemStack pulled = access.extract(STORAGE_CENTER, 1, false);
+                        check(
+                                pulled.is(Items.STONE) && pulled.getCount() == 1,
+                                "Mod denial stopped automation extraction");
 
                         player.setItemInHand(HAND, ItemStack.EMPTY);
                         ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
@@ -1379,51 +1398,6 @@ public final class InteractionChecks {
     }
 
     /**
-     * A deposit into a full Storage pile that cannot grow because it is at the configured height is
-     * refused with a message. To reproduce in-game: set {@code max_pile_height = 1}, run /ss
-     * reload, fill a one-block Storage pile, and modifier-click it with another item. Nothing moves
-     * and the action bar says the stack is at its maximum height. After taking one stack out, the
-     * same click deposits.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void fullMaxHeightDepositExplainsRefusal(GameTestHelper helper) {
-        List<Component> messages = new ArrayList<>();
-        ServerPlayer player = messageRecorder(helper, messages);
-        ServerConfig.Settings original = ServerConfig.settings();
-        StorageStackBE storage = GameTestScaffold.placeStorage(helper, TARGET);
-        player.setItemInHand(HAND, new ItemStack(Items.STONE, 2));
-        ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
-        try {
-            ServerConfig.apply(original.with(ServerConfig.Setting.MAX_PILE_HEIGHT, 1));
-            for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
-                storage.getItems().setStackInSlot(slot, new ItemStack(Items.DIRT, 64));
-            }
-            click(player, storage.getBlockPos(), 0.5, 0.5, 0.5);
-            checkEquals(2, player.getMainHandItem().getCount(), "Full pile took items");
-            check(
-                    !helper.getLevel()
-                            .getBlockState(storage.getBlockPos().above())
-                            .is(CommonRegistry.storageStackBlock()),
-                    "Pile grew past its maximum height");
-            checkEquals(
-                    List.of("somestacks.message.maximum_height"),
-                    translationKeys(messages),
-                    "Maximum-height refusal message");
-
-            storage.getItems().setStackInSlot(0, ItemStack.EMPTY);
-            click(player, storage.getBlockPos(), 0.5, 0.5, 0.5);
-            check(player.getMainHandItem().isEmpty(), "Pile with room refused the deposit");
-            checkEquals(1, messages.size(), "Successful deposit sent a refusal message");
-        } finally {
-            ServerConfig.apply(original);
-            player.setItemInHand(HAND, ItemStack.EMPTY);
-            ServerGestureState.clear(player.getUUID());
-        }
-        helper.succeed();
-    }
-
-    /**
      * In Adventure mode, placing a stack and growing a Storage pile answer to the same build check.
      * To reproduce in-game: in Adventure mode, select Storage and modifier-click the top of a stone
      * block holding plain dirt: nothing is placed. Hold dirt whose {@code can_place_on} names stone
@@ -1512,22 +1486,29 @@ public final class InteractionChecks {
     }
 
     /**
-     * Bar admits only ingots through a gesture deposit. To reproduce in-game: select Bar and
-     * modifier-click the side of an empty Bar Stack holding dirt. Nothing moves and the hand keeps
-     * the dirt; the same click holding an ingot deposits one.
+     * Bar admits only ingots through a gesture deposit, including the first one that would start a
+     * Bar Stack. To reproduce in-game: select Bar and modifier-click the side of an empty Bar Stack
+     * holding dirt, then the top of a stone block. Nothing moves, no Bar Stack appears, and the
+     * hand keeps the dirt; the side click holding an ingot deposits one.
      *
      * @param helper the GameTest helper running this test
      * @param playerFactory makes this loader's fake player holding the given stack in its main hand
      */
     public static void barGestureDepositRefusesNonIngots(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
+        ServerLevel level = helper.getLevel();
         BarStackBE bars = GameTestScaffold.placeBar(helper, TARGET);
+        BlockPos support = helper.absolutePos(TARGET.east(3));
+        level.setBlock(support, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         ServerPlayer player = playerFactory.apply(new ItemStack(Items.DIRT, 2));
         ServerGestureState.set(player, StackMode.BAR_STACK, true);
         try {
             click(player, bars.getBlockPos(), 0.0625, 0.0625, 0.125);
             checkEquals(0, GameTestScaffold.occupied(bars.getItems()), "Bar took a non-ingot");
             checkEquals(2, player.getMainHandItem().getCount(), "Refused deposit spent the hand");
+            use(player, aimDown(player, support, 0.5, 0.5));
+            check(level.getBlockState(support.above()).isAir(), "A non-ingot started a Bar Stack");
+            checkEquals(2, player.getMainHandItem().getCount(), "Refused placement spent the hand");
 
             player.setItemInHand(HAND, new ItemStack(GameTestScaffold.firstBarItem(), 2));
             click(player, bars.getBlockPos(), 0.0625, 0.0625, 0.125);

@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -36,6 +37,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.ToIntFunction;
 
 /**
  * Applies stack gestures carried by the vanilla right-click interaction: one deposit, one
@@ -58,6 +60,19 @@ public final class StackInteractions {
     private static final Map<UUID, Long> lastRotationSoundTick = new HashMap<>();
 
     private StackInteractions() {}
+
+    /**
+     * What a loader whose server right-click event can deny the held item's use-first hook does
+     * with a click; see {@link #routeUseFirstClick}.
+     */
+    public enum UseFirstRouting {
+        /** A gesture claimed the click: cancel it and deny both block and item use. */
+        HANDLED,
+        /** The stack block's own use applies a gesture: deny only the held item's use. */
+        DENY_ITEM_ONLY,
+        /** The click is left to vanilla and other listeners unchanged. */
+        PASS
+    }
 
     /**
      * Interprets a click on an existing stack: permanence toggle, deposit into it or placement
@@ -143,29 +158,44 @@ public final class StackInteractions {
      * because it reached the height limit says so. The callers' gesture classification has checked
      * the hand is not empty.
      */
-    // Every caller passes the position of an existing stack block or of a Singles or Bar Stack.
+    // Every caller passes the position of an existing stack block on the server, where a Storage
+    // Stack's pile resolves.
     @SuppressWarnings("NullAway")
     private static void deposit(ServerPlayer player, BlockPos pos, BlockType type, ViewRay ray) {
         Level level = player.level();
-        boolean creative = player.getAbilities().instabuild;
         ItemStack held = player.getMainHandItem();
-        ItemStack handStack = creative ? held.copy() : held;
-        if (ItemOps.checkDisabledModAndNotify(handStack, player)
-                || ItemOps.checkDisabledItemAndNotify(handStack, player)) {
+        if (ItemOps.checkDisabledModAndNotify(held, player)
+                || ItemOps.checkDisabledItemAndNotify(held, player)) {
             return;
         }
 
         StackBlockEntity stack = (StackBlockEntity) level.getBlockEntity(pos);
-        if (stack.depositFromHand(ray, handStack, player) > 0) {
-            returnToHand(player, creative, handStack);
+        if (depositFromHeld(player, hand -> stack.depositFromHand(ray, hand, player)) > 0) {
             playSound(level, pos, type.depositSound());
             emitBlockChange(player, pos, level.getBlockState(pos));
-        } else if (stack instanceof StorageStackBE storage && type.admits(handStack)) {
-            StoragePile pile = storage.pile();
-            if (pile != null && pile.height() >= ServerConfig.settings().maxPileHeight()) {
-                notifyMaximumHeight(player);
-            }
+        } else if (stack instanceof StorageStackBE storage
+                && type.admits(held)
+                && !storage.pile().isBelowMaximumHeight()) {
+            notifyMaximumHeight(player);
         }
+    }
+
+    /**
+     * Runs {@code deposit} on the main-hand stack, which it shrinks by what it takes. A player
+     * whose items are not consumed deposits from a copy, so the hand stays whole; any other
+     * player's own stack is used and, when the deposit took anything, set back into the hand.
+     *
+     * @return how many items the deposit took
+     */
+    private static int depositFromHeld(ServerPlayer player, ToIntFunction<ItemStack> deposit) {
+        boolean infinite = player.hasInfiniteMaterials();
+        ItemStack held = player.getMainHandItem();
+        ItemStack handStack = infinite ? held.copy() : held;
+        int moved = deposit.applyAsInt(handStack);
+        if (moved > 0 && !infinite) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, handStack);
+        }
+        return moved;
     }
 
     private static void emitBlockChange(ServerPlayer player, BlockPos pos, BlockState state) {
@@ -365,7 +395,7 @@ public final class StackInteractions {
      * @param pos the clicked block
      * @return true when the stack block's use will apply a gesture for this click
      */
-    public static boolean reachesStackGesture(
+    private static boolean reachesStackGesture(
             ServerPlayer player, InteractionHand hand, BlockPos pos) {
         if (WorldEdits.isConsultingAdjacent() || player.isShiftKeyDown()) {
             return false;
@@ -404,13 +434,11 @@ public final class StackInteractions {
     private static void placeAndDeposit(
             ServerPlayer player, BlockType type, BlockPos pos, Direction face, ViewRay ray) {
         ServerLevel level = player.serverLevel();
-        boolean creative = player.getAbilities().instabuild;
         ItemStack held = player.getMainHandItem();
-        ItemStack handStack = creative ? held.copy() : held;
         Direction placedAgainst = face.getOpposite();
         if (!WorldEdits.mayPlace(player, level, pos, placedAgainst)
-                || ItemOps.checkDisabledModAndNotify(handStack, player)
-                || ItemOps.checkDisabledItemAndNotify(handStack, player)) {
+                || ItemOps.checkDisabledModAndNotify(held, player)
+                || ItemOps.checkDisabledItemAndNotify(held, player)) {
             return;
         }
         if (!type.isEnabled()) {
@@ -424,7 +452,7 @@ public final class StackInteractions {
             notifyMaximumHeight(player);
             return;
         }
-        if (!type.admits(handStack)) {
+        if (!type.admits(held)) {
             return;
         }
 
@@ -437,9 +465,9 @@ public final class StackInteractions {
             return;
         }
 
-        ((StackBlockEntity) level.getBlockEntity(pos)).depositFromHand(ray, handStack, player);
+        StackBlockEntity placed = (StackBlockEntity) level.getBlockEntity(pos);
+        depositFromHeld(player, hand -> placed.depositFromHand(ray, hand, player));
         playSound(level, pos, type.depositSound());
-        returnToHand(player, creative, handStack);
         CriteriaTriggers.PLACED_BLOCK.trigger(player, pos, originalHeldStack);
     }
 
@@ -461,26 +489,12 @@ public final class StackInteractions {
         level.playSound(null, pos, sound, SoundSource.BLOCKS, SOUND_VOLUME, 1.0f);
     }
 
-    private static void returnToHand(ServerPlayer player, boolean creative, ItemStack handStack) {
-        if (!creative) {
-            player.setItemInHand(InteractionHand.MAIN_HAND, handStack);
-        }
-    }
-
-    // Runs only after StackGesture.classify accepted the Storage or Singles Stack block at pos.
+    // Runs only after StackGesture.classify accepted a stack block that rotates at pos.
     @SuppressWarnings("NullAway")
     private static void rotateBlock(ServerPlayer player, BlockPos pos, BlockType type) {
-        BlockEntity edited = player.level().getBlockEntity(pos);
-        int rotation;
-        if (type == BlockType.SINGLES_STACK) {
-            SinglesStackBE singles = (SinglesStackBE) edited;
-            rotation = QuarterTurns.next(singles.getRotation());
-            singles.setRotation(rotation);
-        } else {
-            StorageStackBE storage = (StorageStackBE) edited;
-            rotation = QuarterTurns.next(storage.getRotation());
-            storage.setRotation(rotation);
-        }
+        StackBlockEntity edited = (StackBlockEntity) player.level().getBlockEntity(pos);
+        int rotation = QuarterTurns.next(edited.getRotation());
+        edited.setRotation(rotation);
         playRotation(player, pos, type.rotateSound());
         emitBlockChange(player, pos, player.level().getBlockState(pos));
         player.displayClientMessage(
@@ -505,6 +519,41 @@ public final class StackInteractions {
                 Component.translatable(
                         "somestacks.message.item_rotation", QuarterTurns.degrees(rotation)),
                 true);
+    }
+
+    /**
+     * Routes a loader-native right-click on a loader whose event can deny the held item's use-first
+     * hook. A client-side firing, whose player is not a {@link ServerPlayer}, passes. Sneaking
+     * torch rotation and clicks that reach a stack through a neighboring block run here through
+     * {@link #handleUnroutedClick}. Otherwise, a click on a stack block whose own use applies the
+     * gesture the client claims (see {@link #reachesStackGesture}) keeps block use but has item use
+     * denied: the loader still calls the block's use methods, which apply the gesture, but skips
+     * the held item's use-first hook, which would otherwise run first and could take the click. The
+     * destination probe {@link WorldEdits#mayUseAdjacent} posts is left alone, since it must report
+     * only other listeners' verdicts.
+     *
+     * @param player the clicking player, on either side
+     * @param hand the hand the click used
+     * @param hit the clicked block, face, and location
+     * @param blockAllowed whether earlier listeners allowed using the clicked block
+     * @param itemAllowed whether earlier listeners allowed using the held item
+     * @return how the listener answers the click
+     */
+    public static UseFirstRouting routeUseFirstClick(
+            Player player,
+            InteractionHand hand,
+            BlockHitResult hit,
+            boolean blockAllowed,
+            boolean itemAllowed) {
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return UseFirstRouting.PASS;
+        }
+        if (handleUnroutedClick(serverPlayer, hand, hit, blockAllowed, itemAllowed)) {
+            return UseFirstRouting.HANDLED;
+        }
+        return blockAllowed && reachesStackGesture(serverPlayer, hand, hit.getBlockPos())
+                ? UseFirstRouting.DENY_ITEM_ONLY
+                : UseFirstRouting.PASS;
     }
 
     // TOGGLE_PERMANENT admits only a Storage Stack clicked on the server, where its pile resolves.

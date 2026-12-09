@@ -9,13 +9,10 @@ import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 
-import java.nio.file.Path;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import javax.annotation.Nullable;
 
 /**
  * Loader-managed server configuration exposed as one immutable common policy snapshot. The spec is
@@ -24,9 +21,6 @@ import javax.annotation.Nullable;
 public final class ForgeServerConfig implements ServerConfig.Backend {
     /** The one backend, whose {@link #spec} the mod registers as its server config. */
     public static final ForgeServerConfig INSTANCE = new ForgeServerConfig();
-
-    @Nullable private ModConfig loadedConfig;
-    @Nullable private volatile MinecraftServer runningServer;
 
     /**
      * The server config spec, holding every {@link ServerConfig} setting under its section with the
@@ -70,7 +64,6 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
 
     @Override
     public Optional<ServerConfig.Settings> loadFor(MinecraftServer server) {
-        runningServer = server;
         return reload();
     }
 
@@ -78,25 +71,13 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
         // A config event belongs to this backend only when it carries this very spec object.
         @SuppressWarnings("ReferenceEquality")
         boolean ownSpec = config.getSpec() == spec;
-        if (!ownSpec) return;
-        loadedConfig = config;
-        if (ServerConfig.backend() != this) return;
-        MinecraftServer server = runningServer;
-        if (server != null) {
-            server.execute(() -> {
-                // The live server captured here must still be the running one; identity is the
-                // meaning.
-                @SuppressWarnings("ReferenceEquality")
-                boolean stillRunning = runningServer == server;
-                if (stillRunning) SomeStacksServer.reloadPolicy(server);
-            });
-        }
+        if (ownSpec && ServerConfig.backend() == this) SomeStacksServer.onConfigFileChanged();
     }
 
     /**
-     * Mod-bus listener for the loader loading this spec's file. Records the loaded config and,
-     * while a server is running with this backend installed, reapplies the policy and resyncs
-     * clients on the server thread. A load of another spec's file is ignored.
+     * Mod-bus listener for the loader loading this spec's file. While a server is running with this
+     * backend installed, reapplies the policy and resyncs clients on the server thread. A load of
+     * another spec's file is ignored.
      *
      * @param event the loading event, carrying the loaded config
      */
@@ -105,25 +86,14 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
     }
 
     /**
-     * Mod-bus listener for an edit to this spec's file. Records the reloaded config and, while a
-     * server is running with this backend installed, reapplies the policy and resyncs clients on
-     * the server thread. A reload of another spec's file is ignored.
+     * Mod-bus listener for an edit to this spec's file. While a server is running with this backend
+     * installed, reapplies the policy and resyncs clients on the server thread. A reload of another
+     * spec's file is ignored.
      *
      * @param event the reloading event, carrying the reloaded config
      */
     public void onReloading(ModConfigEvent.Reloading event) {
         onConfigChanged(event.getConfig());
-    }
-
-    /**
-     * The file the loader loaded this spec's server config from.
-     *
-     * @return the full path of that file
-     */
-    // Read only after the loader's Loading event recorded this spec's loaded server config file.
-    @SuppressWarnings("NullAway")
-    public Path path() {
-        return loadedConfig.getFullPath();
     }
 
     /**
@@ -146,13 +116,5 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
         }
         spec.save();
         return true;
-    }
-
-    /**
-     * Forgets the running server on server stop, so a later file event does not reload or resync a
-     * stopped server.
-     */
-    public void stop() {
-        runningServer = null;
     }
 }

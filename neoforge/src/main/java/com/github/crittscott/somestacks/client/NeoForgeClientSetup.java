@@ -1,7 +1,6 @@
 package com.github.crittscott.somestacks.client;
 
 import com.github.crittscott.somestacks.NeoForgeRegistry;
-import com.github.crittscott.somestacks.client.measure.AutoRenderProfiles;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.KeyMapping;
@@ -11,8 +10,6 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
-
-import org.lwjgl.glfw.GLFW;
 
 /**
  * NeoForge client setup: the client networking ({@link NeoForgeClientNetworking}) and the mod-bus
@@ -30,7 +27,7 @@ public final class NeoForgeClientSetup {
                     ClientGestures.STACK_MODE_KEY_TRANSLATION_KEY,
                     KeyConflictContext.IN_GAME,
                     InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_V,
+                    ClientGestures.STACK_MODE_DEFAULT_KEY,
                     ClientGestures.KEY_CATEGORY_TRANSLATION_KEY);
 
     private NeoForgeClientSetup() {}
@@ -64,10 +61,6 @@ public final class NeoForgeClientSetup {
         evt.registerReloadListener(new ItemRenderOverrides());
         evt.registerReloadListener(new BarTextureStore());
         evt.registerReloadListener(
-                (ResourceManagerReloadListener)
-                        manager -> {
-                            AutoRenderProfiles.onResourceReload();
-                            CubeRenderHelper.onResourceReload();
-                        });
+                (ResourceManagerReloadListener) manager -> SomeStacksClient.onResourceReload());
     }
 }

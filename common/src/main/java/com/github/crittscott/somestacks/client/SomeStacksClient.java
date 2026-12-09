@@ -21,6 +21,15 @@ public final class SomeStacksClient {
         AutoRenderProfiles.saveCache();
     }
 
+    /**
+     * Drops every render cache built from baked models after a client resource reload: resource
+     * pack profiles first, then the prepared stack models that read them.
+     */
+    public static void onResourceReload() {
+        AutoRenderProfiles.onResourceReload();
+        CubeRenderHelper.onResourceReload();
+    }
+
     /** Saves the measured render profile cache as the client shuts down. */
     public static void onStopping() {
         AutoRenderProfiles.saveCache();

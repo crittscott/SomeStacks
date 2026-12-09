@@ -174,7 +174,9 @@ public final class PolicyParityChecks {
             checkEquals(applied, ServerConfig.settings(), "Unreadable reload changed the policy");
             check(ServerConfig.isModDisabled("examplemod"), "Unreadable reload lost a denial");
 
-            ServerConfig.loadFor(server);
+            check(
+                    !ServerConfig.loadFor(server),
+                    "Start-up load of an unreadable policy file reported success");
             checkEquals(
                     ServerConfig.defaults(),
                     ServerConfig.settings(),

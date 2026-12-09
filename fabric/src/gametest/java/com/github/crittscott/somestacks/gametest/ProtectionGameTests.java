@@ -8,7 +8,12 @@ import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.server.EditAuthority;
 import com.github.crittscott.somestacks.server.WorldEdits;
+import com.mojang.authlib.GameProfile;
 
+import eu.pb4.common.protection.api.CommonProtection;
+import eu.pb4.common.protection.api.ProtectionProvider;
+
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -17,6 +22,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -25,6 +31,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.Shapes;
 
 import java.util.Map;
 import java.util.Set;
@@ -39,6 +47,9 @@ import javax.annotation.Nullable;
 /**
  * The rules that keep a gesture from writing where it should not: build height, entity obstruction,
  * destination consultation, actor-preserving cleanup, and growth checks in simulation and commit.
+ *
+ * <p>This holder registers the test's Common Protection API provider, which answers placement and
+ * interaction queries through {@link #consult}.
  */
 public final class ProtectionGameTests implements FabricGameTest {
     /**
@@ -68,20 +79,59 @@ public final class ProtectionGameTests implements FabricGameTest {
             }
             return true;
         });
+        CommonProtection.register(
+                ResourceLocation.fromNamespaceAndPath("somestacks", "test_protection"),
+                new ProtectionProvider() {
+                    @Override
+                    public boolean isProtected(Level level, BlockPos pos) {
+                        return false;
+                    }
+
+                    @Override
+                    public boolean isAreaProtected(Level level, AABB area) {
+                        return false;
+                    }
+
+                    @Override
+                    public boolean canPlaceBlock(
+                            Level level,
+                            BlockPos pos,
+                            GameProfile profile,
+                            @Nullable Player player) {
+                        return consult(level, pos, player);
+                    }
+
+                    @Override
+                    public boolean canInteractBlock(
+                            Level level,
+                            BlockPos pos,
+                            GameProfile profile,
+                            @Nullable Player player) {
+                        return consult(level, pos, player);
+                    }
+
+                    @Override
+                    public boolean canBreakBlock(
+                            Level level,
+                            BlockPos pos,
+                            GameProfile profile,
+                            @Nullable Player player) {
+                        return true;
+                    }
+                });
     }
 
     /**
      * Creates the test holder; Fabric Loader instantiates it as a {@code fabric-gametest}
-     * entrypoint, and {@link ProtectionApiGameTests} creates instances to run the methods it
-     * delegates here.
+     * entrypoint.
      */
     public ProtectionGameTests() {}
 
     /**
-     * Answers a placement or interaction query from the Common Protection API provider that {@link
-     * ProtectionApiGameTests} registers. With no probe at the position the query is allowed;
-     * otherwise this records on the probe that it ran, whether the position was air, and the player
-     * asked about, and allows only when the probe's result is {@code PASS}.
+     * Answers a placement or interaction query from the Common Protection API provider this holder
+     * registers. With no probe at the position the query is allowed; otherwise this records on the
+     * probe that it ran, whether the position was air, and the player asked about, and allows only
+     * when the probe's result is {@code PASS}.
      *
      * @param level the level being queried
      * @param pos the position being queried
@@ -104,6 +154,7 @@ public final class ProtectionGameTests implements FabricGameTest {
      *
      * @param helper the GameTest helper running this test
      */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void automationGrowthConsultsProtectionWithoutSyntheticClick(GameTestHelper helper) {
         StorageStackBE base = GameTestScaffold.placeStorage(helper, ORIGIN);
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
@@ -191,8 +242,9 @@ public final class ProtectionGameTests implements FabricGameTest {
     }
 
     /**
-     * No in-game reproduction applies: this verifies that Fabric backs the shared SomeStacks
-     * automation identity with its version-specific synthetic player.
+     * No in-game form: this guards that Fabric backs the shared SomeStacks automation identity with
+     * Fabric API's fake player, which protection mods recognize as a machine and whose connection
+     * discards the packets vanilla code sends it.
      *
      * @param helper the GameTest helper running this test
      */
@@ -204,6 +256,9 @@ public final class ProtectionGameTests implements FabricGameTest {
                         .equals(EditAuthority.AUTOMATION_PROFILE),
                 "Fabric automation actor did not use the shared Some Stacks identity");
         ServerPlayer actor = WorldEdits.automationActor(helper.getLevel());
+        check(
+                actor instanceof FakePlayer,
+                "Fabric automation actor is not Fabric API's FakePlayer");
         check(actor.connection != null, "Automation actor lacks a packet listener");
         actor.connection.send(
                 new ClientboundBlockUpdatePacket(helper.getLevel(), helper.absolutePos(ORIGIN)));
@@ -216,6 +271,7 @@ public final class ProtectionGameTests implements FabricGameTest {
      *
      * @param helper the GameTest helper running this test
      */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void destinationConsultationRunsBeforePlacement(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer player = FabricGameTestSupport.player(level);
@@ -237,7 +293,7 @@ public final class ProtectionGameTests implements FabricGameTest {
                             target,
                             Blocks.STONE.defaultBlockState(),
                             Direction.DOWN,
-                            net.minecraft.world.phys.shapes.Shapes.block()),
+                            Shapes.block()),
                     "A handled destination consultation permitted placement");
         } finally {
             PLACEMENT_PROBES.remove(key);
@@ -285,39 +341,6 @@ public final class ProtectionGameTests implements FabricGameTest {
     public void settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(GameTestHelper helper) {
         ProtectionChecks.settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(
                 helper, ProtectionGameTests::observeRemoval);
-    }
-
-    /**
-     * A Common Protection API denial vetoes an adjacent-stack consultation. To reproduce in-game:
-     * deny item use at a claimed destination, then hold the modifier and right-click the
-     * neighboring block toward it. No item is deposited and no stack is placed in the denied
-     * position.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public void adjacentConsultationHonorsProtectionQuery(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        ServerPlayer player = FabricGameTestSupport.player(level);
-        BlockPos target = helper.absolutePos(ORIGIN);
-        TestTarget key = new TestTarget(level, target);
-        PlacementProbe probe =
-                new PlacementProbe(
-                        InteractionResult.FAIL,
-                        new AtomicBoolean(),
-                        new AtomicBoolean(),
-                        new AtomicReference<>(),
-                        new AtomicBoolean());
-        PLACEMENT_PROBES.put(key, probe);
-        try {
-            check(
-                    !WorldEdits.mayUseAdjacent(player, target),
-                    "Protection query did not veto the adjacent stack consultation");
-        } finally {
-            PLACEMENT_PROBES.remove(key);
-        }
-        check(probe.invoked().get(), "Fabric did not consult the adjacent destination");
-        check(!probe.syntheticClick().get(), "Adjacent query fabricated a block-use callback");
-        helper.succeed();
     }
 
     /**
@@ -410,6 +433,7 @@ public final class ProtectionGameTests implements FabricGameTest {
         try {
             ProtectionChecks.checkAdjacentAndDirectDeposits(
                     helper, FabricGameTestSupport.playerFactory(helper), false);
+            check(probe.invoked().get(), "Fabric did not consult the neighbor deposit destination");
             check(!WorldEdits.isConsultingAdjacent(), "Destination consultation guard leaked");
             check(
                     !probe.syntheticClick().get(),
@@ -485,6 +509,67 @@ public final class ProtectionGameTests implements FabricGameTest {
                 helper,
                 FabricGameTestSupport.playerFactory(helper),
                 ProtectionGameTests::observeRemoval);
+    }
+
+    /**
+     * To reproduce in-game outside any claim: place a stack against an ordinary block, then
+     * modifier-click through empty grounded cells at their support. Both placement and neighboring
+     * deposits work when no protection provider objects.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void placementAndAdjacentDepositsWorkWithoutClaims(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(ORIGIN);
+        ServerPlayer player = FabricGameTestSupport.player(helper.getLevel());
+        check(
+                WorldEdits.mayPlace(player, helper.getLevel(), pos, Direction.DOWN),
+                "Unprotected placement was denied");
+        check(WorldEdits.mayUseAdjacent(player, pos), "Unprotected neighboring deposit was denied");
+        check(
+                WorldEdits.placeChecked(
+                        player,
+                        helper.getLevel(),
+                        pos,
+                        Blocks.STONE.defaultBlockState(),
+                        Direction.DOWN,
+                        Shapes.block()),
+                "Unprotected placement failed");
+        helper.assertBlockPresent(Blocks.STONE, ORIGIN);
+        helper.getLevel().removeBlock(pos, false);
+        ProtectionChecks.checkAdjacentAndDirectDeposits(
+                helper, FabricGameTestSupport.playerFactory(helper), true);
+        helper.succeed();
+    }
+
+    /**
+     * See {@link ProtectionChecks#playerPlacementAndGrowthAnswerToLoaderVeto}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void playerPlacementAndGrowthAnswerToLoaderVeto(GameTestHelper helper) {
+        ProtectionChecks.playerPlacementAndGrowthAnswerToLoaderVeto(
+                helper,
+                FabricGameTestSupport.playerFactory(helper),
+                ProtectionGameTests::vetoPlacement);
+    }
+
+    /**
+     * Refuses Common Protection API placement queries at {@code pos} through this holder's
+     * provider, as a claim mod does.
+     */
+    private static Runnable vetoPlacement(ServerLevel level, BlockPos pos) {
+        TestTarget key = new TestTarget(level, pos);
+        PLACEMENT_PROBES.put(
+                key,
+                new PlacementProbe(
+                        InteractionResult.FAIL,
+                        new AtomicBoolean(),
+                        new AtomicBoolean(),
+                        new AtomicReference<>(),
+                        new AtomicBoolean()));
+        return () -> PLACEMENT_PROBES.remove(key);
     }
 
     /**
@@ -602,6 +687,7 @@ public final class ProtectionGameTests implements FabricGameTest {
      *
      * @param helper the GameTest helper running this test
      */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
     public void allowedAdjacentDepositUsesProtectionQuery(GameTestHelper helper) {
         TestTarget key = new TestTarget(helper.getLevel(), helper.absolutePos(ORIGIN));
         PlacementProbe probe =

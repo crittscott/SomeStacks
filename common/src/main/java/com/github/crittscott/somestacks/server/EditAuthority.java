@@ -85,12 +85,9 @@ public interface EditAuthority {
      *
      * @param player the clicking player
      * @param pos the destination stack's position
-     * @return true when the loader's protection lets the player use the destination; false by
-     *     default
+     * @return true when the loader's protection lets the player use the destination
      */
-    default boolean mayUseAdjacent(ServerPlayer player, BlockPos pos) {
-        return false;
-    }
+    boolean mayUseAdjacent(ServerPlayer player, BlockPos pos);
 
     /**
      * The actor automation-driven growth and removal are attributed to.

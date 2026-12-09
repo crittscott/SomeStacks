@@ -22,10 +22,10 @@ public final class RenderGalleryGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 100)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE, timeoutTicks = 100)
     public static void queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(
             GameTestHelper helper) {
-        ServerPlayer player = GameTestSupport.fakePlayer(helper.getLevel());
+        ServerPlayer player = NeoForgeGameTestSupport.fakePlayer(helper.getLevel());
         RenderGalleryChecks.queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(helper, player);
     }
 
@@ -34,9 +34,9 @@ public final class RenderGalleryGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(batch = "somestacks_gallery_budget", template = GameTestSupport.TEMPLATE)
+    @GameTest(batch = "somestacks_gallery_budget", template = NeoForgeGameTestSupport.TEMPLATE)
     public static void queuedStorageGallerySpreadsWorkAcrossTicks(GameTestHelper helper) {
-        ServerPlayer player = GameTestSupport.fakePlayer(helper.getLevel());
+        ServerPlayer player = NeoForgeGameTestSupport.fakePlayer(helper.getLevel());
         RenderGalleryChecks.queuedStorageGallerySpreadsWorkAcrossTicks(helper, player);
     }
 
@@ -45,9 +45,9 @@ public final class RenderGalleryGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void queuedBarGalleryBuildsRowsAndFillsBars(GameTestHelper helper) {
-        ServerPlayer player = GameTestSupport.fakePlayer(helper.getLevel());
+        ServerPlayer player = NeoForgeGameTestSupport.fakePlayer(helper.getLevel());
         RenderGalleryChecks.queuedBarGalleryBuildsRowsAndFillsBars(helper, player);
     }
 
@@ -56,7 +56,7 @@ public final class RenderGalleryGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void namespaceSelectionIgnoresCaseAndReportsSkips(GameTestHelper helper) {
         RenderGalleryChecks.namespaceSelectionIgnoresCaseAndReportsSkips(helper);
     }

@@ -157,7 +157,7 @@ Storage and Singles show items in four modes: `2d` (flat art), `3d` (the FIXED r
 
 Resolution order is local override, resource-pack data, then automatic measurement. A server can distribute profiles through its server resource pack; local overrides keep priority. Measured results cache at `config/somestacks/measured_cache.json` and are invalidated by pack, mod-version, or reload changes.
 
-`/ss item` changes the client's in-memory layer; `/ss write changed` saves it to `config/somestacks/item_overrides.json` and refuses while the file is unreadable. Namespace forms write complete files to `config/somestacks/generated_overrides/`, which is output only. Servers cannot invoke these commands or request client writes.
+`/ss item` changes the client's in-memory layer; `/ss write changed` saves it to `config/somestacks/item_overrides.json` and refuses while the file is unreadable. Namespace forms write complete files to `config/somestacks/generated_overrides/`, which is output only. Servers cannot invoke these or request client writes.
 
 For Bar appearance, resource packs map item ids to textures and tints under `assets/<namespace>/textures/bars/*.json`, with missing tints derived from the item's sprite and color. Bar mappings are not synchronized, so players with different packs may see different bars.
 
@@ -169,13 +169,13 @@ For Bar appearance, resource packs map item ids to textures and tints under `ass
 
 ## Protection and validation
 
-Gestures honor vanilla block-use, loader results, build limits, obstruction, border, and spawn. For neighbor deposits, Forge/NeoForge consult destination interaction protection; Fabric consults the bundled Common Protection API for neighbor deposits, placement, growth, and removal. Fabric and NeoForge also check FTB Chunks placement. Adventure players cannot rotate, toggle permanence, or remove empty blocks. Automation uses `[SomeStacks]`; player cleanup retains the player, mixed Storage cleanup uses automation. All loaders fire native break hooks. Surviving edits emit sculk-detectable change; removing the final Single/Bar emits only destruction there.
+Gestures honor vanilla block-use, loader results, build limits, obstruction, border, and spawn. For neighbor deposits, Forge/NeoForge consult destination interaction protection; Fabric consults the bundled Common Protection API for neighbor deposits, placement, growth, and removal. Fabric and NeoForge also check FTB Chunks placement, and Fabric also neighbor deposits. Adventure players cannot rotate, toggle permanence, or remove empty blocks. Automation uses `[SomeStacks]`; player cleanup retains the player, mixed Storage cleanup uses automation. All loaders fire native break hooks. Surviving edits emit change; removing the final Single/Bar emits only destruction.
 
-Gestures use vanilla block-use hits. The server checks hand, spectator/protection, item, target, support, enablement, height, and obstruction, and picks cells on the ray.
+The server checks hand, spectator/protection, item, target, support, enablement, height, and obstruction, and picks cells on the vanilla hit's ray.
 
 ## Saved worlds
 
-A 1.20.1 world, or one saved by the released 1.21.1 mod, migrates its items and rotations once each block's chunk is attached. Unreadable items stay saved, block automatic cleanup, and return to a free slot once readable. Saved Storage stacks above 64 split into free slots or stay saved. Warnings name dimension and position; retries warn once per location per session. World JSON policy migrates to TOML, keeping the original as `.migrated`; server start logs unread custom `compatibility.ingots` entries for moving into `somestacks:ingots`.
+A 1.20.1 world, or one saved by the released 1.21.1 mod, migrates its items and rotations once each block's chunk is attached. Unreadable items stay saved, block automatic cleanup, and return to a free slot once readable. Saved Storage stacks above 64 split into free slots or stay saved. Warnings name dimension and position, once per location per session. World JSON policy migrates to TOML, keeping the original as `.migrated`; server start logs unread custom `compatibility.ingots` entries for moving into `somestacks:ingots`.
 
-Mod lists: 256 namespaces, 256 characters each; excess preserves policy. Reload reports online players and succeeds with none. Help uses translated usages.
+Mod lists: 256 namespaces of 256 characters; excess preserves policy. Reload reports online players and succeeds with none. Help uses translated usages.
 

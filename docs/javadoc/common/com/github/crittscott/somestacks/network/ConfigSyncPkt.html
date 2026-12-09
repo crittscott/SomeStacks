@@ -95,9 +95,8 @@ loadScripts(document, 'script');</script>
 <dd><code><span id="param-enableStorage">enableStorage</span></code> - whether the server lets players create storage stacks</dd>
 <dd><code><span id="param-enableSingles">enableSingles</span></code> - whether the server lets players create singles stacks</dd>
 <dd><code><span id="param-enableBar">enableBar</span></code> - whether the server lets players create bar stacks</dd>
-<dd><code><span id="param-genMods">genMods</span></code> - the server's render-gallery mod ids: distinct, valid namespaces, at most <a href="#MAX_NAMESPACES"><code>MAX_NAMESPACES</code></a></dd>
-<dd><code><span id="param-disabledMods">disabledMods</span></code> - the mod ids whose items stacks refuse: distinct, valid namespaces, at most
-     <a href="#MAX_NAMESPACES"><code>MAX_NAMESPACES</code></a></dd>
+<dd><code><span id="param-genMods">genMods</span></code> - the server's render-gallery mod ids: distinct, valid namespaces</dd>
+<dd><code><span id="param-disabledMods">disabledMods</span></code> - the mod ids whose items stacks refuse: distinct, valid namespaces</dd>
 </dl>
 <dl class="notes">
 <dt>All Implemented Interfaces:</dt>
@@ -107,7 +106,9 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public record </span><span class="element-name type-name-label">ConfigSyncPkt</span>(boolean&nbsp;enableStorage, boolean&nbsp;enableSingles, boolean&nbsp;enableBar, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;disabledMods)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a>
 implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</span></div>
-<div class="block">Complete client policy snapshot, sent by every loader as one bounded play payload.</div>
+<div class="block">Complete client policy snapshot, sent by every loader as one bounded play payload. Its namespace
+ lists carry the limits <a href="../ServerConfig.html" title="class in com.github.crittscott.somestacks"><code>ServerConfig</code></a> enforces on the policy itself: at most <a href="../ServerConfig.html#MAX_NAMESPACE_ENTRIES"><code>ServerConfig.MAX_NAMESPACE_ENTRIES</code></a> entries of up to <a href="../ServerConfig.html#MAX_NAMESPACE_LENGTH"><code>ServerConfig.MAX_NAMESPACE_LENGTH</code></a>
+ characters each, so both ASCII lists together encode to at most about 130 KiB.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -129,16 +130,6 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static final int</code></div>
-<div class="col-second even-row-color"><code><a href="#MAX_NAMESPACE_LENGTH" class="member-name-link">MAX_NAMESPACE_LENGTH</a></code></div>
-<div class="col-last even-row-color">
-<div class="block">Longest namespace either list may carry, in characters.</div>
-</div>
-<div class="col-first odd-row-color"><code>static final int</code></div>
-<div class="col-second odd-row-color"><code><a href="#MAX_NAMESPACES" class="member-name-link">MAX_NAMESPACES</a></code></div>
-<div class="col-last odd-row-color">
-<div class="block">ASCII namespaces: both lists together encode to at most about 130 KiB.</div>
-</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.network.codec.StreamCodec<wbr>&lt;net.minecraft.network.RegistryFriendlyByteBuf,<wbr><a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#STREAM_CODEC" class="member-name-link">STREAM_CODEC</a></code></div>
 <div class="col-last even-row-color">
@@ -211,7 +202,7 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fromSettings(com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">fromSettings</a><wbr>(<a href="../ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;settings)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Normalizes the published policy into the client snapshot.</div>
+<div class="block">The client snapshot of the applied server policy, whose namespace lists <a href="../ServerConfig.html#apply(com.github.crittscott.somestacks.ServerConfig.Settings)"><code>ServerConfig.apply(com.github.crittscott.somestacks.ServerConfig.Settings)</code></a> has already normalized, deduplicated, and bounded.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#genMods()" class="member-name-link">genMods</a>()</code></div>
@@ -248,36 +239,6 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <section class="field-details" id="field-detail">
 <h2>Field Details</h2>
 <ul class="member-list">
-<li>
-<section class="detail" id="MAX_NAMESPACES">
-<h3>MAX_NAMESPACES</h3>
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MAX_NAMESPACES</span></div>
-<div class="block">ASCII namespaces: both lists together encode to at most about 130 KiB.</div>
-<dl class="notes">
-<dt>See Also:</dt>
-<dd>
-<ul class="tag-list">
-<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.network.ConfigSyncPkt.MAX_NAMESPACES">Constant Field Values</a></li>
-</ul>
-</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="MAX_NAMESPACE_LENGTH">
-<h3>MAX_NAMESPACE_LENGTH</h3>
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MAX_NAMESPACE_LENGTH</span></div>
-<div class="block">Longest namespace either list may carry, in characters.</div>
-<dl class="notes">
-<dt>See Also:</dt>
-<dd>
-<ul class="tag-list">
-<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.network.ConfigSyncPkt.MAX_NAMESPACE_LENGTH">Constant Field Values</a></li>
-</ul>
-</dd>
-</dl>
-</section>
-</li>
 <li>
 <section class="detail" id="TYPE">
 <h3>TYPE</h3>
@@ -318,8 +279,8 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <dd><code>genMods</code> - the server's render-gallery mod ids</dd>
 <dd><code>disabledMods</code> - the mod ids whose items stacks refuse</dd>
 <dt>Throws:</dt>
-<dd><code>io.netty.handler.codec.DecoderException</code> - when a list holds more than <a href="#MAX_NAMESPACES"><code>MAX_NAMESPACES</code></a> entries, or an
-     empty, overlong, invalid, or duplicate namespace</dd>
+<dd><code>io.netty.handler.codec.DecoderException</code> - when a list holds more than <a href="../ServerConfig.html#MAX_NAMESPACE_ENTRIES"><code>ServerConfig.MAX_NAMESPACE_ENTRIES</code></a> entries, or an empty, overlong, invalid, or duplicate
+     namespace</dd>
 </dl>
 </section>
 </li>
@@ -335,13 +296,12 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <section class="detail" id="fromSettings(com.github.crittscott.somestacks.ServerConfig.Settings)">
 <h3>fromSettings</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a></span>&nbsp;<span class="element-name">fromSettings</span><wbr><span class="parameters">(<a href="../ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;settings)</span></div>
-<div class="block">Normalizes the published policy into the client snapshot.</div>
+<div class="block">The client snapshot of the applied server policy, whose namespace lists <a href="../ServerConfig.html#apply(com.github.crittscott.somestacks.ServerConfig.Settings)"><code>ServerConfig.apply(com.github.crittscott.somestacks.ServerConfig.Settings)</code></a> has already normalized, deduplicated, and bounded.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>settings</code> - the server policy to publish</dd>
+<dd><code>settings</code> - the applied server policy to publish</dd>
 <dt>Returns:</dt>
-<dd>the snapshot, with both mod lists trimmed, lowercased, and deduplicated; invalid
-     entries are dropped with a warning and entries past <a href="#MAX_NAMESPACES"><code>MAX_NAMESPACES</code></a> are omitted</dd>
+<dd>the snapshot carrying the policy's enablement flags and both mod lists unchanged</dd>
 </dl>
 </section>
 </li>

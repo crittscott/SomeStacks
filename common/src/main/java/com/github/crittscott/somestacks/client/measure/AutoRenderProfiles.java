@@ -12,6 +12,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -232,7 +233,8 @@ public final class AutoRenderProfiles {
                     CACHE.size(),
                     cacheFile,
                     skipped);
-        } catch (Exception e) {
+        } catch (IOException | RuntimeException e) {
+            // An unreadable file, malformed JSON, or a field of the wrong JSON type.
             SomeStacksCommon.LOGGER.warn("Failed to read {}", cacheFile, e);
         }
     }
@@ -242,14 +244,10 @@ public final class AutoRenderProfiles {
     }
 
     static boolean isCurrentCacheFormat(@Nullable JsonObject root) {
-        if (root == null || !root.has(FIELD_FORMAT)) {
-            return false;
-        }
-        try {
-            return root.get(FIELD_FORMAT).getAsInt() == CACHE_FORMAT_VERSION;
-        } catch (RuntimeException e) {
-            return false;
-        }
+        return root != null
+                && root.get(FIELD_FORMAT) instanceof JsonPrimitive format
+                && format.isNumber()
+                && format.getAsInt() == CACHE_FORMAT_VERSION;
     }
 
     /** The enabled resource packs in application order, which determines the baked models. */

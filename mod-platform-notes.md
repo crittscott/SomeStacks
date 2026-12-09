@@ -26,6 +26,8 @@ Additional evidence recorded in this checkout. Each evidence mark retains its or
 
 ## Forge
 
+- Forge 52 `SimpleChannel.send(msg, PacketDistributor.PLAYER.with(player))` writes through `player.connection.getConnection().send(packet)`, vanilla `Connection.send`, not the listener's `send`; there is no remote-channel check on that path. A test connection must record at `Connection.send` to see Forge sends. [verified from Forge 52.1.2 source, with owner permission]
+
 - 1.20.1: `LivingDropsEvent` fires after the loot gate in `dropAllDeathLoot`, whatever `doMobLoot` says, because it also carries equipment drops. A listener must check the game rule itself. [tested]
 - 1.20.1: `LivingDamageEvent` fires from both `actuallyHurt` implementations. `LivingHealEvent` fires before the heal. [tested]
 - 1.20.1: `ForgeEventFactory.onLivingConvert` is patched into the hand-built lightning conversions, so `LivingConversionEvent` covers them. [tested]
@@ -43,6 +45,7 @@ Additional evidence recorded in this checkout. Each evidence mark retains its or
 
 ## NeoForge
 
+- 1.21.1 (NeoForge 21.1): a config registered as `ModConfig.Type.SERVER` without a file name is written to `<game>/config/<modid>-server.toml` (`FMLPaths.CONFIGDIR`), not `<world>/serverconfig/`, where Forge 52 writes it. [observed: GameTest run directories of this checkout, 2026-12-08]
 - 1.21.1: `PacketDistributor.sendToAllPlayers(payload)` builds one clientbound packet and broadcasts it to the current server's players. [recalled; the call compiled in this project's 1.21.3 waypoint]
 - 1.21.1 Forge and NeoForge: a listener without `receiveCanceled = true` is skipped once an earlier listener cancels the event; `addListener(priority, receiveCanceled, eventClass, consumer)` and `unregister(consumer)` add and remove a temporary listener. A canceled client `RightClickBlock` still lets vanilla send the block-use packet. [recalled]
 
@@ -62,3 +65,10 @@ Additional evidence recorded in this checkout. Each evidence mark retains its or
 
 - Maven `VersionRange` reads a bare version as a soft recommendation that matches everything, so it is not a drop-in reader for data where a bare version means an exact one. [recalled]
 - Twilight Forest's `AbstractTrophyBlock.use` always consumes the click, so an item's `useOn` never runs on a trophy unless the player sneaks. [recalled]
+
+## For modkit
+
+- Fabric API `FakePlayer.get(ServerLevel, GameProfile)` caches one fake player per level and profile, and its connection drops packets. [recalled, unverified]
+- Forge and NeoForge post `ServerAboutToStartEvent` after SERVER configs load, so that event cannot migrate a config before it is read. [recalled, unverified]
+- 1.21.1: `BlockEntity.loadWithComponents` is final and replaces the component map outside `loadAdditional`. [recalled, unverified]
+- 1.21.1: `SimpleJsonResourceReloadListener(Gson, String)` lists `<directory>/**.json` and passes `apply(Map<ResourceLocation, JsonElement>, ...)` keyed by id without `.json`. [recalled, unverified]

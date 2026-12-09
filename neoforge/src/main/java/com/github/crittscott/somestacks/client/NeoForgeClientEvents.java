@@ -1,7 +1,5 @@
 package com.github.crittscott.somestacks.client;
 
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -31,19 +29,7 @@ public final class NeoForgeClientEvents {
      */
     @SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
-        ClientRenderCommands.register(
-                event.getDispatcher(),
-                new ClientRenderCommands.Feedback<>() {
-                    @Override
-                    public void success(CommandSourceStack source, Component message) {
-                        source.sendSuccess(() -> message, false);
-                    }
-
-                    @Override
-                    public void failure(CommandSourceStack source, Component message) {
-                        source.sendFailure(message);
-                    }
-                });
+        ClientRenderCommands.register(event.getDispatcher(), ClientRenderCommands.VANILLA_FEEDBACK);
     }
 
     /**

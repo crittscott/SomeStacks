@@ -2,44 +2,34 @@ package com.github.crittscott.somestacks.server;
 
 import eu.pb4.common.protection.api.CommonProtection;
 
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import javax.annotation.Nullable;
 
 /**
  * Pure destination permission queries through Common Protection API and, when installed, FTB
  * Chunks, followed by Fabric's native block-break lifecycle. Providers receive the same player
- * identity for queries and committed edits.
+ * identity for queries and committed edits; automation acts as Fabric API's {@link FakePlayer} for
+ * the level, which protection mods recognize as a machine rather than a player.
  */
 public final class FabricEditAuthority implements EditAuthority {
-    private final Map<ResourceKey<Level>, ServerPlayer> actors = new HashMap<>();
-
-    /** Creates the authority with no automation actors yet. */
+    /** Creates the authority. */
     public FabricEditAuthority() {}
 
     @Override
     public ServerPlayer automationActor(ServerLevel level) {
-        return actors.computeIfAbsent(
-                level.dimension(), key -> new SyntheticPlayer(level, AUTOMATION_PROFILE));
-    }
-
-    /** Releases actors retaining worlds after a server stops. */
-    public void clear() {
-        actors.clear();
+        return FakePlayer.get(level, AUTOMATION_PROFILE);
     }
 
     /**
@@ -57,13 +47,16 @@ public final class FabricEditAuthority implements EditAuthority {
     @Override
     public boolean mayUseAdjacent(ServerPlayer player, BlockPos pos) {
         return CommonProtection.canInteractBlock(
-                player.serverLevel(), pos, player.getGameProfile(), player);
+                        player.serverLevel(), pos, player.getGameProfile(), player)
+                && !(FtbChunksProtection.isLoaded()
+                        && FtbChunksProtection.preventsInteraction(player, pos));
     }
 
     @Override
     public boolean mayPlace(ServerPlayer placer, ServerLevel level, BlockPos pos) {
         return CommonProtection.canPlaceBlock(level, pos, placer.getGameProfile(), placer)
-                && !(FtbChunksProtection.isLoaded() && FtbChunksProtection.prevents(placer, pos));
+                && !(FtbChunksProtection.isLoaded()
+                        && FtbChunksProtection.preventsEdit(placer, pos));
     }
 
     /** Fabric has no placement event; the protection queries already ran in {@link #mayPlace}. */

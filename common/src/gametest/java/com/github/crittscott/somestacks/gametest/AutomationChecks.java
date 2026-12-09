@@ -19,6 +19,7 @@ import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.SinglesStackBE;
 import com.github.crittscott.somestacks.block.StackRun;
 import com.github.crittscott.somestacks.block.StorageStackBE;
+import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.SinglesCubeIdx;
 
 import net.minecraft.core.BlockPos;
@@ -89,8 +90,11 @@ public final class AutomationChecks {
     }
 
     /**
-     * To reproduce in-game: narrow the ingot rule after storing a bar, then automate extraction
-     * below it; backfill retains or drops the now-ineligible stored item without deleting it.
+     * To reproduce in-game: with a data pack that adds {@code minecraft:stick} to the {@code
+     * somestacks:ingots} item tag, place a Bar Stack with an iron ingot and deposit a stick beside
+     * it in the bottom layer. Remove the stick from the tag and run {@code /reload}, then put a
+     * hopper under the Bar Stack. The hopper pulls the ingot; the stick is afterwards either still
+     * in the Bar Stack or lying on the ground beside it, and never disappears.
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access
@@ -101,7 +105,7 @@ public final class AutomationChecks {
         Item barItem = firstBarItem();
         BlockPos pos = bars.getBlockPos();
         check(
-                !BarStackBE.isValidBarItem(new ItemStack(Items.STICK)),
+                !BlockType.BAR_STACK.admits(new ItemStack(Items.STICK)),
                 "Test needs an item Bar refuses");
         bars.getItems().insertItem(0, new ItemStack(barItem));
         seedSlot(bars.getItems(), 1, new ItemStack(Items.STICK));
@@ -115,8 +119,10 @@ public final class AutomationChecks {
     }
 
     /**
-     * To reproduce in-game: target individual Bar positions with automation; unsupported positions
-     * refuse insertion while a grounded empty position accepts exactly one bar.
+     * No in-game form: a vanilla hopper cannot choose the position it inserts into. This guards
+     * position-addressed insertion through the loader's automation view: an unsupported position
+     * refuses the bars, simulated or committed; a grounded empty position takes exactly one; and
+     * the caller's offered stack is left untouched.
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access
@@ -198,8 +204,10 @@ public final class AutomationChecks {
     }
 
     /**
-     * To reproduce in-game: target individual Singles cells with item automation; an unsupported
-     * cell refuses the item while a grounded empty cell accepts exactly one.
+     * No in-game form: a vanilla hopper cannot choose the cell it inserts into. This guards
+     * cell-addressed insertion through the loader's automation view: an unsupported cell refuses
+     * the item, simulated or committed; a grounded empty cell takes exactly one; and the caller's
+     * offered stack is left untouched.
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access
@@ -222,8 +230,10 @@ public final class AutomationChecks {
     }
 
     /**
-     * To reproduce in-game: let item automation walk advertised Singles cells in order; the first
-     * supported empty cells accept the offered items without mutating the caller's stack.
+     * To reproduce in-game: place a Singles Stack with one item in a bottom-layer cell, then place
+     * a hopper holding three sticks on top of it. The hopper empties, and the sticks fill empty
+     * cells of the bottom layer, never a cell above it. Internal guard with no in-game form: the
+     * automation view leaves the caller's offered stack untouched.
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access

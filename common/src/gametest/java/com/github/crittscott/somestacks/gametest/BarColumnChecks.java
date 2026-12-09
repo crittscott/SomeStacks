@@ -16,6 +16,7 @@ import com.github.crittscott.somestacks.util.BarCubeIdx;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.StackMode;
 import com.github.crittscott.somestacks.util.ViewRay;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -82,7 +83,7 @@ public final class BarColumnChecks {
             } finally {
                 dispatcher.execute("gamerule doTileDrops " + (previous != 0), source);
             }
-        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException error) {
+        } catch (CommandSyntaxException error) {
             throw new IllegalStateException("Cannot configure block-drops regression", error);
         }
         helper.succeed();
@@ -118,10 +119,10 @@ public final class BarColumnChecks {
      */
     public static void bricksAreBarItemsButBrickBlocksAreNot(GameTestHelper helper) {
         for (Item brick : List.of(Items.BRICK, Items.NETHER_BRICK)) {
-            check(BarStackBE.isValidBarItem(new ItemStack(brick)), brick + " is not a Bar item");
+            check(BlockType.BAR_STACK.admits(new ItemStack(brick)), brick + " is not a Bar item");
         }
         for (Item block : List.of(Items.BRICKS, Items.BRICK_STAIRS, Items.NETHER_BRICKS)) {
-            check(!BarStackBE.isValidBarItem(new ItemStack(block)), block + " is a Bar item");
+            check(!BlockType.BAR_STACK.admits(new ItemStack(block)), block + " is a Bar item");
         }
 
         BarStackBE bars = placeBar(helper, ORIGIN);
@@ -298,7 +299,8 @@ public final class BarColumnChecks {
     /**
      * Breaking a full Bar column drops all contents without spawning one entity per Bar. To
      * reproduce in-game: fill three stacked Bar blocks with one ingot type and break the bottom
-     * block. Every ingot is returned once in consolidated dropped stacks.
+     * block. Every ingot is returned once, scattered from each block in a few dropped stacks as a
+     * broken chest's contents are.
      *
      * @param helper the GameTest helper running this test
      */
@@ -346,20 +348,16 @@ public final class BarColumnChecks {
                 droppedInColumn(helper, lowerPos, topPos).stream()
                         .filter(entity -> entity.getItem().is(barItem))
                         .toList();
-        checkEquals(3, drops.size(), "Consolidated item-entity count");
-        checkEquals(
-                192,
-                drops.stream().mapToInt(entity -> entity.getItem().getCount()).sum(),
-                "Consolidated item count");
-        check(
-                drops.stream().allMatch(entity -> entity.getItem().getCount() == 64),
-                "A full block's bars were not packed into one full stack");
+        check(drops.size() < 192, "Bars dropped one entity each: " + drops.size());
+        checkEquals(64, droppedAt(drops, lowerPos), "Bars dropped from the lower block");
+        checkEquals(64, droppedAt(drops, upperPos), "Bars dropped from the middle block");
+        checkEquals(64, droppedAt(drops, topPos), "Bars dropped from the top block");
     }
 
     /**
-     * A player-triggered cascade consolidates matching drops across block boundaries. To reproduce
-     * in-game: build a dense supported Bar column spanning two blocks and remove its lowest
-     * support. All unsupported Bars are returned in consolidated item entities.
+     * A player-triggered cascade crosses block boundaries, consolidating each block's drops. To
+     * reproduce in-game: build a dense supported Bar column spanning two blocks and remove its
+     * lowest support. All unsupported Bars are returned, each dropped from the block it fell from.
      *
      * @param helper the GameTest helper running this test
      * @param playerFactory makes this loader's fake player holding the given stack in its main hand
@@ -401,16 +399,8 @@ public final class BarColumnChecks {
                 droppedInColumn(helper, lowerPos, upperPos).stream()
                         .filter(entity -> entity.getItem().is(barItem))
                         .toList();
-        checkEquals(2, drops.size(), "Cross-block cascade item-entity count");
-        checkEquals(
-                15,
-                drops.stream().mapToInt(entity -> entity.getItem().getCount()).sum(),
-                "Cross-block cascade item count");
-        int[] counts =
-                drops.stream().mapToInt(entity -> entity.getItem().getCount()).sorted().toArray();
-        check(
-                Arrays.equals(new int[] {7, 8}, counts),
-                "Drops were not packed at their originating blocks: " + Arrays.toString(counts));
+        checkEquals(7, droppedAt(drops, lowerPos), "Bars dropped from the lower block");
+        checkEquals(8, droppedAt(drops, upperPos), "Bars dropped from the upper block");
         helper.succeed();
     }
 
@@ -562,7 +552,7 @@ public final class BarColumnChecks {
         int[] supported = new int[to - from];
         int count = 0;
         for (int index = from; index < to; index++) {
-            if (BarCubeIdx.isGrounded(index, slot -> occupancy[slot], null)) {
+            if (BarCubeIdx.isSupported(index, slot -> occupancy[slot], null)) {
                 supported[count++] = index;
             }
         }
@@ -587,6 +577,17 @@ public final class BarColumnChecks {
             }
         }
         throw new AssertionError("No seam-supported bottom bar");
+    }
+
+    /**
+     * The items among {@code drops} lying in the block at {@code pos}. A drop spawns inside the
+     * block it fell from and has not yet moved in the tick that spawned it.
+     */
+    private static int droppedAt(List<ItemEntity> drops, BlockPos pos) {
+        return drops.stream()
+                .filter(entity -> entity.blockPosition().equals(pos))
+                .mapToInt(entity -> entity.getItem().getCount())
+                .sum();
     }
 
     private static int testVariant(ItemEntity entity) {

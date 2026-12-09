@@ -9,6 +9,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
+import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -26,7 +27,7 @@ public final class ConfigurationGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void commandHelpAndNamespaceLimits(GameTestHelper helper) {
         PolicyParityChecks.commandHelpAndNamespaceLimits(helper);
     }
@@ -36,7 +37,7 @@ public final class ConfigurationGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void unreadablePolicyReloadKeepsActivePolicy(GameTestHelper helper) {
         PolicyParityChecks.unreadablePolicyReloadKeepsActivePolicy(helper);
     }
@@ -46,7 +47,7 @@ public final class ConfigurationGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(
             GameTestHelper helper) {
         ConfigurationChecks.overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(helper);
@@ -57,34 +58,9 @@ public final class ConfigurationGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void overrideJsonUsesInclusiveBounds(GameTestHelper helper) {
         ConfigurationChecks.overrideJsonUsesInclusiveBounds(helper);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#denyPoliciesRespectPlayerAutomationAndExistingContents}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = GameTestSupport.TEMPLATE)
-    public static void denyPoliciesRespectPlayerAutomationAndExistingContents(
-            GameTestHelper helper) {
-        ConfigurationChecks.denyPoliciesRespectPlayerAutomationAndExistingContents(
-                helper, GameTestSupport.playerFactory(helper));
-    }
-
-    /**
-     * See {@link
-     * ConfigurationChecks#disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = GameTestSupport.TEMPLATE)
-    public static void disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(
-            GameTestHelper helper) {
-        ConfigurationChecks.disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(
-                helper, GameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -92,10 +68,21 @@ public final class ConfigurationGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper helper) {
         ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
+    }
+
+    /**
+     * See {@link ConfigurationChecks#policyReachesConnectedPlayersOnlyWhenItChanges}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
+    public static void policyReachesConnectedPlayersOnlyWhenItChanges(GameTestHelper helper) {
+        ConfigurationChecks.policyReachesConnectedPlayersOnlyWhenItChanges(
+                helper, NeoForgeGameTestSupport::join);
     }
 
     /**
@@ -103,7 +90,7 @@ public final class ConfigurationGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void ingotTagControlsBarAndSinglesAdmission(GameTestHelper helper) {
         ConfigurationChecks.ingotTagControlsBarAndSinglesAdmission(helper);
     }
@@ -113,18 +100,19 @@ public final class ConfigurationGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper helper) {
         TomlPolicyChecks.tomlPolicyParsesRoundTripsAndMigrates(helper);
     }
 
     /**
      * To reproduce in-game: use /ss deny item add minecraft:diamond as an operator, inspect the
-     * loader-managed TOML, and reopen the world. The saved denial is exposed through common policy.
+     * loader-managed TOML {@code config/somestacks-server.toml}, and reopen the world. The saved
+     * denial is exposed through common policy.
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void nativeServerPolicyPersistsCommandLists(GameTestHelper helper) {
         NeoForgeServerConfig config = NeoForgeServerConfig.INSTANCE;
         ServerConfig.Settings original = config.reload().orElseThrow();
@@ -147,7 +135,8 @@ public final class ConfigurationGameTests {
                     config.reload().orElseThrow().disableItems().contains("minecraft:diamond"),
                     "Command edit did not reach native config values");
             GameTestScaffold.check(
-                    Files.readString(config.path()).contains("minecraft:diamond"),
+                    Files.readString(FMLPaths.CONFIGDIR.get().resolve("somestacks-server.toml"))
+                            .contains("minecraft:diamond"),
                     "Command edit did not reach the loader-managed TOML");
         } catch (IOException | CommandSyntaxException e) {
             throw new GameTestAssertException(

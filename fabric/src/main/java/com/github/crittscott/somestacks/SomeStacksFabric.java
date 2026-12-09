@@ -25,8 +25,7 @@ public final class SomeStacksFabric implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        FabricPlatformServices platform = new FabricPlatformServices();
-        PlatformServices.install(platform);
+        PlatformServices.install(new FabricPlatformServices());
         ServerConfig.install(new FabricServerConfig(FabricLoader.getInstance().getConfigDir()));
         FabricRegistry.init();
         FabricStackInteractionEvents.init();
@@ -38,10 +37,7 @@ public final class SomeStacksFabric implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(server -> SomeStacksServer.onServerTickEnd());
 
         ServerLifecycleEvents.SERVER_STARTING.register(SomeStacksServer::onServerStarting);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-            SomeStacksServer.onServerStopped();
-            platform.editAuthority().clear();
-        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> SomeStacksServer.onServerStopped());
         ServerConfigurationConnectionEvents.CONFIGURE.register((handler, server) -> {
             if (!ServerConfigurationNetworking.canSend(handler, ProtocolPkt.TYPE)) {
                 handler.disconnect(

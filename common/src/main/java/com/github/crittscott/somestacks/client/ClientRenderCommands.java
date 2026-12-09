@@ -20,6 +20,7 @@ import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -35,6 +36,23 @@ import java.util.stream.Collectors;
  * messages about namespaces that cannot be dumped are the Storage gallery's.
  */
 public final class ClientRenderCommands {
+    /**
+     * Results shown through vanilla's command source, for loaders whose client commands run from
+     * one: success goes only to the player who ran the command, never broadcast.
+     */
+    public static final Feedback<CommandSourceStack> VANILLA_FEEDBACK =
+            new Feedback<>() {
+                @Override
+                public void success(CommandSourceStack source, Component message) {
+                    source.sendSuccess(() -> message, false);
+                }
+
+                @Override
+                public void failure(CommandSourceStack source, Component message) {
+                    source.sendFailure(message);
+                }
+            };
+
     private ClientRenderCommands() {}
 
     /**

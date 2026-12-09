@@ -3,42 +3,37 @@ package com.github.crittscott.somestacks.gametest;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.check;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEquals;
 
-import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.ServerConfig;
+import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.github.crittscott.somestacks.SomeStacksServer;
 import com.github.crittscott.somestacks.block.BarStackBE;
-import com.github.crittscott.somestacks.block.SinglesStackBE;
-import com.github.crittscott.somestacks.block.StorageStackBE;
+import com.github.crittscott.somestacks.network.ConfigSyncPkt;
 import com.github.crittscott.somestacks.renderconfig.ItemRenderConfig;
 import com.github.crittscott.somestacks.renderconfig.OverrideJsonCodec;
 import com.github.crittscott.somestacks.renderconfig.RenderMode;
 import com.github.crittscott.somestacks.renderconfig.RenderOffset;
-import com.github.crittscott.somestacks.server.ServerGestureState;
-import com.github.crittscott.somestacks.util.StackMode;
+import com.github.crittscott.somestacks.util.BlockType;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import javax.annotation.Nullable;
@@ -206,161 +201,6 @@ public final class ConfigurationChecks {
     }
 
     /**
-     * Exact-item denial applies to player deposits but not automation, namespace denial applies to
-     * both, and contents already stored remain extractable. To reproduce in-game: deny one item,
-     * try it by hand and by a pipe, then deny its namespace after storing it. The pipe can insert
-     * through the exact-item rule, the namespace rule refuses new input, and the old contents can
-     * still be removed.
-     *
-     * @param helper the GameTest helper running this test
-     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
-     */
-    public static void denyPoliciesRespectPlayerAutomationAndExistingContents(
-            GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
-        ServerConfig.Settings original = ServerConfig.settings();
-        StorageStackBE storage = GameTestScaffold.placeStorage(helper, GameTestScaffold.ORIGIN);
-        ServerPlayer player = playerFactory.apply(new ItemStack(Items.STONE, 4));
-        try {
-            ServerConfig.apply(policy(8, true, true, true, List.of(), List.of("minecraft:stone")));
-            ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
-            InteractionChecks.use(player, centerHit(storage.getBlockPos()));
-            checkEquals(
-                    4,
-                    player.getMainHandItem().getCount(),
-                    "Exact-item denial changed the player hand");
-            checkEquals(
-                    0,
-                    GameTestScaffold.count(storage.getItems(), Items.STONE),
-                    "Exact-item denial admitted a player deposit");
-
-            checkEquals(
-                    2,
-                    Objects.requireNonNull(storage.itemRun(), "Storage block resolved no run")
-                            .insertAt(0, new ItemStack(Items.STONE, 2), false),
-                    "Exact-item denial reached automation");
-            ServerConfig.apply(policy(8, true, true, true, List.of("minecraft"), List.of()));
-            checkEquals(
-                    0,
-                    storage.itemRun().insertAt(1, new ItemStack(Items.STONE), false),
-                    "Namespace denial did not reach automation");
-            checkEquals(
-                    2,
-                    storage.itemRun().extract(0, 64, false).getCount(),
-                    "Stored denied contents were not extractable");
-        } finally {
-            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            ServerGestureState.clear(player.getUUID());
-            ServerConfig.apply(original);
-        }
-        helper.succeed();
-    }
-
-    /**
-     * Disabled types and the maximum run height refuse placement and growth without spending the
-     * input. To reproduce in-game: disable Bar placement, cap runs at one block, and try placement,
-     * player growth, and automation growth. No second block appears and every held item remains.
-     *
-     * @param helper the GameTest helper running this test
-     * @param playerFactory makes this loader's fake player holding the given stack in its main hand
-     */
-    public static void disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(
-            GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
-        ServerConfig.Settings original = ServerConfig.settings();
-        try {
-            ServerConfig.apply(policy(1, true, true, false, List.of(), List.of()));
-
-            StorageStackBE storage = GameTestScaffold.placeStorage(helper, GameTestScaffold.ORIGIN);
-            for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
-                storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
-            }
-            checkEquals(
-                    StorageStackBE.SLOTS,
-                    Objects.requireNonNull(storage.itemRun(), "Storage block resolved no run")
-                            .advertisedSlots(),
-                    "Height-capped run advertised headroom");
-            checkEquals(
-                    0,
-                    storage.itemRun()
-                            .insertAt(StorageStackBE.SLOTS, new ItemStack(Items.STONE), false),
-                    "Height-capped automation grew the run");
-            ServerPlayer depositor = playerFactory.apply(new ItemStack(Items.STONE));
-            ServerGestureState.set(depositor, StackMode.STORAGE_STACK, true);
-            try {
-                InteractionChecks.use(depositor, centerHit(storage.getBlockPos()));
-                checkEquals(
-                        1,
-                        depositor.getMainHandItem().getCount(),
-                        "Height-capped player deposit spent its input");
-            } finally {
-                depositor.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                ServerGestureState.clear(depositor.getUUID());
-            }
-            helper.assertBlockNotPresent(
-                    CommonRegistry.storageStackBlock(), GameTestScaffold.ORIGIN.above());
-
-            BlockPos supportRelative = GameTestScaffold.ORIGIN.east(4);
-            BlockPos support = helper.absolutePos(supportRelative);
-            helper.setBlock(supportRelative, Blocks.STONE);
-            Item barItem = GameTestScaffold.firstBarItem();
-            ServerPlayer player = playerFactory.apply(new ItemStack(barItem, 3));
-            ServerGestureState.set(player, StackMode.BAR_STACK, true);
-            try {
-                InteractionChecks.use(
-                        player,
-                        new BlockHitResult(
-                                new Vec3(
-                                        support.getX() + 0.5,
-                                        support.getY() + 1.0,
-                                        support.getZ() + 0.5),
-                                Direction.UP,
-                                support,
-                                false));
-                checkEquals(
-                        3,
-                        player.getMainHandItem().getCount(),
-                        "Disabled Bar placement spent the hand");
-                helper.assertBlockNotPresent(
-                        CommonRegistry.barStackBlock(), supportRelative.above());
-            } finally {
-                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                ServerGestureState.clear(player.getUUID());
-            }
-
-            ServerConfig.apply(policy(8, true, true, false, List.of(), List.of()));
-            BarStackBE bars = GameTestScaffold.placeBar(helper, GameTestScaffold.ORIGIN.east(7));
-            for (int slot = 0; slot < BarStackBE.SLOTS; slot++) {
-                bars.getItems().insertItem(slot, new ItemStack(barItem));
-            }
-            checkEquals(
-                    0,
-                    Objects.requireNonNull(bars.itemRun(), "Bar block resolved no run")
-                            .insertAt(BarStackBE.SLOTS, new ItemStack(barItem), false),
-                    "Disabled Bar type allowed automation growth");
-
-            ServerConfig.apply(policy(8, true, true, true, List.of(), List.of()));
-            ServerPlayer invalidPlayer = playerFactory.apply(new ItemStack(Items.STICK, 2));
-            ServerGestureState.set(invalidPlayer, StackMode.BAR_STACK, true);
-            try {
-                InteractionChecks.use(
-                        invalidPlayer,
-                        new BlockHitResult(Vec3.atCenterOf(support), Direction.UP, support, false));
-                checkEquals(
-                        2,
-                        invalidPlayer.getMainHandItem().getCount(),
-                        "Invalid first Bar deposit spent the hand");
-                helper.assertBlockNotPresent(
-                        CommonRegistry.barStackBlock(), supportRelative.above());
-            } finally {
-                invalidPlayer.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                ServerGestureState.clear(invalidPlayer.getUUID());
-            }
-        } finally {
-            ServerConfig.apply(original);
-        }
-        helper.succeed();
-    }
-
-    /**
      * Server commands enforce permissions and save list edits immediately. To reproduce in-game:
      * try the administrative list commands without permission, then as an operator, and run {@code
      * /ss reload}. Only the operator edits succeed, and they are already in the loader's server
@@ -375,7 +215,14 @@ public final class ConfigurationChecks {
     public static void serverCommandsEnforcePermissionsAndPersistEdits(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
         ServerConfig.Settings original = ServerConfig.settings();
-        ServerConfig.Settings blank = policy(8, true, true, true, List.of(), List.of());
+        ServerConfig.Settings blank =
+                GameTestScaffold.policy(
+                        ServerConfig.defaults(),
+                        Map.of(
+                                ServerConfig.Setting.DISABLE_MODS,
+                                List.of(),
+                                ServerConfig.Setting.DISABLE_ITEMS,
+                                List.of()));
         MinecraftServer server = helper.getLevel().getServer();
         try {
             ServerConfig.apply(blank);
@@ -475,6 +322,91 @@ public final class ConfigurationChecks {
     }
 
     /**
+     * A joining player receives the policy players see once; afterwards a change to it reaches
+     * every connected player once, while a server-only change or a reload that changes nothing
+     * sends nothing. To reproduce in-game: with a second player connected, run {@code /ss deny mod
+     * add minecraft} as an operator; without reconnecting, that player's {@code /ss write} and
+     * stack hints treat minecraft items as disabled at once. The packet counts themselves have no
+     * in-game form: this guards that an item denial, which clients never use, and an unchanged
+     * {@code /ss reload} resend nothing.
+     *
+     * @param helper the GameTest helper running this test
+     * @param join fires this loader's own player-join event for a player already on the server's
+     *     player list
+     */
+    public static void policyReachesConnectedPlayersOnlyWhenItChanges(
+            GameTestHelper helper, Consumer<ServerPlayer> join) {
+        MinecraftServer server = helper.getLevel().getServer();
+        CommandDispatcher<CommandSourceStack> dispatcher = server.getCommands().getDispatcher();
+        CommandSourceStack operator = server.createCommandSourceStack().withPermission(4);
+        ServerConfig.Settings original = ServerConfig.settings();
+        List<Packet<?>> sent = new ArrayList<>();
+        ServerPlayer player = GameTestScaffold.recordingPlayer(helper.getLevel(), sent);
+        List<ServerPlayer> players = GameTestScaffold.playerListBacking(server.getPlayerList());
+        try {
+            ServerConfig.apply(
+                    GameTestScaffold.policy(
+                            original,
+                            Map.of(
+                                    ServerConfig.Setting.DISABLE_MODS,
+                                    List.of(),
+                                    ServerConfig.Setting.DISABLE_ITEMS,
+                                    List.of())));
+            check(ServerConfig.save(), "Could not save the starting policy");
+            check(execute(dispatcher, operator, "ss reload") > 0, "Starting policy reload failed");
+            players.add(player);
+            join.accept(player);
+            checkEquals(1, configSnapshots(sent).size(), "Snapshots sent on join");
+
+            sent.clear();
+            check(
+                    execute(dispatcher, operator, "ss deny item add minecraft:diamond") > 0,
+                    "Item denial command failed");
+            checkEquals(0, configSnapshots(sent).size(), "Snapshots sent for an item denial");
+
+            check(
+                    execute(dispatcher, operator, "ss deny mod add examplemod") > 0,
+                    "Mod denial command failed");
+            List<Optional<ConfigSyncPkt>> changed = configSnapshots(sent);
+            checkEquals(1, changed.size(), "Snapshots sent for a mod denial");
+            changed.get(0)
+                    .ifPresent(snapshot ->
+                            check(
+                                    snapshot.disabledMods().contains("examplemod"),
+                                    "Mod denial snapshot lacks the new namespace"));
+
+            sent.clear();
+            check(execute(dispatcher, operator, "ss reload") > 0, "Unchanged reload failed");
+            checkEquals(0, configSnapshots(sent).size(), "Snapshots sent for an unchanged reload");
+        } finally {
+            players.remove(player);
+            ServerConfig.apply(original);
+            ServerConfig.save();
+            execute(dispatcher, operator, "ss reload");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The mod's policy snapshots among {@code sent}, in order. Fabric and NeoForge send the
+     * snapshot itself as the custom payload; Forge's {@code SimpleChannel} wraps it in a payload of
+     * the mod's channel, so there only its arrival is visible, as an empty entry.
+     */
+    private static List<Optional<ConfigSyncPkt>> configSnapshots(List<Packet<?>> sent) {
+        List<Optional<ConfigSyncPkt>> snapshots = new ArrayList<>();
+        for (Packet<?> packet : sent) {
+            if (packet instanceof ClientboundCustomPayloadPacket custom
+                    && custom.payload().type().id().getNamespace().equals(SomeStacksCommon.MODID)) {
+                snapshots.add(
+                        custom.payload() instanceof ConfigSyncPkt snapshot
+                                ? Optional.of(snapshot)
+                                : Optional.empty());
+            }
+        }
+        return snapshots;
+    }
+
+    /**
      * To reproduce in-game: add an item to somestacks:ingots with a data pack and reload. Bar
      * accepts that item and Singles refuses it; items outside the tag follow the opposite admission
      * rule.
@@ -487,14 +419,14 @@ public final class ConfigurationChecks {
             ServerConfig.apply(ServerConfig.defaults());
             ItemStack ingot = new ItemStack(GameTestScaffold.firstBarItem());
             check(ingot.is(BarStackBE.INGOTS), "Bar item was not in the ingot tag");
-            check(BarStackBE.isValidBarItem(ingot), "Tag item was refused by Bar");
-            check(!SinglesStackBE.isValidSinglesItem(ingot), "Tag item was admitted by Singles");
+            check(BlockType.BAR_STACK.admits(ingot), "Tag item was refused by Bar");
+            check(!BlockType.SINGLES_STACK.admits(ingot), "Tag item was admitted by Singles");
             ItemStack stick = new ItemStack(Items.STICK);
             check(
                     !stick.is(BarStackBE.INGOTS),
                     "Fixture stick unexpectedly belongs to the ingot tag");
-            check(!BarStackBE.isValidBarItem(stick), "Non-tag item was admitted by Bar");
-            check(SinglesStackBE.isValidSinglesItem(stick), "Non-tag item was refused by Singles");
+            check(!BlockType.BAR_STACK.admits(stick), "Non-tag item was admitted by Bar");
+            check(BlockType.SINGLES_STACK.admits(stick), "Non-tag item was refused by Singles");
         } finally {
             ServerConfig.apply(original);
         }
@@ -503,22 +435,13 @@ public final class ConfigurationChecks {
 
     private static ServerConfig.Settings galleryPolicy(
             ServerConfig.Settings policy, boolean enabled, int permission) {
-        return new ServerConfig.Settings(
-                policy.maxPileHeight(),
-                policy.enableStorageStackBlock(),
-                policy.enableSinglesStackBlock(),
-                policy.enableBarStackBlock(),
-                policy.disableMods(),
-                policy.disableItems(),
-                policy.renderGalleryPlacementsPerTick(),
-                enabled,
-                permission,
-                policy.genMods(),
-                policy.genItems());
-    }
-
-    private static BlockHitResult centerHit(BlockPos pos) {
-        return new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        return GameTestScaffold.policy(
+                policy,
+                Map.of(
+                        ServerConfig.Setting.GALLERY_ENABLED,
+                        enabled,
+                        ServerConfig.Setting.REQUIRED_PERMISSION_LEVEL,
+                        permission));
     }
 
     private static int execute(
@@ -530,31 +453,6 @@ public final class ConfigurationChecks {
         } catch (CommandSyntaxException ignored) {
             return 0;
         }
-    }
-
-    /**
-     * The default policy with the given height, enablement, and deny lists, applied in memory only.
-     */
-    private static ServerConfig.Settings policy(
-            int maxHeight,
-            boolean storage,
-            boolean singles,
-            boolean bars,
-            List<String> disabledMods,
-            List<String> disabledItems) {
-        ServerConfig.Settings defaults = ServerConfig.defaults();
-        return new ServerConfig.Settings(
-                maxHeight,
-                storage,
-                singles,
-                bars,
-                disabledMods,
-                disabledItems,
-                defaults.renderGalleryPlacementsPerTick(),
-                defaults.galleryEnabled(),
-                defaults.galleryPermissionLevel(),
-                defaults.genMods(),
-                defaults.genItems());
     }
 
     private static void checkOffsetEquals(

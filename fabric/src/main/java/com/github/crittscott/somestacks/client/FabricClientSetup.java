@@ -1,7 +1,6 @@
 package com.github.crittscott.somestacks.client;
 
 import com.github.crittscott.somestacks.FabricRegistry;
-import com.github.crittscott.somestacks.client.measure.AutoRenderProfiles;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -14,8 +13,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Fabric's client entry point and client setup: the three block entity renderers, the key binding,
@@ -32,7 +29,7 @@ public final class FabricClientSetup implements ClientModInitializer {
             new KeyMapping(
                     ClientGestures.STACK_MODE_KEY_TRANSLATION_KEY,
                     InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_V,
+                    ClientGestures.STACK_MODE_DEFAULT_KEY,
                     ClientGestures.KEY_CATEGORY_TRANSLATION_KEY);
 
     /** Creates the client entry point; Fabric instantiates it from fabric.mod.json. */
@@ -66,8 +63,7 @@ public final class FabricClientSetup implements ClientModInitializer {
 
         @Override
         public void onResourceManagerReload(ResourceManager resourceManager) {
-            AutoRenderProfiles.onResourceReload();
-            CubeRenderHelper.onResourceReload();
+            SomeStacksClient.onResourceReload();
         }
     }
 

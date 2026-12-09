@@ -106,30 +106,6 @@ public final class ConfigurationGameTests implements FabricGameTest {
     }
 
     /**
-     * See {@link ConfigurationChecks#denyPoliciesRespectPlayerAutomationAndExistingContents}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = TEMPLATE)
-    public void denyPoliciesRespectPlayerAutomationAndExistingContents(GameTestHelper helper) {
-        ConfigurationChecks.denyPoliciesRespectPlayerAutomationAndExistingContents(
-                helper, FabricGameTestSupport.playerFactory(helper));
-    }
-
-    /**
-     * See {@link
-     * ConfigurationChecks#disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = TEMPLATE)
-    public void disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(
-            GameTestHelper helper) {
-        ConfigurationChecks.disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(
-                helper, FabricGameTestSupport.playerFactory(helper));
-    }
-
-    /**
      * See {@link ConfigurationChecks#serverCommandsEnforcePermissionsAndPersistEdits}.
      *
      * @param helper the GameTest helper running this test
@@ -138,6 +114,17 @@ public final class ConfigurationGameTests implements FabricGameTest {
     public void serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper helper) {
         ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(
                 helper, FabricGameTestSupport.playerFactory(helper));
+    }
+
+    /**
+     * See {@link ConfigurationChecks#policyReachesConnectedPlayersOnlyWhenItChanges}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = TEMPLATE)
+    public void policyReachesConnectedPlayersOnlyWhenItChanges(GameTestHelper helper) {
+        ConfigurationChecks.policyReachesConnectedPlayersOnlyWhenItChanges(
+                helper, FabricGameTestSupport::join);
     }
 
     /**

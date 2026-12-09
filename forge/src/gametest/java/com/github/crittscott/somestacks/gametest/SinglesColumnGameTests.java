@@ -20,7 +20,7 @@ public final class SinglesColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void standaloneBottomIsGroundedAndFloatingCellIsRejected(GameTestHelper helper) {
         SinglesColumnChecks.standaloneBottomIsGroundedAndFloatingCellIsRejected(helper);
     }
@@ -30,7 +30,7 @@ public final class SinglesColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void upperCellUsesTheCellImmediatelyBelow(GameTestHelper helper) {
         SinglesColumnChecks.upperCellUsesTheCellImmediatelyBelow(helper);
     }
@@ -40,7 +40,7 @@ public final class SinglesColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void differentlyRotatedBlocksShareVisualSeamColumns(GameTestHelper helper) {
         SinglesColumnChecks.differentlyRotatedBlocksShareVisualSeamColumns(helper);
     }
@@ -50,10 +50,10 @@ public final class SinglesColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void extractionShiftsOneColumnAndCarriesItemRotation(GameTestHelper helper) {
         SinglesColumnChecks.extractionShiftsOneColumnAndCarriesItemRotation(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -61,10 +61,10 @@ public final class SinglesColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void shiftKeepsAnItemItWouldNoLongerAccept(GameTestHelper helper) {
         SinglesColumnChecks.shiftKeepsAnItemItWouldNoLongerAccept(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -72,10 +72,10 @@ public final class SinglesColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void drawDownKeepsAnItemItWouldNoLongerAccept(GameTestHelper helper) {
         SinglesColumnChecks.drawDownKeepsAnItemItWouldNoLongerAccept(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -83,10 +83,10 @@ public final class SinglesColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void extractionPreservesAnExistingGap(GameTestHelper helper) {
         SinglesColumnChecks.extractionPreservesAnExistingGap(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -94,10 +94,10 @@ public final class SinglesColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void extractionDrawsAcrossDifferentlyRotatedBlockBoundary(GameTestHelper helper) {
         SinglesColumnChecks.extractionDrawsAcrossDifferentlyRotatedBlockBoundary(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -105,10 +105,10 @@ public final class SinglesColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void capabilityInsertionAnswersForTheCellItIsGiven(GameTestHelper helper) {
         AutomationChecks.singlesInsertionAnswersForTheCellItIsGiven(
-                helper, GameTestSupport::automation);
+                helper, ForgeGameTestSupport::automation);
     }
 
     /**
@@ -116,9 +116,9 @@ public final class SinglesColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void capabilityWalkFillsTheColumnFromTheBottom(GameTestHelper helper) {
-        AutomationChecks.singlesWalkFillsFromTheBottom(helper, GameTestSupport::automation);
+        AutomationChecks.singlesWalkFillsFromTheBottom(helper, ForgeGameTestSupport::automation);
     }
 
     /**
@@ -126,10 +126,10 @@ public final class SinglesColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void capabilityExtractionUsesThePlayerGravityPath(GameTestHelper helper) {
         AutomationChecks.singlesExtractionUsesThePlayerGravityPath(
-                helper, GameTestSupport::automation);
+                helper, ForgeGameTestSupport::automation);
     }
 
     /**
@@ -137,7 +137,7 @@ public final class SinglesColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void depositTraceStopsAtLastEmptyBeforeOccupiedCell(GameTestHelper helper) {
         SinglesColumnChecks.depositTraceStopsAtLastEmptyBeforeOccupiedCell(helper);
     }
@@ -147,7 +147,7 @@ public final class SinglesColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void depositTraceUsesFarthestCellWhenNothingIsOccupied(GameTestHelper helper) {
         SinglesColumnChecks.depositTraceUsesFarthestCellWhenNothingIsOccupied(helper);
     }
@@ -157,7 +157,7 @@ public final class SinglesColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void breakingMiddleBlockDropsItsContentsWithoutClosingTheGap(
             GameTestHelper helper) {
         SinglesColumnChecks.breakingMiddleBlockDropsItsContentsWithoutClosingTheGap(helper);
@@ -168,7 +168,7 @@ public final class SinglesColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void comparatorReservesZeroForAnEmptyColumn(GameTestHelper helper) {
         SinglesColumnChecks.comparatorReservesZeroForAnEmptyColumn(helper);
     }
@@ -178,7 +178,7 @@ public final class SinglesColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
         SinglesColumnChecks.comparatorReadsTheWholeColumnFromEveryBlock(helper);
     }
@@ -188,8 +188,18 @@ public final class SinglesColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
         SinglesColumnChecks.comparatorFollowsAColumnLosingABlock(helper);
+    }
+
+    /**
+     * See {@link SinglesColumnChecks#comparatorFollowsJoinedColumns}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
+    public static void comparatorFollowsJoinedColumns(GameTestHelper helper) {
+        SinglesColumnChecks.comparatorFollowsJoinedColumns(helper);
     }
 }

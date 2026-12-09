@@ -6,6 +6,7 @@ import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.util.BarCubeIdx;
+import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.StorageCubeIdx;
 
 import net.minecraft.core.BlockPos;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
@@ -78,15 +80,24 @@ public final class RenderGalleryGenerator {
         }
 
         /**
-         * Gallery progress sentence for one phase ({@code building}, {@code created}, or {@code
-         * created_partial}) and subject ({@code mod}, {@code mods}, or {@code list}).
+         * Items one stack of this kind shows.
+         *
+         * @return how many items fill one stack
+         */
+        public int itemsPerStack() {
+            return itemsPerStack;
+        }
+
+        /**
+         * Gallery progress sentence for one phase and subject ({@code mod}, {@code mods}, or {@code
+         * list}).
          *
          * @param phase the gallery phase the sentence reports
          * @param subject what the gallery was built from
          * @return the translation key of that sentence for this kind
          */
-        public String messageKey(String phase, String subject) {
-            return "somestacks.command.gallery." + id + "." + phase + "." + subject;
+        public String messageKey(Phase phase, String subject) {
+            return "somestacks.command.gallery." + id + "." + phase.id + "." + subject;
         }
 
         /**
@@ -120,8 +131,8 @@ public final class RenderGalleryGenerator {
          * Every namespace's items this kind can show, in id order, holding only namespaces left
          * with at least one. Items the server disabled by id are left out, so a gallery never hands
          * players an item barred from stacks. A command builds this once and reads both its
-         * selection and its gallery's columns from it, since the Bar index is regrouped on each
-         * call.
+         * selection and its gallery's columns from it, since the Bar index is regrouped from the
+         * ingot tag on each call.
          *
          * @return a new map from namespace to its showable items, sorted by namespace
          */
@@ -155,6 +166,24 @@ public final class RenderGalleryGenerator {
         }
     }
 
+    /** The stage of a gallery a progress message reports. */
+    public enum Phase {
+        /** The gallery is queued and about to be built. */
+        BUILDING("building"),
+
+        /** Every planned stack was placed. */
+        CREATED("created"),
+
+        /** The gallery finished with some placements failed. */
+        CREATED_PARTIAL("created_partial");
+
+        private final String id;
+
+        Phase(String id) {
+            this.id = id;
+        }
+    }
+
     /**
      * Item registry contents grouped by namespace. The registry is frozen before any command or
      * suggestion request can arrive, so one pass serves every later query; without this cache,
@@ -185,20 +214,26 @@ public final class RenderGalleryGenerator {
     }
 
     /**
-     * The ingot subset of {@link #itemsByNamespace()}, holding only namespaces that have one.
-     * Membership is the Bar Stack's own validity test, which follows reloadable data, so it is
-     * grouped afresh on each call rather than cached.
+     * Items a Bar Stack accepts, grouped by namespace with namespaces and items in id order,
+     * holding only namespaces that have one. Candidates are the members of {@link
+     * BarStackBE#INGOTS}, each passed through the Bar Stack's own validity test. The tag follows
+     * reloadable data, so the index is grouped afresh on each call rather than cached.
      */
     private static Map<String, List<Item>> barItemsByNamespace() {
         Map<String, List<Item>> map = new TreeMap<>();
-        itemsByNamespace()
-                .forEach((namespace, items) -> {
-                    List<Item> ingots =
-                            items.stream()
-                                    .filter(item -> BarStackBE.isValidBarItem(new ItemStack(item)))
-                                    .toList();
-                    if (!ingots.isEmpty()) map.put(namespace, ingots);
+        BuiltInRegistries.ITEM
+                .getTagOrEmpty(BarStackBE.INGOTS)
+                .forEach(holder -> {
+                    Item item = holder.value();
+                    if (BlockType.BAR_STACK.admits(new ItemStack(item))) {
+                        map.computeIfAbsent(
+                                        BuiltInRegistries.ITEM.getKey(item).getNamespace(),
+                                        ns -> new ArrayList<>())
+                                .add(item);
+                    }
                 });
+        map.values()
+                .forEach(items -> items.sort(Comparator.comparing(BuiltInRegistries.ITEM::getKey)));
         return map;
     }
 

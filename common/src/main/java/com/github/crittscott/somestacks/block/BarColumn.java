@@ -1,8 +1,8 @@
 package com.github.crittscott.somestacks.block;
 
-import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.util.BarCubeIdx;
 import com.github.crittscott.somestacks.util.BlockType;
+import com.github.crittscott.somestacks.util.ViewRay;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -47,55 +47,12 @@ public final class BarColumn extends StackRun<BarStackBE> {
     }
 
     /**
-     * Resolves the column containing {@code pos}, or {@code null} when that position holds no Bar
-     * Stack or the level is not a server level, where no run resolves.
-     *
-     * @param level the level to look in
-     * @param pos the position of a block in the column
-     * @return the column containing {@code pos}, or {@code null} on the client or when no Bar Stack
-     *     is at {@code pos}
-     */
-    @Nullable
-    public static BarColumn at(Level level, BlockPos pos) {
-        if (!(level.getBlockEntity(pos) instanceof BarStackBE be)) {
-            return null;
-        }
-        return be.column();
-    }
-
-    /**
      * Walks the world for the run containing {@code pos}. Every caller reaches this through the
-     * cache {@link BarStackBE#column()} keeps; see there for why.
+     * per-tick cache {@link StackBlockEntity#itemRun()} keeps; {@link StorageStackBE#pile()} says
+     * why.
      */
     static BarColumn resolve(ServerLevel level, BlockPos pos) {
         return new BarColumn(level, resolveBlocks(level, pos, BarStackBE.class));
-    }
-
-    /**
-     * Drops the cached run held by every block a change at {@code pos} could have altered. See
-     * {@link StoragePile#invalidateAround} for the reasoning.
-     */
-    static void invalidateAround(Level level, BlockPos pos) {
-        StackRun.invalidateAround(level, pos, CommonRegistry.barStackBlock());
-    }
-
-    /**
-     * Publishes the comparator output of every run a structural change at {@code pos} could have
-     * altered. Adding a block lengthens a column, which changes the fill every one of its blocks
-     * reports; removing one splits a column into two runs whose values differ from the original
-     * run. The upper run has a new bottom block that has published nothing, so it notifies on its
-     * first look.
-     *
-     * <p>Call after {@link #invalidateAround}, and after any collapse the change starts, so the
-     * runs are walked fresh and the value published is the one they settle on.
-     */
-    static void publishAround(Level level, BlockPos pos) {
-        StackRun.publishAround(level, pos, BarColumn::at);
-    }
-
-    /** Schedules the publication pass for the column at {@code pos}, if one is there. */
-    static void markDirtyAt(Level level, BlockPos pos) {
-        StackRun.markDirtyAt(level, pos, BarColumn::at);
     }
 
     /** The highest occupied position in the column, or -1 when it holds no bars. */
@@ -111,6 +68,33 @@ public final class BarColumn extends StackRun<BarStackBE> {
     // Insertion
 
     /**
+     * The collision a new Bar Stack at {@code pos} would have once it holds a player's first
+     * deposit along {@code ray}, or null when that deposit would find no supported position.
+     * Changes nothing. The position is the one {@link StackBlockEntity#depositTarget} picks in an
+     * empty block, supported by the same seam rule {@link #isSupported} applies to the block growth
+     * would add.
+     *
+     * @param level the level the block would be placed in
+     * @param pos the position of the new block
+     * @param ray the player's view ray, which picks the position of the first deposit
+     * @return the block-local shape after the first deposit, or null when no supported position is
+     *     targeted
+     */
+    @Nullable
+    public static VoxelShape firstDepositShape(Level level, BlockPos pos, ViewRay ray) {
+        int slot =
+                ray.lastEmptyBeforeOccupied(
+                        BarStackBE.SLOTS,
+                        null,
+                        cell -> BarCubeIdx.localBox(cell).move(pos.getX(), pos.getY(), pos.getZ()));
+        return slot >= 0
+                        && BarCubeIdx.isSupported(
+                                slot, local -> false, BarStackBE.supportSeamBeneath(level, pos))
+                ? BarCubeIdx.shapeFor(slot)
+                : null;
+    }
+
+    /**
      * A position is supported when it overlaps an occupied bar in the layer beneath it, which for a
      * bottom layer means the top layer of the Bar Stack below, and for the bottom block of all
      * means the world.
@@ -123,13 +107,8 @@ public final class BarColumn extends StackRun<BarStackBE> {
                 local -> !contents.apply(blockStart + local).isEmpty(),
                 blockIndex == 0
                         ? null
-                        : seam ->
-                                !contents.apply(
-                                                blockStart
-                                                        - BarStackBE.SLOTS
-                                                        + BarCubeIdx.TOP_LAYER_START
-                                                        + seam)
-                                        .isEmpty());
+                        : BarCubeIdx.seamOf(local ->
+                                !contents.apply(blockStart - BarStackBE.SLOTS + local).isEmpty()));
     }
 
     @Override

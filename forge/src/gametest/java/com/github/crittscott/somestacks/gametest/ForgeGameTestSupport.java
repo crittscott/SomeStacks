@@ -23,10 +23,10 @@ import java.util.function.Function;
 /**
  * Forge-native scaffolding for the GameTests: the unprefixed template name, {@code IItemHandler}
  * capability access and the shared scenarios' automation view of it, a synthetic {@link
- * ServerPlayer}, and the real logout event. Everything loader-neutral lives in {@link
+ * ServerPlayer}, and the real login and logout events. Everything loader-neutral lives in {@link
  * GameTestScaffold}.
  */
-public final class GameTestSupport {
+public final class ForgeGameTestSupport {
     /**
      * Fully qualified so Forge does not dot-prefix it with the {@code @GameTestHolder} namespace;
      * it resolves straight to {@code data/somestacks/structure/somestacks_empty.nbt}.
@@ -40,7 +40,7 @@ public final class GameTestSupport {
 
     private static final Map<ServerLevel, ServerPlayer> FAKE_PLAYERS = new WeakHashMap<>();
 
-    private GameTestSupport() {}
+    private ForgeGameTestSupport() {}
 
     /**
      * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s item-handler
@@ -101,6 +101,16 @@ public final class GameTestSupport {
     public static ServerPlayer fakePlayer(ServerLevel level) {
         return FAKE_PLAYERS.computeIfAbsent(
                 level, key -> new SyntheticPlayer(key, FAKE_PLAYER_PROFILE));
+    }
+
+    /**
+     * Posts Forge's player-login event for {@code player} on the game bus, as the server does once
+     * a joining player is on the player list, so the mod's own login listener runs.
+     *
+     * @param player the player who joins
+     */
+    public static void join(ServerPlayer player) {
+        MinecraftForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(player));
     }
 
     /**

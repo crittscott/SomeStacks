@@ -216,7 +216,7 @@ public final class ItemCapture {
 
     private void acceptQuad(
             PoseStack.Pose pose, BakedQuad quad, float r, float g, float b, float a) {
-        quads.add(new TintedQuad(quad, color(r, g, b, a)));
+        quads.add(new TintedQuad(quad, FastColor.ARGB32.colorFromFloat(a, r, g, b)));
         if (!recordBounds) return;
         Matrix4f matrix = pose.pose();
         int[] vertices = quad.getVertices();
@@ -229,11 +229,6 @@ public final class ItemCapture {
                     scratch);
             accept(scratch.x(), scratch.y(), scratch.z());
         }
-    }
-
-    private static int color(float r, float g, float b, float a) {
-        return FastColor.ARGB32.color(
-                (int) (a * 255), (int) (r * 255), (int) (g * 255), (int) (b * 255));
     }
 
     /** Receives every buffer the render state asks for; it records and never draws. */

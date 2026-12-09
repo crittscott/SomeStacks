@@ -105,8 +105,7 @@
   "somestacks.command.help.gate.operator": "an operator, in game or from the server console",
   "somestacks.command.help.gate.server_admin_in_game": "a player meeting the configured gallery permission, in game only; galleries must be enabled",
   "somestacks.command.help.hint": "Run /ss help <command> for detail.",
-  "somestacks.command.help.index_command": "  /ss %s",
-  "somestacks.command.help.index_summary": " - %s",
+  "somestacks.command.help.index_line": "  /ss %s - %s",
   "somestacks.command.help.topic_title": "/ss %s - %s",
   "somestacks.command.help.unknown": "No such ss command: %s. Try one of: %s",
   "somestacks.command.help.usage": "  %s",
@@ -121,7 +120,7 @@
   "somestacks.command.help.deny.usage.5": "/ss deny item remove <item>",
   "somestacks.command.help.deny.usage.6": "/ss deny item list",
 
-  "somestacks.command.help.gallery.detail.1": "Builds east of you over a sandstone floor, nine items to a stack, rows running north. Whatever blocks stand in the floor and stack positions are replaced.",
+  "somestacks.command.help.gallery.detail.1": "Builds east of you over a sandstone floor, %s items to a stack, rows running north. Whatever blocks stand in the floor and stack positions are replaced.",
   "somestacks.command.help.gallery.detail.2": "It overwrites that region outright, without the protection checks a placement gesture answers to.",
   "somestacks.command.help.gallery.detail.3": "<modid> is one namespace and all is every loaded one. list builds the namespaces of the gen mod list.",
   "somestacks.command.help.gallery.detail.4": "items builds one row from the gen item list, sorted by mod id and then item name.",
@@ -148,7 +147,7 @@
   "somestacks.command.help.help.usage.1": "/ss help",
   "somestacks.command.help.help.usage.2": "/ss help <command>",
 
-  "somestacks.command.help.ingotgallery.detail.1": "The same generator as gallery but over Bar Stacks, covering only the items a Bar Stack accepts, one bar per ingot and eight to a block.",
+  "somestacks.command.help.ingotgallery.detail.1": "The same generator as gallery but over Bar Stacks, covering only the items a Bar Stack accepts, one bar per ingot and %s to a block.",
   "somestacks.command.help.ingotgallery.detail.2": "Its namespace completions offer only the namespaces that have an ingot.",
   "somestacks.command.help.ingotgallery.summary": "Build galleries of Bar Stacks to review bar textures and tints",
   "somestacks.command.help.ingotgallery.usage.1": "/ss ingotgallery <modid>",

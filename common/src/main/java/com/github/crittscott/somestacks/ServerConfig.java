@@ -160,42 +160,44 @@ public final class ServerConfig {
 
     /**
      * Loads and applies this world's policy using the installed backend before world activity. When
-     * the policy file cannot be read or the loaded policy is rejected, the defaults stay active.
+     * the policy file cannot be read (the backend has logged which file and why) or the loaded
+     * policy is rejected, the defaults stay active.
      *
      * @param server the server whose world's policy is loaded
+     * @return true when the world's policy was applied; false when the defaults stay active
      */
-    public static void loadFor(MinecraftServer server) {
+    public static boolean loadFor(MinecraftServer server) {
         apply(defaults());
+        Optional<Settings> stored = backend.loadFor(server);
+        if (stored.isEmpty()) return false;
         try {
-            apply(readable(backend.loadFor(server)));
+            apply(stored.get());
+            return true;
         } catch (IllegalArgumentException rejected) {
             SomeStacksCommon.LOGGER.warn(
                     "Keeping default server policy: {}", rejected.getMessage());
+            return false;
         }
     }
 
     /**
-     * Refreshes policy without saving or sending packets; an unreadable file or rejected namespaces
-     * preserve the active policy.
+     * Refreshes policy without saving or sending packets; an unreadable file (the backend has
+     * logged which file and why) or rejected namespaces preserve the active policy.
      *
      * @return true when the reloaded policy was applied; false when the file could not be read or
      *     the policy was rejected, and the previous policy stays active
      */
     public static boolean reload() {
+        Optional<Settings> stored = backend.reload();
+        if (stored.isEmpty()) return false;
         try {
-            apply(readable(backend.reload()));
+            apply(stored.get());
             return true;
         } catch (IllegalArgumentException rejected) {
             SomeStacksCommon.LOGGER.warn(
                     "Keeping previous server policy: {}", rejected.getMessage());
             return false;
         }
-    }
-
-    /** The stored policy, or a rejection naming the reason when its file could not be read. */
-    private static Settings readable(Optional<Settings> stored) {
-        return stored.orElseThrow(
-                () -> new IllegalArgumentException("the server policy file could not be read"));
     }
 
     /**

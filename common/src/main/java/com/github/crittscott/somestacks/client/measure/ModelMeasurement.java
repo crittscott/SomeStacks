@@ -75,7 +75,7 @@ public final class ModelMeasurement {
             // stays on the 3-D path.
             boolean flat = !capture.hasVertexGeometry() && !capture.quads().isEmpty();
             return new Result(capture.gui3d(), flat, bounds, null);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             // The caller caches the result per item until the next resource reload, so this is
             // logged once per item and context in each reload cycle.
             SomeStacksCommon.LOGGER.warn(

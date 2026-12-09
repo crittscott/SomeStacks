@@ -21,7 +21,7 @@ public final class RenderDataGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void barMappingFilesParseTintsAndKeepGoodEntries(GameTestHelper helper) {
         RenderDataChecks.barMappingFilesParseTintsAndKeepGoodEntries(helper);
     }
@@ -31,7 +31,7 @@ public final class RenderDataGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void userOverrideBeatsPackOverrideUntilReset(GameTestHelper helper) {
         RenderDataChecks.userOverrideBeatsPackOverrideUntilReset(helper);
     }

@@ -91,7 +91,12 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public abstract class </span><span class="element-name type-name-label">ServerPolicyMigrationMixin</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Migrates world JSON before the loader reads its native world TOML override.</div>
+<div class="block">Migrates world JSON before the loader reads its native world TOML override.
+
+ <p>A <code>ServerAboutToStartEvent</code> listener would run too late: Forge posts that event at the
+ end of <code>handleServerAboutToStart</code>, after the same method has loaded the world's SERVER
+ configs, so the migrated TOML would not be read until the next start (recalled Forge ordering,
+ not confirmed from source).</div>
 </section>
 <section class="summary">
 <ul class="summary-list">

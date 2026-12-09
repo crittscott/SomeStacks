@@ -21,7 +21,7 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void validityAndBottomGroundingAreEnforced(GameTestHelper helper) {
         BarColumnChecks.validityAndBottomGroundingAreEnforced(helper);
     }
@@ -31,7 +31,7 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void bricksAreBarItemsButBrickBlocksAreNot(GameTestHelper helper) {
         BarColumnChecks.bricksAreBarItemsButBrickBlocksAreNot(helper);
     }
@@ -41,7 +41,7 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void upperBarRequiresOverlappingSupport(GameTestHelper helper) {
         BarColumnChecks.upperBarRequiresOverlappingSupport(helper);
     }
@@ -51,10 +51,10 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void playerExtractionDropsUnsupportedBars(GameTestHelper helper) {
         BarColumnChecks.playerExtractionDropsUnsupportedBars(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -62,10 +62,10 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void supportedNeighborSurvivesPlayerExtraction(GameTestHelper helper) {
         BarColumnChecks.supportedNeighborSurvivesPlayerExtraction(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -73,7 +73,7 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void differentlyOrientedSeamUsesFootprintOverlap(GameTestHelper helper) {
         BarColumnChecks.differentlyOrientedSeamUsesFootprintOverlap(helper);
     }
@@ -83,7 +83,7 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void depositTraceStopsAtLastEmptyBeforeOccupiedBar(GameTestHelper helper) {
         BarColumnChecks.depositTraceStopsAtLastEmptyBeforeOccupiedBar(helper);
     }
@@ -93,9 +93,10 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void automationBackfillsWithoutDropping(GameTestHelper helper) {
-        AutomationChecks.barAutomationBackfillsWithoutDropping(helper, GameTestSupport::automation);
+        AutomationChecks.barAutomationBackfillsWithoutDropping(
+                helper, ForgeGameTestSupport::automation);
     }
 
     /**
@@ -103,10 +104,10 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void capabilityInsertionAnswersForThePositionItIsGiven(GameTestHelper helper) {
         AutomationChecks.barInsertionAnswersForThePositionItIsGiven(
-                helper, GameTestSupport::automation);
+                helper, ForgeGameTestSupport::automation);
     }
 
     /**
@@ -114,10 +115,10 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void backfillKeepsABarItWouldNoLongerAccept(GameTestHelper helper) {
         AutomationChecks.barBackfillKeepsAStoredItemNoLongerAccepted(
-                helper, GameTestSupport::automation);
+                helper, ForgeGameTestSupport::automation);
     }
 
     /**
@@ -125,9 +126,10 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void capabilitySimulationDoesNotMutateExtraction(GameTestHelper helper) {
-        AutomationChecks.barSimulationDoesNotMutateExtraction(helper, GameTestSupport::automation);
+        AutomationChecks.barSimulationDoesNotMutateExtraction(
+                helper, ForgeGameTestSupport::automation);
     }
 
     /**
@@ -135,7 +137,7 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void breakingLowerBlockCollapsesDependentUpperBlock(GameTestHelper helper) {
         BarColumnChecks.breakingLowerBlockCollapsesDependentUpperBlock(helper);
     }
@@ -145,7 +147,7 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void breakingFullColumnConsolidatesDrops(GameTestHelper helper) {
         BarColumnChecks.breakingFullColumnConsolidatesDrops(helper);
     }
@@ -155,10 +157,10 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void playerCascadeConsolidatesAcrossBlocks(GameTestHelper helper) {
         BarColumnChecks.playerCascadeConsolidatesAcrossBlocks(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -166,10 +168,10 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void collapseDoesNotMergeDifferentComponents(GameTestHelper helper) {
         BarColumnChecks.collapseDoesNotMergeDifferentComponents(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -177,7 +179,7 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void comparatorReservesZeroForAnEmptyColumn(GameTestHelper helper) {
         BarColumnChecks.comparatorReservesZeroForAnEmptyColumn(helper);
     }
@@ -187,7 +189,7 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
         BarColumnChecks.comparatorReadsTheWholeColumnFromEveryBlock(helper);
     }
@@ -197,7 +199,7 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
         BarColumnChecks.comparatorFollowsAColumnLosingABlock(helper);
     }
@@ -207,7 +209,7 @@ public final class BarColumnGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
     public static void contentsDropWithBlockDropsDisabled(GameTestHelper helper) {
         BarColumnChecks.contentsDropWithBlockDropsDisabled(helper);
     }

@@ -46,11 +46,11 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
             GameTestHelper helper) {
         ProtectionChecks.adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -58,10 +58,10 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void adventureExtractionKeepsEmptyBlock(GameTestHelper helper) {
         ProtectionChecks.adventureExtractionKeepsEmptyBlock(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -69,10 +69,10 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void placementReplacesClickedVegetation(GameTestHelper helper) {
         ProtectionChecks.placementReplacesClickedVegetation(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -80,7 +80,7 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void automationUsesSharedIdentity(GameTestHelper helper) {
         ProtectionChecks.automationUsesSharedIdentity(helper);
     }
@@ -90,11 +90,11 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight(
             GameTestHelper helper) {
         ProtectionChecks.checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -102,10 +102,10 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void checkedPlacementRejectsAnObstructingEntity(GameTestHelper helper) {
         ProtectionChecks.checkedPlacementRejectsAnObstructingEntity(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -113,10 +113,10 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void creativeDepositFillsTheStackWithoutSpendingTheHand(GameTestHelper helper) {
         ProtectionChecks.creativeDepositFillsTheStackWithoutSpendingTheHand(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     // Mod-driven removal under protection
@@ -129,7 +129,7 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(GameTestHelper helper) {
         ProtectionChecks.settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(
                 helper, ProtectionGameTests::observeRemoval);
@@ -140,10 +140,12 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void playerExtractionUsesPlayerForCleanup(GameTestHelper helper) {
         ProtectionChecks.playerExtractionUsesPlayerForCleanup(
-                helper, GameTestSupport.playerFactory(helper), ProtectionGameTests::observeRemoval);
+                helper,
+                NeoForgeGameTestSupport.playerFactory(helper),
+                ProtectionGameTests::observeRemoval);
     }
 
     /**
@@ -151,10 +153,12 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 20)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE, timeoutTicks = 20)
     public static void playerStorageSettlementUsesPlayerForCleanup(GameTestHelper helper) {
         ProtectionChecks.playerStorageSettlementUsesPlayerForCleanup(
-                helper, GameTestSupport.playerFactory(helper), ProtectionGameTests::observeRemoval);
+                helper,
+                NeoForgeGameTestSupport.playerFactory(helper),
+                ProtectionGameTests::observeRemoval);
     }
 
     // Waterlogging
@@ -164,10 +168,10 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void placementIntoWaterKeepsTheWater(GameTestHelper helper) {
         ProtectionChecks.placementIntoWaterKeepsTheWater(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -177,9 +181,9 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void adjacentStackConsultsDestinationProtection(GameTestHelper helper) {
-        ServerPlayer player = GameTestSupport.fakePlayer(helper.getLevel());
+        ServerPlayer player = NeoForgeGameTestSupport.fakePlayer(helper.getLevel());
         BlockPos target = helper.absolutePos(ORIGIN);
         AtomicInteger clicks = new AtomicInteger();
         AtomicInteger denial = new AtomicInteger();
@@ -206,13 +210,13 @@ public final class ProtectionGameTests {
             checkEquals(1, clicks.get(), "Destination consultation count");
             helper.getLevel().removeBlock(target, false);
             ProtectionChecks.checkAdjacentAndDirectDeposits(
-                    helper, GameTestSupport.playerFactory(helper), true);
+                    helper, NeoForgeGameTestSupport.playerFactory(helper), true);
             for (int reason = 1; reason <= 3; reason++) {
                 denial.set(reason);
                 check(!WorldEdits.mayUseAdjacent(player, target), "Destination denial was ignored");
                 helper.getLevel().removeBlock(target, false);
                 ProtectionChecks.checkAdjacentAndDirectDeposits(
-                        helper, GameTestSupport.playerFactory(helper), false);
+                        helper, NeoForgeGameTestSupport.playerFactory(helper), false);
             }
             check(!WorldEdits.isConsultingAdjacent(), "Destination consultation guard leaked");
         } finally {
@@ -226,10 +230,10 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void adjacentDepositsFillGroundedCells(GameTestHelper helper) {
         ProtectionChecks.adjacentDepositsFillGroundedCells(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
         helper.succeed();
     }
 
@@ -238,18 +242,25 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE, timeoutTicks = 30)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE, timeoutTicks = 30)
     public static void placementPublicationAnswersToVeto(GameTestHelper helper) {
-        BlockPos pos = helper.absolutePos(ORIGIN);
-        Consumer<BlockEvent.EntityPlaceEvent> deny =
-                event -> {
-                    if (event.getPos().equals(pos)) event.setCanceled(true);
-                };
         ProtectionChecks.placementPublicationAnswersToVeto(
                 helper,
-                GameTestSupport.playerFactory(helper),
-                () -> NeoForge.EVENT_BUS.addListener(deny),
-                () -> NeoForge.EVENT_BUS.unregister(deny));
+                NeoForgeGameTestSupport.playerFactory(helper),
+                ProtectionGameTests::vetoPlacement);
+    }
+
+    /**
+     * See {@link ProtectionChecks#playerPlacementAndGrowthAnswerToLoaderVeto}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
+    public static void playerPlacementAndGrowthAnswerToLoaderVeto(GameTestHelper helper) {
+        ProtectionChecks.playerPlacementAndGrowthAnswerToLoaderVeto(
+                helper,
+                NeoForgeGameTestSupport.playerFactory(helper),
+                ProtectionGameTests::vetoPlacement);
     }
 
     /**
@@ -257,10 +268,12 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void playerBarExtractionUsesPlayerForCleanup(GameTestHelper helper) {
         ProtectionChecks.playerBarExtractionUsesPlayerForCleanup(
-                helper, GameTestSupport.playerFactory(helper), ProtectionGameTests::observeRemoval);
+                helper,
+                NeoForgeGameTestSupport.playerFactory(helper),
+                ProtectionGameTests::observeRemoval);
     }
 
     /**
@@ -268,12 +281,12 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void mixedStorageSettlementUsesAutomationForCleanup(GameTestHelper helper) {
         ProtectionChecks.mixedStorageSettlementUsesAutomationForCleanup(
                 helper,
-                GameTestSupport.playerFactory(helper),
-                GameTestSupport::automation,
+                NeoForgeGameTestSupport.playerFactory(helper),
+                NeoForgeGameTestSupport::automation,
                 ProtectionGameTests::observeRemoval);
     }
 
@@ -282,10 +295,12 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void breakingAStackChargesItsCleanupToTheBreaker(GameTestHelper helper) {
         ProtectionChecks.breakingAStackChargesItsCleanupToTheBreaker(
-                helper, GameTestSupport.playerFactory(helper), ProtectionGameTests::observeRemoval);
+                helper,
+                NeoForgeGameTestSupport.playerFactory(helper),
+                ProtectionGameTests::observeRemoval);
     }
 
     /** Denies block use at {@code pos} from a default-priority listener, as a claim mod does. */
@@ -296,6 +311,20 @@ public final class ProtectionGameTests {
                 event -> {
                     if (event.getLevel() == level && event.getPos().equals(pos)) {
                         event.setUseBlock(TriState.FALSE);
+                    }
+                };
+        NeoForge.EVENT_BUS.addListener(listener);
+        return () -> NeoForge.EVENT_BUS.unregister(listener);
+    }
+
+    /** Cancels NeoForge's place event at {@code pos}, as a claim mod refusing placement does. */
+    private static Runnable vetoPlacement(ServerLevel level, BlockPos pos) {
+        // The listener matches the fixture's own live level object, so identity is the meaning.
+        @SuppressWarnings("ReferenceEquality")
+        Consumer<BlockEvent.EntityPlaceEvent> listener =
+                event -> {
+                    if (event.getLevel() == level && event.getPos().equals(pos)) {
+                        event.setCanceled(true);
                     }
                 };
         NeoForge.EVENT_BUS.addListener(listener);
@@ -333,7 +362,7 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void stackPlacementNotifiesNeighborsOnlyOnceAccepted(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos target = helper.absolutePos(ORIGIN);
@@ -361,7 +390,7 @@ public final class ProtectionGameTests {
         NeoForge.EVENT_BUS.addListener(observe);
         NeoForge.EVENT_BUS.addListener(placement);
         try {
-            ServerPlayer player = GameTestSupport.fakePlayer(level);
+            ServerPlayer player = NeoForgeGameTestSupport.fakePlayer(level);
             check(level.getBlockState(target).isAir(), "Fixture target is not air");
             check(
                     !WorldEdits.placeChecked(
@@ -402,11 +431,11 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void storageGrowthAnswersToProtectionInSimulationAndCommit(
             GameTestHelper helper) {
         ProtectionChecks.storageGrowthAnswersToProtectionInSimulationAndCommit(
-                helper, GameTestSupport::automation);
+                helper, NeoForgeGameTestSupport::automation);
     }
 
     /**
@@ -414,11 +443,11 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void singlesGrowthAnswersToProtectionInSimulationAndCommit(
             GameTestHelper helper) {
         ProtectionChecks.singlesGrowthAnswersToProtectionInSimulationAndCommit(
-                helper, GameTestSupport::automation);
+                helper, NeoForgeGameTestSupport::automation);
     }
 
     /**
@@ -426,10 +455,10 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void barGrowthAnswersToProtectionInSimulationAndCommit(GameTestHelper helper) {
         ProtectionChecks.barGrowthAnswersToProtectionInSimulationAndCommit(
-                helper, GameTestSupport::automation);
+                helper, NeoForgeGameTestSupport::automation);
     }
 
     // Growth through entities
@@ -439,11 +468,11 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void storageGrowthRejectsAnObstructingEntityInSimulationAndCommit(
             GameTestHelper helper) {
         ProtectionChecks.storageGrowthRejectsAnObstructingEntityInSimulationAndCommit(
-                helper, GameTestSupport::automation);
+                helper, NeoForgeGameTestSupport::automation);
     }
 
     /**
@@ -451,11 +480,11 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit(
             GameTestHelper helper) {
         ProtectionChecks.singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit(
-                helper, GameTestSupport::automation);
+                helper, NeoForgeGameTestSupport::automation);
     }
 
     /**
@@ -463,11 +492,11 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void barGrowthRejectsAnObstructingEntityInSimulationAndCommit(
             GameTestHelper helper) {
         ProtectionChecks.barGrowthRejectsAnObstructingEntityInSimulationAndCommit(
-                helper, GameTestSupport::automation);
+                helper, NeoForgeGameTestSupport::automation);
     }
 
     /**
@@ -475,10 +504,12 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void deniedCleanupEmitsOnlyBlockChange(GameTestHelper helper) {
         InteractionChecks.deniedCleanupEmitsOnlyBlockChange(
-                helper, GameTestSupport.playerFactory(helper), ProtectionGameTests::observeRemoval);
+                helper,
+                NeoForgeGameTestSupport.playerFactory(helper),
+                ProtectionGameTests::observeRemoval);
     }
 
     /**
@@ -486,10 +517,12 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void refusedRemovalStillLetsTheBarsAboveComeDown(GameTestHelper helper) {
         ProtectionChecks.refusedRemovalStillLetsTheBarsAboveComeDown(
-                helper, GameTestSupport.playerFactory(helper), ProtectionGameTests::observeRemoval);
+                helper,
+                NeoForgeGameTestSupport.playerFactory(helper),
+                ProtectionGameTests::observeRemoval);
     }
 
     /**
@@ -497,9 +530,11 @@ public final class ProtectionGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void blockUseDenialFreezesStackGestures(GameTestHelper helper) {
         InteractionChecks.blockUseDenialFreezesStackGestures(
-                helper, GameTestSupport.playerFactory(helper), ProtectionGameTests::denyBlockUse);
+                helper,
+                NeoForgeGameTestSupport.playerFactory(helper),
+                ProtectionGameTests::denyBlockUse);
     }
 }

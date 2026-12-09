@@ -42,7 +42,6 @@ def gameTestHolders = [
         'SinglesColumnGameTests',
         'BarColumnGameTests',
         'ProtectionGameTests',
-        'ProtectionApiGameTests',
 ].collect { "com.github.crittscott.somestacks.gametest.${it}".toString() }
 ext.modGameTestProperties = [
     fabric_gametest_entrypoints: groovy.json.JsonOutput.toJson(gameTestHolders),

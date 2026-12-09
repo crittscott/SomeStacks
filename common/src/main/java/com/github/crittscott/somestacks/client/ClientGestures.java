@@ -15,6 +15,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 
+import org.lwjgl.glfw.GLFW;
+
 import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
@@ -27,6 +29,9 @@ import javax.annotation.Nullable;
  */
 public final class ClientGestures {
     private ClientGestures() {}
+
+    /** Default key of the stack-mode key mapping, which players may rebind. */
+    public static final int STACK_MODE_DEFAULT_KEY = GLFW.GLFW_KEY_V;
 
     /** Translation key of the stack-mode key mapping's name. */
     public static final String STACK_MODE_KEY_TRANSLATION_KEY =

@@ -9,7 +9,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Migrates world JSON before the loader reads its native world TOML override. */
+/**
+ * Migrates world JSON before the loader reads its native world TOML override.
+ *
+ * <p>A {@code ServerAboutToStartEvent} listener would run too late: NeoForge posts that event at
+ * the end of {@code handleServerAboutToStart}, after the same method has loaded the SERVER configs,
+ * so the migrated TOML would not be read until the next start (recalled NeoForge ordering, not
+ * confirmed from source).
+ */
 @Mixin(targets = "net.neoforged.neoforge.server.ServerLifecycleHooks", remap = false)
 public abstract class ServerPolicyMigrationMixin {
     /** Creates the mixin; Mixin applies it from the mixin config and never instantiates it. */

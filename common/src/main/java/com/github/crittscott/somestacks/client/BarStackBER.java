@@ -395,9 +395,4 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
                 .setLight(light)
                 .setNormal(last, nx, ny, nz);
     }
-
-    @Override
-    public boolean shouldRenderOffScreen(BarStackBE be) {
-        return false;
-    }
 }

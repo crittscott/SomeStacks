@@ -1,40 +1,24 @@
 package com.github.crittscott.somestacks.network;
 
 import com.github.crittscott.somestacks.SomeStacksCommon;
+import com.github.crittscott.somestacks.client.ClientServerSettings;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
-
-import java.util.Objects;
-import java.util.function.BiConsumer;
-
-import javax.annotation.Nullable;
 
 /**
  * The mod's payloads and their handler registration. Every packet class is shared; this binds the
  * shared {@code TYPE}/{@code STREAM_CODEC} pair to NeoForge's payload system.
  *
- * <p>The server-to-client payload is delivered to {@link #clientReceiver}, which the physical
- * client installs from {@code NeoForgeClientNetworking}; the dedicated server never touches a
- * client class. NeoForge rejects peers whose registrar version does not match the shared protocol
- * version or which omit a required payload.
+ * <p>The server-to-client payload goes straight to the shared {@link ClientServerSettings}, which
+ * uses no client-only Minecraft class and receives the context player as a plain {@code Player}, so
+ * a dedicated server registering the handler loads nothing client-only. NeoForge rejects peers
+ * whose registrar version does not match the shared protocol version or which omit a required
+ * payload.
  */
 public final class NeoForgeNetworking {
     private NeoForgeNetworking() {}
-
-    @Nullable private static BiConsumer<ConfigSyncPkt, Player> clientReceiver;
-
-    /**
-     * Installed once by {@code NeoForgeClientNetworking} on the physical client.
-     *
-     * @param receiver applies a received config snapshot for the receiving player; not null
-     */
-    public static void setClientReceiver(BiConsumer<ConfigSyncPkt, Player> receiver) {
-        clientReceiver = Objects.requireNonNull(receiver);
-    }
 
     /**
      * Mod-bus listener that registers the gesture-state payload to the server and the config
@@ -54,11 +38,8 @@ public final class NeoForgeNetworking {
                         GestureStatePkt.handleServer(payload, (ServerPlayer) context.player()));
 
         registrar.playToClient(
-                ConfigSyncPkt.TYPE, ConfigSyncPkt.STREAM_CODEC, NeoForgeNetworking::toClient);
-    }
-
-    private static void toClient(ConfigSyncPkt payload, IPayloadContext context) {
-        Objects.requireNonNull(clientReceiver, "Client packet receiver has not been installed")
-                .accept(payload, context.player());
+                ConfigSyncPkt.TYPE,
+                ConfigSyncPkt.STREAM_CODEC,
+                (payload, context) -> ClientServerSettings.apply(payload, context.player()));
     }
 }

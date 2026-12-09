@@ -1,8 +1,8 @@
 package com.github.crittscott.somestacks.block;
 
-import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.SinglesCubeIdx;
+import com.github.crittscott.somestacks.util.ViewRay;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -30,67 +30,62 @@ import javax.annotation.Nullable;
  * current tick, and placement or removal invalidates every affected cache immediately.
  */
 public final class SinglesColumn extends StackRun<SinglesStackBE> {
+    /**
+     * The layout rotation of a new block, placed by a player or grown by automation, before anyone
+     * rotates it; its cells are traced and shaped in this frame.
+     */
+    private static final int NEW_BLOCK_ROTATION = 0;
+
     private SinglesColumn(ServerLevel level, List<SinglesStackBE> blocks) {
         super(level, blocks, SinglesStackBE.SLOTS, BlockType.SINGLES_STACK);
     }
 
     /**
-     * Resolves the column containing {@code pos}, or {@code null} when that position holds no
-     * Singles Stack or the level is not a server level, where no run resolves.
-     *
-     * @param level the level to look in
-     * @param pos the position of a block in the column
-     * @return the column containing {@code pos}, or {@code null} on the client or when no Singles
-     *     Stack is at {@code pos}
-     */
-    @Nullable
-    public static SinglesColumn at(Level level, BlockPos pos) {
-        if (!(level.getBlockEntity(pos) instanceof SinglesStackBE be)) {
-            return null;
-        }
-        return be.column();
-    }
-
-    /**
      * Walks the world for the run containing {@code pos}. Every caller reaches this through the
-     * cache {@link SinglesStackBE#column()} keeps; see there for why.
+     * per-tick cache {@link StackBlockEntity#itemRun()} keeps; {@link StorageStackBE#pile()} says
+     * why.
      */
     static SinglesColumn resolve(ServerLevel level, BlockPos pos) {
         return new SinglesColumn(level, resolveBlocks(level, pos, SinglesStackBE.class));
     }
 
-    /**
-     * Drops the cached run held by every block a change at {@code pos} could have altered. See
-     * {@link StoragePile#invalidateAround} for the reasoning.
-     */
-    static void invalidateAround(Level level, BlockPos pos) {
-        StackRun.invalidateAround(level, pos, CommonRegistry.singlesStackBlock());
-    }
-
-    /**
-     * Publishes the comparator output of every run a structural change at {@code pos} could have
-     * altered. Adding a block lengthens a column, which changes the fill every one of its blocks
-     * reports; removing one from the middle splits a column into two runs whose values differ from
-     * the original run. The upper run has a new bottom block that has published nothing, so it
-     * notifies on its first look.
-     *
-     * <p>Call after {@link #invalidateAround}, so the runs are walked fresh.
-     */
-    static void publishAround(Level level, BlockPos pos) {
-        StackRun.publishAround(level, pos, SinglesColumn::at);
-    }
-
-    /** Schedules the publication pass for the column at {@code pos}, if one is there. */
-    static void markDirtyAt(Level level, BlockPos pos) {
-        StackRun.markDirtyAt(level, pos, SinglesColumn::at);
-    }
-
     // Insertion
+
+    /**
+     * The collision a new Singles Stack at {@code pos} would have once it holds a player's first
+     * deposit along {@code ray}, or null when that deposit would find no supported cell. Changes
+     * nothing. The cell is the one {@link StackBlockEntity#depositTarget} picks in an empty block
+     * at {@link #NEW_BLOCK_ROTATION}, supported by the same seam rule {@link #isSupported} applies
+     * to the block growth would add.
+     *
+     * @param level the level the block would be placed in
+     * @param pos the position of the new block
+     * @param ray the player's view ray, which picks the cell of the first deposit
+     * @return the block-local shape after the first deposit, or null when no supported cell is
+     *     targeted
+     */
+    @Nullable
+    public static VoxelShape firstDepositShape(Level level, BlockPos pos, ViewRay ray) {
+        int slot =
+                ray.lastEmptyBeforeOccupied(
+                        SinglesStackBE.SLOTS,
+                        null,
+                        cell -> SinglesCubeIdx.GRID.worldBox(cell, NEW_BLOCK_ROTATION, pos));
+        return slot >= 0
+                        && SinglesCubeIdx.isSupported(
+                                slot,
+                                local -> false,
+                                NEW_BLOCK_ROTATION,
+                                SinglesStackBE.supportSeamBeneath(level, pos))
+                ? SinglesCubeIdx.shapeFor(slot, NEW_BLOCK_ROTATION)
+                : null;
+    }
 
     /**
      * A cell is supported when the cell beneath it is occupied, which for a bottom layer means the
      * top-layer cell in the same visual column of the block below, and for the bottom block of all
-     * means the world. A block growth would add is unrotated, as a player's own placement is.
+     * means the world. A block growth would add has {@link #NEW_BLOCK_ROTATION}, as a player's own
+     * placement does.
      */
     @Override
     protected boolean isSupported(int blockIndex, int slot, IntFunction<ItemStack> contents) {
@@ -101,28 +96,23 @@ public final class SinglesColumn extends StackRun<SinglesStackBE> {
                 rotationOf(blockIndex),
                 blockIndex == 0
                         ? null
-                        : visual -> {
-                            int lowerColumn =
-                                    SinglesCubeIdx.storageColumnFromVisual(
-                                            visual, rotationOf(blockIndex - 1));
-                            return !contents.apply(
-                                            blockStart
-                                                    - SinglesStackBE.SLOTS
-                                                    + SinglesCubeIdx.indexFromColumn(
-                                                            lowerColumn,
-                                                            SinglesCubeIdx.TOP_LAYER_Y))
-                                    .isEmpty();
-                        });
+                        : SinglesCubeIdx.seamOf(
+                                local ->
+                                        !contents.apply(blockStart - SinglesStackBE.SLOTS + local)
+                                                .isEmpty(),
+                                rotationOf(blockIndex - 1)));
     }
 
     @Override
     protected VoxelShape freshCellShape(int slot) {
-        return SinglesCubeIdx.shapeFor(slot, 0);
+        return SinglesCubeIdx.shapeFor(slot, NEW_BLOCK_ROTATION);
     }
 
-    /** The layout rotation of the block at {@code blockIndex}; a headroom block grows unrotated. */
+    /** The layout rotation of the block at {@code blockIndex}, or a headroom block's. */
     private int rotationOf(int blockIndex) {
-        return blockIndex < blocks.size() ? blocks.get(blockIndex).getRotation() : 0;
+        return blockIndex < blocks.size()
+                ? blocks.get(blockIndex).getRotation()
+                : NEW_BLOCK_ROTATION;
     }
 
     // Extraction

@@ -216,8 +216,9 @@ loadScripts(document, 'script');</script>
  components, block-state rotation, and permanence. To reproduce in-game: deposit a
  component-bearing item, rotate the block, make the pile permanent, then save and restart the
  world. Verify the item and its components by extraction, the layout by observation, and
- permanence by emptying the pile and checking that it remains. Also checks failure without
- partial saves.</div>
+ permanence by emptying the pile and checking that it remains. No in-game form for the last
+ part: it also guards that a stored item which cannot be encoded aborts the whole save with
+ the block's location in the error, rather than writing a partial inventory.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>

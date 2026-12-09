@@ -81,8 +81,8 @@ public final class WorldEdits {
     }
 
     /**
-     * Consults destination protection without allowing the consultation to execute gestures. Its
-     * one caller is a gesture, which never runs during a consultation, so it is never reentered.
+     * Consults destination protection without allowing the consultation to execute gestures.
+     * Gestures refuse while a consultation is running, so the consultation cannot reenter itself.
      *
      * @param player the player whose click would edit the destination
      * @param pos the destination stack's position
@@ -104,11 +104,11 @@ public final class WorldEdits {
     }
 
     /**
-     * Whether this thread is inside {@link #mayUseAdjacent}'s consultation of other listeners.
-     * Every gesture entry point refuses while it is set, so a consulted listener cannot start a
-     * gesture.
+     * Whether a {@link #mayUseAdjacent} consultation of other listeners is running. The flag is
+     * server-wide; consultations run on the server thread. Every gesture entry point refuses while
+     * it is set, so a consulted listener cannot start a gesture.
      *
-     * @return true while a consultation is running on this thread
+     * @return true while a consultation is running
      */
     public static boolean isConsultingAdjacent() {
         return consultingAdjacent;
@@ -211,11 +211,15 @@ public final class WorldEdits {
      * break the block leaves an emptied stack standing; this is the removal counterpart of the
      * item-placement check {@link #mayPlace} applies. Automation acts in Survival mode.
      *
+     * <p>A block that still holds set-aside recovery entries ({@link
+     * com.github.crittscott.somestacks.util.StackItemStorage#hasRetainedItems}) is never removed,
+     * so those entries survive until their item returns.
+     *
      * @param source the removing player, or null for the level's automation identity
      * @param level the level being edited
      * @param pos the position of the block to remove
-     * @return true when the block was removed; false when protection, a restriction, a loader veto,
-     *     or the level refused the removal
+     * @return true when the block was removed; false when protection, a restriction, retained
+     *     recovery data, a loader veto, or the level refused the removal
      */
     public static boolean removeChecked(
             @Nullable ServerPlayer source, ServerLevel level, BlockPos pos) {
@@ -232,6 +236,9 @@ public final class WorldEdits {
         if (PlatformServices.editAuthority().vetoesRemoval(actor, level, pos, state, blockEntity)) {
             return false;
         }
+        // An emptied stack vanishes without break effects. Level.destroyBlock would also play the
+        // break particles and sound, so the removal and its BLOCK_DESTROY game event are made
+        // separately.
         if (!level.removeBlock(pos, false)) {
             return false;
         }

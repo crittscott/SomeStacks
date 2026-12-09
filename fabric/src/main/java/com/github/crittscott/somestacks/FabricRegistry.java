@@ -13,7 +13,6 @@ import com.github.crittscott.somestacks.block.StorageStackBlock;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -63,33 +62,24 @@ public final class FabricRegistry {
                     StackBlock.storageProperties());
 
     /** The registered block entity type of {@link #BAR_STACK_BLOCK}. */
-    // Fabric API for 1.21.1 deprecates FabricBlockEntityTypeBuilder; this checkout keeps it for its
-    // fixed Fabric API version.
-    @SuppressWarnings("deprecation")
     public static final BlockEntityType<BarStackBE> BAR_STACK_BE =
             registerBlockEntity(
                     CommonRegistry.BAR_STACK_BE,
-                    FabricBlockEntityTypeBuilder.create(BarStackBE::new, BAR_STACK_BLOCK).build());
+                    BlockEntityType.Builder.of(BarStackBE::new, BAR_STACK_BLOCK).build(null));
 
     /** The registered block entity type of {@link #SINGLES_STACK_BLOCK}. */
-    // Fabric API for 1.21.1 deprecates FabricBlockEntityTypeBuilder; this checkout keeps it for its
-    // fixed Fabric API version.
-    @SuppressWarnings("deprecation")
     public static final BlockEntityType<SinglesStackBE> SINGLES_STACK_BE =
             registerBlockEntity(
                     CommonRegistry.SINGLES_STACK_BE,
-                    FabricBlockEntityTypeBuilder.create(SinglesStackBE::new, SINGLES_STACK_BLOCK)
-                            .build());
+                    BlockEntityType.Builder.of(SinglesStackBE::new, SINGLES_STACK_BLOCK)
+                            .build(null));
 
     /** The registered block entity type of {@link #STORAGE_STACK_BLOCK}. */
-    // Fabric API for 1.21.1 deprecates FabricBlockEntityTypeBuilder; this checkout keeps it for its
-    // fixed Fabric API version.
-    @SuppressWarnings("deprecation")
     public static final BlockEntityType<StorageStackBE> STORAGE_STACK_BE =
             registerBlockEntity(
                     CommonRegistry.STORAGE_STACK_BE,
-                    FabricBlockEntityTypeBuilder.create(StorageStackBE::new, STORAGE_STACK_BLOCK)
-                            .build());
+                    BlockEntityType.Builder.of(StorageStackBE::new, STORAGE_STACK_BLOCK)
+                            .build(null));
 
     /**
      * Initializes this class, which registers the blocks and block entity types, then registers

@@ -21,10 +21,10 @@ import javax.annotation.Nullable;
 /**
  * NeoForge-native scaffolding for the GameTests: the unprefixed template name, {@code IItemHandler}
  * capability access through {@code Capabilities.ItemHandler.BLOCK} and the shared scenarios'
- * automation view of it, the level's fake player, and the real logout event. Everything
+ * automation view of it, the level's fake player, and the real login and logout events. Everything
  * loader-neutral lives in {@link GameTestScaffold}.
  */
-public final class GameTestSupport {
+public final class NeoForgeGameTestSupport {
     /**
      * Bare structure path. NeoForge prepends the {@code @GameTestHolder} namespace, and every
      * holder is {@code @PrefixGameTestTemplate(false)}, so this resolves to {@code
@@ -32,7 +32,7 @@ public final class GameTestSupport {
      */
     public static final String TEMPLATE = "somestacks_empty";
 
-    private GameTestSupport() {}
+    private NeoForgeGameTestSupport() {}
 
     /**
      * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s item-handler
@@ -116,6 +116,16 @@ public final class GameTestSupport {
      */
     public static ServerPlayer fakePlayer(ServerLevel level) {
         return FakePlayerFactory.getMinecraft(level);
+    }
+
+    /**
+     * Posts NeoForge's player-login event for {@code player} on the game bus, as the server does
+     * once a joining player is on the player list, so the mod's own login listener runs.
+     *
+     * @param player the player who joins
+     */
+    public static void join(ServerPlayer player) {
+        NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(player));
     }
 
     /**

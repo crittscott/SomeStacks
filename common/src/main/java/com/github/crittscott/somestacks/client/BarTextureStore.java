@@ -4,7 +4,6 @@ import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Either;
@@ -18,21 +17,16 @@ import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -50,20 +44,20 @@ import javax.annotation.Nullable;
  * <p>This is client resource data and is never synchronized, so two players may see the same bar
  * differently if their resource packs differ.
  */
-public class BarTextureStore
-        extends SimplePreparableReloadListener<
-                Map<ResourceLocation, BarTextureStore.BarTextureData>> {
+public class BarTextureStore extends SimpleJsonResourceReloadListener {
     /** The id this store registers under as a client resource reload listener. */
     public static final ResourceLocation RELOAD_LISTENER_ID =
             ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "bar_textures");
 
-    /** Mapping files: {@code assets/<namespace>/textures/bars/**.json}. */
-    private static final FileToIdConverter FILES = FileToIdConverter.json("textures/bars");
+    /** The resource directory holding the mapping files. */
+    private static final String DIRECTORY = "textures/bars";
 
     private static final Gson GSON = new Gson();
 
     /** Creates a reload listener; every instance loads into the same shared mapping tables. */
-    public BarTextureStore() {}
+    public BarTextureStore() {
+        super(GSON, DIRECTORY);
+    }
 
     /**
      * Resource-pack mappings; an automatic-tint entry is replaced by its derived tint on first
@@ -197,37 +191,14 @@ public class BarTextureStore
         }
     }
 
-    @Override
-    protected Map<ResourceLocation, BarTextureData> prepare(
-            ResourceManager resourceManager, ProfilerFiller profiler) {
-        Map<ResourceLocation, JsonElement> files = new HashMap<>();
-        for (Map.Entry<ResourceLocation, Resource> fileEntry :
-                FILES.listMatchingResources(resourceManager).entrySet()) {
-            ResourceLocation fileLocation = fileEntry.getKey();
-            try (BufferedReader reader =
-                    new BufferedReader(
-                            new InputStreamReader(
-                                    fileEntry.getValue().open(), StandardCharsets.UTF_8))) {
-                JsonElement root = GSON.fromJson(reader, JsonElement.class);
-                if (root != null) {
-                    files.put(fileLocation, root);
-                }
-            } catch (IOException | JsonParseException e) {
-                SomeStacksCommon.LOGGER.warn(
-                        "Failed to process file {}: {}", fileLocation, e.getMessage());
-            }
-        }
-        return parseMappings(files);
-    }
-
     /**
-     * Parses mapping files, keyed by file location, into item mappings. Files are read in location
-     * order, so when two files map one item the later location wins on every reload. A file that is
-     * not a JSON object, and a malformed entry, is logged and skipped without affecting the rest.
-     * Public so headless GameTests can check these rules, whose reload entry point reads client
-     * resource packs.
+     * Parses mapping files, keyed by file id, into item mappings. Files are read in id order, so
+     * when two files map one item the later id wins on every reload. A file that is not a JSON
+     * object, and a malformed entry, is logged and skipped without affecting the rest. Public so
+     * headless GameTests can check these rules, whose reload entry point reads client resource
+     * packs.
      *
-     * @param files each mapping file's parsed content, keyed by its location
+     * @param files each mapping file's parsed content, keyed by its id
      * @return the mappings by item id, automatic tints not yet derived
      */
     public static Map<ResourceLocation, BarTextureData> parseMappings(
@@ -270,13 +241,14 @@ public class BarTextureStore
 
     @Override
     protected void apply(
-            Map<ResourceLocation, BarTextureData> prepared,
+            Map<ResourceLocation, JsonElement> files,
             ResourceManager resourceManager,
             ProfilerFiller profiler) {
         textureMap.clear();
         unmappedTints.clear();
         int notInstalled = 0;
-        for (Map.Entry<ResourceLocation, BarTextureData> mapping : prepared.entrySet()) {
+        for (Map.Entry<ResourceLocation, BarTextureData> mapping :
+                parseMappings(files).entrySet()) {
             // The bundled mappings cover many mods a client does not have, so absent items are
             // counted, not warned about one by one.
             if (BuiltInRegistries.ITEM.containsKey(mapping.getKey())) {
@@ -312,7 +284,7 @@ public class BarTextureStore
                             FastColor.ARGB32.red(first.color()),
                             FastColor.ARGB32.green(first.color()),
                             FastColor.ARGB32.blue(first.color())));
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             SomeStacksCommon.LOGGER.warn("Could not auto-calculate tint for {}", itemLoc, e);
             return BarTextureData.WHITE;
         }
@@ -353,7 +325,11 @@ public class BarTextureStore
             try (var inputStream = resource.get().open()) {
                 return NativeImage.read(inputStream);
             }
-        } catch (Exception e) {
+        } catch (IOException e) {
+            SomeStacksCommon.LOGGER.warn(
+                    "Could not read item texture {}; bar tints derived from it ignore its colors",
+                    texturePath,
+                    e);
             return null;
         }
     }
@@ -364,16 +340,14 @@ public class BarTextureStore
 
         for (int y = 0; y < image.getHeight(); y++) {
             for (int x = 0; x < image.getWidth(); x++) {
+                // NativeImage stores pixels in ABGR order.
                 int abgr = image.getPixelRGBA(x, y);
-                int argb =
-                        FastColor.ARGB32.color(
-                                abgr >>> 24, abgr & 255, (abgr >>> 8) & 255, (abgr >>> 16) & 255);
-                int a = FastColor.ARGB32.alpha(argb);
+                int a = FastColor.ABGR32.alpha(abgr);
 
                 if (a > OPAQUE_PIXEL_ALPHA_THRESHOLD) {
-                    int r = FastColor.ARGB32.red(argb);
-                    int g = FastColor.ARGB32.green(argb);
-                    int b = FastColor.ARGB32.blue(argb);
+                    int r = FastColor.ABGR32.red(abgr);
+                    int g = FastColor.ABGR32.green(abgr);
+                    int b = FastColor.ABGR32.blue(abgr);
 
                     sumR += r;
                     sumG += g;
