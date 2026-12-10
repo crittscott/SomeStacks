@@ -1,0 +1,85 @@
+import org.gradle.api.plugins.quality.Pmd
+import org.gradle.api.plugins.quality.TargetJdk
+
+// ./check: compile every source set, then PMD (config/pmd/check.xml) and approximate CPD over production sources.
+// Reports go to build/reports/check/; tools/check.py compares them with config/check-baseline.json.
+def checkReports = layout.buildDirectory.dir('reports/check')
+def checkCpdTokens = (findProperty('modkit_check_cpd_tokens') ?: 75).toString()
+
+def modkitCheck = tasks.register('modkitCheck') {
+    group = 'verification'
+    description = 'Compiles all source sets and writes the PMD and CPD reports ./check compares with its baseline.'
+    dependsOn 'modkitCompile'
+}
+
+subprojects { checkedProject ->
+    configurations {
+        checkPmdTool {
+            canBeConsumed = false
+            canBeResolved = true
+        }
+    }
+    dependencies {
+        checkPmdTool "net.sourceforge.pmd:pmd-ant:$rootProject.pmd_version"
+        checkPmdTool "net.sourceforge.pmd:pmd-java:$rootProject.pmd_version"
+    }
+    pluginManager.withPlugin('java') {
+        def main = checkedProject.sourceSets.named('main').get()
+        def task = checkedProject.tasks.register('pmdCheckMain', Pmd) {
+            description = "Runs the ./check PMD rules over ${checkedProject.path} production sources."
+            // Only this module's own checked-in production sources, never generated output or another module's sources.
+            source = main.allJava.filter { it.toPath().startsWith(checkedProject.file('src/main').toPath()) }
+            pmdClasspath = checkedProject.configurations.checkPmdTool
+            classpath = main.compileClasspath + main.output
+            ruleSets = []
+            ruleSetFiles = rootProject.files('config/pmd/check.xml')
+            // Required legacy Gradle input, ignored by PMD 7.
+            targetJdk = TargetJdk.VERSION_1_7
+            javaLauncher = checkedProject.javaToolchains.launcherFor {
+                languageVersion = JavaLanguageVersion.of(rootProject.java_version as int)
+            }
+            ignoreFailures = true
+            maxFailures = 0
+            threads = 1
+            rulesMinimumPriority = 5
+            incrementalAnalysis = false
+            consoleOutput = false
+            reports {
+                xml.required = true
+                xml.outputLocation = checkReports.map { it.file("pmd-${checkedProject.name}.xml") }
+                html.required = false
+            }
+            outputs.upToDateWhen { false }
+        }
+        modkitCheck.configure { dependsOn task }
+    }
+}
+
+def checkSources = files(subprojects.collect { it.fileTree('src') { include 'main/java/**/*.java' } })
+def cpdCheck = tasks.register('cpdCheck', JavaExec) {
+    description = "Reports approximate production duplicates of ${checkCpdTokens} tokens or more for ./check."
+    classpath = configurations.cpdTool
+    mainClass = 'net.sourceforge.pmd.cli.PmdCli'
+    javaLauncher = project(':common').javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(rootProject.java_version as int)
+    }
+    workingDir = rootProject.projectDir
+    systemProperty 'file.encoding', 'UTF-8'
+    def sourceList = layout.buildDirectory.file('tmp/check/cpd-sources.txt')
+    def report = checkReports.map { it.file('cpd.xml') }
+    inputs.files(checkSources).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.file(report)
+    outputs.upToDateWhen { false }
+    onlyIf { !checkSources.isEmpty() }
+    doFirst {
+        sourceList.get().asFile.parentFile.mkdirs()
+        report.get().asFile.parentFile.mkdirs()
+        sourceList.get().asFile.setText(checkSources.files.collect { it.absolutePath }.sort().join('\n') + '\n', 'UTF-8')
+        args 'cpd', '--language', 'java', '--encoding', 'UTF-8', '--minimum-tokens', checkCpdTokens,
+                '--ignore-identifiers', '--ignore-literals',
+                '--file-list', sourceList.get().asFile.absolutePath,
+                '--format', 'xml', '--report-file', report.get().asFile.absolutePath,
+                '--no-fail-on-violation', '--fail-on-error'
+    }
+}
+modkitCheck.configure { dependsOn cpdCheck }
