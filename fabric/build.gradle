@@ -61,11 +61,13 @@ dependencies {
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
 }
 
-// Expands ${...} placeholders in fabric.mod.json and this module's Mixin config.
+// Expands ${...} placeholders in fabric.mod.json and this module's Mixin config. The metadata's
+// fabric_loader_version and fabric_api_version placeholders take the declared minimums, not the build
+// versions, so a mod's gradle.properties can lower what it accepts.
 tasks.named('processResources', ProcessResources).configure {
     var replaceProperties = rootProject.sharedModProperties + [
-            fabric_loader_version: fabric_loader_version,
-            fabric_api_version: fabric_api_version,
+            fabric_loader_version: rootProject.fabric_loader_minimum,
+            fabric_api_version: rootProject.fabric_api_minimum,
     ]
     inputs.properties replaceProperties
 
@@ -78,8 +80,8 @@ tasks.named('processResources', ProcessResources).configure {
 tasks.named('processGametestResources', ProcessResources).configure {
     var replaceProperties = [
             mod_version          : mod_version,
-            fabric_loader_version: fabric_loader_version,
-            fabric_api_version   : fabric_api_version,
+            fabric_loader_version: rootProject.fabric_loader_minimum,
+            fabric_api_version   : rootProject.fabric_api_minimum,
     ] + rootProject.packFormatProperties
     inputs.properties replaceProperties
     inputs.property('modGameTestProperties', providers.provider {
