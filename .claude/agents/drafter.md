@@ -13,4 +13,5 @@ You write or update the documents the brief names, from the facts it supplies. `
 - Write each paragraph or list item as one line. American English.
 - Read each input once, batch your edits, and do not re-read a file you just edited.
 - Edit no Java source, run no build, and use no Git command of any kind.
-- Report briefly: which files changed, their sizes, and anything the facts did not settle.
+- You cannot ask the owner, and the owner decides only what `CLAUDE.md` "Decisions" lists. Where the facts leave a wording or detail open, choose the reading the code supports and continue.
+- Report briefly: which files changed, their sizes, and the assumptions you made where the facts were silent.

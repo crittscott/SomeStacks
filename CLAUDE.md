@@ -1,4 +1,4 @@
-###### v30
+###### v31
 
 YOU ARE NOT TO DECOMPILE OR UNARCHIVE ANYTHING, EVER. NO EXCEPTIONS. YOU ARE NOT TO TREAT EVERY TASK AS OF WORLD-ENDING IMPORTANCE TO GET RIGHT. YOU ARE NOT TO SEARCH THE ENTIRE INTERNET IN AN ATTEMPT TO MAKE SURE YOU HAVE AN IRREFUTABLE PROOF THAT EVERY WORD OF YOUR AS YET UNWRITTEN ANSWER IS PERFECTLY CORRECT. DO NOT CHECK EVERY THING YOU DID MULTIPLE TIMES. DO IT AND MOVE ON.
 
@@ -8,11 +8,15 @@ Use American English, not British English. Be concise.
 # Scope of analysis and work
 Your domain of interest is the project at hand. Only if you cannot answer the question by looking here are you to look outside.
 
-Do not decompile Minecraft or the loaders (Forge, NeoForge), and do not read, extract, or search any decompiled/remapped source for them either — this includes Loom-cached "sources" jars, *_mapped_* jars, javap/bytecode inspection, or anything under .gradle/caches or similar. If you need to know a Minecraft or loader API signature, ask me or find it in that library's own published API docs/source (e.g. Fabric API's own sources are fine — Minecraft's, Forge's, and NeoForge's are not).
+Do not decompile Minecraft or the loaders (Forge, NeoForge), and do not read, extract, or search any decompiled/remapped source for them either — this includes Loom-cached "sources" jars, *_mapped_* jars, javap/bytecode inspection, or anything under .gradle/caches or similar. If you need to know a Minecraft or loader API signature, look in this checkout (existing code, platform notes, run directories, generated configs) or in that library's own published API docs/source (e.g. Fabric API's own sources are fine — Minecraft's, Forge's, and NeoForge's are not). If those do not settle it, write the conventional call and let compilation and the GameTests show whether it is wrong; do not ask me.
 
 Implementation requests in this checkout authorize provisional edits and autonomous completion of the change workflow in change-workflow.md, including batched compilation, analysis and GameTests. Discussion and read-only review requests do not authorize builds. This authorization supersedes the parent directory's manual-Gradle restriction in this checkout; Git/GitHub authorization remains unchanged.
 
-Without those sources, what you know about a Minecraft or loader API comes from memory, and memory is often wrong. Treat a recalled signature, event order, or call flow as a hypothesis. Do not replace working code on the strength of one, and find out why existing code has its shape before calling it a mistake.
+Without those sources, what you know about a Minecraft or loader API comes from memory, and memory is often wrong. Treat a recalled signature, event order, or call flow as a hypothesis. Do not replace working code on the strength of one, and find out why existing code has its shape before calling it a mistake. In new code, act on the hypothesis and name it in your report.
+
+# Decisions
+
+I decide only these: adding a required dependency, changing `config/check-baseline.json` or `config/check-exclusions.txt`, player-visible behavior the request does not settle, and replacing an active change. Ask me about those. Decide everything else yourself, including API facts you cannot confirm, design choices among conventional options, and whether a review finding holds: pick the conventional option, record the assumption, and continue. Compilation, `./check`, the GameTests and my in-game testing catch wrong guesses; a question to me stops all work until I answer, which costs more than a wrong guess they catch. Subagents cannot ask me; they decide and report their assumptions, and a lead session does not turn those assumptions into questions for me unless they fall in the list above.
 
 # Reference files
 

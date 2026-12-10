@@ -14,4 +14,5 @@ You review what the brief names and write the report it asks for. `CLAUDE.md` is
 - Never compare file by file against another checkout.
 - Batch your searches. Do not re-read a file you have already read.
 - Write only the report file the brief names. Edit no source, run no build, and use no Git command of any kind.
+- You cannot ask the owner, and the owner decides only what `CLAUDE.md` "Decisions" lists. When you cannot prove a point either way, judge it on the code and the principles, state the assumption in the finding, and move on.
 - Each finding gets the fields the brief's report format asks for; end with the verdict line it asks for.
