@@ -37,10 +37,14 @@ For Fabric, Forge, and NeoForge.
 - Bar Stack contents drop when block drops are turned off, like other containers' contents.
 - Placing a stack against grass, snow, or another replaceable block replaces it instead of placing one block further out.
 - Storage slots hold at most 64 items for players, automation, and settlement alike; saved stacks above 64 split into free slots when the world loads.
-- Rendering Bar Stacks reuses prepared presentation between frames, and server settings reach clients as one compact snapshot (network protocol 6).
+- Rendering Bar Stacks reuses prepared presentation between frames, and server settings reach clients as one compact snapshot (network protocol 7).
 - On Fabric, deposits through a neighboring block now respect FTB Chunks claims.
 - On Fabric, automation acts as Fabric API's fake player, so claim mods that exempt machines recognize it.
 - Expanded loader GameTest coverage for interactions, protection, automation, persistence, and migration.
+- On Forge and NeoForge, cycling the placement mode while holding an item no longer uses the item on the server (for example, throwing a snowball).
+- Holding the Stack Modifier and aiming down through an empty column of an upper Singles or Bar Stack at a full block below now deposits into the upper block's bottom cell instead of doing nothing.
+- Sneaking with an empty main hand in Toggle Permanent mode toggles a Storage pile even while the off hand holds something.
+- On Forge and NeoForge, a stack gesture in a claim that blocks interaction no longer lets the server use the held item instead.
 
 ### Protection integrations
 

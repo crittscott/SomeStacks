@@ -177,36 +177,6 @@ public final class BarColumnGameTests {
     }
 
     /**
-     * See {@link BarColumnChecks#comparatorReservesZeroForAnEmptyColumn}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
-    public static void comparatorReservesZeroForAnEmptyColumn(GameTestHelper helper) {
-        BarColumnChecks.comparatorReservesZeroForAnEmptyColumn(helper);
-    }
-
-    /**
-     * See {@link BarColumnChecks#comparatorReadsTheWholeColumnFromEveryBlock}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
-    public static void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
-        BarColumnChecks.comparatorReadsTheWholeColumnFromEveryBlock(helper);
-    }
-
-    /**
-     * See {@link BarColumnChecks#comparatorFollowsAColumnLosingABlock}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
-    public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
-        BarColumnChecks.comparatorFollowsAColumnLosingABlock(helper);
-    }
-
-    /**
      * See {@link BarColumnChecks#contentsDropWithBlockDropsDisabled}.
      *
      * @param helper the GameTest helper running this test

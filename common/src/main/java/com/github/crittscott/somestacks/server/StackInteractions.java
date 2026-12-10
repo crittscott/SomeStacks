@@ -12,7 +12,6 @@ import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.ItemOps;
 import com.github.crittscott.somestacks.util.QuarterTurns;
 import com.github.crittscott.somestacks.util.StackGesture;
-import com.github.crittscott.somestacks.util.StackMode;
 import com.github.crittscott.somestacks.util.ViewRay;
 
 import net.minecraft.advancements.CriteriaTriggers;
@@ -76,8 +75,10 @@ public final class StackInteractions {
 
     /**
      * Interprets a click on an existing stack: permanence toggle, deposit into it or placement
-     * against it, or extraction. Recognized gestures consume the click even when refused; a player
-     * who may not build leaves permanence unchanged.
+     * against it, or extraction. A top-face deposit the clicked stack cannot take goes to the
+     * Singles or Bar Stack already standing above it, which the view ray reached through an empty
+     * cell, or else places a new block there. Recognized gestures consume the click even when
+     * refused; a player who may not build leaves permanence unchanged.
      */
     // Runs from StackBlock's use methods at pos, so pos holds a stack block entity.
     @SuppressWarnings("NullAway")
@@ -99,9 +100,7 @@ public final class StackInteractions {
                         true,
                         InteractionHand.MAIN_HAND);
         if (intent == StackGesture.TOGGLE_PERMANENT) {
-            if (player.mayBuild()) {
-                togglePermanent(player, pos);
-            }
+            togglePermanent(player, pos);
             return true;
         }
 
@@ -112,7 +111,9 @@ public final class StackInteractions {
                 deposit(player, pos, type, ray);
             } else {
                 BlockPos destination = pos.relative(face);
-                placeAndDeposit(player, gesture.mode().toBlockType(), destination, face, ray);
+                if (!depositIntoShapedNeighbor(player, destination, ray)) {
+                    placeAndDeposit(player, gesture.mode().toBlockType(), destination, face, ray);
+                }
             }
             return true;
         }
@@ -133,7 +134,7 @@ public final class StackInteractions {
      * @return true when the sound may play now, which records this tick as the player's last
      *     rotation sound; false while the interval since the last one has not elapsed
      */
-    public static boolean claimRotationSound(ServerPlayer player) {
+    private static boolean claimRotationSound(ServerPlayer player) {
         UUID id = player.getUUID();
         long tick = player.serverLevel().getGameTime();
         Long last = lastRotationSoundTick.get(id);
@@ -142,6 +143,23 @@ public final class StackInteractions {
         }
         lastRotationSoundTick.put(id, tick);
         return true;
+    }
+
+    /**
+     * Whether a gesture claims this block click, by the rule the client claims it with ({@link
+     * StackGesture#claimsBlockClick}) applied to the player's reported gesture state and real shift
+     * state.
+     */
+    private static boolean claimsBlockClick(
+            ServerPlayer player, InteractionHand hand, BlockPos pos) {
+        ServerGestureState.State gesture = ServerGestureState.get(player);
+        return StackGesture.claimsBlockClick(
+                BlockType.of(player.level().getBlockState(pos).getBlock()),
+                gesture.mode(),
+                gesture.modifierDown(),
+                player.isShiftKeyDown(),
+                player.getMainHandItem(),
+                hand);
     }
 
     /**
@@ -195,6 +213,27 @@ public final class StackInteractions {
             player.setItemInHand(InteractionHand.MAIN_HAND, handStack);
         }
         return moved;
+    }
+
+    /**
+     * Deposits into the Singles or Bar Stack at {@code destination}, a block next to the clicked
+     * one, once that position's protection allows it. A Singles or Bar Stack's outline is only its
+     * occupied cells, so a view ray through an empty cell lands on the block behind it, and the
+     * deposit belongs to the stack the ray passed through.
+     *
+     * @return true when {@code destination} holds a Singles or Bar Stack, which consumes the click
+     *     whether or not its protection allowed the deposit; false when it holds neither
+     */
+    private static boolean depositIntoShapedNeighbor(
+            ServerPlayer player, BlockPos destination, ViewRay ray) {
+        BlockType type = BlockType.of(player.level().getBlockState(destination).getBlock());
+        if (type != BlockType.SINGLES_STACK && type != BlockType.BAR_STACK) {
+            return false;
+        }
+        if (WorldEdits.mayUseAdjacent(player, destination)) {
+            deposit(player, destination, type, ray);
+        }
+        return true;
     }
 
     private static void emitBlockChange(ServerPlayer player, BlockPos pos, BlockState state) {
@@ -260,13 +299,7 @@ public final class StackInteractions {
         }
 
         ViewRay ray = ViewRay.through(player, hit.getLocation());
-        BlockPos destination = clickedPos.relative(hit.getDirection());
-        BlockType destinationType = BlockType.of(level.getBlockState(destination).getBlock());
-        if (destinationType == BlockType.SINGLES_STACK || destinationType == BlockType.BAR_STACK) {
-            if (!WorldEdits.mayUseAdjacent(player, destination)) {
-                return true;
-            }
-            deposit(player, destination, destinationType, ray);
+        if (depositIntoShapedNeighbor(player, clickedPos.relative(hit.getDirection()), ray)) {
             return true;
         }
 
@@ -310,12 +343,14 @@ public final class StackInteractions {
     }
 
     /**
-     * Applies a sneaking torch rotation to the clicked stack. A rotation is an in-place build edit,
-     * so a player who may not build (Adventure mode) is refused and the click goes on to vanilla,
-     * which also refuses that player's torch placement. Returns true when a rotation was applied
-     * and the click is consumed.
+     * Applies a sneaking gesture to the clicked stack: a torch rotation, or a modified empty-hand
+     * permanence toggle, classified with the player's reported gesture state. A rotation is an
+     * in-place build edit, so a player who may not build (Adventure mode) is refused and the click
+     * goes on to vanilla, which also refuses that player's torch placement. A permanence toggle
+     * consumes the click whether or not the player may build, as it does from the block's own use,
+     * since the main hand holds nothing to hand back. Returns true when the click is consumed.
      */
-    private static boolean handleSneakingRotation(ServerPlayer player, BlockHitResult hit) {
+    private static boolean handleSneakingGesture(ServerPlayer player, BlockHitResult hit) {
         if (!player.isShiftKeyDown()) {
             return false;
         }
@@ -326,33 +361,47 @@ public final class StackInteractions {
             return false;
         }
 
+        ServerGestureState.State gesture = ServerGestureState.get(player);
         StackGesture intent =
                 StackGesture.classify(
                         type,
-                        StackMode.STORAGE_STACK,
-                        false,
+                        gesture.mode(),
+                        gesture.modifierDown(),
                         true,
                         player.getMainHandItem(),
                         true,
                         InteractionHand.MAIN_HAND);
-        if ((intent != StackGesture.ROTATE_BLOCK && intent != StackGesture.ROTATE_ITEM)
-                || !player.mayBuild()) {
-            return false;
+        switch (intent) {
+            case TOGGLE_PERMANENT -> {
+                togglePermanent(player, pos);
+                return true;
+            }
+            case ROTATE_BLOCK, ROTATE_ITEM -> {
+                if (!player.mayBuild()) {
+                    return false;
+                }
+                if (intent == StackGesture.ROTATE_BLOCK) {
+                    rotateBlock(player, pos, type);
+                } else {
+                    rotateItem(player, pos, ViewRay.through(player, hit.getLocation()));
+                }
+                return true;
+            }
+            default -> {
+                return false;
+            }
         }
-        if (intent == StackGesture.ROTATE_BLOCK) {
-            rotateBlock(player, pos, type);
-        } else {
-            rotateItem(player, pos, ViewRay.through(player, hit.getLocation()));
-        }
-        return true;
     }
 
     /**
      * Handles a loader-native server right-click that vanilla never routes to a stack block's use
-     * methods: a sneaking torch rotation on a stack, which vanilla sends to the held item instead,
-     * or a modified click on a neighboring block when the selected stack belongs in the adjacent
-     * position. Rotation is tried first. The loader events fire before vanilla's own spectator
-     * gate, so it and world border and spawn protection are checked here.
+     * methods: a sneaking gesture on a stack (a torch rotation, or a permanence toggle with an
+     * empty main hand), which vanilla sends to the held item instead whenever either hand holds
+     * something, or a modified click on a neighboring block when the selected stack belongs in the
+     * adjacent position. The sneaking gesture is tried first. The loader events fire before
+     * vanilla's own spectator gate, so it and world border and spawn protection are checked here. A
+     * click an earlier listener denied applies nothing; {@link #routeUseFirstClick} decides whether
+     * such a click is still claimed.
      *
      * @param player the clicking player
      * @param hand the hand the click used; only the main hand is handled
@@ -360,7 +409,7 @@ public final class StackInteractions {
      * @param blockAllowed whether earlier listeners allowed using the clicked block; false refuses
      * @param itemAllowed whether earlier listeners allowed using the held item; false refuses
      * @return true when a gesture claimed the click, which is then consumed; false when it is left
-     *     to vanilla
+     *     to vanilla or was refused
      */
     public static boolean handleUnroutedClick(
             ServerPlayer player,
@@ -376,18 +425,18 @@ public final class StackInteractions {
                 || WorldEdits.isProtected(player, hit.getBlockPos())) {
             return false;
         }
-        return handleSneakingRotation(player, hit) || handleAdjacentClick(player, hit);
+        return handleSneakingGesture(player, hit) || handleAdjacentClick(player, hit);
     }
 
     /**
      * Whether a click at {@code pos} is a stack gesture, by the rule the client claims it with
      * applied to the player's reported gesture state, that the stack block's own use applies. Only
      * a nonsneaking click on a stack block qualifies. A sneaking click skips the block's use when
-     * the player holds anything, so its gestures, the torch rotations, run from {@link
-     * #handleUnroutedClick}; one that declines leaves the torch its own use. A modified click on
-     * another block is either applied there or refused, and denying the item would change a click
-     * the mod does not act on. The destination probe {@link WorldEdits#mayUseAdjacent} posts never
-     * qualifies, since it must report only other listeners' verdicts.
+     * the player holds anything, so its gestures run from {@link #handleUnroutedClick}; a torch
+     * rotation that declines leaves the torch its own use. A modified click on another block is
+     * either applied there or refused, and denying the item would change a click the mod does not
+     * act on. The destination probe {@link WorldEdits#mayUseAdjacent} posts never qualifies, since
+     * it must report only other listeners' verdicts.
      *
      * @param player the clicking player
      * @param hand the hand the click used
@@ -396,21 +445,10 @@ public final class StackInteractions {
      */
     private static boolean reachesStackGesture(
             ServerPlayer player, InteractionHand hand, BlockPos pos) {
-        if (WorldEdits.isConsultingAdjacent() || player.isShiftKeyDown()) {
-            return false;
-        }
-        BlockType clicked = BlockType.of(player.level().getBlockState(pos).getBlock());
-        if (clicked == null) {
-            return false;
-        }
-        ServerGestureState.State gesture = ServerGestureState.get(player);
-        return StackGesture.claimsBlockClick(
-                clicked,
-                gesture.mode(),
-                gesture.modifierDown(),
-                false,
-                player.getMainHandItem(),
-                hand);
+        return !WorldEdits.isConsultingAdjacent()
+                && !player.isShiftKeyDown()
+                && BlockType.of(player.level().getBlockState(pos).getBlock()) != null
+                && claimsBlockClick(player, hand, pos);
     }
 
     /** Tells the player a stack column cannot grow because it reached the configured height. */
@@ -522,13 +560,16 @@ public final class StackInteractions {
     /**
      * Routes a loader-native right-click on a loader whose event can deny the held item's use-first
      * hook. A client-side firing, whose player is not a {@link ServerPlayer}, passes. Sneaking
-     * torch rotation and clicks that reach a stack through a neighboring block run here through
-     * {@link #handleUnroutedClick}. Otherwise, a click on a stack block whose own use applies the
-     * gesture the client claims (see {@link #reachesStackGesture}) keeps block use but has item use
-     * denied: the loader still calls the block's use methods, which apply the gesture, but skips
-     * the held item's use-first hook, which would otherwise run first and could take the click. The
-     * destination probe {@link WorldEdits#mayUseAdjacent} posts is left alone, since it must report
-     * only other listeners' verdicts.
+     * gestures and clicks that reach a stack through a neighboring block run here through {@link
+     * #handleUnroutedClick}. Otherwise, a click on a stack block whose own use applies the gesture
+     * the client claims (see {@link #reachesStackGesture}) keeps block use but has item use denied:
+     * the loader still calls the block's use methods, which apply the gesture, but skips the held
+     * item's use-first hook, which would otherwise run first and could take the click. Any other
+     * click the client claims as a gesture, on which an earlier listener denied block or item use,
+     * applies nothing but is still claimed, so that both uses are denied: left to pass, the loader
+     * would skip only the denied use and run the other, such as the held item's own use, which the
+     * client never predicted. The destination probe {@link WorldEdits#mayUseAdjacent} posts is left
+     * alone, since it must report only other listeners' verdicts.
      *
      * @param player the clicking player, on either side
      * @param hand the hand the click used
@@ -549,14 +590,27 @@ public final class StackInteractions {
         if (handleUnroutedClick(serverPlayer, hand, hit, blockAllowed, itemAllowed)) {
             return UseFirstRouting.HANDLED;
         }
-        return blockAllowed && reachesStackGesture(serverPlayer, hand, hit.getBlockPos())
-                ? UseFirstRouting.DENY_ITEM_ONLY
+        BlockPos pos = hit.getBlockPos();
+        if (blockAllowed && reachesStackGesture(serverPlayer, hand, pos)) {
+            return UseFirstRouting.DENY_ITEM_ONLY;
+        }
+        return (!blockAllowed || !itemAllowed)
+                        && !WorldEdits.isConsultingAdjacent()
+                        && claimsBlockClick(serverPlayer, hand, pos)
+                ? UseFirstRouting.HANDLED
                 : UseFirstRouting.PASS;
     }
 
+    /**
+     * Flips the permanence of the Storage pile at {@code pos}; a player who may not build leaves it
+     * unchanged.
+     */
     // TOGGLE_PERMANENT admits only a Storage Stack clicked on the server, where its pile resolves.
     @SuppressWarnings("NullAway")
     private static void togglePermanent(ServerPlayer player, BlockPos pos) {
+        if (!player.mayBuild()) {
+            return;
+        }
         StoragePile pile = StoragePile.at(player.level(), pos);
         boolean permanent = !pile.isPermanent();
         pile.setPermanent(permanent, player);

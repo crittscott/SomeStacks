@@ -93,27 +93,34 @@ loadScripts(document, 'script');</script>
 <div class="block">The loader-specific half of stack world edits: who performs automation, and whether a claim or
  logging mod vetoes an edit.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ServerGestureState.html" title="class in com.github.crittscott.somestacks.server">ServerGestureState</a></div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="FtbChunksProtection.html" title="class in com.github.crittscott.somestacks.server">FtbChunksProtection</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">Server-side placement mode and modifier state last reported by each connected client.</div>
+<div class="block">Optional FTB Chunks claim queries for the loader edit authorities that consult FTB Chunks
+ directly, because it is not assumed to answer through their native events or other protection
+ APIs.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab4"><a href="ServerGestureState.State.html" title="class in com.github.crittscott.somestacks.server">ServerGestureState.State</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab4">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="ServerGestureState.html" title="class in com.github.crittscott.somestacks.server">ServerGestureState</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">Server-side placement mode and modifier state last reported by each connected client, and each
+ client's one-shot claim of its next held-item use.</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab4"><a href="ServerGestureState.State.html" title="class in com.github.crittscott.somestacks.server">ServerGestureState.State</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab4">
 <div class="block">One player's reported gesture state.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="StackInteractions.html" title="class in com.github.crittscott.somestacks.server">StackInteractions</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="StackInteractions.html" title="class in com.github.crittscott.somestacks.server">StackInteractions</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Applies stack gestures carried by the vanilla right-click interaction: one deposit, one
  extraction, and one placement path for every stack type, the sounds they play, and the pacing of
  rotation sounds.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab3"><a href="StackInteractions.UseFirstRouting.html" title="enum class in com.github.crittscott.somestacks.server">StackInteractions.UseFirstRouting</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab3">
+<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="StackInteractions.UseFirstRouting.html" title="enum class in com.github.crittscott.somestacks.server">StackInteractions.UseFirstRouting</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
 <div class="block">What a loader whose server right-click event can deny the held item's use-first hook does
  with a click; see <a href="StackInteractions.html#routeUseFirstClick(net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult,boolean,boolean)"><code>StackInteractions.routeUseFirstClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, boolean, boolean)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="WorldEdits.html" title="class in com.github.crittscott.somestacks.server">WorldEdits</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="WorldEdits.html" title="class in com.github.crittscott.somestacks.server">WorldEdits</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Vanilla world-edit mechanics for stack placement, growth, and removal: the one placement gate,
  world border and spawn protection, entity obstruction, actor propagation, and the actual block
  edit.</div>

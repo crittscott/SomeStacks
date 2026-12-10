@@ -17,7 +17,7 @@ public final class SomeStacksCommon {
      * Version of the mod's network protocol; each loader's networking uses it to tell whether both
      * ends of a connection speak the same packets.
      */
-    public static final int PROTOCOL_VERSION = 6;
+    public static final int PROTOCOL_VERSION = 7;
 
     /** The mod's shared logger, named for the mod id. */
     public static final Logger LOGGER = LoggerFactory.getLogger(MODID);

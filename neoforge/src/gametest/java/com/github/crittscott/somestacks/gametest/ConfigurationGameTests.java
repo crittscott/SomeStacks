@@ -9,6 +9,9 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.config.ModConfigs;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -20,6 +23,9 @@ import java.nio.file.Files;
 @GameTestHolder(SomeStacksCommon.MODID)
 @PrefixGameTestTemplate(false)
 public final class ConfigurationGameTests {
+    /** The batch of the config-file reload check, which no other test shares. */
+    private static final String CONFIG_FILE_BATCH = "somestacks_config_file_reload";
+
     private ConfigurationGameTests() {}
 
     /**
@@ -83,6 +89,61 @@ public final class ConfigurationGameTests {
     public static void policyReachesConnectedPlayersOnlyWhenItChanges(GameTestHelper helper) {
         ConfigurationChecks.policyReachesConnectedPlayersOnlyWhenItChanges(
                 helper, NeoForgeGameTestSupport::join);
+    }
+
+    /**
+     * See {@link ConfigurationChecks#listCommandRepliesExistInLanguageFile}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
+    public static void listCommandRepliesExistInLanguageFile(GameTestHelper helper) {
+        ConfigurationChecks.listCommandRepliesExistInLanguageFile(helper);
+    }
+
+    /**
+     * See {@link RenderGalleryChecks#galleryMessagesExistInLanguageFile}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
+    public static void galleryMessagesExistInLanguageFile(GameTestHelper helper) {
+        RenderGalleryChecks.galleryMessagesExistInLanguageFile(helper);
+    }
+
+    /**
+     * See {@link ConfigurationChecks#configFileReloadReachesConnectedPlayers}. Runs in its own
+     * batch because it holds a changed policy across ticks.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(batch = CONFIG_FILE_BATCH, template = NeoForgeGameTestSupport.TEMPLATE)
+    public static void configFileReloadReachesConnectedPlayers(GameTestHelper helper) {
+        NeoForgeServerConfig config = NeoForgeServerConfig.INSTANCE;
+        ConfigurationChecks.configFileReloadReachesConnectedPlayers(
+                helper,
+                config,
+                () -> config.onReloading(new ModConfigEvent.Reloading(trackedConfig(true))),
+                () -> config.onReloading(new ModConfigEvent.Reloading(trackedConfig(false))));
+    }
+
+    /**
+     * A config NeoForge tracks whose spec is the mod's server spec, or with {@code own} false, one
+     * whose spec is not: NeoForge registers its own configs beside the mod's.
+     */
+    private static ModConfig trackedConfig(boolean own) {
+        for (ModConfig.Type type : ModConfig.Type.values()) {
+            for (ModConfig candidate : ModConfigs.getConfigSet(type)) {
+                // Identity is what the backend's own filter compares.
+                @SuppressWarnings("ReferenceEquality")
+                boolean ownSpec = candidate.getSpec() == NeoForgeServerConfig.INSTANCE.spec;
+                if (ownSpec == own) return candidate;
+            }
+        }
+        throw new GameTestAssertException(
+                "NeoForge tracks no config "
+                        + (own ? "with" : "without")
+                        + " the mod's server spec");
     }
 
     /**

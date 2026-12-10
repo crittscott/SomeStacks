@@ -338,7 +338,8 @@ loadScripts(document, 'script');</script>
 <h3>syncState</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">syncState</span><wbr><span class="parameters">(boolean&nbsp;modifierDown)</span></div>
 <div class="block">Sends only state that changed since the last interaction on this connection, through the
- sender the loader's client initializer installed.</div>
+ sender the loader's client initializer installed. State that carried an air-use claim is
+ always followed by a plain report, so the server drops a claim no item use spent.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>modifierDown</code> - whether the stack-mode modifier key is held</dd>
@@ -386,7 +387,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Handles a right-click that is not a block click: an empty-hand click at open air, or a
  held-item use. Sends the current state first. An item use aimed at a block follows a block
  click no gesture claimed and is left to vanilla. At open air, <a href="../util/StackGesture.html#CYCLE_MODE"><code>StackGesture.CYCLE_MODE</code></a>
- advances the mode, sends the new state, and shows the mode.</div>
+ advances the mode, sends the new state, and shows the mode. When the cycle claims a held
+ item's use, that state also carries the claim, because a loader may still send the server the
+ item use its client hook canceled, and the server must then refuse it too.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>player</code> - the local player who clicked</dd>

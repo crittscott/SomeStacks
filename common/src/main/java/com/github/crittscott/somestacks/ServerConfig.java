@@ -63,6 +63,9 @@ public final class ServerConfig {
         boolean save(Settings settings);
     }
 
+    /** The server policy's TOML file name, in the instance config and world directories. */
+    public static final String FILE_NAME = SomeStacksCommon.MODID + "-server.toml";
+
     /** Default {@code max_pile_height}: the tallest run of one stack type, in blocks. */
     public static final int DEFAULT_MAX_PILE_HEIGHT = 8;
 

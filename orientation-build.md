@@ -10,7 +10,7 @@
 
 Common compiles against NightConfig core and TOML. Fabric bundles both and relocates `com.electronwill.nightconfig` under `com.github.crittscott.somestacks.internal.nightconfig`; Forge-family loaders supply NightConfig. No additional configuration mod is required.
 
-Fabric bundles Common Protection API as a nested library through `include`; users need no separate installation. Other claim integrations, including FTB Chunks, remain compile-only and unbundled.
+Fabric bundles Common Protection API as a nested library through `include`; users need no separate installation. Other claim integrations, including FTB Chunks, remain compile-only and unbundled; common compiles FTB Chunks' claim API against the `ftb-chunks-fabric` artifact (`modCompileOnly`, FTB maven), since FTB publishes no common artifact.
 
 | Mod-owned dependency | Version |
 | --- | --- |

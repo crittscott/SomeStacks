@@ -3,6 +3,7 @@ package com.github.crittscott.somestacks.client;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
@@ -42,14 +43,13 @@ public final class ItemCapture {
     static final int BLOCK_VERTEX_STRIDE =
             DefaultVertexFormat.BLOCK.getVertexSize() / Integer.BYTES;
 
-    /** Offset of a vertex's three position floats within its block-format data. */
-    static final int BLOCK_POSITION_OFFSET = 0;
+    /** Ints before a vertex's three position floats within its block-format data. */
+    static final int BLOCK_POSITION_OFFSET =
+            DefaultVertexFormat.BLOCK.getOffset(VertexFormatElement.POSITION) / Integer.BYTES;
 
-    /**
-     * Offset of a vertex's texture coordinates within its block-format data: after the three
-     * position floats and the packed color.
-     */
-    static final int BLOCK_UV_OFFSET = 4;
+    /** Ints before a vertex's two texture-coordinate floats within its block-format data. */
+    static final int BLOCK_UV_OFFSET =
+            DefaultVertexFormat.BLOCK.getOffset(VertexFormatElement.UV0) / Integer.BYTES;
 
     /** Vertices in one baked quad. */
     static final int QUAD_VERTICES = 4;

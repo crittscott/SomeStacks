@@ -1,19 +1,9 @@
 package com.github.crittscott.somestacks.client;
 
-import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.github.crittscott.somestacks.client.measure.AutoRenderProfiles;
-
-import net.minecraft.resources.ResourceLocation;
 
 /** Shared connection lifecycle; joining preserves policy received during native configuration. */
 public final class SomeStacksClient {
-    /**
-     * The id of the client reload listener that calls {@link #onResourceReload()} to drop render
-     * caches tied to the replaced resources.
-     */
-    public static final ResourceLocation RENDER_CACHE_RELOAD_LISTENER_ID =
-            ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "render_caches");
-
     private SomeStacksClient() {}
 
     /** Makes the next interaction send gesture state to the newly joined server. */

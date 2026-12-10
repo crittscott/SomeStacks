@@ -136,6 +136,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Handles a right-click that is not a block click: an empty-hand click at open air, or a
  held-item use.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/network/GestureStatePkt.html#airUseClaimed()" class="member-name-link">airUseClaimed()</a> - Method in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./com/github/crittscott/somestacks/network/GestureStatePkt.html#param-airUseClaimed"><code>airUseClaimed</code></a> record component.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/command/SsCommand.NamespaceForm.html#ALL" class="member-name-link">ALL</a> - Enum constant in enum class com.github.crittscott.somestacks.command.<a href="com/github/crittscott/somestacks/command/SsCommand.NamespaceForm.html" title="enum class in com.github.crittscott.somestacks.command">SsCommand.NamespaceForm</a></dt>
 <dd>
 <div class="block">Every namespace with something to show, skipping disabled ones.</div>
@@ -507,9 +511,11 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the value of the <a href="./com/github/crittscott/somestacks/command/SsCommand.NamespaceSelection.html#param-chosen"><code>chosen</code></a> record component.</div>
 </dd>
-<dt><a href="com/github/crittscott/somestacks/server/StackInteractions.html#claimRotationSound(net.minecraft.server.level.ServerPlayer)" class="member-name-link">claimRotationSound(ServerPlayer)</a> - Static method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/StackInteractions.html" title="class in com.github.crittscott.somestacks.server">StackInteractions</a></dt>
+<dt><a href="com/github/crittscott/somestacks/server/ServerGestureState.html#claimAirUse(net.minecraft.server.level.ServerPlayer)" class="member-name-link">claimAirUse(ServerPlayer)</a> - Static method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/ServerGestureState.html" title="class in com.github.crittscott.somestacks.server">ServerGestureState</a></dt>
 <dd>
-<div class="block">Claims the player's next rotation sound: true at most once per <code>StackInteractions.ROTATION_SOUND_INTERVAL_TICKS</code>.</div>
+<div class="block">Records that the player's client claimed its last air click as a gesture, so the held-item
+ use that follows it is the gesture's and not the item's; called on the server thread by
+ <code>GestureStatePkt</code> after <a href="com/github/crittscott/somestacks/server/ServerGestureState.html#set(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.util.StackMode,boolean)"><code>ServerGestureState.set(net.minecraft.server.level.ServerPlayer, com.github.crittscott.somestacks.util.StackMode, boolean)</code></a>.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/util/StackGesture.html#claimsBlockClick(com.github.crittscott.somestacks.util.BlockType,com.github.crittscott.somestacks.util.StackMode,boolean,boolean,net.minecraft.world.item.ItemStack,net.minecraft.world.InteractionHand)" class="member-name-link">claimsBlockClick(BlockType, StackMode, boolean, boolean, ItemStack, InteractionHand)</a> - Static method in enum class com.github.crittscott.somestacks.util.<a href="com/github/crittscott/somestacks/util/StackGesture.html" title="enum class in com.github.crittscott.somestacks.util">StackGesture</a></dt>
 <dd>
@@ -531,8 +537,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/server/ServerGestureState.html#clear(java.util.UUID)" class="member-name-link">clear(UUID)</a> - Static method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/ServerGestureState.html" title="class in com.github.crittscott.somestacks.server">ServerGestureState</a></dt>
 <dd>
-<div class="block">Forgets the state recorded for a player, so a later <a href="com/github/crittscott/somestacks/server/ServerGestureState.html#get(net.minecraft.server.level.ServerPlayer)"><code>ServerGestureState.get(net.minecraft.server.level.ServerPlayer)</code></a> returns the default until
- their client reports again; called when the player disconnects.</div>
+<div class="block">Forgets the state and any air-use claim recorded for a player, so a later <a href="com/github/crittscott/somestacks/server/ServerGestureState.html#get(net.minecraft.server.level.ServerPlayer)"><code>ServerGestureState.get(net.minecraft.server.level.ServerPlayer)</code></a>
+ returns the default until their client reports again; called when the player disconnects.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/server/StackInteractions.html#clearRotationSoundPacing(java.util.UUID)" class="member-name-link">clearRotationSoundPacing(UUID)</a> - Static method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/StackInteractions.html" title="class in com.github.crittscott.somestacks.server">StackInteractions</a></dt>
 <dd>
@@ -651,7 +657,12 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/network/ConfigSyncPkt.html#%3Cinit%3E(boolean,boolean,boolean,java.util.List,java.util.List)" class="member-name-link">ConfigSyncPkt(boolean, boolean, boolean, List&lt;String&gt;, List&lt;String&gt;)</a> - Constructor for record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a></dt>
 <dd>
-<div class="block">Validates both namespace lists and stores unmodifiable copies of them.</div>
+<div class="block">Stores unmodifiable copies of both namespace lists.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/server/ServerGestureState.html#consumeAirUseClaim(net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand)" class="member-name-link">consumeAirUseClaim(Player, InteractionHand)</a> - Static method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/ServerGestureState.html" title="class in com.github.crittscott.somestacks.server">ServerGestureState</a></dt>
+<dd>
+<div class="block">Takes the player's air-use claim for a server-side held-item use, so the loader cancels that
+ use.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/util/StackGesture.html#consumesLocalUse(net.minecraft.world.item.ItemStack)" class="member-name-link">consumesLocalUse(ItemStack)</a> - Method in enum class com.github.crittscott.somestacks.util.<a href="com/github/crittscott/somestacks/util/StackGesture.html" title="enum class in com.github.crittscott.somestacks.util">StackGesture</a></dt>
 <dd>
@@ -1106,6 +1117,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Shows a message reporting why the command failed.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/ServerConfig.html#FILE_NAME" class="member-name-link">FILE_NAME</a> - Static variable in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ServerConfig.html" title="class in com.github.crittscott.somestacks">ServerConfig</a></dt>
+<dd>
+<div class="block">The server policy's TOML file name, in the instance config and world directories.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/block/StackRun.html#fillLevel()" class="member-name-link">fillLevel()</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a></dt>
 <dd>
 <div class="block">Whole-run fill computed from each block's maintained local contribution.</div>
@@ -1160,6 +1175,12 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">The mode with this id, or null when the id names none.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/server/FtbChunksProtection.html" class="type-name-link" title="class in com.github.crittscott.somestacks.server">FtbChunksProtection</a> - Class in <a href="com/github/crittscott/somestacks/server/package-summary.html">com.github.crittscott.somestacks.server</a></dt>
+<dd>
+<div class="block">Optional FTB Chunks claim queries for the loader edit authorities that consult FTB Chunks
+ directly, because it is not assumed to answer through their native events or other protection
+ APIs.</div>
+</dd>
 </dl>
 <h2 class="title" id="I:G">G</h2>
 <dl class="index">
@@ -1210,9 +1231,13 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/network/GestureStatePkt.html" class="type-name-link" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a> - Record Class in <a href="com/github/crittscott/somestacks/network/package-summary.html">com.github.crittscott.somestacks.network</a></dt>
 <dd>
-<div class="block">Client-to-server state needed to interpret the next vanilla block interaction.</div>
+<div class="block">Client-to-server state needed to interpret the next vanilla interaction.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/network/GestureStatePkt.html#%3Cinit%3E(com.github.crittscott.somestacks.util.StackMode,boolean)" class="member-name-link">GestureStatePkt(StackMode, boolean)</a> - Constructor for record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a></dt>
+<dd>
+<div class="block">State that claims no air use, which is what every state change but a claimed air click sends.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/network/GestureStatePkt.html#%3Cinit%3E(com.github.crittscott.somestacks.util.StackMode,boolean,boolean)" class="member-name-link">GestureStatePkt(StackMode, boolean, boolean)</a> - Constructor for record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a></dt>
 <dd>
 <div class="block">Creates an instance of a <code>GestureStatePkt</code> record class.</div>
 </dd>
@@ -1398,14 +1423,16 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/network/GestureStatePkt.html#handleServer(com.github.crittscott.somestacks.network.GestureStatePkt,net.minecraft.server.level.ServerPlayer)" class="member-name-link">handleServer(GestureStatePkt, ServerPlayer)</a> - Static method in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a></dt>
 <dd>
-<div class="block">Records the sender's reported state; loaders call this on the server thread.</div>
+<div class="block">Records the sender's reported state, and its air-use claim when it makes one; loaders call
+ this on the server thread.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/server/StackInteractions.html#handleUnroutedClick(net.minecraft.server.level.ServerPlayer,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult,boolean,boolean)" class="member-name-link">handleUnroutedClick(ServerPlayer, InteractionHand, BlockHitResult, boolean, boolean)</a> - Static method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/StackInteractions.html" title="class in com.github.crittscott.somestacks.server">StackInteractions</a></dt>
 <dd>
 <div class="block">Handles a loader-native server right-click that vanilla never routes to a stack block's use
- methods: a sneaking torch rotation on a stack, which vanilla sends to the held item instead,
- or a modified click on a neighboring block when the selected stack belongs in the adjacent
- position.</div>
+ methods: a sneaking gesture on a stack (a torch rotation, or a permanence toggle with an
+ empty main hand), which vanilla sends to the held item instead whenever either hand holds
+ something, or a modified click on a neighboring block when the selected stack belongs in the
+ adjacent position.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/block/StackBlock.html#hasAnalogOutputSignal(net.minecraft.world.level.block.state.BlockState)" class="member-name-link">hasAnalogOutputSignal(BlockState)</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/StackBlock.html" title="class in com.github.crittscott.somestacks.block">StackBlock</a></dt>
 <dd>&nbsp;</dd>
@@ -1643,6 +1670,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/github/crittscott/somestacks/util/StackItemStorage.html#isItemValid(net.minecraft.world.item.ItemStack)" class="member-name-link">isItemValid(ItemStack)</a> - Method in class com.github.crittscott.somestacks.util.<a href="com/github/crittscott/somestacks/util/StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a></dt>
 <dd>
 <div class="block">Admission for a newly offered item, the same for every slot; internal relocation bypasses it.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/server/FtbChunksProtection.html#isLoaded()" class="member-name-link">isLoaded()</a> - Static method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/FtbChunksProtection.html" title="class in com.github.crittscott.somestacks.server">FtbChunksProtection</a></dt>
+<dd>
+<div class="block">Whether FTB Chunks is installed.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/ServerConfig.html#isModDisabled(java.lang.String)" class="member-name-link">isModDisabled(String)</a> - Static method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ServerConfig.html" title="class in com.github.crittscott.somestacks">ServerConfig</a></dt>
 <dd>
@@ -2210,10 +2241,15 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Starts session accounting, loads world policy, then builds the login snapshot.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/command/RenderGalleryGenerator.html#onServerStopped()" class="member-name-link">onServerStopped()</a> - Static method in class com.github.crittscott.somestacks.command.<a href="com/github/crittscott/somestacks/command/RenderGalleryGenerator.html" title="class in com.github.crittscott.somestacks.command">RenderGalleryGenerator</a></dt>
+<dd>
+<div class="block">Drops every queued gallery when its server stops, so an unfinished job does not keep the
+ stopped server's player and level reachable.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/SomeStacksServer.html#onServerStopped()" class="member-name-link">onServerStopped()</a> - Static method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/SomeStacksServer.html" title="class in com.github.crittscott.somestacks">SomeStacksServer</a></dt>
 <dd>
-<div class="block">Releases the session's server, policy record and diagnostics after world activity ends, so a
- later config file event does not reload or resync a stopped server.</div>
+<div class="block">Releases the session's server, policy record, queued galleries and diagnostics after world
+ activity ends, so a later config file event does not reload or resync a stopped server.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/command/RenderGalleryGenerator.html#onServerTick()" class="member-name-link">onServerTick()</a> - Static method in class com.github.crittscott.somestacks.command.<a href="com/github/crittscott/somestacks/command/RenderGalleryGenerator.html" title="class in com.github.crittscott.somestacks.command">RenderGalleryGenerator</a></dt>
 <dd>
@@ -2307,6 +2343,14 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Converts the world policy before the loader selects its TOML override.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/server/FtbChunksProtection.html#preventsEdit(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)" class="member-name-link">preventsEdit(ServerPlayer, BlockPos)</a> - Static method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/FtbChunksProtection.html" title="class in com.github.crittscott.somestacks.server">FtbChunksProtection</a></dt>
+<dd>
+<div class="block">Whether FTB Chunks refuses <code>actor</code> block edits, such as placement, at <code>pos</code>.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/server/FtbChunksProtection.html#preventsInteraction(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)" class="member-name-link">preventsInteraction(ServerPlayer, BlockPos)</a> - Static method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/FtbChunksProtection.html" title="class in com.github.crittscott.somestacks.server">FtbChunksProtection</a></dt>
+<dd>
+<div class="block">Whether FTB Chunks refuses <code>actor</code> block interaction at <code>pos</code>.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/block/StorageStackBlock.html#propagatesSkylightDown(net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.BlockGetter,net.minecraft.core.BlockPos)" class="member-name-link">propagatesSkylightDown(BlockState, BlockGetter, BlockPos)</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/StorageStackBlock.html" title="class in com.github.crittscott.somestacks.block">StorageStackBlock</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/SomeStacksCommon.html#PROTOCOL_VERSION" class="member-name-link">PROTOCOL_VERSION</a> - Static variable in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/SomeStacksCommon.html" title="class in com.github.crittscott.somestacks">SomeStacksCommon</a></dt>
@@ -2393,14 +2437,6 @@ loadScripts(document, 'script');</script>
 <div class="block">Refreshes policy without saving or sending packets; an unreadable file (the backend has
  logged which file and why) or rejected namespaces preserve the active policy.</div>
 </dd>
-<dt><a href="com/github/crittscott/somestacks/client/BarTextureStore.html#RELOAD_LISTENER_ID" class="member-name-link">RELOAD_LISTENER_ID</a> - Static variable in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/BarTextureStore.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore</a></dt>
-<dd>
-<div class="block">The id this store registers under as a client resource reload listener.</div>
-</dd>
-<dt><a href="com/github/crittscott/somestacks/client/ItemRenderOverrides.html#RELOAD_LISTENER_ID" class="member-name-link">RELOAD_LISTENER_ID</a> - Static variable in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ItemRenderOverrides.html" title="class in com.github.crittscott.somestacks.client">ItemRenderOverrides</a></dt>
-<dd>
-<div class="block">The id this class registers under as a client resource reload listener.</div>
-</dd>
 <dt><a href="com/github/crittscott/somestacks/SomeStacksServer.PolicyCause.html#RELOADED" class="member-name-link">RELOADED</a> - Enum constant in enum class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/SomeStacksServer.PolicyCause.html" title="enum class in com.github.crittscott.somestacks">SomeStacksServer.PolicyCause</a></dt>
 <dd>
 <div class="block"><code>/ss reload</code> or a loader config event reread the policy.</div>
@@ -2431,11 +2467,6 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/client/GridStackBER.html#render(T,float,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.MultiBufferSource,int,int)" class="member-name-link">render(T, float, PoseStack, MultiBufferSource, int, int)</a> - Method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/GridStackBER.html" title="class in com.github.crittscott.somestacks.client">GridStackBER</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/github/crittscott/somestacks/client/SomeStacksClient.html#RENDER_CACHE_RELOAD_LISTENER_ID" class="member-name-link">RENDER_CACHE_RELOAD_LISTENER_ID</a> - Static variable in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/SomeStacksClient.html" title="class in com.github.crittscott.somestacks.client">SomeStacksClient</a></dt>
-<dd>
-<div class="block">The id of the client reload listener that calls <a href="com/github/crittscott/somestacks/client/SomeStacksClient.html#onResourceReload()"><code>SomeStacksClient.onResourceReload()</code></a> to drop render
- caches tied to the replaced resources.</div>
-</dd>
 <dt><a href="com/github/crittscott/somestacks/ServerConfig.Section.html#RENDER_GALLERY" class="member-name-link">RENDER_GALLERY</a> - Enum constant in enum class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ServerConfig.Section.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Section</a></dt>
 <dd>
 <div class="block">The <code>render_gallery</code> table: the gallery commands and their limits.</div>
@@ -2709,7 +2740,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/server/ServerGestureState.html" class="type-name-link" title="class in com.github.crittscott.somestacks.server">ServerGestureState</a> - Class in <a href="com/github/crittscott/somestacks/server/package-summary.html">com.github.crittscott.somestacks.server</a></dt>
 <dd>
-<div class="block">Server-side placement mode and modifier state last reported by each connected client.</div>
+<div class="block">Server-side placement mode and modifier state last reported by each connected client, and each
+ client's one-shot claim of its next held-item use.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/server/ServerGestureState.State.html" class="type-name-link" title="class in com.github.crittscott.somestacks.server">ServerGestureState.State</a> - Record Class in <a href="com/github/crittscott/somestacks/server/package-summary.html">com.github.crittscott.somestacks.server</a></dt>
 <dd>
@@ -2717,7 +2749,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/server/ServerGestureState.html#set(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.util.StackMode,boolean)" class="member-name-link">set(ServerPlayer, StackMode, boolean)</a> - Static method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/ServerGestureState.html" title="class in com.github.crittscott.somestacks.server">ServerGestureState</a></dt>
 <dd>
-<div class="block">Records a client's reported state; called on the server thread by <code>GestureStatePkt</code>.</div>
+<div class="block">Records a client's reported state and drops any air-use claim an earlier report made; called
+ on the server thread by <code>GestureStatePkt</code>.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/block/StackDataMigration.LoadResult.html#setAsideIds()" class="member-name-link">setAsideIds()</a> - Method in record class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/StackDataMigration.LoadResult.html" title="class in com.github.crittscott.somestacks.block">StackDataMigration.LoadResult</a></dt>
 <dd>
@@ -3155,12 +3188,11 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/network/ConfigSyncPkt.html#STREAM_CODEC" class="member-name-link">STREAM_CODEC</a> - Static variable in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a></dt>
 <dd>
-<div class="block">Encodes the three flags and both namespace lists; decoding bounds each list's size and each
- string's length, and the constructor validates the entries.</div>
+<div class="block">Encodes the three flags and both namespace lists, validating the lists only on decode.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/network/GestureStatePkt.html#STREAM_CODEC" class="member-name-link">STREAM_CODEC</a> - Static variable in record class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a></dt>
 <dd>
-<div class="block">Encodes the mode by its wire id followed by the modifier flag.</div>
+<div class="block">Encodes the mode by its wire id followed by the modifier and air-use flags.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/util/StackMode.html#STREAM_CODEC" class="member-name-link">STREAM_CODEC</a> - Static variable in enum class com.github.crittscott.somestacks.util.<a href="com/github/crittscott/somestacks/util/StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></dt>
 <dd>

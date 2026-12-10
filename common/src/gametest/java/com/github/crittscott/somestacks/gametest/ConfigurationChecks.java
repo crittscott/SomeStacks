@@ -18,8 +18,12 @@ import com.google.gson.JsonParser;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
+import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -28,11 +32,17 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -42,6 +52,25 @@ import javax.annotation.Nullable;
  * Loader-neutral render-override parsing and server-policy checks, run against any config backend.
  */
 public final class ConfigurationChecks {
+    /** The mod's language file, as a resource path. */
+    private static final String LANGUAGE_FILE =
+            "/assets/" + SomeStacksCommon.MODID + "/lang/en_us.json";
+
+    /** A namespace the checks add to and remove from server lists. */
+    private static final String EDITED_NAMESPACE = "examplemod";
+
+    /**
+     * Ticks a config-file check waits after handing over a reload event, for the reload the
+     * listener queues on the server thread.
+     */
+    private static final int CONFIG_EVENT_TICKS = 2;
+
+    /**
+     * Ticks a config-file check waits before starting, for the file watcher to report any save an
+     * earlier test made.
+     */
+    private static final int FILE_WATCHER_SETTLE_TICKS = 20;
+
     private ConfigurationChecks() {}
 
     /**
@@ -322,6 +351,138 @@ public final class ConfigurationChecks {
     }
 
     /**
+     * Every {@code /ss deny} and {@code /ss gen} list command answers with a sentence the language
+     * file holds, a different one for each list and outcome. To reproduce in-game: as an operator,
+     * with the list empty, run {@code /ss deny mod list}, {@code /ss deny mod add examplemod}
+     * twice, {@code /ss deny mod list}, and {@code /ss deny mod remove examplemod} twice; do the
+     * same for {@code /ss gen mod}, and for {@code /ss deny item} and {@code /ss gen item} with
+     * {@code minecraft:diamond}. Every reply is a sentence naming its list, never a raw key such as
+     * {@code somestacks.command.list.disable_mods.added}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    public static void listCommandRepliesExistInLanguageFile(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        CommandDispatcher<CommandSourceStack> dispatcher = server.getCommands().getDispatcher();
+        ServerConfig.Settings original = ServerConfig.settings();
+        List<Component> messages = new ArrayList<>();
+        CommandSourceStack operator =
+                server.createCommandSourceStack()
+                        .withSource(messageRecorder(messages))
+                        .withPermission(4);
+        Set<String> language = languageKeys();
+        Set<String> replies = new HashSet<>();
+        int commands = 0;
+        try {
+            ServerConfig.apply(
+                    GameTestScaffold.policy(
+                            original,
+                            Map.of(
+                                    ServerConfig.Setting.DISABLE_MODS, List.of(),
+                                    ServerConfig.Setting.DISABLE_ITEMS, List.of(),
+                                    ServerConfig.Setting.GEN_MODS, List.of(),
+                                    ServerConfig.Setting.GEN_ITEMS, List.of())));
+            for (String list : List.of("deny mod", "deny item", "gen mod", "gen item")) {
+                String entry = list.endsWith("mod") ? EDITED_NAMESPACE : "minecraft:diamond";
+                // Each form in turn meets the list empty, adds, re-adds, lists, removes and
+                // re-removes, so the six forms produce the six outcomes.
+                for (String form :
+                        List.of(
+                                "list",
+                                "add " + entry,
+                                "add " + entry,
+                                "list",
+                                "remove " + entry,
+                                "remove " + entry)) {
+                    String command = "ss " + list + " " + form;
+                    messages.clear();
+                    execute(dispatcher, operator, command);
+                    checkEquals(1, messages.size(), "Replies to " + command);
+                    String key = translationKey(messages.get(0));
+                    check(
+                            language.contains(key),
+                            command + " replied with " + key + ", which en_us.json lacks");
+                    replies.add(key);
+                    commands++;
+                }
+            }
+            checkEquals(commands, replies.size(), "Distinct replies to the list commands");
+        } finally {
+            ServerConfig.apply(original);
+            ServerConfig.save();
+            execute(dispatcher, server.createCommandSourceStack().withPermission(4), "ss reload");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The keys of the mod's {@code en_us.json}, read from the mod's own resources. A dedicated
+     * GameTest server's {@code Language} need not hold mod lang files, so the file is read
+     * directly.
+     *
+     * @return every key the file defines
+     */
+    static Set<String> languageKeys() {
+        try (InputStream stream = SomeStacksCommon.class.getResourceAsStream(LANGUAGE_FILE)) {
+            if (stream == null) {
+                throw new GameTestAssertException("The mod's resources lack " + LANGUAGE_FILE);
+            }
+            return Set.copyOf(
+                    JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8))
+                            .getAsJsonObject()
+                            .keySet());
+        } catch (IOException e) {
+            throw new GameTestAssertException("Could not read " + LANGUAGE_FILE + ": " + e);
+        }
+    }
+
+    /**
+     * The key of the first translatable part of {@code message}, searching its siblings too, since
+     * a command failure arrives wrapped in a styled empty component; the text when no part is.
+     */
+    private static String translationKey(Component message) {
+        String key = translatableKey(message);
+        return key != null ? key : message.getString();
+    }
+
+    @Nullable
+    private static String translatableKey(Component message) {
+        if (message.getContents() instanceof TranslatableContents translatable) {
+            return translatable.getKey();
+        }
+        for (Component sibling : message.getSiblings()) {
+            String key = translatableKey(sibling);
+            if (key != null) return key;
+        }
+        return null;
+    }
+
+    /** A command output that keeps every message it is sent and informs no admins. */
+    private static CommandSource messageRecorder(List<Component> messages) {
+        return new CommandSource() {
+            @Override
+            public void sendSystemMessage(Component message) {
+                messages.add(message);
+            }
+
+            @Override
+            public boolean acceptsSuccess() {
+                return true;
+            }
+
+            @Override
+            public boolean acceptsFailure() {
+                return true;
+            }
+
+            @Override
+            public boolean shouldInformAdmins() {
+                return false;
+            }
+        };
+    }
+
+    /**
      * A joining player receives the policy players see once; afterwards a change to it reaches
      * every connected player once, while a server-only change or a reload that changes nothing
      * sends nothing. To reproduce in-game: with a second player connected, run {@code /ss deny mod
@@ -385,6 +546,122 @@ public final class ConfigurationChecks {
             execute(dispatcher, operator, "ss reload");
         }
         helper.succeed();
+    }
+
+    /**
+     * An edit to the loader-managed server config file reaches the running server and every
+     * connected player once the loader reports the file reloaded, while the loader's report of
+     * another config file changes nothing. To reproduce in-game: on a Forge or NeoForge server with
+     * a second player connected, add {@code minecraft} to {@code disable_mods} in {@code
+     * somestacks-server.toml} and save the file. Without reconnecting, that player's {@code /ss
+     * write} and stack hints treat minecraft items as disabled; saving another mod's config file
+     * changes nothing.
+     *
+     * <p>The check moves the active policy away from the file's values rather than rewriting the
+     * file, so the loader's file watcher has no save of this test's own to report while it runs. It
+     * first waits for any save made by an earlier batch to be reported.
+     *
+     * @param helper the GameTest helper running this test
+     * @param backend the loader-managed backend whose file the events report
+     * @param ownReload hands the backend's listener the loader's reload event for the mod's server
+     *     config
+     * @param foreignReload hands the same listener the loader's reload event for another config
+     */
+    public static void configFileReloadReachesConnectedPlayers(
+            GameTestHelper helper,
+            ServerConfig.Backend backend,
+            Runnable ownReload,
+            Runnable foreignReload) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerConfig.Backend previous = ServerConfig.backend();
+        ServerConfig.Settings original = ServerConfig.settings();
+        List<Packet<?>> sent = new ArrayList<>();
+        ServerPlayer player = GameTestScaffold.recordingPlayer(helper.getLevel(), sent);
+        List<ServerPlayer> players = GameTestScaffold.playerListBacking(server.getPlayerList());
+        Runnable restore =
+                () -> {
+                    players.remove(player);
+                    ServerConfig.install(previous);
+                    ServerConfig.apply(original);
+                    SomeStacksServer.publishPolicy(server, SomeStacksServer.PolicyCause.CHANGED);
+                };
+        helper.runAfterDelay(
+                FILE_WATCHER_SETTLE_TICKS,
+                () ->
+                        restoringOnFailure(
+                                restore,
+                                () -> {
+                                    ServerConfig.Settings file = backend.reload().orElseThrow();
+                                    check(
+                                            !file.disableMods().contains(EDITED_NAMESPACE),
+                                            "Fixture namespace is already disabled in the config file");
+                                    List<String> disabled = new ArrayList<>(file.disableMods());
+                                    disabled.add(EDITED_NAMESPACE);
+                                    ServerConfig.Settings active =
+                                            GameTestScaffold.policy(
+                                                    file,
+                                                    Map.of(
+                                                            ServerConfig.Setting.DISABLE_MODS,
+                                                            disabled));
+                                    ServerConfig.install(backend);
+                                    ServerConfig.apply(active);
+                                    SomeStacksServer.publishPolicy(
+                                            server, SomeStacksServer.PolicyCause.CHANGED);
+                                    players.add(player);
+
+                                    foreignReload.run();
+                                    helper.runAfterDelay(
+                                            CONFIG_EVENT_TICKS,
+                                            () ->
+                                                    restoringOnFailure(
+                                                            restore,
+                                                            () -> {
+                                                                checkEquals(
+                                                                        active,
+                                                                        ServerConfig.settings(),
+                                                                        "Another config's reload replaced the policy");
+                                                                checkEquals(
+                                                                        0,
+                                                                        configSnapshots(sent)
+                                                                                .size(),
+                                                                        "Snapshots sent for another config's reload");
+
+                                                                ownReload.run();
+                                                                helper.runAfterDelay(
+                                                                        CONFIG_EVENT_TICKS,
+                                                                        () -> {
+                                                                            try {
+                                                                                checkFileReloadArrived(
+                                                                                        file, sent);
+                                                                            } finally {
+                                                                                restore.run();
+                                                                            }
+                                                                            helper.succeed();
+                                                                        });
+                                                            }));
+                                }));
+    }
+
+    private static void checkFileReloadArrived(ServerConfig.Settings file, List<Packet<?>> sent) {
+        checkEquals(file, ServerConfig.settings(), "The config file's reload left the policy");
+        List<Optional<ConfigSyncPkt>> snapshots = configSnapshots(sent);
+        checkEquals(1, snapshots.size(), "Snapshots sent for the config file's reload");
+        snapshots
+                .get(0)
+                .ifPresent(snapshot ->
+                        check(
+                                !snapshot.disabledMods().contains(EDITED_NAMESPACE),
+                                "Reload snapshot kept the namespace the file does not disable"));
+    }
+
+    /** Runs {@code step}, running {@code restore} first if it fails. */
+    private static void restoringOnFailure(Runnable restore, Runnable step) {
+        try {
+            step.run();
+        } catch (RuntimeException failure) {
+            restore.run();
+            throw failure;
+        }
     }
 
     /**

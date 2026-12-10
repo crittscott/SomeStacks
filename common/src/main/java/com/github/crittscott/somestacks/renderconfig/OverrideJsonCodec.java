@@ -26,9 +26,10 @@ public final class OverrideJsonCodec {
     /** Scale of an entry that names none, and of {@code ss item} given none. */
     public static final float DEFAULT_SCALE = 1.0f;
 
-    private static final String FIELD_MODE = "mode";
-    private static final String FIELD_OFFSET = "offset";
-    private static final String FIELD_SCALE = "scale";
+    // Entry field names, shared by this reader and ItemRenderConfig.CODEC, the writer.
+    static final String FIELD_MODE = "mode";
+    static final String FIELD_OFFSET = "offset";
+    static final String FIELD_SCALE = "scale";
 
     /** Inclusive offset bounds in cell widths. */
     public static final float MAX_OFFSET = 1.0f;

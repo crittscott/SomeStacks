@@ -103,6 +103,17 @@ public final class SinglesColumnGameTests {
     }
 
     /**
+     * See {@link SinglesColumnChecks#depositDownThroughAnUpperBlockFillsItsBottomCell}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
+    public static void depositDownThroughAnUpperBlockFillsItsBottomCell(GameTestHelper helper) {
+        SinglesColumnChecks.depositDownThroughAnUpperBlockFillsItsBottomCell(
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
+    }
+
+    /**
      * See {@link AutomationChecks#singlesInsertionAnswersForTheCellItIsGiven}.
      *
      * @param helper the GameTest helper running this test

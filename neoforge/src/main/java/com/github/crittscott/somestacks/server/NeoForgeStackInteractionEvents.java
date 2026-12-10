@@ -10,8 +10,9 @@ import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * Applies Some Stacks gestures from NeoForge's actual server-side right-click event, and keeps a
- * held item's NeoForge use-first hook from acting before a stack gesture.
+ * Applies Some Stacks gestures from NeoForge's actual server-side right-click events, keeps a held
+ * item's NeoForge use-first hook from acting before a stack gesture, and keeps a held item from
+ * being used by an air click the client claimed as a mode cycle.
  */
 @EventBusSubscriber(modid = SomeStacksCommon.MODID)
 public final class NeoForgeStackInteractionEvents {
@@ -41,6 +42,22 @@ public final class NeoForgeStackInteractionEvents {
             }
             case DENY_ITEM_ONLY -> event.setUseItem(TriState.FALSE);
             case PASS -> {}
+        }
+    }
+
+    /**
+     * Cancels a server-side item use that the client claimed as an air gesture ({@link
+     * ServerGestureState#consumeAirUseClaim}): NeoForge's client still sends the use-item packet
+     * for an item click its listener canceled. {@code HIGHEST}, like the client listener, so no
+     * other listener uses the item first; {@code receiveCanceled}, so the claim is used up even
+     * when another listener canceled the use.
+     *
+     * @param event the item click; the client-side firing holds no claim
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
+    public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
+        if (ServerGestureState.consumeAirUseClaim(event.getEntity(), event.getHand())) {
+            event.setCanceled(true);
         }
     }
 }

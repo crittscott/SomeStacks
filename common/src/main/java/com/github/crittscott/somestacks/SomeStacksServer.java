@@ -101,14 +101,15 @@ public final class SomeStacksServer {
     }
 
     /**
-     * Releases the session's server, policy record and diagnostics after world activity ends, so a
-     * later config file event does not reload or resync a stopped server.
+     * Releases the session's server, policy record, queued galleries and diagnostics after world
+     * activity ends, so a later config file event does not reload or resync a stopped server.
      */
     public static synchronized void onServerStopped() {
         runningServer = null;
         publishedPolicy = null;
         clientSnapshot = null;
         pendingBlockMigrations.clear();
+        RenderGalleryGenerator.onServerStopped();
         StackDataMigration.endSession();
     }
 

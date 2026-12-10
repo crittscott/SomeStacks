@@ -10,14 +10,21 @@ import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraftforge.fml.config.ConfigTracker;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.Set;
 
 /** Forge delegates for loader-neutral JSON and server-policy checks. */
 @GameTestHolder(SomeStacksCommon.MODID)
 public final class ConfigurationGameTests {
+    /** The batch of the config-file reload check, which no other test shares. */
+    private static final String CONFIG_FILE_BATCH = "somestacks_config_file_reload";
+
     private ConfigurationGameTests() {}
 
     /**
@@ -81,6 +88,59 @@ public final class ConfigurationGameTests {
     public static void policyReachesConnectedPlayersOnlyWhenItChanges(GameTestHelper helper) {
         ConfigurationChecks.policyReachesConnectedPlayersOnlyWhenItChanges(
                 helper, ForgeGameTestSupport::join);
+    }
+
+    /**
+     * See {@link ConfigurationChecks#listCommandRepliesExistInLanguageFile}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
+    public static void listCommandRepliesExistInLanguageFile(GameTestHelper helper) {
+        ConfigurationChecks.listCommandRepliesExistInLanguageFile(helper);
+    }
+
+    /**
+     * See {@link RenderGalleryChecks#galleryMessagesExistInLanguageFile}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
+    public static void galleryMessagesExistInLanguageFile(GameTestHelper helper) {
+        RenderGalleryChecks.galleryMessagesExistInLanguageFile(helper);
+    }
+
+    /**
+     * See {@link ConfigurationChecks#configFileReloadReachesConnectedPlayers}. Runs in its own
+     * batch because it holds a changed policy across ticks.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(batch = CONFIG_FILE_BATCH, template = ForgeGameTestSupport.TEMPLATE)
+    public static void configFileReloadReachesConnectedPlayers(GameTestHelper helper) {
+        ForgeServerConfig config = ForgeServerConfig.INSTANCE;
+        ConfigurationChecks.configFileReloadReachesConnectedPlayers(
+                helper,
+                config,
+                () -> config.onReloading(new ModConfigEvent.Reloading(trackedConfig(true))),
+                () -> config.onReloading(new ModConfigEvent.Reloading(trackedConfig(false))));
+    }
+
+    /**
+     * A config Forge tracks whose spec is the mod's server spec, or with {@code own} false, one
+     * whose spec is not: Forge registers its own configs beside the mod's.
+     */
+    private static ModConfig trackedConfig(boolean own) {
+        for (Set<ModConfig> configs : ConfigTracker.INSTANCE.configSets().values()) {
+            for (ModConfig candidate : configs) {
+                // Identity is what the backend's own filter compares.
+                @SuppressWarnings("ReferenceEquality")
+                boolean ownSpec = candidate.getSpec() == ForgeServerConfig.INSTANCE.spec;
+                if (ownSpec == own) return candidate;
+            }
+        }
+        throw new GameTestAssertException(
+                "Forge tracks no config " + (own ? "with" : "without") + " the mod's server spec");
     }
 
     /**

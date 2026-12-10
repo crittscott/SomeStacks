@@ -29,6 +29,15 @@ public final class ServerConfigMigration {
     private static final Set<String> DEFAULT_INGOTS =
             Set.of("#forge:ingots*", "#c:ingots*", "#somestacks:ingots");
 
+    /** The preceding release's world policy file name. */
+    private static final String LEGACY_JSON_FILE_NAME = SomeStacksCommon.MODID + "-server.json";
+
+    /**
+     * The preceding release's {@code compatibility} field listing ingot matchers, now the {@code
+     * somestacks:ingots} item tag.
+     */
+    private static final String LEGACY_INGOTS_FIELD = "ingots";
+
     /**
      * Converts the world policy before the loader selects its TOML override.
      *
@@ -38,8 +47,8 @@ public final class ServerConfigMigration {
      */
     public static Path prepareWorld(MinecraftServer server) {
         Path directory = server.getWorldPath(LevelResource.ROOT).resolve("serverconfig");
-        Path json = directory.resolve(SomeStacksCommon.MODID + "-server.json");
-        Path toml = directory.resolve(SomeStacksCommon.MODID + "-server.toml");
+        Path json = directory.resolve(LEGACY_JSON_FILE_NAME);
+        Path toml = directory.resolve(ServerConfig.FILE_NAME);
         if (!convertJson(json, toml, ServerConfig.defaults())) {
             throw new IllegalStateException(
                     "Could not migrate server policy "
@@ -98,7 +107,7 @@ public final class ServerConfigMigration {
                 for (var entry : element.getAsJsonObject().entrySet()) {
                     String key = section.key() + "." + entry.getKey();
                     if (section == ServerConfig.Section.COMPATIBILITY
-                            && entry.getKey().equals("ingots")) {
+                            && entry.getKey().equals(LEGACY_INGOTS_FIELD)) {
                         reportIngots(file, entry.getValue());
                         continue;
                     }
@@ -171,7 +180,7 @@ public final class ServerConfigMigration {
             JsonElement section =
                     root.getAsJsonObject().get(ServerConfig.Section.COMPATIBILITY.key());
             if (section != null && section.isJsonObject()) {
-                JsonElement ingots = section.getAsJsonObject().get("ingots");
+                JsonElement ingots = section.getAsJsonObject().get(LEGACY_INGOTS_FIELD);
                 if (ingots != null) reportIngots(file, ingots);
             }
         } catch (IOException | JsonParseException exception) {

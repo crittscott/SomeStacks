@@ -153,8 +153,14 @@ loadScripts(document, 'script');</script>
 <div class="block">Queues a gallery for the given groups of items and returns what it will contain.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onServerTick()" class="member-name-link">onServerTick</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onServerStopped()" class="member-name-link">onServerStopped</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Drops every queued gallery when its server stops, so an unfinished job does not keep the
+ stopped server's player and level reachable.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onServerTick()" class="member-name-link">onServerTick</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Drains the queued galleries, bounded by <code>render_gallery.placements_per_tick</code>.</div>
 </div>
 </div>
@@ -202,6 +208,14 @@ loadScripts(document, 'script');</script>
 <h3>onServerTick</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onServerTick</span>()</div>
 <div class="block">Drains the queued galleries, bounded by <code>render_gallery.placements_per_tick</code>.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="onServerStopped()">
+<h3>onServerStopped</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onServerStopped</span>()</div>
+<div class="block">Drops every queued gallery when its server stops, so an unfinished job does not keep the
+ stopped server's player and level reachable.</div>
 </section>
 </li>
 </ul>

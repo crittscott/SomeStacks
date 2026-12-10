@@ -273,12 +273,14 @@ public final class AutoRenderProfiles {
         ModelMeasurement.Result result = ModelMeasurement.measure(stack);
         RenderMode mode = selectMode(result);
         if (mode == RenderMode.TWO_D) {
-            return new RenderProfile(RenderMode.TWO_D, 1.0f, RenderOffset.ZERO);
+            return new RenderProfile(
+                    RenderMode.TWO_D, OverrideJsonCodec.DEFAULT_SCALE, RenderOffset.ZERO);
         }
 
         RenderProfile fitted = fit(result, RenderMode.THREE_D, scaleFactor);
         if (fitted == null) {
-            return new RenderProfile(RenderMode.THREE_D, 1.0f, RenderOffset.ZERO);
+            return new RenderProfile(
+                    RenderMode.THREE_D, OverrideJsonCodec.DEFAULT_SCALE, RenderOffset.ZERO);
         }
         return fitted;
     }

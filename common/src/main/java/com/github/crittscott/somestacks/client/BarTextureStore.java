@@ -45,10 +45,6 @@ import javax.annotation.Nullable;
  * differently if their resource packs differ.
  */
 public class BarTextureStore extends SimpleJsonResourceReloadListener {
-    /** The id this store registers under as a client resource reload listener. */
-    public static final ResourceLocation RELOAD_LISTENER_ID =
-            ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "bar_textures");
-
     /** The resource directory holding the mapping files. */
     private static final String DIRECTORY = "textures/bars";
 

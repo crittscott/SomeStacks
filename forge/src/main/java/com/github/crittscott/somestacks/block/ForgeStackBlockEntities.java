@@ -34,7 +34,7 @@ public final class ForgeStackBlockEntities {
     }
 
     private static LazyOptional<IItemHandler> itemHandler(StackBlockEntity blockEntity) {
-        return LazyOptional.of(() -> new RunItemHandler(blockEntity));
+        return LazyOptional.of(() -> new ForgeRunItemHandler(blockEntity));
     }
 
     private static void update(

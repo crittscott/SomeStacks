@@ -102,6 +102,17 @@ public final class SinglesColumnGameTests implements FabricGameTest {
     }
 
     /**
+     * See {@link SinglesColumnChecks#depositDownThroughAnUpperBlockFillsItsBottomCell}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = FabricGameTestSupport.TEMPLATE)
+    public void depositDownThroughAnUpperBlockFillsItsBottomCell(GameTestHelper helper) {
+        SinglesColumnChecks.depositDownThroughAnUpperBlockFillsItsBottomCell(
+                helper, FabricGameTestSupport.playerFactory(helper));
+    }
+
+    /**
      * See {@link AutomationChecks#singlesInsertionAnswersForTheCellItIsGiven}.
      *
      * @param helper the GameTest helper running this test

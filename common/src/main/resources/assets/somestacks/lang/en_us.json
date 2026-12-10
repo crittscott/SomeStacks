@@ -100,10 +100,9 @@
   "somestacks.command.write.unreadable": "Did not write %s because it could not be read; the log says why. Fix or remove the file, then run /ss write changed again. Your changes stay in effect until you quit.",
 
   "somestacks.command.help.title": "Some Stacks commands",
-  "somestacks.command.help.audience": "Run by %s.",
-  "somestacks.command.help.gate.anyone": "anyone",
-  "somestacks.command.help.gate.operator": "an operator, in game or from the server console",
-  "somestacks.command.help.gate.server_admin_in_game": "a player meeting the configured gallery permission, in game only; galleries must be enabled",
+  "somestacks.command.help.audience.anyone": "Run by anyone.",
+  "somestacks.command.help.audience.operator": "Run by an operator, in game or from the server console.",
+  "somestacks.command.help.audience.server_admin_in_game": "Run by a player meeting the configured gallery permission, in game only; galleries must be enabled.",
   "somestacks.command.help.hint": "Run /ss help <command> for detail.",
   "somestacks.command.help.index_line": "  /ss %s - %s",
   "somestacks.command.help.topic_title": "/ss %s - %s",

@@ -1,6 +1,7 @@
 package com.github.crittscott.somestacks.client;
 
 import com.github.crittscott.somestacks.FabricRegistry;
+import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -32,6 +33,15 @@ public final class FabricClientSetup implements ClientModInitializer {
                     ClientGestures.STACK_MODE_DEFAULT_KEY,
                     ClientGestures.KEY_CATEGORY_TRANSLATION_KEY);
 
+    private static final ResourceLocation BAR_TEXTURES_LISTENER_ID =
+            ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "bar_textures");
+
+    private static final ResourceLocation ITEM_OVERRIDES_LISTENER_ID =
+            ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "item_render_overrides");
+
+    private static final ResourceLocation RENDER_CACHES_LISTENER_ID =
+            ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "render_caches");
+
     /** Creates the client entry point; Fabric instantiates it from fabric.mod.json. */
     public FabricClientSetup() {}
 
@@ -40,7 +50,7 @@ public final class FabricClientSetup implements ClientModInitializer {
             implements IdentifiableResourceReloadListener {
         @Override
         public ResourceLocation getFabricId() {
-            return RELOAD_LISTENER_ID;
+            return BAR_TEXTURES_LISTENER_ID;
         }
     }
 
@@ -49,7 +59,7 @@ public final class FabricClientSetup implements ClientModInitializer {
             implements IdentifiableResourceReloadListener {
         @Override
         public ResourceLocation getFabricId() {
-            return RELOAD_LISTENER_ID;
+            return ITEM_OVERRIDES_LISTENER_ID;
         }
     }
 
@@ -58,7 +68,7 @@ public final class FabricClientSetup implements ClientModInitializer {
             implements IdentifiableResourceReloadListener, ResourceManagerReloadListener {
         @Override
         public ResourceLocation getFabricId() {
-            return SomeStacksClient.RENDER_CACHE_RELOAD_LISTENER_ID;
+            return RENDER_CACHES_LISTENER_ID;
         }
 
         @Override

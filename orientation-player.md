@@ -36,15 +36,15 @@ Hold `V` and right-click air to cycle placement mode: Storage, Singles, Bar, Tog
 | Shift-right-click a Storage/Singles Stack with a redstone torch | Rotate that block's layout 90 degrees |
 | Shift-right-click an occupied Singles cell with a soul torch | Rotate that item 90 degrees |
 
-Forge/NeoForge allow deposits into adjacent Singles/Bar Stacks after consulting destination protection; aiming through an empty grounded cell at its support fills that cell. Fabric checks Common Protection API.
+Forge/NeoForge allow deposits into adjacent Singles/Bar Stacks after consulting destination protection; aiming through an empty grounded cell at its support, whether an ordinary block or a full stack below, fills that cell. Fabric checks Common Protection API.
 
-Only the main hand acts; off-hand items allow cycling. Torches are retained. Rotation shows above the hotbar; sound is limited to once every 4 ticks per player. Storage/Singles turn with structures. Sneaking retains ordinary use except for torch gestures. Modified clicks with no stack gesture keep ordinary use; plain extraction attempts stay consumed.
+Only the main hand acts; off-hand items allow cycling. Torches are retained. Rotation shows above the hotbar; sound is limited to once every 4 ticks per player. Storage/Singles turn with structures. Sneaking retains ordinary use except for torch gestures and the empty-hand permanence toggle, which works whatever the off hand holds. Modified clicks with no stack gesture keep ordinary use.
 
 ## Depositing and placing
 
 A placement and its first deposit are atomic: the block is not placed unless the item is valid, the target cell is supported, the final shape is unobstructed and replaceable, the run stays within its height limit, and protection allows the edit. A successful one counts as placing a block for advancements; pile growth does not.
 
-Placement into water waterlogs the stack and keeps the water. A top-face deposit onto an occupied or unsupported top cell adds a new block above the run, of the currently selected type; different types can therefore sit beside or atop one another, and only contiguous same-type blocks share a run.
+A top-face deposit onto an occupied or unsupported top cell adds a new block above the run, of the currently selected type; different types can therefore sit beside or atop one another, and only contiguous same-type blocks share a run.
 
 In creative mode, deposits do not reduce the held stack.
 
@@ -86,12 +86,12 @@ Every bar above the bottom layer must overlap a bar directly below, and support 
 
 ## Shared block behavior
 
-- **Water:** all three are waterloggable.
+- **Water:** all three are waterloggable; placing into water waterlogs and keeps the water.
 - **Light:** each cell holding a glowing `BlockItem` contributes a quarter of that block's light level by integer division; contributions add, capped at 15. Item count in a Storage slot does not matter.
 - **Pistons:** all three block piston movement.
 - **Collision:** Storage is a full block. Singles and Bar collide only on occupied cells or bars; their empty space does not suffocate or fog the camera, but mobs treat the whole block as unpathable.
 - **Targeting:** Singles and Bar have selection outlines around occupied cells or bars. Aiming through empty space can target a block behind the stack; empty stacks have no outline.
-- **Sounds:** deposits, extraction, and rotations use registered Some Stacks sound events with specific subtitles; resource packs can replace them per type and action through ordinary `sounds.json` entries.
+- **Sounds:** deposits, extraction, and rotations use registered Some Stacks sound events with specific subtitles; resource packs can replace them per type and action in `sounds.json`.
 
 ## Automation
 
@@ -107,7 +107,7 @@ The advertised storage includes every current position plus one block of headroo
 
 Storage insertion is positional at the moment of the call, then the next settlement packs and sorts. Singles and Bar accept only the exact empty supported position named. For extraction, Storage removes from the named slot then settles, Singles uses the same one-column gravity as player extraction, and Bar moves the column's topmost bar into the hole to avoid the player-extraction collapse.
 
-Reentrant structural automation is refused. On Fabric, all accesses to one run share staged contents until the transaction commits, including different sides and different blocks, and insertion is judged against them. Singles and Bar allow one structural extraction per transaction, which blocks insertion and needs no other staged change.
+Reentrant structural automation is refused. On Fabric, all accesses to one run share staged contents until the transaction commits, across sides and blocks, and insertion is judged against them. Singles and Bar allow one structural extraction per transaction, which blocks insertion and needs no other staged change.
 
 ## Comparators
 
@@ -117,7 +117,7 @@ A comparator reads the fill of the entire run, not just one block:
 0 when empty, otherwise floor(fill * 14) + 1
 ```
 
-Storage counts each slot as a fraction of its legal stack size; Singles and Bar count occupied positions. 0 means empty; a full run gives 15.
+Storage counts each slot as a fraction of its legal stack size; Singles and Bar count occupied positions; a full run gives 15.
 
 ## Server configuration
 
@@ -155,7 +155,7 @@ Galleries build east over sandstone, one alphabetized column per mod, spread acr
 
 Storage and Singles show items in four modes: `2d` (flat art), `3d` (the FIXED renderer), `gui` (the inventory renderer), and `block` (a BlockItem's state, falling back to `3d`). Profiles also set scale and a three-component offset. A `2d` item whose model throws while being drawn shows a cube marked with a red "ERR" until the next resource reload, and the client log names the item.
 
-Resolution order is local override, resource-pack data, then automatic measurement. A server can distribute profiles through its server resource pack; local overrides keep priority. Measured results cache at `config/somestacks/measured_cache.json` and are invalidated by pack, mod-version, or reload changes.
+Resolution order is local override, resource-pack data, then automatic measurement. Local overrides outrank server-pack profiles. Measured results cache at `config/somestacks/measured_cache.json` and are invalidated by pack, mod-version, or reload changes.
 
 `/ss item` changes the client's in-memory layer; `/ss write changed` saves it to `config/somestacks/item_overrides.json` and refuses while the file is unreadable. Namespace forms write complete files to `config/somestacks/generated_overrides/`, which is output only. Servers cannot invoke these or request client writes.
 
@@ -171,7 +171,7 @@ For Bar appearance, resource packs map item ids to textures and tints under `ass
 
 Gestures honor vanilla block-use, loader results, build limits, obstruction, border, and spawn. For neighbor deposits, Forge/NeoForge consult destination interaction protection; Fabric consults the bundled Common Protection API for neighbor deposits, placement, growth, and removal. Fabric and NeoForge also check FTB Chunks placement, and Fabric also neighbor deposits. Adventure players cannot rotate, toggle permanence, or remove empty blocks. Automation uses `[SomeStacks]`; player cleanup retains the player, mixed Storage cleanup uses automation. All loaders fire native break hooks. Surviving edits emit change; removing the final Single/Bar emits only destruction.
 
-The server checks hand, spectator/protection, item, target, support, enablement, height, and obstruction, and picks cells on the vanilla hit's ray.
+The server also checks hand, item, target, support, enablement, height, and obstruction, and picks cells on the vanilla hit's ray.
 
 ## Saved worlds
 

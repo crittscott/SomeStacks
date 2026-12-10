@@ -256,6 +256,16 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">See <a href="InteractionChecks.html#rotationValidatesHeldItemAndBlockType(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.rotationValidatesHeldItemAndBlockType(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#sneakingPermanenceToggleIgnoresTheOffHand(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">sneakingPermanenceToggleIgnoresTheOffHand</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">See <a href="InteractionChecks.html#sneakingPermanenceToggleIgnoresTheOffHand(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.sneakingPermanenceToggleIgnoresTheOffHand(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#stackActionsPlayTheirTypesSounds(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">stackActionsPlayTheirTypesSounds</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">See <a href="InteractionChecks.html#stackActionsPlayTheirTypesSounds(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.stackActionsPlayTheirTypesSounds(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#topFaceModifiedClicksAreConsumed(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">topFaceModifiedClicksAreConsumed</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="ClientGestureChecks.html#topFaceModifiedClicksAreConsumed(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ClientGestureChecks.topFaceModifiedClicksAreConsumed(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
@@ -371,7 +381,10 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <section class="detail" id="emptyMainHandAirClickIgnoresOccupiedOffhand(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>emptyMainHandAirClickIgnoresOccupiedOffhand</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">emptyMainHandAirClickIgnoresOccupiedOffhand</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">The empty-main-hand air gesture changes the interaction mode whatever the offhand holds.
+<div class="block">The empty-main-hand air gesture changes the interaction mode whatever the offhand holds. This
+ checks the predicate <code>MinecraftMixin</code> consults; the mixin itself injects into vanilla's
+ private <code>startUseItem</code>, which no Fabric callback can drive, so its firing stays a
+ manual check. <code>/ssclienttest</code> drives Fabric's item-use callback.
 
  <p>To reproduce in-game: leave the main hand empty, hold an item in the offhand, and use the
  empty-hand air gesture; the SomeStacks interaction mode still changes.</div>
@@ -430,6 +443,28 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <h3>logoutResetsGestureStateAndSoundPacing</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">logoutResetsGestureStateAndSoundPacing</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="InteractionChecks.html#logoutResetsGestureStateAndSoundPacing(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,java.util.function.Consumer)"><code>InteractionChecks.logoutResetsGestureStateAndSoundPacing(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;, java.util.function.Consumer&lt;net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="stackActionsPlayTheirTypesSounds(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>stackActionsPlayTheirTypesSounds</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">stackActionsPlayTheirTypesSounds</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">See <a href="InteractionChecks.html#stackActionsPlayTheirTypesSounds(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.stackActionsPlayTheirTypesSounds(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="sneakingPermanenceToggleIgnoresTheOffHand(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>sneakingPermanenceToggleIgnoresTheOffHand</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">sneakingPermanenceToggleIgnoresTheOffHand</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">See <a href="InteractionChecks.html#sneakingPermanenceToggleIgnoresTheOffHand(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>InteractionChecks.sneakingPermanenceToggleIgnoresTheOffHand(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>

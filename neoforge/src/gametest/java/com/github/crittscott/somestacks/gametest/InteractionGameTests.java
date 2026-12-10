@@ -134,6 +134,39 @@ public final class InteractionGameTests {
     }
 
     /**
+     * See {@link InteractionChecks#stackActionsPlayTheirTypesSounds}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
+    public static void stackActionsPlayTheirTypesSounds(GameTestHelper helper) {
+        InteractionChecks.stackActionsPlayTheirTypesSounds(
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
+    }
+
+    /**
+     * See {@link InteractionChecks#claimedAirCycleSpendsNoHeldItem}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
+    public static void claimedAirCycleSpendsNoHeldItem(GameTestHelper helper) {
+        InteractionChecks.claimedAirCycleSpendsNoHeldItem(
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
+    }
+
+    /**
+     * See {@link InteractionChecks#sneakingPermanenceToggleIgnoresTheOffHand}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
+    public static void sneakingPermanenceToggleIgnoresTheOffHand(GameTestHelper helper) {
+        InteractionChecks.sneakingPermanenceToggleIgnoresTheOffHand(
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
+    }
+
+    /**
      * See {@link InteractionChecks#playerMutationEmitsBlockChange}.
      *
      * @param helper the GameTest helper running this test

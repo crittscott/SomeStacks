@@ -15,8 +15,14 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * NeoForge client game-bus listeners: the three right-click events that feed {@link
  * ClientGestures}, client command registration, and the join, disconnect, and shutdown lifecycle of
  * {@link SomeStacksClient}. A claimed block gesture is carried by the normal vanilla use packet;
- * the custom packet synchronizes only the selected mode and modifier state. A canceled event denies
- * both block and item use, so a gesture never also spends what the player is holding.
+ * the custom packet synchronizes the selected mode and modifier state, and an air click's claim.
+ *
+ * <p>A canceled block click denies both the block use and the item use on both sides, since the
+ * server reads the click with the shared gesture rules. A canceled item click stops only this
+ * client's item use: the use-item packet still reaches the server, so the state {@link
+ * ClientGestures#airClick} sends carries its claim, and {@code NeoForgeStackInteractionEvents}
+ * cancels the server's item use with it. Either way a gesture never also spends what the player is
+ * holding.
  */
 @EventBusSubscriber(value = Dist.CLIENT)
 public final class NeoForgeClientEvents {

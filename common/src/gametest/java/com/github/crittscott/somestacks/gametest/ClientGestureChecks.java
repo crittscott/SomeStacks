@@ -232,7 +232,8 @@ public final class ClientGestureChecks {
                                     before != ClientGestures.currentMode(),
                                     "Air mode change");
                             checkEquals(
-                                    new GestureStatePkt(ClientGestures.currentMode(), modifier),
+                                    new GestureStatePkt(
+                                            ClientGestures.currentMode(), modifier, consumed),
                                     scope.sent.get(scope.sent.size() - 1),
                                     "Air state sync");
                         }

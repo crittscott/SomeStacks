@@ -30,9 +30,9 @@ final class SsHelp {
 
     /** Who may run a subcommand, phrased for the player reading about it. */
     private enum Gate {
-        OPERATOR("somestacks.command.help.gate.operator"),
-        SERVER_ADMIN_IN_GAME("somestacks.command.help.gate.server_admin_in_game"),
-        ANYONE("somestacks.command.help.gate.anyone");
+        OPERATOR("somestacks.command.help.audience.operator"),
+        SERVER_ADMIN_IN_GAME("somestacks.command.help.audience.server_admin_in_game"),
+        ANYONE("somestacks.command.help.audience.anyone");
 
         private final String audienceKey;
 
@@ -269,12 +269,7 @@ final class SsHelp {
                             .withStyle(ChatFormatting.YELLOW));
         }
 
-        send(
-                ctx,
-                Component.translatable(
-                                "somestacks.command.help.audience",
-                                Component.translatable(topic.gate.audienceKey))
-                        .withStyle(ChatFormatting.GRAY));
+        send(ctx, Component.translatable(topic.gate.audienceKey).withStyle(ChatFormatting.GRAY));
 
         for (Component detail : topic.details) {
             send(ctx, detail);

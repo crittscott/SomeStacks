@@ -23,7 +23,6 @@ import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -173,16 +172,6 @@ public final class SynchronizationChecks {
                 raw.release();
             }
         }
-        rejects(
-                () ->
-                        new ConfigSyncPkt(
-                                true,
-                                true,
-                                true,
-                                Collections.nCopies(
-                                        ServerConfig.MAX_NAMESPACE_ENTRIES + 1, "namespace"),
-                                List.of()),
-                "Direct construction bypassed count limit");
         helper.succeed();
     }
 

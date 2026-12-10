@@ -340,6 +340,14 @@ public final class RenderGalleryGenerator {
         }
     }
 
+    /**
+     * Drops every queued gallery when its server stops, so an unfinished job does not keep the
+     * stopped server's player and level reachable.
+     */
+    public static void onServerStopped() {
+        jobs.clear();
+    }
+
     private record PendingStack(BlockPos pos, List<Item> batch) {}
 
     /**

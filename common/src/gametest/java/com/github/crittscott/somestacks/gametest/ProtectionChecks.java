@@ -204,13 +204,8 @@ public final class ProtectionChecks {
         ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
         try {
             check(
-                    StackInteractions.handleUnroutedClick(
-                            player,
-                            InteractionHand.MAIN_HAND,
-                            new BlockHitResult(
-                                    Vec3.atCenterOf(target), Direction.UP, target, false),
-                            true,
-                            true),
+                    InteractionChecks.use(
+                            player, InteractionChecks.aimDown(player, target, 0.5, 0.5)),
                     "Placement gesture was not consumed");
             check(
                     level.getBlockState(target).is(CommonRegistry.storageStackBlock()),
@@ -225,13 +220,8 @@ public final class ProtectionChecks {
                 level.setBlock(snow, snowState, Block.UPDATE_ALL);
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT));
                 check(
-                        StackInteractions.handleUnroutedClick(
-                                player,
-                                InteractionHand.MAIN_HAND,
-                                new BlockHitResult(
-                                        Vec3.atCenterOf(snow), Direction.UP, snow, false),
-                                true,
-                                true),
+                        InteractionChecks.use(
+                                player, InteractionChecks.aimDown(player, snow, 0.5, 0.5)),
                         "Snow placement gesture was not consumed");
                 BlockPos placed = layers == 1 ? snow : snow.above();
                 check(
@@ -727,11 +717,11 @@ public final class ProtectionChecks {
         BarStackBE upper = GameTestScaffold.placeBar(helper, relative.above());
         lower.getItems()
                 .insertItem(
-                        BarStackBE.SLOTS - BarCubeIdx.LAYER_SIZE,
+                        BarColumnChecks.northWestBar(7),
                         new ItemStack(GameTestScaffold.firstBarItem()));
         check(
                 upper.depositAt(
-                        BarColumnChecks.firstSeamSupportedBy(0),
+                        BarColumnChecks.northWestBar(0),
                         new ItemStack(GameTestScaffold.firstBarItem())),
                 "Upper Bar setup deposit failed");
         return new BreakScene(lower.getBlockPos(), upper.getBlockPos(), () -> {});
@@ -1141,16 +1131,12 @@ public final class ProtectionChecks {
 
         // One bar per layer, each resting on the one below, so slot 0 carries the whole column and
         // the seam the upper block stands on is the top of that chain.
-        int slot = 0;
-        GameTestScaffold.seedSlot(lower.getItems(), slot, new ItemStack(barItem));
-        for (int layer = 1; layer < 8; layer++) {
-            slot = BarColumnChecks.firstSupportedBy(slot, layer * 8, (layer + 1) * 8);
-            GameTestScaffold.seedSlot(lower.getItems(), slot, new ItemStack(barItem));
+        for (int layer = 0; layer < 8; layer++) {
+            GameTestScaffold.seedSlot(
+                    lower.getItems(), BarColumnChecks.northWestBar(layer), new ItemStack(barItem));
         }
         GameTestScaffold.seedSlot(
-                upper.getItems(),
-                BarColumnChecks.firstSeamSupportedBy(slot - 56),
-                new ItemStack(barItem));
+                upper.getItems(), BarColumnChecks.northWestBar(0), new ItemStack(barItem));
 
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         Runnable unregister =

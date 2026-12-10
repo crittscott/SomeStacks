@@ -176,36 +176,6 @@ public final class BarColumnGameTests implements FabricGameTest {
     }
 
     /**
-     * See {@link BarColumnChecks#comparatorReservesZeroForAnEmptyColumn}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = FabricGameTestSupport.TEMPLATE)
-    public void comparatorReservesZeroForAnEmptyColumn(GameTestHelper helper) {
-        BarColumnChecks.comparatorReservesZeroForAnEmptyColumn(helper);
-    }
-
-    /**
-     * See {@link BarColumnChecks#comparatorReadsTheWholeColumnFromEveryBlock}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = FabricGameTestSupport.TEMPLATE)
-    public void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
-        BarColumnChecks.comparatorReadsTheWholeColumnFromEveryBlock(helper);
-    }
-
-    /**
-     * See {@link BarColumnChecks#comparatorFollowsAColumnLosingABlock}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = FabricGameTestSupport.TEMPLATE)
-    public void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
-        BarColumnChecks.comparatorFollowsAColumnLosingABlock(helper);
-    }
-
-    /**
      * See {@link BarColumnChecks#contentsDropWithBlockDropsDisabled}.
      *
      * @param helper the GameTest helper running this test

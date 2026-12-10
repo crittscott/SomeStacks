@@ -431,6 +431,12 @@ public final class CubeRenderHelper {
         }
     }
 
+    /**
+     * Block mode's half turn about the vertical axis, applied before recentering: it points the
+     * block's north face along +Z, the side its south face would otherwise occupy.
+     */
+    private static final float BLOCK_MODE_Y_ROTATION_DEGREES = 180.0f;
+
     private static void renderBlockItem(
             ItemStack stack,
             PreparedModel item,
@@ -459,7 +465,7 @@ public final class CubeRenderHelper {
 
         pose.pushPose();
         applyProfileTransform(pose, finalScale, offset);
-        pose.mulPose(Axis.YP.rotationDegrees(180));
+        pose.mulPose(Axis.YP.rotationDegrees(BLOCK_MODE_Y_ROTATION_DEGREES));
         pose.translate(-0.5, -0.5, -0.5);
 
         try {

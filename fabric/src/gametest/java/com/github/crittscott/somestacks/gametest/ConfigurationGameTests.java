@@ -130,6 +130,26 @@ public final class ConfigurationGameTests implements FabricGameTest {
     }
 
     /**
+     * See {@link ConfigurationChecks#listCommandRepliesExistInLanguageFile}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = TEMPLATE)
+    public void listCommandRepliesExistInLanguageFile(GameTestHelper helper) {
+        ConfigurationChecks.listCommandRepliesExistInLanguageFile(helper);
+    }
+
+    /**
+     * See {@link RenderGalleryChecks#galleryMessagesExistInLanguageFile}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = TEMPLATE)
+    public void galleryMessagesExistInLanguageFile(GameTestHelper helper) {
+        RenderGalleryChecks.galleryMessagesExistInLanguageFile(helper);
+    }
+
+    /**
      * See {@link ConfigurationChecks#ingotTagControlsBarAndSinglesAdmission}.
      *
      * @param helper the GameTest helper running this test
