@@ -231,7 +231,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>serverCommandsEnforcePermissionsAndPersistEdits</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">serverCommandsEnforcePermissionsAndPersistEdits</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="ConfigurationChecks.html#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
+<div class="block">See <a href="ConfigurationChecks.html#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>. Runs alone,
+ once the file watcher settles, because it saves the native config.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
@@ -242,7 +243,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>policyReachesConnectedPlayersOnlyWhenItChanges</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">policyReachesConnectedPlayersOnlyWhenItChanges</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="ConfigurationChecks.html#policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Consumer)"><code>ConfigurationChecks.policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Consumer&lt;net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
+<div class="block">See <a href="ConfigurationChecks.html#policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Consumer)"><code>ConfigurationChecks.policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Consumer&lt;net.minecraft.server.level.ServerPlayer&gt;)</code></a>. Runs alone,
+ once the file watcher settles, because it saves the native config.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
@@ -253,7 +255,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>listCommandRepliesExistInLanguageFile</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">listCommandRepliesExistInLanguageFile</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="ConfigurationChecks.html#listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<div class="block">See <a href="ConfigurationChecks.html#listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)</code></a>. Runs alone, once the
+ file watcher settles, because it saves the native config.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
@@ -276,7 +279,8 @@ loadScripts(document, 'script');</script>
 <h3>configFileReloadReachesConnectedPlayers</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">configFileReloadReachesConnectedPlayers</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="ConfigurationChecks.html#configFileReloadReachesConnectedPlayers(net.minecraft.gametest.framework.GameTestHelper,com.github.crittscott.somestacks.ServerConfig.Backend,java.lang.Runnable,java.lang.Runnable)"><code>ConfigurationChecks.configFileReloadReachesConnectedPlayers(net.minecraft.gametest.framework.GameTestHelper, com.github.crittscott.somestacks.ServerConfig.Backend, java.lang.Runnable, java.lang.Runnable)</code></a>. Runs in its own
- batch because it holds a changed policy across ticks.</div>
+ batch because it first waits for the loader's file watcher to settle, so no save from another
+ check is reported while it hands over the config file's reload.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
@@ -314,7 +318,9 @@ loadScripts(document, 'script');</script>
 
  <p>To reproduce in-game: use /ss deny item add minecraft:diamond as an operator, inspect the
  loader-managed TOML <code>config/somestacks-server.toml</code>, and reopen the world. The saved
- denial is exposed through common policy.</div>
+ denial is exposed through common policy.
+
+ <p>Runs alone, once the file watcher settles, because it saves the native config.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>

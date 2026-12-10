@@ -60,16 +60,12 @@ public final class ConfigurationChecks {
     private static final String EDITED_NAMESPACE = "examplemod";
 
     /**
-     * Ticks a config-file check waits after handing over a reload event, for the reload the
-     * listener queues on the server thread.
+     * Ticks a check that saves or reads the loader-managed config file waits before starting, for
+     * the loader's file watcher to report any save an earlier test made. The watcher rereads the
+     * file on its own thread, so a report arriving while a check saves can put the file's older
+     * values back in place of those the check just set.
      */
-    private static final int CONFIG_EVENT_TICKS = 2;
-
-    /**
-     * Ticks a config-file check waits before starting, for the file watcher to report any save an
-     * earlier test made.
-     */
-    private static final int FILE_WATCHER_SETTLE_TICKS = 20;
+    static final int FILE_WATCHER_SETTLE_TICKS = 20;
 
     private ConfigurationChecks() {}
 
@@ -561,6 +557,12 @@ public final class ConfigurationChecks {
      * file, so the loader's file watcher has no save of this test's own to report while it runs. It
      * first waits for any save made by an earlier batch to be reported.
      *
+     * <p>The listener hands its reload to the server thread, and the check runs there, so the
+     * reload runs before the hand-over returns. The recording player is therefore on the player
+     * list only while each event is handed over: its connection has no network channel, and a
+     * periodic broadcast that inspects one, such as NeoForge's time synchronization, would fail on
+     * a player left on the list across ticks.
+     *
      * @param helper the GameTest helper running this test
      * @param backend the loader-managed backend whose file the events report
      * @param ownReload hands the backend's listener the loader's reload event for the mod's server
@@ -578,68 +580,55 @@ public final class ConfigurationChecks {
         List<Packet<?>> sent = new ArrayList<>();
         ServerPlayer player = GameTestScaffold.recordingPlayer(helper.getLevel(), sent);
         List<ServerPlayer> players = GameTestScaffold.playerListBacking(server.getPlayerList());
-        Runnable restore =
-                () -> {
-                    players.remove(player);
-                    ServerConfig.install(previous);
-                    ServerConfig.apply(original);
-                    SomeStacksServer.publishPolicy(server, SomeStacksServer.PolicyCause.CHANGED);
-                };
         helper.runAfterDelay(
                 FILE_WATCHER_SETTLE_TICKS,
-                () ->
-                        restoringOnFailure(
-                                restore,
-                                () -> {
-                                    ServerConfig.Settings file = backend.reload().orElseThrow();
-                                    check(
-                                            !file.disableMods().contains(EDITED_NAMESPACE),
-                                            "Fixture namespace is already disabled in the config file");
-                                    List<String> disabled = new ArrayList<>(file.disableMods());
-                                    disabled.add(EDITED_NAMESPACE);
-                                    ServerConfig.Settings active =
-                                            GameTestScaffold.policy(
-                                                    file,
-                                                    Map.of(
-                                                            ServerConfig.Setting.DISABLE_MODS,
-                                                            disabled));
-                                    ServerConfig.install(backend);
-                                    ServerConfig.apply(active);
-                                    SomeStacksServer.publishPolicy(
-                                            server, SomeStacksServer.PolicyCause.CHANGED);
-                                    players.add(player);
+                () -> {
+                    try {
+                        ServerConfig.Settings file = backend.reload().orElseThrow();
+                        check(
+                                !file.disableMods().contains(EDITED_NAMESPACE),
+                                "Fixture namespace is already disabled in the config file");
+                        List<String> disabled = new ArrayList<>(file.disableMods());
+                        disabled.add(EDITED_NAMESPACE);
+                        ServerConfig.Settings active =
+                                GameTestScaffold.policy(
+                                        file, Map.of(ServerConfig.Setting.DISABLE_MODS, disabled));
+                        ServerConfig.install(backend);
+                        ServerConfig.apply(active);
+                        SomeStacksServer.publishPolicy(
+                                server, SomeStacksServer.PolicyCause.CHANGED);
 
-                                    foreignReload.run();
-                                    helper.runAfterDelay(
-                                            CONFIG_EVENT_TICKS,
-                                            () ->
-                                                    restoringOnFailure(
-                                                            restore,
-                                                            () -> {
-                                                                checkEquals(
-                                                                        active,
-                                                                        ServerConfig.settings(),
-                                                                        "Another config's reload replaced the policy");
-                                                                checkEquals(
-                                                                        0,
-                                                                        configSnapshots(sent)
-                                                                                .size(),
-                                                                        "Snapshots sent for another config's reload");
+                        whileListed(players, player, foreignReload);
+                        checkEquals(
+                                active,
+                                ServerConfig.settings(),
+                                "Another config's reload replaced the policy");
+                        checkEquals(
+                                0,
+                                configSnapshots(sent).size(),
+                                "Snapshots sent for another config's reload");
 
-                                                                ownReload.run();
-                                                                helper.runAfterDelay(
-                                                                        CONFIG_EVENT_TICKS,
-                                                                        () -> {
-                                                                            try {
-                                                                                checkFileReloadArrived(
-                                                                                        file, sent);
-                                                                            } finally {
-                                                                                restore.run();
-                                                                            }
-                                                                            helper.succeed();
-                                                                        });
-                                                            }));
-                                }));
+                        whileListed(players, player, ownReload);
+                        checkFileReloadArrived(file, sent);
+                    } finally {
+                        ServerConfig.install(previous);
+                        ServerConfig.apply(original);
+                        SomeStacksServer.publishPolicy(
+                                server, SomeStacksServer.PolicyCause.CHANGED);
+                    }
+                    helper.succeed();
+                });
+    }
+
+    /** Runs {@code action} with {@code player} on the server's player list, removing it after. */
+    private static void whileListed(
+            List<ServerPlayer> players, ServerPlayer player, Runnable action) {
+        players.add(player);
+        try {
+            action.run();
+        } finally {
+            players.remove(player);
+        }
     }
 
     private static void checkFileReloadArrived(ServerConfig.Settings file, List<Packet<?>> sent) {
@@ -652,16 +641,6 @@ public final class ConfigurationChecks {
                         check(
                                 !snapshot.disabledMods().contains(EDITED_NAMESPACE),
                                 "Reload snapshot kept the namespace the file does not disable"));
-    }
-
-    /** Runs {@code step}, running {@code restore} first if it fails. */
-    private static void restoringOnFailure(Runnable restore, Runnable step) {
-        try {
-            step.run();
-        } catch (RuntimeException failure) {
-            restore.run();
-            throw failure;
-        }
     }
 
     /**

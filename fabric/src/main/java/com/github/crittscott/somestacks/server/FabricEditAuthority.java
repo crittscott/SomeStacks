@@ -66,7 +66,7 @@ public final class FabricEditAuthority implements EditAuthority {
             ServerLevel level,
             BlockPos pos,
             BlockState state,
-            Direction placedAgainst) {
+            Direction clickedFace) {
         return level.setBlock(pos, state, Block.UPDATE_ALL);
     }
 

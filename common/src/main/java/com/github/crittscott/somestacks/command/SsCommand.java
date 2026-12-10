@@ -649,9 +649,9 @@ public final class SsCommand {
 
     private static int addEntry(
             CommandContext<CommandSourceStack> ctx, ServerConfig.Setting list, String entry) {
-        boolean added;
+        ServerConfig.ListEdit edit;
         try {
-            added = ServerConfig.addListEntry(list, entry);
+            edit = ServerConfig.addListEntry(list, entry);
         } catch (IllegalArgumentException rejected) {
             ctx.getSource()
                     .sendFailure(
@@ -662,7 +662,7 @@ public final class SsCommand {
                                     ServerConfig.MAX_NAMESPACE_ENTRIES));
             return 0;
         }
-        if (!added) {
+        if (edit == ServerConfig.ListEdit.UNCHANGED) {
             ctx.getSource()
                     .sendFailure(
                             Component.translatable(listKey(list, ListOutcome.CONTAINS), entry));
@@ -673,6 +673,7 @@ public final class SsCommand {
                 .sendSuccess(
                         () -> Component.translatable(listKey(list, ListOutcome.ADDED), entry),
                         true);
+        reportUnsaved(ctx, edit);
         // Keeps client-local `ss write list` inputs current.
         SomeStacksServer.publishPolicy(
                 ctx.getSource().getServer(), SomeStacksServer.PolicyCause.CHANGED);
@@ -681,7 +682,8 @@ public final class SsCommand {
 
     private static int removeEntry(
             CommandContext<CommandSourceStack> ctx, ServerConfig.Setting list, String entry) {
-        if (!ServerConfig.removeListEntry(list, entry)) {
+        ServerConfig.ListEdit edit = ServerConfig.removeListEntry(list, entry);
+        if (edit == ServerConfig.ListEdit.UNCHANGED) {
             ctx.getSource()
                     .sendFailure(Component.translatable(listKey(list, ListOutcome.MISSING), entry));
             return 0;
@@ -691,10 +693,19 @@ public final class SsCommand {
                 .sendSuccess(
                         () -> Component.translatable(listKey(list, ListOutcome.REMOVED), entry),
                         true);
+        reportUnsaved(ctx, edit);
         // Keeps client-local `ss write list` inputs current.
         SomeStacksServer.publishPolicy(
                 ctx.getSource().getServer(), SomeStacksServer.PolicyCause.CHANGED);
         return 1;
+    }
+
+    /** Tells the command source that a list change is in effect but could not be saved. */
+    private static void reportUnsaved(
+            CommandContext<CommandSourceStack> ctx, ServerConfig.ListEdit edit) {
+        if (edit == ServerConfig.ListEdit.UNSAVED) {
+            ctx.getSource().sendFailure(Component.translatable("somestacks.command.list_unsaved"));
+        }
     }
 
     /** Reports one of the server's text lists, sorted, since no list's order means anything. */

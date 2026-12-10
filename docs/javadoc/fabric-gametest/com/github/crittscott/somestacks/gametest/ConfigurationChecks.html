@@ -37,7 +37,7 @@ loadScripts(document, 'script');</script>
 <p>Summary:</p>
 <ul>
 <li>Nested</li>
-<li>Field</li>
+<li><a href="#field-summary">Field</a></li>
 <li>Constr</li>
 <li><a href="#method-summary">Method</a></li>
 </ul>
@@ -45,7 +45,7 @@ loadScripts(document, 'script');</script>
 <li>
 <p>Detail:</p>
 <ul>
-<li>Field</li>
+<li><a href="#field-detail">Field</a></li>
 <li>Constr</li>
 <li><a href="#method-detail">Method</a></li>
 </ul>
@@ -57,13 +57,13 @@ loadScripts(document, 'script');</script>
 <ul class="sub-nav-list">
 <li>Summary:&nbsp;</li>
 <li>Nested&nbsp;|&nbsp;</li>
-<li>Field&nbsp;|&nbsp;</li>
+<li><a href="#field-summary">Field</a>&nbsp;|&nbsp;</li>
 <li>Constr&nbsp;|&nbsp;</li>
 <li><a href="#method-summary">Method</a></li>
 </ul>
 <ul class="sub-nav-list">
 <li>Detail:&nbsp;</li>
-<li>Field&nbsp;|&nbsp;</li>
+<li><a href="#field-detail">Field</a>&nbsp;|&nbsp;</li>
 <li>Constr&nbsp;|&nbsp;</li>
 <li><a href="#method-detail">Method</a></li>
 </ul>
@@ -94,6 +94,24 @@ loadScripts(document, 'script');</script>
 </section>
 <section class="summary">
 <ul class="summary-list">
+<!-- =========== FIELD SUMMARY =========== -->
+<li>
+<section class="field-summary" id="field-summary">
+<h2>Field Summary</h2>
+<div class="caption"><span>Fields</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Field</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>(package private) static final int</code></div>
+<div class="col-second even-row-color"><code><a href="#FILE_WATCHER_SETTLE_TICKS" class="member-name-link">FILE_WATCHER_SETTLE_TICKS</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Ticks a check that saves or reads the loader-managed config file waits before starting, for
+ the loader's file watcher to report any save an earlier test made.</div>
+</div>
+</div>
+</section>
+</li>
 <!-- ========== METHOD SUMMARY =========== -->
 <li>
 <section class="method-summary" id="method-summary">
@@ -169,6 +187,32 @@ loadScripts(document, 'script');</script>
 </section>
 <section class="details">
 <ul class="details-list">
+<!-- ============ FIELD DETAIL =========== -->
+<li>
+<section class="field-details" id="field-detail">
+<h2>Field Details</h2>
+<ul class="member-list">
+<li>
+<section class="detail" id="FILE_WATCHER_SETTLE_TICKS">
+<h3>FILE_WATCHER_SETTLE_TICKS</h3>
+<div class="member-signature"><span class="modifiers">static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">FILE_WATCHER_SETTLE_TICKS</span></div>
+<div class="block">Ticks a check that saves or reads the loader-managed config file waits before starting, for
+ the loader's file watcher to report any save an earlier test made. The watcher rereads the
+ file on its own thread, so a report arriving while a check saves can put the file's older
+ values back in place of those the check just set.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.gametest.ConfigurationChecks.FILE_WATCHER_SETTLE_TICKS">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+</ul>
+</section>
+</li>
 <!-- ============ METHOD DETAIL ========== -->
 <li>
 <section class="method-details" id="method-detail">
@@ -287,7 +331,13 @@ loadScripts(document, 'script');</script>
 
  <p>The check moves the active policy away from the file's values rather than rewriting the
  file, so the loader's file watcher has no save of this test's own to report while it runs. It
- first waits for any save made by an earlier batch to be reported.</div>
+ first waits for any save made by an earlier batch to be reported.
+
+ <p>The listener hands its reload to the server thread, and the check runs there, so the
+ reload runs before the hand-over returns. The recording player is therefore on the player
+ list only while each event is handed over: its connection has no network channel, and a
+ periodic broadcast that inspects one, such as NeoForge's time synchronization, would fail on
+ a player left on the list across ticks.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>

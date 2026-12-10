@@ -4,6 +4,7 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.ORIGIN;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.check;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEquals;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeStorage;
+import static com.github.crittscott.somestacks.gametest.GameTestScaffold.setLayoutRotation;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.signalAt;
 
 import com.github.crittscott.somestacks.CommonRegistry;
@@ -89,7 +90,7 @@ public final class StoragePileChecks {
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
             storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
         }
-        storage.setRotation(2);
+        setLayoutRotation(storage, 2);
         ServerPlayer player = playerFactory.apply(new ItemStack(Items.STONE, 1));
         ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
         try {

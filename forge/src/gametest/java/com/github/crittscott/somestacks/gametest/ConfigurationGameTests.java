@@ -112,7 +112,8 @@ public final class ConfigurationGameTests {
 
     /**
      * See {@link ConfigurationChecks#configFileReloadReachesConnectedPlayers}. Runs in its own
-     * batch because it holds a changed policy across ticks.
+     * batch because it first waits for the loader's file watcher to settle, so no save from another
+     * check is reported while it hands over the config file's reload.
      *
      * @param helper the GameTest helper running this test
      */

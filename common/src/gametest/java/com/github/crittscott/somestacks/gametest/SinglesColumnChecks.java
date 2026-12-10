@@ -9,6 +9,7 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.heldAt;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeBar;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeSingles;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.seedSlot;
+import static com.github.crittscott.somestacks.gametest.GameTestScaffold.setLayoutRotation;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.signalAt;
 
 import com.github.crittscott.somestacks.block.SinglesStackBE;
@@ -146,8 +147,8 @@ public final class SinglesColumnChecks {
     public static void differentlyRotatedBlocksShareVisualSeamColumns(GameTestHelper helper) {
         SinglesStackBE lower = placeSingles(helper, ORIGIN);
         SinglesStackBE upper = placeSingles(helper, ORIGIN.above());
-        lower.setRotation(1);
-        upper.setRotation(3);
+        setLayoutRotation(lower, 1);
+        setLayoutRotation(upper, 3);
         // Visual column 6 is (vx 2, vz 1): storage column (2, 2), number 10, under one quarter
         // turn, and (1, 1), number 5, under three.
         int lowerTop = 3 * 16 + 10;
@@ -315,8 +316,8 @@ public final class SinglesColumnChecks {
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
         SinglesStackBE lower = placeSingles(helper, ORIGIN);
         SinglesStackBE upper = placeSingles(helper, ORIGIN.above());
-        lower.setRotation(1);
-        upper.setRotation(2);
+        setLayoutRotation(lower, 1);
+        setLayoutRotation(upper, 2);
         // Visual column 9 is (vx 1, vz 2): storage column (1, 1), number 5, under one quarter
         // turn, and (2, 1), number 6, under two.
         int lowerTop = 3 * 16 + 5;

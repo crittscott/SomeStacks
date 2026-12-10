@@ -80,6 +80,7 @@
   "somestacks.command.list.gen_mods.entries": "The gen mod list holds %s: %s",
   "somestacks.command.list.gen_mods.missing": "The gen mod list does not contain %s",
   "somestacks.command.list.gen_mods.removed": "Removed %s from the gen mod list",
+  "somestacks.command.list_unsaved": "The change is in effect until the server stops but could not be saved to the config file; check the server log, fix the file, and repeat the change.",
   "somestacks.command.mod_disabled": "%s is disabled in server config",
   "somestacks.command.mod_unusable.ingots": "%s is not loaded or has no ingots",
   "somestacks.command.mod_unusable.items": "%s is not loaded or has no items",

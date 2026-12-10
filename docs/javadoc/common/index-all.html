@@ -2621,7 +2621,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/ServerConfig.html#save()" class="member-name-link">save()</a> - Static method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ServerConfig.html" title="class in com.github.crittscott.somestacks">ServerConfig</a></dt>
 <dd>
-<div class="block">Persists policy through the installed backend; false means persistence failed.</div>
+<div class="block">Persists policy through the installed backend; false means persistence failed, which is
+ logged here as well as by the backend, which names the file and the cause.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/ServerConfig.Backend.html#save(com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">save(ServerConfig.Settings)</a> - Method in interface com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ServerConfig.Backend.html" title="interface in com.github.crittscott.somestacks">ServerConfig.Backend</a></dt>
 <dd>
@@ -2648,6 +2649,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">The client update form: every nonempty slot without its <code>UNDRAWN_COMPONENTS</code>, and no
  set-aside data, which clients have no use for.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/ServerConfig.ListEdit.html#SAVED" class="member-name-link">SAVED</a> - Enum constant in enum class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ServerConfig.ListEdit.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListEdit</a></dt>
+<dd>
+<div class="block">The list changed and the changed policy was saved.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/block/StackDataMigration.SavedItems.html#%3Cinit%3E()" class="member-name-link">SavedItems()</a> - Constructor for class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/StackDataMigration.SavedItems.html" title="class in com.github.crittscott.somestacks.block">StackDataMigration.SavedItems</a></dt>
 <dd>
@@ -2716,6 +2721,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Persistence and lifecycle supplied by the selected loader.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/ServerConfig.ListEdit.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListEdit</a> - Enum Class in <a href="com/github/crittscott/somestacks/package-summary.html">com.github.crittscott.somestacks</a></dt>
+<dd>
+<div class="block">What a command edit of one of the server's text lists did.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/ServerConfig.Section.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">ServerConfig.Section</a> - Enum Class in <a href="com/github/crittscott/somestacks/package-summary.html">com.github.crittscott.somestacks</a></dt>
 <dd>
 <div class="block">A table of the server policy file; its declaration order is the order in the file.</div>
@@ -2772,11 +2781,6 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Stores the renderer's prepared presentation for the current contents; the next client update
  discards it.</div>
-</dd>
-<dt><a href="com/github/crittscott/somestacks/block/StackBlockEntity.html#setRotation(int)" class="member-name-link">setRotation(int)</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></dt>
-<dd>
-<div class="block">Changes the outer block's native facing on the server level holding this placed stack; the
- cached shape follows the new rotation.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ClientGestures.html#setSender(java.util.function.Consumer)" class="member-name-link">setSender(Consumer&lt;CustomPacketPayload&gt;)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ClientGestures.html" title="class in com.github.crittscott.somestacks.client">ClientGestures</a></dt>
 <dd>
@@ -3444,9 +3448,17 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:U">U</h2>
 <dl class="index">
+<dt><a href="com/github/crittscott/somestacks/ServerConfig.ListEdit.html#UNCHANGED" class="member-name-link">UNCHANGED</a> - Enum constant in enum class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ServerConfig.ListEdit.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListEdit</a></dt>
+<dd>
+<div class="block">The list already held the entry being added, or lacked the entry being removed.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/PlatformServices.html#UNKNOWN_VERSION" class="member-name-link">UNKNOWN_VERSION</a> - Static variable in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/PlatformServices.html" title="class in com.github.crittscott.somestacks">PlatformServices</a></dt>
 <dd>
 <div class="block">The version <a href="com/github/crittscott/somestacks/PlatformServices.html#modVersion(java.lang.String)"><code>PlatformServices.modVersion(java.lang.String)</code></a> reports for a namespace that is not loaded.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/ServerConfig.ListEdit.html#UNSAVED" class="member-name-link">UNSAVED</a> - Enum constant in enum class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ServerConfig.ListEdit.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListEdit</a></dt>
+<dd>
+<div class="block">The list changed and is in effect until the server stops, but saving failed; <a href="com/github/crittscott/somestacks/ServerConfig.html#save()"><code>ServerConfig.save()</code></a> logged why.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/command/SsCommand.NamespaceSelection.html#unusable()" class="member-name-link">unusable()</a> - Method in record class com.github.crittscott.somestacks.command.<a href="com/github/crittscott/somestacks/command/SsCommand.NamespaceSelection.html" title="class in com.github.crittscott.somestacks.command">SsCommand.NamespaceSelection</a></dt>
 <dd>
@@ -3498,6 +3510,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/server/StackInteractions.UseFirstRouting.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/StackInteractions.UseFirstRouting.html" title="enum class in com.github.crittscott.somestacks.server">StackInteractions.UseFirstRouting</a></dt>
+<dd>
+<div class="block">Returns the enum constant of this class with the specified name.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/ServerConfig.ListEdit.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ServerConfig.ListEdit.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListEdit</a></dt>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
 </dd>
@@ -3555,6 +3571,11 @@ the order they are declared.</div>
 the order they are declared.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/server/StackInteractions.UseFirstRouting.html#values()" class="member-name-link">values()</a> - Static method in enum class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/StackInteractions.UseFirstRouting.html" title="enum class in com.github.crittscott.somestacks.server">StackInteractions.UseFirstRouting</a></dt>
+<dd>
+<div class="block">Returns an array containing the constants of this enum class, in
+the order they are declared.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/ServerConfig.ListEdit.html#values()" class="member-name-link">values()</a> - Static method in enum class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ServerConfig.ListEdit.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListEdit</a></dt>
 <dd>
 <div class="block">Returns an array containing the constants of this enum class, in
 the order they are declared.</div>

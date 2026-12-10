@@ -276,7 +276,8 @@ loadScripts(document, 'script');</script>
 <h3>configFileReloadReachesConnectedPlayers</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">configFileReloadReachesConnectedPlayers</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">See <a href="ConfigurationChecks.html#configFileReloadReachesConnectedPlayers(net.minecraft.gametest.framework.GameTestHelper,com.github.crittscott.somestacks.ServerConfig.Backend,java.lang.Runnable,java.lang.Runnable)"><code>ConfigurationChecks.configFileReloadReachesConnectedPlayers(net.minecraft.gametest.framework.GameTestHelper, com.github.crittscott.somestacks.ServerConfig.Backend, java.lang.Runnable, java.lang.Runnable)</code></a>. Runs in its own
- batch because it holds a changed policy across ticks.</div>
+ batch because it first waits for the loader's file watcher to settle, so no save from another
+ check is reported while it hands over the config file's reload.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>

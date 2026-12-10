@@ -380,26 +380,20 @@ loadScripts(document, 'script');</script>
 <div class="block">Stores the renderer's prepared presentation for the current contents; the next client update
  discards it.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setRotation(int)" class="member-name-link">setRotation</a><wbr>(int&nbsp;rotation)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#slotCapacity(net.minecraft.world.item.ItemStack)" class="member-name-link">slotCapacity</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Changes the outer block's native facing on the server level holding this placed stack; the
- cached shape follows the new rotation.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#slotCapacity(net.minecraft.world.item.ItemStack)" class="member-name-link">slotCapacity</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">How many of <code>stack</code>'s item one slot holds: the per-slot limit, capped by the item's own
  maximum stack size.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#slotLimit()" class="member-name-link">slotLimit</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#slotLimit()" class="member-name-link">slotLimit</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Per-slot capacity before the item's own stack limit, or one for positional display types.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#syncToClients()" class="member-name-link">syncToClients</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#syncToClients()" class="member-name-link">syncToClients</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Immediately notifies block updates when attached; server callers send the local render state.</div>
 </div>
 </div>
@@ -828,18 +822,6 @@ loadScripts(document, 'script');</script>
 <dt>Returns:</dt>
 <dd>the rotation in quarter turns, in <code>[0, 4)</code>; a pending migrated rotation wins
      over the block state, and a block without a facing property reports 0</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="setRotation(int)">
-<h3>setRotation</h3>
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setRotation</span><wbr><span class="parameters">(int&nbsp;rotation)</span></div>
-<div class="block">Changes the outer block's native facing on the server level holding this placed stack; the
- cached shape follows the new rotation. Only a type that <a href="../util/BlockType.html#rotates()">rotates</a> has a facing to change.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>rotation</code> - the new layout rotation in quarter turns, taken modulo four</dd>
 </dl>
 </section>
 </li>

@@ -8,7 +8,7 @@ loom {
 repositories {
     // Hosts the bundled common-protection-api dependency below.
     maven { url = 'https://maven.nucleoid.xyz/' }
-    // Hosts the bundled NightConfig TOML library below.
+    // Hosts the NightConfig TOML library nested below with jar-in-jar.
     mavenCentral()
 }
 
@@ -17,11 +17,9 @@ dependencies {
         transitive = false
     }
 
-    // Bundle and relocate the TOML library: users install only Some Stacks.
-    implementation "com.electronwill.night-config:core:$rootProject.night_config_version"
-    implementation "com.electronwill.night-config:toml:$rootProject.night_config_version"
-    shadowBundle "com.electronwill.night-config:core:$rootProject.night_config_version"
-    shadowBundle "com.electronwill.night-config:toml:$rootProject.night_config_version"
+    // Nest the TOML library with jar-in-jar: users install only Some Stacks.
+    implementation(include("com.electronwill.night-config:core:$rootProject.night_config_version"))
+    implementation(include("com.electronwill.night-config:toml:$rootProject.night_config_version"))
 }
 
 def gameTestHolders = [
@@ -39,7 +37,3 @@ def gameTestHolders = [
 ext.modGameTestProperties = [
     fabric_gametest_entrypoints: groovy.json.JsonOutput.toJson(gameTestHolders),
 ]
-
-shadowJar {
-    relocate 'com.electronwill.nightconfig', 'com.github.crittscott.somestacks.internal.nightconfig'
-}

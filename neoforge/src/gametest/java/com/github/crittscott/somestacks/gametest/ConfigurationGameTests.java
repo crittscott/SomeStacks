@@ -26,6 +26,26 @@ public final class ConfigurationGameTests {
     /** The batch of the config-file reload check, which no other test shares. */
     private static final String CONFIG_FILE_BATCH = "somestacks_config_file_reload";
 
+    /*
+     * Each check that saves the native config runs alone in its own batch, after the file watcher
+     * settles, rather than in the default batch. NeoForge reloads the mod's config values as soon as
+     * they are saved, and its file watcher rereads the file on its own thread after a save; a
+     * report of one check's save arriving while another check saves in the same tick can put stale
+     * file values in place of those just set.
+     */
+
+    /** The batch of the command permission and persistence check, which no other test shares. */
+    private static final String COMMAND_EDIT_BATCH = "somestacks_config_command_edits";
+
+    /** The batch of the list command reply check, which no other test shares. */
+    private static final String LIST_REPLY_BATCH = "somestacks_config_list_replies";
+
+    /** The batch of the connected-player policy check, which no other test shares. */
+    private static final String POLICY_SYNC_BATCH = "somestacks_config_policy_sync";
+
+    /** The batch of the native persistence check, which no other test shares. */
+    private static final String NATIVE_SAVE_BATCH = "somestacks_config_native_save";
+
     private ConfigurationGameTests() {}
 
     /**
@@ -70,35 +90,45 @@ public final class ConfigurationGameTests {
     }
 
     /**
-     * See {@link ConfigurationChecks#serverCommandsEnforcePermissionsAndPersistEdits}.
+     * See {@link ConfigurationChecks#serverCommandsEnforcePermissionsAndPersistEdits}. Runs alone,
+     * once the file watcher settles, because it saves the native config.
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
+    @GameTest(batch = COMMAND_EDIT_BATCH, template = NeoForgeGameTestSupport.TEMPLATE)
     public static void serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper helper) {
-        ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(
-                helper, NeoForgeGameTestSupport.playerFactory(helper));
+        afterFileWatcherSettles(
+                helper,
+                () ->
+                        ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(
+                                helper, NeoForgeGameTestSupport.playerFactory(helper)));
     }
 
     /**
-     * See {@link ConfigurationChecks#policyReachesConnectedPlayersOnlyWhenItChanges}.
+     * See {@link ConfigurationChecks#policyReachesConnectedPlayersOnlyWhenItChanges}. Runs alone,
+     * once the file watcher settles, because it saves the native config.
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
+    @GameTest(batch = POLICY_SYNC_BATCH, template = NeoForgeGameTestSupport.TEMPLATE)
     public static void policyReachesConnectedPlayersOnlyWhenItChanges(GameTestHelper helper) {
-        ConfigurationChecks.policyReachesConnectedPlayersOnlyWhenItChanges(
-                helper, NeoForgeGameTestSupport::join);
+        afterFileWatcherSettles(
+                helper,
+                () ->
+                        ConfigurationChecks.policyReachesConnectedPlayersOnlyWhenItChanges(
+                                helper, NeoForgeGameTestSupport::join));
     }
 
     /**
-     * See {@link ConfigurationChecks#listCommandRepliesExistInLanguageFile}.
+     * See {@link ConfigurationChecks#listCommandRepliesExistInLanguageFile}. Runs alone, once the
+     * file watcher settles, because it saves the native config.
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
+    @GameTest(batch = LIST_REPLY_BATCH, template = NeoForgeGameTestSupport.TEMPLATE)
     public static void listCommandRepliesExistInLanguageFile(GameTestHelper helper) {
-        ConfigurationChecks.listCommandRepliesExistInLanguageFile(helper);
+        afterFileWatcherSettles(
+                helper, () -> ConfigurationChecks.listCommandRepliesExistInLanguageFile(helper));
     }
 
     /**
@@ -113,7 +143,8 @@ public final class ConfigurationGameTests {
 
     /**
      * See {@link ConfigurationChecks#configFileReloadReachesConnectedPlayers}. Runs in its own
-     * batch because it holds a changed policy across ticks.
+     * batch because it first waits for the loader's file watcher to settle, so no save from another
+     * check is reported while it hands over the config file's reload.
      *
      * @param helper the GameTest helper running this test
      */
@@ -125,6 +156,13 @@ public final class ConfigurationGameTests {
                 config,
                 () -> config.onReloading(new ModConfigEvent.Reloading(trackedConfig(true))),
                 () -> config.onReloading(new ModConfigEvent.Reloading(trackedConfig(false))));
+    }
+
+    /**
+     * Runs {@code check} once a save an earlier batch made has been reported by the file watcher.
+     */
+    private static void afterFileWatcherSettles(GameTestHelper helper, Runnable check) {
+        helper.runAfterDelay(ConfigurationChecks.FILE_WATCHER_SETTLE_TICKS, check);
     }
 
     /**
@@ -174,10 +212,16 @@ public final class ConfigurationGameTests {
      * loader-managed TOML {@code config/somestacks-server.toml}, and reopen the world. The saved
      * denial is exposed through common policy.
      *
+     * <p>Runs alone, once the file watcher settles, because it saves the native config.
+     *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
+    @GameTest(batch = NATIVE_SAVE_BATCH, template = NeoForgeGameTestSupport.TEMPLATE)
     public static void nativeServerPolicyPersistsCommandLists(GameTestHelper helper) {
+        afterFileWatcherSettles(helper, () -> checkNativeServerPolicyPersistsCommandLists(helper));
+    }
+
+    private static void checkNativeServerPolicyPersistsCommandLists(GameTestHelper helper) {
         NeoForgeServerConfig config = NeoForgeServerConfig.INSTANCE;
         ServerConfig.Settings original = config.reload().orElseThrow();
         ServerConfig.Backend previous = ServerConfig.backend();

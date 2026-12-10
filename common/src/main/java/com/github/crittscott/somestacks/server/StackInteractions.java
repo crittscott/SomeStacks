@@ -27,6 +27,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -371,26 +373,24 @@ public final class StackInteractions {
                         player.getMainHandItem(),
                         true,
                         InteractionHand.MAIN_HAND);
-        switch (intent) {
+        return switch (intent) {
             case TOGGLE_PERMANENT -> {
                 togglePermanent(player, pos);
-                return true;
+                yield true;
             }
             case ROTATE_BLOCK, ROTATE_ITEM -> {
                 if (!player.mayBuild()) {
-                    return false;
+                    yield false;
                 }
                 if (intent == StackGesture.ROTATE_BLOCK) {
                     rotateBlock(player, pos, type);
                 } else {
                     rotateItem(player, pos, ViewRay.through(player, hit.getLocation()));
                 }
-                return true;
+                yield true;
             }
-            default -> {
-                return false;
-            }
-        }
+            default -> false;
+        };
     }
 
     /**
@@ -525,17 +525,23 @@ public final class StackInteractions {
         level.playSound(null, pos, sound, SoundSource.BLOCKS, SOUND_VOLUME, 1.0f);
     }
 
-    // Runs only after StackGesture.classify accepted a stack block that rotates at pos.
-    @SuppressWarnings("NullAway")
+    /**
+     * Turns the stack block at {@code pos} one quarter turn counterclockwise through the block's
+     * own vanilla rotation, the direction in which the grid's quarter turns count. Runs only after
+     * {@link StackGesture#classify} accepted a stack block that rotates at {@code pos}.
+     */
     private static void rotateBlock(ServerPlayer player, BlockPos pos, BlockType type) {
-        StackBlockEntity edited = (StackBlockEntity) player.level().getBlockEntity(pos);
-        int rotation = QuarterTurns.next(edited.getRotation());
-        edited.setRotation(rotation);
+        Level level = player.level();
+        BlockState rotated = level.getBlockState(pos).rotate(Rotation.COUNTERCLOCKWISE_90);
+        level.setBlock(pos, rotated, Block.UPDATE_ALL);
         playRotation(player, pos, type.rotateSound());
-        emitBlockChange(player, pos, player.level().getBlockState(pos));
+        emitBlockChange(player, pos, rotated);
         player.displayClientMessage(
                 Component.translatable(
-                        "somestacks.message.rotation", QuarterTurns.degrees(rotation)),
+                        "somestacks.message.rotation",
+                        QuarterTurns.degrees(
+                                QuarterTurns.fromDirection(
+                                        rotated.getValue(StackBlock.HORIZONTAL_FACING)))),
                 true);
     }
 

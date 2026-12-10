@@ -493,23 +493,6 @@ public abstract class StackBlockEntity extends BlockEntity {
     }
 
     /**
-     * Changes the outer block's native facing on the server level holding this placed stack; the
-     * cached shape follows the new rotation. Only a type that {@linkplain BlockType#rotates()
-     * rotates} has a facing to change.
-     *
-     * @param rotation the new layout rotation in quarter turns, taken modulo four
-     */
-    // Rotation runs on the server against a placed stack, whose level is its live ServerLevel.
-    @SuppressWarnings("NullAway")
-    public final void setRotation(int rotation) {
-        level.setBlock(
-                getBlockPos(),
-                getBlockState()
-                        .setValue(StackBlock.HORIZONTAL_FACING, QuarterTurns.toDirection(rotation)),
-                Block.UPDATE_ALL);
-    }
-
-    /**
      * Immediately notifies block updates when attached; server callers send the local render state.
      */
     public final void syncToClients() {

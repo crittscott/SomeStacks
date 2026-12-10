@@ -89,7 +89,7 @@ public final class ForgeEditAuthority implements EditAuthority {
             ServerLevel level,
             BlockPos pos,
             BlockState state,
-            Direction placedAgainst) {
+            Direction clickedFace) {
         if (placing || level.captureBlockSnapshots || level.restoringBlockSnapshots) {
             return false;
         }
@@ -112,7 +112,7 @@ public final class ForgeEditAuthority implements EditAuthority {
             }
             if (!placed
                     || snapshots.isEmpty()
-                    || ForgeEventFactory.onBlockPlace(placer, snapshots.get(0), placedAgainst)) {
+                    || ForgeEventFactory.onBlockPlace(placer, snapshots.get(0), clickedFace)) {
                 level.restoringBlockSnapshots = true;
                 level.captureBlockSnapshots = true;
                 int rollbackStart = level.capturedBlockSnapshots.size();

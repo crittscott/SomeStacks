@@ -176,7 +176,9 @@ public final class WorldEdits {
                 || !isUnobstructed(level, pos, finalCollision)) {
             return false;
         }
-        if (!PlatformServices.editAuthority().place(placer, level, pos, state, placedAgainst)) {
+        // The loader takes the clicked face, as mayUseItemAt in mayPlace does.
+        Direction clickedFace = placedAgainst.getOpposite();
+        if (!PlatformServices.editAuthority().place(placer, level, pos, state, clickedFace)) {
             return false;
         }
         completePlacement(placer, level, pos);

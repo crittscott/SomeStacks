@@ -112,19 +112,24 @@ loadScripts(document, 'script');</script>
 <div class="block">Persistence and lifecycle supplied by the selected loader.</div>
 </div>
 <div class="col-first odd-row-color"><code>static enum&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="ServerConfig.Section.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">ServerConfig.Section</a></code></div>
+<div class="col-second odd-row-color"><code><a href="ServerConfig.ListEdit.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListEdit</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">A table of the server policy file; its declaration order is the order in the file.</div>
+<div class="block">What a command edit of one of the server's text lists did.</div>
 </div>
 <div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="ServerConfig.Setting.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a></code></div>
+<div class="col-second even-row-color"><code><a href="ServerConfig.Section.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">ServerConfig.Section</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">A table of the server policy file; its declaration order is the order in the file.</div>
+</div>
+<div class="col-first odd-row-color"><code>static enum&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="ServerConfig.Setting.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">One field of the server policy file: its table, key, kind, bounds, explanation, and the
  <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks"><code>ServerConfig.Settings</code></a> component it holds.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final record&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="ServerConfig.Settings.html" class="type-name-link" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="ServerConfig.Settings.html" class="type-name-link" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Immutable policy values.</div>
 </div>
 </div>
@@ -213,7 +218,7 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ServerConfig.ListEdit.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListEdit</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#addListEntry(com.github.crittscott.somestacks.ServerConfig.Setting,java.lang.String)" class="member-name-link">addListEntry</a><wbr>(<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&nbsp;list,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -289,7 +294,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Refreshes policy without saving or sending packets; an unreadable file (the backend has
  logged which file and why) or rejected namespaces preserve the active policy.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ServerConfig.ListEdit.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListEdit</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#removeListEntry(com.github.crittscott.somestacks.ServerConfig.Setting,java.lang.String)" class="member-name-link">removeListEntry</a><wbr>(<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&nbsp;list,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -298,7 +303,8 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#save()" class="member-name-link">save</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Persists policy through the installed backend; false means persistence failed.</div>
+<div class="block">Persists policy through the installed backend; false means persistence failed, which is
+ logged here as well as by the backend, which names the file and the cause.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#settings()" class="member-name-link">settings</a>()</code></div>
@@ -588,7 +594,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="save()">
 <h3>save</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">save</span>()</div>
-<div class="block">Persists policy through the installed backend; false means persistence failed.</div>
+<div class="block">Persists policy through the installed backend; false means persistence failed, which is
+ logged here as well as by the backend, which names the file and the cause.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>true when the active policy was saved, false when persistence failed</dd>
@@ -650,7 +657,7 @@ loadScripts(document, 'script');</script>
 <li>
 <section class="detail" id="addListEntry(com.github.crittscott.somestacks.ServerConfig.Setting,java.lang.String)">
 <h3>addListEntry</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">addListEntry</span><wbr><span class="parameters">(<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&nbsp;list,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ServerConfig.ListEdit.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListEdit</a></span>&nbsp;<span class="element-name">addListEntry</span><wbr><span class="parameters">(<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&nbsp;list,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</span></div>
 <div class="block">Adds an entry to one of the server's text lists, re-bakes the lookup sets, and saves.</div>
 <dl class="notes">
@@ -658,8 +665,8 @@ loadScripts(document, 'script');</script>
 <dd><code>list</code> - the <a href="ServerConfig.Setting.Kind.html#STRINGS"><code>ServerConfig.Setting.Kind.STRINGS</code></a> setting to add to</dd>
 <dd><code>entry</code> - the entry to add; for a namespace list it is trimmed and lowercased first</dd>
 <dt>Returns:</dt>
-<dd>whether the entry was added; false when the list already contains it. A failed save
-     does not change the result.</dd>
+<dd><a href="ServerConfig.ListEdit.html#UNCHANGED"><code>ServerConfig.ListEdit.UNCHANGED</code></a> when the list already contains the entry; otherwise the
+     entry is in effect, and the result tells whether it was saved</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - for an invalid or overlong namespace, or a full list</dd>
 </dl>
@@ -668,7 +675,7 @@ loadScripts(document, 'script');</script>
 <li>
 <section class="detail" id="removeListEntry(com.github.crittscott.somestacks.ServerConfig.Setting,java.lang.String)">
 <h3>removeListEntry</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">removeListEntry</span><wbr><span class="parameters">(<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&nbsp;list,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ServerConfig.ListEdit.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListEdit</a></span>&nbsp;<span class="element-name">removeListEntry</span><wbr><span class="parameters">(<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&nbsp;list,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</span></div>
 <div class="block">Removes an entry from one of the server's text lists, re-bakes the lookup sets, and saves.</div>
 <dl class="notes">
@@ -676,7 +683,8 @@ loadScripts(document, 'script');</script>
 <dd><code>list</code> - the <a href="ServerConfig.Setting.Kind.html#STRINGS"><code>ServerConfig.Setting.Kind.STRINGS</code></a> setting to remove from</dd>
 <dd><code>entry</code> - the entry to remove, matched ignoring case</dd>
 <dt>Returns:</dt>
-<dd>whether an entry was removed; false when the list does not contain it</dd>
+<dd><a href="ServerConfig.ListEdit.html#UNCHANGED"><code>ServerConfig.ListEdit.UNCHANGED</code></a> when the list does not contain the entry; otherwise the
+     removal is in effect, and the result tells whether it was saved</dd>
 </dl>
 </section>
 </li>

@@ -59,6 +59,10 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:B">B</h2>
 <dl class="index">
+<dt><a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.Bar.html#%3Cinit%3E(net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState)" class="member-name-link">Bar(BlockPos, BlockState)</a> - Constructor for class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.Bar.html" title="class in com.github.crittscott.somestacks.block">FabricStackBlockEntities.Bar</a></dt>
+<dd>
+<div class="block">Creates the block entity; its block entity type's factory calls this.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricRegistry.html#BAR_STACK_BE" class="member-name-link">BAR_STACK_BE</a> - Static variable in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricRegistry.html" title="class in com.github.crittscott.somestacks">FabricRegistry</a></dt>
 <dd>
 <div class="block">The registered block entity type of <a href="com/github/crittscott/somestacks/FabricRegistry.html#BAR_STACK_BLOCK"><code>FabricRegistry.BAR_STACK_BLOCK</code></a>.</div>
@@ -174,6 +178,26 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Creates the backend; no file is selected until <a href="com/github/crittscott/somestacks/FabricServerConfig.html#loadFor(net.minecraft.server.MinecraftServer)"><code>FabricServerConfig.loadFor(net.minecraft.server.MinecraftServer)</code></a> runs.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.html" class="type-name-link" title="class in com.github.crittscott.somestacks.block">FabricStackBlockEntities</a> - Class in <a href="com/github/crittscott/somestacks/block/package-summary.html">com.github.crittscott.somestacks.block</a></dt>
+<dd>
+<div class="block">The Fabric stack block entities.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.Automated.html" class="type-name-link" title="interface in com.github.crittscott.somestacks.block">FabricStackBlockEntities.Automated</a> - Interface in <a href="com/github/crittscott/somestacks/block/package-summary.html">com.github.crittscott.somestacks.block</a></dt>
+<dd>
+<div class="block">A Fabric stack block entity, which owns its run's Transfer API adapter.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.Bar.html" class="type-name-link" title="class in com.github.crittscott.somestacks.block">FabricStackBlockEntities.Bar</a> - Class in <a href="com/github/crittscott/somestacks/block/package-summary.html">com.github.crittscott.somestacks.block</a></dt>
+<dd>
+<div class="block">The Bar column block entity with its Transfer API adapter.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.Singles.html" class="type-name-link" title="class in com.github.crittscott.somestacks.block">FabricStackBlockEntities.Singles</a> - Class in <a href="com/github/crittscott/somestacks/block/package-summary.html">com.github.crittscott.somestacks.block</a></dt>
+<dd>
+<div class="block">The Singles column block entity with its Transfer API adapter.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.Storage.html" class="type-name-link" title="class in com.github.crittscott.somestacks.block">FabricStackBlockEntities.Storage</a> - Class in <a href="com/github/crittscott/somestacks/block/package-summary.html">com.github.crittscott.somestacks.block</a></dt>
+<dd>
+<div class="block">The Storage pile block entity with its Transfer API adapter.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/server/FabricStackInteractionEvents.html" class="type-name-link" title="class in com.github.crittscott.somestacks.server">FabricStackInteractionEvents</a> - Class in <a href="com/github/crittscott/somestacks/server/package-summary.html">com.github.crittscott.somestacks.server</a></dt>
 <dd>
 <div class="block">Applies Some Stacks gestures from Fabric's actual server-side block-use callback.</div>
@@ -235,9 +259,19 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">The single instance; the payload carries no data.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.Automated.html#itemStorage()" class="member-name-link">itemStorage()</a> - Method in interface com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.Automated.html" title="interface in com.github.crittscott.somestacks.block">FabricStackBlockEntities.Automated</a></dt>
+<dd>
+<div class="block">This block entity's one Transfer API adapter.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.Bar.html#itemStorage()" class="member-name-link">itemStorage()</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.Bar.html" title="class in com.github.crittscott.somestacks.block">FabricStackBlockEntities.Bar</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.Singles.html#itemStorage()" class="member-name-link">itemStorage()</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.Singles.html" title="class in com.github.crittscott.somestacks.block">FabricStackBlockEntities.Singles</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.Storage.html#itemStorage()" class="member-name-link">itemStorage()</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.Storage.html" title="class in com.github.crittscott.somestacks.block">FabricStackBlockEntities.Storage</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricRegistry.html#itemStorage(com.github.crittscott.somestacks.block.StackBlockEntity)" class="member-name-link">itemStorage(StackBlockEntity)</a> - Static method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricRegistry.html" title="class in com.github.crittscott.somestacks">FabricRegistry</a></dt>
 <dd>
-<div class="block">The block entity's one Transfer API adapter, created on first use.</div>
+<div class="block">The block entity's one Transfer API adapter.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/block/FabricRunItemStorage.html#iterator()" class="member-name-link">iterator()</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/FabricRunItemStorage.html" title="class in com.github.crittscott.somestacks.block">FabricRunItemStorage</a></dt>
 <dd>&nbsp;</dd>
@@ -322,6 +356,10 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricPlatformServices.html#sendConfig(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">sendConfig(ServerPlayer, ConfigSyncPkt)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricPlatformServices.html" title="class in com.github.crittscott.somestacks">FabricPlatformServices</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.Singles.html#%3Cinit%3E(net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState)" class="member-name-link">Singles(BlockPos, BlockState)</a> - Constructor for class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.Singles.html" title="class in com.github.crittscott.somestacks.block">FabricStackBlockEntities.Singles</a></dt>
+<dd>
+<div class="block">Creates the block entity; its block entity type's factory calls this.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/FabricRegistry.html#SINGLES_STACK_BE" class="member-name-link">SINGLES_STACK_BE</a> - Static variable in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricRegistry.html" title="class in com.github.crittscott.somestacks">FabricRegistry</a></dt>
 <dd>
 <div class="block">The registered block entity type of <a href="com/github/crittscott/somestacks/FabricRegistry.html#SINGLES_STACK_BLOCK"><code>FabricRegistry.SINGLES_STACK_BLOCK</code></a>.</div>
@@ -349,6 +387,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/github/crittscott/somestacks/client/FabricClientSetup.html#STACK_MODE_KEY" class="member-name-link">STACK_MODE_KEY</a> - Static variable in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/FabricClientSetup.html" title="class in com.github.crittscott.somestacks.client">FabricClientSetup</a></dt>
 <dd>
 <div class="block">The stack modifier, <code>V</code> by default and rebindable.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.Storage.html#%3Cinit%3E(net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState)" class="member-name-link">Storage(BlockPos, BlockState)</a> - Constructor for class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/FabricStackBlockEntities.Storage.html" title="class in com.github.crittscott.somestacks.block">FabricStackBlockEntities.Storage</a></dt>
+<dd>
+<div class="block">Creates the block entity; its block entity type's factory calls this.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/FabricRegistry.html#STORAGE_STACK_BE" class="member-name-link">STORAGE_STACK_BE</a> - Static variable in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/FabricRegistry.html" title="class in com.github.crittscott.somestacks">FabricRegistry</a></dt>
 <dd>

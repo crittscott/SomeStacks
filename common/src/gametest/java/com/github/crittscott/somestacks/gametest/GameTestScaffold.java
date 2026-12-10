@@ -9,6 +9,7 @@ import com.github.crittscott.somestacks.block.StackBlockEntity;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.util.BarCubeIdx;
 import com.github.crittscott.somestacks.util.BlockType;
+import com.github.crittscott.somestacks.util.QuarterTurns;
 import com.github.crittscott.somestacks.util.SinglesCubeIdx;
 import com.github.crittscott.somestacks.util.SlotAccess;
 import com.github.crittscott.somestacks.util.StackItemStorage;
@@ -37,6 +38,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -159,6 +161,23 @@ public final class GameTestScaffold {
      */
     public static BarStackBE placeBar(GameTestHelper helper, BlockPos relative) {
         return place(helper, relative, CommonRegistry.barStackBlock(), BarStackBE.class);
+    }
+
+    /**
+     * Sets a placed rotating stack's block facing to a layout rotation, as a test's starting state.
+     *
+     * @param entity a placed stack block entity whose type rotates
+     * @param rotation the layout rotation in the grid's counterclockwise quarter turns, taken
+     *     modulo four
+     */
+    public static void setLayoutRotation(StackBlockEntity entity, int rotation) {
+        Level level = Objects.requireNonNull(entity.getLevel(), "Stack is not placed");
+        BlockPos pos = entity.getBlockPos();
+        level.setBlock(
+                pos,
+                level.getBlockState(pos)
+                        .setValue(StackBlock.HORIZONTAL_FACING, QuarterTurns.toDirection(rotation)),
+                Block.UPDATE_ALL);
     }
 
     /**
@@ -359,6 +378,10 @@ public final class GameTestScaffold {
      * without passing the packet on, so each packet is kept once whichever one the sender calls:
      * Forge's {@code PacketDistributor.PLAYER} writes to the {@link Connection} directly, bypassing
      * the listener.
+     *
+     * <p>The connection has no network channel, so the player may stay on the player list only
+     * within one synchronous step: a periodic broadcast that inspects the channel, such as
+     * NeoForge's time synchronization, fails on it.
      *
      * @param level the level the player belongs to
      * @param sent receives each packet sent to the player, in order

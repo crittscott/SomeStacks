@@ -7,6 +7,7 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.firstBa
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeBar;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeSingles;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeStorage;
+import static com.github.crittscott.somestacks.gametest.GameTestScaffold.setLayoutRotation;
 
 import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.block.BarStackBE;
@@ -94,7 +95,7 @@ public final class AutomationAndPersistenceChecks {
         ItemStack stored = new ItemStack(Items.STONE, 23);
         stored.set(DataComponents.CUSTOM_DATA, CustomData.of(identity));
         source.getItems().insertItem(7, stored);
-        source.setRotation(3);
+        setLayoutRotation(source, 3);
         StoragePile pile = Objects.requireNonNull(source.pile(), "Storage pile did not resolve");
         pile.setPermanent(true, null);
 
@@ -164,7 +165,7 @@ public final class AutomationAndPersistenceChecks {
         SinglesStackBE source = placeSingles(helper, ORIGIN);
         SinglesStackBE loaded = placeSingles(helper, ORIGIN.east(3));
         source.getItems().insertItem(21, new ItemStack(Items.APPLE));
-        source.setRotation(2);
+        setLayoutRotation(source, 2);
         source.setCubeRotation(21, 3);
 
         CompoundTag saved = source.saveWithoutMetadata(registries);
@@ -234,11 +235,11 @@ public final class AutomationAndPersistenceChecks {
         BarStackBE bars = placeBar(helper, ORIGIN.east(6));
         Item barItem = firstBarItem();
         storage.getItems().insertItem(4, new ItemStack(Items.STONE, 3));
-        storage.setRotation(2);
+        setLayoutRotation(storage, 2);
         Objects.requireNonNull(storage.pile(), "Storage pile did not resolve")
                 .setPermanent(true, null);
         singles.getItems().insertItem(5, new ItemStack(Items.APPLE));
-        singles.setRotation(1);
+        setLayoutRotation(singles, 1);
         singles.setCubeRotation(5, 3);
         bars.getItems().insertItem(6, new ItemStack(barItem));
 

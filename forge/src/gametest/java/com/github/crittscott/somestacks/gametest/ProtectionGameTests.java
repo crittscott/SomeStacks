@@ -5,9 +5,13 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.check;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEquals;
 
 import com.github.crittscott.somestacks.CommonRegistry;
+import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.SomeStacksCommon;
+import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.server.ForgeEditAuthority;
+import com.github.crittscott.somestacks.server.ServerGestureState;
 import com.github.crittscott.somestacks.server.WorldEdits;
+import com.github.crittscott.somestacks.util.StackMode;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,7 +20,12 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraftforge.common.MinecraftForge;
@@ -25,6 +34,8 @@ import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.gametest.GameTestHolder;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -421,6 +432,78 @@ public final class ProtectionGameTests {
         } finally {
             MinecraftForge.EVENT_BUS.unregister(observe);
             MinecraftForge.EVENT_BUS.unregister(placement);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The Forge place event names the block a stack is placed against, so a protection or logging
+     * mod judging the support sees the clicked block.
+     *
+     * <p>To reproduce in-game with a mod that logs the block each placement is against: select
+     * Storage and modifier-click the top of a stone block holding dirt; the new stack's entry names
+     * the stone. Then modifier-click a Storage Stack filled with full stacks of stone, holding
+     * dirt; the pile grows a block and that entry names the Storage Stack below it.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
+    public static void placeEventNamesTheBlockPlacedAgainst(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos support = helper.absolutePos(ORIGIN);
+        BlockPos placed = support.above();
+        level.setBlock(support, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+        StorageStackBE pile = GameTestScaffold.placeStorage(helper, ORIGIN.east(3));
+        GameTestScaffold.fill(pile, Items.STONE);
+        BlockPos grown = pile.getBlockPos().above();
+        Map<BlockPos, BlockState> against = new HashMap<>();
+        // The listener matches the fixture's own live level object, so identity is the meaning.
+        @SuppressWarnings("ReferenceEquality")
+        Consumer<BlockEvent.EntityPlaceEvent> listener =
+                event -> {
+                    if (event.getLevel() == level) {
+                        against.put(event.getPos().immutable(), event.getPlacedAgainst());
+                    }
+                };
+        ServerPlayer player =
+                ForgeGameTestSupport.playerFactory(helper).apply(new ItemStack(Items.DIRT, 2));
+        ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
+        MinecraftForge.EVENT_BUS.addListener(listener);
+        try {
+            GameTestScaffold.withPolicy(
+                    Map.of(
+                            ServerConfig.Setting.MAX_PILE_HEIGHT,
+                            2,
+                            ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK,
+                            true),
+                    () -> {
+                        InteractionChecks.use(
+                                player, InteractionChecks.aimDown(player, support, 0.5, 0.5));
+                        check(
+                                level.getBlockState(placed).is(CommonRegistry.storageStackBlock()),
+                                "Gesture placement was refused");
+                        BlockState placedAgainst = against.get(placed);
+                        check(
+                                placedAgainst != null && placedAgainst.is(Blocks.STONE),
+                                "Gesture placement was against " + placedAgainst);
+                        player.setItemInHand(
+                                InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT, 2));
+                        InteractionChecks.use(
+                                player,
+                                InteractionChecks.aimDown(player, pile.getBlockPos(), 0.5, 0.5));
+                        check(
+                                level.getBlockState(grown).is(CommonRegistry.storageStackBlock()),
+                                "Deposit growth was refused");
+                        BlockState grownAgainst = against.get(grown);
+                        check(
+                                grownAgainst != null
+                                        && grownAgainst.is(CommonRegistry.storageStackBlock()),
+                                "Deposit growth was against " + grownAgainst);
+                    });
+        } finally {
+            MinecraftForge.EVENT_BUS.unregister(listener);
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            ServerGestureState.clear(player.getUUID());
         }
         helper.succeed();
     }

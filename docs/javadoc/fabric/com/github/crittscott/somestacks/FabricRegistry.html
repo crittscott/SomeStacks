@@ -158,7 +158,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="block/FabricRunItemStorage.html" title="class in com.github.crittscott.somestacks.block">FabricRunItemStorage</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#itemStorage(com.github.crittscott.somestacks.block.StackBlockEntity)" class="member-name-link">itemStorage</a><wbr>(com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;blockEntity)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The block entity's one Transfer API adapter, created on first use.</div>
+<div class="block">The block entity's one Transfer API adapter.</div>
 </div>
 </div>
 </div>
@@ -240,13 +240,14 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="itemStorage(com.github.crittscott.somestacks.block.StackBlockEntity)">
 <h3>itemStorage</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="block/FabricRunItemStorage.html" title="class in com.github.crittscott.somestacks.block">FabricRunItemStorage</a></span>&nbsp;<span class="element-name">itemStorage</span><wbr><span class="parameters">(com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;blockEntity)</span></div>
-<div class="block">The block entity's one Transfer API adapter, created on first use. A whole-run view:
- whichever block a caller asks, it reads and stages edits against the complete run.</div>
+<div class="block">The block entity's one Transfer API adapter. A whole-run view: whichever block a caller asks,
+ it reads and stages edits against the complete run.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>blockEntity</code> - any stack block entity of the run</dd>
+<dd><code>blockEntity</code> - any stack block entity of the run; every one is built by this class's
+     block entity types, so it is a <a href="block/FabricStackBlockEntities.Automated.html" title="interface in com.github.crittscott.somestacks.block"><code>FabricStackBlockEntities.Automated</code></a></dd>
 <dt>Returns:</dt>
-<dd>the adapter attached to <code>blockEntity</code>, never null</dd>
+<dd>the adapter <code>blockEntity</code> owns, never null</dd>
 </dl>
 </section>
 </li>

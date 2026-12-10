@@ -208,12 +208,32 @@ public final class ServerConfig {
     }
 
     /**
-     * Persists policy through the installed backend; false means persistence failed.
+     * Persists policy through the installed backend; false means persistence failed, which is
+     * logged here as well as by the backend, which names the file and the cause.
      *
      * @return true when the active policy was saved, false when persistence failed
      */
     public static boolean save() {
-        return backend.save(settings);
+        boolean saved = backend.save(settings);
+        if (!saved) {
+            SomeStacksCommon.LOGGER.warn(
+                    "Changed server policy is in effect until the server stops but was not saved;"
+                            + " repeat the change after fixing the file");
+        }
+        return saved;
+    }
+
+    /** What a command edit of one of the server's text lists did. */
+    public enum ListEdit {
+        /** The list already held the entry being added, or lacked the entry being removed. */
+        UNCHANGED,
+        /** The list changed and the changed policy was saved. */
+        SAVED,
+        /**
+         * The list changed and is in effect until the server stops, but saving failed; {@link
+         * #save} logged why.
+         */
+        UNSAVED
     }
 
     /**
@@ -723,11 +743,11 @@ public final class ServerConfig {
      *
      * @param list the {@link Setting.Kind#STRINGS} setting to add to
      * @param entry the entry to add; for a namespace list it is trimmed and lowercased first
-     * @return whether the entry was added; false when the list already contains it. A failed save
-     *     does not change the result.
+     * @return {@link ListEdit#UNCHANGED} when the list already contains the entry; otherwise the
+     *     entry is in effect, and the result tells whether it was saved
      * @throws IllegalArgumentException for an invalid or overlong namespace, or a full list
      */
-    public static boolean addListEntry(Setting list, String entry) {
+    public static ListEdit addListEntry(Setting list, String entry) {
         if (list.holdsNamespaces()) {
             entry = normalizeNamespace(entry);
             if (entry.length() > MAX_NAMESPACE_LENGTH || !isValidNamespace(entry)) {
@@ -737,14 +757,12 @@ public final class ServerConfig {
         List<String> updated = new ArrayList<>(list.strings(settings));
         for (String existing : updated) {
             if (existing.equalsIgnoreCase(entry)) {
-                return false;
+                return ListEdit.UNCHANGED;
             }
         }
 
         updated.add(entry);
-        apply(settings.with(list, updated));
-        save();
-        return true;
+        return applyListEdit(list, updated);
     }
 
     /**
@@ -752,17 +770,21 @@ public final class ServerConfig {
      *
      * @param list the {@link Setting.Kind#STRINGS} setting to remove from
      * @param entry the entry to remove, matched ignoring case
-     * @return whether an entry was removed; false when the list does not contain it
+     * @return {@link ListEdit#UNCHANGED} when the list does not contain the entry; otherwise the
+     *     removal is in effect, and the result tells whether it was saved
      */
-    public static boolean removeListEntry(Setting list, String entry) {
+    public static ListEdit removeListEntry(Setting list, String entry) {
         List<String> updated = new ArrayList<>(list.strings(settings));
         if (!updated.removeIf(existing -> existing.equalsIgnoreCase(entry))) {
-            return false;
+            return ListEdit.UNCHANGED;
         }
+        return applyListEdit(list, updated);
+    }
 
+    /** Puts a changed list into effect and saves the policy holding it. */
+    private static ListEdit applyListEdit(Setting list, List<String> updated) {
         apply(settings.with(list, updated));
-        save();
-        return true;
+        return save() ? ListEdit.SAVED : ListEdit.UNSAVED;
     }
 
     /**

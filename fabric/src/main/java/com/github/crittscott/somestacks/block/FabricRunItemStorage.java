@@ -47,7 +47,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
     /**
      * Creates the view for one block entity's run, with nothing staged.
      *
-     * @param blockEntity the block entity this adapter is attached to; any block of the run
+     * @param blockEntity the block entity that owns this adapter; any block of the run
      */
     public FabricRunItemStorage(StackBlockEntity blockEntity) {
         this.blockEntity = blockEntity;

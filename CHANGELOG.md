@@ -18,6 +18,7 @@ For Fabric, Forge, and NeoForge.
 
 - Bar Stacks render bricks with their own brick-shaped bars. Blocks made from bricks remain excluded.
 - Stack placement, removal, and content changes emit vibrations for sculk sensors.
+- When a `/ss deny` or `/ss gen` list edit cannot be saved to the config file, the command and the server log say so; the change stays in effect until the server stops.
 - Saved items record their data version and migrate on load. Unreadable items remain in saved recovery data and retry on later loads; cleanup preserves blocks containing recovery data.
 - Singles and Bar selection outlines follow occupied cells, allowing clicks through empty space.
 - Stacks no longer send nearby players the contents of stored containers such as shulker boxes, or the pages of stored books; neither is drawn, and both stay saved.
@@ -52,6 +53,7 @@ For Fabric, Forge, and NeoForge.
 - Removing a stack honors vanilla game-mode restrictions, so Adventure-mode extraction no longer removes an emptied block it could not break.
 - Rotating a stack with a torch and toggling a pile's permanence need build permission, as vanilla's in-place block changes do, so Adventure-mode players can no longer make them; deposits and extractions remain available.
 - The startup log names the mod version, network protocol, and the protection mods queried directly.
+- Forge and NeoForge tell protection and logging mods the correct block a stack was placed against.
 
 ## 0.8.2 — Minecraft 1.21.1 port 
 
