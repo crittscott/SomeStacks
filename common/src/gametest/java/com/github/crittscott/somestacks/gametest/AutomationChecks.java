@@ -67,7 +67,10 @@ public final class AutomationChecks {
     }
 
     /**
-     * To reproduce in-game: feed ten {@code somestacks:ingots} items through a hopper into a
+     * Automation extraction from a Bar column moves the topmost bar into the hole instead of
+     * dropping what the taken bar held up.
+     *
+     * <p>To reproduce in-game: feed ten {@code somestacks:ingots} items through a hopper into a
      * one-block Bar Stack, then let a hopper beneath it pull one bar. The top bar fills the hole at
      * the bottom and no item entity drops.
      *
@@ -90,7 +93,10 @@ public final class AutomationChecks {
     }
 
     /**
-     * To reproduce in-game: with a data pack that adds {@code minecraft:stick} to the {@code
+     * Bar backfill moves a stored bar a data pack reload has since dropped from the ingot tag, so
+     * no stored item is lost.
+     *
+     * <p>To reproduce in-game: with a data pack that adds {@code minecraft:stick} to the {@code
      * somestacks:ingots} item tag, place a Bar Stack with an iron ingot and deposit a stick beside
      * it in the bottom layer. Remove the stick from the tag and run {@code /reload}, then put a
      * hopper under the Bar Stack. The hopper pulls the ingot; the stick is afterwards either still
@@ -173,8 +179,13 @@ public final class AutomationChecks {
     }
 
     /**
-     * To reproduce in-game: extract a lower Singles cell through item automation; the item above
-     * shifts down by the same gravity path used for player extraction.
+     * Automation extraction from a Singles column shifts the cells above down exactly as a player's
+     * extraction does.
+     *
+     * <p>To reproduce in-game: place a Singles Stack with a stick in a bottom-layer cell and paper
+     * on top of it, then put a hopper beneath the block. The hopper pulls the stick and the paper
+     * drops into the stick's cell. No in-game form for choosing which cell automation takes from: a
+     * vanilla hopper pulls whatever position it reaches first.
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access
@@ -230,10 +241,13 @@ public final class AutomationChecks {
     }
 
     /**
-     * To reproduce in-game: place a Singles Stack with one item in a bottom-layer cell, then place
-     * a hopper holding three sticks on top of it. The hopper empties, and the sticks fill empty
-     * cells of the bottom layer, never a cell above it. Internal guard with no in-game form: the
-     * automation view leaves the caller's offered stack untouched.
+     * Automation walking a Singles column's positions in order fills only supported cells, so it
+     * fills from the bottom layer up.
+     *
+     * <p>To reproduce in-game: place a Singles Stack with one item in a bottom-layer cell, then
+     * place a hopper holding three sticks on top of it. The hopper empties, and the sticks fill
+     * empty cells of the bottom layer, never a cell above it. Internal guard with no in-game form:
+     * the automation view leaves the caller's offered stack untouched.
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access
@@ -255,8 +269,12 @@ public final class AutomationChecks {
     }
 
     /**
-     * To reproduce in-game: connect item automation separately to the lower and upper blocks of one
-     * Storage pile; both connections expose the same items and capacity.
+     * Automation reaching any block of a Storage pile addresses the whole pile, not that block
+     * alone.
+     *
+     * <p>To reproduce in-game: build a two-block Storage pile holding a little stone, and point a
+     * hopper holding more stone into the side of the upper block. The stone it feeds joins the
+     * stack in the base block. No in-game form for comparing the two views' slot counts directly.
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access
@@ -276,9 +294,12 @@ public final class AutomationChecks {
     }
 
     /**
-     * To reproduce in-game: target a named Storage slot with item automation; that slot accepts a
-     * compatible stack, refuses an incompatible one, and a moment later the pile packs the stack
-     * toward the base.
+     * A Storage insertion answers for the slot it names, accepting a compatible stack there and
+     * refusing an incompatible one, and the next settle packs the stack toward the base.
+     *
+     * <p>No in-game form for the slot choice: a vanilla hopper cannot choose the slot it inserts
+     * into. To see the settle in-game: feed stone into a Storage Stack from a hopper; it gathers in
+     * the base block's first slot.
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access
@@ -310,8 +331,12 @@ public final class AutomationChecks {
     }
 
     /**
-     * To reproduce in-game: fill a Storage pile, obstruct the space above it, and insert through
-     * item automation; simulation and mutation both report no room and leave the obstruction.
+     * A full Storage pile with a block in the space above it does not grow, and automation is told
+     * there is no room.
+     *
+     * <p>To reproduce in-game: fill a Storage Stack, place stone on top of it, and feed it from a
+     * hopper at its side. The hopper keeps its items and the stone stays. No in-game form for the
+     * simulated insertion, which reports the same refusal.
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access
@@ -349,8 +374,11 @@ public final class AutomationChecks {
     }
 
     /**
-     * To reproduce in-game: on Forge or NeoForge, fill a Storage Stack and claim the space above it
-     * with a protection mod that refuses only through the placement event, then feed it from a
+     * Automation growth refused only by a loader placement event is remembered for the rest of the
+     * tick, so the claim is asked once per tick, not once per offered position.
+     *
+     * <p>To reproduce in-game: on Forge or NeoForge, fill a Storage Stack and claim the space above
+     * it with a protection mod that refuses only through the placement event, then feed it from a
      * hopper. The pile does not grow, the hopper keeps its items, and the claim sees one refused
      * placement a tick rather than one per offered slot.
      *

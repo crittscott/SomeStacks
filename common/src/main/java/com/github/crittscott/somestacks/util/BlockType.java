@@ -8,6 +8,7 @@ import com.github.crittscott.somestacks.block.SinglesColumn;
 import com.github.crittscott.somestacks.block.StackBlock;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -60,7 +61,9 @@ public enum BlockType {
      * @return true when this type accepts the stack
      */
     public boolean admits(ItemStack stack) {
-        if (stack.isEmpty() || ItemOps.isItemFromDisabledMod(stack)) {
+        if (stack.isEmpty()
+                || ServerConfig.isModDisabled(
+                        BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace())) {
             return false;
         }
         return switch (this) {
@@ -114,7 +117,13 @@ public enum BlockType {
     public VoxelShape firstDepositShape(Level level, BlockPos pos, BlockState state, ViewRay ray) {
         return switch (this) {
             case STORAGE_STACK -> state.getCollisionShape(level, pos, CollisionContext.empty());
-            case SINGLES_STACK -> SinglesColumn.firstDepositShape(level, pos, ray);
+            case SINGLES_STACK ->
+                    SinglesColumn.firstDepositShape(
+                            level,
+                            pos,
+                            QuarterTurns.fromDirection(
+                                    state.getValue(StackBlock.HORIZONTAL_FACING)),
+                            ray);
             case BAR_STACK -> BarColumn.firstDepositShape(level, pos, ray);
         };
     }

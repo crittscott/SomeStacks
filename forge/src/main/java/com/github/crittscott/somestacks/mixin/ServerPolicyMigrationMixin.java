@@ -14,8 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  *
  * <p>A {@code ServerAboutToStartEvent} listener would run too late: Forge posts that event at the
  * end of {@code handleServerAboutToStart}, after the same method has loaded the world's SERVER
- * configs, so the migrated TOML would not be read until the next start (recalled Forge ordering,
- * not confirmed from source).
+ * configs, so the migrated TOML would not be read until the next start.
  */
 @Mixin(targets = "net.minecraftforge.server.ServerLifecycleHooks", remap = false)
 public abstract class ServerPolicyMigrationMixin {

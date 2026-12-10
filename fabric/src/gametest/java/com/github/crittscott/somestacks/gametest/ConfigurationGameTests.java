@@ -74,8 +74,10 @@ public final class ConfigurationGameTests implements FabricGameTest {
     }
 
     /**
-     * To reproduce in-game: use /ss deny item add minecraft:diamond as an operator and inspect the
-     * active {@code somestacks-server.toml}. The denial is already saved there.
+     * A deny or gen list edit by command is saved to the Fabric TOML policy file at once.
+     *
+     * <p>To reproduce in-game: use /ss deny item add minecraft:diamond as an operator and inspect
+     * the active {@code somestacks-server.toml}. The denial is already saved there.
      *
      * @param helper the GameTest helper running this test
      */
@@ -148,7 +150,11 @@ public final class ConfigurationGameTests implements FabricGameTest {
     }
 
     /**
-     * To reproduce in-game: on a Fabric server running this build, join from a Fabric client
+     * A Fabric peer missing Some Stacks or speaking another network protocol is turned away with a
+     * message naming the problem. No in-game form for the configuration-phase exchange itself in
+     * this fixture.
+     *
+     * <p>To reproduce in-game: on a Fabric server running this build, join from a Fabric client
      * without Some Stacks, then from one whose Some Stacks uses another network protocol. The first
      * is told the mod is required on both sides; the second is told the server's protocol and to
      * update Some Stacks. From a client of this build, join a Fabric server whose Some Stacks uses

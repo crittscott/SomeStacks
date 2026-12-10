@@ -196,8 +196,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#allowedAdjacentDepositUsesProtectionQuery(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">allowedAdjacentDepositUsesProtectionQuery</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">To reproduce in-game: hold the modifier and click a neighboring face toward a Singles Stack
- allowed by Common Protection API.</div>
+<div class="block">A neighboring deposit that the Common Protection API allows goes through.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#automationActorUsesVersionSpecificPlayer(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">automationActorUsesVersionSpecificPlayer</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -209,8 +208,8 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#automationGrowthConsultsProtectionWithoutSyntheticClick(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">automationGrowthConsultsProtectionWithoutSyntheticClick</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">To reproduce in-game: deny [SomeStacks] placement in a Common Protection API claim, then
- insert into a full Storage pile through automation.</div>
+<div class="block">Automation growth asks the Common Protection API with the automation actor before placing,
+ without inventing a block-use callback.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#automationUsesSharedIdentity(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">automationUsesSharedIdentity</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -268,7 +267,8 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#destinationConsultationRunsBeforePlacement(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">destinationConsultationRunsBeforePlacement</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">To reproduce in-game: stand outside a claim and click toward a denied destination inside it.</div>
+<div class="block">A neighboring deposit consults protection for its destination before anything is placed
+ there.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#mixedStorageSettlementUsesAutomationForCleanup(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">mixedStorageSettlementUsesAutomationForCleanup</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -278,8 +278,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#placementAndAdjacentDepositsWorkWithoutClaims(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">placementAndAdjacentDepositsWorkWithoutClaims</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">To reproduce in-game outside any claim: place a stack against an ordinary block, then
- modifier-click through empty grounded cells at their support.</div>
+<div class="block">Placement and neighboring deposits are allowed when no protection provider objects.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#placementIntoWaterKeepsTheWater(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">placementIntoWaterKeepsTheWater</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -418,7 +417,10 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <section class="detail" id="automationGrowthConsultsProtectionWithoutSyntheticClick(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>automationGrowthConsultsProtectionWithoutSyntheticClick</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">automationGrowthConsultsProtectionWithoutSyntheticClick</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: deny [SomeStacks] placement in a Common Protection API claim, then
+<div class="block">Automation growth asks the Common Protection API with the automation actor before placing,
+ without inventing a block-use callback. No in-game form for which actor the query names.
+
+ <p>To reproduce in-game: deny [SomeStacks] placement in a Common Protection API claim, then
  insert into a full Storage pile through automation. Growth accepts nothing and keeps the
  input.</div>
 <dl class="notes">
@@ -488,8 +490,11 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <section class="detail" id="destinationConsultationRunsBeforePlacement(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>destinationConsultationRunsBeforePlacement</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">destinationConsultationRunsBeforePlacement</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: stand outside a claim and click toward a denied destination inside it.
- Fabric consults that destination while it is still air and places nothing there.</div>
+<div class="block">A neighboring deposit consults protection for its destination before anything is placed
+ there.
+
+ <p>To reproduce in-game: stand outside a claim and click toward a denied destination inside
+ it. Fabric consults that destination while it is still air and places nothing there.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
@@ -645,7 +650,9 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <section class="detail" id="placementAndAdjacentDepositsWorkWithoutClaims(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>placementAndAdjacentDepositsWorkWithoutClaims</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">placementAndAdjacentDepositsWorkWithoutClaims</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game outside any claim: place a stack against an ordinary block, then
+<div class="block">Placement and neighboring deposits are allowed when no protection provider objects.
+
+ <p>To reproduce in-game outside any claim: place a stack against an ordinary block, then
  modifier-click through empty grounded cells at their support. Both placement and neighboring
  deposits work when no protection provider objects.</div>
 <dl class="notes">
@@ -746,8 +753,10 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <section class="detail" id="allowedAdjacentDepositUsesProtectionQuery(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>allowedAdjacentDepositUsesProtectionQuery</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">allowedAdjacentDepositUsesProtectionQuery</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: hold the modifier and click a neighboring face toward a Singles Stack
- allowed by Common Protection API. One item is deposited.</div>
+<div class="block">A neighboring deposit that the Common Protection API allows goes through.
+
+ <p>To reproduce in-game: hold the modifier and click a neighboring face toward a Singles
+ Stack allowed by Common Protection API. One item is deposited.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>

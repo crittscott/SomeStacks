@@ -1,8 +1,8 @@
 package com.github.crittscott.somestacks.gametest;
 
-import com.github.crittscott.somestacks.server.SyntheticPlayer;
 import com.mojang.authlib.GameProfile;
 
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
@@ -231,10 +231,12 @@ public final class FabricGameTestSupport {
     }
 
     /**
-     * A connection-safe test player distinct from the automation identity.
+     * A connection-safe test player distinct from the automation identity: Fabric API's fake player
+     * for the fixed GameTest profile, which Fabric caches per level, so every call in one level
+     * returns the same player.
      *
-     * @param level the level the player is created in
-     * @return a new synthetic player with the fixed GameTest profile
+     * @param level the level the player belongs to
+     * @return the fake player with the fixed GameTest profile
      */
     public static ServerPlayer player(ServerLevel level) {
         GameProfile profile =
@@ -242,6 +244,6 @@ public final class FabricGameTestSupport {
                         UUID.nameUUIDFromBytes(
                                 "somestacks:gametest".getBytes(StandardCharsets.UTF_8)),
                         "[SomeStacksGameTest]");
-        return new SyntheticPlayer(level, profile);
+        return FakePlayer.get(level, profile);
     }
 }

@@ -88,7 +88,9 @@ public final class InteractionGameTests implements FabricGameTest {
     }
 
     /**
-     * To reproduce in-game: leave the main hand empty, hold an item in the offhand, and use the
+     * The empty-main-hand air gesture changes the interaction mode whatever the offhand holds.
+     *
+     * <p>To reproduce in-game: leave the main hand empty, hold an item in the offhand, and use the
      * empty-hand air gesture; the SomeStacks interaction mode still changes.
      *
      * @param helper the GameTest helper running this test

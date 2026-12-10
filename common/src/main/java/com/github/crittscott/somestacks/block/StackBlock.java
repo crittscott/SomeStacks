@@ -104,12 +104,7 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
         boolean water = level.getFluidState(pos).getType() == Fluids.WATER;
         BlockState state = block.defaultBlockState().setValue(WATERLOGGED, water);
         if (block instanceof StackBlock stack && stack.type() == BlockType.STORAGE_STACK) {
-            StorageStackBE neighbour =
-                    level.getBlockEntity(pos.below()) instanceof StorageStackBE below
-                            ? below
-                            : level.getBlockEntity(pos.above()) instanceof StorageStackBE above
-                                    ? above
-                                    : null;
+            StorageStackBE neighbour = StoragePile.joinedNeighbour(level, pos);
             if (neighbour != null) {
                 state =
                         state.setValue(

@@ -54,36 +54,65 @@ import javax.annotation.Nullable;
  * <p>{@link SsHelp} carries each subcommand's forms, gate, and summary, and {@code ss help} is
  * gated by nothing, so a player who cannot run a subcommand can still read what it needs.
  *
- * <p>The subcommand names are declared here for this tree and {@link SsHelp}, taking the ones the
- * client tree also registers from {@link ClientRenderCommandSyntax}; the messages both trees send
- * are declared here, as is the namespace selection rule both trees follow ({@link
- * #selectNamespaces}).
+ * <p>The command names and argument names are declared here for this tree, {@link SsHelp}, and the
+ * client tree {@code ClientRenderCommands} registers; the messages both trees send are declared
+ * here, as is the namespace selection rule both trees follow ({@link #selectNamespaces}).
  */
 public final class SsCommand {
     /** Vanilla's gamerule and world-editing level, the gate on the administrative subcommands. */
     private static final int GAME_MASTER_PERMISSION_LEVEL = Commands.LEVEL_GAMEMASTERS;
 
-    static final String COMMAND_ROOT = ClientRenderCommandSyntax.ROOT;
-    static final String COMMAND_ITEM = ClientRenderCommandSyntax.ITEM;
+    /** The root literal of both the server and the client {@code ss} trees. */
+    public static final String COMMAND_ROOT = "ss";
+
+    /** The client subcommand that sets or resets one item's render override. */
+    public static final String COMMAND_ITEM = "item";
+
     static final String COMMAND_GALLERY = "gallery";
     static final String COMMAND_INGOT_GALLERY = "ingotgallery";
-    static final String COMMAND_WRITE = ClientRenderCommandSyntax.WRITE;
+
+    /** The client subcommand that writes render-override files. */
+    public static final String COMMAND_WRITE = "write";
+
     static final String COMMAND_RELOAD = "reload";
     static final String COMMAND_GEN = "gen";
     static final String COMMAND_DENY = "deny";
     static final String COMMAND_HELP = "help";
 
-    private static final String ARG_ITEM = ClientRenderCommandSyntax.ARG_ITEM;
-    private static final String ARG_MODID = ClientRenderCommandSyntax.ARG_MODID;
+    /** Argument name of an item id. */
+    public static final String ARG_ITEM = "item";
+
+    /** Argument name of the render mode id. */
+    public static final String ARG_MODE = "mode";
+
+    /** Argument name of a namespace. */
+    public static final String ARG_MODID = "modid";
+
+    /** Argument name of the render scale. */
+    public static final String ARG_SCALE = "scale";
+
+    /** Argument name of the X render offset. */
+    public static final String ARG_X = "x";
+
+    /** Argument name of the Y render offset. */
+    public static final String ARG_Y = "y";
+
+    /** Argument name of the Z render offset. */
+    public static final String ARG_Z = "z";
 
     /** The list-editing form of {@code ss deny} and {@code ss gen} that adds an entry. */
     private static final String ADD = "add";
 
+    /** The form naming every namespace a gallery or dump can show. */
+    public static final String ALL = "all";
+
     /** The item-list half of {@code ss deny} and {@code ss gen}. */
     private static final String ITEM_ENTRIES = "item";
 
-    /** The form that reports a list, and the gallery form naming the gen mod list. */
-    private static final String LIST = ClientRenderCommandSyntax.LIST;
+    /**
+     * The form that reports a list, and the gallery or dump form naming the server's gen mod list.
+     */
+    public static final String LIST = "list";
 
     /** The namespace-list half of {@code ss deny} and {@code ss gen}. */
     private static final String MOD_ENTRIES = "mod";
@@ -221,7 +250,7 @@ public final class SsCommand {
                     return source.isPlayer() && policy.galleryEnabled()
                             && source.hasPermission(policy.galleryPermissionLevel());
                 })
-                .then(Commands.literal(ClientRenderCommandSyntax.ALL)
+                .then(Commands.literal(ALL)
                         .executes(ctx -> galleryNamespaces(ctx, kind, NamespaceForm.ALL, "")))
                 .then(Commands.literal(LIST)
                         .executes(ctx -> galleryNamespaces(ctx, kind, NamespaceForm.LIST, "")))
@@ -446,8 +475,7 @@ public final class SsCommand {
 
             if (itemId == null || !BuiltInRegistries.ITEM.containsKey(itemId)) {
                 unknownItems.add(label);
-            } else if (ServerConfig.isModDisabled(itemId.getNamespace())
-                    || ServerConfig.isItemDisabled(itemId)) {
+            } else if (ServerConfig.isDenied(itemId)) {
                 disabledItems.add(label);
             } else {
                 itemIds.add(itemId);

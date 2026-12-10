@@ -64,7 +64,6 @@ public final class ItemCapture {
 
     private static final ItemCapture INSTANCE = new ItemCapture();
 
-    @Nullable private BakedModel model;
     private final List<TintedQuad> quads = new ArrayList<>();
     private final Recorder recorder = new Recorder();
     private final MultiBufferSource buffers = type -> recorder;
@@ -129,8 +128,8 @@ public final class ItemCapture {
         }
 
         var renderer = Minecraft.getInstance().getItemRenderer();
-        capture.model = renderer.getModel(drawn, level, null, 0);
-        capture.gui3d = capture.model.isGui3d();
+        BakedModel model = renderer.getModel(drawn, level, null, 0);
+        capture.gui3d = model.isGui3d();
         PoseStack capturePose = new PoseStack();
         capturePose.last().pose().set(pose.last().pose());
         capturePose.last().normal().set(pose.last().normal());
@@ -142,23 +141,14 @@ public final class ItemCapture {
                 capture.buffers,
                 LightTexture.FULL_BRIGHT,
                 OverlayTexture.NO_OVERLAY,
-                capture.model);
+                model);
         return capture;
-    }
-
-    /**
-     * Whether no item model was resolved; geometry that draws nothing shows as null bounds.
-     *
-     * @return true when no model was resolved
-     */
-    public boolean isEmpty() {
-        return model == null;
     }
 
     /**
      * The resolved model's own dimensionality signal.
      *
-     * @return the model's {@code isGui3d()}; true when no model was resolved
+     * @return the model's {@code isGui3d()}
      */
     public boolean gui3d() {
         return gui3d;
@@ -194,9 +184,7 @@ public final class ItemCapture {
     }
 
     private void reset() {
-        model = null;
         quads.clear();
-        gui3d = true;
         vertexGeometry = false;
         bounded = false;
         minX = minY = minZ = Float.POSITIVE_INFINITY;

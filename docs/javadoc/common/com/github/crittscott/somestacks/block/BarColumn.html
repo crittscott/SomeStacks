@@ -113,7 +113,7 @@ loadScripts(document, 'script');</script>
 
  <p>Both preserve density: a column whose bars occupy a contiguous run of positions still does
  afterwards. The player's own extraction is deliberately not this — it drops whatever the removed
- bar was holding up.
+ bar was holding up, through the same <code>cascadeFrom(net.minecraft.server.level.ServerLevel, com.github.crittscott.somestacks.block.BarStackBE, java.util.function.IntPredicate, boolean[], com.github.crittscott.somestacks.block.BarColumn.DropBatch, net.minecraft.server.level.ServerPlayer)</code> that block removal starts with <code>collapseAbove(net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, com.github.crittscott.somestacks.block.BarColumn.DropBatch, net.minecraft.server.level.ServerPlayer)</code>.
 
  <p>An instance describes the run bounds at resolution time. Block entities cache it for the
  current tick, and placement or removal invalidates every affected cache immediately.</div>
@@ -158,8 +158,8 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected net.minecraft.world.phys.shapes.VoxelShape</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#freshCellShape(int)" class="member-name-link">freshCellShape</a><wbr>(int&nbsp;slot)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">The collision a new, unrotated block of this type has once it holds one item in cell <code>
- slot</code>, which growth tests against entities.</div>
+<div class="block">The collision the block <a href="StackRun.html#growBlock(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape)"><code>StackRun.growBlock(net.minecraft.server.level.ServerPlayer, net.minecraft.world.phys.shapes.VoxelShape)</code></a> would place above the run has once it holds one
+ item in cell <code>slot</code>, which growth tests against entities.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isSupported(int,int,java.util.function.IntFunction)" class="member-name-link">isSupported</a><wbr>(int&nbsp;blockIndex,
@@ -200,8 +200,7 @@ loadScripts(document, 'script');</script>
 <div class="block">The collision a new Bar Stack at <code>pos</code> would have once it holds a player's first
  deposit along <code>ray</code>, or null when that deposit would find no supported position.
  Changes nothing. The position is the one <a href="StackBlockEntity.html#depositTarget(com.github.crittscott.somestacks.util.ViewRay)"><code>StackBlockEntity.depositTarget(com.github.crittscott.somestacks.util.ViewRay)</code></a> picks in an
- empty block, supported by the same seam rule <a href="#isSupported(int,int,java.util.function.IntFunction)"><code>isSupported(int, int, java.util.function.IntFunction&lt;net.minecraft.world.item.ItemStack&gt;)</code></a> applies to the block growth
- would add.</div>
+ empty block, accepted by the <code>canDepositAt(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, int, java.util.function.IntPredicate)</code> rule a placed block applies.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>level</code> - the level the block would be placed in</dd>
@@ -239,9 +238,9 @@ loadScripts(document, 'script');</script>
 <h3>freshCellShape</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">freshCellShape</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block"><span class="description-from-type-label">Description copied from class:&nbsp;<code><a href="StackRun.html#freshCellShape(int)">StackRun</a></code></span></div>
-<div class="block">The collision a new, unrotated block of this type has once it holds one item in cell <code>
- slot</code>, which growth tests against entities. A type whose collision is the full block whatever
- it holds keeps this default.</div>
+<div class="block">The collision the block <a href="StackRun.html#growBlock(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape)"><code>StackRun.growBlock(net.minecraft.server.level.ServerPlayer, net.minecraft.world.phys.shapes.VoxelShape)</code></a> would place above the run has once it holds one
+ item in cell <code>slot</code>, which growth tests against entities. A type whose collision is the
+ full block whatever it holds keeps this default.</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="StackRun.html#freshCellShape(int)">freshCellShape</a></code>&nbsp;in class&nbsp;<code><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="BarStackBE.html" title="class in com.github.crittscott.somestacks.block">BarStackBE</a>&gt;</code></dd>

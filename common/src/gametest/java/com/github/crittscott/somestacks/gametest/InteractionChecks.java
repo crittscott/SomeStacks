@@ -498,7 +498,10 @@ public final class InteractionChecks {
     }
 
     /**
-     * To reproduce in-game: fill a Singles block, select Storage mode, hold an item, and
+     * A deposit click on a full block's top face places a new stack of the selected type above it
+     * rather than depositing.
+     *
+     * <p>To reproduce in-game: fill a Singles block, select Storage mode, hold an item, and
      * modifier-click its top face. A Storage Stack appears above and receives the held items.
      *
      * @param helper the GameTest helper running this test
@@ -542,8 +545,10 @@ public final class InteractionChecks {
     }
 
     /**
-     * To reproduce in-game: extend a piston into each SomeStacks block type. Storage, Singles, and
-     * Bar blocks remain in place and the piston cannot push them.
+     * No stack block can be moved by a piston.
+     *
+     * <p>To reproduce in-game: extend a piston into each SomeStacks block type. Storage, Singles,
+     * and Bar blocks remain in place and the piston cannot push them.
      *
      * @param helper the GameTest helper running this test
      */
@@ -647,8 +652,14 @@ public final class InteractionChecks {
     }
 
     /**
-     * To reproduce in-game: extract one of two Singles or Bars beside a sculk sensor, then the
-     * last. The surviving block emits only change; removing the last item emits only destroy.
+     * A player's extraction emits a block-change event while the stack survives and only a
+     * block-destroy event when it empties the block away.
+     *
+     * <p>To reproduce in-game: place a Singles or Bar Stack holding two items beside a sculk
+     * sensor, with a comparator reading the sensor. Extract one item, wait for the sensor to reset,
+     * then extract the last. The comparator shows the vibration's frequency, which tells the two
+     * apart: vanilla's table gives a block change 11 and a block destroy 12. Expect 11 for the
+     * first extraction and 12 for the second.
      *
      * @param helper the GameTest helper running this test
      * @param playerFactory makes this loader's fake player holding the given stack in its main hand
@@ -697,8 +708,13 @@ public final class InteractionChecks {
     }
 
     /**
-     * To reproduce in-game: deny cleanup of a Singles or Bar block, then extract its final item.
-     * The empty block survives and emits one change vibration, with no destroy vibration.
+     * When protection refuses to remove a block a player's extraction emptied, the empty block
+     * stays and the extraction emits only a block-change event.
+     *
+     * <p>To reproduce in-game: inside a claim that lets you use blocks but denies you block
+     * removal, extract the last item from a Singles or Bar Stack beside a sculk sensor with a
+     * comparator reading it. The empty block stays, and the comparator shows the block-change
+     * frequency (11 in vanilla's table), not the block-destroy frequency (12).
      *
      * @param helper the GameTest helper running this test
      * @param playerFactory makes this loader's fake player holding the given stack in its main hand
@@ -789,7 +805,10 @@ public final class InteractionChecks {
     }
 
     /**
-     * To reproduce in-game with the test mod: revoke somestacks:gametest_place_storage, hold
+     * Placing a stack by gesture awards the vanilla placed-block criterion with the item offered,
+     * and a refused placement or a pile's growth awards nothing.
+     *
+     * <p>To reproduce in-game with the test mod: revoke somestacks:gametest_place_storage, hold
      * exactly two Dirt, and create a Storage Stack. Its placed-block criterion is awarded using the
      * original two-item offer even though the deposit empties the hand. A blocked destination
      * awards nothing. Revoke it again and deposit two Dirt into a full pile: growth awards nothing.

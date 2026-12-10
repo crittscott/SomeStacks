@@ -104,8 +104,8 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
  aside rather than dropped: it is kept verbatim under <code>SetAside</code>, saved back with the block,
  and retried on every load, so contents from a temporarily missing mod return when it does.
 
- <p>Subclasses override <a href="#onContentsChanged(int)"><code>onContentsChanged(int)</code></a>, <a href="#isItemValid(int,net.minecraft.world.item.ItemStack)"><code>isItemValid(int, ItemStack)</code></a>, and
- <a href="#getSlotLimit(int)"><code>getSlotLimit(int)</code></a> to specialize notification, admission, and capacity.</div>
+ <p>Subclasses override <a href="#onContentsChanged(int)"><code>onContentsChanged(int)</code></a>, <a href="#isItemValid(net.minecraft.world.item.ItemStack)"><code>isItemValid(ItemStack)</code></a>, and
+ <a href="#getSlotLimit()"><code>getSlotLimit()</code></a> to specialize notification, admission, and capacity.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -187,9 +187,9 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <div class="block">Removes up to the requested amount and returns an owned stack, notifying on mutation.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSlotLimit(int)" class="member-name-link">getSlotLimit</a><wbr>(int&nbsp;slot)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSlotLimit()" class="member-name-link">getSlotLimit</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Per-position admission capacity, before the item's own maximum.</div>
+<div class="block">Per-position admission capacity, before the item's own maximum; every slot has the same one.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSlots()" class="member-name-link">getSlots</a>()</code></div>
@@ -213,10 +213,9 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <div class="block">Inserts up to the legal capacity, returning the remainder; an accepted stack may be retained.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isItemValid(int,net.minecraft.world.item.ItemStack)" class="member-name-link">isItemValid</a><wbr>(int&nbsp;slot,
- net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isItemValid(net.minecraft.world.item.ItemStack)" class="member-name-link">isItemValid</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Admission for a newly offered item; internal relocation bypasses it.</div>
+<div class="block">Admission for a newly offered item, the same for every slot; internal relocation bypasses it.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../block/StackDataMigration.LoadResult.html" title="class in com.github.crittscott.somestacks.block">StackDataMigration.LoadResult</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#load(net.minecraft.core.HolderLookup.Provider,net.minecraft.nbt.CompoundTag)" class="member-name-link">load</a><wbr>(net.minecraft.core.HolderLookup.Provider&nbsp;registries,
@@ -476,31 +475,27 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 </section>
 </li>
 <li>
-<section class="detail" id="getSlotLimit(int)">
+<section class="detail" id="getSlotLimit()">
 <h3>getSlotLimit</h3>
-<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getSlotLimit</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
-<div class="block">Per-position admission capacity, before the item's own maximum.</div>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getSlotLimit</span>()</div>
+<div class="block">Per-position admission capacity, before the item's own maximum; every slot has the same one.</div>
 <dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>slot</code> - the slot index</dd>
 <dt>Returns:</dt>
-<dd>the most items the slot admits; <a href="#STORAGE_SLOT_LIMIT"><code>STORAGE_SLOT_LIMIT</code></a> unless overridden</dd>
+<dd>the most items a slot admits; <a href="#STORAGE_SLOT_LIMIT"><code>STORAGE_SLOT_LIMIT</code></a> unless overridden</dd>
 </dl>
 </section>
 </li>
 <li>
-<section class="detail" id="isItemValid(int,net.minecraft.world.item.ItemStack)">
+<section class="detail" id="isItemValid(net.minecraft.world.item.ItemStack)">
 <h3>isItemValid</h3>
-<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isItemValid</span><wbr><span class="parameters">(int&nbsp;slot,
- @Nonnull
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isItemValid</span><wbr><span class="parameters">(@Nonnull
  net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
-<div class="block">Admission for a newly offered item; internal relocation bypasses it.</div>
+<div class="block">Admission for a newly offered item, the same for every slot; internal relocation bypasses it.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>slot</code> - the slot index</dd>
 <dd><code>stack</code> - the offered stack</dd>
 <dt>Returns:</dt>
-<dd>true when the slot accepts the item; always true unless overridden</dd>
+<dd>true when the storage accepts the item; always true unless overridden</dd>
 </dl>
 </section>
 </li>

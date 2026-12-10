@@ -114,8 +114,12 @@ public final class ClientCallbackChecks {
     }
 
     /**
-     * To reproduce in-game: launch the loader's runClientGameTests client, join a world, aim at any
-     * stack, release Shift and the Stack Modifier, and run /ssclienttest. It invokes the actual
+     * The loader's real client use callbacks claim a stack click in the same way for both hands,
+     * and the client-only render caches, profile layers, commands, and update ingress behave on a
+     * live client. No in-game form for the malformed update data, which no player action can send.
+     *
+     * <p>To reproduce in-game: launch the loader's runClientGameTests client, join a world, aim at
+     * any stack, release Shift and the Stack Modifier, and run /ssclienttest. It invokes the actual
      * loader callback for main/off hand and checks consumption, plus block/item suppression where
      * the loader's callback reports it separately. It does not send a vanilla use packet or extract
      * contents. A translated success/failure message reports the assertions; server GameTests

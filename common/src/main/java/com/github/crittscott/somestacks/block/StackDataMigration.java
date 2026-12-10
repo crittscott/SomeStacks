@@ -64,9 +64,9 @@ public final class StackDataMigration {
         ListTag retries = inventory.getList(StackItemStorage.TAG_SET_ASIDE, Tag.TAG_COMPOUND);
         boolean overCap = false;
         for (ListTag list : List.of(original, retries)) {
-            for (Tag entry : list) {
-                if (entry instanceof CompoundTag item
-                        && item.getInt(ITEM_COUNT_FIELD) > StackItemStorage.STORAGE_SLOT_LIMIT) {
+            for (int i = 0; i < list.size(); i++) {
+                if (list.getCompound(i).getInt(ITEM_COUNT_FIELD)
+                        > StackItemStorage.STORAGE_SLOT_LIMIT) {
                     overCap = true;
                     break;
                 }
@@ -74,9 +74,9 @@ public final class StackDataMigration {
         }
         if (!overCap) return false;
         boolean[] occupied = new boolean[StorageStackBE.SLOTS];
-        for (Tag entry : original) {
-            if (entry instanceof CompoundTag item
-                    && item.contains(StackItemStorage.TAG_SLOT, Tag.TAG_INT)) {
+        for (int i = 0; i < original.size(); i++) {
+            CompoundTag item = original.getCompound(i);
+            if (item.contains(StackItemStorage.TAG_SLOT, Tag.TAG_INT)) {
                 int slot = item.getInt(StackItemStorage.TAG_SLOT);
                 if (slot >= 0 && slot < occupied.length) occupied[slot] = true;
             }
@@ -87,13 +87,14 @@ public final class StackDataMigration {
         List<Tag> extraItems = new ArrayList<>();
         boolean changed = false;
         for (int source = 0; source < 2; source++) {
-            for (Tag entry : source == 0 ? original : retries) {
-                ListTag destination = source == 0 ? items : retained;
-                if (!(entry instanceof CompoundTag item)
-                        || !item.contains(StackItemStorage.TAG_SLOT, Tag.TAG_INT)
+            ListTag list = source == 0 ? original : retries;
+            ListTag destination = source == 0 ? items : retained;
+            for (int i = 0; i < list.size(); i++) {
+                CompoundTag item = list.getCompound(i);
+                if (!item.contains(StackItemStorage.TAG_SLOT, Tag.TAG_INT)
                         || item.getInt(StackItemStorage.TAG_SLOT) < 0
                         || item.getInt(StackItemStorage.TAG_SLOT) >= occupied.length) {
-                    destination.add(entry.copy());
+                    destination.add(item.copy());
                     continue;
                 }
                 int slot = item.getInt(StackItemStorage.TAG_SLOT);
@@ -102,7 +103,7 @@ public final class StackDataMigration {
                         || parsed.get().isEmpty()
                         || parsed.get().getCount()
                                 <= StackItemStorage.storageSlotLimit(parsed.get())) {
-                    destination.add(entry.copy());
+                    destination.add(item.copy());
                     continue;
                 }
                 ItemStack stack = parsed.get();
@@ -229,10 +230,10 @@ public final class StackDataMigration {
             int newlySetAside = retained.size();
             read(ops, tag.getList(StackItemStorage.TAG_SET_ASIDE, Tag.TAG_COMPOUND), slots);
             Set<String> ids = new LinkedHashSet<>();
-            for (Tag entry : retained) {
+            for (int i = 0; i < retained.size(); i++) {
+                CompoundTag itemTag = retained.getCompound(i);
                 ids.add(
-                        entry instanceof CompoundTag itemTag
-                                        && itemTag.contains("id", Tag.TAG_STRING)
+                        itemTag.contains("id", Tag.TAG_STRING)
                                 ? itemTag.getString("id")
                                 : NO_ITEM_ID);
             }
@@ -241,10 +242,10 @@ public final class StackDataMigration {
         }
 
         private <T> void read(DynamicOps<T> ops, ListTag entries, ItemStack[] slots) {
-            for (Tag entry : entries) {
-                if (!(entry instanceof CompoundTag itemTag)
-                        || !itemTag.contains(StackItemStorage.TAG_SLOT, Tag.TAG_INT)) {
-                    retained.add(entry.copy());
+            for (int i = 0; i < entries.size(); i++) {
+                CompoundTag itemTag = entries.getCompound(i);
+                if (!itemTag.contains(StackItemStorage.TAG_SLOT, Tag.TAG_INT)) {
+                    retained.add(itemTag.copy());
                     continue;
                 }
                 int slot = itemTag.getInt(StackItemStorage.TAG_SLOT);
@@ -432,7 +433,7 @@ public final class StackDataMigration {
         RegistryOps<Tag> ops = RegistryOps.create(NbtOps.INSTANCE, registries);
         boolean replaced = false;
         for (int i = 0; i < list.size(); i++) {
-            if (!(list.get(i) instanceof CompoundTag itemTag)) continue;
+            CompoundTag itemTag = list.getCompound(i);
             int itemVersion = isLegacyItem(itemTag) ? LEGACY_ITEM_DATA_VERSION : from;
             if (itemVersion >= to) continue;
             Tag slot = itemTag.get(StackItemStorage.TAG_SLOT);

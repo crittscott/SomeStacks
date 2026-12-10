@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.shapes.Shapes;
 
@@ -107,11 +108,6 @@ public final class StoragePile extends StackRun<StorageStackBE> {
         return new StoragePile(level, resolveBlocks(level, pos, StorageStackBE.class));
     }
 
-    /** Marks the pile at {@code pos} for settling, if one is there. */
-    static void markDirtyAt(Level level, BlockPos pos) {
-        StackRun.markDirtyAt(level, pos, StoragePile::at);
-    }
-
     /**
      * Notes {@code breaker} as responsible for the cleanup a player's break at {@code removed}
      * causes: on the base of the pile below, and on the block above, which becomes the base of its
@@ -145,15 +141,26 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      * @param placed the placed block's entity, whose permanence is set from its neighbor
      */
     public static void adoptNeighbourState(Level level, BlockPos pos, StorageStackBE placed) {
-        StorageStackBE neighbour = null;
-        if (level.getBlockEntity(pos.below()) instanceof StorageStackBE below) {
-            neighbour = below;
-        } else if (level.getBlockEntity(pos.above()) instanceof StorageStackBE above) {
-            neighbour = above;
-        }
+        StorageStackBE neighbour = joinedNeighbour(level, pos);
         if (neighbour != null) {
             placed.adoptPileState(neighbour.isPermanent());
         }
+    }
+
+    /**
+     * The Storage Stack whose pile a block placed at {@code pos} joins and takes its facing and
+     * permanence from: the one below, or failing that the one above.
+     *
+     * @param level the level the block is placed in
+     * @param pos the placed block's position
+     * @return the Storage Stack below {@code pos}, else the one above, else {@code null}
+     */
+    @Nullable
+    static StorageStackBE joinedNeighbour(BlockGetter level, BlockPos pos) {
+        if (level.getBlockEntity(pos.below()) instanceof StorageStackBE below) {
+            return below;
+        }
+        return level.getBlockEntity(pos.above()) instanceof StorageStackBE above ? above : null;
     }
 
     /**
@@ -460,20 +467,10 @@ public final class StoragePile extends StackRun<StorageStackBE> {
             }
         }
 
-        trimEmptyTop(cleanupActor);
+        // Packing has already pushed every item as far down as it goes, so the empty blocks are
+        // exactly the run at the top: trimming them strands nothing below. Permanent blocks stay.
+        trimEmptyTop(cleanupActor, StorageStackBE::isPermanent);
         publishPendingBlocks();
         publishComparatorSignal();
-    }
-
-    /**
-     * Removes empty blocks from the top of the pile, stopping at the first block that still holds
-     * something or is permanent. Packing has already pushed every item as far down as it goes, so
-     * the empty blocks are exactly the run at the top: nothing below can be stranded by this.
-     *
-     * <p>Protection can refuse a removal, and the walk stops there rather than skipping past it:
-     * the pile keeps every block from the refused one down, so what it holds is what stands.
-     */
-    private void trimEmptyTop(@Nullable ServerPlayer actor) {
-        trimEmptyTop(actor, StorageStackBE::isPermanent);
     }
 }

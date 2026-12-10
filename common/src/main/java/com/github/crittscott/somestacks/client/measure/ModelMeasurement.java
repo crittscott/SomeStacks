@@ -64,9 +64,6 @@ public final class ModelMeasurement {
                 CubeRenderHelper.applyGuiCounterRotation(pose);
             }
             ItemCapture capture = ItemCapture.capture(stack, context, null, pose);
-            if (capture.isEmpty()) {
-                return new Result(true, false, null, "item resolves to no model");
-            }
             AABB bounds = capture.bounds();
             if (bounds == null) {
                 return new Result(capture.gui3d(), false, null, "item draws nothing");

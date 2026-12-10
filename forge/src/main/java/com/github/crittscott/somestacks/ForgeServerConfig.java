@@ -68,7 +68,10 @@ public final class ForgeServerConfig implements ServerConfig.Backend {
     }
 
     private void onConfigChanged(ModConfig config) {
-        // A config event belongs to this backend only when it carries this very spec object.
+        // The spec test ignores an event for another config of this mod: an event belongs to this
+        // backend only when it carries this very spec object. The backend test ignores this spec's
+        // own event while another backend is installed, as when a GameTest's native save makes the
+        // file watcher post Reloading while PolicyParityChecks has a temporary backend installed.
         @SuppressWarnings("ReferenceEquality")
         boolean ownSpec = config.getSpec() == spec;
         if (ownSpec && ServerConfig.backend() == this) SomeStacksServer.onConfigFileChanged();

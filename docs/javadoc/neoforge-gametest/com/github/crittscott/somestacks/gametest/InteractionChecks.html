@@ -201,7 +201,8 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory,
  <a href="ProtectionChecks.RemovalObserver.html" title="interface in com.github.crittscott.somestacks.gametest">ProtectionChecks.RemovalObserver</a>&nbsp;observer)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: deny cleanup of a Singles or Bar block, then extract its final item.</div>
+<div class="block">When protection refuses to remove a block a player's extraction emptied, the empty block
+ stays and the extraction emits only a block-change event.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
@@ -221,14 +222,14 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#everyStackTypeBlocksPistons(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">everyStackTypeBlocksPistons</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: extend a piston into each SomeStacks block type.</div>
+<div class="block">No stack block can be moved by a piston.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#extractionEventsFollowBlockSurvival(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">extractionEventsFollowBlockSurvival</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: extract one of two Singles or Bars beside a sculk sensor, then the
- last.</div>
+<div class="block">A player's extraction emits a block-change event while the stack survives and only a
+ block-destroy event when it empties the block away.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#extractionRefusesIncompatibleOrFullHands(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">extractionRefusesIncompatibleOrFullHands</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
@@ -241,8 +242,8 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fullTopFacePlacesTheSelectedStackType(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">fullTopFacePlacesTheSelectedStackType</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: fill a Singles block, select Storage mode, hold an item, and
- modifier-click its top face.</div>
+<div class="block">A deposit click on a full block's top face places a new stack of the selected type above it
+ rather than depositing.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#gestureStateTracksModeAndModifier(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">gestureStateTracksModeAndModifier</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
@@ -298,8 +299,8 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#playerPlacementAwardsCriterionAfterDeposit(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">playerPlacementAwardsCriterionAfterDeposit</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game with the test mod: revoke somestacks:gametest_place_storage, hold
- exactly two Dirt, and create a Storage Stack.</div>
+<div class="block">Placing a stack by gesture awards the vanilla placed-block criterion with the item offered,
+ and a refused placement or a pile's growth awards nothing.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#rotationValidatesHeldItemAndBlockType(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">rotationValidatesHeldItemAndBlockType</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
@@ -498,7 +499,10 @@ loadScripts(document, 'script');</script>
 <h3>fullTopFacePlacesTheSelectedStackType</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">fullTopFacePlacesTheSelectedStackType</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
-<div class="block">To reproduce in-game: fill a Singles block, select Storage mode, hold an item, and
+<div class="block">A deposit click on a full block's top face places a new stack of the selected type above it
+ rather than depositing.
+
+ <p>To reproduce in-game: fill a Singles block, select Storage mode, hold an item, and
  modifier-click its top face. A Storage Stack appears above and receives the held items.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -511,8 +515,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="everyStackTypeBlocksPistons(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>everyStackTypeBlocksPistons</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">everyStackTypeBlocksPistons</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: extend a piston into each SomeStacks block type. Storage, Singles, and
- Bar blocks remain in place and the piston cannot push them.</div>
+<div class="block">No stack block can be moved by a piston.
+
+ <p>To reproduce in-game: extend a piston into each SomeStacks block type. Storage, Singles,
+ and Bar blocks remain in place and the piston cannot push them.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
@@ -559,8 +565,14 @@ loadScripts(document, 'script');</script>
 <h3>extractionEventsFollowBlockSurvival</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">extractionEventsFollowBlockSurvival</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
-<div class="block">To reproduce in-game: extract one of two Singles or Bars beside a sculk sensor, then the
- last. The surviving block emits only change; removing the last item emits only destroy.</div>
+<div class="block">A player's extraction emits a block-change event while the stack survives and only a
+ block-destroy event when it empties the block away.
+
+ <p>To reproduce in-game: place a Singles or Bar Stack holding two items beside a sculk
+ sensor, with a comparator reading the sensor. Extract one item, wait for the sensor to reset,
+ then extract the last. The comparator shows the vibration's frequency, which tells the two
+ apart: vanilla's table gives a block change 11 and a block destroy 12. Expect 11 for the
+ first extraction and 12 for the second.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
@@ -574,8 +586,13 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">deniedCleanupEmitsOnlyBlockChange</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory,
  <a href="ProtectionChecks.RemovalObserver.html" title="interface in com.github.crittscott.somestacks.gametest">ProtectionChecks.RemovalObserver</a>&nbsp;observer)</span></div>
-<div class="block">To reproduce in-game: deny cleanup of a Singles or Bar block, then extract its final item.
- The empty block survives and emits one change vibration, with no destroy vibration.</div>
+<div class="block">When protection refuses to remove a block a player's extraction emptied, the empty block
+ stays and the extraction emits only a block-change event.
+
+ <p>To reproduce in-game: inside a claim that lets you use blocks but denies you block
+ removal, extract the last item from a Singles or Bar Stack beside a sculk sensor with a
+ comparator reading it. The empty block stays, and the comparator shows the block-change
+ frequency (11 in vanilla's table), not the block-destroy frequency (12).</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
@@ -588,7 +605,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="playerPlacementAwardsCriterionAfterDeposit(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>playerPlacementAwardsCriterionAfterDeposit</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">playerPlacementAwardsCriterionAfterDeposit</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game with the test mod: revoke somestacks:gametest_place_storage, hold
+<div class="block">Placing a stack by gesture awards the vanilla placed-block criterion with the item offered,
+ and a refused placement or a pile's growth awards nothing.
+
+ <p>To reproduce in-game with the test mod: revoke somestacks:gametest_place_storage, hold
  exactly two Dirt, and create a Storage Stack. Its placed-block criterion is awarded using the
  original two-item offer even though the deposit empties the hand. A blocked destination
  awards nothing. Revoke it again and deposit two Dirt into a full pile: growth awards nothing.</div>

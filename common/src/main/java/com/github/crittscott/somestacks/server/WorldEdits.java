@@ -44,7 +44,7 @@ public final class WorldEdits {
 
     /** Resolves player-attributed edits or the level's automation identity in one place. */
     private static ServerPlayer actor(ServerLevel level, @Nullable ServerPlayer actor) {
-        return actor != null ? actor : automationActor(level);
+        return actor != null ? actor : PlatformServices.editAuthority().automationActor(level);
     }
 
     /**
@@ -132,16 +132,6 @@ public final class WorldEdits {
         return hit != null
                 ? hit
                 : new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
-    }
-
-    /**
-     * The actor automation-driven growth and removal are attributed to.
-     *
-     * @param level the level being edited
-     * @return the loader's automation player for {@code level}
-     */
-    public static ServerPlayer automationActor(ServerLevel level) {
-        return PlatformServices.editAuthority().automationActor(level);
     }
 
     /**

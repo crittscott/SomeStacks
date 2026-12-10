@@ -407,7 +407,9 @@ public final class ConfigurationChecks {
     }
 
     /**
-     * To reproduce in-game: add an item to somestacks:ingots with a data pack and reload. Bar
+     * The {@code somestacks:ingots} tag alone decides admission between Bar and Singles.
+     *
+     * <p>To reproduce in-game: add an item to somestacks:ingots with a data pack and reload. Bar
      * accepts that item and Singles refuses it; items outside the tag follow the opposite admission
      * rule.
      *

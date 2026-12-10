@@ -164,8 +164,7 @@ public final class StackInteractions {
     private static void deposit(ServerPlayer player, BlockPos pos, BlockType type, ViewRay ray) {
         Level level = player.level();
         ItemStack held = player.getMainHandItem();
-        if (ItemOps.checkDisabledModAndNotify(held, player)
-                || ItemOps.checkDisabledItemAndNotify(held, player)) {
+        if (ServerConfig.refusesDeposit(held, player)) {
             return;
         }
 
@@ -437,8 +436,7 @@ public final class StackInteractions {
         ItemStack held = player.getMainHandItem();
         Direction placedAgainst = face.getOpposite();
         if (!WorldEdits.mayPlace(player, level, pos, placedAgainst)
-                || ItemOps.checkDisabledModAndNotify(held, player)
-                || ItemOps.checkDisabledItemAndNotify(held, player)) {
+                || ServerConfig.refusesDeposit(held, player)) {
             return;
         }
         if (!type.isEnabled()) {

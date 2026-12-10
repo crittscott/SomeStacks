@@ -72,3 +72,6 @@ Additional evidence recorded in this checkout. Each evidence mark retains its or
 - Forge and NeoForge post `ServerAboutToStartEvent` after SERVER configs load, so that event cannot migrate a config before it is read. [recalled, unverified]
 - 1.21.1: `BlockEntity.loadWithComponents` is final and replaces the component map outside `loadAdditional`. [recalled, unverified]
 - 1.21.1: `SimpleJsonResourceReloadListener(Gson, String)` lists `<directory>/**.json` and passes `apply(Map<ResourceLocation, JsonElement>, ...)` keyed by id without `.json`. [recalled, unverified]
+- 1.21.1: `Minecraft.startUseItem` dereferences `gameMode` (`isDestroying`) and `player` (`isHandsBusy`) as its first statements, so both are non-null whenever it runs, including at a `HEAD` injection. [recalled]
+- 1.21.1: `CompoundTag.getList(key, type)` returns a new empty `ListTag` when the key is absent, is not a list, or holds a nonempty list of another element type; a `ListTag` is homogeneous, so every element of the returned list has the requested type. [recalled]
+- 1.21.1: `Level.setBlock(pos, state, flags)` returns false and changes nothing when `pos` is outside build height. [recalled]

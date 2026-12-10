@@ -29,8 +29,8 @@ import javax.annotation.Nullable;
  * aside rather than dropped: it is kept verbatim under {@code SetAside}, saved back with the block,
  * and retried on every load, so contents from a temporarily missing mod return when it does.
  *
- * <p>Subclasses override {@link #onContentsChanged(int)}, {@link #isItemValid(int, ItemStack)}, and
- * {@link #getSlotLimit(int)} to specialize notification, admission, and capacity.
+ * <p>Subclasses override {@link #onContentsChanged(int)}, {@link #isItemValid(ItemStack)}, and
+ * {@link #getSlotLimit()} to specialize notification, admission, and capacity.
  */
 public class StackItemStorage implements SlotAccess {
     /** The key of an item entry's slot index in the saved form. */
@@ -127,12 +127,12 @@ public class StackItemStorage implements SlotAccess {
         if (stack.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        if (!isItemValid(slot, stack)) {
+        if (!isItemValid(stack)) {
             return stack;
         }
 
         ItemStack existing = stacks[slot];
-        int limit = Math.min(getSlotLimit(slot), stack.getMaxStackSize());
+        int limit = Math.min(getSlotLimit(), stack.getMaxStackSize());
 
         if (!existing.isEmpty()) {
             if (!ItemStack.isSameItemSameComponents(existing, stack) || !existing.isStackable()) {
@@ -189,23 +189,21 @@ public class StackItemStorage implements SlotAccess {
     }
 
     /**
-     * Per-position admission capacity, before the item's own maximum.
+     * Per-position admission capacity, before the item's own maximum; every slot has the same one.
      *
-     * @param slot the slot index
-     * @return the most items the slot admits; {@link #STORAGE_SLOT_LIMIT} unless overridden
+     * @return the most items a slot admits; {@link #STORAGE_SLOT_LIMIT} unless overridden
      */
-    protected int getSlotLimit(int slot) {
+    protected int getSlotLimit() {
         return STORAGE_SLOT_LIMIT;
     }
 
     /**
-     * Admission for a newly offered item; internal relocation bypasses it.
+     * Admission for a newly offered item, the same for every slot; internal relocation bypasses it.
      *
-     * @param slot the slot index
      * @param stack the offered stack
-     * @return true when the slot accepts the item; always true unless overridden
+     * @return true when the storage accepts the item; always true unless overridden
      */
-    protected boolean isItemValid(int slot, @Nonnull ItemStack stack) {
+    protected boolean isItemValid(@Nonnull ItemStack stack) {
         return true;
     }
 

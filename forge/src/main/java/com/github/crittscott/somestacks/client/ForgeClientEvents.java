@@ -116,8 +116,8 @@ public final class ForgeClientEvents {
     }
 
     /**
-     * Runs {@link SomeStacksClient#onDisconnect} when the client leaves a world or server, one of
-     * the measured cache's two save points.
+     * Runs {@link SomeStacksClient#onDisconnect} when the client leaves a world or server, which
+     * saves the measured render profile cache.
      *
      * @param event the client's logout from a world or server
      */
@@ -127,8 +127,8 @@ public final class ForgeClientEvents {
     }
 
     /**
-     * Runs {@link SomeStacksClient#onStopping} at shutdown, the measured cache's other save point,
-     * which also saves measurements made outside a world.
+     * Runs {@link SomeStacksClient#onStopping} at shutdown, which saves the measured render profile
+     * cache.
      *
      * @param event Forge's game shutdown event
      */

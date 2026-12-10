@@ -60,8 +60,8 @@ Block entities own local slots; server-only `StackRun` owns resolution, slots, h
 Movement models:
 
 - `StoragePile` is a flat inventory from the base up. Settlement groups exact identities, sorts groups by item id, damage, and lazily memoized component text, restores legal stack sizes, writes only changed slots, packs down, and removes unneeded top blocks unless permanent or protected.
-- `SinglesColumn` is positional. Extraction shifts one visual column down across rotation-aware seams, transports item rotation, preserves unrelated gaps, and does not collapse above a broken block.
-- `BarColumn` is positional and overlap-supported. Player extraction and block removal cascade; automation extraction moves the topmost bar into the opened position instead.
+- `SinglesColumn` is positional; its walk draws a visual column down across rotation-aware seams, carrying item rotation, removing emptied blocks, keeping gaps, never collapsing above a broken block.
+- `BarColumn` is positional, overlap-supported, and owns the cascade: player extraction and block removal drop unsupported bars up the column; automation extraction moves the topmost bar into the hole instead.
 
 Persistence uses block-entity NBT with a `HolderLookup.Provider` and registry-aware `ItemStack.CODEC`. Encode failure aborts serialization with slot and location context. All types save `DataVersion` and `Items`; Storage adds `Permanent`, and Singles adds `CubeRotations`. Storage and Singles layout rotation is the outer block's `horizontal_facing`; Singles item rotation remains block-entity data. Update tags carry `DataVersion`, client-form `Items` (no set-aside data, container contents, or book pages), and Singles `CubeRotations`.
 

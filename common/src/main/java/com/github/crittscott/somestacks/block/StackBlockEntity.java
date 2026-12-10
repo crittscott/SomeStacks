@@ -125,12 +125,12 @@ public abstract class StackBlockEntity extends BlockEntity {
                     }
 
                     @Override
-                    protected int getSlotLimit(int slot) {
+                    protected int getSlotLimit() {
                         return slotLimit();
                     }
 
                     @Override
-                    protected boolean isItemValid(int slot, @Nonnull ItemStack stack) {
+                    protected boolean isItemValid(@Nonnull ItemStack stack) {
                         return admits(stack);
                     }
                 };

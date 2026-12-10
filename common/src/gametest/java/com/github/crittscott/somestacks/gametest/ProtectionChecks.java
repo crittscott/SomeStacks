@@ -6,6 +6,7 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEq
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.putCowIn;
 
 import com.github.crittscott.somestacks.CommonRegistry;
+import com.github.crittscott.somestacks.PlatformServices;
 import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.SinglesStackBE;
@@ -253,7 +254,10 @@ public final class ProtectionChecks {
      * @param helper the GameTest helper running this test
      */
     public static void automationUsesSharedIdentity(GameTestHelper helper) {
-        var actual = WorldEdits.automationActor(helper.getLevel()).getGameProfile();
+        var actual =
+                PlatformServices.editAuthority()
+                        .automationActor(helper.getLevel())
+                        .getGameProfile();
         checkEquals(EditAuthority.AUTOMATION_PROFILE.getId(), actual.getId(), "Automation UUID");
         checkEquals(
                 EditAuthority.AUTOMATION_PROFILE.getName(), actual.getName(), "Automation name");
@@ -565,7 +569,9 @@ public final class ProtectionChecks {
     }
 
     /**
-     * To reproduce in-game: in a claim that allows you but denies [SomeStacks], plain-click the
+     * The cleanup a player's Bar extraction causes is attributed to that player, not to automation.
+     *
+     * <p>To reproduce in-game: in a claim that allows you but denies [SomeStacks], plain-click the
      * last bar out of a Bar Stack. Cleanup carries you as the actor and removes the empty block.
      *
      * @param helper the GameTest helper running this test
@@ -609,10 +615,12 @@ public final class ProtectionChecks {
     }
 
     /**
-     * To reproduce in-game: in a claim that allows you but denies [SomeStacks], store two stone in
-     * a Storage Stack, plain-click one out holding 63 stone, and let a hopper take the other in the
-     * same tick. Mixed cleanup uses [SomeStacks], so the empty block remains until removal is
-     * allowed.
+     * When a player and automation both took from a Storage pile before one settle, the settle's
+     * cleanup acts as the automation identity, [SomeStacks], rather than as the player.
+     *
+     * <p>No in-game form: a player cannot make their extraction and a hopper's land in the same
+     * tick on purpose. The test does both back to back and then settles, and checks that a claim
+     * denying [SomeStacks] but allowing the player keeps the emptied block.
      *
      * @param helper the GameTest helper running this test
      * @param playerFactory makes this loader's fake player holding the given stack in its main hand
@@ -1008,7 +1016,10 @@ public final class ProtectionChecks {
     }
 
     /**
-     * To reproduce in-game: in a claim that allows you but denies [SomeStacks], plain-click the
+     * The cleanup a player's Singles extraction causes is attributed to that player, not to
+     * automation.
+     *
+     * <p>To reproduce in-game: in a claim that allows you but denies [SomeStacks], plain-click the
      * last item out of a Singles Stack. Its cleanup is charged to you and the empty block is
      * removed.
      *
@@ -1053,7 +1064,10 @@ public final class ProtectionChecks {
     }
 
     /**
-     * To reproduce in-game: in a claim that allows you but denies [SomeStacks], plain-click the
+     * The deferred Storage settle after a player's extraction keeps that player as the cleanup
+     * actor.
+     *
+     * <p>To reproduce in-game: in a claim that allows you but denies [SomeStacks], plain-click the
      * last item out of a Storage Stack and wait a moment. The settlement that follows keeps you as
      * the actor and removes the empty block.
      *
@@ -1175,8 +1189,12 @@ public final class ProtectionChecks {
     // tests is not one.
 
     /**
-     * To reproduce in-game: protect the space above a full Storage pile from SomeStacks and insert
-     * through item automation; it accepts nothing and creates no block.
+     * Protection over the space above a full Storage run refuses automation growth both when the
+     * insertion is simulated and when it commits.
+     *
+     * <p>To reproduce in-game: protect the space above a full Storage pile from SomeStacks and
+     * insert through item automation; it accepts nothing and creates no block. No in-game form for
+     * the simulated refusal.
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access
@@ -1187,8 +1205,12 @@ public final class ProtectionChecks {
     }
 
     /**
-     * To reproduce in-game: protect the space above a full Singles column from SomeStacks and
-     * insert through item automation; it accepts nothing and creates no block.
+     * Protection over the space above a full Singles run refuses automation growth both when the
+     * insertion is simulated and when it commits.
+     *
+     * <p>To reproduce in-game: protect the space above a full Singles column from SomeStacks and
+     * insert through item automation; it accepts nothing and creates no block. No in-game form for
+     * the simulated refusal.
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access
@@ -1200,8 +1222,12 @@ public final class ProtectionChecks {
     }
 
     /**
-     * To reproduce in-game: protect the space above a full Bar column from SomeStacks and insert
-     * through item automation; it accepts nothing and creates no block.
+     * Protection over the space above a full Bar run refuses automation growth both when the
+     * insertion is simulated and when it commits.
+     *
+     * <p>To reproduce in-game: protect the space above a full Bar column from SomeStacks and insert
+     * through item automation; it accepts nothing and creates no block. No in-game form for the
+     * simulated refusal.
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access
@@ -1213,8 +1239,12 @@ public final class ProtectionChecks {
     }
 
     /**
-     * To reproduce in-game: stand in the growth space above a full Storage pile and insert through
-     * item automation; it accepts nothing and does not grow into the entity.
+     * An entity in the space above a full Storage run refuses automation growth both when the
+     * insertion is simulated and when it commits.
+     *
+     * <p>To reproduce in-game: stand in the growth space above a full Storage pile and insert
+     * through item automation; it accepts nothing and does not grow into the entity. No in-game
+     * form for the simulated refusal.
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access
@@ -1225,8 +1255,12 @@ public final class ProtectionChecks {
     }
 
     /**
-     * To reproduce in-game: stand in the growth space above a full Singles column and insert
-     * through item automation; it accepts nothing and does not grow into the entity.
+     * An entity in the space above a full Singles run refuses automation growth both when the
+     * insertion is simulated and when it commits.
+     *
+     * <p>To reproduce in-game: stand in the growth space above a full Singles column and insert
+     * through item automation; it accepts nothing and does not grow into the entity. No in-game
+     * form for the simulated refusal.
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access
@@ -1237,8 +1271,12 @@ public final class ProtectionChecks {
     }
 
     /**
-     * To reproduce in-game: stand in the growth space above a full Bar column and insert through
-     * item automation; it accepts nothing and does not grow into the entity.
+     * An entity in the space above a full Bar run refuses automation growth both when the insertion
+     * is simulated and when it commits.
+     *
+     * <p>To reproduce in-game: stand in the growth space above a full Bar column and insert through
+     * item automation; it accepts nothing and does not grow into the entity. No in-game form for
+     * the simulated refusal.
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access

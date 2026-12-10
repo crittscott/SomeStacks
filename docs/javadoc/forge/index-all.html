@@ -49,7 +49,7 @@ loadScripts(document, 'script');</script>
 <div class="header">
 <h1>Index</h1>
 </div>
-<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a>
+<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a>
 <h2 class="title" id="I:A">A</h2>
 <dl class="index">
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientNetworking.html#applyServerSettings(com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">applyServerSettings(ConfigSyncPkt)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientNetworking.html" title="class in com.github.crittscott.somestacks.client">ForgeClientNetworking</a></dt>
@@ -107,6 +107,11 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/github/crittscott/somestacks/server/package-summary.html">com.github.crittscott.somestacks.server</a> - package com.github.crittscott.somestacks.server</dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/ForgePlatformServices.html#configFolder()" class="member-name-link">configFolder()</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ForgePlatformServices.html" title="class in com.github.crittscott.somestacks">ForgePlatformServices</a></dt>
+<dd>&nbsp;</dd>
+</dl>
+<h2 class="title" id="I:D">D</h2>
+<dl class="index">
+<dt><a href="com/github/crittscott/somestacks/server/SyntheticPlayer.html#displayClientMessage(net.minecraft.network.chat.Component,boolean)" class="member-name-link">displayClientMessage(Component, boolean)</a> - Method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/SyntheticPlayer.html" title="class in com.github.crittscott.somestacks.server">SyntheticPlayer</a></dt>
 <dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:E">E</h2>
@@ -257,8 +262,8 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onGameShuttingDown(net.minecraftforge.event.GameShuttingDownEvent)" class="member-name-link">onGameShuttingDown(GameShuttingDownEvent)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
 <dd>
-<div class="block">Runs <code>SomeStacksClient.onStopping()</code> at shutdown, the measured cache's other save point,
- which also saves measurements made outside a world.</div>
+<div class="block">Runs <code>SomeStacksClient.onStopping()</code> at shutdown, which saves the measured render profile
+ cache.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/ForgeServerConfig.html#onLoading(net.minecraftforge.fml.event.config.ModConfigEvent.Loading)" class="member-name-link">onLoading(ModConfigEvent.Loading)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ForgeServerConfig.html" title="class in com.github.crittscott.somestacks">ForgeServerConfig</a></dt>
 <dd>
@@ -270,8 +275,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onLoggingOut(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut)" class="member-name-link">onLoggingOut(ClientPlayerNetworkEvent.LoggingOut)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
 <dd>
-<div class="block">Runs <code>SomeStacksClient.onDisconnect()</code> when the client leaves a world or server, one of
- the measured cache's two save points.</div>
+<div class="block">Runs <code>SomeStacksClient.onDisconnect()</code> when the client leaves a world or server, which
+ saves the measured render profile cache.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onRegisterClientCommands(net.minecraftforge.client.event.RegisterClientCommandsEvent)" class="member-name-link">onRegisterClientCommands(RegisterClientCommandsEvent)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
 <dd>
@@ -330,6 +335,8 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/github/crittscott/somestacks/ForgeServerConfig.html#save(com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">save(ServerConfig.Settings)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ForgeServerConfig.html" title="class in com.github.crittscott.somestacks">ForgeServerConfig</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/ForgePlatformServices.html#sendConfig(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">sendConfig(ServerPlayer, ConfigSyncPkt)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ForgePlatformServices.html" title="class in com.github.crittscott.somestacks">ForgePlatformServices</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/server/SyntheticPlayer.html#sendSystemMessage(net.minecraft.network.chat.Component)" class="member-name-link">sendSystemMessage(Component)</a> - Method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/SyntheticPlayer.html" title="class in com.github.crittscott.somestacks.server">SyntheticPlayer</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/mixin/ServerPolicyMigrationMixin.html" class="type-name-link" title="class in com.github.crittscott.somestacks.mixin">ServerPolicyMigrationMixin</a> - Class in <a href="com/github/crittscott/somestacks/mixin/package-summary.html">com.github.crittscott.somestacks.mixin</a></dt>
 <dd>
@@ -390,6 +397,15 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">The registered storage stack block.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/server/SyntheticPlayer.html" class="type-name-link" title="class in com.github.crittscott.somestacks.server">SyntheticPlayer</a> - Class in <a href="com/github/crittscott/somestacks/server/package-summary.html">com.github.crittscott.somestacks.server</a></dt>
+<dd>
+<div class="block">A server-only player whose native event callbacks can safely send correction packets; Forge ships
+ no fake player of its own.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/server/SyntheticPlayer.html#%3Cinit%3E(net.minecraft.server.level.ServerLevel,com.mojang.authlib.GameProfile)" class="member-name-link">SyntheticPlayer(ServerLevel, GameProfile)</a> - Constructor for class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/SyntheticPlayer.html" title="class in com.github.crittscott.somestacks.server">SyntheticPlayer</a></dt>
+<dd>
+<div class="block">Creates a player in <code>level</code> whose connection discards every outgoing packet.</div>
+</dd>
 </dl>
 <h2 class="title" id="I:U">U</h2>
 <dl class="index">
@@ -403,7 +419,7 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/github/crittscott/somestacks/server/ForgeEditAuthority.html#vetoesRemoval(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.block.entity.BlockEntity)" class="member-name-link">vetoesRemoval(ServerPlayer, ServerLevel, BlockPos, BlockState, BlockEntity)</a> - Method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/ForgeEditAuthority.html" title="class in com.github.crittscott.somestacks.server">ForgeEditAuthority</a></dt>
 <dd>&nbsp;</dd>
 </dl>
-<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a></main>
+<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a></main>
 </div>
 </div>
 </body>

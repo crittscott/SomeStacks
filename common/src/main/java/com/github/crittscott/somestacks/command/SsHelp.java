@@ -54,12 +54,12 @@ final class SsHelp {
                         "somestacks.command.help.item.usage.1",
                         "somestacks.command.help.item.usage.2"),
                 List.of(
-                        detail("somestacks.command.help.item.detail.1"),
-                        detail(
+                        Component.translatable("somestacks.command.help.item.detail.1"),
+                        Component.translatable(
                                 "somestacks.command.help.item.detail.2",
                                 OverrideJsonCodec.DEFAULT_SCALE),
-                        detail("somestacks.command.help.item.detail.3"),
-                        detail("somestacks.command.help.item.detail.4"))),
+                        Component.translatable("somestacks.command.help.item.detail.3"),
+                        Component.translatable("somestacks.command.help.item.detail.4"))),
 
         GALLERY(
                 SsCommand.COMMAND_GALLERY,
@@ -71,13 +71,13 @@ final class SsHelp {
                         "somestacks.command.help.gallery.usage.3",
                         "somestacks.command.help.gallery.usage.4"),
                 List.of(
-                        detail(
+                        Component.translatable(
                                 "somestacks.command.help.gallery.detail.1",
                                 RenderGalleryGenerator.Kind.STORAGE.itemsPerStack()),
-                        detail("somestacks.command.help.gallery.detail.2"),
-                        detail("somestacks.command.help.gallery.detail.3"),
-                        detail("somestacks.command.help.gallery.detail.4"),
-                        detail("somestacks.command.help.gallery.detail.5"))),
+                        Component.translatable("somestacks.command.help.gallery.detail.2"),
+                        Component.translatable("somestacks.command.help.gallery.detail.3"),
+                        Component.translatable("somestacks.command.help.gallery.detail.4"),
+                        Component.translatable("somestacks.command.help.gallery.detail.5"))),
 
         INGOTGALLERY(
                 SsCommand.COMMAND_INGOT_GALLERY,
@@ -88,10 +88,10 @@ final class SsHelp {
                         "somestacks.command.help.ingotgallery.usage.2",
                         "somestacks.command.help.ingotgallery.usage.3"),
                 List.of(
-                        detail(
+                        Component.translatable(
                                 "somestacks.command.help.ingotgallery.detail.1",
                                 RenderGalleryGenerator.Kind.BAR.itemsPerStack()),
-                        detail("somestacks.command.help.ingotgallery.detail.2"))),
+                        Component.translatable("somestacks.command.help.ingotgallery.detail.2"))),
 
         WRITE(
                 SsCommand.COMMAND_WRITE,
@@ -103,17 +103,17 @@ final class SsHelp {
                         "somestacks.command.help.write.usage.3",
                         "somestacks.command.help.write.usage.4"),
                 List.of(
-                        detail("somestacks.command.help.write.detail.1"),
-                        detail("somestacks.command.help.write.detail.2"),
-                        detail("somestacks.command.help.write.detail.3"),
-                        detail("somestacks.command.help.write.detail.4"))),
+                        Component.translatable("somestacks.command.help.write.detail.1"),
+                        Component.translatable("somestacks.command.help.write.detail.2"),
+                        Component.translatable("somestacks.command.help.write.detail.3"),
+                        Component.translatable("somestacks.command.help.write.detail.4"))),
 
         RELOAD(
                 SsCommand.COMMAND_RELOAD,
                 "somestacks.command.help.reload.summary",
                 Gate.OPERATOR,
                 List.of("somestacks.command.help.reload.usage.1"),
-                List.of(detail("somestacks.command.help.reload.detail.1"))),
+                List.of(Component.translatable("somestacks.command.help.reload.detail.1"))),
 
         GEN(
                 SsCommand.COMMAND_GEN,
@@ -127,9 +127,9 @@ final class SsHelp {
                         "somestacks.command.help.gen.usage.5",
                         "somestacks.command.help.gen.usage.6"),
                 List.of(
-                        detail("somestacks.command.help.gen.detail.1"),
-                        detail("somestacks.command.help.gen.detail.2"),
-                        detail(
+                        Component.translatable("somestacks.command.help.gen.detail.1"),
+                        Component.translatable("somestacks.command.help.gen.detail.2"),
+                        Component.translatable(
                                 "somestacks.command.help.gen.detail.3",
                                 ServerConfig.MAX_NAMESPACE_ENTRIES,
                                 ServerConfig.MAX_NAMESPACE_LENGTH))),
@@ -146,8 +146,8 @@ final class SsHelp {
                         "somestacks.command.help.deny.usage.5",
                         "somestacks.command.help.deny.usage.6"),
                 List.of(
-                        detail("somestacks.command.help.deny.detail.1"),
-                        detail(
+                        Component.translatable("somestacks.command.help.deny.detail.1"),
+                        Component.translatable(
                                 "somestacks.command.help.deny.detail.2",
                                 ServerConfig.MAX_NAMESPACE_ENTRIES,
                                 ServerConfig.MAX_NAMESPACE_LENGTH))),
@@ -159,7 +159,7 @@ final class SsHelp {
                 List.of(
                         "somestacks.command.help.help.usage.1",
                         "somestacks.command.help.help.usage.2"),
-                List.of(detail("somestacks.command.help.help.detail.1")));
+                List.of(Component.translatable("somestacks.command.help.help.detail.1")));
 
         private final String name;
         private final String summaryKey;
@@ -281,11 +281,6 @@ final class SsHelp {
         }
 
         return 1;
-    }
-
-    /** One detail line, with the values it states taken from the code that owns them. */
-    private static Component detail(String key, Object... args) {
-        return Component.translatable(key, args);
     }
 
     /** Sends help only to the requesting source. */

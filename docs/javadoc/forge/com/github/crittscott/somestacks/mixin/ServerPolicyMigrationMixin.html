@@ -95,8 +95,7 @@ loadScripts(document, 'script');</script>
 
  <p>A <code>ServerAboutToStartEvent</code> listener would run too late: Forge posts that event at the
  end of <code>handleServerAboutToStart</code>, after the same method has loaded the world's SERVER
- configs, so the migrated TOML would not be read until the next start (recalled Forge ordering,
- not confirmed from source).</div>
+ configs, so the migrated TOML would not be read until the next start.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">

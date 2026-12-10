@@ -354,10 +354,13 @@ public final class ProtectionGameTests {
     }
 
     /**
-     * To reproduce in-game: put an observer facing the spot above a stone block. Where a protection
-     * mod refuses placement there, select Storage and modifier-click the top of the stone holding
-     * dirt: no stack appears and the observer does not pulse. Where placement is allowed, the same
-     * click places the stack.
+     * A placement the Forge place event refuses leaves the world as it was and notifies no
+     * neighbor; an allowed one notifies neighbors only after the event accepted it.
+     *
+     * <p>To reproduce in-game: put an observer facing the spot above a stone block. Where a
+     * protection mod refuses placement there, select Storage and modifier-click the top of the
+     * stone holding dirt: no stack appears and the observer does not pulse. Where placement is
+     * allowed, the same click places the stack.
      *
      * <p>Internally it places an empty Storage Stack into air through {@code
      * WorldEdits.placeChecked} under an {@code EntityPlaceEvent} listener that cancels it, and

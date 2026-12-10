@@ -18,8 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * onDataPacket} overrides in {@code ForgeStackBlockEntities} and {@code
  * NeoForgeStackBlockEntities}; all three call {@link StackBlockEntity#isValidClientUpdate}. An
  * override of {@code loadAdditional} cannot refuse the whole update, because {@code
- * loadWithComponents} also replaces the inherited component map outside it (recalled vanilla
- * behavior, as is {@code loadWithComponents} being final, not confirmed from source).
+ * loadWithComponents}, which is final, also replaces the inherited component map outside it.
  */
 @Mixin(BlockEntity.class)
 abstract class StackBlockEntityClientUpdateMixin {

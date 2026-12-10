@@ -106,7 +106,10 @@ public final class ConfigurationGameTests {
     }
 
     /**
-     * To reproduce in-game: use /ss deny item add minecraft:diamond as an operator, inspect the
+     * A deny or gen list edit by command is saved through NeoForge's native SERVER config and read
+     * back as common policy.
+     *
+     * <p>To reproduce in-game: use /ss deny item add minecraft:diamond as an operator, inspect the
      * loader-managed TOML {@code config/somestacks-server.toml}, and reopen the world. The saved
      * denial is exposed through common policy.
      *

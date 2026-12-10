@@ -58,7 +58,7 @@ public final class FabricClientSetup implements ClientModInitializer {
             implements IdentifiableResourceReloadListener, ResourceManagerReloadListener {
         @Override
         public ResourceLocation getFabricId() {
-            return CubeRenderHelper.RENDER_CACHE_RELOAD_LISTENER_ID;
+            return SomeStacksClient.RENDER_CACHE_RELOAD_LISTENER_ID;
         }
 
         @Override

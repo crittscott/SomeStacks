@@ -99,8 +99,9 @@ loadScripts(document, 'script');</script>
 
  <p>A slot index is a position, not a place in a bag, and every bar must rest on the layer beneath
  it or on the seam with the Bar Stack below. A vertical run of these is a <a href="BarColumn.html" title="class in com.github.crittscott.somestacks.block"><code>BarColumn</code></a>, which
- is what automation addresses; this class owns one block's slots, its shape, and the player-facing
- cascade that drops whatever an extracted bar was holding up.
+ is what automation addresses and what walks the player-facing cascade that drops whatever an
+ extracted or removed bar was holding up; this class owns one block's slots, its shape, and the
+ dropping of its own unsupported bars.
 
  <p>Automation exposure is loader-specific and lives outside this class; those views adapt this
  block's whole column through <a href="StackBlockEntity.html#itemRun()"><code>StackBlockEntity.itemRun()</code></a>, and <a href="StackBlockEntity.html#getItems()"><code>StackBlockEntity.getItems()</code></a> is only this block's
@@ -175,7 +176,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#canDepositAt(int)" class="member-name-link">canDepositAt</a><wbr>(int&nbsp;index)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Whether this local position is empty and supported by the layer or seam below.</div>
+<div class="block">Whether this local position is empty and supported; see <code>BarColumn.canDepositAt(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, int, java.util.function.IntPredicate)</code>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected net.minecraft.world.phys.AABB</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#cellBox(int)" class="member-name-link">cellBox</a><wbr>(int&nbsp;slot)</code></div>
@@ -381,7 +382,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="canDepositAt(int)">
 <h3>canDepositAt</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">canDepositAt</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
-<div class="block">Whether this local position is empty and supported by the layer or seam below.</div>
+<div class="block">Whether this local position is empty and supported; see <code>BarColumn.canDepositAt(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, int, java.util.function.IntPredicate)</code>.</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="StackBlockEntity.html#canDepositAt(int)">canDepositAt</a></code>&nbsp;in class&nbsp;<code><a href="StackBlockEntity.html" title="class in com.github.crittscott.somestacks.block">StackBlockEntity</a></code></dd>

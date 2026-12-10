@@ -125,7 +125,8 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#configSnapshotsRoundTripAndPublishAtomically(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">configSnapshotsRoundTripAndPublishAtomically</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Complete snapshots publish flags and both lists in one operation.</div>
+<div class="block">Complete snapshots publish flags and both lists in one operation, and a disconnect returns
+ the client to the defaults.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#restoreServerPolicy()" class="member-name-link">restoreServerPolicy</a>()</code></div>
@@ -155,9 +156,17 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="configSnapshotsRoundTripAndPublishAtomically(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>configSnapshotsRoundTripAndPublishAtomically</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">configSnapshotsRoundTripAndPublishAtomically</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">Complete snapshots publish flags and both lists in one operation. To reproduce in-game:
- configure disabled types and namespace lists, join, and inspect mode cycling and /ss write
- list. Repeat after a policy edit without reconnecting.</div>
+<div class="block">Complete snapshots publish flags and both lists in one operation, and a disconnect returns
+ the client to the defaults.
+
+ <p>To reproduce in-game: on a server, disable the Singles Stack, add <code>minecraft</code> and
+ <code>somestacks</code> to the gen mod list, and add <code>somestacks</code> to the deny list. Join:
+ cycling stack modes skips Singles, and <code>/ss write list</code> dumps <code>minecraft</code> and
+ reports <code>somestacks</code> skipped as disabled. Have an operator run <code>/ss deny mod
+ remove somestacks</code> without reconnecting: <code>/ss write list</code> now dumps both. No in-game
+ form for the codec's size bound at the maximum list sizes, for the lists and flags changing
+ together rather than one at a time, or for the reset on disconnect, which the next world's
+ own snapshot replaces.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>

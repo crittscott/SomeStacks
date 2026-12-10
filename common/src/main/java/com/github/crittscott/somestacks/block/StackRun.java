@@ -328,9 +328,9 @@ public abstract class StackRun<BE extends StackBlockEntity> {
     }
 
     /**
-     * The collision a new, unrotated block of this type has once it holds one item in cell {@code
-     * slot}, which growth tests against entities. A type whose collision is the full block whatever
-     * it holds keeps this default.
+     * The collision the block {@link #growBlock} would place above the run has once it holds one
+     * item in cell {@code slot}, which growth tests against entities. A type whose collision is the
+     * full block whatever it holds keeps this default.
      *
      * @param slot the local cell of the first item
      * @return the block-local collision shape
@@ -352,7 +352,9 @@ public abstract class StackRun<BE extends StackBlockEntity> {
     public abstract ItemStack extract(int flatSlot, int amount, boolean simulate);
 
     /**
-     * Removes only empty top blocks, stopping at a kept block or a permission refusal.
+     * Removes only empty top blocks, stopping at a kept block or a permission refusal. The walk
+     * stops at a refusal rather than skipping past it, so the run keeps every block from the
+     * refused one down and what it holds is what stands.
      *
      * @param actor the player the removal acts for, or {@code null} for automation
      * @param keep which empty members must stay; the walk stops at the first one

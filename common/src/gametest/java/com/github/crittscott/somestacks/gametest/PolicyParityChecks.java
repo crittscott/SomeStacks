@@ -26,7 +26,10 @@ public final class PolicyParityChecks {
     private PolicyParityChecks() {}
 
     /**
-     * To reproduce in-game: run /ss help for each listed command without operator permission;
+     * {@code /ss help} shows every subcommand to anyone, and the namespace lists normalize their
+     * entries and enforce their count and length limits without losing the current policy.
+     *
+     * <p>To reproduce in-game: run /ss help for each listed command without operator permission;
      * usages and audience remain visible. As an operator add a mixed-case mod namespace, try an
      * invalid namespace and a 257-character name, and fill the list to 256 unique entries. Rejected
      * additions leave it intact. Reload an over-limit policy: the current policy remains active.

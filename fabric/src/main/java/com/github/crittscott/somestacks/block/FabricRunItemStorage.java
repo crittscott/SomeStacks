@@ -359,10 +359,6 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
             }
 
             int amount = (int) Math.min(maxAmount, current.getCount());
-            if (amount <= 0) {
-                return 0;
-            }
-
             stage(slot, current.copyWithCount(current.getCount() - amount), transaction);
             if (isStructural()) {
                 structuralExtractionSlot = slot;

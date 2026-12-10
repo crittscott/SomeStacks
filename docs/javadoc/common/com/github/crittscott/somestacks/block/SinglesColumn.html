@@ -138,8 +138,9 @@ loadScripts(document, 'script');</script>
  that column, drawing from the Singles Stacks above and removing any block the walk empties.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.phys.shapes.VoxelShape</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#firstDepositShape(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.ViewRay)" class="member-name-link">firstDepositShape</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#firstDepositShape(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,int,com.github.crittscott.somestacks.util.ViewRay)" class="member-name-link">firstDepositShape</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
+ int&nbsp;rotation,
  <a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The collision a new Singles Stack at <code>pos</code> would have once it holds a player's first
@@ -148,8 +149,8 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected net.minecraft.world.phys.shapes.VoxelShape</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#freshCellShape(int)" class="member-name-link">freshCellShape</a><wbr>(int&nbsp;slot)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">The collision a new, unrotated block of this type has once it holds one item in cell <code>
- slot</code>, which growth tests against entities.</div>
+<div class="block">The collision the block <a href="StackRun.html#growBlock(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape)"><code>StackRun.growBlock(net.minecraft.server.level.ServerPlayer, net.minecraft.world.phys.shapes.VoxelShape)</code></a> would place above the run has once it holds one
+ item in cell <code>slot</code>, which growth tests against entities.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isSupported(int,int,java.util.function.IntFunction)" class="member-name-link">isSupported</a><wbr>(int&nbsp;blockIndex,
@@ -181,21 +182,22 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="firstDepositShape(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.ViewRay)">
+<section class="detail" id="firstDepositShape(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,int,com.github.crittscott.somestacks.util.ViewRay)">
 <h3>firstDepositShape</h3>
 <div class="member-signature"><span class="annotations">@Nullable
 </span><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">firstDepositShape</span><wbr><span class="parameters">(net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
+ int&nbsp;rotation,
  <a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</span></div>
 <div class="block">The collision a new Singles Stack at <code>pos</code> would have once it holds a player's first
  deposit along <code>ray</code>, or null when that deposit would find no supported cell. Changes
- nothing. The cell is the one <a href="StackBlockEntity.html#depositTarget(com.github.crittscott.somestacks.util.ViewRay)"><code>StackBlockEntity.depositTarget(com.github.crittscott.somestacks.util.ViewRay)</code></a> picks in an empty block
- at <code>NEW_BLOCK_ROTATION</code>, supported by the same seam rule <a href="#isSupported(int,int,java.util.function.IntFunction)"><code>isSupported(int, int, java.util.function.IntFunction&lt;net.minecraft.world.item.ItemStack&gt;)</code></a> applies
- to the block growth would add.</div>
+ nothing. The cell is the one <a href="StackBlockEntity.html#depositTarget(com.github.crittscott.somestacks.util.ViewRay)"><code>StackBlockEntity.depositTarget(com.github.crittscott.somestacks.util.ViewRay)</code></a> picks in an empty block,
+ accepted by the <code>canDepositAt(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, int, java.util.function.IntPredicate, int)</code> rule a placed block applies.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>level</code> - the level the block would be placed in</dd>
 <dd><code>pos</code> - the position of the new block</dd>
+<dd><code>rotation</code> - the new block's layout rotation in quarter turns, from its placement state</dd>
 <dd><code>ray</code> - the player's view ray, which picks the cell of the first deposit</dd>
 <dt>Returns:</dt>
 <dd>the block-local shape after the first deposit, or null when no supported cell is
@@ -211,8 +213,7 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntFunction.html" title="class or interface in java.util.function" class="external-link">IntFunction</a>&lt;net.minecraft.world.item.ItemStack&gt;&nbsp;contents)</span></div>
 <div class="block">A cell is supported when the cell beneath it is occupied, which for a bottom layer means the
  top-layer cell in the same visual column of the block below, and for the bottom block of all
- means the world. A block growth would add has <code>NEW_BLOCK_ROTATION</code>, as a player's own
- placement does.</div>
+ means the world. A block growth would add has the layout <code>headroomRotation()</code> gives it.</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="StackRun.html#isSupported(int,int,java.util.function.IntFunction)">isSupported</a></code>&nbsp;in class&nbsp;<code><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="SinglesStackBE.html" title="class in com.github.crittscott.somestacks.block">SinglesStackBE</a>&gt;</code></dd>
@@ -230,9 +231,9 @@ loadScripts(document, 'script');</script>
 <h3>freshCellShape</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">freshCellShape</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block"><span class="description-from-type-label">Description copied from class:&nbsp;<code><a href="StackRun.html#freshCellShape(int)">StackRun</a></code></span></div>
-<div class="block">The collision a new, unrotated block of this type has once it holds one item in cell <code>
- slot</code>, which growth tests against entities. A type whose collision is the full block whatever
- it holds keeps this default.</div>
+<div class="block">The collision the block <a href="StackRun.html#growBlock(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape)"><code>StackRun.growBlock(net.minecraft.server.level.ServerPlayer, net.minecraft.world.phys.shapes.VoxelShape)</code></a> would place above the run has once it holds one
+ item in cell <code>slot</code>, which growth tests against entities. A type whose collision is the
+ full block whatever it holds keeps this default.</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="StackRun.html#freshCellShape(int)">freshCellShape</a></code>&nbsp;in class&nbsp;<code><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="SinglesStackBE.html" title="class in com.github.crittscott.somestacks.block">SinglesStackBE</a>&gt;</code></dd>

@@ -244,7 +244,8 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#stackPlacementNotifiesNeighborsOnlyOnceAccepted(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">stackPlacementNotifiesNeighborsOnlyOnceAccepted</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: put an observer facing the spot above a stone block.</div>
+<div class="block">A placement the Forge place event refuses leaves the world as it was and notifies no
+ neighbor; an allowed one notifies neighbors only after the event accepted it.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storageGrowthAnswersToProtectionInSimulationAndCommit(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageGrowthAnswersToProtectionInSimulationAndCommit</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -478,10 +479,13 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="stackPlacementNotifiesNeighborsOnlyOnceAccepted(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>stackPlacementNotifiesNeighborsOnlyOnceAccepted</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">stackPlacementNotifiesNeighborsOnlyOnceAccepted</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: put an observer facing the spot above a stone block. Where a protection
- mod refuses placement there, select Storage and modifier-click the top of the stone holding
- dirt: no stack appears and the observer does not pulse. Where placement is allowed, the same
- click places the stack.
+<div class="block">A placement the Forge place event refuses leaves the world as it was and notifies no
+ neighbor; an allowed one notifies neighbors only after the event accepted it.
+
+ <p>To reproduce in-game: put an observer facing the spot above a stone block. Where a
+ protection mod refuses placement there, select Storage and modifier-click the top of the
+ stone holding dirt: no stack appears and the observer does not pulse. Where placement is
+ allowed, the same click places the stack.
 
  <p>Internally it places an empty Storage Stack into air through <code>
  WorldEdits.placeChecked</code> under an <code>EntityPlaceEvent</code> listener that cancels it, and

@@ -35,9 +35,17 @@ public final class SynchronizationChecks {
     private SynchronizationChecks() {}
 
     /**
-     * Complete snapshots publish flags and both lists in one operation. To reproduce in-game:
-     * configure disabled types and namespace lists, join, and inspect mode cycling and /ss write
-     * list. Repeat after a policy edit without reconnecting.
+     * Complete snapshots publish flags and both lists in one operation, and a disconnect returns
+     * the client to the defaults.
+     *
+     * <p>To reproduce in-game: on a server, disable the Singles Stack, add {@code minecraft} and
+     * {@code somestacks} to the gen mod list, and add {@code somestacks} to the deny list. Join:
+     * cycling stack modes skips Singles, and {@code /ss write list} dumps {@code minecraft} and
+     * reports {@code somestacks} skipped as disabled. Have an operator run {@code /ss deny mod
+     * remove somestacks} without reconnecting: {@code /ss write list} now dumps both. No in-game
+     * form for the codec's size bound at the maximum list sizes, for the lists and flags changing
+     * together rather than one at a time, or for the reset on disconnect, which the next world's
+     * own snapshot replaces.
      *
      * @param helper the GameTest helper running this test
      */

@@ -164,8 +164,8 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#protocolRefusalTellsMissingModFromVersionMismatch(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">protocolRefusalTellsMissingModFromVersionMismatch</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">To reproduce in-game: on a Fabric server running this build, join from a Fabric client
- without Some Stacks, then from one whose Some Stacks uses another network protocol.</div>
+<div class="block">A Fabric peer missing Some Stacks or speaking another network protocol is turned away with a
+ message naming the problem.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">serverCommandsEnforcePermissionsAndPersistEdits</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -180,8 +180,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tomlServerPolicyPersistsCommandLists(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">tomlServerPolicyPersistsCommandLists</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">To reproduce in-game: use /ss deny item add minecraft:diamond as an operator and inspect the
- active <code>somestacks-server.toml</code>.</div>
+<div class="block">A deny or gen list edit by command is saved to the Fabric TOML policy file at once.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">unreadablePolicyReloadKeepsActivePolicy</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -272,8 +271,10 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <section class="detail" id="tomlServerPolicyPersistsCommandLists(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>tomlServerPolicyPersistsCommandLists</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">tomlServerPolicyPersistsCommandLists</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: use /ss deny item add minecraft:diamond as an operator and inspect the
- active <code>somestacks-server.toml</code>. The denial is already saved there.</div>
+<div class="block">A deny or gen list edit by command is saved to the Fabric TOML policy file at once.
+
+ <p>To reproduce in-game: use /ss deny item add minecraft:diamond as an operator and inspect
+ the active <code>somestacks-server.toml</code>. The denial is already saved there.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
@@ -328,7 +329,11 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <section class="detail" id="protocolRefusalTellsMissingModFromVersionMismatch(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>protocolRefusalTellsMissingModFromVersionMismatch</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">protocolRefusalTellsMissingModFromVersionMismatch</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: on a Fabric server running this build, join from a Fabric client
+<div class="block">A Fabric peer missing Some Stacks or speaking another network protocol is turned away with a
+ message naming the problem. No in-game form for the configuration-phase exchange itself in
+ this fixture.
+
+ <p>To reproduce in-game: on a Fabric server running this build, join from a Fabric client
  without Some Stacks, then from one whose Some Stacks uses another network protocol. The first
  is told the mod is required on both sides; the second is told the server's protocol and to
  update Some Stacks. From a client of this build, join a Fabric server whose Some Stacks uses

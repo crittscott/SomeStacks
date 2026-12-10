@@ -6,8 +6,12 @@ import com.github.crittscott.somestacks.util.SinglesCubeIdx;
 import com.github.crittscott.somestacks.util.StorageCubeIdx;
 
 import net.minecraft.commands.Commands;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -759,13 +763,14 @@ public final class ServerConfig {
     }
 
     /**
-     * Whether items from {@code namespace}, in any case, are barred from stacks.
+     * Whether items from {@code namespace} are barred from stacks.
      *
-     * @param namespace the item namespace to check
+     * @param namespace a registry namespace, which is already in the lowercase form {@link
+     *     #normalizeNamespace} gives the {@code disable_mods} entries
      * @return true when {@code disable_mods} lists the namespace
      */
     public static boolean isModDisabled(String namespace) {
-        return disabledMods.contains(normalizeNamespace(namespace));
+        return disabledMods.contains(namespace);
     }
 
     /**
@@ -776,5 +781,42 @@ public final class ServerConfig {
      */
     public static boolean isItemDisabled(ResourceLocation itemId) {
         return disabledItems.contains(itemId);
+    }
+
+    /**
+     * Whether a player may not deposit the item registered as {@code itemId}: its mod is in {@code
+     * disable_mods} or the item itself is in {@code disable_items}.
+     *
+     * @param itemId the item's registry id
+     * @return true when either deny list bars the item
+     */
+    public static boolean isDenied(ResourceLocation itemId) {
+        return isModDisabled(itemId.getNamespace()) || isItemDisabled(itemId);
+    }
+
+    /**
+     * Refuses a player's deposit of {@code stack} when a deny list bars it, telling the player
+     * which list does. Disabled contents may still be removed.
+     *
+     * @param stack the nonempty stack being deposited
+     * @param player the player shown the refusal message
+     * @return true when the deposit is refused
+     */
+    public static boolean refusesDeposit(ItemStack stack, Player player) {
+        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (isModDisabled(itemId.getNamespace())) {
+            player.displayClientMessage(
+                    Component.translatable(
+                            "somestacks.message.disabled_mod", itemId.getNamespace()),
+                    true);
+            return true;
+        }
+        if (isItemDisabled(itemId)) {
+            player.displayClientMessage(
+                    Component.translatable("somestacks.message.disabled_item", itemId.toString()),
+                    true);
+            return true;
+        }
+        return false;
     }
 }

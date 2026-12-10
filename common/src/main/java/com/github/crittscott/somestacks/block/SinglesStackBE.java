@@ -1,7 +1,6 @@
 package com.github.crittscott.somestacks.block;
 
 import com.github.crittscott.somestacks.CommonRegistry;
-import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.ItemOps;
 import com.github.crittscott.somestacks.util.QuarterTurns;
@@ -13,11 +12,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-
-import java.util.function.IntPredicate;
 
 import javax.annotation.Nullable;
 
@@ -125,13 +121,13 @@ public class SinglesStackBE extends StackBlockEntity {
             endBatchWithoutPublish();
         }
 
-        drawDownColumn(serverLevel, column, actor);
+        SinglesColumn.drawDownColumn(serverLevel, this, column, actor);
         return extracted;
     }
 
     /**
-     * Whether the index names an empty cell supported in its visual column, including across the
-     * rotation-aware seam with the Singles block below.
+     * Whether the index names an empty cell supported in its visual column; see {@link
+     * SinglesColumn#canDepositAt}.
      *
      * @param index the local cell, in {@code [0, SLOTS)}
      * @return whether an item may be deposited at {@code index}
@@ -140,29 +136,12 @@ public class SinglesStackBE extends StackBlockEntity {
     @SuppressWarnings("NullAway")
     @Override
     public boolean canDepositAt(int index) {
-        return super.canDepositAt(index)
-                && SinglesCubeIdx.isSupported(
-                        index,
-                        local -> !items.getStackInSlot(local).isEmpty(),
-                        getRotation(),
-                        supportSeamBeneath(level, getBlockPos()));
-    }
-
-    /**
-     * The live seam supporting the bottom layer at {@code pos}; see {@link SinglesCubeIdx#seamOf}.
-     *
-     * @param level the level holding the column
-     * @param pos the position whose block below is examined
-     * @return the below block's top-layer occupancy by visual column, or {@code null} when no
-     *     Singles Stack is below
-     */
-    @Nullable
-    static IntPredicate supportSeamBeneath(Level level, BlockPos pos) {
-        if (level.getBlockEntity(pos.below()) instanceof SinglesStackBE below) {
-            return SinglesCubeIdx.seamOf(
-                    local -> !below.items.getStackInSlot(local).isEmpty(), below.getRotation());
-        }
-        return null;
+        return SinglesColumn.canDepositAt(
+                level,
+                getBlockPos(),
+                index,
+                local -> !items.getStackInSlot(local).isEmpty(),
+                getRotation());
     }
 
     /**
@@ -177,7 +156,7 @@ public class SinglesStackBE extends StackBlockEntity {
      * may carry, so an item stored before a data pack reload narrowed the rule still moves with its
      * column.
      */
-    private void shiftColumnDown(int column, int fromY) {
+    void shiftColumnDown(int column, int fromY) {
         for (int checkY = fromY + 1; checkY < SinglesCubeIdx.LAYERS; checkY++) {
             int sourceIndex = SinglesCubeIdx.indexFromColumn(column, checkY);
 
@@ -192,103 +171,10 @@ public class SinglesStackBE extends StackBlockEntity {
     }
 
     /**
-     * Draws a column down through the Singles Stacks above, so a vertical run behaves as one stack.
-     * Each shift vacates the top cell of its column, so exactly one item crosses each block
-     * boundary and the receiving cell is always free. The column is matched between blocks through
-     * visual coordinates, because two stacked blocks may carry different rotations and the run the
-     * player sees as continuous is the visual one. The walk ends at the first block that hands
-     * nothing down. The receiving cell is written directly, for the reason {@link #shiftColumnDown}
-     * gives.
-     */
-    private void drawDownColumn(ServerLevel columnLevel, int column, @Nullable ServerPlayer actor) {
-        SinglesStackBE be = this;
-        int col = column;
-
-        while (true) {
-            SinglesStackBE next = null;
-            int nextColumn = -1;
-
-            if (columnLevel.getBlockEntity(be.getBlockPos().above())
-                    instanceof SinglesStackBE above) {
-                int visualColumn = SinglesCubeIdx.visualColumnFromStorage(col, be.getRotation());
-                int aboveColumn =
-                        SinglesCubeIdx.storageColumnFromVisual(visualColumn, above.getRotation());
-
-                int sourceIndex = SinglesCubeIdx.indexFromColumn(aboveColumn, 0);
-
-                if (!above.items.getStackInSlot(sourceIndex).isEmpty()) {
-                    int targetIndex =
-                            SinglesCubeIdx.indexFromColumn(col, SinglesCubeIdx.TOP_LAYER_Y);
-
-                    be.beginBatch();
-                    above.beginBatch();
-                    try {
-                        be.items.setStackInSlot(
-                                targetIndex, above.items.extractItem(sourceIndex, 1));
-                        // Block rotation turns a cell's position but never the item in it, so the
-                        // stored rotation carries an item's facing across a change of frame as is.
-                        be.cubeRotations[targetIndex] = above.cubeRotations[sourceIndex];
-                        above.shiftColumnDown(aboveColumn, 0);
-                    } finally {
-                        above.endBatchWithoutPublish();
-                        be.endBatchWithoutPublish();
-                    }
-
-                    next = above;
-                    nextColumn = aboveColumn;
-                }
-            }
-
-            be.publishColumnEdit(columnLevel, actor);
-
-            if (next == null) {
-                return;
-            }
-
-            be = next;
-            col = nextColumn;
-        }
-    }
-
-    /**
-     * Publishes one block's settled contents. An emptied block removes itself, except while another
-     * Singles Stack sits directly above it: severing a column there would strand the run above with
-     * nothing to fall onto. Removing a block therefore clears any empty blocks it was covering.
-     *
-     * <p>A block protection refuses to remove stays, and publishes as the empty block it now is.
-     */
-    private void publishColumnEdit(ServerLevel columnLevel, @Nullable ServerPlayer actor) {
-        clearEmptyCubeRotations();
-
-        if (isEmpty()
-                && !(columnLevel.getBlockEntity(getBlockPos().above()) instanceof SinglesStackBE)
-                && WorldEdits.removeChecked(actor, columnLevel, getBlockPos())) {
-            removeEmptyBelow(columnLevel, getBlockPos().below(), actor);
-            return;
-        }
-
-        markDataChanged();
-        schedulePublish();
-    }
-
-    /** Stops at the first block that is not an empty Singles Stack, or that protection keeps. */
-    private static void removeEmptyBelow(
-            ServerLevel columnLevel, BlockPos pos, @Nullable ServerPlayer actor) {
-        BlockPos current = pos;
-
-        while (columnLevel.getBlockEntity(current) instanceof SinglesStackBE be && be.isEmpty()) {
-            if (!WorldEdits.removeChecked(actor, columnLevel, current)) {
-                return;
-            }
-            current = current.below();
-        }
-    }
-
-    /**
      * An empty cell carries no orientation, so the next item deposited into it cannot inherit the
      * previous occupant's rotation.
      */
-    private void clearEmptyCubeRotations() {
+    void clearEmptyCubeRotations() {
         for (int i = 0; i < cubeRotations.length; i++) {
             if (items.getStackInSlot(i).isEmpty()) {
                 cubeRotations[i] = 0;

@@ -2,11 +2,9 @@ package com.github.crittscott.somestacks.block;
 
 import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.SomeStacksCommon;
-import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BarCubeIdx;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.ItemOps;
-import com.github.crittscott.somestacks.util.SlotAccess;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -14,18 +12,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.Containers;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.function.IntPredicate;
 
 import javax.annotation.Nullable;
@@ -35,8 +26,9 @@ import javax.annotation.Nullable;
  *
  * <p>A slot index is a position, not a place in a bag, and every bar must rest on the layer beneath
  * it or on the seam with the Bar Stack below. A vertical run of these is a {@link BarColumn}, which
- * is what automation addresses; this class owns one block's slots, its shape, and the player-facing
- * cascade that drops whatever an extracted bar was holding up.
+ * is what automation addresses and what walks the player-facing cascade that drops whatever an
+ * extracted or removed bar was holding up; this class owns one block's slots, its shape, and the
+ * dropping of its own unsupported bars.
  *
  * <p>Automation exposure is loader-specific and lives outside this class; those views adapt this
  * block's whole column through {@link #itemRun()}, and {@link #getItems()} is only this block's
@@ -47,10 +39,10 @@ public class BarStackBE extends StackBlockEntity {
     public static final int SLOTS = BarCubeIdx.CELLS;
 
     /**
-     * Set when a cascade removes this block, so its content-removal hook does not start a second
-     * walk of the column above.
+     * Set when {@link BarColumn#cascadeFrom} removes this block, so its content-removal hook does
+     * not start a second walk of the column above.
      */
-    private boolean removedByCascade = false;
+    boolean removedByCascade = false;
 
     /**
      * Creates the block entity for a Bar Stack block, with {@link #SLOTS} empty positions.
@@ -63,40 +55,6 @@ public class BarStackBE extends StackBlockEntity {
     }
 
     /**
-     * The drops produced by one Bar collapse, kept per block they fell from and packed by exact
-     * identity when they spawn.
-     */
-    static final class DropBatch {
-        private final Map<BlockPos, List<ItemStack>> dropsByPosition = new LinkedHashMap<>();
-
-        /** Adds a copy of {@code stack}, so later edits to its source cannot change the drop. */
-        void add(BlockPos pos, ItemStack stack) {
-            if (!stack.isEmpty()) {
-                dropsByPosition
-                        .computeIfAbsent(pos.immutable(), ignored -> new ArrayList<>())
-                        .add(stack.copy());
-            }
-        }
-
-        void addAll(BlockPos pos, SlotAccess handler) {
-            for (int slot = 0; slot < handler.getSlots(); slot++) {
-                add(pos, handler.getStackInSlot(slot));
-            }
-        }
-
-        /** Spawns the packed drops, scattered from each block as a broken container's are. */
-        void spawn(ServerLevel level) {
-            dropsByPosition.forEach((pos, drops) -> {
-                for (StackKey.Piece piece :
-                        StackKey.consolidate(drops, null, ItemStack::getMaxStackSize)) {
-                    Containers.dropItemStack(
-                            level, pos.getX(), pos.getY(), pos.getZ(), piece.toStack());
-                }
-            });
-        }
-    }
-
-    /**
      * Collects this block and its unsupported column before the departing entity is detached. The
      * collapse is the breaking player's doing when a player broke the block, otherwise
      * automation's.
@@ -104,10 +62,10 @@ public class BarStackBE extends StackBlockEntity {
     @Override
     protected void dropContentsOnRemoval(ServerLevel serverLevel, BlockPos pos) {
         ServerPlayer breaker = takeBreakingPlayer();
-        DropBatch drops = new DropBatch();
+        BarColumn.DropBatch drops = new BarColumn.DropBatch();
         drops.addAll(pos, items);
         if (!removedByCascade) {
-            collapseAbove(serverLevel, pos, drops, breaker);
+            BarColumn.collapseAbove(serverLevel, pos, drops, breaker);
         }
         drops.spawn(serverLevel);
     }
@@ -154,16 +112,16 @@ public class BarStackBE extends StackBlockEntity {
     public ItemStack extractAt(int index, @Nullable ServerPlayer actor) {
         ServerLevel serverLevel = (ServerLevel) level;
         boolean[] topBefore = BarCubeIdx.topLayerOccupancy(items);
-        DropBatch drops = new DropBatch();
+        BarColumn.DropBatch drops = new BarColumn.DropBatch();
 
         ItemStack extracted;
         beginBatch();
         try {
             extracted = items.extractItem(index, 1);
-            cascadeFrom(
+            BarColumn.cascadeFrom(
                     serverLevel,
                     this,
-                    supportSeamBeneath(level, getBlockPos()),
+                    BarColumn.supportSeamBeneath(level, getBlockPos()),
                     topBefore,
                     drops,
                     actor);
@@ -176,7 +134,7 @@ public class BarStackBE extends StackBlockEntity {
     }
 
     /**
-     * Whether this local position is empty and supported by the layer or seam below.
+     * Whether this local position is empty and supported; see {@link BarColumn#canDepositAt}.
      *
      * @param index the local position, in {@code [0, SLOTS)}
      * @return whether a bar may be deposited at {@code index}
@@ -185,105 +143,8 @@ public class BarStackBE extends StackBlockEntity {
     @SuppressWarnings("NullAway")
     @Override
     public boolean canDepositAt(int index) {
-        return super.canDepositAt(index)
-                && BarCubeIdx.isSupported(
-                        index,
-                        local -> !items.getStackInSlot(local).isEmpty(),
-                        supportSeamBeneath(level, getBlockPos()));
-    }
-
-    /**
-     * The live seam supporting the bottom layer at {@code pos}; see {@link BarCubeIdx#seamOf}. A
-     * null seam grounds a bottom-layer bar directly on the world.
-     *
-     * @param level the level holding the column
-     * @param pos the position whose block below is examined
-     * @return the below block's top-layer occupancy, or {@code null} when no Bar Stack is below
-     */
-    @Nullable
-    static IntPredicate supportSeamBeneath(Level level, BlockPos pos) {
-        if (level.getBlockEntity(pos.below()) instanceof BarStackBE below) {
-            return BarCubeIdx.seamOf(local -> !below.items.getStackInSlot(local).isEmpty());
-        }
-        return null;
-    }
-
-    /**
-     * Settles {@code start} against the seam beneath it, then carries the result up the column so a
-     * vertical run of Bar Stacks behaves as one stack. Support crosses the seam per footprint, so a
-     * block above loses only the bars whose support went away rather than collapsing wholesale.
-     * Only the top layer can hold up the block above, so a block whose top layer survives intact
-     * ends the walk. A block emptied along the way removes itself and passes on its now-empty top
-     * layer, which is why an emptied or vanished block needs no case of its own: nothing overlaps
-     * an empty seam. {@code topBefore} is {@code start}'s top layer as it stood before the edit
-     * that prompted the settle, which the edit itself may already have changed.
-     */
-    static void cascadeFrom(
-            ServerLevel columnLevel,
-            BarStackBE start,
-            @Nullable IntPredicate seamBelow,
-            boolean[] topBefore,
-            DropBatch drops,
-            @Nullable ServerPlayer actor) {
-        BarStackBE be = start;
-        IntPredicate seam = seamBelow;
-        boolean[] before = topBefore;
-
-        while (true) {
-            be.beginBatch();
-            try {
-                be.dropUnsupported(seam, drops);
-            } finally {
-                be.endBatch();
-            }
-
-            boolean[] after = BarCubeIdx.topLayerOccupancy(be.items);
-            BlockPos abovePos = be.getBlockPos().above();
-
-            // A refused removal leaves an empty block standing, and the walk carries on regardless:
-            // an empty seam holds nothing up either way, so the bars above still come down. Only
-            // the block's going is protection's to decide.
-            //
-            // The removal hook must know this walk owns the cascade. A veto leaves the block
-            // attached, so clear the flag when removal is refused.
-            if (be.isEmpty()) {
-                be.removedByCascade = true;
-                boolean removed = WorldEdits.removeChecked(actor, columnLevel, be.getBlockPos());
-                if (!removed) {
-                    be.removedByCascade = false;
-                }
-            }
-
-            if (Arrays.equals(before, after)) {
-                return;
-            }
-
-            if (!(columnLevel.getBlockEntity(abovePos) instanceof BarStackBE above)) {
-                return;
-            }
-
-            be = above;
-            seam = position -> after[position];
-            before = BarCubeIdx.topLayerOccupancy(above.items);
-        }
-    }
-
-    /**
-     * Propagates an empty support seam above a removed Bar block on the server. Unsupported bars
-     * enter the supplied drop batch, and emptied blocks are removed on behalf of {@code actor}, the
-     * player who broke the block, or through automation authority when null.
-     */
-    private static void collapseAbove(
-            ServerLevel level, BlockPos removed, DropBatch drops, @Nullable ServerPlayer actor) {
-        if (level.getBlockEntity(removed.above()) instanceof BarStackBE above) {
-            cascadeFrom(
-                    level,
-                    above,
-                    position -> false,
-                    BarCubeIdx.topLayerOccupancy(above.items),
-                    drops,
-                    actor);
-        }
+        return BarColumn.canDepositAt(
+                level, getBlockPos(), index, local -> !items.getStackInSlot(local).isEmpty());
     }
 
     /**
@@ -292,7 +153,7 @@ public class BarStackBE extends StackBlockEntity {
      * the time a layer is reached, the layer it rests on is final, whether that is the layer below
      * it here or the seam. Callers batch; this does not publish.
      */
-    private void dropUnsupported(@Nullable IntPredicate seamBelow, DropBatch drops) {
+    void dropUnsupported(@Nullable IntPredicate seamBelow, BarColumn.DropBatch drops) {
         boolean[] occupancy = BarCubeIdx.occupancyOf(items);
 
         for (int i = 0; i < SLOTS; i++) {

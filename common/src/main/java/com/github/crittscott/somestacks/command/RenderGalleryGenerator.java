@@ -402,9 +402,7 @@ public final class RenderGalleryGenerator {
 
             while (budget > 0 && floorX <= floorMaxX) {
                 BlockPos pos = new BlockPos(floorX, floorY, floorZ);
-                if (!level.isOutsideBuildHeight(pos)) {
-                    level.setBlock(pos, floor, Block.UPDATE_ALL);
-                }
+                level.setBlock(pos, floor, Block.UPDATE_ALL);
                 budget--;
 
                 if (++floorZ > floorMaxZ) {
@@ -429,10 +427,11 @@ public final class RenderGalleryGenerator {
         }
     }
 
-    // placeStack has just set the Storage Stack block at pos, which created its block entity.
+    // setBlock has just placed the Storage Stack block at pos, which created its block entity.
     @SuppressWarnings("NullAway")
     private static boolean fillStorageStack(Level level, BlockPos pos, List<Item> batch) {
-        if (!placeStack(level, pos, CommonRegistry.storageStackBlock())) {
+        if (!level.setBlock(
+                pos, CommonRegistry.storageStackBlock().defaultBlockState(), Block.UPDATE_ALL)) {
             return false;
         }
         StorageStackBE sbe = (StorageStackBE) level.getBlockEntity(pos);
@@ -448,10 +447,11 @@ public final class RenderGalleryGenerator {
      * one layer's worth, so the bars land in the bottom layer, which the world beneath the block
      * grounds outright.
      */
-    // placeStack has just set the Bar Stack block at pos, which created its block entity.
+    // setBlock has just placed the Bar Stack block at pos, which created its block entity.
     @SuppressWarnings("NullAway")
     private static boolean fillBarStack(Level level, BlockPos pos, List<Item> batch) {
-        if (!placeStack(level, pos, CommonRegistry.barStackBlock())) {
+        if (!level.setBlock(
+                pos, CommonRegistry.barStackBlock().defaultBlockState(), Block.UPDATE_ALL)) {
             return false;
         }
         BarStackBE bbe = (BarStackBE) level.getBlockEntity(pos);
@@ -459,19 +459,6 @@ public final class RenderGalleryGenerator {
         for (int i = 0; i < batch.size(); i++) {
             bbe.depositAt(i, new ItemStack(batch.get(i), 1));
         }
-        return true;
-    }
-
-    /** Places a stack block at {@code pos}. */
-    private static boolean placeStack(Level level, BlockPos pos, Block block) {
-        if (level.isOutsideBuildHeight(pos)) {
-            return false;
-        }
-
-        if (!level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_ALL)) {
-            return false;
-        }
-
         return true;
     }
 }

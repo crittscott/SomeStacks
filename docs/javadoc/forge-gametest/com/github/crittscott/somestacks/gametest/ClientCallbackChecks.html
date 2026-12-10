@@ -135,8 +135,9 @@ loadScripts(document, 'script');</script>
  <a href="ClientCallbackChecks.ClientUpdate.html" title="interface in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.ClientUpdate</a>&nbsp;update,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.world.phys.BlockHitResult&gt;&nbsp;loaderChecks)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: launch the loader's runClientGameTests client, join a world, aim at any
- stack, release Shift and the Stack Modifier, and run /ssclienttest.</div>
+<div class="block">The loader's real client use callbacks claim a stack click in the same way for both hands,
+ and the client-only render caches, profile layers, commands, and update ingress behave on a
+ live client.</div>
 </div>
 </div>
 </div>
@@ -162,8 +163,12 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html" title="class or interface in java.util.function" class="external-link">BiFunction</a>&lt;net.minecraft.world.InteractionHand,<wbr>net.minecraft.world.phys.BlockHitResult,<wbr><a href="ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a>&gt;&nbsp;callback,
  <a href="ClientCallbackChecks.ClientUpdate.html" title="interface in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.ClientUpdate</a>&nbsp;update,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.world.phys.BlockHitResult&gt;&nbsp;loaderChecks)</span></div>
-<div class="block">To reproduce in-game: launch the loader's runClientGameTests client, join a world, aim at any
- stack, release Shift and the Stack Modifier, and run /ssclienttest. It invokes the actual
+<div class="block">The loader's real client use callbacks claim a stack click in the same way for both hands,
+ and the client-only render caches, profile layers, commands, and update ingress behave on a
+ live client. No in-game form for the malformed update data, which no player action can send.
+
+ <p>To reproduce in-game: launch the loader's runClientGameTests client, join a world, aim at
+ any stack, release Shift and the Stack Modifier, and run /ssclienttest. It invokes the actual
  loader callback for main/off hand and checks consumption, plus block/item suppression where
  the loader's callback reports it separately. It does not send a vanilla use packet or extract
  contents. A translated success/failure message reports the assertions; server GameTests

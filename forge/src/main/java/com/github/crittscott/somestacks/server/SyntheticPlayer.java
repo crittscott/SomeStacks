@@ -16,7 +16,10 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
 import javax.annotation.Nullable;
 
-/** A server-only player whose native event callbacks can safely send correction packets. */
+/**
+ * A server-only player whose native event callbacks can safely send correction packets; Forge ships
+ * no fake player of its own.
+ */
 public final class SyntheticPlayer extends ServerPlayer {
     /**
      * Creates a player in {@code level} whose connection discards every outgoing packet.
