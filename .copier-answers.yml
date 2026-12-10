@@ -1,5 +1,5 @@
 # Written by Copier from modkit; edit with `copier update`, not by hand.
-_commit: v27
+_commit: v31
 _src_path: D:\Dropbox\Vault\code\minecraft\intellijprojects\modkit
 enabled_platforms: fabric,forge,neoforge
 java_package: com.github.crittscott.somestacks
