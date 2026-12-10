@@ -59,16 +59,53 @@ ext.configureGameTests = { Project loaderProject ->
     }
 }
 
-// Loader metadata version ranges, derived from the exact versions in gradle/platform.properties.
+// Declared minimums: the oldest loader and API versions the loaders' metadata accepts. Each defaults
+// to the version the mod builds against (gradle/platform.properties); the mod's gradle.properties may
+// set a lower one. A minimum may not exceed the build version or leave its release line.
+def numericParts = { String version -> version.tokenize('+')[0].tokenize('-')[0].tokenize('.').collect { it as int } }
+def compareVersions = { String a, String b ->
+    def left = numericParts(a)
+    def right = numericParts(b)
+    for (int i = 0; i < Math.max(left.size(), right.size()); i++) {
+        int diff = (i < left.size() ? left[i] : 0) <=> (i < right.size() ? right[i] : 0)
+        if (diff != 0) return diff
+    }
+    0
+}
+def declaredMinimum = { String key, String buildVersion ->
+    String minimum = project.findProperty(key)?.toString()?.trim() ?: buildVersion
+    if (!(minimum ==~ /\d+(\.\d+)*([-+].*)?/)) {
+        throw new GradleException("${key} = ${minimum} is not a version number.")
+    }
+    if (compareVersions(minimum, buildVersion) > 0) {
+        throw new GradleException("${key} = ${minimum} is newer than the build version ${buildVersion}.")
+    }
+    minimum
+}
+ext.fabric_loader_minimum = declaredMinimum('fabric_loader_minimum', fabric_loader_version)
+if (project.hasProperty('fabric_api_version')) {
+    ext.fabric_api_minimum = declaredMinimum('fabric_api_minimum', fabric_api_version)
+}
+ext.forge_minimum = declaredMinimum('forge_minimum', forge_version)
+
+// Loader metadata version ranges, from the declared minimums up to the end of the build version's
+// release line.
 ext.minecraft_version_range = "[${minecraft_version}]"
 def forgeMajor = forge_version.tokenize('.')[0] as int
-ext.forge_version_range = "[${forge_version},${forgeMajor + 1})"
+if (numericParts(forge_minimum)[0] != forgeMajor) {
+    throw new GradleException("forge_minimum = ${forge_minimum} is not in the build version's release line ${forgeMajor}.")
+}
+ext.forge_version_range = "[${forge_minimum},${forgeMajor + 1})"
 ext.forge_loader_version_range = "[${forgeMajor},${forgeMajor + 1})"
 if (project.hasProperty('neoforge_version')) {
+    ext.neoforge_minimum = declaredMinimum('neoforge_minimum', neoforge_version)
     // The release line is the version without its build number; the range ends at the next line.
     def line = neoforge_version.tokenize('-')[0].tokenize('.').init()
+    if (numericParts(neoforge_minimum).init() != line.collect { it as int }) {
+        throw new GradleException("neoforge_minimum = ${neoforge_minimum} is not in the build version's release line ${line.join('.')}.")
+    }
     def nextLine = (line.init() + ((line.last() as int) + 1)).join('.')
-    ext.neoforge_version_range = "[${neoforge_version},${nextLine})"
+    ext.neoforge_version_range = "[${neoforge_minimum},${nextLine})"
 }
 
 // The pack formats this Minecraft version's pack.mcmeta files declare; newer versions need more of them.
