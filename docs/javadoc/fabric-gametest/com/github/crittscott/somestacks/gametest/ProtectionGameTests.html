@@ -67,7 +67,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#adventureExtractionKeepsEmptyBlock(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">adventureExtractionKeepsEmptyBlock(GameTestHelper)</a></li>
 <li><a href="#placementReplacesClickedVegetation(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">placementReplacesClickedVegetation(GameTestHelper)</a></li>
 <li><a href="#automationUsesSharedIdentity(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">automationUsesSharedIdentity(GameTestHelper)</a></li>
-<li><a href="#automationUsesFabricFakePlayer(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">automationUsesFabricFakePlayer(GameTestHelper)</a></li>
+<li><a href="#automationActorUsesVersionSpecificPlayer(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">automationActorUsesVersionSpecificPlayer(GameTestHelper)</a></li>
 <li><a href="#playerExtractionUsesPlayerForCleanup(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">playerExtractionUsesPlayerForCleanup(GameTestHelper)</a></li>
 <li><a href="#playerStorageSettlementUsesPlayerForCleanup(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">playerStorageSettlementUsesPlayerForCleanup(GameTestHelper)</a></li>
 <li><a href="#settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(GameTestHelper)</a></li>
@@ -78,11 +78,12 @@ loadScripts(document, 'script');</script>
 <li><a href="#placementIntoWaterKeepsTheWater(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">placementIntoWaterKeepsTheWater(GameTestHelper)</a></li>
 <li><a href="#adjacentDepositsFillGroundedCells(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">adjacentDepositsFillGroundedCells(GameTestHelper)</a></li>
 <li><a href="#adjacentDepositsHonorProtectionQueries(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">adjacentDepositsHonorProtectionQueries(GameTestHelper)</a></li>
-<li><a href="#placementAndAdjacentDepositsUseVanillaAuthority(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">placementAndAdjacentDepositsUseVanillaAuthority(GameTestHelper)</a></li>
 <li><a href="#playerPlacementConsultsDestination(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">playerPlacementConsultsDestination(GameTestHelper)</a></li>
 <li><a href="#playerBarExtractionUsesPlayerForCleanup(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">playerBarExtractionUsesPlayerForCleanup(GameTestHelper)</a></li>
 <li><a href="#mixedStorageSettlementUsesAutomationForCleanup(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">mixedStorageSettlementUsesAutomationForCleanup(GameTestHelper)</a></li>
 <li><a href="#breakingAStackChargesItsCleanupToTheBreaker(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">breakingAStackChargesItsCleanupToTheBreaker(GameTestHelper)</a></li>
+<li><a href="#placementAndAdjacentDepositsWorkWithoutClaims(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">placementAndAdjacentDepositsWorkWithoutClaims(GameTestHelper)</a></li>
+<li><a href="#playerPlacementAndGrowthAnswerToLoaderVeto(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">playerPlacementAndGrowthAnswerToLoaderVeto(GameTestHelper)</a></li>
 <li><a href="#storageGrowthAnswersToProtectionInSimulationAndCommit(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">storageGrowthAnswersToProtectionInSimulationAndCommit(GameTestHelper)</a></li>
 <li><a href="#singlesGrowthAnswersToProtectionInSimulationAndCommit(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">singlesGrowthAnswersToProtectionInSimulationAndCommit(GameTestHelper)</a></li>
 <li><a href="#barGrowthAnswersToProtectionInSimulationAndCommit(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">barGrowthAnswersToProtectionInSimulationAndCommit(GameTestHelper)</a></li>
@@ -112,7 +113,10 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ProtectionGameTests</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">The rules that keep a gesture from writing where it should not: build height, entity obstruction,
-destination consultation, actor-preserving cleanup, and growth checks in simulation and commit.</div>
+destination consultation, actor-preserving cleanup, and growth checks in simulation and commit.
+
+<p>This holder registers the test's Common Protection API provider, which refuses placement or
+interaction at the positions a test arms and allows everything else.</div>
 </div>
 </section>
 <section class="summary">
@@ -182,10 +186,11 @@ this class's loader listeners answer.</div>
 <div class="block">See <a href="ProtectionChecks.html#adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ProtectionChecks.adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(GameTestHelper, Function)</code></a>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#automationUsesFabricFakePlayer(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">automationUsesFabricFakePlayer</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#automationActorUsesVersionSpecificPlayer(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">automationActorUsesVersionSpecificPlayer</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">No in-game reproduction applies: this verifies that Fabric backs the shared SomeStacks
-automation identity with its FakePlayer implementation.</div>
+<div class="block">No in-game form: this guards that Fabric backs the shared SomeStacks automation identity with
+Fabric API's fake player, which protection mods recognize as a machine and whose connection
+discards the packets vanilla code sends it.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#automationUsesSharedIdentity(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">automationUsesSharedIdentity</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -244,10 +249,9 @@ full Bar column, insert through item automation; nothing is accepted and no bloc
 <div class="block">See <a href="ProtectionChecks.html#mixedStorageSettlementUsesAutomationForCleanup(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,java.util.function.Function,com.github.crittscott.somestacks.gametest.ProtectionChecks.RemovalObserver)"><code>ProtectionChecks.mixedStorageSettlementUsesAutomationForCleanup(GameTestHelper, Function, Function, ProtectionChecks.RemovalObserver)</code></a>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#placementAndAdjacentDepositsUseVanillaAuthority(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">placementAndAdjacentDepositsUseVanillaAuthority</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#placementAndAdjacentDepositsWorkWithoutClaims(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">placementAndAdjacentDepositsWorkWithoutClaims</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">To reproduce in-game: place a stack against an ordinary block, then modifier-click through
-empty grounded cells at their support.</div>
+<div class="block">Placement and neighboring deposits are allowed when no protection provider objects.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#placementIntoWaterKeepsTheWater(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">placementIntoWaterKeepsTheWater</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -270,57 +274,62 @@ empty grounded cells at their support.</div>
 <div class="block">See <a href="ProtectionChecks.html#playerExtractionUsesPlayerForCleanup(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,com.github.crittscott.somestacks.gametest.ProtectionChecks.RemovalObserver)"><code>ProtectionChecks.playerExtractionUsesPlayerForCleanup(GameTestHelper, Function, ProtectionChecks.RemovalObserver)</code></a>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#playerPlacementConsultsDestination(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">playerPlacementConsultsDestination</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#playerPlacementAndGrowthAnswerToLoaderVeto(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">playerPlacementAndGrowthAnswerToLoaderVeto</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">See <a href="ProtectionChecks.html#playerPlacementAndGrowthAnswerToLoaderVeto(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,com.github.crittscott.somestacks.gametest.ProtectionChecks.PlacementVeto)"><code>ProtectionChecks.playerPlacementAndGrowthAnswerToLoaderVeto(GameTestHelper, Function, ProtectionChecks.PlacementVeto)</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#playerPlacementConsultsDestination(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">playerPlacementConsultsDestination</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Player placement checks the destination independently of the clicked block.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#playerStorageSettlementUsesPlayerForCleanup(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">playerStorageSettlementUsesPlayerForCleanup</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#playerStorageSettlementUsesPlayerForCleanup(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">playerStorageSettlementUsesPlayerForCleanup</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="ProtectionChecks.html#playerStorageSettlementUsesPlayerForCleanup(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,com.github.crittscott.somestacks.gametest.ProtectionChecks.RemovalObserver)"><code>ProtectionChecks.playerStorageSettlementUsesPlayerForCleanup(GameTestHelper, Function, ProtectionChecks.RemovalObserver)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#refusedRemovalStillLetsTheBarsAboveComeDown(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">refusedRemovalStillLetsTheBarsAboveComeDown</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#refusedRemovalStillLetsTheBarsAboveComeDown(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">refusedRemovalStillLetsTheBarsAboveComeDown</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="ProtectionChecks.html#refusedRemovalStillLetsTheBarsAboveComeDown(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,com.github.crittscott.somestacks.gametest.ProtectionChecks.RemovalObserver)"><code>ProtectionChecks.refusedRemovalStillLetsTheBarsAboveComeDown(GameTestHelper, Function, ProtectionChecks.RemovalObserver)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="ProtectionChecks.html#settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(net.minecraft.gametest.framework.GameTestHelper,com.github.crittscott.somestacks.gametest.ProtectionChecks.RemovalObserver)"><code>ProtectionChecks.settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(GameTestHelper, ProtectionChecks.RemovalObserver)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#singlesGrowthAnswersToProtectionInSimulationAndCommit(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">singlesGrowthAnswersToProtectionInSimulationAndCommit</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#singlesGrowthAnswersToProtectionInSimulationAndCommit(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">singlesGrowthAnswersToProtectionInSimulationAndCommit</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="ProtectionChecks.html#singlesGrowthAnswersToProtectionInSimulationAndCommit(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ProtectionChecks.singlesGrowthAnswersToProtectionInSimulationAndCommit(GameTestHelper, Function)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#singlesGrowthAnswersToProtectionQueries(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">singlesGrowthAnswersToProtectionQueries</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#singlesGrowthAnswersToProtectionQueries(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">singlesGrowthAnswersToProtectionQueries</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">To reproduce in-game: with a protection mod that denies placement to [SomeStacks] above a
 full Singles column, insert through item automation; nothing is accepted and no block is
 created.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="ProtectionChecks.html#singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ProtectionChecks.singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit(GameTestHelper, Function)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#storageGrowthAnswersToProtectionInSimulationAndCommit(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageGrowthAnswersToProtectionInSimulationAndCommit</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#storageGrowthAnswersToProtectionInSimulationAndCommit(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageGrowthAnswersToProtectionInSimulationAndCommit</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="ProtectionChecks.html#storageGrowthAnswersToProtectionInSimulationAndCommit(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ProtectionChecks.storageGrowthAnswersToProtectionInSimulationAndCommit(GameTestHelper, Function)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#storageGrowthAnswersToProtectionQueries(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageGrowthAnswersToProtectionQueries</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#storageGrowthAnswersToProtectionQueries(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageGrowthAnswersToProtectionQueries</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">To reproduce in-game: with a protection mod that denies placement to [SomeStacks] above a
 full Storage pile, insert through item automation; nothing is accepted and no block is
 created.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#storageGrowthRejectsAnObstructingEntityInSimulationAndCommit(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageGrowthRejectsAnObstructingEntityInSimulationAndCommit</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#storageGrowthRejectsAnObstructingEntityInSimulationAndCommit(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageGrowthRejectsAnObstructingEntityInSimulationAndCommit</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="ProtectionChecks.html#storageGrowthRejectsAnObstructingEntityInSimulationAndCommit(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ProtectionChecks.storageGrowthRejectsAnObstructingEntityInSimulationAndCommit(GameTestHelper, Function)</code></a>.</div>
 </div>
 </div>
@@ -418,14 +427,15 @@ created.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="automationUsesFabricFakePlayer(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>automationUsesFabricFakePlayer</h3>
+<section class="detail" id="automationActorUsesVersionSpecificPlayer(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>automationActorUsesVersionSpecificPlayer</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@GameTest(structure="somestacks:somestacks_empty",
           maxTicks=100)
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">automationUsesFabricFakePlayer</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">No in-game reproduction applies: this verifies that Fabric backs the shared SomeStacks
-automation identity with its FakePlayer implementation.</div>
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">automationActorUsesVersionSpecificPlayer</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">No in-game form: this guards that Fabric backs the shared SomeStacks automation identity with
+Fabric API's fake player, which protection mods recognize as a machine and whose connection
+discards the packets vanilla code sends it.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -586,23 +596,6 @@ cell. No item moves.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="placementAndAdjacentDepositsUseVanillaAuthority(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>placementAndAdjacentDepositsUseVanillaAuthority</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@GameTest(structure="somestacks:somestacks_empty",
-          maxTicks=100)
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">placementAndAdjacentDepositsUseVanillaAuthority</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: place a stack against an ordinary block, then modifier-click through
-empty grounded cells at their support. Placement uses destination queries and vanilla checks,
-and neighboring deposits work when destination protection queries permit them.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
 <section class="detail" id="playerPlacementConsultsDestination(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>playerPlacementConsultsDestination</h3>
 <div class="horizontal-scroll">
@@ -660,6 +653,40 @@ A modified Storage placement preserves both the destination and the held item.</
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="placementAndAdjacentDepositsWorkWithoutClaims(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>placementAndAdjacentDepositsWorkWithoutClaims</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations">@GameTest(structure="somestacks:somestacks_empty",
+          maxTicks=100)
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">placementAndAdjacentDepositsWorkWithoutClaims</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">Placement and neighboring deposits are allowed when no protection provider objects.
+
+<p>To reproduce in-game outside any claim: place a stack against an ordinary block, then
+modifier-click through empty grounded cells at their support. Both placement and neighboring
+deposits work when no protection provider objects.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="playerPlacementAndGrowthAnswerToLoaderVeto(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>playerPlacementAndGrowthAnswerToLoaderVeto</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations">@GameTest(structure="somestacks:somestacks_empty",
+          maxTicks=100)
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">playerPlacementAndGrowthAnswerToLoaderVeto</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">See <a href="ProtectionChecks.html#playerPlacementAndGrowthAnswerToLoaderVeto(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,com.github.crittscott.somestacks.gametest.ProtectionChecks.PlacementVeto)"><code>ProtectionChecks.playerPlacementAndGrowthAnswerToLoaderVeto(GameTestHelper, Function, ProtectionChecks.PlacementVeto)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
 </dl>
 </div>
 </section>

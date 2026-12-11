@@ -137,7 +137,7 @@ decode is set aside by the inventory loader rather than discarded.</div>
  net.minecraft.core.BlockPos&nbsp;pos,
  <a href="StackDataMigration.LoadResult.html" title="class in com.github.crittscott.somestacks.block">StackDataMigration.LoadResult</a>&nbsp;result)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Logs a warning for items a load set aside.</div>
+<div class="block">Warns about saved items a block's load set aside or could not upgrade.</div>
 </div>
 </div>
 </div>
@@ -163,13 +163,15 @@ decode is set aside by the inventory loader rather than discarded.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">reportSavedItems</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  <a href="StackDataMigration.LoadResult.html" title="class in com.github.crittscott.somestacks.block">StackDataMigration.LoadResult</a>&nbsp;result)</span></div>
-<div class="block">Logs a warning for items a load set aside. Newly set-aside entries are always logged; a
-location whose only problem is set-aside entries that still fail is logged once per session.</div>
+<div class="block">Warns about saved items a block's load set aside or could not upgrade. Newly set-aside
+entries are always reported; failed retries and upgrade failures alone are reported once per
+location until the session's report record is cleared. The first upgrade failure's exception
+is logged with the report.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>level</code> - the level holding the block entity</dd>
-<dd><code>pos</code> - the block entity's position</dd>
-<dd><code>result</code> - the counts from the block entity's load</dd>
+<dd><code>level</code> - the level holding the block</dd>
+<dd><code>pos</code> - the block's position</dd>
+<dd><code>result</code> - the counts from the block's load; nothing is logged when all three are zero</dd>
 </dl>
 </div>
 </section>

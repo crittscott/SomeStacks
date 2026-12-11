@@ -41,7 +41,7 @@ public final class FabricServerConfig implements ServerConfig.Backend {
     @Override
     public Optional<ServerConfig.Settings> loadFor(MinecraftServer server) {
         Path override = ServerConfigMigration.prepareWorld(server);
-        Path global = configDirectory.resolve(SomeStacksCommon.MODID + "-server.toml");
+        Path global = configDirectory.resolve(ServerConfig.FILE_NAME);
         new TomlPolicyFile(global).createIfMissing(ServerConfig.defaults());
         file = Files.exists(override) ? override : global;
         SomeStacksCommon.LOGGER.info("Reading server policy from {}", file.toAbsolutePath());

@@ -58,6 +58,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#field-detail" tabindex="0">Field Details</a>
 <ol class="toc-list">
+<li><a href="#FILE_NAME" tabindex="0">FILE_NAME</a></li>
 <li><a href="#DEFAULT_MAX_PILE_HEIGHT" tabindex="0">DEFAULT_MAX_PILE_HEIGHT</a></li>
 <li><a href="#MIN_PILE_HEIGHT" tabindex="0">MIN_PILE_HEIGHT</a></li>
 <li><a href="#MAX_PILE_HEIGHT_LIMIT" tabindex="0">MAX_PILE_HEIGHT_LIMIT</a></li>
@@ -89,6 +90,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#removeListEntry(com.github.crittscott.somestacks.ServerConfig.Setting,java.lang.String)" tabindex="0">removeListEntry(ServerConfig.Setting, String)</a></li>
 <li><a href="#isModDisabled(java.lang.String)" tabindex="0">isModDisabled(String)</a></li>
 <li><a href="#isItemDisabled(net.minecraft.resources.Identifier)" tabindex="0">isItemDisabled(Identifier)</a></li>
+<li><a href="#isDenied(net.minecraft.resources.Identifier)" tabindex="0">isDenied(Identifier)</a></li>
+<li><a href="#refusesDeposit(net.minecraft.world.item.ItemStack,net.minecraft.world.entity.player.Player)" tabindex="0">refusesDeposit(ItemStack, Player)</a></li>
 </ol>
 </li>
 </ol>
@@ -128,19 +131,24 @@ declaration.</div>
 <div class="block">Persistence and lifecycle supplied by the selected loader.</div>
 </div>
 <div class="col-first odd-row-color"><code>static enum&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="ServerConfig.Section.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">ServerConfig.Section</a></code></div>
+<div class="col-second odd-row-color"><code><a href="ServerConfig.ListEdit.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListEdit</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">A table of the server policy file; its declaration order is the order in the file.</div>
+<div class="block">What a command edit of one of the server's text lists did.</div>
 </div>
 <div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="ServerConfig.Setting.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a></code></div>
+<div class="col-second even-row-color"><code><a href="ServerConfig.Section.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">ServerConfig.Section</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">A table of the server policy file; its declaration order is the order in the file.</div>
+</div>
+<div class="col-first odd-row-color"><code>static enum&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="ServerConfig.Setting.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">One field of the server policy file: its table, key, kind, bounds, explanation, and the
 <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks"><code>ServerConfig.Settings</code></a> component it holds.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final record&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="ServerConfig.Settings.html" class="type-name-link" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="ServerConfig.Settings.html" class="type-name-link" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Immutable policy values.</div>
 </div>
 </div>
@@ -175,39 +183,44 @@ declaration.</div>
 <div class="col-last odd-row-color">
 <div class="block">Default <code>piles.max_pile_height</code>, in blocks.</div>
 </div>
-<div class="col-first even-row-color"><code>static final int</code></div>
-<div class="col-second even-row-color"><code><a href="#MAX_GALLERY_PERMISSION_LEVEL" class="member-name-link">MAX_GALLERY_PERMISSION_LEVEL</a></code></div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#FILE_NAME" class="member-name-link">FILE_NAME</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">The server policy's TOML file name, in the instance config and world directories.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final int</code></div>
+<div class="col-second odd-row-color"><code><a href="#MAX_GALLERY_PERMISSION_LEVEL" class="member-name-link">MAX_GALLERY_PERMISSION_LEVEL</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Vanilla's top operator level.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final int</code></div>
-<div class="col-second odd-row-color"><code><a href="#MAX_NAMESPACE_ENTRIES" class="member-name-link">MAX_NAMESPACE_ENTRIES</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static final int</code></div>
+<div class="col-second even-row-color"><code><a href="#MAX_NAMESPACE_ENTRIES" class="member-name-link">MAX_NAMESPACE_ENTRIES</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Most distinct entries a namespace list may hold.</div>
 </div>
-<div class="col-first even-row-color"><code>static final int</code></div>
-<div class="col-second even-row-color"><code><a href="#MAX_NAMESPACE_LENGTH" class="member-name-link">MAX_NAMESPACE_LENGTH</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static final int</code></div>
+<div class="col-second odd-row-color"><code><a href="#MAX_NAMESPACE_LENGTH" class="member-name-link">MAX_NAMESPACE_LENGTH</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Longest namespace, in characters, accepted in a namespace list.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final int</code></div>
-<div class="col-second odd-row-color"><code><a href="#MAX_PILE_HEIGHT_LIMIT" class="member-name-link">MAX_PILE_HEIGHT_LIMIT</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static final int</code></div>
+<div class="col-second even-row-color"><code><a href="#MAX_PILE_HEIGHT_LIMIT" class="member-name-link">MAX_PILE_HEIGHT_LIMIT</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Largest accepted <code>piles.max_pile_height</code>, in blocks.</div>
 </div>
-<div class="col-first even-row-color"><code>static final int</code></div>
-<div class="col-second even-row-color"><code><a href="#MIN_GALLERY_PERMISSION_LEVEL" class="member-name-link">MIN_GALLERY_PERMISSION_LEVEL</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static final int</code></div>
+<div class="col-second odd-row-color"><code><a href="#MIN_GALLERY_PERMISSION_LEVEL" class="member-name-link">MIN_GALLERY_PERMISSION_LEVEL</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Smallest gallery permission level: the index of vanilla's everyone level.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final int</code></div>
-<div class="col-second odd-row-color"><code><a href="#MIN_GALLERY_PLACEMENTS_PER_TICK" class="member-name-link">MIN_GALLERY_PLACEMENTS_PER_TICK</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static final int</code></div>
+<div class="col-second even-row-color"><code><a href="#MIN_GALLERY_PLACEMENTS_PER_TICK" class="member-name-link">MIN_GALLERY_PLACEMENTS_PER_TICK</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Smallest accepted <code>render_gallery.placements_per_tick</code>.</div>
 </div>
-<div class="col-first even-row-color"><code>static final int</code></div>
-<div class="col-second even-row-color"><code><a href="#MIN_PILE_HEIGHT" class="member-name-link">MIN_PILE_HEIGHT</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static final int</code></div>
+<div class="col-second odd-row-color"><code><a href="#MIN_PILE_HEIGHT" class="member-name-link">MIN_PILE_HEIGHT</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Smallest accepted <code>piles.max_pile_height</code>, in blocks.</div>
 </div>
 </div>
@@ -224,7 +237,7 @@ declaration.</div>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ServerConfig.ListEdit.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListEdit</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#addListEntry(com.github.crittscott.somestacks.ServerConfig.Setting,java.lang.String)" class="member-name-link">addListEntry</a><wbr>(<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&nbsp;list,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -258,42 +271,55 @@ rejected.</div>
 starts.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isItemDisabled(net.minecraft.resources.Identifier)" class="member-name-link">isItemDisabled</a><wbr>(net.minecraft.resources.Identifier&nbsp;itemId)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isDenied(net.minecraft.resources.Identifier)" class="member-name-link">isDenied</a><wbr>(net.minecraft.resources.Identifier&nbsp;itemId)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Whether the item registered as <code>itemId</code> is barred from stacks.</div>
+<div class="block">Whether a player may not deposit the item registered as <code>itemId</code>: its mod is in <code>
+disable_mods</code> or the item itself is in <code>disable_items</code>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isModDisabled(java.lang.String)" class="member-name-link">isModDisabled</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isItemDisabled(net.minecraft.resources.Identifier)" class="member-name-link">isItemDisabled</a><wbr>(net.minecraft.resources.Identifier&nbsp;itemId)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Whether items from <code>namespace</code>, in any case, are barred from stacks.</div>
+<div class="block">Whether the item registered as <code>itemId</code> is barred from stacks.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isValidNamespace(java.lang.String)" class="member-name-link">isValidNamespace</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isModDisabled(java.lang.String)" class="member-name-link">isModDisabled</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Whether items from <code>namespace</code> are barred from stacks.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isValidNamespace(java.lang.String)" class="member-name-link">isValidNamespace</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Validates namespace syntax using the platform's public identifier parser.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#loadFor(net.minecraft.server.MinecraftServer)" class="member-name-link">loadFor</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#loadFor(net.minecraft.server.MinecraftServer)" class="member-name-link">loadFor</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Loads and applies this world's policy using the installed backend before world activity.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#normalizeNamespace(java.lang.String)" class="member-name-link">normalizeNamespace</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#normalizeNamespace(java.lang.String)" class="member-name-link">normalizeNamespace</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Canonical spelling for configured item namespaces.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.resources.Identifier</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#parseItemEntry(java.lang.String)" class="member-name-link">parseItemEntry</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.resources.Identifier</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#parseItemEntry(java.lang.String)" class="member-name-link">parseItemEntry</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The item id a hand-written item list entry names, trimmed and lowercased.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#refusesDeposit(net.minecraft.world.item.ItemStack,net.minecraft.world.entity.player.Player)" class="member-name-link">refusesDeposit</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack,
+ net.minecraft.world.entity.player.Player&nbsp;player)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Refuses a player's deposit of <code>stack</code> when a deny list bars it, telling the player
+which list does.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#reload()" class="member-name-link">reload</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Refreshes policy without saving or sending packets; an unreadable file or rejected namespaces
-preserve the active policy.</div>
+<div class="block">Refreshes policy without saving or sending packets; an unreadable file (the backend has
+logged which file and why) or rejected namespaces preserve the active policy.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ServerConfig.ListEdit.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListEdit</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#removeListEntry(com.github.crittscott.somestacks.ServerConfig.Setting,java.lang.String)" class="member-name-link">removeListEntry</a><wbr>(<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&nbsp;list,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -302,7 +328,8 @@ preserve the active policy.</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#save()" class="member-name-link">save</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Persists policy through the installed backend.</div>
+<div class="block">Persists policy through the installed backend; false means persistence failed, which is
+logged here as well as by the backend, which names the file and the cause.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#settings()" class="member-name-link">settings</a>()</code></div>
@@ -326,6 +353,23 @@ preserve the active policy.</div>
 <section class="field-details" id="field-detail">
 <h2>Field Details</h2>
 <ul class="member-list">
+<li>
+<section class="detail" id="FILE_NAME">
+<h3>FILE_NAME</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">FILE_NAME</span></div>
+<div class="block">The server policy's TOML file name, in the instance config and world directories.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../constant-values.html#com.github.crittscott.somestacks.ServerConfig.FILE_NAME">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
 <li>
 <section class="detail" id="DEFAULT_MAX_PILE_HEIGHT">
 <h3>DEFAULT_MAX_PILE_HEIGHT</h3>
@@ -555,12 +599,15 @@ starts. Does not load or apply policy.</div>
 <section class="detail" id="loadFor(net.minecraft.server.MinecraftServer)">
 <h3>loadFor</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">loadFor</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">loadFor</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server)</span></div>
 <div class="block">Loads and applies this world's policy using the installed backend before world activity. When
-the policy file cannot be read or the loaded policy is rejected, the defaults stay active.</div>
+the policy file cannot be read (the backend has logged which file and why) or the loaded
+policy is rejected, the defaults stay active.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>server</code> - the server whose world is starting</dd>
+<dt>Returns:</dt>
+<dd>true when the world's policy was applied; false when the defaults stay active</dd>
 </dl>
 </div>
 </section>
@@ -570,8 +617,8 @@ the policy file cannot be read or the loaded policy is rejected, the defaults st
 <h3>reload</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">reload</span>()</div>
-<div class="block">Refreshes policy without saving or sending packets; an unreadable file or rejected namespaces
-preserve the active policy.</div>
+<div class="block">Refreshes policy without saving or sending packets; an unreadable file (the backend has
+logged which file and why) or rejected namespaces preserve the active policy.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>true if the reloaded policy was applied; false if the file could not be read or the
@@ -585,7 +632,8 @@ preserve the active policy.</div>
 <h3>save</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">save</span>()</div>
-<div class="block">Persists policy through the installed backend.</div>
+<div class="block">Persists policy through the installed backend; false means persistence failed, which is
+logged here as well as by the backend, which names the file and the cause.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>true if saving succeeded; false means persistence failed</dd>
@@ -671,7 +719,7 @@ be registered.</div>
 <section class="detail" id="addListEntry(com.github.crittscott.somestacks.ServerConfig.Setting,java.lang.String)">
 <h3>addListEntry</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">addListEntry</span><wbr><span class="parameters">(<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&nbsp;list,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ServerConfig.ListEdit.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListEdit</a></span>&nbsp;<span class="element-name">addListEntry</span><wbr><span class="parameters">(<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&nbsp;list,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</span></div>
 <div class="block">Adds an entry to one of the server's text lists, re-bakes the lookup sets, and saves.</div>
 <dl class="notes">
@@ -680,8 +728,8 @@ be registered.</div>
 <dd><code>entry</code> - the namespace or item id to add; namespaces are normalized first, and a
     case-insensitive duplicate is not added</dd>
 <dt>Returns:</dt>
-<dd>whether the entry was added; false when the list already contains it. A failed save
-    does not change the result.</dd>
+<dd><a href="ServerConfig.ListEdit.html#UNCHANGED"><code>ServerConfig.ListEdit.UNCHANGED</code></a> when the list already contains the entry; otherwise the
+    entry is in effect, and the result tells whether it was saved</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - for an invalid or overlong namespace, or a full list</dd>
 </dl>
@@ -692,7 +740,7 @@ be registered.</div>
 <section class="detail" id="removeListEntry(com.github.crittscott.somestacks.ServerConfig.Setting,java.lang.String)">
 <h3>removeListEntry</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">removeListEntry</span><wbr><span class="parameters">(<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&nbsp;list,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ServerConfig.ListEdit.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.ListEdit</a></span>&nbsp;<span class="element-name">removeListEntry</span><wbr><span class="parameters">(<a href="ServerConfig.Setting.html" title="enum class in com.github.crittscott.somestacks">ServerConfig.Setting</a>&nbsp;list,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;entry)</span></div>
 <div class="block">Removes an entry from one of the server's text lists, re-bakes the lookup sets, and saves.</div>
 <dl class="notes">
@@ -700,7 +748,8 @@ be registered.</div>
 <dd><code>list</code> - the <a href="ServerConfig.Setting.Kind.html#STRINGS"><code>ServerConfig.Setting.Kind.STRINGS</code></a> setting to remove from</dd>
 <dd><code>entry</code> - the entry to remove, matched ignoring case</dd>
 <dt>Returns:</dt>
-<dd>whether an entry was removed; false when the list does not contain it</dd>
+<dd><a href="ServerConfig.ListEdit.html#UNCHANGED"><code>ServerConfig.ListEdit.UNCHANGED</code></a> when the list does not contain the entry; otherwise the
+    removal is in effect, and the result tells whether it was saved</dd>
 </dl>
 </div>
 </section>
@@ -710,10 +759,10 @@ be registered.</div>
 <h3>isModDisabled</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isModDisabled</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</span></div>
-<div class="block">Whether items from <code>namespace</code>, in any case, are barred from stacks.</div>
+<div class="block">Whether items from <code>namespace</code> are barred from stacks.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>namespace</code> - an item namespace</dd>
+<dd><code>namespace</code> - a registry namespace, which is already in the lowercase form <a href="#normalizeNamespace(java.lang.String)"><code>normalizeNamespace(String)</code></a> gives the <code>disable_mods</code> entries</dd>
 <dt>Returns:</dt>
 <dd>true if the namespace is in the disabled-mod set</dd>
 </dl>
@@ -731,6 +780,40 @@ be registered.</div>
 <dd><code>itemId</code> - a registered item id</dd>
 <dt>Returns:</dt>
 <dd>true if the item is in the disabled-item set</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isDenied(net.minecraft.resources.Identifier)">
+<h3>isDenied</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isDenied</span><wbr><span class="parameters">(net.minecraft.resources.Identifier&nbsp;itemId)</span></div>
+<div class="block">Whether a player may not deposit the item registered as <code>itemId</code>: its mod is in <code>
+disable_mods</code> or the item itself is in <code>disable_items</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>itemId</code> - the item's registry id</dd>
+<dt>Returns:</dt>
+<dd>true when either deny list bars the item</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="refusesDeposit(net.minecraft.world.item.ItemStack,net.minecraft.world.entity.player.Player)">
+<h3>refusesDeposit</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">refusesDeposit</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack,
+ net.minecraft.world.entity.player.Player&nbsp;player)</span></div>
+<div class="block">Refuses a player's deposit of <code>stack</code> when a deny list bars it, telling the player
+which list does. Disabled contents may still be removed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the nonempty stack being deposited</dd>
+<dd><code>player</code> - the player shown the refusal message</dd>
+<dt>Returns:</dt>
+<dd>true when the deposit is refused</dd>
 </dl>
 </div>
 </section>

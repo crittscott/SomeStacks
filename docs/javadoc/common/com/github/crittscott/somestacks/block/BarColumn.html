@@ -53,12 +53,11 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
-<li><a href="#nested-class-summary" tabindex="0">Nested Class Summary</a></li>
 <li><a href="#field-summary" tabindex="0">Field Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#at(net.minecraft.world.level.Level,net.minecraft.core.BlockPos)" tabindex="0">at(Level, BlockPos)</a></li>
+<li><a href="#firstDepositShape(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.ViewRay)" tabindex="0">firstDepositShape(Level, BlockPos, ViewRay)</a></li>
 <li><a href="#isSupported(int,int,java.util.function.IntFunction)" tabindex="0">isSupported(int, int, IntFunction)</a></li>
 <li><a href="#freshCellShape(int)" tabindex="0">freshCellShape(int)</a></li>
 <li><a href="#extract(int,int,boolean)" tabindex="0">extract(int, int, boolean)</a></li>
@@ -77,10 +76,6 @@ loadScripts(document, 'script');</script>
 </div>
 </div>
 <section class="class-description" id="class-description">
-<dl class="notes">
-<dt>All Implemented Interfaces:</dt>
-<dd><code><a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a></code></dd>
-</dl>
 <hr>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">BarColumn</span>
@@ -105,7 +100,7 @@ anything:
 
 <p>Both preserve density: a column whose bars occupy a contiguous run of positions still does
 afterwards. The player's own extraction is deliberately not this — it drops whatever the removed
-bar was holding up.
+bar was holding up, through the same <code>cascadeFrom(ServerLevel, BarStackBE, IntPredicate, boolean[], BarColumn.DropBatch, ServerPlayer)</code> that block removal starts with <code>collapseAbove(ServerLevel, BlockPos, BarColumn.DropBatch, ServerPlayer)</code>.
 
 <p>An instance describes the run bounds at resolution time. Block entities cache it for the
 current tick, and placement or removal invalidates every affected cache immediately.</div>
@@ -113,15 +108,6 @@ current tick, and placement or removal invalidates every affected cache immediat
 </section>
 <section class="summary">
 <ul class="summary-list">
-<!-- ======== NESTED CLASS SUMMARY ======== -->
-<li>
-<section class="nested-class-summary" id="nested-class-summary">
-<h2>Nested Class Summary</h2>
-<div class="inherited-list">
-<h3 id="nested-classes-inherited-from-class-com.github.crittscott.somestacks.block.StackRun">Nested classes/interfaces inherited from class&nbsp;<a href="StackRun.html#nested-class-summary" title="class in com.github.crittscott.somestacks.block">StackRun</a></h3>
-<code><a href="StackRun.GrowthQuery.html" title="class in com.github.crittscott.somestacks.block">StackRun.GrowthQuery</a></code></div>
-</section>
-</li>
 <!-- =========== FIELD SUMMARY =========== -->
 <li>
 <section class="field-summary" id="field-summary">
@@ -142,25 +128,26 @@ current tick, and placement or removal invalidates every affected cache immediat
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="BarColumn.html" title="class in com.github.crittscott.somestacks.block">BarColumn</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#at(net.minecraft.world.level.Level,net.minecraft.core.BlockPos)" class="member-name-link">at</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
- net.minecraft.core.BlockPos&nbsp;pos)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Resolves the column containing <code>pos</code>, or <code>null</code> when that position holds no Bar
-Stack or the level is not a server level, where no run resolves.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.item.ItemStack</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extract(int,int,boolean)" class="member-name-link">extract</a><wbr>(int&nbsp;flatSlot,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.item.ItemStack</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extract(int,int,boolean)" class="member-name-link">extract</a><wbr>(int&nbsp;flatSlot,
  int&nbsp;amount,
  boolean&nbsp;simulate)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Takes the bar at <code>flatSlot</code> and fills the hole it leaves with the column's topmost bar.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.phys.shapes.VoxelShape</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#firstDepositShape(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.ViewRay)" class="member-name-link">firstDepositShape</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ <a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The collision a new Bar Stack at <code>pos</code> would have once it holds a player's first
+deposit along <code>ray</code>, or null when that deposit would find no supported position.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected net.minecraft.world.phys.shapes.VoxelShape</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#freshCellShape(int)" class="member-name-link">freshCellShape</a><wbr>(int&nbsp;slot)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">The collision a new, unrotated block of this type has once it holds one item in cell <code>
-slot</code>, which growth tests against entities.</div>
+<div class="block">The collision the block <a href="StackRun.html#growBlock(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape)"><code>StackRun.growBlock(ServerPlayer, VoxelShape)</code></a> would place above the run has once it holds one
+item in cell <code>slot</code>, which growth tests against entities.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isSupported(int,int,java.util.function.IntFunction)" class="member-name-link">isSupported</a><wbr>(int&nbsp;blockIndex,
@@ -176,7 +163,7 @@ means the world.</div>
 </div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-com.github.crittscott.somestacks.block.StackRun">Methods inherited from class&nbsp;<a href="StackRun.html#method-summary" title="class in com.github.crittscott.somestacks.block">StackRun</a></h3>
-<code><a href="StackRun.html#acceptsAt(int,net.minecraft.world.item.ItemStack,java.util.function.IntFunction)" title="acceptsAt(int, ItemStack, IntFunction)">acceptsAt</a>, <a href="StackRun.html#advertisedSlots()" title="advertisedSlots()">advertisedSlots</a>, <a href="StackRun.html#baseBlockEntity()" title="baseBlockEntity()">baseBlockEntity</a>, <a href="StackRun.html#basePos()" title="basePos()">basePos</a>, <a href="StackRun.html#beginAutomationEdit()" title="beginAutomationEdit()">beginAutomationEdit</a>, <a href="StackRun.html#blockOf(int)" title="blockOf(int)">blockOf</a>, <a href="StackRun.html#canGrowBlock(net.minecraft.server.level.ServerPlayer)" title="canGrowBlock(ServerPlayer)">canGrowBlock</a>, <a href="StackRun.html#columnHasRoomFor(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.BlockType)" title="columnHasRoomFor(Level, BlockPos, BlockType)">columnHasRoomFor</a>, <a href="StackRun.html#comparatorSignal()" title="comparatorSignal()">comparatorSignal</a>, <a href="StackRun.html#endAutomationEdit()" title="endAutomationEdit()">endAutomationEdit</a>, <a href="StackRun.html#fillLevel()" title="fillLevel()">fillLevel</a>, <a href="StackRun.html#getSlot(int)" title="getSlot(int)">getSlot</a>, <a href="StackRun.html#growBlock(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape)" title="growBlock(ServerPlayer, VoxelShape)">growBlock</a>, <a href="StackRun.html#growthQuery()" title="growthQuery()">growthQuery</a>, <a href="StackRun.html#handlerOf(int)" title="handlerOf(int)">handlerOf</a>, <a href="StackRun.html#height()" title="height()">height</a>, <a href="StackRun.html#insertAt(int,net.minecraft.world.item.ItemStack,boolean)" title="insertAt(int, ItemStack, boolean)">insertAt</a>, <a href="StackRun.html#invalidateAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.Block)" title="invalidateAround(Level, BlockPos, Block)">invalidateAround</a>, <a href="StackRun.html#isAutomationEditInProgress()" title="isAutomationEditInProgress()">isAutomationEditInProgress</a>, <a href="StackRun.html#localSlot(int)" title="localSlot(int)">localSlot</a>, <a href="StackRun.html#markDirty()" title="markDirty()">markDirty</a>, <a href="StackRun.html#markDirtyAt(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)" title="markDirtyAt(Level, BlockPos, BiFunction)">markDirtyAt</a>, <a href="StackRun.html#publishAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)" title="publishAround(Level, BlockPos, BiFunction)">publishAround</a>, <a href="StackRun.html#publishPending()" title="publishPending()">publishPending</a>, <a href="StackRun.html#publishPendingBlocks()" title="publishPendingBlocks()">publishPendingBlocks</a>, <a href="StackRun.html#resolveBlocks(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,java.lang.Class)" title="resolveBlocks(ServerLevel, BlockPos, Class)">resolveBlocks</a>, <a href="StackRun.html#topPos()" title="topPos()">topPos</a>, <a href="StackRun.html#totalSlots()" title="totalSlots()">totalSlots</a>, <a href="StackRun.html#trimEmptyTop(net.minecraft.server.level.ServerPlayer,java.util.function.Predicate)" title="trimEmptyTop(ServerPlayer, Predicate)">trimEmptyTop</a></code></div>
+<code><a href="StackRun.html#acceptsAt(int,net.minecraft.world.item.ItemStack,java.util.function.IntFunction)" title="acceptsAt(int, ItemStack, IntFunction)">acceptsAt</a>, <a href="StackRun.html#advertisedSlots()" title="advertisedSlots()">advertisedSlots</a>, <a href="StackRun.html#baseBlockEntity()" title="baseBlockEntity()">baseBlockEntity</a>, <a href="StackRun.html#basePos()" title="basePos()">basePos</a>, <a href="StackRun.html#beginAutomationEdit()" title="beginAutomationEdit()">beginAutomationEdit</a>, <a href="StackRun.html#blockOf(int)" title="blockOf(int)">blockOf</a>, <a href="StackRun.html#canGrowBlock(net.minecraft.server.level.ServerPlayer)" title="canGrowBlock(ServerPlayer)">canGrowBlock</a>, <a href="StackRun.html#columnHasRoomFor(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.BlockType)" title="columnHasRoomFor(Level, BlockPos, BlockType)">columnHasRoomFor</a>, <a href="StackRun.html#comparatorSignal()" title="comparatorSignal()">comparatorSignal</a>, <a href="StackRun.html#endAutomationEdit()" title="endAutomationEdit()">endAutomationEdit</a>, <a href="StackRun.html#fillLevel()" title="fillLevel()">fillLevel</a>, <a href="StackRun.html#getSlot(int)" title="getSlot(int)">getSlot</a>, <a href="StackRun.html#growBlock(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape)" title="growBlock(ServerPlayer, VoxelShape)">growBlock</a>, <a href="StackRun.html#handlerOf(int)" title="handlerOf(int)">handlerOf</a>, <a href="StackRun.html#height()" title="height()">height</a>, <a href="StackRun.html#insertAt(int,net.minecraft.world.item.ItemStack,boolean)" title="insertAt(int, ItemStack, boolean)">insertAt</a>, <a href="StackRun.html#invalidateAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.level.block.Block)" title="invalidateAround(Level, BlockPos, Block)">invalidateAround</a>, <a href="StackRun.html#isAutomationEditInProgress()" title="isAutomationEditInProgress()">isAutomationEditInProgress</a>, <a href="StackRun.html#isBelowMaximumHeight()" title="isBelowMaximumHeight()">isBelowMaximumHeight</a>, <a href="StackRun.html#localSlot(int)" title="localSlot(int)">localSlot</a>, <a href="StackRun.html#markDirty()" title="markDirty()">markDirty</a>, <a href="StackRun.html#markDirtyAt(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)" title="markDirtyAt(Level, BlockPos, BiFunction)">markDirtyAt</a>, <a href="StackRun.html#publishAround(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,java.util.function.BiFunction)" title="publishAround(Level, BlockPos, BiFunction)">publishAround</a>, <a href="StackRun.html#publishPending()" title="publishPending()">publishPending</a>, <a href="StackRun.html#publishPendingBlocks()" title="publishPendingBlocks()">publishPendingBlocks</a>, <a href="StackRun.html#resolveBlocks(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,java.lang.Class)" title="resolveBlocks(ServerLevel, BlockPos, Class)">resolveBlocks</a>, <a href="StackRun.html#topPos()" title="topPos()">topPos</a>, <a href="StackRun.html#totalSlots()" title="totalSlots()">totalSlots</a>, <a href="StackRun.html#trimEmptyTop(net.minecraft.server.level.ServerPlayer,java.util.function.Predicate)" title="trimEmptyTop(ServerPlayer, Predicate)">trimEmptyTop</a></code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-java.lang.Object">Methods inherited from class&nbsp;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#method-summary" title="class or interface in java.lang" class="external-link">Object</a></h3>
 <code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#clone()" title="class or interface in java.lang" class="external-link">clone</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" title="class or interface in java.lang" class="external-link">equals</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#finalize()" title="class or interface in java.lang" class="external-link">finalize</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#getClass()" title="class or interface in java.lang" class="external-link">getClass</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#hashCode()" title="class or interface in java.lang" class="external-link">hashCode</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#notify()" title="class or interface in java.lang" class="external-link">notify</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#notifyAll()" title="class or interface in java.lang" class="external-link">notifyAll</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait()" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait(long)" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait(long,int)" title="class or interface in java.lang" class="external-link">wait</a></code></div>
@@ -192,20 +179,25 @@ means the world.</div>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="at(net.minecraft.world.level.Level,net.minecraft.core.BlockPos)">
-<h3>at</h3>
+<section class="detail" id="firstDepositShape(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.ViewRay)">
+<h3>firstDepositShape</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@Nullable
-</span><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="BarColumn.html" title="class in com.github.crittscott.somestacks.block">BarColumn</a></span>&nbsp;<span class="element-name">at</span><wbr><span class="parameters">(net.minecraft.world.level.Level&nbsp;level,
- net.minecraft.core.BlockPos&nbsp;pos)</span></div>
-<div class="block">Resolves the column containing <code>pos</code>, or <code>null</code> when that position holds no Bar
-Stack or the level is not a server level, where no run resolves.</div>
+</span><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">firstDepositShape</span><wbr><span class="parameters">(net.minecraft.world.level.Level&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ <a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</span></div>
+<div class="block">The collision a new Bar Stack at <code>pos</code> would have once it holds a player's first
+deposit along <code>ray</code>, or null when that deposit would find no supported position.
+Changes nothing. The position is the one <a href="StackBlockEntity.html#depositTarget(com.github.crittscott.somestacks.util.ViewRay)"><code>StackBlockEntity.depositTarget(ViewRay)</code></a> picks in an
+empty block, accepted by the <code>canDepositAt(Level, BlockPos, int, IntPredicate)</code> rule a placed block applies.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>level</code> - the level to look in; a client-side level always yields <code>null</code></dd>
-<dd><code>pos</code> - a position in the column</dd>
+<dd><code>level</code> - the level the block would be placed in</dd>
+<dd><code>pos</code> - the position of the new block</dd>
+<dd><code>ray</code> - the player's view ray, which picks the position of the first deposit</dd>
 <dt>Returns:</dt>
-<dd>the column, from the block entity's per-tick cache, or <code>null</code></dd>
+<dd>the block-local shape after the first deposit, or null when no supported position is
+    targeted</dd>
 </dl>
 </div>
 </section>
@@ -239,9 +231,9 @@ means the world.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">freshCellShape</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
 <div class="block"><span class="description-from-type-label">Description copied from class:&nbsp;<code><a href="StackRun.html#freshCellShape(int)">StackRun</a></code></span></div>
-<div class="block">The collision a new, unrotated block of this type has once it holds one item in cell <code>
-slot</code>, which growth tests against entities. A type whose collision is the full block whatever
-it holds keeps this default.</div>
+<div class="block">The collision the block <a href="StackRun.html#growBlock(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.shapes.VoxelShape)"><code>StackRun.growBlock(ServerPlayer, VoxelShape)</code></a> would place above the run has once it holds one
+item in cell <code>slot</code>, which growth tests against entities. A type whose collision is the
+full block whatever it holds keeps this default.</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="StackRun.html#freshCellShape(int)">freshCellShape</a></code>&nbsp;in class&nbsp;<code><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="BarStackBE.html" title="class in com.github.crittscott.somestacks.block">BarStackBE</a>&gt;</code></dd>
@@ -267,6 +259,8 @@ Nothing is dropped and nothing is left unsupported.
 deposit may add rather than what the column may carry, so a bar stored before a data pack
 reload narrowed the ingot set still moves.</div>
 <dl class="notes">
+<dt>Specified by:</dt>
+<dd><code><a href="StackRun.html#extract(int,int,boolean)">extract</a></code>&nbsp;in class&nbsp;<code><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="BarStackBE.html" title="class in com.github.crittscott.somestacks.block">BarStackBE</a>&gt;</code></dd>
 <dt>Parameters:</dt>
 <dd><code>flatSlot</code> - the position to extract, numbered from the bottom block upward</dd>
 <dd><code>amount</code> - the requested maximum; any positive value can extract the position's one bar</dd>

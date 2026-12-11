@@ -66,6 +66,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#placeStorage(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" tabindex="0">placeStorage(GameTestHelper, BlockPos)</a></li>
 <li><a href="#placeSingles(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" tabindex="0">placeSingles(GameTestHelper, BlockPos)</a></li>
 <li><a href="#placeBar(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" tabindex="0">placeBar(GameTestHelper, BlockPos)</a></li>
+<li><a href="#setLayoutRotation(com.github.crittscott.somestacks.block.StackBlockEntity,int)" tabindex="0">setLayoutRotation(StackBlockEntity, int)</a></li>
 <li><a href="#checkStateUpdatesPreserveContents(net.minecraft.gametest.framework.GameTestHelper,com.github.crittscott.somestacks.block.StackBlockEntity)" tabindex="0">checkStateUpdatesPreserveContents(GameTestHelper, StackBlockEntity)</a></li>
 <li><a href="#place(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos,net.minecraft.world.level.block.Block,java.lang.Class)" tabindex="0">place(GameTestHelper, BlockPos, Block, Class)</a></li>
 <li><a href="#cellBox(com.github.crittscott.somestacks.util.BlockType,int)" tabindex="0">cellBox(BlockType, int)</a></li>
@@ -75,6 +76,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#occupied(com.github.crittscott.somestacks.util.SlotAccess)" tabindex="0">occupied(SlotAccess)</a></li>
 <li><a href="#policy(com.github.crittscott.somestacks.ServerConfig.Settings,java.util.Map)" tabindex="0">policy(ServerConfig.Settings, Map)</a></li>
 <li><a href="#withPolicy(java.util.Map,java.lang.Runnable)" tabindex="0">withPolicy(Map, Runnable)</a></li>
+<li><a href="#recordingPlayer(net.minecraft.server.level.ServerLevel,java.util.List)" tabindex="0">recordingPlayer(ServerLevel, List)</a></li>
+<li><a href="#playerListBacking(net.minecraft.server.players.PlayerList)" tabindex="0">playerListBacking(PlayerList)</a></li>
 <li><a href="#seedSlot(com.github.crittscott.somestacks.util.StackItemStorage,int,net.minecraft.world.item.ItemStack)" tabindex="0">seedSlot(StackItemStorage, int, ItemStack)</a></li>
 <li><a href="#sampleItem(com.github.crittscott.somestacks.util.BlockType)" tabindex="0">sampleItem(BlockType)</a></li>
 <li><a href="#heldAt(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos,net.minecraft.world.item.Item)" tabindex="0">heldAt(GameTestHelper, BlockPos, Item)</a></li>
@@ -104,8 +107,8 @@ loadScripts(document, 'script');</script>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Scaffolding shared by each loader's GameTests: placing each stack type on the empty template
 through <code>CommonRegistry</code>, seeding handlers directly, and the assertion helpers every test
-reads through. Loader-native automation access stays in NeoForge's <code>GameTestSupport</code> and
-Fabric's <code>FabricGameTestSupport</code>.
+reads through. Loader-native automation access stays in <code>NeoForgeGameTestSupport</code> and
+<code>FabricGameTestSupport</code>.
 
 <p>Seeding writes to a handler rather than going through a deposit, so a test can build a state
 the ordinary rules would not produce and check what happens next.</div>
@@ -125,8 +128,8 @@ the ordinary rules would not produce and check what happens next.</div>
 <div class="col-first even-row-color"><code>static interface&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="GameTestScaffold.Automation.html" class="type-name-link" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">A stack block's inventory as a hopper or pipe reaches it through the loader: Forge's and
-NeoForge's <code>IItemHandler</code> capability or Fabric's Transfer API storage.</div>
+<div class="block">A stack block's inventory as a hopper or pipe reaches it through the loader: NeoForge's
+item-handler capability or Fabric's Transfer API storage.</div>
 </div>
 </div>
 </section>
@@ -263,17 +266,31 @@ position then holds a block entity of <code>type</code>.</div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Places a fresh Storage Stack block at <code>relative</code>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.github.crittscott.somestacks.ServerConfig.Settings</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#policy(com.github.crittscott.somestacks.ServerConfig.Settings,java.util.Map)" class="member-name-link">policy</a><wbr>(com.github.crittscott.somestacks.ServerConfig.Settings&nbsp;base,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;com.github.crittscott.somestacks.ServerConfig.Setting, ?&gt;&nbsp;changes)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;net.minecraft.server.level.ServerPlayer&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#playerListBacking(net.minecraft.server.players.PlayerList)" class="member-name-link">playerListBacking</a><wbr>(net.minecraft.server.players.PlayerList&nbsp;playerList)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The mutable list behind <code>playerList</code>, so a check can put a <a href="#recordingPlayer(net.minecraft.server.level.ServerLevel,java.util.List)"><code>recordingPlayer(ServerLevel, List)</code></a> on
+the server's player list.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.github.crittscott.somestacks.ServerConfig.Settings</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#policy(com.github.crittscott.somestacks.ServerConfig.Settings,java.util.Map)" class="member-name-link">policy</a><wbr>(com.github.crittscott.somestacks.ServerConfig.Settings&nbsp;base,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;com.github.crittscott.somestacks.ServerConfig.Setting, ?&gt;&nbsp;changes)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block"><code>base</code> with only the named settings replaced.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#putCowIn(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" class="member-name-link">putCowIn</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#putCowIn(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" class="member-name-link">putCowIn</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.core.BlockPos&nbsp;relative)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Puts a living placement-blocking entity across the center of <code>relative</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.server.level.ServerPlayer</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#recordingPlayer(net.minecraft.server.level.ServerLevel,java.util.List)" class="member-name-link">recordingPlayer</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;net.minecraft.network.protocol.Packet&lt;?&gt;&gt;&nbsp;sent)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A player outside the level whose connection keeps every packet the server sends it in <code>
+sent</code> instead of sending it, so a check can add the player to the server's player list and
+observe what a connected client would receive.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.item.Item</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#sampleItem(com.github.crittscott.somestacks.util.BlockType)" class="member-name-link">sampleItem</a><wbr>(com.github.crittscott.somestacks.util.BlockType&nbsp;type)</code></div>
@@ -287,16 +304,22 @@ position then holds a block entity of <code>type</code>.</div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Puts <code>stack</code> straight into a slot, bypassing the validity test an insertion runs.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#signalAt(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" class="member-name-link">signalAt</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- net.minecraft.core.BlockPos&nbsp;relative)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setLayoutRotation(com.github.crittscott.somestacks.block.StackBlockEntity,int)" class="member-name-link">setLayoutRotation</a><wbr>(com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;entity,
+ int&nbsp;rotation)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Sets a placed rotating stack's block facing to a layout rotation, as a test's starting state.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#signalAt(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.core.BlockPos)" class="member-name-link">signalAt</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ net.minecraft.core.BlockPos&nbsp;relative)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The comparator output at <code>relative</code>, read the way a comparator against it reads.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#withPolicy(java.util.Map,java.lang.Runnable)" class="member-name-link">withPolicy</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;com.github.crittscott.somestacks.ServerConfig.Setting, ?&gt;&nbsp;changes,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#withPolicy(java.util.Map,java.lang.Runnable)" class="member-name-link">withPolicy</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;com.github.crittscott.somestacks.ServerConfig.Setting, ?&gt;&nbsp;changes,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;body)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Runs <code>body</code> with the applied policy changed only by <code>changes</code>, then applies the
 previous policy again, including when <code>body</code> fails.</div>
 </div>
@@ -381,6 +404,22 @@ previous policy again, including when <code>body</code> fails.</div>
 <dd><code>relative</code> - the template-relative position to place at</dd>
 <dt>Returns:</dt>
 <dd>the placed block's entity</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="setLayoutRotation(com.github.crittscott.somestacks.block.StackBlockEntity,int)">
+<h3>setLayoutRotation</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setLayoutRotation</span><wbr><span class="parameters">(com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;entity,
+ int&nbsp;rotation)</span></div>
+<div class="block">Sets a placed rotating stack's block facing to a layout rotation, as a test's starting state.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>entity</code> - a placed stack block entity whose type rotates</dd>
+<dd><code>rotation</code> - the layout rotation in the grid's counterclockwise quarter turns, taken
+    modulo four</dd>
 </dl>
 </div>
 </section>
@@ -538,6 +577,50 @@ server thread, so tests sharing the batch never observe the pinned policy.</div>
 <dt>Parameters:</dt>
 <dd><code>changes</code> - the settings to replace, each mapped to its new value</dd>
 <dd><code>body</code> - the test code to run under the changed policy</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="recordingPlayer(net.minecraft.server.level.ServerLevel,java.util.List)">
+<h3>recordingPlayer</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.server.level.ServerPlayer</span>&nbsp;<span class="element-name">recordingPlayer</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;net.minecraft.network.protocol.Packet&lt;?&gt;&gt;&nbsp;sent)</span></div>
+<div class="block">A player outside the level whose connection keeps every packet the server sends it in <code>
+sent</code> instead of sending it, so a check can add the player to the server's player list and
+observe what a connected client would receive. Both the listener and the connection record
+without passing the packet on, so each packet is kept once whichever one the sender calls: a
+loader's packet distributor may write to the <code>Connection</code> directly, bypassing the
+listener.
+
+<p>The connection has no network channel, so the player may stay on the player list only
+within one synchronous step: a periodic broadcast that inspects the channel, such as
+NeoForge's time synchronization, fails on it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the player belongs to</dd>
+<dd><code>sent</code> - receives each packet sent to the player, in order</dd>
+<dt>Returns:</dt>
+<dd>the new player, not yet on the server's player list</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="playerListBacking(net.minecraft.server.players.PlayerList)">
+<h3>playerListBacking</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;net.minecraft.server.level.ServerPlayer&gt;</span>&nbsp;<span class="element-name">playerListBacking</span><wbr><span class="parameters">(net.minecraft.server.players.PlayerList&nbsp;playerList)</span></div>
+<div class="block">The mutable list behind <code>playerList</code>, so a check can put a <a href="#recordingPlayer(net.minecraft.server.level.ServerLevel,java.util.List)"><code>recordingPlayer(ServerLevel, List)</code></a> on
+the server's player list. NeoForge makes <code>PlayerList.getPlayers()</code> return an
+unmodifiable view, and the only public way onto the list is the full login path, which needs
+a real network channel; this finds the one modifiable <code>List</code> field instead.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>playerList</code> - the server's player list</dd>
+<dt>Returns:</dt>
+<dd>the list <code>playerList</code> broadcasts to, which the caller must restore</dd>
 </dl>
 </div>
 </section>

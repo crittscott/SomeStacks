@@ -165,7 +165,8 @@ internal slot identities intact.</div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#unreadableSavedItemsAreKeptAsideOnDisk(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">unreadableSavedItemsAreKeptAsideOnDisk</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Unreadable and unplaceable saved entries remain byte-for-byte in disk data and never enter a
-live slot, and the load result names the kept item ids for the server log's warning.</div>
+live slot, the load result names the kept item ids for the server log's warning, and cleanup
+never removes the block that holds them.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#updateTagOmitsContainerContentsAndBookPages(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">updateTagOmitsContainerContentsAndBookPages</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -205,8 +206,10 @@ still accepts the update.</div>
 components, block-state rotation, and permanence. To reproduce in-game: deposit a
 component-bearing item, rotate the block, make the pile permanent, then save and restart the
 world. Verify the item and its components by extraction, the layout by observation, and
-permanence by emptying the pile and checking that it remains. Also checks a literal 1.21.11
-release fixture and failure without partial saves.</div>
+permanence by emptying the pile and checking that it remains. Also checks a literal 1.21.8
+release fixture. No in-game form for the last part: it also guards that a stored item which
+cannot be encoded aborts the whole save with the block's location in the error, rather than
+writing a partial inventory.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
@@ -286,10 +289,11 @@ its diamonds and the book its page. What the update omits is visible only in net
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">unreadableSavedItemsAreKeptAsideOnDisk</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">Unreadable and unplaceable saved entries remain byte-for-byte in disk data and never enter a
-live slot, and the load result names the kept item ids for the server log's warning. To
-reproduce in-game: remove an item-providing mod, open and save the world, and see the warning
-name the missing item's id; then restore the mod. Its stored item returns instead of having
-been discarded.</div>
+live slot, the load result names the kept item ids for the server log's warning, and cleanup
+never removes the block that holds them. To reproduce in-game: remove an item-providing mod,
+open and save the world, and see the warning name the missing item's id; take every remaining
+item out of that block, which stays in place though it looks empty; then restore the mod. Its
+stored item returns instead of having been discarded.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>

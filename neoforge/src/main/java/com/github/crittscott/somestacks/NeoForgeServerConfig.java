@@ -9,13 +9,10 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-import java.nio.file.Path;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import javax.annotation.Nullable;
 
 /**
  * Loader-managed server configuration exposed as one immutable common policy snapshot. The spec is
@@ -25,14 +22,10 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
     /** The one backend, whose spec the mod registers as its server config. */
     public static final NeoForgeServerConfig INSTANCE = new NeoForgeServerConfig();
 
-    // NeoForge's Loading event records the config when it loads the server config, before the
-    // configuration GameTest reads path().
-    @SuppressWarnings("NullAway.Init")
-    private ModConfig loadedConfig;
-
-    @Nullable private volatile MinecraftServer runningServer;
-
-    /** The server config spec, one value for every shared setting, grouped by section. */
+    /**
+     * The server config spec, holding every {@link ServerConfig} setting under its section with the
+     * shared defaults and comments.
+     */
     public final ModConfigSpec spec;
 
     private final Map<Setting, ModConfigSpec.ConfigValue<?>> values = new EnumMap<>(Setting.class);
@@ -71,35 +64,23 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
 
     @Override
     public Optional<ServerConfig.Settings> loadFor(MinecraftServer server) {
-        runningServer = server;
         return reload();
     }
 
     private void onConfigChanged(ModConfig config) {
-        // A registered config holds the very spec object it was registered with.
+        // The spec test ignores an event for another config of this mod: an event belongs to this
+        // backend only when it carries this very spec object. The backend test ignores this spec's
+        // own event while another backend is installed, as when a GameTest's native save makes the
+        // file watcher post Reloading while PolicyParityChecks has a temporary backend installed.
         @SuppressWarnings("ReferenceEquality")
         boolean ownSpec = config.getSpec() == spec;
-        if (!ownSpec) return;
-        loadedConfig = config;
-        // Only the installed backend instance, this singleton, reapplies policy.
-        @SuppressWarnings("ReferenceEquality")
-        boolean installed = ServerConfig.backend() == this;
-        if (!installed) return;
-        MinecraftServer server = runningServer;
-        if (server != null) {
-            server.execute(() -> {
-                // The reload belongs only to the same live server that scheduled it.
-                @SuppressWarnings("ReferenceEquality")
-                boolean stillRunning = runningServer == server;
-                if (stillRunning) SomeStacksServer.reloadPolicy(server);
-            });
-        }
+        if (ownSpec && ServerConfig.backend() == this) SomeStacksServer.onConfigFileChanged();
     }
 
     /**
-     * Mod-bus listener for the loader loading this spec's file. Records the loaded config and,
-     * while a server is running with this backend installed, reapplies the policy and resyncs
-     * clients on the server thread.
+     * Mod-bus listener for the loader loading this spec's file. While a server is running with this
+     * backend installed, reapplies the policy on the server thread; NeoForge's own config sync
+     * carries the file to clients. A load of another spec's file is ignored.
      *
      * @param event the loading event, for any of the mod's configs
      */
@@ -108,25 +89,14 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
     }
 
     /**
-     * Mod-bus listener for an edit to this spec's file. Records the reloaded config and, while a
-     * server is running with this backend installed, reapplies the policy and resyncs clients on
-     * the server thread.
+     * Mod-bus listener for an edit to this spec's file. While a server is running with this backend
+     * installed, reapplies the policy on the server thread; NeoForge's own config sync carries the
+     * file to clients. A reload of another spec's file is ignored.
      *
      * @param event the reloading event, for any of the mod's configs
      */
     public void onReloading(ModConfigEvent.Reloading event) {
         onConfigChanged(event.getConfig());
-    }
-
-    /**
-     * The file of the loaded server config.
-     *
-     * @return the config file's full path
-     */
-    // NeoForge gives a loaded server config its file before the configuration GameTest reads this.
-    @SuppressWarnings("NullAway")
-    public Path path() {
-        return loadedConfig.getFullPath();
     }
 
     /**
@@ -151,13 +121,5 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
         }
         spec.save();
         return true;
-    }
-
-    /**
-     * Forgets the running server on server stop, so a later file event does not reload or resync a
-     * stopped server.
-     */
-    public void stop() {
-        runningServer = null;
     }
 }

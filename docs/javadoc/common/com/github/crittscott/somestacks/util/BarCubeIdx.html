@@ -64,10 +64,7 @@ loadScripts(document, 'script');</script>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#supportersOf(int)" tabindex="0">supportersOf(int)</a></li>
-<li><a href="#freshBlockSupports(int,boolean%5B%5D)" tabindex="0">freshBlockSupports(int, boolean[])</a></li>
-<li><a href="#isGrounded(int,com.github.crittscott.somestacks.util.SlotAccess,boolean%5B%5D)" tabindex="0">isGrounded(int, SlotAccess, boolean[])</a></li>
-<li><a href="#isGrounded(int,java.util.function.IntPredicate,boolean%5B%5D)" tabindex="0">isGrounded(int, IntPredicate, boolean[])</a></li>
+<li><a href="#seamOf(java.util.function.IntPredicate)" tabindex="0">seamOf(IntPredicate)</a></li>
 <li><a href="#isSupported(int,java.util.function.IntPredicate,java.util.function.IntPredicate)" tabindex="0">isSupported(int, IntPredicate, IntPredicate)</a></li>
 <li><a href="#shapeFor(int)" tabindex="0">shapeFor(int)</a></li>
 <li><a href="#localBox(int)" tabindex="0">localBox(int)</a></li>
@@ -75,7 +72,6 @@ loadScripts(document, 'script');</script>
 <li><a href="#barDepth(int)" tabindex="0">barDepth(int)</a></li>
 <li><a href="#barHeight(int)" tabindex="0">barHeight(int)</a></li>
 <li><a href="#barWidth(int)" tabindex="0">barWidth(int)</a></li>
-<li><a href="#emptySeam()" tabindex="0">emptySeam()</a></li>
 <li><a href="#isEWLayer(int)" tabindex="0">isEWLayer(int)</a></li>
 <li><a href="#occupancyOf(com.github.crittscott.somestacks.util.SlotAccess)" tabindex="0">occupancyOf(SlotAccess)</a></li>
 <li><a href="#startPixelX(int,int)" tabindex="0">startPixelX(int, int)</a></li>
@@ -168,36 +164,11 @@ layer-indexed.</div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns the bar's X span in model pixels for layer <code>y</code>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean[]</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#emptySeam()" class="member-name-link">emptySeam</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Returns an empty seam used to continue a support cascade after a Bar Stack is removed.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#freshBlockSupports(int,boolean%5B%5D)" class="member-name-link">freshBlockSupports</a><wbr>(int&nbsp;index,
- boolean[]&nbsp;seamBelow)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Whether a prospective Bar Stack could support a bar at <code>index</code>.</div>
-</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isEWLayer(int)" class="member-name-link">isEWLayer</a><wbr>(int&nbsp;y)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Whether layer <code>y</code> lays its bars east-west, along X; the other layers lay them
 north-south, along Z.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isGrounded(int,com.github.crittscott.somestacks.util.SlotAccess,boolean%5B%5D)" class="member-name-link">isGrounded</a><wbr>(int&nbsp;index,
- <a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;handler,
- boolean[]&nbsp;seamBelow)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Whether a bar has support.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isGrounded(int,java.util.function.IntPredicate,boolean%5B%5D)" class="member-name-link">isGrounded</a><wbr>(int&nbsp;index,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a>&nbsp;occupied,
- boolean[]&nbsp;seamBelow)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Evaluates live or proposed local occupancy using the same seam rule.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isSupported(int,java.util.function.IntPredicate,java.util.function.IntPredicate)" class="member-name-link">isSupported</a><wbr>(int&nbsp;index,
@@ -216,33 +187,32 @@ north-south, along Z.</div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns a snapshot of which slots in a block contain bars.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.phys.shapes.VoxelShape</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#shapeFor(int)" class="member-name-link">shapeFor</a><wbr>(int&nbsp;index)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#seamOf(java.util.function.IntPredicate)" class="member-name-link">seamOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a>&nbsp;lowerOccupied)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The seam a Bar Stack offers the one above it: whether each top-layer position is occupied.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.phys.shapes.VoxelShape</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#shapeFor(int)" class="member-name-link">shapeFor</a><wbr>(int&nbsp;index)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns the block-local collision shape of one bar slot.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static double</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#startPixelX(int,int)" class="member-name-link">startPixelX</a><wbr>(int&nbsp;x,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static double</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#startPixelX(int,int)" class="member-name-link">startPixelX</a><wbr>(int&nbsp;x,
  int&nbsp;y)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns a bar's X origin in model pixels from its within-layer X index and layer.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static double</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#startPixelY(int)" class="member-name-link">startPixelY</a><wbr>(int&nbsp;y)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static double</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#startPixelY(int)" class="member-name-link">startPixelY</a><wbr>(int&nbsp;y)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns a layer's Y origin in model pixels.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static double</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#startPixelZ(int,int)" class="member-name-link">startPixelZ</a><wbr>(int&nbsp;z,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static double</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#startPixelZ(int,int)" class="member-name-link">startPixelZ</a><wbr>(int&nbsp;z,
  int&nbsp;y)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Returns a bar's Z origin in model pixels from its within-layer Z index and layer.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int[]</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#supportersOf(int)" class="member-name-link">supportersOf</a><wbr>(int&nbsp;index)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The block-local positions whose bars can hold up <code>index</code>: overlapping positions in the
-layer beneath, which for the bottom layer is the top layer of the Bar Stack below.</div>
+<div class="block">Returns a bar's Z origin in model pixels from its within-layer Z index and layer.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean[]</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#topLayerOccupancy(com.github.crittscott.somestacks.util.SlotAccess)" class="member-name-link">topLayerOccupancy</a><wbr>(<a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;handler)</code></div>
@@ -307,83 +277,18 @@ layer beneath, which for the bottom layer is the top layer of the Bar Stack belo
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="supportersOf(int)">
-<h3>supportersOf</h3>
+<section class="detail" id="seamOf(java.util.function.IntPredicate)">
+<h3>seamOf</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int[]</span>&nbsp;<span class="element-name">supportersOf</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
-<div class="block">The block-local positions whose bars can hold up <code>index</code>: overlapping positions in the
-layer beneath, which for the bottom layer is the top layer of the Bar Stack below.</div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a></span>&nbsp;<span class="element-name">seamOf</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a>&nbsp;lowerOccupied)</span></div>
+<div class="block">The seam a Bar Stack offers the one above it: whether each top-layer position is occupied.
+Live blocks and a run's staged contents both read the seam through this.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>index</code> - a block-local slot index, from zero to <a href="#CELLS"><code>CELLS</code></a> exclusively</dd>
+<dd><code>lowerOccupied</code> - tests whether a local slot index of the lower block holds a bar</dd>
 <dt>Returns:</dt>
-<dd>the supporting slot indexes, as block-local indexes in the layer beneath (top-layer
-    indexes for a bottom-layer <code>index</code>); a shared array that callers must not modify</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="freshBlockSupports(int,boolean[])">
-<h3>freshBlockSupports</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">freshBlockSupports</span><wbr><span class="parameters">(int&nbsp;index,
- @Nullable
- boolean[]&nbsp;seamBelow)</span></div>
-<div class="block">Whether a prospective Bar Stack could support a bar at <code>index</code>. Since all of its slots
-are still empty, only the bottom layer can be supported. It is grounded when there is no Bar
-Stack below; otherwise its footprint must overlap <code>seamBelow</code>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>index</code> - a block-local slot index</dd>
-<dd><code>seamBelow</code> - the top-layer occupancy of the Bar Stack below, indexed within the layer, or
-    null when there is no Bar Stack below</dd>
-<dt>Returns:</dt>
-<dd>whether a bar placed at <code>index</code> in an empty Bar Stack would be supported</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="isGrounded(int,com.github.crittscott.somestacks.util.SlotAccess,boolean[])">
-<h3>isGrounded</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isGrounded</span><wbr><span class="parameters">(int&nbsp;index,
- <a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a>&nbsp;handler,
- @Nullable
- boolean[]&nbsp;seamBelow)</span></div>
-<div class="block">Whether a bar has support. Layers above the bottom consult the layer beneath them in the same
-block. The bottom layer consults <code>seamBelow</code>, the top-layer occupancy of the Bar Stack
-underneath. A null seam means there is no Bar Stack below, so the bottom layer is grounded.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>index</code> - a block-local slot index</dd>
-<dd><code>handler</code> - the block's local slots, whose non-empty slots count as occupied</dd>
-<dd><code>seamBelow</code> - the top-layer occupancy of the Bar Stack below, indexed within the layer, or
-    null when there is no Bar Stack below</dd>
-<dt>Returns:</dt>
-<dd>whether a bar at <code>index</code> is supported</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="isGrounded(int,java.util.function.IntPredicate,boolean[])">
-<h3>isGrounded</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isGrounded</span><wbr><span class="parameters">(int&nbsp;index,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntPredicate.html" title="class or interface in java.util.function" class="external-link">IntPredicate</a>&nbsp;occupied,
- @Nullable
- boolean[]&nbsp;seamBelow)</span></div>
-<div class="block">Evaluates live or proposed local occupancy using the same seam rule.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>index</code> - a block-local slot index</dd>
-<dd><code>occupied</code> - whether a block-local slot index holds a bar</dd>
-<dd><code>seamBelow</code> - the top-layer occupancy of the Bar Stack below, indexed within the layer, or
-    null when there is no Bar Stack below</dd>
-<dt>Returns:</dt>
-<dd>whether a bar at <code>index</code> is supported</dd>
+<dd>a test of whether a top-layer position (0 to <a href="#LAYER_SIZE"><code>LAYER_SIZE</code></a> - 1) of the lower
+    block holds a bar</dd>
 </dl>
 </div>
 </section>
@@ -499,19 +404,6 @@ layer-indexed.</div>
 <dd><code>y</code> - the layer index, from the bottom</dd>
 <dt>Returns:</dt>
 <dd>the X span in model pixels</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="emptySeam()">
-<h3>emptySeam</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean[]</span>&nbsp;<span class="element-name">emptySeam</span>()</div>
-<div class="block">Returns an empty seam used to continue a support cascade after a Bar Stack is removed.</div>
-<dl class="notes">
-<dt>Returns:</dt>
-<dd>a new all-false top-layer occupancy array</dd>
 </dl>
 </div>
 </section>

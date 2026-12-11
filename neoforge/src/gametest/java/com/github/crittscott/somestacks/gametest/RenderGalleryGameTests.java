@@ -17,7 +17,7 @@ public final class RenderGalleryGameTests {
      */
     public static void queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(
             GameTestHelper helper) {
-        ServerPlayer player = GameTestSupport.fakePlayer(helper.getLevel());
+        ServerPlayer player = NeoForgeGameTestSupport.fakePlayer(helper.getLevel());
         RenderGalleryChecks.queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(helper, player);
     }
 
@@ -27,7 +27,7 @@ public final class RenderGalleryGameTests {
      * @param helper the GameTest helper running this check
      */
     public static void queuedStorageGallerySpreadsWorkAcrossTicks(GameTestHelper helper) {
-        ServerPlayer player = GameTestSupport.fakePlayer(helper.getLevel());
+        ServerPlayer player = NeoForgeGameTestSupport.fakePlayer(helper.getLevel());
         RenderGalleryChecks.queuedStorageGallerySpreadsWorkAcrossTicks(helper, player);
     }
 
@@ -37,7 +37,7 @@ public final class RenderGalleryGameTests {
      * @param helper the GameTest helper running this check
      */
     public static void queuedBarGalleryBuildsRowsAndFillsBars(GameTestHelper helper) {
-        ServerPlayer player = GameTestSupport.fakePlayer(helper.getLevel());
+        ServerPlayer player = NeoForgeGameTestSupport.fakePlayer(helper.getLevel());
         RenderGalleryChecks.queuedBarGalleryBuildsRowsAndFillsBars(helper, player);
     }
 

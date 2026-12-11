@@ -69,28 +69,28 @@ public interface EditAuthority {
      * @param level the level placed in
      * @param pos the position the new block occupies
      * @param state the block state to place
-     * @param placedAgainst the direction from {@code pos} to the block the new one is placed
-     *     against
-     * @return true when the block was placed and kept; false when it was refused or not placed
+     * @param clickedFace the face of the block placed against that the new one is placed on, as
+     *     vanilla's {@code UseOnContext.getClickedFace()}; that block is at {@code
+     *     pos.relative(clickedFace.getOpposite())}
+     * @return true when the block was placed and kept; false when the block was not set or a
+     *     placement listener refused it
      */
     boolean place(
             ServerPlayer placer,
             ServerLevel level,
             BlockPos pos,
             BlockState state,
-            Direction placedAgainst);
+            Direction clickedFace);
 
     /**
      * Whether a neighboring click may edit an existing destination stack without another click. The
      * default refuses.
      *
-     * @param player the player whose click reaches the neighboring stack
-     * @param pos the position of the destination stack
-     * @return true when the loader's protection allows the edit
+     * @param player the player whose click would edit the destination stack
+     * @param pos the destination stack's position
+     * @return true when the loader's protection lets the player use the destination
      */
-    default boolean mayUseAdjacent(ServerPlayer player, BlockPos pos) {
-        return false;
-    }
+    boolean mayUseAdjacent(ServerPlayer player, BlockPos pos);
 
     /**
      * The actor automation-driven growth and removal are attributed to.

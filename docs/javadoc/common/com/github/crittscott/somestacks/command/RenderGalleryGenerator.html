@@ -59,6 +59,7 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#enqueue(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.command.RenderGalleryGenerator.Kind,java.util.List,java.util.function.Consumer)" tabindex="0">enqueue(ServerPlayer, RenderGalleryGenerator.Kind, List, Consumer)</a></li>
 <li><a href="#onServerTick()" tabindex="0">onServerTick()</a></li>
+<li><a href="#onServerStopped()" tabindex="0">onServerStopped()</a></li>
 </ol>
 </li>
 </ol>
@@ -101,14 +102,19 @@ command call.</div>
 <div class="col-last even-row-color">
 <div class="block">What a gallery is built from.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final record&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="RenderGalleryGenerator.Plan.html" class="type-name-link" title="class in com.github.crittscott.somestacks.command">RenderGalleryGenerator.Plan</a></code></div>
+<div class="col-first odd-row-color"><code>static enum&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="RenderGalleryGenerator.Phase.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks.command">RenderGalleryGenerator.Phase</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Planned gallery size, known before placement begins.</div>
+<div class="block">The stage of a gallery a progress message reports.</div>
 </div>
 <div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="RenderGalleryGenerator.Result.html" class="type-name-link" title="class in com.github.crittscott.somestacks.command">RenderGalleryGenerator.Result</a></code></div>
+<div class="col-second even-row-color"><code><a href="RenderGalleryGenerator.Plan.html" class="type-name-link" title="class in com.github.crittscott.somestacks.command">RenderGalleryGenerator.Plan</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">Planned gallery size, known before placement begins.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final record&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="RenderGalleryGenerator.Result.html" class="type-name-link" title="class in com.github.crittscott.somestacks.command">RenderGalleryGenerator.Result</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Actual placement totals for a completed gallery.</div>
 </div>
 </div>
@@ -134,8 +140,14 @@ command call.</div>
 <div class="block">Queues a gallery for the given groups of items and returns what it will contain.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onServerTick()" class="member-name-link">onServerTick</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onServerStopped()" class="member-name-link">onServerStopped</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Drops every queued gallery when its server stops, so an unfinished job does not keep the
+stopped server's player and level reachable.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onServerTick()" class="member-name-link">onServerTick</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Drains the queued galleries, bounded by <code>render_gallery.placements_per_tick</code>.</div>
 </div>
 </div>
@@ -187,6 +199,16 @@ stack is placed, and not at all if the player disconnects first.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onServerTick</span>()</div>
 <div class="block">Drains the queued galleries, bounded by <code>render_gallery.placements_per_tick</code>.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="onServerStopped()">
+<h3>onServerStopped</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onServerStopped</span>()</div>
+<div class="block">Drops every queued gallery when its server stops, so an unfinished job does not keep the
+stopped server's player and level reachable.</div>
 </div>
 </section>
 </li>

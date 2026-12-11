@@ -110,17 +110,7 @@ public final class ItemCapture {
     }
 
     /**
-     * Whether the resolved render state has no layers to draw; layers that declare no extents show
-     * as null bounds instead.
-     *
-     * @return true if the resolved render state is empty
-     */
-    public boolean isEmpty() {
-        return renderState.isEmpty();
-    }
-
-    /**
-     * The baked quads the item submitted, in submission order, each with its tint.
+     * The baked quads the item submitted, in submission order.
      *
      * @return an unmodifiable copy of the captured quads; empty when none were submitted
      */

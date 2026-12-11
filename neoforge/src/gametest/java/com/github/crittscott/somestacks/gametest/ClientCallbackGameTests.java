@@ -45,15 +45,24 @@ public final class ClientCallbackGameTests {
     public static void register(RegisterClientCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("ssclienttest").executes(ctx ->
                 ClientCallbackChecks.run(NeoForgeClientSetup.STACK_MODE_KEY.isDown(), (hand, hit) -> {
-                    LocalPlayer player = Objects.requireNonNull(Minecraft.getInstance().player, "client player is loaded during the client GameTest");
-                    var click = new PlayerInteractEvent.RightClickBlock(player, hand, hit.getBlockPos(), hit);
+                    var click = new PlayerInteractEvent.RightClickBlock(
+                            clientPlayer(),
+                            hand, hit.getBlockPos(), hit);
                     NeoForgeClientEvents.onRightClick(click);
                     // onRightClick sets the InteractionResult.SUCCESS constant itself on a consumed click.
                     @SuppressWarnings("ReferenceEquality")
                     boolean consumed = click.isCanceled() && click.getCancellationResult() == InteractionResult.SUCCESS;
                     return ClientCallbackChecks.Result.withDenials(consumed,
                             click.getUseBlock() == TriState.FALSE, click.getUseItem() == TriState.FALSE);
-                }, ClientCallbackGameTests::loadNativeUpdate, ClientCallbackGameTests::earlierCancellationSurvives)));
+                }, ClientCallbackGameTests::loadNativeUpdate, ClientCallbackGameTests::earlierCancellationSurvives,
+                        new ClientCallbackChecks.AirClicks(NeoForgeClientSetup.STACK_MODE_KEY,
+                                hand -> NeoForgeClientEvents.onRightClickEmpty(
+                                        new PlayerInteractEvent.RightClickEmpty(clientPlayer(), hand)),
+                                hand -> {
+                                    var use = new PlayerInteractEvent.RightClickItem(clientPlayer(), hand);
+                                    NeoForgeClientEvents.onRightClickItem(use);
+                                    return use.isCanceled();
+                                }))));
     }
     // spotless:on
 
@@ -94,12 +103,7 @@ public final class ClientCallbackGameTests {
         try {
             var click =
                     new PlayerInteractEvent.RightClickBlock(
-                            Objects.requireNonNull(
-                                    Minecraft.getInstance().player,
-                                    "client player is loaded during the client GameTest"),
-                            InteractionHand.MAIN_HAND,
-                            hit.getBlockPos(),
-                            hit);
+                            clientPlayer(), InteractionHand.MAIN_HAND, hit.getBlockPos(), hit);
             NeoForge.EVENT_BUS.post(click);
             // The canceler sets the InteractionResult.FAIL constant itself.
             @SuppressWarnings("ReferenceEquality")
@@ -116,5 +120,11 @@ public final class ClientCallbackGameTests {
             ClientGestures.setSender(previousSender);
             ClientGestures.resetSync();
         }
+    }
+
+    /** The local player running /ssclienttest, which exists while a client command runs. */
+    private static LocalPlayer clientPlayer() {
+        return Objects.requireNonNull(
+                Minecraft.getInstance().player, "client player running /ssclienttest");
     }
 }

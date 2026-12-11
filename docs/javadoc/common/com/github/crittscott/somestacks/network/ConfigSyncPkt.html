@@ -59,8 +59,6 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#field-detail" tabindex="0">Field Details</a>
 <ol class="toc-list">
-<li><a href="#MAX_NAMESPACES" tabindex="0">MAX_NAMESPACES</a></li>
-<li><a href="#MAX_NAMESPACE_LENGTH" tabindex="0">MAX_NAMESPACE_LENGTH</a></li>
 <li><a href="#TYPE" tabindex="0">TYPE</a></li>
 <li><a href="#STREAM_CODEC" tabindex="0">STREAM_CODEC</a></li>
 </ol>
@@ -99,11 +97,11 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <dl class="notes">
 <dt>Record Components:</dt>
-<dd><code><span id="param-enableStorage">enableStorage</span></code> - whether new Storage Stack blocks may be created</dd>
-<dd><code><span id="param-enableSingles">enableSingles</span></code> - whether new Singles Stack blocks may be created</dd>
-<dd><code><span id="param-enableBar">enableBar</span></code> - whether new Bar Stack blocks may be created</dd>
-<dd><code><span id="param-genMods">genMods</span></code> - mod namespaces the gallery <code>list</code> form builds</dd>
-<dd><code><span id="param-disabledMods">disabledMods</span></code> - item namespaces barred from stacks</dd>
+<dd><code><span id="param-enableStorage">enableStorage</span></code> - whether the server allows placing Storage stacks</dd>
+<dd><code><span id="param-enableSingles">enableSingles</span></code> - whether the server allows placing Singles stacks</dd>
+<dd><code><span id="param-enableBar">enableBar</span></code> - whether the server allows placing Bar stacks</dd>
+<dd><code><span id="param-genMods">genMods</span></code> - the distinct mod namespaces the gallery's list form builds</dd>
+<dd><code><span id="param-disabledMods">disabledMods</span></code> - the distinct mod namespaces whose items may not go into stacks</dd>
 </dl>
 <dl class="notes">
 <dt>All Implemented Interfaces:</dt>
@@ -114,7 +112,9 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public record </span><span class="element-name type-name-label">ConfigSyncPkt</span>(boolean&nbsp;enableStorage, boolean&nbsp;enableSingles, boolean&nbsp;enableBar, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;disabledMods)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a>
 implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</span></div>
-<div class="block">Complete client policy snapshot, sent by every loader as one bounded play payload.</div>
+<div class="block">Complete client policy snapshot, sent by every loader as one bounded play payload. Its namespace
+lists carry the limits <a href="../ServerConfig.html" title="class in com.github.crittscott.somestacks"><code>ServerConfig</code></a> enforces on the policy itself: at most <a href="../ServerConfig.html#MAX_NAMESPACE_ENTRIES"><code>ServerConfig.MAX_NAMESPACE_ENTRIES</code></a> entries of up to <a href="../ServerConfig.html#MAX_NAMESPACE_LENGTH"><code>ServerConfig.MAX_NAMESPACE_LENGTH</code></a>
+characters each, so both ASCII lists together encode to at most about 130 KiB.</div>
 </div>
 </section>
 <section class="summary">
@@ -137,27 +137,15 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static final int</code></div>
-<div class="col-second even-row-color"><code><a href="#MAX_NAMESPACE_LENGTH" class="member-name-link">MAX_NAMESPACE_LENGTH</a></code></div>
-<div class="col-last even-row-color">
-<div class="block">Longest namespace, in characters, either list may carry.</div>
-</div>
-<div class="col-first odd-row-color"><code>static final int</code></div>
-<div class="col-second odd-row-color"><code><a href="#MAX_NAMESPACES" class="member-name-link">MAX_NAMESPACES</a></code></div>
-<div class="col-last odd-row-color">
-<div class="block">ASCII namespaces: both lists together encode to at most about 130 KiB.</div>
-</div>
 <div class="col-first even-row-color"><code>static final net.minecraft.network.codec.StreamCodec<wbr>&lt;net.minecraft.network.RegistryFriendlyByteBuf, <a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#STREAM_CODEC" class="member-name-link">STREAM_CODEC</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Wire codec: the three enable flags, then the gallery and disabled namespace lists, each
-bounded by <a href="#MAX_NAMESPACES"><code>MAX_NAMESPACES</code></a> entries of at most <a href="#MAX_NAMESPACE_LENGTH"><code>MAX_NAMESPACE_LENGTH</code></a>
-characters.</div>
+<div class="block">Encodes the three flags and both namespace lists, validating the lists only on decode.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<wbr>&lt;<a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&gt;</code></div>
 <div class="col-second odd-row-color"><code><a href="#TYPE" class="member-name-link">TYPE</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Payload type, identified as <code>somestacks:config_sync</code>.</div>
+<div class="block">The payload type, identifying this packet on the mod's config sync channel.</div>
 </div>
 </div>
 </section>
@@ -176,8 +164,7 @@ characters.</div>
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;disabledMods)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Validates both namespace lists and stores immutable copies, so a decoded payload carries only
-well-formed, distinct namespaces within the size bounds.</div>
+<div class="block">Keeps immutable copies of both namespace lists.</div>
 </div>
 </div>
 </section>
@@ -221,7 +208,7 @@ well-formed, distinct namespaces within the size bounds.</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fromSettings(com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">fromSettings</a><wbr>(<a href="../ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;settings)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Normalizes the published policy into the client snapshot.</div>
+<div class="block">The client snapshot of the applied server policy, whose namespace lists <a href="../ServerConfig.html#apply(com.github.crittscott.somestacks.ServerConfig.Settings)"><code>ServerConfig.apply(ServerConfig.Settings)</code></a> has already normalized, deduplicated, and bounded.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#genMods()" class="member-name-link">genMods</a>()</code></div>
@@ -259,45 +246,11 @@ well-formed, distinct namespaces within the size bounds.</div>
 <h2>Field Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="MAX_NAMESPACES">
-<h3>MAX_NAMESPACES</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MAX_NAMESPACES</span></div>
-<div class="block">ASCII namespaces: both lists together encode to at most about 130 KiB.</div>
-<dl class="notes">
-<dt>See Also:</dt>
-<dd>
-<ul class="tag-list">
-<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.network.ConfigSyncPkt.MAX_NAMESPACES">Constant Field Values</a></li>
-</ul>
-</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="MAX_NAMESPACE_LENGTH">
-<h3>MAX_NAMESPACE_LENGTH</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MAX_NAMESPACE_LENGTH</span></div>
-<div class="block">Longest namespace, in characters, either list may carry.</div>
-<dl class="notes">
-<dt>See Also:</dt>
-<dd>
-<ul class="tag-list">
-<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.network.ConfigSyncPkt.MAX_NAMESPACE_LENGTH">Constant Field Values</a></li>
-</ul>
-</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
 <section class="detail" id="TYPE">
 <h3>TYPE</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type&lt;<a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&gt;</span>&nbsp;<span class="element-name">TYPE</span></div>
-<div class="block">Payload type, identified as <code>somestacks:config_sync</code>.</div>
+<div class="block">The payload type, identifying this packet on the mod's config sync channel.</div>
 </div>
 </section>
 </li>
@@ -306,9 +259,7 @@ well-formed, distinct namespaces within the size bounds.</div>
 <h3>STREAM_CODEC</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.network.codec.StreamCodec&lt;net.minecraft.network.RegistryFriendlyByteBuf, <a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a>&gt;</span>&nbsp;<span class="element-name">STREAM_CODEC</span></div>
-<div class="block">Wire codec: the three enable flags, then the gallery and disabled namespace lists, each
-bounded by <a href="#MAX_NAMESPACES"><code>MAX_NAMESPACES</code></a> entries of at most <a href="#MAX_NAMESPACE_LENGTH"><code>MAX_NAMESPACE_LENGTH</code></a>
-characters. Decoding also applies the constructor's validation.</div>
+<div class="block">Encodes the three flags and both namespace lists, validating the lists only on decode.</div>
 </div>
 </section>
 </li>
@@ -329,18 +280,14 @@ characters. Decoding also applies the constructor's validation.</div>
  boolean&nbsp;enableBar,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;disabledMods)</span></div>
-<div class="block">Validates both namespace lists and stores immutable copies, so a decoded payload carries only
-well-formed, distinct namespaces within the size bounds.</div>
+<div class="block">Keeps immutable copies of both namespace lists.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>enableStorage</code> - whether new Storage Stack blocks may be created</dd>
-<dd><code>enableSingles</code> - whether new Singles Stack blocks may be created</dd>
-<dd><code>enableBar</code> - whether new Bar Stack blocks may be created</dd>
-<dd><code>genMods</code> - mod namespaces the gallery <code>list</code> form builds</dd>
-<dd><code>disabledMods</code> - item namespaces barred from stacks</dd>
-<dt>Throws:</dt>
-<dd><code>io.netty.handler.codec.DecoderException</code> - if either list has more than <a href="#MAX_NAMESPACES"><code>MAX_NAMESPACES</code></a> entries, or
-    holds an empty, overlong, invalid or duplicate namespace</dd>
+<dd><code>enableStorage</code> - whether the server allows placing Storage stacks</dd>
+<dd><code>enableSingles</code> - whether the server allows placing Singles stacks</dd>
+<dd><code>enableBar</code> - whether the server allows placing Bar stacks</dd>
+<dd><code>genMods</code> - the distinct mod namespaces the gallery's list form builds</dd>
+<dd><code>disabledMods</code> - the distinct mod namespaces whose items may not go into stacks</dd>
 </dl>
 </div>
 </section>
@@ -358,14 +305,12 @@ well-formed, distinct namespaces within the size bounds.</div>
 <h3>fromSettings</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ConfigSyncPkt.html" title="class in com.github.crittscott.somestacks.network">ConfigSyncPkt</a></span>&nbsp;<span class="element-name">fromSettings</span><wbr><span class="parameters">(<a href="../ServerConfig.Settings.html" title="class in com.github.crittscott.somestacks">ServerConfig.Settings</a>&nbsp;settings)</span></div>
-<div class="block">Normalizes the published policy into the client snapshot. Entries are trimmed and lowercased,
-blank ones are dropped, invalid namespaces are logged and skipped, duplicates are merged, and
-entries past <a href="#MAX_NAMESPACES"><code>MAX_NAMESPACES</code></a> are logged and omitted.</div>
+<div class="block">The client snapshot of the applied server policy, whose namespace lists <a href="../ServerConfig.html#apply(com.github.crittscott.somestacks.ServerConfig.Settings)"><code>ServerConfig.apply(ServerConfig.Settings)</code></a> has already normalized, deduplicated, and bounded.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>settings</code> - the server policy to publish</dd>
+<dd><code>settings</code> - the applied server policy to publish</dd>
 <dt>Returns:</dt>
-<dd>a snapshot that always passes the constructor's validation</dd>
+<dd>the snapshot carrying the policy's enablement flags and both mod lists unchanged</dd>
 </dl>
 </div>
 </section>

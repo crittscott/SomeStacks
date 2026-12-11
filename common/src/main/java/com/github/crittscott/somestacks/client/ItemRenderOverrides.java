@@ -58,16 +58,17 @@ import javax.annotation.Nullable;
  */
 public class ItemRenderOverrides
         extends SimplePreparableReloadListener<Map<Identifier, ItemRenderConfig>> {
-    /** The id each loader registers this client resource reload listener under. */
-    public static final Identifier RELOAD_LISTENER_ID =
-            Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "item_render_overrides");
+    /** The user override file's name, in the mod config folder. */
+    private static final String USER_FILE_NAME = "item_overrides.json";
+
+    /** The name of the directory, in the mod config folder, that namespace dumps are written to. */
+    private static final String GENERATED_DIR_NAME = "generated_overrides";
 
     private static final Gson GSON = new GsonBuilder().create();
     private static final Gson PRETTY_GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static Path userFile =
-            PlatformServices.modConfigFolder().resolve("item_overrides.json");
+    private static Path userFile = PlatformServices.modConfigFolder().resolve(USER_FILE_NAME);
     private static Path generatedDir =
-            PlatformServices.modConfigFolder().resolve("generated_overrides");
+            PlatformServices.modConfigFolder().resolve(GENERATED_DIR_NAME);
 
     /** Bundled override files: {@code assets/<namespace>/item_render_overrides/**.json}. */
     private static final FileToIdConverter FILES = FileToIdConverter.json("item_render_overrides");
@@ -100,7 +101,10 @@ public class ItemRenderOverrides
 
     private static UserFileState userFileState = UserFileState.UNREAD;
 
-    /** Creates the reload listener each loader registers under {@link #RELOAD_LISTENER_ID}. */
+    /**
+     * Creates the reload listener each loader registers with the client resources. The override
+     * layers are static, so every instance reads and writes the same data.
+     */
     public ItemRenderOverrides() {}
 
     /**
@@ -157,8 +161,8 @@ public class ItemRenderOverrides
         // close restores the paths saved in its fields.
         @SuppressWarnings("StaticAssignmentInConstructor")
         public Sandbox(Path directory) {
-            userFile = directory.resolve("item_overrides.json");
-            generatedDir = directory.resolve("generated_overrides");
+            userFile = directory.resolve(USER_FILE_NAME);
+            generatedDir = directory.resolve(GENERATED_DIR_NAME);
             CONFIG_MAP.clear();
             reloadUserFile();
         }

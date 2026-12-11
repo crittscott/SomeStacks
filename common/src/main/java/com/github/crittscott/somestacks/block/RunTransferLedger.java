@@ -27,7 +27,7 @@ public final class RunTransferLedger {
      * @return the staged stack, the live stack, or {@link ItemStack#EMPTY} when nothing is staged
      *     and {@code run} is null; a staged stack is returned uncopied
      */
-    public ItemStack current(int slot, @Nullable StackRunItemAccess run) {
+    public ItemStack current(int slot, @Nullable StackRun<?> run) {
         ItemStack pending = staged.get(slot);
         return pending != null ? pending : run == null ? ItemStack.EMPTY : run.getSlot(slot);
     }
@@ -70,7 +70,7 @@ public final class RunTransferLedger {
      * @param result the stack the slot will hold on commit; kept without copying
      * @param run the run's live item access, read for the original
      */
-    public void stage(int slot, ItemStack result, StackRunItemAccess run) {
+    public void stage(int slot, ItemStack result, StackRun<?> run) {
         originals.computeIfAbsent(slot, ignored -> run.getSlot(slot).copy());
         staged.put(slot, result);
     }
@@ -127,7 +127,7 @@ public final class RunTransferLedger {
     // stage records an original for every staged slot, and restore and replay replace both maps
     // together, so before and after hold the same slots.
     @SuppressWarnings("NullAway")
-    public void replay(Supplier<? extends StackRunItemAccess> run, BlockPos where) {
+    public void replay(Supplier<? extends StackRun<?>> run, BlockPos where) {
         var before = originals;
         var after = staged;
         originals = new LinkedHashMap<>();

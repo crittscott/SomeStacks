@@ -53,13 +53,15 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
+<li><a href="#nested-class-summary" tabindex="0">Nested Class Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#onServerStarting(net.minecraft.server.MinecraftServer)" tabindex="0">onServerStarting(MinecraftServer)</a></li>
 <li><a href="#onServerStopped()" tabindex="0">onServerStopped()</a></li>
+<li><a href="#onConfigFileChanged()" tabindex="0">onConfigFileChanged()</a></li>
 <li><a href="#reloadPolicy(net.minecraft.server.MinecraftServer)" tabindex="0">reloadPolicy(MinecraftServer)</a></li>
-<li><a href="#publishPolicy(net.minecraft.server.MinecraftServer)" tabindex="0">publishPolicy(MinecraftServer)</a></li>
+<li><a href="#publishPolicy(net.minecraft.server.MinecraftServer,com.github.crittscott.somestacks.SomeStacksServer.PolicyCause)" tabindex="0">publishPolicy(MinecraftServer, SomeStacksServer.PolicyCause)</a></li>
 <li><a href="#onPlayerJoined(net.minecraft.server.level.ServerPlayer)" tabindex="0">onPlayerJoined(ServerPlayer)</a></li>
 <li><a href="#onPlayerLeft(java.util.UUID)" tabindex="0">onPlayerLeft(UUID)</a></li>
 <li><a href="#onServerTickEnd()" tabindex="0">onServerTickEnd()</a></li>
@@ -86,6 +88,23 @@ loadScripts(document, 'script');</script>
 </section>
 <section class="summary">
 <ul class="summary-list">
+<!-- ======== NESTED CLASS SUMMARY ======== -->
+<li>
+<section class="nested-class-summary" id="nested-class-summary">
+<h2>Nested Class Summary</h2>
+<div class="caption"><span>Nested Classes</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Class</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="SomeStacksServer.PolicyCause.html" class="type-name-link" title="enum class in com.github.crittscott.somestacks">SomeStacksServer.PolicyCause</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">What made a policy current, as the policy log line reports it.</div>
+</div>
+</div>
+</section>
+</li>
 <!-- ========== METHOD SUMMARY =========== -->
 <li>
 <section class="method-summary" id="method-summary">
@@ -98,44 +117,53 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onPlayerJoined(net.minecraft.server.level.ServerPlayer)" class="member-name-link">onPlayerJoined</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onConfigFileChanged()" class="member-name-link">onConfigFileChanged</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Reapplies policy after the loader loaded or reloaded the mod's native config file, from
+whichever thread reports it.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onPlayerJoined(net.minecraft.server.level.ServerPlayer)" class="member-name-link">onPlayerJoined</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Sends the startup/reload snapshot on the server thread after play networking is ready.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onPlayerLeft(java.util.UUID)" class="member-name-link">onPlayerLeft</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerId)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onPlayerLeft(java.util.UUID)" class="member-name-link">onPlayerLeft</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerId)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Clears gesture and sound state when this player disconnects, before a later reconnect.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onServerStarting(net.minecraft.server.MinecraftServer)" class="member-name-link">onServerStarting</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onServerStarting(net.minecraft.server.MinecraftServer)" class="member-name-link">onServerStarting</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Starts session accounting, loads world policy, then builds the login snapshot.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onServerStopped()" class="member-name-link">onServerStopped</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Releases the session's policy record and diagnostics after world activity ends.</div>
-</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onServerTickEnd()" class="member-name-link">onServerTickEnd</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onServerStopped()" class="member-name-link">onServerStopped</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Releases the session's server, policy record, queued galleries and diagnostics after world
+activity ends, so a later config file event does not reload or resync a stopped server.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onServerTickEnd()" class="member-name-link">onServerTickEnd</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Advances queued gallery work once at the end of each server tick.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#publishPolicy(net.minecraft.server.MinecraftServer)" class="member-name-link">publishPolicy</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Publishes policy changes from file reloads and persisted command edits exactly once.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#registerCommands(com.mojang.brigadier.CommandDispatcher,net.minecraft.commands.CommandBuildContext)" class="member-name-link">registerCommands</a><wbr>(com.mojang.brigadier.CommandDispatcher&lt;net.minecraft.commands.CommandSourceStack&gt;&nbsp;dispatcher,
- net.minecraft.commands.CommandBuildContext&nbsp;buildContext)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#publishPolicy(net.minecraft.server.MinecraftServer,com.github.crittscott.somestacks.SomeStacksServer.PolicyCause)" class="member-name-link">publishPolicy</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server,
+ <a href="SomeStacksServer.PolicyCause.html" title="enum class in com.github.crittscott.somestacks">SomeStacksServer.PolicyCause</a>&nbsp;cause)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Publishes policy changes from file reloads and persisted command edits exactly once, and logs
+a changed policy with its cause.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#registerCommands(com.mojang.brigadier.CommandDispatcher,net.minecraft.commands.CommandBuildContext)" class="member-name-link">registerCommands</a><wbr>(com.mojang.brigadier.CommandDispatcher&lt;net.minecraft.commands.CommandSourceStack&gt;&nbsp;dispatcher,
+ net.minecraft.commands.CommandBuildContext&nbsp;buildContext)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Registers server commands with the loader's dispatcher and current registry context.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#reloadPolicy(net.minecraft.server.MinecraftServer)" class="member-name-link">reloadPolicy</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#reloadPolicy(net.minecraft.server.MinecraftServer)" class="member-name-link">reloadPolicy</a><wbr>(net.minecraft.server.MinecraftServer&nbsp;server)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Rereads policy on the server thread and publishes it.</div>
 </div>
 </div>
@@ -175,7 +203,20 @@ before world loading and player joins.</div>
 <h3>onServerStopped</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onServerStopped</span>()</div>
-<div class="block">Releases the session's policy record and diagnostics after world activity ends.</div>
+<div class="block">Releases the session's server, policy record, queued galleries and diagnostics after world
+activity ends, so a later config file event does not reload or resync a stopped server.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="onConfigFileChanged()">
+<h3>onConfigFileChanged</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onConfigFileChanged</span>()</div>
+<div class="block">Reapplies policy after the loader loaded or reloaded the mod's native config file, from
+whichever thread reports it. While a server runs, the reload and client resync run on its
+server thread, provided that server is still the running one by then; with no server running,
+the next start reads the file anyway.</div>
 </div>
 </section>
 </li>
@@ -199,15 +240,18 @@ be read or the policy is rejected.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="publishPolicy(net.minecraft.server.MinecraftServer)">
+<section class="detail" id="publishPolicy(net.minecraft.server.MinecraftServer,com.github.crittscott.somestacks.SomeStacksServer.PolicyCause)">
 <h3>publishPolicy</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">publishPolicy</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server)</span></div>
-<div class="block">Publishes policy changes from file reloads and persisted command edits exactly once. When
-gallery access changed, every player's command tree is re-sent.</div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">publishPolicy</span><wbr><span class="parameters">(net.minecraft.server.MinecraftServer&nbsp;server,
+ <a href="SomeStacksServer.PolicyCause.html" title="enum class in com.github.crittscott.somestacks">SomeStacksServer.PolicyCause</a>&nbsp;cause)</span></div>
+<div class="block">Publishes policy changes from file reloads and persisted command edits exactly once, and logs
+a changed policy with its cause. When gallery access changed, every player's command tree is
+re-sent.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>server</code> - the running server whose players receive the published policy</dd>
+<dd><code>server</code> - the running server whose players receive command trees and the client snapshot</dd>
+<dd><code>cause</code> - what made the policy current: <a href="SomeStacksServer.PolicyCause.html#RELOADED"><code>SomeStacksServer.PolicyCause.RELOADED</code></a> or <a href="SomeStacksServer.PolicyCause.html#CHANGED"><code>SomeStacksServer.PolicyCause.CHANGED</code></a></dd>
 <dt>Returns:</dt>
 <dd>the number of players re-sent client settings; 0 when the policy is unchanged or no
     client-facing value changed</dd>

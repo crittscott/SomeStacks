@@ -66,7 +66,7 @@ public final class NeoForgeEditAuthority implements EditAuthority {
             ServerLevel level,
             BlockPos pos,
             BlockState state,
-            Direction placedAgainst) {
+            Direction clickedFace) {
         if (placing || level.captureBlockSnapshots || level.restoringBlockSnapshots) {
             return false;
         }
@@ -75,7 +75,7 @@ public final class NeoForgeEditAuthority implements EditAuthority {
         try {
             if (!NeoForgeGrowthPlacement.capture(level, pos, state, snapshots)
                     || snapshots.isEmpty()
-                    || EventHooks.onBlockPlace(placer, snapshots.get(0), placedAgainst)) {
+                    || EventHooks.onBlockPlace(placer, snapshots.get(0), clickedFace)) {
                 NeoForgeGrowthPlacement.restore(level, snapshots);
                 return false;
             }

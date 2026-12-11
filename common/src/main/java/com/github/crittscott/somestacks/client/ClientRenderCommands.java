@@ -1,14 +1,13 @@
 package com.github.crittscott.somestacks.client;
 
-import static com.github.crittscott.somestacks.command.ClientRenderCommandSyntax.ARG_ITEM;
-import static com.github.crittscott.somestacks.command.ClientRenderCommandSyntax.ARG_MODE;
-import static com.github.crittscott.somestacks.command.ClientRenderCommandSyntax.ARG_MODID;
-import static com.github.crittscott.somestacks.command.ClientRenderCommandSyntax.ARG_SCALE;
-import static com.github.crittscott.somestacks.command.ClientRenderCommandSyntax.ARG_X;
-import static com.github.crittscott.somestacks.command.ClientRenderCommandSyntax.ARG_Y;
-import static com.github.crittscott.somestacks.command.ClientRenderCommandSyntax.ARG_Z;
+import static com.github.crittscott.somestacks.command.SsCommand.ARG_ITEM;
+import static com.github.crittscott.somestacks.command.SsCommand.ARG_MODE;
+import static com.github.crittscott.somestacks.command.SsCommand.ARG_MODID;
+import static com.github.crittscott.somestacks.command.SsCommand.ARG_SCALE;
+import static com.github.crittscott.somestacks.command.SsCommand.ARG_X;
+import static com.github.crittscott.somestacks.command.SsCommand.ARG_Y;
+import static com.github.crittscott.somestacks.command.SsCommand.ARG_Z;
 
-import com.github.crittscott.somestacks.command.ClientRenderCommandSyntax;
 import com.github.crittscott.somestacks.command.RenderGalleryGenerator;
 import com.github.crittscott.somestacks.command.SsCommand;
 import com.github.crittscott.somestacks.renderconfig.ItemRenderConfig;
@@ -18,9 +17,13 @@ import com.github.crittscott.somestacks.renderconfig.RenderOffset;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -35,6 +38,23 @@ import java.util.stream.Collectors;
  * messages about namespaces that cannot be dumped are the Storage gallery's.
  */
 public final class ClientRenderCommands {
+    /**
+     * Results shown through vanilla's command source, for loaders whose client commands run from
+     * one: success goes only to the player who ran the command, never broadcast.
+     */
+    public static final Feedback<CommandSourceStack> VANILLA_FEEDBACK =
+            new Feedback<>() {
+                @Override
+                public void success(CommandSourceStack source, Component message) {
+                    source.sendSuccess(() -> message, false);
+                }
+
+                @Override
+                public void failure(CommandSourceStack source, Component message) {
+                    source.sendFailure(message);
+                }
+            };
+
     private ClientRenderCommands() {}
 
     /**
@@ -70,28 +90,84 @@ public final class ClientRenderCommands {
      */
     // spotless:off
     public static <S> void register(CommandDispatcher<S> dispatcher, Feedback<S> feedback) {
-        ClientRenderCommandSyntax.register(dispatcher, action -> ctx -> switch (action) {
-            case ITEM_DEFAULT -> setItem(ctx, feedback,
-                    OverrideJsonCodec.DEFAULT_SCALE, RenderOffset.ZERO);
-            case ITEM_SCALE -> setItem(ctx, feedback,
-                    FloatArgumentType.getFloat(ctx, ARG_SCALE), RenderOffset.ZERO);
-            case ITEM_XY, ITEM_XYZ -> setItem(ctx, feedback,
-                    FloatArgumentType.getFloat(ctx, ARG_SCALE), new RenderOffset(
-                            FloatArgumentType.getFloat(ctx, ARG_X), FloatArgumentType.getFloat(ctx, ARG_Y),
-                            action == ClientRenderCommandSyntax.Action.ITEM_XYZ
-                                    ? FloatArgumentType.getFloat(ctx, ARG_Z) : 0.0f));
-            case RESET -> resetItem(ctx, feedback);
-            case WRITE_CHANGED -> writeChanged(ctx, feedback);
-            case WRITE_ALL -> dump(ctx, feedback, SsCommand.NamespaceForm.ALL, "");
-            case WRITE_LIST -> dump(ctx, feedback, SsCommand.NamespaceForm.LIST, "");
-            case WRITE_NAMESPACE -> dump(ctx, feedback, SsCommand.NamespaceForm.NAMED,
-                    StringArgumentType.getString(ctx, ARG_MODID));
-        }, (ctx, builder) -> SharedSuggestionProvider.suggest(
-                BuiltInRegistries.ITEM.keySet().stream().map(Identifier::toString), builder),
-                (ctx, builder) -> SharedSuggestionProvider.suggest(
-                        ItemRenderOverrides.installedNamespaces(), builder));
+        dispatcher.register(
+                LiteralArgumentBuilder.<S>literal(SsCommand.COMMAND_ROOT)
+                        .then(itemTree(feedback))
+                        .then(writeTree(feedback)));
+    }
+
+    /**
+     * {@code item <id> reset}, and {@code item <id> <mode> [scale [x y [z]]]}, where an omitted
+     * scale is the default and an omitted offset is zero.
+     */
+    // spotless:off
+    private static <S> LiteralArgumentBuilder<S> itemTree(Feedback<S> feedback) {
+        RequiredArgumentBuilder<S, Float> z =
+                RequiredArgumentBuilder.<S, Float>argument(ARG_Z, offsetArg())
+                        .executes(ctx -> setItem(ctx, feedback,
+                                FloatArgumentType.getFloat(ctx, ARG_SCALE),
+                                offset(ctx, FloatArgumentType.getFloat(ctx, ARG_Z))));
+        RequiredArgumentBuilder<S, Float> y =
+                RequiredArgumentBuilder.<S, Float>argument(ARG_Y, offsetArg())
+                        .executes(ctx -> setItem(ctx, feedback,
+                                FloatArgumentType.getFloat(ctx, ARG_SCALE), offset(ctx, 0.0f)))
+                        .then(z);
+        RequiredArgumentBuilder<S, Float> x =
+                RequiredArgumentBuilder.<S, Float>argument(ARG_X, offsetArg()).then(y);
+        RequiredArgumentBuilder<S, Float> scale =
+                RequiredArgumentBuilder.<S, Float>argument(ARG_SCALE, FloatArgumentType.floatArg(
+                                OverrideJsonCodec.MIN_SCALE, OverrideJsonCodec.MAX_SCALE))
+                        .executes(ctx -> setItem(ctx, feedback,
+                                FloatArgumentType.getFloat(ctx, ARG_SCALE), RenderOffset.ZERO))
+                        .then(x);
+        RequiredArgumentBuilder<S, String> mode =
+                RequiredArgumentBuilder.<S, String>argument(ARG_MODE, StringArgumentType.word())
+                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                Arrays.stream(RenderMode.values()).map(RenderMode::getId), builder))
+                        .executes(ctx -> setItem(ctx, feedback,
+                                OverrideJsonCodec.DEFAULT_SCALE, RenderOffset.ZERO))
+                        .then(scale);
+        RequiredArgumentBuilder<S, Identifier> item =
+                RequiredArgumentBuilder.<S, Identifier>argument(
+                                ARG_ITEM, IdentifierArgument.id())
+                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                BuiltInRegistries.ITEM.keySet().stream().map(Identifier::toString),
+                                builder))
+                        .then(LiteralArgumentBuilder.<S>literal("reset")
+                                .executes(ctx -> resetItem(ctx, feedback)))
+                        .then(mode);
+        return LiteralArgumentBuilder.<S>literal(SsCommand.COMMAND_ITEM).then(item);
     }
     // spotless:on
+
+    /** {@code write changed}, and {@code write all|list|<modid>}. */
+    // spotless:off
+    private static <S> LiteralArgumentBuilder<S> writeTree(Feedback<S> feedback) {
+        return LiteralArgumentBuilder.<S>literal(SsCommand.COMMAND_WRITE)
+                .then(LiteralArgumentBuilder.<S>literal("changed")
+                        .executes(ctx -> writeChanged(ctx, feedback)))
+                .then(LiteralArgumentBuilder.<S>literal(SsCommand.ALL)
+                        .executes(ctx -> dump(ctx, feedback, SsCommand.NamespaceForm.ALL, "")))
+                .then(LiteralArgumentBuilder.<S>literal(SsCommand.LIST)
+                        .executes(ctx -> dump(ctx, feedback, SsCommand.NamespaceForm.LIST, "")))
+                .then(RequiredArgumentBuilder.<S, String>argument(ARG_MODID, StringArgumentType.word())
+                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                ItemRenderOverrides.installedNamespaces(), builder))
+                        .executes(ctx -> dump(ctx, feedback, SsCommand.NamespaceForm.NAMED,
+                                StringArgumentType.getString(ctx, ARG_MODID))));
+    }
+    // spotless:on
+
+    private static FloatArgumentType offsetArg() {
+        return FloatArgumentType.floatArg(
+                OverrideJsonCodec.MIN_OFFSET, OverrideJsonCodec.MAX_OFFSET);
+    }
+
+    /** The offset the command's X and Y arguments give, with {@code z}. */
+    private static RenderOffset offset(CommandContext<?> ctx, float z) {
+        return new RenderOffset(
+                FloatArgumentType.getFloat(ctx, ARG_X), FloatArgumentType.getFloat(ctx, ARG_Y), z);
+    }
 
     private static <S> int setItem(
             CommandContext<S> ctx, Feedback<S> feedback, float scale, RenderOffset offset) {

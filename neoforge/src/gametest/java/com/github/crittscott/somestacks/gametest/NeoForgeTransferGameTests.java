@@ -22,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
@@ -30,6 +31,8 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -45,7 +48,7 @@ public final class NeoForgeTransferGameTests {
      */
     public static void stagedInsertionIsInvisibleUntilCommit(GameTestHelper helper) {
         StorageStackBE blockEntity = placeStorage(helper, ORIGIN);
-        ResourceHandler<ItemResource> storage = GameTestSupport.capability(blockEntity);
+        ResourceHandler<ItemResource> storage = NeoForgeGameTestSupport.capability(blockEntity);
         try (Transaction transaction = Transaction.open(null)) {
             checkEquals(
                     4,
@@ -72,7 +75,7 @@ public final class NeoForgeTransferGameTests {
      */
     public static void wholeStorageInsertExtractAndNestedRollbackAreAtomic(GameTestHelper helper) {
         StorageStackBE blockEntity = placeStorage(helper, ORIGIN);
-        ResourceHandler<ItemResource> storage = GameTestSupport.capability(blockEntity);
+        ResourceHandler<ItemResource> storage = NeoForgeGameTestSupport.capability(blockEntity);
         ItemResource stone = ItemResource.of(Items.STONE);
         ItemResource dirt = ItemResource.of(Items.DIRT);
 
@@ -85,11 +88,11 @@ public final class NeoForgeTransferGameTests {
         }
         checkEquals(
                 0,
-                GameTestSupport.count(storage, Items.STONE),
+                NeoForgeGameTestSupport.count(storage, Items.STONE),
                 "Aborted outer transaction kept stone");
         checkEquals(
                 0,
-                GameTestSupport.count(storage, Items.DIRT),
+                NeoForgeGameTestSupport.count(storage, Items.DIRT),
                 "Aborted outer transaction kept nested dirt");
 
         try (Transaction outer = Transaction.open(null)) {
@@ -99,8 +102,10 @@ public final class NeoForgeTransferGameTests {
             }
             outer.commit();
         }
-        checkEquals(12, GameTestSupport.count(storage, Items.STONE), "Committed stone count");
-        checkEquals(0, GameTestSupport.count(storage, Items.DIRT), "Aborted nested dirt count");
+        checkEquals(
+                12, NeoForgeGameTestSupport.count(storage, Items.STONE), "Committed stone count");
+        checkEquals(
+                0, NeoForgeGameTestSupport.count(storage, Items.DIRT), "Aborted nested dirt count");
 
         try (Transaction transaction = Transaction.open(null)) {
             checkEquals(5, storage.extract(stone, 5, transaction), "Whole-storage extraction");
@@ -108,7 +113,7 @@ public final class NeoForgeTransferGameTests {
         }
         checkEquals(
                 7,
-                GameTestSupport.count(storage, Items.STONE),
+                NeoForgeGameTestSupport.count(storage, Items.STONE),
                 "Count after whole-storage extraction");
         helper.succeed();
     }
@@ -126,7 +131,7 @@ public final class NeoForgeTransferGameTests {
         int secondSlot = SinglesCubeIdx.indexFromColumn(1, 0);
         singles.getItems().insertItem(firstSlot, new ItemStack(Items.STICK));
         singles.getItems().insertItem(secondSlot, new ItemStack(Items.PAPER));
-        ResourceHandler<ItemResource> storage = GameTestSupport.capability(singles);
+        ResourceHandler<ItemResource> storage = NeoForgeGameTestSupport.capability(singles);
 
         try (Transaction outer = Transaction.open(null)) {
             try (Transaction nested = Transaction.open(outer)) {
@@ -184,7 +189,7 @@ public final class NeoForgeTransferGameTests {
         StorageStackBE base = placeStorage(helper, ORIGIN);
         StorageStackBE top = placeStorage(helper, ORIGIN.above());
         base.getItems().insertItem(0, new ItemStack(Items.STONE, 4));
-        ResourceHandler<ItemResource> first = GameTestSupport.capability(base);
+        ResourceHandler<ItemResource> first = NeoForgeGameTestSupport.capability(base);
         ResourceHandler<ItemResource> second =
                 Objects.requireNonNull(
                         helper.getLevel()
@@ -193,7 +198,7 @@ public final class NeoForgeTransferGameTests {
                                         base.getBlockPos(),
                                         Direction.DOWN),
                         "Sided lookup found no capability");
-        ResourceHandler<ItemResource> above = GameTestSupport.capability(top);
+        ResourceHandler<ItemResource> above = NeoForgeGameTestSupport.capability(top);
         // Both lookups must return the very adapter retained for the run's base.
         @SuppressWarnings("ReferenceEquality")
         boolean retained = first == second;
@@ -243,7 +248,7 @@ public final class NeoForgeTransferGameTests {
             }
             BlockPos above = base.getBlockPos().above();
             helper.getLevel().setBlock(above, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
-            ResourceHandler<ItemResource> handler = GameTestSupport.capability(base);
+            ResourceHandler<ItemResource> handler = NeoForgeGameTestSupport.capability(base);
             int headroom = base.getItems().getSlots();
             var saved = base.saveWithoutMetadata(helper.getLevel().registryAccess());
             try (Transaction outer = Transaction.open(null)) {
@@ -301,7 +306,7 @@ public final class NeoForgeTransferGameTests {
         for (StackBlockEntity base : bases) {
             ItemResource resource =
                     ItemResource.of(base instanceof BarStackBE ? firstBarItem() : Items.STONE);
-            ResourceHandler<ItemResource> handler = GameTestSupport.capability(base);
+            ResourceHandler<ItemResource> handler = NeoForgeGameTestSupport.capability(base);
             try (Transaction transaction = Transaction.open(null)) {
                 checkEquals(66, handler.insert(resource, 66, transaction), "Bottom-up insertion");
                 checkEquals(0, occupied(base.getItems()), "Staged support changed live contents");
@@ -335,7 +340,7 @@ public final class NeoForgeTransferGameTests {
         for (int slot = 0; slot < BarStackBE.SLOTS; slot++)
             bars.getItems().insertItem(slot, bar.toStack());
         for (StackBlockEntity base : new StackBlockEntity[] {singles, bars}) {
-            ResourceHandler<ItemResource> handler = GameTestSupport.capability(base);
+            ResourceHandler<ItemResource> handler = NeoForgeGameTestSupport.capability(base);
             ItemResource resource = handler.getResource(0);
             var saved = base.saveWithoutMetadata(helper.getLevel().registryAccess());
             try (Transaction transaction = Transaction.open(null)) {
@@ -372,6 +377,49 @@ public final class NeoForgeTransferGameTests {
     }
 
     /**
+     * Automation growth names the Storage Stack below as the block it is placed against, so a
+     * protection or logging mod judging the support sees the run it grows from.
+     *
+     * <p>To reproduce in-game with a mod that logs the block each placement is against: point a
+     * hopper fed with stone into a Storage Stack filled with full stacks of dirt. The pile grows a
+     * block, and that entry names the Storage Stack below it.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    public static void automationGrowthNamesTheBlockPlacedAgainst(GameTestHelper helper) {
+        StorageStackBE base = placeStorage(helper, ORIGIN);
+        for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
+            base.getItems().setStackInSlot(slot, new ItemStack(Items.DIRT, 64));
+        }
+        ResourceHandler<ItemResource> handler = NeoForgeGameTestSupport.capability(base);
+        BlockPos above = base.getBlockPos().above();
+        List<BlockState> against = new ArrayList<>();
+        Consumer<BlockEvent.EntityPlaceEvent> listener =
+                event -> {
+                    if (event.getPos().equals(above)) against.add(event.getPlacedAgainst());
+                };
+        NeoForge.EVENT_BUS.addListener(listener);
+        try (Transaction transaction = Transaction.open(null)) {
+            checkEquals(
+                    1,
+                    handler.insert(
+                            StorageStackBE.SLOTS, ItemResource.of(Items.STONE), 1, transaction),
+                    "Headroom offer");
+            transaction.commit();
+        } finally {
+            NeoForge.EVENT_BUS.unregister(listener);
+        }
+        check(
+                helper.getLevel().getBlockEntity(above) instanceof StorageStackBE,
+                "Run did not grow");
+        checkEquals(1, against.size(), "Placement events for the grown block");
+        check(
+                against.get(0).is(base.getBlockState().getBlock()),
+                "Automation growth was against " + against.get(0));
+        helper.succeed();
+    }
+
+    /**
      * To reproduce in-game: deny [SomeStacks] placement in a claim and pump items into headroom.
      * The transfer accepts nothing, neither a committed nor an aborted offer grows the run, the
      * claim sees one refused placement that tick, and on a later tick the run asks again.
@@ -383,7 +431,7 @@ public final class NeoForgeTransferGameTests {
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
             base.getItems().setStackInSlot(slot, new ItemStack(Items.DIRT, 64));
         }
-        ResourceHandler<ItemResource> handler = GameTestSupport.capability(base);
+        ResourceHandler<ItemResource> handler = NeoForgeGameTestSupport.capability(base);
         BlockPos above = base.getBlockPos().above();
         int[] events = {0};
         Consumer<BlockEvent.EntityPlaceEvent> deny =
@@ -420,7 +468,7 @@ public final class NeoForgeTransferGameTests {
         }
         checkEquals(1, events[0], "Placement events refused in one tick");
         check(helper.getLevel().getBlockEntity(above) == null, "Veto left a block entity");
-        checkEquals(0, GameTestSupport.count(handler, Items.STONE), "Veto kept items");
+        checkEquals(0, NeoForgeGameTestSupport.count(handler, Items.STONE), "Veto kept items");
         helper.runAfterDelay(
                 1,
                 () -> {
@@ -446,7 +494,7 @@ public final class NeoForgeTransferGameTests {
     public static void storageSlotReplacementUsesStagedCapacity(GameTestHelper helper) {
         StorageStackBE base = placeStorage(helper, ORIGIN);
         base.getItems().insertItem(0, new ItemStack(Items.STONE, 64));
-        ResourceHandler<ItemResource> handler = GameTestSupport.capability(base);
+        ResourceHandler<ItemResource> handler = NeoForgeGameTestSupport.capability(base);
         try (Transaction transaction = Transaction.open(null)) {
             checkEquals(
                     64,

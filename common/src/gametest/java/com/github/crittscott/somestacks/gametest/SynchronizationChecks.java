@@ -3,7 +3,6 @@ package com.github.crittscott.somestacks.gametest;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.ORIGIN;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.check;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEquals;
-import static com.github.crittscott.somestacks.gametest.GameTestScaffold.policy;
 
 import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.block.StackBlockEntity;
@@ -24,28 +23,35 @@ import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /** Wire boundaries, independent of forgiving saved-world recovery. */
 public final class SynchronizationChecks {
+    /** A namespace no snapshot in these checks lists. */
+    private static final String UNLISTED_NAMESPACE = "unlisted";
+
     private SynchronizationChecks() {}
 
     /**
-     * Complete snapshots publish flags and both lists in one operation. To reproduce in-game:
-     * configure disabled types and namespace lists, join, and inspect mode cycling and /ss write
-     * list. Repeat after a policy edit without reconnecting.
+     * Complete snapshots publish flags and both lists in one operation, and a disconnect returns
+     * the client to the defaults.
+     *
+     * <p>To reproduce in-game: on a server, disable the Singles Stack, add {@code minecraft} and
+     * {@code somestacks} to the gen mod list, and add {@code somestacks} to the deny list. Join:
+     * cycling stack modes skips Singles, and {@code /ss write list} dumps {@code minecraft} and
+     * reports {@code somestacks} skipped as disabled. Have an operator run {@code /ss deny mod
+     * remove somestacks} without reconnecting: {@code /ss write list} now dumps both. No in-game
+     * form for the codec's size bound at the maximum list sizes, for the lists and flags changing
+     * together rather than one at a time, or for the reset on disconnect, which the next world's
+     * own snapshot replaces.
      *
      * @param helper the GameTest helper running this check
      */
     public static void configSnapshotsRoundTripAndPublishAtomically(GameTestHelper helper) {
-        var originalGallery = ClientServerSettings.genMods();
-        var originalDenied = List.copyOf(ClientServerSettings.disabledMods());
-        boolean[] originalFlags = flags();
+        List<String> published = List.of();
         try {
-            for (int size : new int[] {0, 1, ConfigSyncPkt.MAX_NAMESPACES}) {
+            for (int size : new int[] {0, 1, ServerConfig.MAX_NAMESPACE_ENTRIES}) {
                 List<String> gallery = new ArrayList<>();
                 List<String> denied = new ArrayList<>();
                 for (int i = 0; i < size; i++) {
@@ -54,7 +60,7 @@ public final class SynchronizationChecks {
                             prefix
                                     + "a"
                                             .repeat(
-                                                    ConfigSyncPkt.MAX_NAMESPACE_LENGTH
+                                                    ServerConfig.MAX_NAMESPACE_LENGTH
                                                             - prefix.length());
                     gallery.add(namespace);
                     denied.add(namespace);
@@ -79,32 +85,42 @@ public final class SynchronizationChecks {
                     raw.release();
                 }
                 checkEquals(gallery, ClientServerSettings.genMods(), "Published gallery list");
-                checkEquals(
-                        Set.copyOf(denied),
-                        ClientServerSettings.disabledMods(),
-                        "Published deny set");
+                check(
+                        denied.stream().allMatch(ClientServerSettings::isDisabled),
+                        "Published deny set missed an entry");
+                check(
+                        !ClientServerSettings.isDisabled(UNLISTED_NAMESPACE),
+                        "Published deny set holds an unlisted namespace");
                 check(
                         Arrays.equals(new boolean[] {size == 0, size == 1, size > 1}, flags()),
                         "Published flags");
+                published = denied;
             }
-            var normalized =
-                    ConfigSyncPkt.fromSettings(
-                            policy(
-                                    ServerConfig.defaults(),
-                                    Map.of(
-                                            ServerConfig.Setting.DISABLE_MODS,
-                                            List.of(" Minecraft ", "minecraft"),
-                                            ServerConfig.Setting.GEN_MODS,
-                                            List.of(" SomeStacks ", "somestacks"))));
-            checkEquals(List.of("minecraft"), normalized.disabledMods(), "Deny normalization");
-            checkEquals(List.of("somestacks"), normalized.genMods(), "Gallery normalization");
+            GameTestScaffold.withPolicy(
+                    Map.of(
+                            ServerConfig.Setting.DISABLE_MODS,
+                            List.of(" Minecraft ", "minecraft"),
+                            ServerConfig.Setting.GEN_MODS,
+                            List.of(" SomeStacks ", "somestacks")),
+                    () -> {
+                        var normalized = ConfigSyncPkt.fromSettings(ServerConfig.settings());
+                        checkEquals(
+                                List.of("minecraft"),
+                                normalized.disabledMods(),
+                                "Deny normalization");
+                        checkEquals(
+                                List.of("somestacks"),
+                                normalized.genMods(),
+                                "Gallery normalization");
+                    });
             ClientServerSettings.clear();
             check(Arrays.equals(new boolean[] {true, true, true}, flags()), "Disconnect defaults");
             check(ClientServerSettings.genMods().isEmpty(), "Disconnected gallery list survived");
-            check(ClientServerSettings.disabledMods().isEmpty(), "Disconnected deny list survived");
+            check(
+                    published.stream().noneMatch(ClientServerSettings::isDisabled),
+                    "Disconnected deny list survived");
         } finally {
-            ClientServerSettings.replace(originalGallery, originalDenied);
-            restoreFlags(originalFlags);
+            restoreServerPolicy();
         }
         helper.succeed();
     }
@@ -117,7 +133,7 @@ public final class SynchronizationChecks {
      */
     public static void configDecoderRejectsMalformedCountsAndNamespaces(GameTestHelper helper) {
         for (boolean gallery : new boolean[] {true, false}) {
-            for (int count : new int[] {-1, ConfigSyncPkt.MAX_NAMESPACES + 1}) {
+            for (int count : new int[] {-1, ServerConfig.MAX_NAMESPACE_ENTRIES + 1}) {
                 var raw = Unpooled.buffer();
                 try {
                     // The two-argument constructor is deprecated on 26.1's common classpath yet
@@ -141,7 +157,7 @@ public final class SynchronizationChecks {
                         List.of(""),
                         List.of("Uppercase"),
                         List.of("bad namespace"),
-                        List.of("a".repeat(ConfigSyncPkt.MAX_NAMESPACE_LENGTH + 1)),
+                        List.of("a".repeat(ServerConfig.MAX_NAMESPACE_LENGTH + 1)),
                         List.of("duplicate", "duplicate"))) {
             var raw = Unpooled.buffer();
             try {
@@ -159,15 +175,6 @@ public final class SynchronizationChecks {
                 raw.release();
             }
         }
-        rejects(
-                () ->
-                        new ConfigSyncPkt(
-                                true,
-                                true,
-                                true,
-                                Collections.nCopies(ConfigSyncPkt.MAX_NAMESPACES + 1, "namespace"),
-                                List.of()),
-                "Direct construction bypassed count limit");
         helper.succeed();
     }
 
@@ -185,10 +192,13 @@ public final class SynchronizationChecks {
         };
     }
 
-    private static void restoreFlags(boolean[] flags) {
-        ClientServerSettings.setBlockEnabled(BlockType.STORAGE_STACK, flags[0]);
-        ClientServerSettings.setBlockEnabled(BlockType.SINGLES_STACK, flags[1]);
-        ClientServerSettings.setBlockEnabled(BlockType.BAR_STACK, flags[2]);
+    /**
+     * Publishes the client policy the running server sends its clients, through the same entry
+     * point a received snapshot takes, so a check that published its own snapshots leaves the
+     * client as a joined player would have it.
+     */
+    static void restoreServerPolicy() {
+        ClientServerSettings.apply(ConfigSyncPkt.fromSettings(ServerConfig.settings()), null);
     }
 
     /**

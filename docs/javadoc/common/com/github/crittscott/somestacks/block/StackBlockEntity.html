@@ -66,7 +66,7 @@ loadScripts(document, 'script');</script>
 </li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
-<li><a href="#%3Cinit%3E(net.minecraft.world.level.block.entity.BlockEntityType,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,int)" tabindex="0">StackBlockEntity(BlockEntityType, BlockPos, BlockState, int)</a></li>
+<li><a href="#%3Cinit%3E(net.minecraft.world.level.block.entity.BlockEntityType,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,int,com.github.crittscott.somestacks.util.BlockType)" tabindex="0">StackBlockEntity(BlockEntityType, BlockPos, BlockState, int, BlockType)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -86,15 +86,16 @@ loadScripts(document, 'script');</script>
 <li><a href="#getCachedShape()" tabindex="0">getCachedShape()</a></li>
 <li><a href="#markDataChanged()" tabindex="0">markDataChanged()</a></li>
 <li><a href="#slotLimit()" tabindex="0">slotLimit()</a></li>
+<li><a href="#slotCapacity(net.minecraft.world.item.ItemStack)" tabindex="0">slotCapacity(ItemStack)</a></li>
 <li><a href="#advertisedSlots()" tabindex="0">advertisedSlots()</a></li>
 <li><a href="#advertisedStack(int)" tabindex="0">advertisedStack(int)</a></li>
 <li><a href="#loadStackData(net.minecraft.world.level.storage.ValueInput)" tabindex="0">loadStackData(ValueInput)</a></li>
 <li><a href="#isValidClientStackData(net.minecraft.nbt.CompoundTag)" tabindex="0">isValidClientStackData(CompoundTag)</a></li>
+<li><a href="#saveClientStackData(net.minecraft.world.level.storage.ValueOutput)" tabindex="0">saveClientStackData(ValueOutput)</a></li>
 <li><a href="#saveStackData(net.minecraft.world.level.storage.ValueOutput)" tabindex="0">saveStackData(ValueOutput)</a></li>
-<li><a href="#stripServerOnlyUpdateData(net.minecraft.nbt.CompoundTag)" tabindex="0">stripServerOnlyUpdateData(CompoundTag)</a></li>
 <li><a href="#isEmpty()" tabindex="0">isEmpty()</a></li>
 <li><a href="#getItems()" tabindex="0">getItems()</a></li>
-<li><a href="#blockRotation()" tabindex="0">blockRotation()</a></li>
+<li><a href="#getRotation()" tabindex="0">getRotation()</a></li>
 <li><a href="#syncToClients()" tabindex="0">syncToClients()</a></li>
 <li><a href="#isBatching()" tabindex="0">isBatching()</a></li>
 <li><a href="#schedulePublish()" tabindex="0">schedulePublish()</a></li>
@@ -192,10 +193,11 @@ and schedule or batch publication.</div>
 <div class="table-header col-second">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>protected </code></div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.minecraft.world.level.block.entity.BlockEntityType,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,int)" class="member-name-link">StackBlockEntity</a><wbr>(net.minecraft.world.level.block.entity.BlockEntityType&lt;?&gt;&nbsp;type,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.minecraft.world.level.block.entity.BlockEntityType,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,int,com.github.crittscott.somestacks.util.BlockType)" class="member-name-link">StackBlockEntity</a><wbr>(net.minecraft.world.level.block.entity.BlockEntityType&lt;?&gt;&nbsp;type,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
- int&nbsp;slots)</code></div>
+ int&nbsp;slots,
+ <a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;stackType)</code></div>
 <div class="col-last even-row-color">
 <div class="block">Creates fixed local storage whose mutations refresh fill, notify the subtype, and batch
 publication.</div>
@@ -220,10 +222,11 @@ publication.</div>
 <div class="block">Whether a player's modified-item click on this block's top face along <code>ray</code> deposits
 here, rather than placing a new stack above.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#admits(net.minecraft.world.item.ItemStack)" class="member-name-link">admits</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Admission for new player and automation inserts, including current namespace and type policy.</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#admits(net.minecraft.world.item.ItemStack)" class="member-name-link">admits</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Admission for new player and automation inserts, including current namespace and type policy;
+see <a href="../util/BlockType.html#admits(net.minecraft.world.item.ItemStack)"><code>BlockType.admits(ItemStack)</code></a>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#advertisedSlots()" class="member-name-link">advertisedSlots</a>()</code></div>
@@ -237,79 +240,82 @@ server run resolves, otherwise this block's local slots.</div>
 <div class="block">The read-only stack at an advertised position: the run's slot when a server run resolves,
 otherwise this block's local slot.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#blockRotation()" class="member-name-link">blockRotation</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#canDepositAt(int)" class="member-name-link">canDepositAt</a><wbr>(int&nbsp;index)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">The outer block's layout rotation, expressed in the grid's quarter-turn coordinates.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#canDepositAt(int)" class="member-name-link">canDepositAt</a><wbr>(int&nbsp;index)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Whether a player may deposit into the local cell <code>index</code>: by default, when it is empty.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>protected abstract net.minecraft.world.phys.AABB</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#cellBox(int)" class="member-name-link">cellBox</a><wbr>(int&nbsp;slot)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>protected abstract net.minecraft.world.phys.AABB</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#cellBox(int)" class="member-name-link">cellBox</a><wbr>(int&nbsp;slot)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">The block-local box of the cell at <code>slot</code>, at this block's current layout.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#depositAt(int,net.minecraft.world.item.ItemStack)" class="member-name-link">depositAt</a><wbr>(int&nbsp;index,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#depositAt(int,net.minecraft.world.item.ItemStack)" class="member-name-link">depositAt</a><wbr>(int&nbsp;index,
  net.minecraft.world.item.ItemStack&nbsp;fromHand)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Puts one item from <code>fromHand</code> into the named cell, if <a href="#canDepositAt(int)"><code>canDepositAt(int)</code></a> allows it
 and the item is admitted.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#depositFromHand(com.github.crittscott.somestacks.util.ViewRay,net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)" class="member-name-link">depositFromHand</a><wbr>(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#depositFromHand(com.github.crittscott.somestacks.util.ViewRay,net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)" class="member-name-link">depositFromHand</a><wbr>(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray,
  net.minecraft.world.item.ItemStack&nbsp;hand,
  net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">A player's deposit from <code>hand</code> into the cell or run <code>ray</code> targets, shrinking
 <code>hand</code> by what moved.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#depositTarget(com.github.crittscott.somestacks.util.ViewRay)" class="member-name-link">depositTarget</a><wbr>(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#depositTarget(com.github.crittscott.somestacks.util.ViewRay)" class="member-name-link">depositTarget</a><wbr>(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The cell a deposit along <code>ray</code> fills: the last empty cell before the first occupied
 one, or the farthest cell the ray crosses when it meets nothing occupied; -1 when it crosses
 none.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#dropContentsOnRemoval(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)" class="member-name-link">dropContentsOnRemoval</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;serverLevel,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#dropContentsOnRemoval(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)" class="member-name-link">dropContentsOnRemoval</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;serverLevel,
  net.minecraft.core.BlockPos&nbsp;pos)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Drops this block's contents at <code>pos</code> as its entity is removed.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract net.minecraft.world.item.ItemStack</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#extractIntoHand(int,net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)" class="member-name-link">extractIntoHand</a><wbr>(int&nbsp;index,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract net.minecraft.world.item.ItemStack</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#extractIntoHand(int,net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)" class="member-name-link">extractIntoHand</a><wbr>(int&nbsp;index,
  net.minecraft.world.item.ItemStack&nbsp;hand,
  net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">A player's extraction from the occupied cell at <code>index</code> into a hand currently holding
 <code>hand</code>, taking only what that hand can hold.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extractionTarget(com.github.crittscott.somestacks.util.ViewRay)" class="member-name-link">extractionTarget</a><wbr>(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extractionTarget(com.github.crittscott.somestacks.util.ViewRay)" class="member-name-link">extractionTarget</a><wbr>(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The occupied cell <code>ray</code> meets first, which extraction and item rotation act on, or -1.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.world.phys.shapes.VoxelShape</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getCachedShape()" class="member-name-link">getCachedShape</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.world.phys.shapes.VoxelShape</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getCachedShape()" class="member-name-link">getCachedShape</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The union of the occupied cells' boxes at the current layout, rebuilt only after contents or
 layout rotation change, because shape queries are too frequent to rebuild it each time.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="../util/StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getItems()" class="member-name-link">getItems</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="../util/StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getItems()" class="member-name-link">getItems</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Mutable local storage, indexed from zero to its slot count exclusively, not the whole run.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRotation()" class="member-name-link">getRotation</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The outer block's layout rotation, expressed in the grid's quarter-turn coordinates.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getUpdatePacket()" class="member-name-link">getUpdatePacket</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.nbt.CompoundTag</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getUpdateTag(net.minecraft.core.HolderLookup.Provider)" class="member-name-link">getUpdateTag</a><wbr>(net.minecraft.core.HolderLookup.Provider&nbsp;registries)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Writes only what clients draw: the data version, the client form of the inventory, which
+omits set-aside entries and item data no renderer draws, and the subtype's client metadata.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isBatching()" class="member-name-link">isBatching</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -330,7 +336,7 @@ layout rotation change, because shape queries are too frequent to rebuild it eac
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Validates native ingress before inherited loading can change components or inventory.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a></code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a><wbr>&lt;?&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#itemRun()" class="member-name-link">itemRun</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The current server-side run, or <code>null</code> on the client or during removal.</div>
@@ -377,7 +383,7 @@ afterward.</div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Starts a new connection's diagnostic budget without retaining block positions.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>protected abstract <a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a></code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>protected abstract <a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a><wbr>&lt;?&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#resolveRun(net.minecraft.server.level.ServerLevel)" class="member-name-link">resolveRun</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;serverLevel)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Resolves the current server-side run without consulting the per-tick cache.</div>
@@ -386,37 +392,43 @@ afterward.</div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveAdditional(net.minecraft.world.level.storage.ValueOutput)" class="member-name-link">saveAdditional</a><wbr>(net.minecraft.world.level.storage.ValueOutput&nbsp;output)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveStackData(net.minecraft.world.level.storage.ValueOutput)" class="member-name-link">saveStackData</a><wbr>(net.minecraft.world.level.storage.ValueOutput&nbsp;output)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveClientStackData(net.minecraft.world.level.storage.ValueOutput)" class="member-name-link">saveClientStackData</a><wbr>(net.minecraft.world.level.storage.ValueOutput&nbsp;output)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Adds current subtype metadata after version and inventory serialization.</div>
+<div class="block">Adds the subtype metadata clients draw.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#schedulePublish()" class="member-name-link">schedulePublish</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveStackData(net.minecraft.world.level.storage.ValueOutput)" class="member-name-link">saveStackData</a><wbr>(net.minecraft.world.level.storage.ValueOutput&nbsp;output)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Adds server-only subtype metadata after <a href="#saveClientStackData(net.minecraft.world.level.storage.ValueOutput)"><code>saveClientStackData(ValueOutput)</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#schedulePublish()" class="member-name-link">schedulePublish</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Marks local publication pending and coalesces a run tick; unattached/client entities do
 nothing.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setLevel(net.minecraft.world.level.Level)" class="member-name-link">setLevel</a><wbr>(net.minecraft.world.level.Level&nbsp;level)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setRenderCache(java.lang.Object)" class="member-name-link">setRenderCache</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;cache)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setLevel(net.minecraft.world.level.Level)" class="member-name-link">setLevel</a><wbr>(net.minecraft.world.level.Level&nbsp;level)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setRenderCache(java.lang.Object)" class="member-name-link">setRenderCache</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;cache)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Stores the client renderer's prepared presentation of this block's contents.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#slotCapacity(net.minecraft.world.item.ItemStack)" class="member-name-link">slotCapacity</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">How many of <code>stack</code>'s item one slot holds: the per-slot limit, capped by the item's own
+maximum stack size.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#slotLimit()" class="member-name-link">slotLimit</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Per-slot capacity before the item's own stack limit, or one for positional display types.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#stripServerOnlyUpdateData(net.minecraft.nbt.CompoundTag)" class="member-name-link">stripServerOnlyUpdateData</a><wbr>(net.minecraft.nbt.CompoundTag&nbsp;tag)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#syncToClients()" class="member-name-link">syncToClients</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Removes server-only state before a saved tag is sent as a client update.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#syncToClients()" class="member-name-link">syncToClients</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Immediately notifies block updates when attached; server callers send the local render state.</div>
 </div>
 </div>
@@ -495,21 +507,23 @@ and schedule or batch publication.</div>
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(net.minecraft.world.level.block.entity.BlockEntityType,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,int)">
+<section class="detail" id="&lt;init&gt;(net.minecraft.world.level.block.entity.BlockEntityType,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,int,com.github.crittscott.somestacks.util.BlockType)">
 <h3>StackBlockEntity</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="element-name">StackBlockEntity</span><wbr><span class="parameters">(net.minecraft.world.level.block.entity.BlockEntityType&lt;?&gt;&nbsp;type,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
- int&nbsp;slots)</span></div>
+ int&nbsp;slots,
+ <a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;stackType)</span></div>
 <div class="block">Creates fixed local storage whose mutations refresh fill, notify the subtype, and batch
 publication.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>type</code> - this entity's registered block entity type</dd>
-<dd><code>pos</code> - the block position this entity belongs to</dd>
-<dd><code>state</code> - the block state at <code>pos</code></dd>
-<dd><code>slots</code> - the number of local slots, fixed for the entity's lifetime</dd>
+<dd><code>type</code> - the registered block entity type of the subclass</dd>
+<dd><code>pos</code> - the block's position</dd>
+<dd><code>state</code> - the block state at that position</dd>
+<dd><code>slots</code> - the number of local slots</dd>
+<dd><code>stackType</code> - the stack type whose admission rule this block applies</dd>
 </dl>
 </div>
 </section>
@@ -526,10 +540,10 @@ publication.</div>
 <section class="detail" id="admits(net.minecraft.world.item.ItemStack)">
 <h3>admits</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public abstract</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">admits</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
-<div class="block">Admission for new player and automation inserts, including current namespace and type policy.
-Existing saved or internally relocated items bypass this check; it selects no slot and checks
-neither support nor growth authority.</div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">admits</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
+<div class="block">Admission for new player and automation inserts, including current namespace and type policy;
+see <a href="../util/BlockType.html#admits(net.minecraft.world.item.ItemStack)"><code>BlockType.admits(ItemStack)</code></a>. Existing saved or internally relocated items bypass this check;
+it selects no slot and checks neither support nor growth authority.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>stack</code> - the stack offered for insertion</dd>
@@ -543,7 +557,7 @@ neither support nor growth authority.</div>
 <section class="detail" id="resolveRun(net.minecraft.server.level.ServerLevel)">
 <h3>resolveRun</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">protected abstract</span>&nbsp;<span class="return-type"><a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a></span>&nbsp;<span class="element-name">resolveRun</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;serverLevel)</span></div>
+<div class="member-signature"><span class="modifiers">protected abstract</span>&nbsp;<span class="return-type"><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;?&gt;</span>&nbsp;<span class="element-name">resolveRun</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;serverLevel)</span></div>
 <div class="block">Resolves the current server-side run without consulting the per-tick cache.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -700,7 +714,7 @@ none.</div>
 <h3>itemRun</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@Nullable
-</span><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="StackRunItemAccess.html" title="interface in com.github.crittscott.somestacks.block">StackRunItemAccess</a></span>&nbsp;<span class="element-name">itemRun</span>()</div>
+</span><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;?&gt;</span>&nbsp;<span class="element-name">itemRun</span>()</div>
 <div class="block">The current server-side run, or <code>null</code> on the client or during removal.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -753,6 +767,22 @@ Automation views report the same capacity for every run position.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the maximum count one slot holds, before the item's own stack limit applies</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="slotCapacity(net.minecraft.world.item.ItemStack)">
+<h3>slotCapacity</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">slotCapacity</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
+<div class="block">How many of <code>stack</code>'s item one slot holds: the per-slot limit, capped by the item's own
+maximum stack size.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>stack</code> - the stack whose item sets the maximum</dd>
+<dt>Returns:</dt>
+<dd>the most items of that kind one slot holds</dd>
 </dl>
 </div>
 </section>
@@ -817,13 +847,11 @@ already migrated; client data is already validated. Runs on either side without 
 </section>
 </li>
 <li>
-<section class="detail" id="saveStackData(net.minecraft.world.level.storage.ValueOutput)">
-<h3>saveStackData</h3>
+<section class="detail" id="saveClientStackData(net.minecraft.world.level.storage.ValueOutput)">
+<h3>saveClientStackData</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">saveStackData</span><wbr><span class="parameters">(net.minecraft.world.level.storage.ValueOutput&nbsp;output)</span></div>
-<div class="block">Adds current subtype metadata after version and inventory serialization. Used for both disk
-saves and update tags; remove private fields in stripServerOnlyUpdateData before
-transmission.</div>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">saveClientStackData</span><wbr><span class="parameters">(net.minecraft.world.level.storage.ValueOutput&nbsp;output)</span></div>
+<div class="block">Adds the subtype metadata clients draw. Written to both disk saves and update tags.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>output</code> - the data being saved</dd>
@@ -832,14 +860,15 @@ transmission.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="stripServerOnlyUpdateData(net.minecraft.nbt.CompoundTag)">
-<h3>stripServerOnlyUpdateData</h3>
+<section class="detail" id="saveStackData(net.minecraft.world.level.storage.ValueOutput)">
+<h3>saveStackData</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">stripServerOnlyUpdateData</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;tag)</span></div>
-<div class="block">Removes server-only state before a saved tag is sent as a client update.</div>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">saveStackData</span><wbr><span class="parameters">(net.minecraft.world.level.storage.ValueOutput&nbsp;output)</span></div>
+<div class="block">Adds server-only subtype metadata after <a href="#saveClientStackData(net.minecraft.world.level.storage.ValueOutput)"><code>saveClientStackData(ValueOutput)</code></a>. Written only to disk
+saves; update tags never carry it.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>tag</code> - the update tag, modified in place</dd>
+<dd><code>output</code> - the block-entity data being written</dd>
 </dl>
 </div>
 </section>
@@ -871,10 +900,10 @@ transmission.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="blockRotation()">
-<h3>blockRotation</h3>
+<section class="detail" id="getRotation()">
+<h3>getRotation</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">blockRotation</span>()</div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getRotation</span>()</div>
 <div class="block">The outer block's layout rotation, expressed in the grid's quarter-turn coordinates.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -976,7 +1005,9 @@ collect its contents and unsupported bars in one drop batch.</div>
 <h3>isValidClientUpdate</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isValidClientUpdate</span><wbr><span class="parameters">(net.minecraft.world.level.storage.ValueInput&nbsp;input)</span></div>
-<div class="block">Validates native ingress before inherited loading can change components or inventory.</div>
+<div class="block">Validates native ingress before inherited loading can change components or inventory. A valid
+update's decoded inventory is kept for the <a href="#loadClientUpdate(net.minecraft.nbt.CompoundTag,net.minecraft.core.HolderLookup.Provider)"><code>loadClientUpdate(CompoundTag, HolderLookup.Provider)</code></a> that loading it reaches
+next, so the update is decoded once.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>input</code> - the incoming client update data</dd>
@@ -1001,7 +1032,9 @@ collect its contents and unsupported bars in one drop batch.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">loadClientUpdate</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;tag,
  net.minecraft.core.HolderLookup.Provider&nbsp;registries)</span></div>
-<div class="block">Rejects malformed wire data atomically, without migration or recovery retention.</div>
+<div class="block">Rejects malformed wire data atomically, without migration or recovery retention. Applies the
+inventory <a href="#isValidClientUpdate(net.minecraft.world.level.storage.ValueInput)"><code>isValidClientUpdate(ValueInput)</code></a> just decoded from this update when there is one, and
+otherwise validates and decodes <code>tag</code> itself.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>tag</code> - the raw client update tag</dd>
@@ -1069,6 +1102,8 @@ collect its contents and unsupported bars in one drop batch.</div>
 <h3>getUpdateTag</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">net.minecraft.nbt.CompoundTag</span>&nbsp;<span class="element-name">getUpdateTag</span><wbr><span class="parameters">(net.minecraft.core.HolderLookup.Provider&nbsp;registries)</span></div>
+<div class="block">Writes only what clients draw: the data version, the client form of the inventory, which
+omits set-aside entries and item data no renderer draws, and the subtype's client metadata.</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code>getUpdateTag</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.entity.BlockEntity</code></dd>
