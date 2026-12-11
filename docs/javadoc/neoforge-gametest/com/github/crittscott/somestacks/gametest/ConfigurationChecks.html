@@ -53,14 +53,22 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
+<li><a href="#field-summary" tabindex="0">Field Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
+<li><a href="#field-detail" tabindex="0">Field Details</a>
+<ol class="toc-list">
+<li><a href="#FILE_WATCHER_SETTLE_TICKS" tabindex="0">FILE_WATCHER_SETTLE_TICKS</a></li>
+</ol>
+</li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(GameTestHelper)</a></li>
 <li><a href="#overrideJsonUsesInclusiveBounds(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">overrideJsonUsesInclusiveBounds(GameTestHelper)</a></li>
-<li><a href="#denyPoliciesRespectPlayerAutomationAndExistingContents(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">denyPoliciesRespectPlayerAutomationAndExistingContents(GameTestHelper, Function)</a></li>
-<li><a href="#disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(GameTestHelper, Function)</a></li>
 <li><a href="#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper, Function)</a></li>
+<li><a href="#listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">listCommandRepliesExistInLanguageFile(GameTestHelper)</a></li>
+<li><a href="#languageKeys()" tabindex="0">languageKeys()</a></li>
+<li><a href="#policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Consumer)" tabindex="0">policyReachesConnectedPlayersOnlyWhenItChanges(GameTestHelper, Consumer)</a></li>
+<li><a href="#configFileReloadReachesTheRunningServer(net.minecraft.gametest.framework.GameTestHelper,com.github.crittscott.somestacks.ServerConfig.Backend,java.lang.Runnable,java.lang.Runnable)" tabindex="0">configFileReloadReachesTheRunningServer(GameTestHelper, ServerConfig.Backend, Runnable, Runnable)</a></li>
 <li><a href="#ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">ingotTagControlsBarAndSinglesAdmission(GameTestHelper)</a></li>
 </ol>
 </li>
@@ -84,6 +92,24 @@ loadScripts(document, 'script');</script>
 </section>
 <section class="summary">
 <ul class="summary-list">
+<!-- =========== FIELD SUMMARY =========== -->
+<li>
+<section class="field-summary" id="field-summary">
+<h2>Field Summary</h2>
+<div class="caption"><span>Fields</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Field</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>(package private) static final int</code></div>
+<div class="col-second even-row-color"><code><a href="#FILE_WATCHER_SETTLE_TICKS" class="member-name-link">FILE_WATCHER_SETTLE_TICKS</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Ticks a check that saves or reads the loader-managed config file waits before starting, for
+the loader's file watcher to report any save an earlier test made.</div>
+</div>
+</div>
+</section>
+</li>
 <!-- ========== METHOD SUMMARY =========== -->
 <li>
 <section class="method-summary" id="method-summary">
@@ -96,42 +122,55 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#denyPoliciesRespectPlayerAutomationAndExistingContents(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">denyPoliciesRespectPlayerAutomationAndExistingContents</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#configFileReloadReachesTheRunningServer(net.minecraft.gametest.framework.GameTestHelper,com.github.crittscott.somestacks.ServerConfig.Backend,java.lang.Runnable,java.lang.Runnable)" class="member-name-link">configFileReloadReachesTheRunningServer</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ com.github.crittscott.somestacks.ServerConfig.Backend&nbsp;backend,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;ownReload,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;foreignReload)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Exact-item denial applies to player deposits but not automation, namespace denial applies to
-both, and contents already stored remain extractable.</div>
+<div class="block">An edit to the loader-managed server config file reaches the running server once the loader
+reports the file reloaded, while the loader's report of another config file changes nothing.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">ingotTagControlsBarAndSinglesAdmission</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Disabled types and the maximum run height refuse placement and growth without spending the
-input.</div>
+<div class="block">The <code>somestacks:ingots</code> tag alone decides admission between Bar and Singles.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#languageKeys()" class="member-name-link">languageKeys</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The keys of the mod's <code>en_us.json</code>, read from the mod's own resources.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">listCommandRepliesExistInLanguageFile</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Every <code>/ss deny</code> and <code>/ss gen</code> list command answers with a sentence the language
+file holds, a different one for each list and outcome.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">ingotTagControlsBarAndSinglesAdmission</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: add an item to somestacks:ingots with a data pack and reload.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Valid render-override fields round-trip in stable item-id order while malformed entries and
 fields are skipped independently, and every entry with an unusable part is reported verbatim
 for a writer to keep.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#overrideJsonUsesInclusiveBounds(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">overrideJsonUsesInclusiveBounds</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#overrideJsonUsesInclusiveBounds(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">overrideJsonUsesInclusiveBounds</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Render scale and offset bounds are inclusive, finite, and shared by authored file values.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Consumer)" class="member-name-link">policyReachesConnectedPlayersOnlyWhenItChanges</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.server.level.ServerPlayer&gt;&nbsp;join)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A joining player receives the policy players see once; afterwards a change to it reaches
+every connected player once, while a server-only change or a reload that changes nothing
+sends nothing.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">serverCommandsEnforcePermissionsAndPersistEdits</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Server commands enforce permissions and save list edits immediately through the loader's
-installed configuration.</div>
+<div class="block">Server commands enforce permissions and save list edits immediately.</div>
 </div>
 </div>
 </div>
@@ -145,6 +184,34 @@ installed configuration.</div>
 </section>
 <section class="details">
 <ul class="details-list">
+<!-- ============ FIELD DETAIL =========== -->
+<li>
+<section class="field-details" id="field-detail">
+<h2>Field Details</h2>
+<ul class="member-list">
+<li>
+<section class="detail" id="FILE_WATCHER_SETTLE_TICKS">
+<h3>FILE_WATCHER_SETTLE_TICKS</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">FILE_WATCHER_SETTLE_TICKS</span></div>
+<div class="block">Ticks a check that saves or reads the loader-managed config file waits before starting, for
+the loader's file watcher to report any save an earlier test made. The watcher rereads the
+file on its own thread, so a report arriving while a check saves can put the file's older
+values back in place of those the check just set.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.gametest.ConfigurationChecks.FILE_WATCHER_SETTLE_TICKS">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+</ul>
+</section>
+</li>
 <!-- ============ METHOD DETAIL ========== -->
 <li>
 <section class="method-details" id="method-detail">
@@ -182,59 +249,109 @@ boundary.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="denyPoliciesRespectPlayerAutomationAndExistingContents(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)">
-<h3>denyPoliciesRespectPlayerAutomationAndExistingContents</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">denyPoliciesRespectPlayerAutomationAndExistingContents</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
-<div class="block">Exact-item denial applies to player deposits but not automation, namespace denial applies to
-both, and contents already stored remain extractable. To reproduce in-game: deny one item,
-try it by hand and by a pipe, then deny its namespace after storing it. The pipe can insert
-through the exact-item rule, the namespace rule refuses new input, and the old contents can
-still be removed.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the Survival fake player holding the given main-hand stack</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)">
-<h3>disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
-<div class="block">Disabled types and the maximum run height refuse placement and growth without spending the
-input. To reproduce in-game: disable Bar placement, cap runs at one block, and try placement,
-player growth, and automation growth. No second block appears and every held item remains.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-<dd><code>playerFactory</code> - makes the Survival fake player holding the given main-hand stack</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
 <section class="detail" id="serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)">
 <h3>serverCommandsEnforcePermissionsAndPersistEdits</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">serverCommandsEnforcePermissionsAndPersistEdits</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
-<div class="block">Server commands enforce permissions and save list edits immediately through the loader's
-installed configuration. To reproduce in-game: try the administrative list commands without
-permission, then as an operator, then run <code>/ss reload</code>. Only the operator edits
-succeed, and reloading reads them back from the server config. As an operator, <code>/ss
-deny mod add Minecraft</code> reports the mod added and Storage Stacks refuse stone deposits;
-<code>/ss deny mod remove minecraft</code> reports it removed and stone deposits again. Enable
-galleries and change their required permission while connected: command availability updates
-without reconnecting.</div>
+<div class="block">Server commands enforce permissions and save list edits immediately. To reproduce in-game:
+try the administrative list commands without permission, then as an operator, and run <code>
+/ss reload</code>. Only the operator edits succeed, and they are already in the loader's server
+config file, so the reload keeps them. As an operator, <code>/ss deny mod add Minecraft</code>
+reports the mod added and Storage Stacks refuse stone deposits; <code>/ss deny mod remove
+minecraft</code> reports it removed and stone deposits again. Enable galleries and change their
+required permission while connected: command availability updates without reconnecting.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
 <dd><code>playerFactory</code> - makes the Survival fake player holding the given main-hand stack</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>listCommandRepliesExistInLanguageFile</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">listCommandRepliesExistInLanguageFile</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">Every <code>/ss deny</code> and <code>/ss gen</code> list command answers with a sentence the language
+file holds, a different one for each list and outcome. To reproduce in-game: as an operator,
+with the list empty, run <code>/ss deny mod list</code>, <code>/ss deny mod add examplemod</code>
+twice, <code>/ss deny mod list</code>, and <code>/ss deny mod remove examplemod</code> twice; do the
+same for <code>/ss gen mod</code>, and for <code>/ss deny item</code> and <code>/ss gen item</code> with
+<code>minecraft:diamond</code>. Every reply is a sentence naming its list, never a raw key such as
+<code>somestacks.command.list.disable_mods.added</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="languageKeys()">
+<h3>languageKeys</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">languageKeys</span>()</div>
+<div class="block">The keys of the mod's <code>en_us.json</code>, read from the mod's own resources. A dedicated
+GameTest server's <code>Language</code> need not hold mod lang files, so the file is read
+directly.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>every key the file defines</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Consumer)">
+<h3>policyReachesConnectedPlayersOnlyWhenItChanges</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">policyReachesConnectedPlayersOnlyWhenItChanges</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.server.level.ServerPlayer&gt;&nbsp;join)</span></div>
+<div class="block">A joining player receives the policy players see once; afterwards a change to it reaches
+every connected player once, while a server-only change or a reload that changes nothing
+sends nothing. To reproduce in-game: with a second player connected, run <code>/ss deny mod
+add minecraft</code> as an operator; without reconnecting, that player's <code>/ss write</code> and
+stack hints treat minecraft items as disabled at once. The packet counts themselves have no
+in-game form: this guards that an item denial, which clients never use, and an unchanged
+<code>/ss reload</code> resend nothing.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>join</code> - fires this loader's own player-join event for a player already on the server's
+    player list</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="configFileReloadReachesTheRunningServer(net.minecraft.gametest.framework.GameTestHelper,com.github.crittscott.somestacks.ServerConfig.Backend,java.lang.Runnable,java.lang.Runnable)">
+<h3>configFileReloadReachesTheRunningServer</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">configFileReloadReachesTheRunningServer</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ com.github.crittscott.somestacks.ServerConfig.Backend&nbsp;backend,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;ownReload,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;foreignReload)</span></div>
+<div class="block">An edit to the loader-managed server config file reaches the running server once the loader
+reports the file reloaded, while the loader's report of another config file changes nothing.
+To reproduce in-game: on a NeoForge server, add <code>minecraft</code> to <code>disable_mods</code> in
+<code>somestacks-server.toml</code> and save the file; the server log records the reloaded policy
+and minecraft items no longer stack, while saving another mod's config file changes nothing.
+
+<p>NeoForge delivers server policy to clients through its own config sync, not the mod's
+snapshot payload, so this checks only the server's policy. The check moves the active policy
+away from the file's values rather than rewriting the file, so the loader's file watcher has
+no save of this test's own to report while it runs. It first waits for any save made by an
+earlier batch to be reported. The listener hands its reload to the server thread, where the
+check runs, so the reload runs before the hand-over returns.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>backend</code> - the loader-managed backend whose file the events report</dd>
+<dd><code>ownReload</code> - hands the backend's listener the loader's reload event for the mod's server
+    config</dd>
+<dd><code>foreignReload</code> - hands the same listener the loader's reload event for another config</dd>
 </dl>
 </div>
 </section>
@@ -244,7 +361,9 @@ without reconnecting.</div>
 <h3>ingotTagControlsBarAndSinglesAdmission</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">ingotTagControlsBarAndSinglesAdmission</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: add an item to somestacks:ingots with a data pack and reload. Bar
+<div class="block">The <code>somestacks:ingots</code> tag alone decides admission between Bar and Singles.
+
+<p>To reproduce in-game: add an item to somestacks:ingots with a data pack and reload. Bar
 accepts that item and Singles refuses it; items outside the tag follow the opposite admission
 rule.</div>
 <dl class="notes">

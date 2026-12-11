@@ -19,6 +19,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.BiFunction;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
@@ -37,7 +38,7 @@ import javax.annotation.Nullable;
  *
  * @param <BE> the block entity type of every member
  */
-public abstract class StackRun<BE extends StackBlockEntity> implements StackRunItemAccess {
+public abstract class StackRun<BE extends StackBlockEntity> {
     // A run's world edits notify neighbors, and a woken neighbor can reach back into the same run's
     // handler mid-call: while a batch is open, while the block list is being appended to, or while
     // a held automation view is being invalidated. The inner call is refused so the run stays in
@@ -51,39 +52,24 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
     /** The run's block entities, bottom to top; growth appends to the end. */
     protected final List<BE> blocks;
 
+    /** Automation's {@link WorldEdits#mayPlace} answer for {@link #automationGrowthPos}. */
+    private boolean automationGrowthAllowed;
+
+    /** The space above the top block that {@link #automationGrowthAllowed} was asked for. */
+    @Nullable private BlockPos automationGrowthPos;
+
     private final Block block;
     private final int slotsPerBlock;
     private final BlockType type;
-    private int growthQueryDepth;
-    @Nullable private Boolean queriedGrowthPermission;
-
-    /** One bulk capacity query; permission results never survive its outer call. */
-    public final class GrowthQuery implements AutoCloseable {
-        private GrowthQuery() {
-            growthQueryDepth++;
-        }
-
-        @Override
-        public void close() {
-            if (--growthQueryDepth == 0) queriedGrowthPermission = null;
-        }
-    }
-
-    /**
-     * Coalesces automation permission queries without caching collision or staged support.
-     *
-     * @return a query scope to close when the bulk query ends
-     */
-    public final GrowthQuery growthQuery() {
-        return new GrowthQuery();
-    }
 
     /**
      * Whether the run may grow one block taller as far as anything without side effects and
      * independent of the new block's shape can tell: the height limit, the type's enablement, build
      * height, replaceability, and {@link WorldEdits#mayPlace} for the space above, checked against
      * {@code actor} or, when null, the automation identity. Player authority is always queried
-     * afresh; automation's is shared within one {@link GrowthQuery}.
+     * afresh. Automation's is asked once per position above the top block and kept on this run, so
+     * an automation sweep over every headroom position pays for one protection query; the run lives
+     * at most one tick, and growth moves the top block, which asks again for the new space above.
      *
      * <p>This covers every growth check except a loader place-event veto, which is found only when
      * the event fires: at the placement itself, so a simulation can promise growth the commit is
@@ -102,15 +88,16 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
         }
         BlockPos above = topPos().above();
         // Build height and replaceability are part of mayPlace too; they are tested here, before
-        // the shared automation answer, because that answer outlives a change of top block.
+        // the kept automation answer, because the space above can fill within the tick and they
+        // cost no protection query.
         if (level.isOutsideBuildHeight(above) || !level.getBlockState(above).canBeReplaced())
             return false;
-        if (actor == null && growthQueryDepth > 0 && queriedGrowthPermission != null) {
-            return queriedGrowthPermission;
+        if (actor != null) return WorldEdits.mayPlace(actor, level, above, Direction.DOWN);
+        if (!Objects.equals(above, automationGrowthPos)) {
+            automationGrowthAllowed = WorldEdits.mayPlace(null, level, above, Direction.DOWN);
+            automationGrowthPos = above;
         }
-        boolean allowed = WorldEdits.mayPlace(actor, level, above, Direction.DOWN);
-        if (actor == null && growthQueryDepth > 0) queriedGrowthPermission = allowed;
-        return allowed;
+        return automationGrowthAllowed;
     }
 
     /**
@@ -160,7 +147,14 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
     }
 
     /**
-     * Invalidates every cached same-type run a structural change at the position could alter.
+     * Drops the cached run held by every same-type block a structural change at the position could
+     * have altered: the run the position belongs to when it still holds a stack of this type, and
+     * the runs above and below it when it no longer does.
+     *
+     * <p>The cache expires on its own at the end of the tick, which covers anything that edits the
+     * world without telling us. This is what covers the same tick, and the block's own place and
+     * remove hooks are where every structural change passes, including a run's own growth and
+     * trimming.
      *
      * @param level the level that changed
      * @param pos the position whose block was added or removed
@@ -266,10 +260,15 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
      * the run's real capacity. A caller walking the range in ascending order still fills the run,
      * because each placement stands before the next position is offered.
      *
-     * @param simulate when true, nothing is placed
-     * @return how many items were, or would be, taken from {@code stack}: one or zero
+     * <p>When {@code simulate} is true, reports the same answer without changing the run or growing
+     * it. A committed insertion may keep {@code stack} itself or a copy of it, so the caller must
+     * give it up or pass a copy.
+     *
+     * @param flatSlot the advertised position
+     * @param stack the offered stack
+     * @param simulate whether to only report the answer without changing anything
+     * @return how many items of {@code stack} were (or would be) accepted
      */
-    @Override
     public int insertAt(int flatSlot, ItemStack stack, boolean simulate) {
         int accepted = acceptsAt(flatSlot, stack, this::getSlot);
         if (simulate || accepted == 0) {
@@ -291,8 +290,16 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
      * <p>A position in the block above the run is checked against the block growth would put there,
      * and against {@link #canGrowBlock} with that cell's shape unobstructed. A Storage pile
      * overrides this with its own capacity rule.
+     *
+     * <p>Admission, slot room and support read {@code contents}; growth into headroom is checked
+     * against the live world. This lets a staged transaction ask about the contents it would commit
+     * rather than the contents the world holds.
+     *
+     * @param flatSlot the advertised position
+     * @param stack the offered stack
+     * @param contents the stack each run position is taken to hold, by position
+     * @return how many items of {@code stack} the position would accept; 0 when it would refuse
      */
-    @Override
     public int acceptsAt(int flatSlot, ItemStack stack, IntFunction<ItemStack> contents) {
         if (!type.admits(stack)
                 || flatSlot < 0
@@ -328,9 +335,9 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
     }
 
     /**
-     * The collision a new, unrotated block of this type has once it holds one item in cell {@code
-     * slot}, which growth tests against entities. A type whose collision is the full block whatever
-     * it holds keeps this default.
+     * The collision the block {@link #growBlock} would place above the run has once it holds one
+     * item in cell {@code slot}, which growth tests against entities. A type whose collision is the
+     * full block whatever it holds keeps this default.
      *
      * @param slot the local cell of the first item
      * @return the block-local collision shape
@@ -340,7 +347,21 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
     }
 
     /**
-     * Removes only empty top blocks, stopping at a kept block or a permission refusal.
+     * Extracts up to {@code amount} from the named current position, or only reports the result
+     * when {@code simulate} is true. Structural runs perform their normal gravity or backfill on a
+     * committed extraction. The returned stack belongs to the caller.
+     *
+     * @param flatSlot the current run position, numbered from the bottom block upward
+     * @param amount the most items to take
+     * @param simulate whether to only report the result without changing anything
+     * @return the items taken (or that would be taken); empty when nothing is
+     */
+    public abstract ItemStack extract(int flatSlot, int amount, boolean simulate);
+
+    /**
+     * Removes only empty top blocks, stopping at a kept block or a permission refusal. The walk
+     * stops at a refusal rather than skipping past it, so the run keeps every block from the
+     * refused one down and what it holds is what stands.
      *
      * @param actor the player removing the blocks, or null for automation
      * @param keep tests whether a top block must stay even when empty
@@ -366,7 +387,7 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
      * @param pos any position in the run
      * @param resolver resolves the run at a position, or returns null
      */
-    protected static <R extends StackRunItemAccess> void markDirtyAt(
+    protected static <R extends StackRun<?>> void markDirtyAt(
             Level level, BlockPos pos, BiFunction<Level, BlockPos, R> resolver) {
         R run = resolver.apply(level, pos);
         if (run != null) {
@@ -375,9 +396,14 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
     }
 
     /**
-     * Publishes comparator changes for runs at and beside a structural edit after cache
-     * invalidation. Null resolutions are ignored; this does not publish inventories or settle
-     * Storage.
+     * Publishes comparator changes for runs at and beside a structural edit. Adding a block
+     * lengthens a run, which changes the fill every one of its blocks reports; removing one splits
+     * a run into two whose values differ from the original. The upper run has a new bottom block
+     * that has published nothing, so it notifies on its first look. Null resolutions are ignored;
+     * this does not publish inventories or settle Storage.
+     *
+     * <p>Call after {@link #invalidateAround}, and after any collapse the change starts, so the
+     * runs are walked fresh and the value published is the one they settle on.
      *
      * @param <R> the resolved run type
      * @param level the level that changed
@@ -429,7 +455,8 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
     }
 
     /**
-     * The member that owns the loader's shared transaction journal.
+     * The bottom member, which holds the run's per-tick automation growth refusal and, on Fabric,
+     * the run's shared transaction journal.
      *
      * @return the bottom block entity
      */
@@ -473,18 +500,35 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
         return blocks.size() * slotsPerBlock;
     }
 
-    @Override
+    /**
+     * Positions visible to automation, numbered from the bottom block upward. Below the height
+     * limit this includes one block of headroom; insertion still decides whether growth is
+     * currently possible.
+     *
+     * @return the number of advertised positions
+     */
     public final int advertisedSlots() {
         int levels = isBelowMaximumHeight() ? blocks.size() + 1 : blocks.size();
         return slotsPerBlock * levels;
     }
 
-    /** Whether the run is shorter than the configured maximum, so growth or headroom may exist. */
-    private boolean isBelowMaximumHeight() {
+    /**
+     * Whether the run is shorter than the configured maximum, so growth or headroom may exist.
+     *
+     * @return whether the member count is below the configured maximum pile height
+     */
+    public final boolean isBelowMaximumHeight() {
         return blocks.size() < ServerConfig.settings().maxPileHeight();
     }
 
-    @Override
+    /**
+     * The current stack in a run position, or empty for headroom or an invalid position. The
+     * returned stack is the live stored object: callers must not modify it, and must copy it before
+     * keeping or editing it.
+     *
+     * @param flatSlot the run position, numbered from the bottom block upward
+     * @return the live stored stack, or an empty stack for headroom or an invalid position
+     */
     public final ItemStack getSlot(int flatSlot) {
         if (flatSlot < 0 || flatSlot >= totalSlots()) {
             return ItemStack.EMPTY;
@@ -535,8 +579,6 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
         return blocks.isEmpty() ? 0.0 : sum / totalSlots();
     }
 
-    private static final int MAX_COMPARATOR_SIGNAL = Redstone.SIGNAL_MAX;
-
     /**
      * Vanilla-style run-wide comparator strength: zero when empty, otherwise floor(fill * 14) + 1.
      *
@@ -544,7 +586,7 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
      */
     public final int comparatorSignal() {
         double fill = fillLevel();
-        return fill > 0.0 ? Mth.floor(fill * (MAX_COMPARATOR_SIGNAL - 1)) + 1 : 0;
+        return fill > 0.0 ? Mth.floor(fill * (Redstone.SIGNAL_MAX - 1)) + 1 : 0;
     }
 
     /**
@@ -565,10 +607,9 @@ public abstract class StackRun<BE extends StackBlockEntity> implements StackRunI
     }
 
     /**
-     * Coalesces server changes into one next-tick pass on the base; no immediate publication
-     * occurs.
+     * Schedules the run's deferred publication or settlement pass, coalescing server changes into
+     * one next-tick pass on the base; no immediate publication occurs.
      */
-    @Override
     public final void markDirty() {
         if (blocks.isEmpty()) {
             return;

@@ -122,8 +122,11 @@ public final class FabricTransferGameTests {
     }
 
     /**
-     * To reproduce in-game: connect Fabric Transfer API automation between a chest and a SomeStacks
-     * run; moving an item removes it from the chest and inserts it into the run.
+     * Fabric's generic Transfer API movement takes items from a chest into a stack run in one
+     * transaction.
+     *
+     * <p>To reproduce in-game: connect Fabric Transfer API automation between a chest and a
+     * SomeStacks run; moving an item removes it from the chest and inserts it into the run.
      *
      * @param helper the GameTest helper running this check
      */
@@ -440,8 +443,11 @@ public final class FabricTransferGameTests {
     }
 
     /**
-     * To reproduce in-game: point a hopper holding sticks into a Bar Stack. Nothing moves and the
-     * stack stays empty; a hopper holding an ingot fills the first bottom position.
+     * A Bar run turns away an item outside the ingot tag before offering any position, while an
+     * ingot is accepted.
+     *
+     * <p>To reproduce in-game: point a hopper holding sticks into a Bar Stack. Nothing moves and
+     * the stack stays empty; a hopper holding an ingot fills the first bottom position.
      *
      * @param helper the GameTest helper running this check
      */

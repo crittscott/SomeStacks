@@ -18,7 +18,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.function.Function;
 import java.util.function.IntUnaryOperator;
-import java.util.function.ToIntFunction;
 
 import javax.annotation.Nullable;
 
@@ -33,19 +32,16 @@ public final class GridStackBER<T extends StackBlockEntity>
 
     private final CubeGrid grid;
     private final float scale;
-    private final ToIntFunction<T> rotation;
     private final Function<T, IntUnaryOperator> itemRotation;
 
     private GridStackBER(
             BlockEntityRendererProvider.Context context,
             CubeGrid grid,
             float scale,
-            ToIntFunction<T> rotation,
             Function<T, IntUnaryOperator> itemRotation) {
         this.blockModels = context.blockModelResolver();
         this.grid = grid;
         this.scale = scale;
-        this.rotation = rotation;
         this.itemRotation = itemRotation;
     }
 
@@ -61,7 +57,6 @@ public final class GridStackBER<T extends StackBlockEntity>
                 context,
                 StorageCubeIdx.GRID,
                 CubeRenderHelper.STORAGE_CELL_RENDER_SCALE,
-                StorageStackBE::getRotation,
                 be -> index -> 0);
     }
 
@@ -77,7 +72,6 @@ public final class GridStackBER<T extends StackBlockEntity>
                 context,
                 SinglesCubeIdx.GRID,
                 CubeRenderHelper.CELL_RENDER_SCALE,
-                SinglesStackBE::getRotation,
                 be -> be::getCubeRotation);
     }
 
@@ -101,7 +95,7 @@ public final class GridStackBER<T extends StackBlockEntity>
                         be.getItems(),
                         be.getItems().getSlots(),
                         grid,
-                        rotation.applyAsInt(be),
+                        be.getRotation(),
                         scale,
                         itemRotation.apply(be),
                         blockModels,

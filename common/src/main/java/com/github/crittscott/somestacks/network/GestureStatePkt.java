@@ -13,24 +13,39 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Client-to-server state needed to interpret the next vanilla block interaction.
+ * Client-to-server state needed to interpret the next vanilla interaction.
  *
  * @param mode the sender's current stack mode
  * @param modifierDown whether the sender is holding the stack-mode modifier key
+ * @param airUseClaimed whether the sender claimed the air click this state accompanies as a
+ *     gesture, so the held-item use that follows it must not reach the item
  */
-public record GestureStatePkt(StackMode mode, boolean modifierDown) implements CustomPacketPayload {
-    /** The payload type, {@code somestacks:gesture_state}. */
+public record GestureStatePkt(StackMode mode, boolean modifierDown, boolean airUseClaimed)
+        implements CustomPacketPayload {
+    /** The payload type, identifying this packet on the mod's gesture channel. */
     public static final Type<GestureStatePkt> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "gesture_state"));
 
-    /** Wire codec for the mode and modifier state. */
+    /** Wire codec for the mode, the modifier state and the air-use claim. */
     public static final StreamCodec<ByteBuf, GestureStatePkt> STREAM_CODEC =
             StreamCodec.composite(
                     StackMode.STREAM_CODEC,
                     GestureStatePkt::mode,
                     ByteBufCodecs.BOOL,
                     GestureStatePkt::modifierDown,
+                    ByteBufCodecs.BOOL,
+                    GestureStatePkt::airUseClaimed,
                     GestureStatePkt::new);
+
+    /**
+     * State that claims no air use, which is what every state change but a claimed air click sends.
+     *
+     * @param mode the client's selected stack mode
+     * @param modifierDown whether the client's placement modifier is held
+     */
+    public GestureStatePkt(StackMode mode, boolean modifierDown) {
+        this(mode, modifierDown, false);
+    }
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
@@ -38,12 +53,16 @@ public record GestureStatePkt(StackMode mode, boolean modifierDown) implements C
     }
 
     /**
-     * Records the sender's reported state; loaders call this on the server thread.
+     * Records the sender's reported state, and its air-use claim when it makes one; loaders call
+     * this on the server thread.
      *
      * @param packet the received state
      * @param player the player who sent it
      */
     public static void handleServer(GestureStatePkt packet, ServerPlayer player) {
         ServerGestureState.set(player, packet.mode, packet.modifierDown);
+        if (packet.airUseClaimed) {
+            ServerGestureState.claimAirUse(player);
+        }
     }
 }

@@ -113,16 +113,6 @@ public final class ItemCapture {
     }
 
     /**
-     * Whether the resolved render state has no layers to draw; layers that declare no extents show
-     * as null bounds instead.
-     *
-     * @return whether nothing would be drawn
-     */
-    public boolean isEmpty() {
-        return renderState.isEmpty();
-    }
-
-    /**
      * The captured baked quads with their tints.
      *
      * @return an unmodifiable copy of the captured quads

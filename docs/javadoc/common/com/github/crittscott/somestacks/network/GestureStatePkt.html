@@ -66,6 +66,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
 <li><a href="#%3Cinit%3E(com.github.crittscott.somestacks.util.StackMode,boolean)" tabindex="0">GestureStatePkt(StackMode, boolean)</a></li>
+<li><a href="#%3Cinit%3E(com.github.crittscott.somestacks.util.StackMode,boolean,boolean)" tabindex="0">GestureStatePkt(StackMode, boolean, boolean)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -77,6 +78,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#equals(java.lang.Object)" tabindex="0">equals(Object)</a></li>
 <li><a href="#mode()" tabindex="0">mode()</a></li>
 <li><a href="#modifierDown()" tabindex="0">modifierDown()</a></li>
+<li><a href="#airUseClaimed()" tabindex="0">airUseClaimed()</a></li>
 </ol>
 </li>
 </ol>
@@ -96,6 +98,8 @@ loadScripts(document, 'script');</script>
 <dt>Record Components:</dt>
 <dd><code><span id="param-mode">mode</span></code> - the sender's current stack mode</dd>
 <dd><code><span id="param-modifierDown">modifierDown</span></code> - whether the sender is holding the stack-mode modifier key</dd>
+<dd><code><span id="param-airUseClaimed">airUseClaimed</span></code> - whether the sender claimed the air click this state accompanies as a
+    gesture, so the held-item use that follows it must not reach the item</dd>
 </dl>
 <dl class="notes">
 <dt>All Implemented Interfaces:</dt>
@@ -103,10 +107,10 @@ loadScripts(document, 'script');</script>
 </dl>
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public record </span><span class="element-name type-name-label">GestureStatePkt</span>(<a href="../util/StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>&nbsp;mode, boolean&nbsp;modifierDown)
+<div class="type-signature"><span class="modifiers">public record </span><span class="element-name type-name-label">GestureStatePkt</span>(<a href="../util/StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>&nbsp;mode, boolean&nbsp;modifierDown, boolean&nbsp;airUseClaimed)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a>
 implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</span></div>
-<div class="block">Client-to-server state needed to interpret the next vanilla block interaction.</div>
+<div class="block">Client-to-server state needed to interpret the next vanilla interaction.</div>
 </div>
 </section>
 <section class="summary">
@@ -132,12 +136,12 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <div class="col-first even-row-color"><code>static final net.minecraft.network.codec.StreamCodec<wbr>&lt;io.netty.buffer.ByteBuf, <a href="GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a>&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#STREAM_CODEC" class="member-name-link">STREAM_CODEC</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Wire codec for the mode and modifier state.</div>
+<div class="block">Wire codec for the mode, the modifier state and the air-use claim.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<wbr>&lt;<a href="GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a>&gt;</code></div>
 <div class="col-second odd-row-color"><code><a href="#TYPE" class="member-name-link">TYPE</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">The payload type, <code>somestacks:gesture_state</code>.</div>
+<div class="block">The payload type, identifying this packet on the mod's gesture channel.</div>
 </div>
 </div>
 </section>
@@ -153,6 +157,12 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.github.crittscott.somestacks.util.StackMode,boolean)" class="member-name-link">GestureStatePkt</a><wbr>(<a href="../util/StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>&nbsp;mode,
  boolean&nbsp;modifierDown)</code></div>
 <div class="col-last even-row-color">
+<div class="block">State that claims no air use, which is what every state change but a claimed air click sends.</div>
+</div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(com.github.crittscott.somestacks.util.StackMode,boolean,boolean)" class="member-name-link">GestureStatePkt</a><wbr>(<a href="../util/StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>&nbsp;mode,
+ boolean&nbsp;modifierDown,
+ boolean&nbsp;airUseClaimed)</code></div>
+<div class="col-last odd-row-color">
 <div class="block">Creates an instance of a <code>GestureStatePkt</code> record class.</div>
 </div>
 </div>
@@ -169,40 +179,46 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#airUseClaimed()" class="member-name-link">airUseClaimed</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-airUseClaimed"><code>airUseClaimed</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#handleServer(com.github.crittscott.somestacks.network.GestureStatePkt,net.minecraft.server.level.ServerPlayer)" class="member-name-link">handleServer</a><wbr>(<a href="GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a>&nbsp;packet,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#handleServer(com.github.crittscott.somestacks.network.GestureStatePkt,net.minecraft.server.level.ServerPlayer)" class="member-name-link">handleServer</a><wbr>(<a href="GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a>&nbsp;packet,
  net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Records the sender's reported state; loaders call this on the server thread.</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Records the sender's reported state, and its air-use claim when it makes one; loaders call
+this on the server thread.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hashCode()" class="member-name-link">hashCode</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hashCode()" class="member-name-link">hashCode</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a hash code value for this object.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../util/StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#mode()" class="member-name-link">mode</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../util/StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#mode()" class="member-name-link">mode</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-mode"><code>mode</code></a> record component.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#modifierDown()" class="member-name-link">modifierDown</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#modifierDown()" class="member-name-link">modifierDown</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-modifierDown"><code>modifierDown</code></a> record component.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a string representation of this record class.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<wbr>&lt;? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#type()" class="member-name-link">type</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<wbr>&lt;? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#type()" class="member-name-link">type</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -225,7 +241,7 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <h3>TYPE</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type&lt;<a href="GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a>&gt;</span>&nbsp;<span class="element-name">TYPE</span></div>
-<div class="block">The payload type, <code>somestacks:gesture_state</code>.</div>
+<div class="block">The payload type, identifying this packet on the mod's gesture channel.</div>
 </div>
 </section>
 </li>
@@ -234,7 +250,7 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <h3>STREAM_CODEC</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.network.codec.StreamCodec&lt;io.netty.buffer.ByteBuf, <a href="GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a>&gt;</span>&nbsp;<span class="element-name">STREAM_CODEC</span></div>
-<div class="block">Wire codec for the mode and modifier state.</div>
+<div class="block">Wire codec for the mode, the modifier state and the air-use claim.</div>
 </div>
 </section>
 </li>
@@ -252,11 +268,28 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">GestureStatePkt</span><wbr><span class="parameters">(<a href="../util/StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>&nbsp;mode,
  boolean&nbsp;modifierDown)</span></div>
+<div class="block">State that claims no air use, which is what every state change but a claimed air click sends.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>mode</code> - the client's selected stack mode</dd>
+<dd><code>modifierDown</code> - whether the client's placement modifier is held</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(com.github.crittscott.somestacks.util.StackMode,boolean,boolean)">
+<h3>GestureStatePkt</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">GestureStatePkt</span><wbr><span class="parameters">(<a href="../util/StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>&nbsp;mode,
+ boolean&nbsp;modifierDown,
+ boolean&nbsp;airUseClaimed)</span></div>
 <div class="block">Creates an instance of a <code>GestureStatePkt</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>mode</code> - the value for the <a href="#param-mode"><code>mode</code></a> record component</dd>
 <dd><code>modifierDown</code> - the value for the <a href="#param-modifierDown"><code>modifierDown</code></a> record component</dd>
+<dd><code>airUseClaimed</code> - the value for the <a href="#param-airUseClaimed"><code>airUseClaimed</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -287,7 +320,8 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">handleServer</span><wbr><span class="parameters">(<a href="GestureStatePkt.html" title="class in com.github.crittscott.somestacks.network">GestureStatePkt</a>&nbsp;packet,
  net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
-<div class="block">Records the sender's reported state; loaders call this on the server thread.</div>
+<div class="block">Records the sender's reported state, and its air-use claim when it makes one; loaders call
+this on the server thread.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>packet</code> - the received state</dd>
@@ -365,6 +399,19 @@ implements net.minecraft.network.protocol.common.custom.CustomPacketPayload</spa
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the value of the <a href="#param-modifierDown"><code>modifierDown</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="airUseClaimed()">
+<h3>airUseClaimed</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">airUseClaimed</span>()</div>
+<div class="block">Returns the value of the <a href="#param-airUseClaimed"><code>airUseClaimed</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-airUseClaimed"><code>airUseClaimed</code></a> record component</dd>
 </dl>
 </div>
 </section>

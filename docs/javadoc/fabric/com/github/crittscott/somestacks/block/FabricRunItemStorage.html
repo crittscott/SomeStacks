@@ -192,10 +192,11 @@ positions at commit.</div>
 <h3>FabricRunItemStorage</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">FabricRunItemStorage</span><wbr><span class="parameters">(com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;blockEntity)</span></div>
-<div class="block">Creates the adapter for one block entity, with nothing staged.</div>
+<div class="block">Creates the adapter for one block entity, with nothing staged. The block entity owns it for
+its lifetime; <a href="../FabricRegistry.html#itemStorage(com.github.crittscott.somestacks.block.StackBlockEntity)"><code>FabricRegistry.itemStorage(StackBlockEntity)</code></a> returns it.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>blockEntity</code> - the block entity whose run this adapter views</dd>
+<dd><code>blockEntity</code> - the block entity that owns this adapter, whose run it views</dd>
 </dl>
 </div>
 </section>

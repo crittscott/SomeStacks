@@ -59,7 +59,6 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#field-detail" tabindex="0">Field Details</a>
 <ol class="toc-list">
-<li><a href="#RELOAD_LISTENER_ID" tabindex="0">RELOAD_LISTENER_ID</a></li>
 <li><a href="#CONFIG_MAP" tabindex="0">CONFIG_MAP</a></li>
 </ol>
 </li>
@@ -152,11 +151,6 @@ write, and reload them without touching the player's files.</div>
 <div class="col-second even-row-color"><code><a href="#CONFIG_MAP" class="member-name-link">CONFIG_MAP</a></code></div>
 <div class="col-last even-row-color">
 <div class="block">Bundled resource overrides, from client resource reload.</div>
-</div>
-<div class="col-first odd-row-color"><code>static final net.minecraft.resources.Identifier</code></div>
-<div class="col-second odd-row-color"><code><a href="#RELOAD_LISTENER_ID" class="member-name-link">RELOAD_LISTENER_ID</a></code></div>
-<div class="col-last odd-row-color">
-<div class="block">The id each loader registers this reload listener under.</div>
 </div>
 </div>
 </section>
@@ -252,15 +246,6 @@ under <code>generated_overrides</code>, and reports the result to the player.</d
 <h2>Field Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="RELOAD_LISTENER_ID">
-<h3>RELOAD_LISTENER_ID</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.Identifier</span>&nbsp;<span class="element-name">RELOAD_LISTENER_ID</span></div>
-<div class="block">The id each loader registers this reload listener under.</div>
-</div>
-</section>
-</li>
-<li>
 <section class="detail" id="CONFIG_MAP">
 <h3>CONFIG_MAP</h3>
 <div class="horizontal-scroll">
@@ -282,7 +267,8 @@ under <code>generated_overrides</code>, and reports the result to the player.</d
 <h3>ItemRenderOverrides</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">ItemRenderOverrides</span>()</div>
-<div class="block">Creates the reload listener each loader registers for client resource reloads.</div>
+<div class="block">Creates the reload listener each loader registers for client resource reloads. The override
+layers are static, so every instance reads and writes the same data.</div>
 </div>
 </section>
 </li>

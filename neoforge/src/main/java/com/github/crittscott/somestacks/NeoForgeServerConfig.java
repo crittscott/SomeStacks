@@ -9,13 +9,10 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-import java.nio.file.Path;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import javax.annotation.Nullable;
 
 /**
  * Loader-managed server configuration exposed as one immutable common policy snapshot. The spec is
@@ -24,9 +21,6 @@ import javax.annotation.Nullable;
 public final class NeoForgeServerConfig implements ServerConfig.Backend {
     /** The one backend, registered as the mod's server config. */
     public static final NeoForgeServerConfig INSTANCE = new NeoForgeServerConfig();
-
-    @Nullable private ModConfig loadedConfig;
-    @Nullable private volatile MinecraftServer runningServer;
 
     /** The server config spec built from every declared setting. */
     public final ModConfigSpec spec;
@@ -67,33 +61,23 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
 
     @Override
     public Optional<ServerConfig.Settings> loadFor(MinecraftServer server) {
-        runningServer = server;
         return reload();
     }
 
     private void onConfigChanged(ModConfig config) {
-        // NeoForge hands back the spec object this backend registered, so identity selects it.
+        // NeoForge hands back the spec object this backend registered, so identity selects it. The
+        // backend test ignores this spec's own event while another backend is installed, as when a
+        // GameTest's native save makes the file watcher post Reloading while PolicyParityChecks has
+        // a temporary backend installed.
         @SuppressWarnings("ReferenceEquality")
         boolean ownSpec = config.getSpec() == spec;
-        if (!ownSpec) return;
-        loadedConfig = config;
-        if (ServerConfig.backend() != this) return;
-        MinecraftServer server = runningServer;
-        if (server != null) {
-            server.execute(() -> {
-                // Only the same live server instance may still be reloaded; a later one loads its
-                // own policy.
-                @SuppressWarnings("ReferenceEquality")
-                boolean stillRunning = runningServer == server;
-                if (stillRunning) SomeStacksServer.reloadPolicy(server);
-            });
-        }
+        if (ownSpec && ServerConfig.backend() == this) SomeStacksServer.onConfigFileChanged();
     }
 
     /**
-     * Mod-bus listener for the loader loading this spec's file. Records the loaded config and,
-     * while a server is running with this backend installed, reapplies the policy and resyncs
-     * clients on the server thread.
+     * Mod-bus listener for the loader loading this spec's file. While a server is running with this
+     * backend installed, reapplies the policy on the server thread; NeoForge's own config sync
+     * carries the file to clients. A load of another spec's file is ignored.
      *
      * @param event the loader's config load event
      */
@@ -102,26 +86,14 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
     }
 
     /**
-     * Mod-bus listener for an edit to this spec's file. Records the reloaded config and, while a
-     * server is running with this backend installed, reapplies the policy and resyncs clients on
-     * the server thread.
+     * Mod-bus listener for an edit to this spec's file. While a server is running with this backend
+     * installed, reapplies the policy on the server thread; NeoForge's own config sync carries the
+     * file to clients. A reload of another spec's file is ignored.
      *
      * @param event the loader's config reload event
      */
     public void onReloading(ModConfigEvent.Reloading event) {
         onConfigChanged(event.getConfig());
-    }
-
-    // Only the configuration GameTests call this, on a running server whose server config NeoForge
-    // has loaded from its file.
-    /**
-     * The file NeoForge loaded the server config from.
-     *
-     * @return the loaded config's full path
-     */
-    @SuppressWarnings("NullAway")
-    public Path path() {
-        return loadedConfig.getFullPath();
     }
 
     /**
@@ -146,13 +118,5 @@ public final class NeoForgeServerConfig implements ServerConfig.Backend {
         }
         spec.save();
         return true;
-    }
-
-    /**
-     * Forgets the running server on server stop, so a later file event does not reload or resync a
-     * stopped server.
-     */
-    public void stop() {
-        runningServer = null;
     }
 }

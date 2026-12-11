@@ -67,6 +67,7 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#malformedGestureStateFailsDuringDecoding(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">malformedGestureStateFailsDuringDecoding(GameTestHelper)</a></li>
 <li><a href="#gestureStateTracksModeAndModifier(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">gestureStateTracksModeAndModifier(GameTestHelper, Function)</a></li>
+<li><a href="#claimedAirCycleSpendsNoHeldItem(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">claimedAirCycleSpendsNoHeldItem(GameTestHelper, Function)</a></li>
 <li><a href="#interactionReadsOnlyTheMainHand(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">interactionReadsOnlyTheMainHand(GameTestHelper, Function)</a></li>
 <li><a href="#rotationValidatesHeldItemAndBlockType(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">rotationValidatesHeldItemAndBlockType(GameTestHelper, Function)</a></li>
 <li><a href="#vanillaInteractionReachesDepositExtractAndPlacement(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">vanillaInteractionReachesDepositExtractAndPlacement(GameTestHelper, Function)</a></li>
@@ -76,6 +77,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#fullTopFacePlacesTheSelectedStackType(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">fullTopFacePlacesTheSelectedStackType(GameTestHelper, Function)</a></li>
 <li><a href="#everyStackTypeBlocksPistons(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">everyStackTypeBlocksPistons(GameTestHelper)</a></li>
 <li><a href="#logoutResetsGestureStateAndSoundPacing(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,java.util.function.Consumer)" tabindex="0">logoutResetsGestureStateAndSoundPacing(GameTestHelper, Function, Consumer)</a></li>
+<li><a href="#stackActionsPlayTheirTypesSounds(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">stackActionsPlayTheirTypesSounds(GameTestHelper, Function)</a></li>
 <li><a href="#playerMutationEmitsBlockChange(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">playerMutationEmitsBlockChange(GameTestHelper, Function)</a></li>
 <li><a href="#extractionEventsFollowBlockSurvival(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">extractionEventsFollowBlockSurvival(GameTestHelper, Function)</a></li>
 <li><a href="#deniedCleanupEmitsOnlyBlockChange(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,com.github.crittscott.somestacks.gametest.ProtectionChecks.RemovalObserver)" tabindex="0">deniedCleanupEmitsOnlyBlockChange(GameTestHelper, Function, ProtectionChecks.RemovalObserver)</a></li>
@@ -84,7 +86,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#maximumHeightRefusesGrowthAndHidesHeadroom(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">maximumHeightRefusesGrowthAndHidesHeadroom(GameTestHelper, Function)</a></li>
 <li><a href="#deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(GameTestHelper, Function)</a></li>
 <li><a href="#blockUseDenialFreezesStackGestures(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,com.github.crittscott.somestacks.gametest.InteractionChecks.BlockUseDenial)" tabindex="0">blockUseDenialFreezesStackGestures(GameTestHelper, Function, InteractionChecks.BlockUseDenial)</a></li>
-<li><a href="#fullMaxHeightDepositExplainsRefusal(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">fullMaxHeightDepositExplainsRefusal(GameTestHelper)</a></li>
+<li><a href="#sneakingPermanenceToggleIgnoresTheOffHand(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">sneakingPermanenceToggleIgnoresTheOffHand(GameTestHelper, Function)</a></li>
 <li><a href="#adventurePlacementAndGrowthShareTheBuildCheck(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">adventurePlacementAndGrowthShareTheBuildCheck(GameTestHelper)</a></li>
 <li><a href="#barGestureDepositRefusesNonIngots(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">barGestureDepositRefusesNonIngots(GameTestHelper, Function)</a></li>
 <li><a href="#aim(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos,double,double,double)" tabindex="0">aim(ServerPlayer, BlockPos, double, double, double)</a></li>
@@ -204,7 +206,8 @@ block above that face, so the view ray runs straight down through the column.</d
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#barGestureDepositRefusesNonIngots(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">barGestureDepositRefusesNonIngots</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Bar admits only ingots through a gesture deposit.</div>
+<div class="block">Bar admits only ingots through a gesture deposit, including the first one that would start a
+Bar Stack.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#blockUseDenialFreezesStackGestures(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,com.github.crittscott.somestacks.gametest.InteractionChecks.BlockUseDenial)" class="member-name-link">blockUseDenialFreezesStackGestures</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
@@ -215,58 +218,62 @@ block above that face, so the view ray runs straight down through the column.</d
 with neither, every gesture applies.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#deniedCleanupEmitsOnlyBlockChange(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,com.github.crittscott.somestacks.gametest.ProtectionChecks.RemovalObserver)" class="member-name-link">deniedCleanupEmitsOnlyBlockChange</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory,
- <a href="ProtectionChecks.RemovalObserver.html" title="interface in com.github.crittscott.somestacks.gametest">ProtectionChecks.RemovalObserver</a>&nbsp;observer)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#claimedAirCycleSpendsNoHeldItem(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">claimedAirCycleSpendsNoHeldItem</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: deny cleanup of a Singles or Bar block, then extract its final item.</div>
+<div class="block">A held-item air click the client claimed as a mode cycle spends nothing on the server: the
+claim its state report carries cancels the one main-hand item use that follows it, an
+off-hand use neither spends the claim nor is stopped by it, and any later state report drops
+it.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#deniedCleanupEmitsOnlyBlockChange(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,com.github.crittscott.somestacks.gametest.ProtectionChecks.RemovalObserver)" class="member-name-link">deniedCleanupEmitsOnlyBlockChange</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory,
+ <a href="ProtectionChecks.RemovalObserver.html" title="interface in com.github.crittscott.somestacks.gametest">ProtectionChecks.RemovalObserver</a>&nbsp;observer)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">When protection refuses to remove a block a player's extraction emptied, the empty block
+stays and the extraction emits only a block-change event.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">An item on <code>disable_items</code> is refused from players only, while a namespace on <code>
 disable_mods</code> is refused from players and automation, and neither stops a player taking
 stored contents out.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#disabledTypesRefuseNewBlocksButKeepExistingOnes(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">disabledTypesRefuseNewBlocksButKeepExistingOnes</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#disabledTypesRefuseNewBlocksButKeepExistingOnes(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">disabledTypesRefuseNewBlocksButKeepExistingOnes</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">A type the server has disabled starts no new block and never grows, while blocks of it that
 already exist keep taking deposits and giving them back.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#everyStackTypeBlocksPistons(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">everyStackTypeBlocksPistons</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">No stack block can be moved by a piston.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#everyStackTypeBlocksPistons(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">everyStackTypeBlocksPistons</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#extractionEventsFollowBlockSurvival(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">extractionEventsFollowBlockSurvival</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: extend a piston into each SomeStacks block type.</div>
+<div class="block">A player's extraction emits a block-change event while the stack survives and only a
+block-destroy event when it empties the block away.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#extractionEventsFollowBlockSurvival(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">extractionEventsFollowBlockSurvival</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#extractionRefusesIncompatibleOrFullHands(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">extractionRefusesIncompatibleOrFullHands</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: extract one of two Singles or Bars beside a sculk sensor, then the
-last.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#extractionRefusesIncompatibleOrFullHands(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">extractionRefusesIncompatibleOrFullHands</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Extraction refuses an incompatible held item, the same item with different data components,
 or a compatible stack with no room, and a compatible partial stack takes only what fits.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fullMaxHeightDepositExplainsRefusal(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">fullMaxHeightDepositExplainsRefusal</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">A deposit into a full Storage pile that cannot grow because it is at the configured height is
-refused with a message.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fullTopFacePlacesTheSelectedStackType(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">fullTopFacePlacesTheSelectedStackType</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: fill a Singles block, select Storage mode, hold an item, and
-modifier-click its top face.</div>
+<div class="block">A deposit click on a full block's top face places a new stack of the selected type above it
+rather than depositing.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#gestureStateTracksModeAndModifier(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">gestureStateTracksModeAndModifier</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
@@ -291,14 +298,15 @@ modifier-click its top face.</div>
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.server.level.ServerPlayer&gt;&nbsp;logout)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Rotation sound pacing permits one sound per player within its throttle window, and a player
-leaving the server forgets both that pacing and the player's reported mode and modifier.</div>
+<div class="block">Rotation sound pacing lets one of a player's rotations sound within its throttle window, and
+a player leaving the server forgets both that pacing and the player's reported mode and
+modifier.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#malformedGestureStateFailsDuringDecoding(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">malformedGestureStateFailsDuringDecoding</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Every mode round-trips through the gesture-state packet under its fixed wire id, and an
-unknown mode id or a missing modifier flag fails during decoding.</div>
+<div class="block">Every mode round-trips through the gesture-state packet under its fixed wire id with both
+flags, and an unknown mode id or a missing flag fails during decoding.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#maximumHeightRefusesGrowthAndHidesHeadroom(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">maximumHeightRefusesGrowthAndHidesHeadroom</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
@@ -332,12 +340,25 @@ player offered before the first deposit spent it.</div>
 <div class="block">Redstone torches rotate Storage and Singles blocks, soul torches rotate Singles items, and
 Bar blocks do not rotate.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#sneakingPermanenceToggleIgnoresTheOffHand(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">sneakingPermanenceToggleIgnoresTheOffHand</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A sneaking permanence toggle applies whatever the off hand holds, and once per click.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#stackActionsPlayTheirTypesSounds(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">stackActionsPlayTheirTypesSounds</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Each stack type plays its own sound for a deposit, an extraction, and each rotation it
+supports, heard by a player standing at the stack.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#use(net.minecraft.server.level.ServerPlayer,net.minecraft.world.phys.BlockHitResult)" class="member-name-link">use</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.world.phys.BlockHitResult&nbsp;hit)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Runs vanilla's server block use with the main hand, the path a player's right-click on a
-block takes: Forge and NeoForge post <code>RightClickBlock</code> and Fabric invokes <code>
+block takes: NeoForge posts <code>RightClickBlock</code> and Fabric invokes <code>
 UseBlockCallback</code> first, then the clicked block's own use runs unless a listener stopped it.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
@@ -403,10 +424,10 @@ UseBlockCallback</code> first, then the clicked block's own use runs unless a li
 <h3>malformedGestureStateFailsDuringDecoding</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">malformedGestureStateFailsDuringDecoding</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">Every mode round-trips through the gesture-state packet under its fixed wire id, and an
-unknown mode id or a missing modifier flag fails during decoding. No in-game reproduction
-applies: this guards the one client-to-server input and the stability of its wire ids, which
-a normal client cannot violate.</div>
+<div class="block">Every mode round-trips through the gesture-state packet under its fixed wire id with both
+flags, and an unknown mode id or a missing flag fails during decoding. No in-game
+reproduction applies: this guards the one client-to-server input and the stability of its
+wire ids, which a normal client cannot violate.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -427,6 +448,30 @@ block. The server performs the Bar placement rather than another mode or an ordi
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
 <dd><code>playerFactory</code> - makes the Survival fake player holding the given main-hand stack</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="claimedAirCycleSpendsNoHeldItem(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)">
+<h3>claimedAirCycleSpendsNoHeldItem</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">claimedAirCycleSpendsNoHeldItem</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
+<div class="block">A held-item air click the client claimed as a mode cycle spends nothing on the server: the
+claim its state report carries cancels the one main-hand item use that follows it, an
+off-hand use neither spends the claim nor is stopped by it, and any later state report drops
+it. To reproduce in-game: hold snowballs, hold the Stack Modifier, and right-click open air.
+The mode changes, and no snowball is thrown or spent. Release the modifier and right-click
+open air again: a snowball is thrown.
+
+<p>NeoForge only, whose client still sends the server the item use its listener canceled;
+Fabric's client sends none. The item use runs through <code>ServerPlayerGameMode.useItem</code>,
+where the loader posts its server-side item-click event.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - makes the loader's test player, holding the given stack in its main hand</dd>
 </dl>
 </div>
 </section>
@@ -545,7 +590,10 @@ stacks remain unchanged. Then plain-click it holding 60 plain stone: the hand re
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">fullTopFacePlacesTheSelectedStackType</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
-<div class="block">To reproduce in-game: fill a Singles block, select Storage mode, hold an item, and
+<div class="block">A deposit click on a full block's top face places a new stack of the selected type above it
+rather than depositing.
+
+<p>To reproduce in-game: fill a Singles block, select Storage mode, hold an item, and
 modifier-click its top face. A Storage Stack appears above and receives the held items.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -560,8 +608,10 @@ modifier-click its top face. A Storage Stack appears above and receives the held
 <h3>everyStackTypeBlocksPistons</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">everyStackTypeBlocksPistons</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: extend a piston into each SomeStacks block type. Storage, Singles, and
-Bar blocks remain in place and the piston cannot push them.</div>
+<div class="block">No stack block can be moved by a piston.
+
+<p>To reproduce in-game: extend a piston into each SomeStacks block type. Storage, Singles,
+and Bar blocks remain in place and the piston cannot push them.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -576,18 +626,39 @@ Bar blocks remain in place and the piston cannot push them.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">logoutResetsGestureStateAndSoundPacing</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.server.level.ServerPlayer&gt;&nbsp;logout)</span></div>
-<div class="block">Rotation sound pacing permits one sound per player within its throttle window, and a player
-leaving the server forgets both that pacing and the player's reported mode and modifier. To
-reproduce in-game: rotate a stack twice faster than the throttle interval and only the first
-rotation sounds. Leaving cannot be seen directly: any reconnect outlasts the throttle window,
-and the client keeps its selected mode and re-sends it with the first click after
-reconnecting. <code>logout</code> fires the loader's own player-logout event, so this fails if
-that loader's logout listener is missing.</div>
+<div class="block">Rotation sound pacing lets one of a player's rotations sound within its throttle window, and
+a player leaving the server forgets both that pacing and the player's reported mode and
+modifier. Two rotations in one tick turn the block twice and play one sound; after the
+player's logout, a rotation in that same tick sounds again. To reproduce in-game: rotate a
+stack twice faster than the throttle interval and only the first rotation sounds. Leaving
+cannot be seen directly: any reconnect outlasts the throttle window, and the client keeps its
+selected mode and re-sends it with the first click after reconnecting. <code>logout</code> fires
+the loader's own player-logout event, so this fails if that loader's logout listener is
+missing.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
 <dd><code>playerFactory</code> - makes the Survival fake player holding the given main-hand stack</dd>
 <dd><code>logout</code> - fires the loader's own player-logout event for the given player</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="stackActionsPlayTheirTypesSounds(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)">
+<h3>stackActionsPlayTheirTypesSounds</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">stackActionsPlayTheirTypesSounds</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
+<div class="block">Each stack type plays its own sound for a deposit, an extraction, and each rotation it
+supports, heard by a player standing at the stack. To reproduce in-game: with a resource pack
+that gives each Some Stacks sound a distinct sound, deposit into, extract from, and rotate a
+Storage, a Singles and a Bar Stack (Singles also by item, with a soul torch). Each action
+plays the sound named for that type and action once.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - makes the loader's test player, holding the given stack in its main hand</dd>
 </dl>
 </div>
 </section>
@@ -614,8 +685,14 @@ put a sculk sensor beside a Storage Stack and deposit an item; the sensor activa
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">extractionEventsFollowBlockSurvival</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
-<div class="block">To reproduce in-game: extract one of two Singles or Bars beside a sculk sensor, then the
-last. The surviving block emits only change; removing the last item emits only destroy.</div>
+<div class="block">A player's extraction emits a block-change event while the stack survives and only a
+block-destroy event when it empties the block away.
+
+<p>To reproduce in-game: place a Singles or Bar Stack holding two items beside a sculk
+sensor, with a comparator reading the sensor. Extract one item, wait for the sensor to reset,
+then extract the last. The comparator shows the vibration's frequency, which tells the two
+apart: vanilla's table gives a block change 11 and a block destroy 12. Expect 11 for the
+first extraction and 12 for the second.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -631,8 +708,13 @@ last. The surviving block emits only change; removing the last item emits only d
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">deniedCleanupEmitsOnlyBlockChange</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory,
  <a href="ProtectionChecks.RemovalObserver.html" title="interface in com.github.crittscott.somestacks.gametest">ProtectionChecks.RemovalObserver</a>&nbsp;observer)</span></div>
-<div class="block">To reproduce in-game: deny cleanup of a Singles or Bar block, then extract its final item.
-The empty block survives and emits one change vibration, with no destroy vibration.</div>
+<div class="block">When protection refuses to remove a block a player's extraction emptied, the empty block
+stays and the extraction emits only a block-change event.
+
+<p>To reproduce in-game: inside a claim that lets you use blocks but denies you block
+removal, extract the last item from a Singles or Bar Stack beside a sculk sensor with a
+comparator reading it. The empty block stays, and the comparator shows the block-change
+frequency (11 in vanilla's table), not the block-destroy frequency (12).</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -694,9 +776,10 @@ first full block, and the hopper grows the second.</div>
 headroom, while one more block of allowed height lets automation grow it. To reproduce
 in-game: set <code>max_pile_height</code> to 1, run /ss reload, and fill a one-block Storage,
 Singles, and Bar Stack. A hopper feeding each adds nothing, a modifier-click on its top adds
-no block above, and the action bar says the stack is at its maximum height. With 2 and a full
-two-block run of each, the same holds. Raising the limit by one lets the hopper grow each run
-by one block.</div>
+no block above, and the action bar says the stack is at its maximum height; after one stack
+is taken out of the Storage Stack's top block, the same click deposits with no message. With
+2 and a full two-block run of each, the same holds. Raising the limit by one lets the hopper
+grow each run by one block.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -718,8 +801,8 @@ disable_items</code> and run /ss reload. Modifier-clicking a Storage Stack holdi
 of a stone block, deposits and places nothing, keeps the dirt, and the action bar says dirt
 is disabled; stone still deposits, and a hopper still feeds dirt in. Replace the entry with
 <code>minecraft</code> on <code>disable_mods</code> and reload: the dirt click is refused with a
-message naming the mod, the hopper stops, and a plain click still takes stone out. Clear both
-lists and reload: the dirt deposits.</div>
+message naming the mod, the hopper stops, a hopper below still pulls stone out, and a plain
+click still takes stone out. Clear both lists and reload: the dirt deposits.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -753,18 +836,25 @@ block turns, and the item turns.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="fullMaxHeightDepositExplainsRefusal(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>fullMaxHeightDepositExplainsRefusal</h3>
+<section class="detail" id="sneakingPermanenceToggleIgnoresTheOffHand(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)">
+<h3>sneakingPermanenceToggleIgnoresTheOffHand</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">fullMaxHeightDepositExplainsRefusal</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">A deposit into a full Storage pile that cannot grow because it is at the configured height is
-refused with a message. To reproduce in-game: set <code>max_pile_height = 1</code>, run /ss
-reload, fill a one-block Storage pile, and modifier-click it with another item. Nothing moves
-and the action bar says the stack is at its maximum height. After taking one stack out, the
-same click deposits.</div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">sneakingPermanenceToggleIgnoresTheOffHand</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
+<div class="block">A sneaking permanence toggle applies whatever the off hand holds, and once per click. To
+reproduce in-game: select Toggle Permanent mode, hold a torch in the off hand and nothing in
+the main hand, and Shift-right-click a Storage Stack while holding the Stack Modifier. The
+pile becomes permanent and the torch stays in the hand. Empty the off hand and repeat: the
+pile becomes temporary again.
+
+<p>Vanilla skips the block's own use for a sneaking player holding anything in either hand,
+so the off-hand torch sends the first click past the block, and the gesture must apply from
+the loader's click hook. With both hands empty the block's use runs as well, and the second
+click guards against the toggle applying in both places.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - makes the loader's test player, holding the given stack in its main hand</dd>
 </dl>
 </div>
 </section>
@@ -793,9 +883,10 @@ full stacks of stone and modifier-click it holding plain dirt: it does not grow.
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">barGestureDepositRefusesNonIngots</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
-<div class="block">Bar admits only ingots through a gesture deposit. To reproduce in-game: select Bar and
-modifier-click the side of an empty Bar Stack holding dirt. Nothing moves and the hand keeps
-the dirt; the same click holding an ingot deposits one.</div>
+<div class="block">Bar admits only ingots through a gesture deposit, including the first one that would start a
+Bar Stack. To reproduce in-game: select Bar and modifier-click the side of an empty Bar Stack
+holding dirt, then the top of a stone block. Nothing moves, no Bar Stack appears, and the
+hand keeps the dirt; the side click holding an ingot deposits one.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -876,7 +967,7 @@ block above that face, so the view ray runs straight down through the column.</d
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">use</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.world.phys.BlockHitResult&nbsp;hit)</span></div>
 <div class="block">Runs vanilla's server block use with the main hand, the path a player's right-click on a
-block takes: Forge and NeoForge post <code>RightClickBlock</code> and Fabric invokes <code>
+block takes: NeoForge posts <code>RightClickBlock</code> and Fabric invokes <code>
 UseBlockCallback</code> first, then the clicked block's own use runs unless a listener stopped it.
 Returns whether the click was consumed.</div>
 <dl class="notes">

@@ -64,12 +64,14 @@ loadScripts(document, 'script');</script>
 <li><a href="#drawDownKeepsAnItemItWouldNoLongerAccept(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">drawDownKeepsAnItemItWouldNoLongerAccept(GameTestHelper, Function)</a></li>
 <li><a href="#extractionPreservesAnExistingGap(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">extractionPreservesAnExistingGap(GameTestHelper, Function)</a></li>
 <li><a href="#extractionDrawsAcrossDifferentlyRotatedBlockBoundary(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">extractionDrawsAcrossDifferentlyRotatedBlockBoundary(GameTestHelper, Function)</a></li>
+<li><a href="#depositDownThroughAnUpperBlockFillsItsBottomCell(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">depositDownThroughAnUpperBlockFillsItsBottomCell(GameTestHelper, Function)</a></li>
 <li><a href="#depositTraceStopsAtLastEmptyBeforeOccupiedCell(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">depositTraceStopsAtLastEmptyBeforeOccupiedCell(GameTestHelper)</a></li>
 <li><a href="#depositTraceUsesFarthestCellWhenNothingIsOccupied(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">depositTraceUsesFarthestCellWhenNothingIsOccupied(GameTestHelper)</a></li>
 <li><a href="#breakingMiddleBlockDropsItsContentsWithoutClosingTheGap(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">breakingMiddleBlockDropsItsContentsWithoutClosingTheGap(GameTestHelper)</a></li>
 <li><a href="#comparatorReservesZeroForAnEmptyColumn(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">comparatorReservesZeroForAnEmptyColumn(GameTestHelper)</a></li>
 <li><a href="#comparatorReadsTheWholeColumnFromEveryBlock(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper)</a></li>
 <li><a href="#comparatorFollowsAColumnLosingABlock(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">comparatorFollowsAColumnLosingABlock(GameTestHelper)</a></li>
+<li><a href="#comparatorFollowsJoinedColumns(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">comparatorFollowsJoinedColumns(GameTestHelper)</a></li>
 </ol>
 </li>
 </ol>
@@ -119,15 +121,29 @@ block through the new gap.</div>
 the same contents as a larger share of a smaller column.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#comparatorReadsTheWholeColumnFromEveryBlock(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">comparatorReadsTheWholeColumnFromEveryBlock</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#comparatorFollowsJoinedColumns(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">comparatorFollowsJoinedColumns</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Every block in a Singles column reports the same whole-column fill.</div>
+<div class="block">Joining two columns refreshes the comparators beside every block of the joined column, even
+when the joined fill reads the same as the lower column did alone.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#comparatorReservesZeroForAnEmptyColumn(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">comparatorReservesZeroForAnEmptyColumn</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#comparatorReadsTheWholeColumnFromEveryBlock(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">comparatorReadsTheWholeColumnFromEveryBlock</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Every block in a Singles or Bar column reports the same whole-column fill.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#comparatorReservesZeroForAnEmptyColumn(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">comparatorReservesZeroForAnEmptyColumn</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The comparator range reserves 0 for an empty column, as a vanilla container's does, and a
-cell holds one item, so full means every cell of every block occupied.</div>
+Singles cell or Bar position holds one item, so full means every place in every block
+occupied.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#depositDownThroughAnUpperBlockFillsItsBottomCell(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">depositDownThroughAnUpperBlockFillsItsBottomCell</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A modified click aimed down through an empty column of an upper Singles block, onto the full
+block below it, deposits into the upper block's bottom cell of that column.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#depositTraceStopsAtLastEmptyBeforeOccupiedCell(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">depositTraceStopsAtLastEmptyBeforeOccupiedCell</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -343,6 +359,26 @@ seam with its item rotation intact and its emptied block disappears.</div>
 </section>
 </li>
 <li>
+<section class="detail" id="depositDownThroughAnUpperBlockFillsItsBottomCell(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)">
+<h3>depositDownThroughAnUpperBlockFillsItsBottomCell</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">depositDownThroughAnUpperBlockFillsItsBottomCell</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
+<div class="block">A modified click aimed down through an empty column of an upper Singles block, onto the full
+block below it, deposits into the upper block's bottom cell of that column. To reproduce
+in-game: stack two Singles blocks, fill the lower one, and put one item in a corner column of
+the upper one. Holding an item and the Stack Modifier, look straight down through another
+empty column of the upper block and right-click: the item lands in the upper block's bottom
+cell of that column.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>playerFactory</code> - makes the loader's test player, holding the given stack in its main hand</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="depositTraceStopsAtLastEmptyBeforeOccupiedCell(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>depositTraceStopsAtLastEmptyBeforeOccupiedCell</h3>
 <div class="horizontal-scroll">
@@ -394,10 +430,12 @@ upper item stays in the upper block.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">comparatorReservesZeroForAnEmptyColumn</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">The comparator range reserves 0 for an empty column, as a vanilla container's does, and a
-cell holds one item, so full means every cell of every block occupied.
+Singles cell or Bar position holds one item, so full means every place in every block
+occupied.
 
 <p>To reproduce in-game: compare an empty Singles column, the same column with one item, and
-a full column. Their comparator outputs are 0, at least 1, and 15 respectively.</div>
+a full column, then the same with a Bar column and ingots. Their comparator outputs are 0, at
+least 1, and 15 respectively.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -410,9 +448,9 @@ a full column. Their comparator outputs are 0, at least 1, and 15 respectively.<
 <h3>comparatorReadsTheWholeColumnFromEveryBlock</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">comparatorReadsTheWholeColumnFromEveryBlock</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">Every block in a Singles column reports the same whole-column fill. To reproduce in-game:
-make a two-block column with one block's cells full and the other empty, then place
-comparators against both blocks. Both report the half-full value.</div>
+<div class="block">Every block in a Singles or Bar column reports the same whole-column fill. To reproduce
+in-game: make a two-block column of each type with one block full and the other empty, then
+place comparators against both blocks. Both report the half-full value.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -429,8 +467,26 @@ comparators against both blocks. Both report the half-full value.</div>
 the same contents as a larger share of a smaller column.
 
 <p>To reproduce in-game: fill the lower half of a two-block Singles column, read its
-comparator, then remove the empty upper block. The lower block's output rises from half full
-to full.</div>
+comparator, then remove the empty upper block, and repeat with a Bar column. The lower
+block's output rises from half full to full.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="comparatorFollowsJoinedColumns(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>comparatorFollowsJoinedColumns</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">comparatorFollowsJoinedColumns</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">Joining two columns refreshes the comparators beside every block of the joined column, even
+when the joined fill reads the same as the lower column did alone.
+
+<p>To reproduce in-game: put one item in a Singles block, leave a gap above it, place an
+empty Singles block above the gap with a comparator against it, then fill the gap with
+another Singles block. The comparator turns on, reading the joined column's fill.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>

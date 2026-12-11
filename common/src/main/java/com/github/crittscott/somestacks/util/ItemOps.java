@@ -1,11 +1,6 @@
 package com.github.crittscott.somestacks.util;
 
-import com.github.crittscott.somestacks.ServerConfig;
-
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
@@ -129,69 +124,5 @@ public final class ItemOps {
             }
         }
         return Math.min(totalLight, LightEngine.MAX_LEVEL);
-    }
-
-    /**
-     * Whether the server config bars this item's namespace. Disabled contents may still be removed.
-     *
-     * @param stack the item to check
-     * @return whether the item's namespace is disabled; false for an empty stack
-     */
-    public static boolean isItemFromDisabledMod(ItemStack stack) {
-        if (stack.isEmpty()) {
-            return false;
-        }
-
-        Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return ServerConfig.isModDisabled(itemId.getNamespace());
-    }
-
-    /**
-     * {@link #isItemFromDisabledMod} for a deposit path, telling the player when it refuses.
-     *
-     * @param stack the item to check
-     * @param player the depositing player, told when the item is refused
-     * @return whether the item's namespace is disabled
-     */
-    public static boolean checkDisabledModAndNotify(ItemStack stack, Player player) {
-        if (isItemFromDisabledMod(stack)) {
-            String modId = BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
-            player.sendOverlayMessage(
-                    Component.translatable("somestacks.message.disabled_mod", modId));
-            return true;
-        }
-        return false;
-    }
-
-    /**
-     * Whether the server config bars this item by id. Disabled contents may still be removed.
-     *
-     * @param stack the item to check
-     * @return whether the item's id is disabled; false for an empty stack
-     */
-    public static boolean isItemDisabled(ItemStack stack) {
-        if (stack.isEmpty()) {
-            return false;
-        }
-
-        Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return ServerConfig.isItemDisabled(itemId);
-    }
-
-    /**
-     * {@link #isItemDisabled} for a deposit path, telling the player when it refuses.
-     *
-     * @param stack the item to check
-     * @param player the depositing player, told when the item is refused
-     * @return whether the item's id is disabled
-     */
-    public static boolean checkDisabledItemAndNotify(ItemStack stack, Player player) {
-        if (isItemDisabled(stack)) {
-            Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-            player.sendOverlayMessage(
-                    Component.translatable("somestacks.message.disabled_item", itemId.toString()));
-            return true;
-        }
-        return false;
     }
 }

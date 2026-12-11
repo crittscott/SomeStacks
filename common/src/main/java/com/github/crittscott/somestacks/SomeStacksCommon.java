@@ -14,7 +14,7 @@ public final class SomeStacksCommon {
     public static final String MODID = "somestacks";
 
     /** Network protocol version, part of each loader's channel registration. */
-    public static final int PROTOCOL_VERSION = 7;
+    public static final int PROTOCOL_VERSION = 8;
 
     /** The mod's logger. */
     public static final Logger LOGGER = LoggerFactory.getLogger(MODID);

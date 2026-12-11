@@ -40,14 +40,13 @@ Additional evidence recorded in this checkout. Each evidence mark retains its or
 - 1.20.1: `SimpleChannel` prepends a one-byte handler index to the encoded body, which counts against the vanilla packet limit. `IndexedMessageCodec.consume` validates packet direction before decoding. [settled during review; not re-verified]
 - 1.20.1: a loot modifier is the normal way to change existing loot, because Forge has no way to add a function to an existing pool. [recalled]
 - 1.20.1: `AddLayers.getRenderer` casts generically and throws `ClassCastException` for non-living renderers. Walk `EntityRenderDispatcher.renderers`, widened by an access widener, instead. [tested]
-- There is no Forge `FakePlayer` after 1.20.1.
-- 1.21.11: Forge fires `onPlayerDestroyItem` from `hurtAndBreak`, so a tool worn out by mod code needs no separate report, while a stack emptied by `ItemStack.consume` does; the mod reports that one through `ForgeEventFactory.onPlayerDestroyItem(Player, ItemStack, InteractionHand)`. [recalled; the Forge gametests `harvestBreakingShearsReportsThem` and `usingTheLastSlimyEyeReportsIt` depend on it]
 - 1.21.1 (Forge 52): `SimpleChannel.send(payload, PacketDistributor.ALL.noArg())` sends one packet to every player. [recalled; the same call compiled in this project's 1.21.3 waypoint]
 
 ## NeoForge
 
 - 1.21.1: `PacketDistributor.sendToAllPlayers(payload)` builds one clientbound packet and broadcasts it to the current server's players. [recalled; the call compiled in this project's 1.21.3 waypoint]
-- 1.21.1 Forge and NeoForge: a listener without `receiveCanceled = true` is skipped once an earlier listener cancels the event; `addListener(priority, receiveCanceled, eventClass, consumer)` and `unregister(consumer)` add and remove a temporary listener. A canceled client `RightClickBlock` still lets vanilla send the block-use packet. [recalled]
+- 1.21.1 NeoForge: a listener without `receiveCanceled = true` is skipped once an earlier listener cancels the event; `addListener(priority, receiveCanceled, eventClass, consumer)` and `unregister(consumer)` add and remove a temporary listener. A canceled client `RightClickBlock` still lets vanilla send the block-use packet. [recalled]
+- 26.3 NeoForge: `ServerPlayerGameMode.useItem` posts the server `PlayerInteractEvent.RightClickItem`, and a canceled event returns without calling `Item.use`. A canceled client `RightClickItem` may still send `ServerboundUseItemPacket`. [recalled for 26.3; `NeoForgeStackInteractionEvents.onRightClickItem` relies on the server half and `claimedAirCycleSpendsNoHeldItem` covers it; the owner verifies the client half in game with a snowball]
 
 ## Fabric
 
@@ -88,3 +87,15 @@ Additional evidence recorded in this checkout. Each evidence mark retains its or
 - GeckoLib's 26.1 branch: `GeoEntityRenderer.createRenderState(entity, partialTick)` is `@ApiStatus.Internal` and final, but not marked for removal. [source]
 - Twilight Forest's `AbstractTrophyBlock.use` always consumes the click, so an item's `useOn` never runs on a trophy unless the player sneaks. [recalled]
 - GeckoLib 5.4 runs `PerBoneRender` tasks after `RenderUtil.transformToBone`, which ends at the bone's pivot; GeckoLib 5.2 gave them the bone's frame at the model origin. A pose set in a renderer's `preRenderPass` (such as a model scale) is included. [GeckoLib source; tested on 1.21.11]
+
+## For modkit
+
+- 26.3: `ValueInput.lookup()` is deprecated on common's compile classpath; it is retained with a local suppression where migration and client-update validation need the registry lookup (`StackBlockEntity`). [recalled for 26.3]
+- 26.3: Fabric API `FakePlayer.get(ServerLevel, GameProfile)` caches one fake player per level and profile, and its connection drops packets; the call is in `FabricEditAuthority`. [recalled for 26.3]
+- 26.3: `BlockEntity.loadWithComponents(ValueInput)` is final and replaces the component map outside `loadAdditional`; the Fabric client-update mixin injects at its head and the mod does not override it. [recalled for 26.3]
+- 26.3: `SimpleJsonResourceReloadListener<T>` takes a codec (`ExtraCodecs.JSON` for raw JSON) and a `FileToIdConverter.json(directory)`; `BarTextureStore` extends it. [recalled for 26.3]
+- 26.3: `Minecraft.startUseItem` dereferences `gameMode` and `player` as its first statements, so both are non-null at a `HEAD` injection; `MinecraftMixin` relies on it. [recalled for 26.3]
+- 26.3 NeoForge: `EventHooks.onBlockPlace(Entity, BlockSnapshot, Direction)` takes the clicked face, as vanilla `BlockItem` passes `UseOnContext.getClickedFace()`, and resolves `EntityPlaceEvent.getPlacedAgainst()` as the state at `pos.relative(direction.getOpposite())`; a mod placing a block on top of its support passes `Direction.UP`, as `NeoForgeGrowthPlacement` does. [recalled for 26.3; gametest `placeEventNamesTheBlockPlacedAgainst` is to settle it]
+- 26.3 NeoForge: `ModConfigSpec.save()` on the server thread leads to the mod's `ModConfigEvent.Reloading` handling running before the save returns. Its file watcher later rereads the file off-thread, so in GameTests several checks saving the native config in one tick let a watcher reread replace values just set; such checks run in their own test environments (`config_*`: the shared `config_file_reload` lives in common next to `gallery_budget`, and NeoForge adds `config_command_edits`, `config_list_replies` and `config_native_save`). [recalled for 26.3]
+- 26.3 NeoForge: the server's policy reaches connected clients through NeoForge's own SYNCED-config sync, not `ConfigSyncPkt`; a config file load or reload reaches the running server through `NeoForgeServerConfig.onConfigChanged` calling `SomeStacksServer.onConfigFileChanged()`, which `ConfigurationChecks.configFileReloadReachesTheRunningServer` covers. That NeoForge re-sends a reloaded or saved SYNCED config to connected clients is [recalled for 26.3]; only an in-game check confirms it.
+- 26.3: the open screen is read and set through `Minecraft.gui` (`client.gui.screen()`, `client.gui.setScreen(...)`), not `Minecraft.screen` or `Minecraft.setScreen`; `ClientCallbackChecks.checkAirClicks` uses this form. [compiled for 26.3]

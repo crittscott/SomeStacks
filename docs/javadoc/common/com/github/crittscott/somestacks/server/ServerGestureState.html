@@ -57,9 +57,11 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
+<li><a href="#claimAirUse(net.minecraft.server.level.ServerPlayer)" tabindex="0">claimAirUse(ServerPlayer)</a></li>
+<li><a href="#clear(java.util.UUID)" tabindex="0">clear(UUID)</a></li>
+<li><a href="#consumeAirUseClaim(net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand)" tabindex="0">consumeAirUseClaim(Player, InteractionHand)</a></li>
 <li><a href="#get(net.minecraft.server.level.ServerPlayer)" tabindex="0">get(ServerPlayer)</a></li>
 <li><a href="#set(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.util.StackMode,boolean)" tabindex="0">set(ServerPlayer, StackMode, boolean)</a></li>
-<li><a href="#clear(java.util.UUID)" tabindex="0">clear(UUID)</a></li>
 </ol>
 </li>
 </ol>
@@ -77,7 +79,8 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ServerGestureState</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Server-side placement mode and modifier state last reported by each connected client.</div>
+<div class="block">Server-side placement mode and modifier state last reported by each connected client, and each
+client's one-shot claim of its next held-item use.</div>
 </div>
 </section>
 <section class="summary">
@@ -111,10 +114,24 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#clear(java.util.UUID)" class="member-name-link">clear</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerId)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#claimAirUse(net.minecraft.server.level.ServerPlayer)" class="member-name-link">claimAirUse</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Forgets a player's reported state, so <a href="#get(net.minecraft.server.level.ServerPlayer)"><code>get(ServerPlayer)</code></a> returns the default until the client
-reports again.</div>
+<div class="block">Records that the player's client claimed its last air click as a gesture, so the held-item
+use that follows it is the gesture's and not the item's; called on the server thread by
+<code>GestureStatePkt</code> after <a href="#set(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.util.StackMode,boolean)"><code>set(ServerPlayer, StackMode, boolean)</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#clear(java.util.UUID)" class="member-name-link">clear</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerId)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Forgets the state and any air-use claim recorded for a player, so a later <a href="#get(net.minecraft.server.level.ServerPlayer)"><code>get(ServerPlayer)</code></a>
+returns the default until their client reports again; called when the player disconnects.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#consumeAirUseClaim(net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand)" class="member-name-link">consumeAirUseClaim</a><wbr>(net.minecraft.world.entity.player.Player&nbsp;player,
+ net.minecraft.world.InteractionHand&nbsp;hand)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Takes the player's air-use claim for a server-side held-item use, so the loader cancels that
+use.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ServerGestureState.State.html" title="class in com.github.crittscott.somestacks.server">ServerGestureState.State</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#get(net.minecraft.server.level.ServerPlayer)" class="member-name-link">get</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
@@ -127,7 +144,8 @@ has sent none this session.</div>
  <a href="../util/StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>&nbsp;mode,
  boolean&nbsp;modifierDown)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Records a client's reported state; called on the server thread by <code>GestureStatePkt</code>.</div>
+<div class="block">Records a client's reported state and drops any air-use claim an earlier report made; called
+on the server thread by <code>GestureStatePkt</code>.</div>
 </div>
 </div>
 </div>
@@ -146,6 +164,54 @@ has sent none this session.</div>
 <section class="method-details" id="method-detail">
 <h2>Method Details</h2>
 <ul class="member-list">
+<li>
+<section class="detail" id="claimAirUse(net.minecraft.server.level.ServerPlayer)">
+<h3>claimAirUse</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">claimAirUse</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
+<div class="block">Records that the player's client claimed its last air click as a gesture, so the held-item
+use that follows it is the gesture's and not the item's; called on the server thread by
+<code>GestureStatePkt</code> after <a href="#set(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.util.StackMode,boolean)"><code>set(ServerPlayer, StackMode, boolean)</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player whose client claimed the click</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="clear(java.util.UUID)">
+<h3>clear</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clear</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerId)</span></div>
+<div class="block">Forgets the state and any air-use claim recorded for a player, so a later <a href="#get(net.minecraft.server.level.ServerPlayer)"><code>get(ServerPlayer)</code></a>
+returns the default until their client reports again; called when the player disconnects.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>playerId</code> - the player's UUID</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="consumeAirUseClaim(net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand)">
+<h3>consumeAirUseClaim</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">consumeAirUseClaim</span><wbr><span class="parameters">(net.minecraft.world.entity.player.Player&nbsp;player,
+ net.minecraft.world.InteractionHand&nbsp;hand)</span></div>
+<div class="block">Takes the player's air-use claim for a server-side held-item use, so the loader cancels that
+use. A claim answers one main-hand use; an off-hand use, a client-side firing, or a player
+without a claim leaves the use alone and any claim in place.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>player</code> - the player using the item, on either side</dd>
+<dd><code>hand</code> - the hand the item is used from</dd>
+<dt>Returns:</dt>
+<dd>true when the use is the claimed gesture's and must not reach the item</dd>
+</dl>
+</div>
+</section>
+</li>
 <li>
 <section class="detail" id="get(net.minecraft.server.level.ServerPlayer)">
 <h3>get</h3>
@@ -169,26 +235,13 @@ has sent none this session. Never records anything.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">set</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  <a href="../util/StackMode.html" title="enum class in com.github.crittscott.somestacks.util">StackMode</a>&nbsp;mode,
  boolean&nbsp;modifierDown)</span></div>
-<div class="block">Records a client's reported state; called on the server thread by <code>GestureStatePkt</code>.</div>
+<div class="block">Records a client's reported state and drops any air-use claim an earlier report made; called
+on the server thread by <code>GestureStatePkt</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>player</code> - the player whose client sent the state</dd>
 <dd><code>mode</code> - the placement mode the client reports</dd>
 <dd><code>modifierDown</code> - whether the client reports the gesture modifier key held</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="clear(java.util.UUID)">
-<h3>clear</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clear</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerId)</span></div>
-<div class="block">Forgets a player's reported state, so <a href="#get(net.minecraft.server.level.ServerPlayer)"><code>get(ServerPlayer)</code></a> returns the default until the client
-reports again.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>playerId</code> - the UUID of the player whose state to forget</dd>
 </dl>
 </div>
 </section>

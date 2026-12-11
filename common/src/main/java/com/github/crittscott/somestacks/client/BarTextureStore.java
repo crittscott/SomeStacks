@@ -1,10 +1,8 @@
 package com.github.crittscott.somestacks.client;
 
 import com.github.crittscott.somestacks.SomeStacksCommon;
-import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Either;
@@ -20,19 +18,16 @@ import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -50,16 +45,13 @@ import javax.annotation.Nullable;
  * <p>This is client resource data and is never synchronized, so two players may see the same bar
  * differently if their resource packs differ.
  */
-public class BarTextureStore
-        extends SimplePreparableReloadListener<Map<Identifier, BarTextureStore.BarTextureData>> {
-    /** The id this store is registered under as a client resource reload listener. */
-    public static final Identifier RELOAD_LISTENER_ID =
-            Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "bar_textures");
+public class BarTextureStore extends SimpleJsonResourceReloadListener<JsonElement> {
+    /** The resource directory holding the mapping files. */
+    private static final String DIRECTORY = "textures/bars";
 
-    /** Mapping files: {@code assets/<namespace>/textures/bars/**.json}. */
-    private static final FileToIdConverter FILES = FileToIdConverter.json("textures/bars");
-
-    private static final Gson GSON = new Gson();
+    /**
+     * Resource-pack mappings, automatic tints not yet derived; {@link #resolvedTints} holds those.
+     */
     private static final Map<Identifier, BarTextureData> textureMap = new HashMap<>();
 
     /** Auto-tints computed on first render, after item models are ready, and held until reload. */
@@ -112,8 +104,13 @@ public class BarTextureStore
                             entry -> entry.map(BarTextureData::auto, Function.identity()),
                             Either::right);
 
-    /** Creates the reload listener each loader registers for client resource reloads. */
-    public BarTextureStore() {}
+    /**
+     * Creates the reload listener that loads the bar texture mappings on client resource reload.
+     * The mapping tables are static, so every instance reads and writes the same data.
+     */
+    public BarTextureStore() {
+        super(ExtraCodecs.JSON, FileToIdConverter.json(DIRECTORY));
+    }
 
     /**
      * A bar's texture and tint. {@code autoTint} is separate from {@code color} because white is a
@@ -186,37 +183,14 @@ public class BarTextureStore
         }
     }
 
-    @Override
-    protected Map<Identifier, BarTextureData> prepare(
-            ResourceManager resourceManager, ProfilerFiller profiler) {
-        Map<Identifier, JsonElement> files = new HashMap<>();
-        for (Map.Entry<Identifier, Resource> fileEntry :
-                FILES.listMatchingResources(resourceManager).entrySet()) {
-            Identifier fileLocation = fileEntry.getKey();
-            try (BufferedReader reader =
-                    new BufferedReader(
-                            new InputStreamReader(
-                                    fileEntry.getValue().open(), StandardCharsets.UTF_8))) {
-                JsonElement root = GSON.fromJson(reader, JsonElement.class);
-                if (root != null) {
-                    files.put(fileLocation, root);
-                }
-            } catch (IOException | JsonParseException e) {
-                SomeStacksCommon.LOGGER.warn(
-                        "Failed to process file {}: {}", fileLocation, e.getMessage());
-            }
-        }
-        return parseMappings(files);
-    }
-
     /**
-     * Parses mapping files, keyed by file location, into item mappings. Files are read in location
-     * order, so when two files map one item the later location wins on every reload. A file that is
-     * not a JSON object, and a malformed entry, is logged and skipped without affecting the rest.
-     * Public so headless GameTests can check these rules, whose reload entry point reads client
-     * resource packs.
+     * Parses mapping files, keyed by file id, into item mappings. Files are read in id order, so
+     * when two files map one item the later id wins on every reload. A file that is not a JSON
+     * object, and a malformed entry, is logged and skipped without affecting the rest. Public so
+     * headless GameTests can check these rules, whose reload entry point reads client resource
+     * packs.
      *
-     * @param files each mapping file's parsed content, keyed by its location
+     * @param files each mapping file's parsed content, keyed by its id
      * @return the mappings by item id, automatic tints not yet derived
      */
     public static Map<Identifier, BarTextureData> parseMappings(
@@ -259,13 +233,13 @@ public class BarTextureStore
 
     @Override
     protected void apply(
-            Map<Identifier, BarTextureData> prepared,
+            Map<Identifier, JsonElement> files,
             ResourceManager resourceManager,
             ProfilerFiller profiler) {
         textureMap.clear();
         resolvedTints.clear();
         int notInstalled = 0;
-        for (Map.Entry<Identifier, BarTextureData> mapping : prepared.entrySet()) {
+        for (Map.Entry<Identifier, BarTextureData> mapping : parseMappings(files).entrySet()) {
             // The bundled mappings cover many mods a client does not have, so absent items are
             // counted, not warned about one by one.
             if (BuiltInRegistries.ITEM.containsKey(mapping.getKey())) {
@@ -302,7 +276,7 @@ public class BarTextureStore
                             ARGB.red(first.color()),
                             ARGB.green(first.color()),
                             ARGB.blue(first.color())));
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             SomeStacksCommon.LOGGER.warn("Could not auto-calculate tint for {}", itemLoc, e);
             return BarTextureData.WHITE;
         }
@@ -343,7 +317,11 @@ public class BarTextureStore
             try (var inputStream = resource.get().open()) {
                 return NativeImage.read(inputStream);
             }
-        } catch (Exception e) {
+        } catch (IOException e) {
+            SomeStacksCommon.LOGGER.warn(
+                    "Could not read item texture {}; bar tints derived from it ignore its colors",
+                    texturePath,
+                    e);
             return null;
         }
     }

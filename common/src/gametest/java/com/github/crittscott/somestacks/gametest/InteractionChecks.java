@@ -37,12 +37,15 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -80,6 +83,12 @@ public final class InteractionChecks {
     /** The test-relative position of the stack most checks place and click. */
     public static final BlockPos TARGET = new BlockPos(2, 1, 2);
 
+    /**
+     * The squared distance within which a recorded sound counts as played at a block's center: one
+     * block, wider than the half-block rounding of a sound packet's position far from the origin.
+     */
+    private static final double SOUND_POSITION_TOLERANCE_SQR = 1.0;
+
     /** The middle Storage cell, which a click through the center of the block reaches. */
     static final int STORAGE_CENTER =
             StorageCubeIdx.GRID_EDGE * StorageCubeIdx.GRID_EDGE + StorageCubeIdx.GRID_EDGE + 1;
@@ -103,10 +112,10 @@ public final class InteractionChecks {
     }
 
     /**
-     * Every mode round-trips through the gesture-state packet under its fixed wire id, and an
-     * unknown mode id or a missing modifier flag fails during decoding. No in-game reproduction
-     * applies: this guards the one client-to-server input and the stability of its wire ids, which
-     * a normal client cannot violate.
+     * Every mode round-trips through the gesture-state packet under its fixed wire id with both
+     * flags, and an unknown mode id or a missing flag fails during decoding. No in-game
+     * reproduction applies: this guards the one client-to-server input and the stability of its
+     * wire ids, which a normal client cannot violate.
      *
      * @param helper the GameTest helper running this check
      */
@@ -122,33 +131,41 @@ public final class InteractionChecks {
         try {
             for (StackMode mode : StackMode.values()) {
                 for (boolean modifier : new boolean[] {false, true}) {
-                    buffer.clear();
-                    var packet = new GestureStatePkt(mode, modifier);
-                    GestureStatePkt.STREAM_CODEC.encode(buffer, packet);
-                    checkEquals(
-                            wireIds.get(mode),
-                            (int) buffer.getUnsignedByte(0),
-                            "Wire id of " + mode);
-                    checkEquals(
-                            packet,
-                            GestureStatePkt.STREAM_CODEC.decode(buffer),
-                            "Valid gesture round trip");
-                    checkEquals(0, buffer.readableBytes(), "Trailing gesture bytes");
+                    for (boolean airUse : new boolean[] {false, true}) {
+                        buffer.clear();
+                        var packet = new GestureStatePkt(mode, modifier, airUse);
+                        GestureStatePkt.STREAM_CODEC.encode(buffer, packet);
+                        checkEquals(
+                                wireIds.get(mode),
+                                (int) buffer.getUnsignedByte(0),
+                                "Wire id of " + mode);
+                        checkEquals(
+                                packet,
+                                GestureStatePkt.STREAM_CODEC.decode(buffer),
+                                "Valid gesture round trip");
+                        checkEquals(0, buffer.readableBytes(), "Trailing gesture bytes");
+                    }
                 }
             }
             for (int id : new int[] {-1, StackMode.values().length, Integer.MAX_VALUE}) {
                 buffer.clear();
                 ByteBufCodecs.VAR_INT.encode(buffer, id);
                 buffer.writeBoolean(false);
+                buffer.writeBoolean(false);
                 check(
                         decodeGestureFails(buffer),
                         "Invalid stack-mode id " + id + " reached the state handler");
             }
-            buffer.clear();
-            buffer.writeByte(
+            int storageId =
                     Objects.requireNonNull(
-                            wireIds.get(StackMode.STORAGE_STACK), "Storage wire id fixture"));
+                            wireIds.get(StackMode.STORAGE_STACK), "Storage wire id fixture");
+            buffer.clear();
+            buffer.writeByte(storageId);
             check(decodeGestureFails(buffer), "Gesture state without a modifier flag decoded");
+            buffer.clear();
+            buffer.writeByte(storageId);
+            buffer.writeBoolean(true);
+            check(decodeGestureFails(buffer), "Gesture state without an air-use flag decoded");
         } finally {
             buffer.release();
         }
@@ -184,6 +201,60 @@ public final class InteractionChecks {
             ServerGestureState.clear(player.getUUID());
         }
         helper.succeed();
+    }
+
+    /**
+     * A held-item air click the client claimed as a mode cycle spends nothing on the server: the
+     * claim its state report carries cancels the one main-hand item use that follows it, an
+     * off-hand use neither spends the claim nor is stopped by it, and any later state report drops
+     * it. To reproduce in-game: hold snowballs, hold the Stack Modifier, and right-click open air.
+     * The mode changes, and no snowball is thrown or spent. Release the modifier and right-click
+     * open air again: a snowball is thrown.
+     *
+     * <p>NeoForge only, whose client still sends the server the item use its listener canceled;
+     * Fabric's client sends none. The item use runs through {@code ServerPlayerGameMode.useItem},
+     * where the loader posts its server-side item-click event.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's test player, holding the given stack in its main hand
+     */
+    public static void claimedAirCycleSpendsNoHeldItem(
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
+        ServerPlayer player = playerFactory.apply(new ItemStack(Items.SNOWBALL, 4));
+        Vec3 standing = Vec3.atBottomCenterOf(helper.absolutePos(TARGET));
+        player.setPos(standing.x, standing.y, standing.z);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SNOWBALL, 4));
+        check(!player.hasInfiniteMaterials(), "The test player does not spend thrown items");
+        try {
+            GestureStatePkt.handleServer(
+                    new GestureStatePkt(StackMode.SINGLES_STACK, true, true), player);
+            useItem(player, InteractionHand.OFF_HAND);
+            checkEquals(3, player.getOffhandItem().getCount(), "Claim stopped an off-hand use");
+            useItem(player, HAND);
+            checkEquals(4, player.getMainHandItem().getCount(), "Claimed air cycle used the item");
+            useItem(player, HAND);
+            checkEquals(3, player.getMainHandItem().getCount(), "Claim outlived its one use");
+
+            GestureStatePkt.handleServer(
+                    new GestureStatePkt(StackMode.BAR_STACK, true, true), player);
+            GestureStatePkt.handleServer(new GestureStatePkt(StackMode.BAR_STACK, false), player);
+            useItem(player, HAND);
+            checkEquals(
+                    2, player.getMainHandItem().getCount(), "A later state report kept a claim");
+        } finally {
+            player.setItemInHand(HAND, ItemStack.EMPTY);
+            player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            ServerGestureState.clear(player.getUUID());
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Runs vanilla's server item use for {@code hand}, the path a player's right-click with an item
+     * at open air takes; NeoForge posts its server-side item-click event in it.
+     */
+    private static void useItem(ServerPlayer player, InteractionHand hand) {
+        player.gameMode.useItem(player, player.level(), player.getItemInHand(hand), hand);
     }
 
     /**
@@ -501,7 +572,10 @@ public final class InteractionChecks {
     }
 
     /**
-     * To reproduce in-game: fill a Singles block, select Storage mode, hold an item, and
+     * A deposit click on a full block's top face places a new stack of the selected type above it
+     * rather than depositing.
+     *
+     * <p>To reproduce in-game: fill a Singles block, select Storage mode, hold an item, and
      * modifier-click its top face. A Storage Stack appears above and receives the held items.
      *
      * @param helper the GameTest helper running this check
@@ -545,8 +619,10 @@ public final class InteractionChecks {
     }
 
     /**
-     * To reproduce in-game: extend a piston into each SomeStacks block type. Storage, Singles, and
-     * Bar blocks remain in place and the piston cannot push them.
+     * No stack block can be moved by a piston.
+     *
+     * <p>To reproduce in-game: extend a piston into each SomeStacks block type. Storage, Singles,
+     * and Bar blocks remain in place and the piston cannot push them.
      *
      * @param helper the GameTest helper running this check
      */
@@ -567,13 +643,15 @@ public final class InteractionChecks {
     }
 
     /**
-     * Rotation sound pacing permits one sound per player within its throttle window, and a player
-     * leaving the server forgets both that pacing and the player's reported mode and modifier. To
-     * reproduce in-game: rotate a stack twice faster than the throttle interval and only the first
-     * rotation sounds. Leaving cannot be seen directly: any reconnect outlasts the throttle window,
-     * and the client keeps its selected mode and re-sends it with the first click after
-     * reconnecting. {@code logout} fires the loader's own player-logout event, so this fails if
-     * that loader's logout listener is missing.
+     * Rotation sound pacing lets one of a player's rotations sound within its throttle window, and
+     * a player leaving the server forgets both that pacing and the player's reported mode and
+     * modifier. Two rotations in one tick turn the block twice and play one sound; after the
+     * player's logout, a rotation in that same tick sounds again. To reproduce in-game: rotate a
+     * stack twice faster than the throttle interval and only the first rotation sounds. Leaving
+     * cannot be seen directly: any reconnect outlasts the throttle window, and the client keeps its
+     * selected mode and re-sends it with the first click after reconnecting. {@code logout} fires
+     * the loader's own player-logout event, so this fails if that loader's logout listener is
+     * missing.
      *
      * @param helper the GameTest helper running this check
      * @param playerFactory makes the Survival fake player holding the given main-hand stack
@@ -583,29 +661,171 @@ public final class InteractionChecks {
             GameTestHelper helper,
             Function<ItemStack, ServerPlayer> playerFactory,
             Consumer<ServerPlayer> logout) {
-        ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
+        StorageStackBE storage = GameTestScaffold.placeStorage(helper, TARGET);
+        BlockPos pos = storage.getBlockPos();
+        List<Packet<?>> sent = new ArrayList<>();
+        ServerPlayer listener = addSoundListener(helper, pos, sent);
+        ServerPlayer player = playerFactory.apply(new ItemStack(Items.REDSTONE_TORCH));
         StackInteractions.clearRotationSoundPacing(player.getUUID());
         try {
-            check(StackInteractions.claimRotationSound(player), "First rotation sound was refused");
-            check(
-                    !StackInteractions.claimRotationSound(player),
-                    "Second same-tick rotation sound succeeded");
+            ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
+            player.setShiftKeyDown(true);
+            click(player, pos, 0.5, 0.5, 0.5);
+            click(player, pos, 0.5, 0.5, 0.5);
+            checkEquals(2, storage.getRotation(), "Rotations in one tick");
+            checkEquals(1, soundsAt(sent, pos).size(), "Sounds for two rotations in one tick");
+
             GestureStatePkt.handleServer(new GestureStatePkt(StackMode.BAR_STACK, true), player);
             checkEquals(
                     new ServerGestureState.State(StackMode.BAR_STACK, true),
                     ServerGestureState.get(player),
                     "Reported gesture state");
             logout.accept(player);
-            check(StackInteractions.claimRotationSound(player), "Logout kept sound pacing");
             checkEquals(
                     new ServerGestureState.State(StackMode.STORAGE_STACK, false),
                     ServerGestureState.get(player),
                     "Gesture state after logout");
+            click(player, pos, 0.5, 0.5, 0.5);
+            checkEquals(3, storage.getRotation(), "Rotation after logout");
+            checkEquals(1, soundsAt(sent, pos).size(), "Logout kept sound pacing");
         } finally {
+            removeSoundListener(helper, listener);
+            player.setShiftKeyDown(false);
+            player.setItemInHand(HAND, ItemStack.EMPTY);
             StackInteractions.clearRotationSoundPacing(player.getUUID());
             ServerGestureState.clear(player.getUUID());
         }
         helper.succeed();
+    }
+
+    /**
+     * Each stack type plays its own sound for a deposit, an extraction, and each rotation it
+     * supports, heard by a player standing at the stack. To reproduce in-game: with a resource pack
+     * that gives each Some Stacks sound a distinct sound, deposit into, extract from, and rotate a
+     * Storage, a Singles and a Bar Stack (Singles also by item, with a soul torch). Each action
+     * plays the sound named for that type and action once.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's test player, holding the given stack in its main hand
+     */
+    public static void stackActionsPlayTheirTypesSounds(
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
+        StorageStackBE storage = GameTestScaffold.placeStorage(helper, TARGET);
+        SinglesStackBE singles = GameTestScaffold.placeSingles(helper, TARGET.east(3));
+        BarStackBE bars = GameTestScaffold.placeBar(helper, TARGET.east(6));
+        Item barItem = GameTestScaffold.firstBarItem();
+        storage.getItems().insertItem(STORAGE_CENTER, new ItemStack(Items.STONE, 8));
+        // A second item off each click's ray keeps the Singles and Bar blocks in place once the
+        // clicked item is taken out.
+        GameTestScaffold.seedSlot(singles.getItems(), 15, new ItemStack(Items.STICK));
+        GameTestScaffold.seedSlot(bars.getItems(), 2, new ItemStack(barItem));
+        BlockPos storagePos = storage.getBlockPos();
+        BlockPos singlesPos = singles.getBlockPos();
+        BlockPos barPos = bars.getBlockPos();
+        List<Packet<?>> sent = new ArrayList<>();
+        ServerPlayer listener = addSoundListener(helper, singlesPos, sent);
+        ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
+        StackInteractions.clearRotationSoundPacing(player.getUUID());
+        try {
+            ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
+            player.setItemInHand(HAND, new ItemStack(Items.DIRT));
+            click(player, storagePos, 0.5, 0.5, 0.5);
+            checkSound(sent, storagePos, CommonRegistry.Sound.STORAGE_DEPOSIT, "Storage deposit");
+            player.setItemInHand(HAND, new ItemStack(Items.STICK));
+            click(player, singlesPos, 0.125, 0.125, 0.125);
+            checkSound(sent, singlesPos, CommonRegistry.Sound.SINGLES_DEPOSIT, "Singles deposit");
+            player.setItemInHand(HAND, new ItemStack(barItem));
+            click(player, barPos, 0.0625, 0.0625, 0.125);
+            checkSound(sent, barPos, CommonRegistry.Sound.BAR_DEPOSIT, "Bar deposit");
+
+            ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
+            player.setShiftKeyDown(true);
+            player.setItemInHand(HAND, new ItemStack(Items.SOUL_TORCH));
+            click(player, singlesPos, 0.125, 0.125, 0.125);
+            checkSound(
+                    sent,
+                    singlesPos,
+                    CommonRegistry.Sound.SINGLES_ROTATE_ITEM,
+                    "Singles item rotation");
+            StackInteractions.clearRotationSoundPacing(player.getUUID());
+            player.setItemInHand(HAND, new ItemStack(Items.REDSTONE_TORCH));
+            click(player, storagePos, 0.5, 0.5, 0.5);
+            checkSound(sent, storagePos, CommonRegistry.Sound.STORAGE_ROTATE, "Storage rotation");
+            player.setShiftKeyDown(false);
+
+            player.setItemInHand(HAND, ItemStack.EMPTY);
+            click(player, storagePos, 0.5, 0.5, 0.5);
+            checkSound(
+                    sent, storagePos, CommonRegistry.Sound.STORAGE_EXTRACT, "Storage extraction");
+            player.setItemInHand(HAND, ItemStack.EMPTY);
+            click(player, singlesPos, 0.125, 0.125, 0.125);
+            checkSound(
+                    sent, singlesPos, CommonRegistry.Sound.SINGLES_EXTRACT, "Singles extraction");
+            player.setItemInHand(HAND, ItemStack.EMPTY);
+            click(player, barPos, 0.0625, 0.0625, 0.125);
+            checkSound(sent, barPos, CommonRegistry.Sound.BAR_EXTRACT, "Bar extraction");
+
+            StackInteractions.clearRotationSoundPacing(player.getUUID());
+            player.setShiftKeyDown(true);
+            player.setItemInHand(HAND, new ItemStack(Items.REDSTONE_TORCH));
+            click(player, singlesPos, 0.5, 0.5, 0.5);
+            checkSound(sent, singlesPos, CommonRegistry.Sound.SINGLES_ROTATE, "Singles rotation");
+        } finally {
+            removeSoundListener(helper, listener);
+            player.setShiftKeyDown(false);
+            player.setItemInHand(HAND, ItemStack.EMPTY);
+            StackInteractions.clearRotationSoundPacing(player.getUUID());
+            ServerGestureState.clear(player.getUUID());
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Puts a {@link GameTestScaffold#recordingPlayer} standing at {@code pos} on the server's
+     * player list, where a block sound played nearby reaches it; {@link #removeSoundListener} takes
+     * it off again.
+     */
+    private static ServerPlayer addSoundListener(
+            GameTestHelper helper, BlockPos pos, List<Packet<?>> sent) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer listener = GameTestScaffold.recordingPlayer(level, sent);
+        Vec3 center = Vec3.atCenterOf(pos);
+        listener.setPos(center.x, center.y, center.z);
+        GameTestScaffold.playerListBacking(level.getServer().getPlayerList()).add(listener);
+        return listener;
+    }
+
+    /** Takes a listener {@link #addSoundListener} added off the server's player list. */
+    private static void removeSoundListener(GameTestHelper helper, ServerPlayer listener) {
+        GameTestScaffold.playerListBacking(helper.getLevel().getServer().getPlayerList())
+                .remove(listener);
+    }
+
+    /**
+     * The sounds recorded as played at the center of {@code pos}, which also forgets everything
+     * recorded so far. Other tests in the batch may play sounds elsewhere in range. A sound
+     * packet's position is accurate only to within half a block at the coordinates GameTests run
+     * at, because it is read back in single precision, so a sound counts as at {@code pos} within
+     * {@link #SOUND_POSITION_TOLERANCE_SQR}; the clicked blocks stand three blocks apart.
+     */
+    private static List<SoundEvent> soundsAt(List<Packet<?>> sent, BlockPos pos) {
+        Vec3 center = Vec3.atCenterOf(pos);
+        List<SoundEvent> heard = new ArrayList<>();
+        for (Packet<?> packet : sent) {
+            if (packet instanceof ClientboundSoundPacket sound
+                    && center.distanceToSqr(sound.getX(), sound.getY(), sound.getZ())
+                            < SOUND_POSITION_TOLERANCE_SQR) {
+                heard.add(sound.getSound().value());
+            }
+        }
+        sent.clear();
+        return heard;
+    }
+
+    /** Checks that exactly {@code expected} was heard at {@code pos} since the last check. */
+    private static void checkSound(
+            List<Packet<?>> sent, BlockPos pos, CommonRegistry.Sound expected, String action) {
+        checkEquals(List.of(expected.get()), soundsAt(sent, pos), action + " sounds");
     }
 
     /**
@@ -650,8 +870,14 @@ public final class InteractionChecks {
     }
 
     /**
-     * To reproduce in-game: extract one of two Singles or Bars beside a sculk sensor, then the
-     * last. The surviving block emits only change; removing the last item emits only destroy.
+     * A player's extraction emits a block-change event while the stack survives and only a
+     * block-destroy event when it empties the block away.
+     *
+     * <p>To reproduce in-game: place a Singles or Bar Stack holding two items beside a sculk
+     * sensor, with a comparator reading the sensor. Extract one item, wait for the sensor to reset,
+     * then extract the last. The comparator shows the vibration's frequency, which tells the two
+     * apart: vanilla's table gives a block change 11 and a block destroy 12. Expect 11 for the
+     * first extraction and 12 for the second.
      *
      * @param helper the GameTest helper running this check
      * @param playerFactory makes the Survival fake player holding the given main-hand stack
@@ -700,8 +926,13 @@ public final class InteractionChecks {
     }
 
     /**
-     * To reproduce in-game: deny cleanup of a Singles or Bar block, then extract its final item.
-     * The empty block survives and emits one change vibration, with no destroy vibration.
+     * When protection refuses to remove a block a player's extraction emptied, the empty block
+     * stays and the extraction emits only a block-change event.
+     *
+     * <p>To reproduce in-game: inside a claim that lets you use blocks but denies you block
+     * removal, extract the last item from a Singles or Bar Stack beside a sculk sensor with a
+     * comparator reading it. The empty block stays, and the comparator shows the block-change
+     * frequency (11 in vanilla's table), not the block-destroy frequency (12).
      *
      * @param helper the GameTest helper running this check
      * @param playerFactory makes the Survival fake player holding the given main-hand stack
@@ -1017,9 +1248,10 @@ public final class InteractionChecks {
      * headroom, while one more block of allowed height lets automation grow it. To reproduce
      * in-game: set {@code max_pile_height} to 1, run /ss reload, and fill a one-block Storage,
      * Singles, and Bar Stack. A hopper feeding each adds nothing, a modifier-click on its top adds
-     * no block above, and the action bar says the stack is at its maximum height. With 2 and a full
-     * two-block run of each, the same holds. Raising the limit by one lets the hopper grow each run
-     * by one block.
+     * no block above, and the action bar says the stack is at its maximum height; after one stack
+     * is taken out of the Storage Stack's top block, the same click deposits with no message. With
+     * 2 and a full two-block run of each, the same holds. Raising the limit by one lets the hopper
+     * grow each run by one block.
      *
      * @param helper the GameTest helper running this check
      * @param automation gives the loader's automation view of a stack block entity
@@ -1043,13 +1275,13 @@ public final class InteractionChecks {
                     BlockPos base = TARGET.east(3 * type.ordinal()).south(3 * (height - 1));
                     StackBlockEntity bottom = placeType(helper, type, base);
                     GameTestScaffold.fill(bottom, item);
-                    BlockPos top = bottom.getBlockPos();
+                    StackBlockEntity top = bottom;
                     for (int above = 1; above < height; above++) {
-                        StackBlockEntity block = placeType(helper, type, base.above(above));
-                        GameTestScaffold.fill(block, item);
-                        top = block.getBlockPos();
+                        top = placeType(helper, type, base.above(above));
+                        GameTestScaffold.fill(top, item);
                     }
-                    BlockPos topPos = top;
+                    StackBlockEntity topBlock = top;
+                    BlockPos topPos = top.getBlockPos();
                     int pinned = height;
                     String label = type + " at height " + pinned;
                     GameTestScaffold.Automation access = automation.apply(bottom);
@@ -1082,6 +1314,20 @@ public final class InteractionChecks {
                                 check(
                                         level.getBlockState(topPos.above()).isAir(),
                                         label + ": run grew past its maximum");
+                                if (type == BlockType.STORAGE_STACK) {
+                                    ItemStack full = topBlock.getItems().getStackInSlot(0).copy();
+                                    GameTestScaffold.seedSlot(
+                                            topBlock.getItems(), 0, ItemStack.EMPTY);
+                                    use(player, aimDown(player, topPos, cell.x, cell.z));
+                                    check(
+                                            player.getMainHandItem().isEmpty(),
+                                            label + ": run with a free slot refused the deposit");
+                                    checkEquals(
+                                            1,
+                                            messages.size(),
+                                            label + ": accepted deposit sent a refusal message");
+                                    GameTestScaffold.seedSlot(topBlock.getItems(), 0, full);
+                                }
                             });
                     GameTestScaffold.withPolicy(
                             Map.of(
@@ -1120,8 +1366,8 @@ public final class InteractionChecks {
      * of a stone block, deposits and places nothing, keeps the dirt, and the action bar says dirt
      * is disabled; stone still deposits, and a hopper still feeds dirt in. Replace the entry with
      * {@code minecraft} on {@code disable_mods} and reload: the dirt click is refused with a
-     * message naming the mod, the hopper stops, and a plain click still takes stone out. Clear both
-     * lists and reload: the dirt deposits.
+     * message naming the mod, the hopper stops, a hopper below still pulls stone out, and a plain
+     * click still takes stone out. Clear both lists and reload: the dirt deposits.
      *
      * @param helper the GameTest helper running this check
      * @param automation gives the loader's automation view of a stack block entity
@@ -1196,6 +1442,10 @@ public final class InteractionChecks {
                                 1,
                                 access.insertStacked(new ItemStack(Items.DIRT)).getCount(),
                                 "Mod denial did not reach automation");
+                        ItemStack pulled = access.extract(STORAGE_CENTER, 1, false);
+                        check(
+                                pulled.is(Items.STONE) && pulled.getCount() == 1,
+                                "Mod denial stopped automation extraction");
 
                         player.setItemInHand(HAND, ItemStack.EMPTY);
                         ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
@@ -1251,13 +1501,6 @@ public final class InteractionChecks {
         SinglesStackBE singles = GameTestScaffold.placeSingles(helper, TARGET.east(3));
         storage.getItems().insertItem(STORAGE_CENTER, new ItemStack(Items.STONE, 8));
         check(singles.depositAt(0, new ItemStack(Items.STICK)), "Singles fixture deposit failed");
-        // Every click lands on a west face. Stone there leaves a held block or torch nowhere to be
-        // placed, so a loader that still lets vanilla use the held item after denying block use
-        // cannot change the hand either.
-        level.setBlock(
-                storage.getBlockPos().west(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
-        level.setBlock(
-                singles.getBlockPos().west(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         try {
             Runnable liftStorage = denial.denyAt(level, storage.getBlockPos());
@@ -1313,7 +1556,11 @@ public final class InteractionChecks {
         helper.succeed();
     }
 
-    /** Drives the five stack gestures and checks that none of them changed anything. */
+    /**
+     * Drives the five stack gestures and checks that none of them changed anything. Every click
+     * lands on a west face with open air beyond it, so a refused gesture whose held dirt or torch
+     * vanilla still used would place it there and spend the hand.
+     */
     private static void checkGesturesRefused(
             ServerPlayer player, StorageStackBE storage, SinglesStackBE singles, String label) {
         BlockPos pos = storage.getBlockPos();
@@ -1347,13 +1594,61 @@ public final class InteractionChecks {
             player.setItemInHand(HAND, new ItemStack(Items.REDSTONE_TORCH));
             click(player, pos, 0.5, 0.5, 0.5);
             checkEquals(0, storage.getRotation(), label + ": block rotated");
+            checkEquals(1, player.getMainHandItem().getCount(), label + ": torch was placed");
             player.setItemInHand(HAND, new ItemStack(Items.SOUL_TORCH));
             click(player, singles.getBlockPos(), 0.125, 0.125, 0.125);
             checkEquals(0, singles.getCubeRotation(0), label + ": item rotated");
+            checkEquals(1, player.getMainHandItem().getCount(), label + ": soul torch was placed");
         } finally {
             player.setShiftKeyDown(false);
             player.setItemInHand(HAND, ItemStack.EMPTY);
         }
+    }
+
+    /**
+     * A sneaking permanence toggle applies whatever the off hand holds, and once per click. To
+     * reproduce in-game: select Toggle Permanent mode, hold a torch in the off hand and nothing in
+     * the main hand, and Shift-right-click a Storage Stack while holding the Stack Modifier. The
+     * pile becomes permanent and the torch stays in the hand. Empty the off hand and repeat: the
+     * pile becomes temporary again.
+     *
+     * <p>Vanilla skips the block's own use for a sneaking player holding anything in either hand,
+     * so the off-hand torch sends the first click past the block, and the gesture must apply from
+     * the loader's click hook. With both hands empty the block's use runs as well, and the second
+     * click guards against the toggle applying in both places.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's test player, holding the given stack in its main hand
+     */
+    public static void sneakingPermanenceToggleIgnoresTheOffHand(
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
+        StorageStackBE storage = GameTestScaffold.placeStorage(helper, TARGET);
+        storage.getItems().insertItem(STORAGE_CENTER, new ItemStack(Items.STONE, 8));
+        BlockPos pos = storage.getBlockPos();
+        ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
+        ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
+        player.setShiftKeyDown(true);
+        try {
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH));
+            check(click(player, pos, 0.5, 0.5, 0.5), "Off-hand torch toggle was not consumed");
+            check(
+                    Objects.requireNonNull(storage.pile(), "Storage pile did not resolve")
+                            .isPermanent(),
+                    "Toggle with an off-hand torch did not make the pile permanent");
+            checkEquals(1, player.getOffhandItem().getCount(), "Off-hand torch was used");
+
+            player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            check(click(player, pos, 0.5, 0.5, 0.5), "Empty-handed toggle was not consumed");
+            check(
+                    !Objects.requireNonNull(storage.pile(), "Storage pile did not resolve")
+                            .isPermanent(),
+                    "Empty-handed toggle did not toggle exactly once");
+        } finally {
+            player.setShiftKeyDown(false);
+            player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            ServerGestureState.clear(player.getUUID());
+        }
+        helper.succeed();
     }
 
     private static ServerConfig.Setting enableSetting(BlockType type) {
@@ -1367,51 +1662,6 @@ public final class InteractionChecks {
     private static StackBlockEntity placeType(
             GameTestHelper helper, BlockType type, BlockPos relative) {
         return GameTestScaffold.place(helper, relative, type.getBlock(), StackBlockEntity.class);
-    }
-
-    /**
-     * A deposit into a full Storage pile that cannot grow because it is at the configured height is
-     * refused with a message. To reproduce in-game: set {@code max_pile_height = 1}, run /ss
-     * reload, fill a one-block Storage pile, and modifier-click it with another item. Nothing moves
-     * and the action bar says the stack is at its maximum height. After taking one stack out, the
-     * same click deposits.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void fullMaxHeightDepositExplainsRefusal(GameTestHelper helper) {
-        List<Component> messages = new ArrayList<>();
-        ServerPlayer player = messageRecorder(helper, messages);
-        ServerConfig.Settings original = ServerConfig.settings();
-        StorageStackBE storage = GameTestScaffold.placeStorage(helper, TARGET);
-        player.setItemInHand(HAND, new ItemStack(Items.STONE, 2));
-        ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
-        try {
-            ServerConfig.apply(original.with(ServerConfig.Setting.MAX_PILE_HEIGHT, 1));
-            for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
-                storage.getItems().setStackInSlot(slot, new ItemStack(Items.DIRT, 64));
-            }
-            click(player, storage.getBlockPos(), 0.5, 0.5, 0.5);
-            checkEquals(2, player.getMainHandItem().getCount(), "Full pile took items");
-            check(
-                    !helper.getLevel()
-                            .getBlockState(storage.getBlockPos().above())
-                            .is(CommonRegistry.storageStackBlock()),
-                    "Pile grew past its maximum height");
-            checkEquals(
-                    List.of("somestacks.message.maximum_height"),
-                    translationKeys(messages),
-                    "Maximum-height refusal message");
-
-            storage.getItems().setStackInSlot(0, ItemStack.EMPTY);
-            click(player, storage.getBlockPos(), 0.5, 0.5, 0.5);
-            check(player.getMainHandItem().isEmpty(), "Pile with room refused the deposit");
-            checkEquals(1, messages.size(), "Successful deposit sent a refusal message");
-        } finally {
-            ServerConfig.apply(original);
-            player.setItemInHand(HAND, ItemStack.EMPTY);
-            ServerGestureState.clear(player.getUUID());
-        }
-        helper.succeed();
     }
 
     /**
@@ -1510,22 +1760,29 @@ public final class InteractionChecks {
     }
 
     /**
-     * Bar admits only ingots through a gesture deposit. To reproduce in-game: select Bar and
-     * modifier-click the side of an empty Bar Stack holding dirt. Nothing moves and the hand keeps
-     * the dirt; the same click holding an ingot deposits one.
+     * Bar admits only ingots through a gesture deposit, including the first one that would start a
+     * Bar Stack. To reproduce in-game: select Bar and modifier-click the side of an empty Bar Stack
+     * holding dirt, then the top of a stone block. Nothing moves, no Bar Stack appears, and the
+     * hand keeps the dirt; the side click holding an ingot deposits one.
      *
      * @param helper the GameTest helper running this check
      * @param playerFactory makes the Survival fake player holding the given main-hand stack
      */
     public static void barGestureDepositRefusesNonIngots(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
+        ServerLevel level = helper.getLevel();
         BarStackBE bars = GameTestScaffold.placeBar(helper, TARGET);
+        BlockPos support = helper.absolutePos(TARGET.east(3));
+        level.setBlock(support, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         ServerPlayer player = playerFactory.apply(new ItemStack(Items.DIRT, 2));
         ServerGestureState.set(player, StackMode.BAR_STACK, true);
         try {
             click(player, bars.getBlockPos(), 0.0625, 0.0625, 0.125);
             checkEquals(0, GameTestScaffold.occupied(bars.getItems()), "Bar took a non-ingot");
             checkEquals(2, player.getMainHandItem().getCount(), "Refused deposit spent the hand");
+            use(player, aimDown(player, support, 0.5, 0.5));
+            check(level.getBlockState(support.above()).isAir(), "A non-ingot started a Bar Stack");
+            checkEquals(2, player.getMainHandItem().getCount(), "Refused placement spent the hand");
 
             player.setItemInHand(HAND, new ItemStack(GameTestScaffold.firstBarItem(), 2));
             click(player, bars.getBlockPos(), 0.0625, 0.0625, 0.125);
@@ -1624,7 +1881,7 @@ public final class InteractionChecks {
 
     /**
      * Runs vanilla's server block use with the main hand, the path a player's right-click on a
-     * block takes: Forge and NeoForge post {@code RightClickBlock} and Fabric invokes {@code
+     * block takes: NeoForge posts {@code RightClickBlock} and Fabric invokes {@code
      * UseBlockCallback} first, then the clicked block's own use runs unless a listener stopped it.
      * Returns whether the click was consumed.
      *

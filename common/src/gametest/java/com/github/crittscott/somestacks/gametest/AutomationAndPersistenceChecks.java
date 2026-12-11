@@ -7,6 +7,7 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.firstBa
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeBar;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeSingles;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeStorage;
+import static com.github.crittscott.somestacks.gametest.GameTestScaffold.setLayoutRotation;
 
 import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.block.BarStackBE;
@@ -20,6 +21,7 @@ import com.github.crittscott.somestacks.block.StoragePile;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.block.StorageStackBlock;
 import com.github.crittscott.somestacks.server.ServerGestureState;
+import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.StackItemStorage;
 import com.github.crittscott.somestacks.util.StackMode;
 
@@ -84,7 +86,9 @@ public final class AutomationAndPersistenceChecks {
      * component-bearing item, rotate the block, make the pile permanent, then save and restart the
      * world. Verify the item and its components by extraction, the layout by observation, and
      * permanence by emptying the pile and checking that it remains. Also checks a literal 26.1
-     * release fixture and failure without partial saves.
+     * release fixture. No in-game form for the last part: it also guards that a stored item which
+     * cannot be encoded aborts the whole save with the block's location in the error, rather than
+     * writing a partial inventory.
      *
      * @param helper the GameTest helper running this check
      */
@@ -97,7 +101,7 @@ public final class AutomationAndPersistenceChecks {
         ItemStack stored = new ItemStack(Items.STONE, 23);
         stored.set(DataComponents.CUSTOM_DATA, CustomData.of(identity));
         source.getItems().insertItem(7, stored);
-        source.setRotation(3);
+        setLayoutRotation(source, 3);
         StoragePile pile = Objects.requireNonNull(source.pile(), "Storage pile did not resolve");
         pile.setPermanent(true, null);
 
@@ -270,7 +274,7 @@ public final class AutomationAndPersistenceChecks {
         SinglesStackBE source = placeSingles(helper, ORIGIN);
         SinglesStackBE loaded = placeSingles(helper, ORIGIN.east(3));
         source.getItems().insertItem(21, new ItemStack(Items.APPLE));
-        source.setRotation(2);
+        setLayoutRotation(source, 2);
         source.setCubeRotation(21, 3);
 
         CompoundTag saved = source.saveWithoutMetadata(registries);
@@ -351,11 +355,11 @@ public final class AutomationAndPersistenceChecks {
         BarStackBE bars = placeBar(helper, ORIGIN.east(6));
         Item barItem = firstBarItem();
         storage.getItems().insertItem(4, new ItemStack(Items.STONE, 3));
-        storage.setRotation(2);
+        setLayoutRotation(storage, 2);
         Objects.requireNonNull(storage.pile(), "Storage pile did not resolve")
                 .setPermanent(true, null);
         singles.getItems().insertItem(5, new ItemStack(Items.APPLE));
-        singles.setRotation(1);
+        setLayoutRotation(singles, 1);
         singles.setCubeRotation(5, 3);
         bars.getItems().insertItem(6, new ItemStack(barItem));
 
@@ -487,10 +491,11 @@ public final class AutomationAndPersistenceChecks {
 
     /**
      * Unreadable and unplaceable saved entries remain byte-for-byte in disk data and never enter a
-     * live slot, and the load result names the kept item ids for the server log's warning. To
-     * reproduce in-game: remove an item-providing mod, open and save the world, and see the warning
-     * name the missing item's id; then restore the mod. Its stored item returns instead of having
-     * been discarded.
+     * live slot, the load result names the kept item ids for the server log's warning, and cleanup
+     * never removes the block that holds them. To reproduce in-game: remove an item-providing mod,
+     * open and save the world, and see the warning name the missing item's id; take every remaining
+     * item out of that block, which stays in place though it looks empty; then restore the mod. Its
+     * stored item returns instead of having been discarded.
      *
      * @param helper the GameTest helper running this check
      */
@@ -534,12 +539,12 @@ public final class AutomationAndPersistenceChecks {
         var probe = new StackItemStorage(StorageStackBE.SLOTS);
         checkEquals(
                 new StackDataMigration.LoadResult(
-                        4, 0, List.of("examplemod:gone", "minecraft:stone", "(no id)")),
+                        4, 0, List.of("examplemod:gone", "minecraft:stone", "(no id)"), 0, null),
                 probe.load(registries, storage),
                 "New retention diagnostic counts");
         checkEquals(
                 new StackDataMigration.LoadResult(
-                        0, 4, List.of("examplemod:gone", "minecraft:stone", "(no id)")),
+                        0, 4, List.of("examplemod:gone", "minecraft:stone", "(no id)"), 0, null),
                 probe.load(registries, probe.save(registries)),
                 "Persisted retry diagnostic counts");
 
@@ -560,6 +565,12 @@ public final class AutomationAndPersistenceChecks {
                         .orElseThrow()
                         .contains("SetAside"),
                 "Client update tag exposed set-aside entries");
+        check(
+                !WorldEdits.removeChecked(null, helper.getLevel(), loaded.getBlockPos()),
+                "Cleanup removed a block holding only set-aside recovery data");
+        check(
+                helper.getLevel().getBlockEntity(loaded.getBlockPos()) instanceof StorageStackBE,
+                "The block holding set-aside recovery data is gone");
         helper.succeed();
     }
 
@@ -591,7 +602,7 @@ public final class AutomationAndPersistenceChecks {
         }
         inventory.put("SetAside", retries.copy());
         checkEquals(
-                new StackDataMigration.LoadResult(0, 2, List.of("minecraft:diamond")),
+                new StackDataMigration.LoadResult(0, 2, List.of("minecraft:diamond"), 0, null),
                 storage.load(registries, inventory),
                 "Recovery counted a restored entry as a failed retry");
         CompoundTag saved = new CompoundTag();
@@ -702,7 +713,7 @@ public final class AutomationAndPersistenceChecks {
     public static void releasedSinglesFormatLoads(GameTestHelper helper) {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();
         SinglesStackBE loaded = placeSingles(helper, ORIGIN);
-        loaded.setRotation(2);
+        setLayoutRotation(loaded, 2);
         CompoundTag marker = new CompoundTag();
         marker.putBoolean("released_marker", true);
         CompoundTag components = new CompoundTag();

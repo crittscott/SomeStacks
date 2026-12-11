@@ -60,9 +60,6 @@ import javax.annotation.Nullable;
  */
 public class ItemRenderOverrides
         extends SimplePreparableReloadListener<Map<Identifier, ItemRenderConfig>> {
-    /** The id each loader registers this reload listener under. */
-    public static final Identifier RELOAD_LISTENER_ID =
-            Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "item_render_overrides");
 
     private static final Gson GSON = new GsonBuilder().create();
     private static final Gson PRETTY_GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -103,7 +100,10 @@ public class ItemRenderOverrides
 
     private static UserFileState userFileState = UserFileState.UNREAD;
 
-    /** Creates the reload listener each loader registers for client resource reloads. */
+    /**
+     * Creates the reload listener each loader registers for client resource reloads. The override
+     * layers are static, so every instance reads and writes the same data.
+     */
     public ItemRenderOverrides() {}
 
     /**

@@ -1,6 +1,7 @@
 package com.github.crittscott.somestacks.server;
 
 import com.github.crittscott.somestacks.PlatformServices;
+import com.github.crittscott.somestacks.block.StackBlockEntity;
 import com.github.crittscott.somestacks.util.ViewRay;
 
 import net.minecraft.core.BlockPos;
@@ -43,7 +44,7 @@ public final class WorldEdits {
 
     /** Resolves player-attributed edits or the level's automation identity in one place. */
     private static ServerPlayer actor(ServerLevel level, @Nullable ServerPlayer actor) {
-        return actor != null ? actor : automationActor(level);
+        return actor != null ? actor : PlatformServices.editAuthority().automationActor(level);
     }
 
     /**
@@ -80,8 +81,8 @@ public final class WorldEdits {
     }
 
     /**
-     * Consults destination protection without allowing the consultation to execute gestures. Its
-     * one caller is a gesture, which never runs during a consultation, so it is never reentered.
+     * Consults destination protection without allowing the consultation to execute gestures.
+     * Gestures refuse while a consultation is running, so the consultation cannot reenter itself.
      *
      * @param player the player whose neighboring click would edit the destination
      * @param pos the destination stack's position, in the player's level
@@ -103,8 +104,9 @@ public final class WorldEdits {
     }
 
     /**
-     * Whether {@link #mayUseAdjacent}'s consultation of other listeners is running. Every gesture
-     * entry point refuses while it is set, so a consulted listener cannot start a gesture.
+     * Whether a {@link #mayUseAdjacent} consultation of other listeners is running. The flag is
+     * server-wide; consultations run on the server thread. Every gesture entry point refuses while
+     * it is set, so a consulted listener cannot start a gesture.
      *
      * @return whether a consultation is running
      */
@@ -184,7 +186,9 @@ public final class WorldEdits {
                 || !isUnobstructed(level, pos, finalCollision)) {
             return false;
         }
-        if (!PlatformServices.editAuthority().place(placer, level, pos, state, placedAgainst)) {
+        // The loader takes the clicked face, as mayUseItemAt in mayPlace does.
+        Direction clickedFace = placedAgainst.getOpposite();
+        if (!PlatformServices.editAuthority().place(placer, level, pos, state, clickedFace)) {
             return false;
         }
         completePlacement(placer, level, pos);
@@ -216,11 +220,15 @@ public final class WorldEdits {
      * break the block leaves an emptied stack standing; this is the removal counterpart of the
      * item-placement check {@link #mayPlace} applies. Automation acts in Survival mode.
      *
+     * <p>A block that still holds set-aside recovery entries ({@link
+     * com.github.crittscott.somestacks.util.StackItemStorage#hasRetainedItems}) is never removed,
+     * so those entries survive until their item returns.
+     *
      * @param source the player removing the block, or null for automation
      * @param level the level holding the block
      * @param pos the block's position
-     * @return true when the block was removed; false when protection, a game-mode restriction, a
-     *     loader veto, or the level refused it
+     * @return true when the block was removed; false when protection, a restriction, retained
+     *     recovery data, a loader veto, or the level refused the removal
      */
     public static boolean removeChecked(
             @Nullable ServerPlayer source, ServerLevel level, BlockPos pos) {
@@ -231,9 +239,15 @@ public final class WorldEdits {
         }
         BlockState state = level.getBlockState(pos);
         BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof StackBlockEntity stack && stack.getItems().hasRetainedItems()) {
+            return false;
+        }
         if (PlatformServices.editAuthority().vetoesRemoval(actor, level, pos, state, blockEntity)) {
             return false;
         }
+        // An emptied stack vanishes without break effects. Level.destroyBlock would also play the
+        // break particles and sound, so the removal and its BLOCK_DESTROY game event are made
+        // separately.
         if (!level.removeBlock(pos, false)) {
             return false;
         }

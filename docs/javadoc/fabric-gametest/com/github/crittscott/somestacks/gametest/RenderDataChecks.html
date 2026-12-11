@@ -97,21 +97,14 @@ resource manager.</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#barMappingFilesParseTintsAndKeepGoodEntries(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">barMappingFilesParseTintsAndKeepGoodEntries</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: in a resource pack, add <code>assets/somestacks/textures/bars/a.json</code>
-mapping <code>minecraft:iron_ingot</code> to <code>"minecraft:block/iron_block"</code>, <code>
-minecraft:gold_ingot</code> to <code>{"tint": "#FF0000"}</code>, <code>minecraft:copper_ingot</code> to
-<code>{"tint": "80FF0000"}</code>, <code>minecraft:netherite_ingot</code> to <code>{"tint":
-"FFFFFF"}</code>, <code>minecraft:brick</code> to <code>{"tint": "nope"}</code>, and <code>Not An Item!</code> to
-<code>"minecraft:block/stone"</code>; and <code>b.json</code> mapping <code>minecraft:iron_ingot</code> to
-<code>{"texture": "minecraft:block/gold_block"}</code>.</div>
+<div class="block">Bar mapping files parse textures and tints, skip and warn about bad entries and files while
+keeping the good ones, and let a later file's entry replace an earlier one.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#userOverrideBeatsPackOverrideUntilReset(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">userOverrideBeatsPackOverrideUntilReset</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: in a resource pack's <code>
-assets/minecraft/item_render_overrides/minecraft.json</code>, give <code>minecraft:apple</code> <code>
-{"mode": "gui", "scale": 1.5}</code> and reload resources: a stored apple draws in gui mode at one
-and a half times its size.</div>
+<div class="block">A user render override from <code>/ss item</code> takes precedence over a resource pack's until it
+is reset.</div>
 </div>
 </div>
 </div>
@@ -135,17 +128,21 @@ and a half times its size.</div>
 <h3>barMappingFilesParseTintsAndKeepGoodEntries</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">barMappingFilesParseTintsAndKeepGoodEntries</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: in a resource pack, add <code>assets/somestacks/textures/bars/a.json</code>
-mapping <code>minecraft:iron_ingot</code> to <code>"minecraft:block/iron_block"</code>, <code>
-minecraft:gold_ingot</code> to <code>{"tint": "#FF0000"}</code>, <code>minecraft:copper_ingot</code> to
-<code>{"tint": "80FF0000"}</code>, <code>minecraft:netherite_ingot</code> to <code>{"tint":
-"FFFFFF"}</code>, <code>minecraft:brick</code> to <code>{"tint": "nope"}</code>, and <code>Not An Item!</code> to
-<code>"minecraft:block/stone"</code>; and <code>b.json</code> mapping <code>minecraft:iron_ingot</code> to
-<code>{"texture": "minecraft:block/gold_block"}</code>. Reload resources and fill a Bar Stack with
-each ingot. The log warns about the brick and <code>Not An Item!</code> entries; the iron bars
-show the gold block texture tinted from the iron ingot, the gold bars are red, the copper
-bars translucent red, and the netherite bars untinted. A file <code>c.json</code> whose content is
-a list is skipped with a warning.</div>
+<div class="block">Bar mapping files parse textures and tints, skip and warn about bad entries and files while
+keeping the good ones, and let a later file's entry replace an earlier one.
+
+<p>To reproduce in-game: in a resource pack, add <code>
+assets/somestacks/textures/bars/a.json</code> mapping <code>minecraft:iron_ingot</code> to <code>
+"minecraft:block/iron_block"</code>, <code>minecraft:gold_ingot</code> to <code>{"tint": "#FF0000"}</code>,
+<code>minecraft:copper_ingot</code> to <code>{"tint": "80FF0000"}</code>, <code>
+minecraft:netherite_ingot</code> to <code>{"tint": "FFFFFF"}</code>, <code>minecraft:brick</code> to <code>
+{"tint": "nope"}</code>, and <code>Not An Item!</code> to <code>"minecraft:block/stone"</code>; and <code>
+b.json</code> mapping <code>minecraft:iron_ingot</code> to <code>{"texture":
+"minecraft:block/gold_block"}</code>. Reload resources and fill a Bar Stack with each ingot. The
+log warns about the brick and <code>Not An Item!</code> entries; the iron bars show the gold block
+texture tinted from the iron ingot, the gold bars are red, the copper bars translucent red,
+and the netherite bars untinted. A file <code>c.json</code> whose content is a list is skipped
+with a warning.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -158,7 +155,10 @@ a list is skipped with a warning.</div>
 <h3>userOverrideBeatsPackOverrideUntilReset</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">userOverrideBeatsPackOverrideUntilReset</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: in a resource pack's <code>
+<div class="block">A user render override from <code>/ss item</code> takes precedence over a resource pack's until it
+is reset.
+
+<p>To reproduce in-game: in a resource pack's <code>
 assets/minecraft/item_render_overrides/minecraft.json</code>, give <code>minecraft:apple</code> <code>
 {"mode": "gui", "scale": 1.5}</code> and reload resources: a stored apple draws in gui mode at one
 and a half times its size. Run <code>/ss item minecraft:apple 3d 0.5</code>: it draws in 3d at

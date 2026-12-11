@@ -32,9 +32,10 @@ public final class OverrideJsonCodec {
     /** The dump output directory's name within the mod's config folder. */
     public static final String GENERATED_DIR_NAME = "generated_overrides";
 
-    private static final String FIELD_MODE = "mode";
-    private static final String FIELD_OFFSET = "offset";
-    private static final String FIELD_SCALE = "scale";
+    // Entry field names, shared by this reader and ItemRenderConfig.CODEC, the writer.
+    static final String FIELD_MODE = "mode";
+    static final String FIELD_OFFSET = "offset";
+    static final String FIELD_SCALE = "scale";
 
     /** Inclusive offset bounds in cell widths. */
     public static final float MAX_OFFSET = 1.0f;

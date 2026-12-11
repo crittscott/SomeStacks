@@ -58,7 +58,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
-<li><a href="#%3Cinit%3E(int,int,java.util.List)" tabindex="0">LoadResult(int, int, List)</a></li>
+<li><a href="#%3Cinit%3E(int,int,java.util.List,int,java.lang.RuntimeException)" tabindex="0">LoadResult(int, int, List, int, RuntimeException)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -69,6 +69,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#newlySetAside()" tabindex="0">newlySetAside()</a></li>
 <li><a href="#failedRetries()" tabindex="0">failedRetries()</a></li>
 <li><a href="#setAsideIds()" tabindex="0">setAsideIds()</a></li>
+<li><a href="#upgradeFailures()" tabindex="0">upgradeFailures()</a></li>
+<li><a href="#upgradeFailure()" tabindex="0">upgradeFailure()</a></li>
 </ol>
 </li>
 </ol>
@@ -90,6 +92,9 @@ loadScripts(document, 'script');</script>
 <dd><code><span id="param-failedRetries">failedRetries</span></code> - previously set-aside entries that still could not be loaded</dd>
 <dd><code><span id="param-setAsideIds">setAsideIds</span></code> - the distinct item IDs of every entry set aside after this load, in saved
     order, with <code>"(no id)"</code> for an entry that names none</dd>
+<dd><code><span id="param-upgradeFailures">upgradeFailures</span></code> - how many saved items the data fixer could not upgrade, which keep
+    their saved data</dd>
+<dd><code><span id="param-upgradeFailure">upgradeFailure</span></code> - the first of those failures, or <code>null</code> when there was none</dd>
 </dl>
 <dl class="notes">
 <dt>Enclosing class:</dt>
@@ -97,7 +102,7 @@ loadScripts(document, 'script');</script>
 </dl>
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">StackDataMigration.LoadResult</span>(int&nbsp;newlySetAside, int&nbsp;failedRetries, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;setAsideIds)
+<div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">StackDataMigration.LoadResult</span>(int&nbsp;newlySetAside, int&nbsp;failedRetries, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;setAsideIds, int&nbsp;upgradeFailures, @Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/RuntimeException.html" title="class or interface in java.lang" class="external-link">RuntimeException</a>&nbsp;upgradeFailure)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
 <div class="block">Disk recovery counts; failed persisted retries are reported once per location and session.</div>
 </div>
@@ -112,9 +117,11 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(int,int,java.util.List)" class="member-name-link">LoadResult</a><wbr>(int&nbsp;newlySetAside,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(int,int,java.util.List,int,java.lang.RuntimeException)" class="member-name-link">LoadResult</a><wbr>(int&nbsp;newlySetAside,
  int&nbsp;failedRetries,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;setAsideIds)</code></div>
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;setAsideIds,
+ int&nbsp;upgradeFailures,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/RuntimeException.html" title="class or interface in java.lang" class="external-link">RuntimeException</a>&nbsp;upgradeFailure)</code></div>
 <div class="col-last even-row-color">
 <div class="block">Creates an instance of a <code>LoadResult</code> record class.</div>
 </div>
@@ -162,6 +169,16 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a string representation of this record class.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/RuntimeException.html" title="class or interface in java.lang" class="external-link">RuntimeException</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#upgradeFailure()" class="member-name-link">upgradeFailure</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-upgradeFailure"><code>upgradeFailure</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#upgradeFailures()" class="member-name-link">upgradeFailures</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-upgradeFailures"><code>upgradeFailures</code></a> record component.</div>
+</div>
 </div>
 </div>
 </div>
@@ -180,18 +197,23 @@ loadScripts(document, 'script');</script>
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(int,int,java.util.List)">
+<section class="detail" id="&lt;init&gt;(int,int,java.util.List,int,java.lang.RuntimeException)">
 <h3>LoadResult</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">LoadResult</span><wbr><span class="parameters">(int&nbsp;newlySetAside,
  int&nbsp;failedRetries,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;setAsideIds)</span></div>
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;setAsideIds,
+ int&nbsp;upgradeFailures,
+ @Nullable
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/RuntimeException.html" title="class or interface in java.lang" class="external-link">RuntimeException</a>&nbsp;upgradeFailure)</span></div>
 <div class="block">Creates an instance of a <code>LoadResult</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>newlySetAside</code> - the value for the <a href="#param-newlySetAside"><code>newlySetAside</code></a> record component</dd>
 <dd><code>failedRetries</code> - the value for the <a href="#param-failedRetries"><code>failedRetries</code></a> record component</dd>
 <dd><code>setAsideIds</code> - the value for the <a href="#param-setAsideIds"><code>setAsideIds</code></a> record component</dd>
+<dd><code>upgradeFailures</code> - the value for the <a href="#param-upgradeFailures"><code>upgradeFailures</code></a> record component</dd>
+<dd><code>upgradeFailure</code> - the value for the <a href="#param-upgradeFailure"><code>upgradeFailure</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -286,6 +308,33 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the value of the <a href="#param-setAsideIds"><code>setAsideIds</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="upgradeFailures()">
+<h3>upgradeFailures</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">upgradeFailures</span>()</div>
+<div class="block">Returns the value of the <a href="#param-upgradeFailures"><code>upgradeFailures</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-upgradeFailures"><code>upgradeFailures</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="upgradeFailure()">
+<h3>upgradeFailure</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations">@Nullable
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/RuntimeException.html" title="class or interface in java.lang" class="external-link">RuntimeException</a></span>&nbsp;<span class="element-name">upgradeFailure</span>()</div>
+<div class="block">Returns the value of the <a href="#param-upgradeFailure"><code>upgradeFailure</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-upgradeFailure"><code>upgradeFailure</code></a> record component</dd>
 </dl>
 </div>
 </section>

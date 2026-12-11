@@ -1,7 +1,7 @@
 package com.github.crittscott.somestacks.client;
 
 import com.github.crittscott.somestacks.FabricRegistry;
-import com.github.crittscott.somestacks.client.measure.AutoRenderProfiles;
+import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 
@@ -33,6 +34,15 @@ public final class FabricClientSetup implements ClientModInitializer {
                     ClientGestures.DEFAULT_STACK_MODE_KEY,
                     CATEGORY);
 
+    private static final Identifier BAR_TEXTURES_LISTENER_ID =
+            Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "bar_textures");
+
+    private static final Identifier ITEM_OVERRIDES_LISTENER_ID =
+            Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "item_render_overrides");
+
+    private static final Identifier RENDER_CACHES_LISTENER_ID =
+            Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "render_caches");
+
     /** Creates the client entry point; Fabric instantiates it from fabric.mod.json. */
     public FabricClientSetup() {}
 
@@ -50,16 +60,11 @@ public final class FabricClientSetup implements ClientModInitializer {
 
         ResourceLoader clientResources = ResourceLoader.get(PackType.CLIENT_RESOURCES);
         clientResources.registerReloadListener(
-                ItemRenderOverrides.RELOAD_LISTENER_ID, new ItemRenderOverrides());
+                ITEM_OVERRIDES_LISTENER_ID, new ItemRenderOverrides());
+        clientResources.registerReloadListener(BAR_TEXTURES_LISTENER_ID, new BarTextureStore());
         clientResources.registerReloadListener(
-                BarTextureStore.RELOAD_LISTENER_ID, new BarTextureStore());
-        clientResources.registerReloadListener(
-                CubeRenderHelper.RENDER_CACHE_RELOAD_LISTENER_ID,
-                (ResourceManagerReloadListener)
-                        manager -> {
-                            AutoRenderProfiles.onResourceReload();
-                            CubeRenderHelper.onResourceReload();
-                        });
+                RENDER_CACHES_LISTENER_ID,
+                (ResourceManagerReloadListener) manager -> SomeStacksClient.onResourceReload());
 
         FabricClientNetworking.init();
         FabricClientEvents.init();

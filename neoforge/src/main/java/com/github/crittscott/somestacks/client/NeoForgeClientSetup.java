@@ -1,10 +1,11 @@
 package com.github.crittscott.somestacks.client;
 
 import com.github.crittscott.somestacks.NeoForgeRegistry;
-import com.github.crittscott.somestacks.client.measure.AutoRenderProfiles;
+import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
@@ -35,6 +36,15 @@ public final class NeoForgeClientSetup {
                     ClientGestures.DEFAULT_STACK_MODE_KEY,
                     CATEGORY);
 
+    private static final Identifier BAR_TEXTURES_LISTENER_ID =
+            Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "bar_textures");
+
+    private static final Identifier ITEM_OVERRIDES_LISTENER_ID =
+            Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "item_render_overrides");
+
+    private static final Identifier RENDER_CACHES_LISTENER_ID =
+            Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "render_caches");
+
     private NeoForgeClientSetup() {}
 
     /**
@@ -64,14 +74,10 @@ public final class NeoForgeClientSetup {
     }
 
     private static void onRegisterReloadListeners(AddClientReloadListenersEvent evt) {
-        evt.addListener(ItemRenderOverrides.RELOAD_LISTENER_ID, new ItemRenderOverrides());
-        evt.addListener(BarTextureStore.RELOAD_LISTENER_ID, new BarTextureStore());
+        evt.addListener(ITEM_OVERRIDES_LISTENER_ID, new ItemRenderOverrides());
+        evt.addListener(BAR_TEXTURES_LISTENER_ID, new BarTextureStore());
         evt.addListener(
-                CubeRenderHelper.RENDER_CACHE_RELOAD_LISTENER_ID,
-                (ResourceManagerReloadListener)
-                        manager -> {
-                            AutoRenderProfiles.onResourceReload();
-                            CubeRenderHelper.onResourceReload();
-                        });
+                RENDER_CACHES_LISTENER_ID,
+                (ResourceManagerReloadListener) manager -> SomeStacksClient.onResourceReload());
     }
 }

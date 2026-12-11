@@ -46,17 +46,21 @@ public final class RenderDataChecks {
     private RenderDataChecks() {}
 
     /**
-     * To reproduce in-game: in a resource pack, add {@code assets/somestacks/textures/bars/a.json}
-     * mapping {@code minecraft:iron_ingot} to {@code "minecraft:block/iron_block"}, {@code
-     * minecraft:gold_ingot} to {@code {"tint": "#FF0000"}}, {@code minecraft:copper_ingot} to
-     * {@code {"tint": "80FF0000"}}, {@code minecraft:netherite_ingot} to {@code {"tint":
-     * "FFFFFF"}}, {@code minecraft:brick} to {@code {"tint": "nope"}}, and {@code Not An Item!} to
-     * {@code "minecraft:block/stone"}; and {@code b.json} mapping {@code minecraft:iron_ingot} to
-     * {@code {"texture": "minecraft:block/gold_block"}}. Reload resources and fill a Bar Stack with
-     * each ingot. The log warns about the brick and {@code Not An Item!} entries; the iron bars
-     * show the gold block texture tinted from the iron ingot, the gold bars are red, the copper
-     * bars translucent red, and the netherite bars untinted. A file {@code c.json} whose content is
-     * a list is skipped with a warning.
+     * Bar mapping files parse textures and tints, skip and warn about bad entries and files while
+     * keeping the good ones, and let a later file's entry replace an earlier one.
+     *
+     * <p>To reproduce in-game: in a resource pack, add {@code
+     * assets/somestacks/textures/bars/a.json} mapping {@code minecraft:iron_ingot} to {@code
+     * "minecraft:block/iron_block"}, {@code minecraft:gold_ingot} to {@code {"tint": "#FF0000"}},
+     * {@code minecraft:copper_ingot} to {@code {"tint": "80FF0000"}}, {@code
+     * minecraft:netherite_ingot} to {@code {"tint": "FFFFFF"}}, {@code minecraft:brick} to {@code
+     * {"tint": "nope"}}, and {@code Not An Item!} to {@code "minecraft:block/stone"}; and {@code
+     * b.json} mapping {@code minecraft:iron_ingot} to {@code {"texture":
+     * "minecraft:block/gold_block"}}. Reload resources and fill a Bar Stack with each ingot. The
+     * log warns about the brick and {@code Not An Item!} entries; the iron bars show the gold block
+     * texture tinted from the iron ingot, the gold bars are red, the copper bars translucent red,
+     * and the netherite bars untinted. A file {@code c.json} whose content is a list is skipped
+     * with a warning.
      *
      * @param helper the GameTest helper running this check
      */
@@ -97,7 +101,10 @@ public final class RenderDataChecks {
     }
 
     /**
-     * To reproduce in-game: in a resource pack's {@code
+     * A user render override from {@code /ss item} takes precedence over a resource pack's until it
+     * is reset.
+     *
+     * <p>To reproduce in-game: in a resource pack's {@code
      * assets/minecraft/item_render_overrides/minecraft.json}, give {@code minecraft:apple} {@code
      * {"mode": "gui", "scale": 1.5}} and reload resources: a stored apple draws in gui mode at one
      * and a half times its size. Run {@code /ss item minecraft:apple 3d 0.5}: it draws in 3d at

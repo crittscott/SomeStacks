@@ -27,8 +27,8 @@ import javax.annotation.Nullable;
  * {@code Capabilities.Item.BLOCK} and the shared scenarios' automation view of it, the level's fake
  * player, and the real logout event. Everything loader-neutral lives in {@link GameTestScaffold}.
  */
-public final class GameTestSupport {
-    private GameTestSupport() {}
+public final class NeoForgeGameTestSupport {
+    private NeoForgeGameTestSupport() {}
 
     /**
      * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s item-resource
