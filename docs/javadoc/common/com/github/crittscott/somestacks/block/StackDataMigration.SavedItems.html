@@ -64,6 +64,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#saveTo(net.minecraft.nbt.CompoundTag)" tabindex="0">saveTo(CompoundTag)</a></li>
+<li><a href="#isEmpty()" tabindex="0">isEmpty()</a></li>
 <li><a href="#clear()" tabindex="0">clear()</a></li>
 <li><a href="#load(com.mojang.serialization.DynamicOps,net.minecraft.nbt.CompoundTag,net.minecraft.world.item.ItemStack%5B%5D)" tabindex="0">load(DynamicOps, CompoundTag, ItemStack[])</a></li>
 </ol>
@@ -123,16 +124,21 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Forgets every retained entry.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;T&gt;&nbsp;<a href="StackDataMigration.LoadResult.html" title="class in com.github.crittscott.somestacks.block">StackDataMigration.LoadResult</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#load(com.mojang.serialization.DynamicOps,net.minecraft.nbt.CompoundTag,net.minecraft.world.item.ItemStack%5B%5D)" class="member-name-link">load</a><wbr>(com.mojang.serialization.DynamicOps&lt;T&gt;&nbsp;ops,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isEmpty()" class="member-name-link">isEmpty</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether no entry is retained.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;T&gt;&nbsp;<a href="StackDataMigration.LoadResult.html" title="class in com.github.crittscott.somestacks.block">StackDataMigration.LoadResult</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#load(com.mojang.serialization.DynamicOps,net.minecraft.nbt.CompoundTag,net.minecraft.world.item.ItemStack%5B%5D)" class="member-name-link">load</a><wbr>(com.mojang.serialization.DynamicOps&lt;T&gt;&nbsp;ops,
  net.minecraft.nbt.CompoundTag&nbsp;tag,
  net.minecraft.world.item.ItemStack[]&nbsp;slots)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Decodes the inventory tag's items and set-aside entries into <code>slots</code>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveTo(net.minecraft.nbt.CompoundTag)" class="member-name-link">saveTo</a><wbr>(net.minecraft.nbt.CompoundTag&nbsp;tag)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveTo(net.minecraft.nbt.CompoundTag)" class="member-name-link">saveTo</a><wbr>(net.minecraft.nbt.CompoundTag&nbsp;tag)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Writes the retained entries to the inventory tag's set-aside list, writing nothing when
 there are none.</div>
 </div>
@@ -180,6 +186,19 @@ there are none.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>tag</code> - the inventory tag being saved</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isEmpty()">
+<h3>isEmpty</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isEmpty</span>()</div>
+<div class="block">Whether no entry is retained.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true when nothing is set aside</dd>
 </dl>
 </div>
 </section>

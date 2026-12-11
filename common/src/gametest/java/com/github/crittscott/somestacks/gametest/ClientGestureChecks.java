@@ -12,7 +12,6 @@ import com.github.crittscott.somestacks.client.ClientGestures;
 import com.github.crittscott.somestacks.client.ClientServerSettings;
 import com.github.crittscott.somestacks.network.ConfigSyncPkt;
 import com.github.crittscott.somestacks.network.GestureStatePkt;
-import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.StackMode;
 
 import net.minecraft.core.BlockPos;
@@ -27,9 +26,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -217,8 +214,6 @@ public final class ClientGestureChecks {
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         ItemStack originalOffhand = player.getOffhandItem().copy();
-        List<String> originalGallery = ClientServerSettings.genMods();
-        List<String> originalDenied = List.copyOf(ClientServerSettings.disabledMods());
         try (GestureStateScope scope = new GestureStateScope()) {
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.DIRT));
             for (boolean occupied : new boolean[] {false, true}) {
@@ -239,7 +234,8 @@ public final class ClientGestureChecks {
                                     before != ClientGestures.currentMode(),
                                     "Air mode change");
                             checkEquals(
-                                    new GestureStatePkt(ClientGestures.currentMode(), modifier),
+                                    new GestureStatePkt(
+                                            ClientGestures.currentMode(), modifier, consumed),
                                     scope.sent.get(scope.sent.size() - 1),
                                     "Air state sync");
                         }
@@ -247,43 +243,48 @@ public final class ClientGestureChecks {
                 }
             }
             for (int mask = 0; mask < 8; mask++) {
-                for (BlockType type : BlockType.values())
-                    ClientServerSettings.setBlockEnabled(type, true);
+                publishEnabled(true, true, true);
                 selectMode(StackMode.STORAGE_STACK);
-                BlockType[] types = {
-                    BlockType.STORAGE_STACK, BlockType.SINGLES_STACK, BlockType.BAR_STACK
-                };
-                for (int i = 0; i < types.length; i++)
-                    ClientServerSettings.setBlockEnabled(types[i], (mask & (1 << i)) != 0);
+                boolean storage = (mask & 1) != 0;
+                publishEnabled(storage, (mask & 2) != 0, (mask & 4) != 0);
+                // The modes that follow Storage in cycle order, Storage last when enabled.
                 List<StackMode> expected = new ArrayList<>();
                 if ((mask & 2) != 0) expected.add(StackMode.SINGLES_STACK);
                 if ((mask & 4) != 0) expected.add(StackMode.BAR_STACK);
                 expected.add(StackMode.TOGGLE_PERMANENT);
-                if ((mask & 1) != 0) expected.add(StackMode.STORAGE_STACK);
-                for (StackMode mode : expected) {
+                if (storage) expected.add(StackMode.STORAGE_STACK);
+                // A policy disabling the selected Storage moves the selection one step on.
+                int start = storage ? 0 : 1;
+                checkEquals(
+                        storage ? StackMode.STORAGE_STACK : expected.get(0),
+                        ClientGestures.currentMode(),
+                        "Published policy selection " + mask);
+                for (int step = 0; step < expected.size(); step++) {
                     ClientGestures.cycleMode();
-                    checkEquals(mode, ClientGestures.currentMode(), "Disabled-mode cycle " + mask);
+                    checkEquals(
+                            expected.get((start + step) % expected.size()),
+                            ClientGestures.currentMode(),
+                            "Disabled-mode cycle " + mask);
                 }
                 ClientGestures.cycleMode();
-                checkEquals(expected.get(0), ClientGestures.currentMode(), "Cycle wrap " + mask);
+                checkEquals(
+                        expected.get(start % expected.size()),
+                        ClientGestures.currentMode(),
+                        "Cycle wrap " + mask);
             }
-            for (BlockType type : BlockType.values())
-                ClientServerSettings.setBlockEnabled(type, true);
+            publishEnabled(true, true, true);
             selectMode(StackMode.STORAGE_STACK);
-            ClientServerSettings.apply(
-                    new ConfigSyncPkt(false, true, true, List.of(), List.of()), null);
+            publishEnabled(false, true, true);
             checkEquals(
                     StackMode.SINGLES_STACK,
                     ClientGestures.currentMode(),
                     "Published policy kept a disabled mode");
-            ClientServerSettings.apply(
-                    new ConfigSyncPkt(true, true, true, List.of(), List.of()), null);
+            publishEnabled(true, true, true);
             checkEquals(
                     StackMode.SINGLES_STACK,
                     ClientGestures.currentMode(),
                     "Published policy changed an enabled mode");
         } finally {
-            ClientServerSettings.replace(originalGallery, originalDenied);
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             player.setItemInHand(InteractionHand.OFF_HAND, originalOffhand);
         }
@@ -330,6 +331,15 @@ public final class ClientGestureChecks {
         helper.succeed();
     }
 
+    /**
+     * Publishes which stack types the server enables, with empty namespace lists, through the entry
+     * point a received snapshot takes.
+     */
+    private static void publishEnabled(boolean storage, boolean singles, boolean bar) {
+        ClientServerSettings.apply(
+                new ConfigSyncPkt(storage, singles, bar, List.of(), List.of()), null);
+    }
+
     private static void selectMode(StackMode mode) {
         for (int i = 0;
                 i < StackMode.values().length && ClientGestures.currentMode() != mode;
@@ -343,26 +353,18 @@ public final class ClientGestureChecks {
         private final List<CustomPacketPayload> sent = new ArrayList<>();
         @Nullable private final Consumer<CustomPacketPayload> previousSender;
         private final StackMode previousMode = ClientGestures.currentMode();
-        private final Set<BlockType> previouslyEnabled = EnumSet.noneOf(BlockType.class);
 
         private GestureStateScope() {
-            for (BlockType type : BlockType.values()) {
-                if (ClientServerSettings.isBlockTypeEnabled(type)) {
-                    previouslyEnabled.add(type);
-                }
-                ClientServerSettings.setBlockEnabled(type, true);
-            }
+            publishEnabled(true, true, true);
             previousSender = ClientGestures.setSender(sent::add);
             ClientGestures.resetSync();
         }
 
         @Override
         public void close() {
-            for (BlockType type : BlockType.values())
-                ClientServerSettings.setBlockEnabled(type, true);
+            publishEnabled(true, true, true);
             selectMode(previousMode);
-            for (BlockType type : BlockType.values())
-                ClientServerSettings.setBlockEnabled(type, previouslyEnabled.contains(type));
+            SynchronizationChecks.restoreServerPolicy();
             ClientGestures.setSender(previousSender);
             ClientGestures.resetSync();
         }

@@ -54,14 +54,8 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
 <li><a href="#nested-class-summary" tabindex="0">Nested Class Summary</a></li>
-<li><a href="#field-summary" tabindex="0">Field Summary</a></li>
 <li><a href="#constructor-summary" tabindex="0">Constructor Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
-<li><a href="#field-detail" tabindex="0">Field Details</a>
-<ol class="toc-list">
-<li><a href="#RELOAD_LISTENER_ID" tabindex="0">RELOAD_LISTENER_ID</a></li>
-</ol>
-</li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
 <li><a href="#%3Cinit%3E()" tabindex="0">BarTextureStore()</a></li>
@@ -69,7 +63,6 @@ loadScripts(document, 'script');</script>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#prepare(net.minecraft.server.packs.resources.ResourceManager,net.minecraft.util.profiling.ProfilerFiller)" tabindex="0">prepare(ResourceManager, ProfilerFiller)</a></li>
 <li><a href="#parseMappings(java.util.Map)" tabindex="0">parseMappings(Map)</a></li>
 <li><a href="#apply(java.util.Map,net.minecraft.server.packs.resources.ResourceManager,net.minecraft.util.profiling.ProfilerFiller)" tabindex="0">apply(Map, ResourceManager, ProfilerFiller)</a></li>
 <li><a href="#getTexture(net.minecraft.world.item.ItemStack)" tabindex="0">getTexture(ItemStack)</a></li>
@@ -83,8 +76,10 @@ loadScripts(document, 'script');</script>
 <h1 title="Class BarTextureStore" class="title">Class BarTextureStore</h1>
 </div>
 <div class="inheritance" title="Inheritance Tree"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">java.lang.Object</a>
-<div class="inheritance">net.minecraft.server.packs.resources.SimplePreparableReloadListener&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.Identifier, <a href="BarTextureStore.BarTextureData.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore.BarTextureData</a>&gt;&gt;
+<div class="inheritance">net.minecraft.server.packs.resources.SimplePreparableReloadListener&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.Identifier, com.google.gson.JsonElement&gt;&gt;
+<div class="inheritance">net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener&lt;com.google.gson.JsonElement&gt;
 <div class="inheritance">com.github.crittscott.somestacks.client.BarTextureStore</div>
+</div>
 </div>
 </div>
 <section class="class-description" id="class-description">
@@ -95,7 +90,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">BarTextureStore</span>
-<span class="extends-implements">extends net.minecraft.server.packs.resources.SimplePreparableReloadListener&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.Identifier, <a href="BarTextureStore.BarTextureData.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore.BarTextureData</a>&gt;&gt;</span></div>
+<span class="extends-implements">extends net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener&lt;com.google.gson.JsonElement&gt;</span></div>
 <div class="block">What each item's bar looks like, loaded from <code>assets/&lt;namespace&gt;/textures/bars/**.json</code> and
 reloaded with the resource packs. A mapping names a texture and an optional tint; an item no
 mapping covers falls back to the base ingot texture with a tint derived from the item's own
@@ -127,23 +122,6 @@ differently if their resource packs differ.</div>
 <code>net.minecraft.server.packs.resources.PreparableReloadListener.PreparationBarrier, net.minecraft.server.packs.resources.PreparableReloadListener.SharedState, net.minecraft.server.packs.resources.PreparableReloadListener.StateKey&lt;T&gt;</code></div>
 </section>
 </li>
-<!-- =========== FIELD SUMMARY =========== -->
-<li>
-<section class="field-summary" id="field-summary">
-<h2>Field Summary</h2>
-<div class="caption"><span>Fields</span></div>
-<div class="summary-table three-column-summary">
-<div class="table-header col-first">Modifier and Type</div>
-<div class="table-header col-second">Field</div>
-<div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static final net.minecraft.resources.Identifier</code></div>
-<div class="col-second even-row-color"><code><a href="#RELOAD_LISTENER_ID" class="member-name-link">RELOAD_LISTENER_ID</a></code></div>
-<div class="col-last even-row-color">
-<div class="block">The id each loader registers this store's client resource reload listener under.</div>
-</div>
-</div>
-</section>
-</li>
 <!-- ======== CONSTRUCTOR SUMMARY ======== -->
 <li>
 <section class="constructor-summary" id="constructor-summary">
@@ -171,7 +149,7 @@ differently if their resource packs differ.</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#apply(java.util.Map,net.minecraft.server.packs.resources.ResourceManager,net.minecraft.util.profiling.ProfilerFiller)" class="member-name-link">apply</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.Identifier, <a href="BarTextureStore.BarTextureData.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore.BarTextureData</a>&gt;&nbsp;prepared,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#apply(java.util.Map,net.minecraft.server.packs.resources.ResourceManager,net.minecraft.util.profiling.ProfilerFiller)" class="member-name-link">apply</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.Identifier, com.google.gson.JsonElement&gt;&nbsp;files,
  net.minecraft.server.packs.resources.ResourceManager&nbsp;resourceManager,
  net.minecraft.util.profiling.ProfilerFiller&nbsp;profiler)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
@@ -184,15 +162,14 @@ models are ready.</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;net.minecraft.resources.Identifier, <a href="BarTextureStore.BarTextureData.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore.BarTextureData</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#parseMappings(java.util.Map)" class="member-name-link">parseMappings</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.Identifier, com.google.gson.JsonElement&gt;&nbsp;files)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Parses mapping files, keyed by file location, into item mappings.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;net.minecraft.resources.Identifier, <a href="BarTextureStore.BarTextureData.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore.BarTextureData</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#prepare(net.minecraft.server.packs.resources.ResourceManager,net.minecraft.util.profiling.ProfilerFiller)" class="member-name-link">prepare</a><wbr>(net.minecraft.server.packs.resources.ResourceManager&nbsp;resourceManager,
- net.minecraft.util.profiling.ProfilerFiller&nbsp;profiler)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="block">Parses mapping files, keyed by file id, into item mappings.</div>
 </div>
 </div>
 </div>
+</div>
+<div class="inherited-list">
+<h3 id="methods-inherited-from-class-net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener">Methods inherited from class&nbsp;net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener</h3>
+<code>prepare, scanDirectory, scanDirectory</code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-net.minecraft.server.packs.resources.SimplePreparableReloadListener">Methods inherited from class&nbsp;net.minecraft.server.packs.resources.SimplePreparableReloadListener</h3>
 <code>reload</code></div>
@@ -208,23 +185,6 @@ models are ready.</div>
 </section>
 <section class="details">
 <ul class="details-list">
-<!-- ============ FIELD DETAIL =========== -->
-<li>
-<section class="field-details" id="field-detail">
-<h2>Field Details</h2>
-<ul class="member-list">
-<li>
-<section class="detail" id="RELOAD_LISTENER_ID">
-<h3>RELOAD_LISTENER_ID</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.Identifier</span>&nbsp;<span class="element-name">RELOAD_LISTENER_ID</span></div>
-<div class="block">The id each loader registers this store's client resource reload listener under.</div>
-</div>
-</section>
-</li>
-</ul>
-</section>
-</li>
 <!-- ========= CONSTRUCTOR DETAIL ======== -->
 <li>
 <section class="constructor-details" id="constructor-detail">
@@ -235,8 +195,8 @@ models are ready.</div>
 <h3>BarTextureStore</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">BarTextureStore</span>()</div>
-<div class="block">Creates the reload listener that each loader registers for client resources. The mappings it
-loads are held statically, so one instance serves every lookup.</div>
+<div class="block">Creates the reload listener that each loader registers for client resources. The mapping
+tables are static, so every instance reads and writes the same data.</div>
 </div>
 </section>
 </li>
@@ -249,31 +209,18 @@ loads are held statically, so one instance serves every lookup.</div>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="prepare(net.minecraft.server.packs.resources.ResourceManager,net.minecraft.util.profiling.ProfilerFiller)">
-<h3>prepare</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.Identifier, <a href="BarTextureStore.BarTextureData.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore.BarTextureData</a>&gt;</span>&nbsp;<span class="element-name">prepare</span><wbr><span class="parameters">(net.minecraft.server.packs.resources.ResourceManager&nbsp;resourceManager,
- net.minecraft.util.profiling.ProfilerFiller&nbsp;profiler)</span></div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code>prepare</code>&nbsp;in class&nbsp;<code>net.minecraft.server.packs.resources.SimplePreparableReloadListener&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.Identifier, <a href="BarTextureStore.BarTextureData.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore.BarTextureData</a>&gt;&gt;</code></dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
 <section class="detail" id="parseMappings(java.util.Map)">
 <h3>parseMappings</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.Identifier, <a href="BarTextureStore.BarTextureData.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore.BarTextureData</a>&gt;</span>&nbsp;<span class="element-name">parseMappings</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.Identifier, com.google.gson.JsonElement&gt;&nbsp;files)</span></div>
-<div class="block">Parses mapping files, keyed by file location, into item mappings. Files are read in location
-order, so when two files map one item the later location wins on every reload. A file that is
-not a JSON object, and a malformed entry, is logged and skipped without affecting the rest.
-Public so headless GameTests can check these rules, whose reload entry point reads client
-resource packs.</div>
+<div class="block">Parses mapping files, keyed by file id, into item mappings. Files are read in id order, so
+when two files map one item the later id wins on every reload. A file that is not a JSON
+object, and a malformed entry, is logged and skipped without affecting the rest. Public so
+headless GameTests can check these rules, whose reload entry point reads client resource
+packs.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>files</code> - each mapping file's parsed content, keyed by its location</dd>
+<dd><code>files</code> - each mapping file's parsed content, keyed by its id</dd>
 <dt>Returns:</dt>
 <dd>the mappings by item id, automatic tints not yet derived</dd>
 </dl>
@@ -284,12 +231,12 @@ resource packs.</div>
 <section class="detail" id="apply(java.util.Map,net.minecraft.server.packs.resources.ResourceManager,net.minecraft.util.profiling.ProfilerFiller)">
 <h3>apply</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">apply</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.Identifier, <a href="BarTextureStore.BarTextureData.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore.BarTextureData</a>&gt;&nbsp;prepared,
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">apply</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.Identifier, com.google.gson.JsonElement&gt;&nbsp;files,
  net.minecraft.server.packs.resources.ResourceManager&nbsp;resourceManager,
  net.minecraft.util.profiling.ProfilerFiller&nbsp;profiler)</span></div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code>apply</code>&nbsp;in class&nbsp;<code>net.minecraft.server.packs.resources.SimplePreparableReloadListener&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.Identifier, <a href="BarTextureStore.BarTextureData.html" title="class in com.github.crittscott.somestacks.client">BarTextureStore.BarTextureData</a>&gt;&gt;</code></dd>
+<dd><code>apply</code>&nbsp;in class&nbsp;<code>net.minecraft.server.packs.resources.SimplePreparableReloadListener&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;net.minecraft.resources.Identifier, com.google.gson.JsonElement&gt;&gt;</code></dd>
 </dl>
 </div>
 </section>

@@ -87,13 +87,6 @@ public final class CubeRenderHelper {
     public static final Identifier STACK_CUBE_ERROR_TEXTURE =
             Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "block/stack_cube_error");
 
-    /**
-     * The id each loader registers the client reload listener under that clears the render caches
-     * and automatic render profiles.
-     */
-    public static final Identifier RENDER_CACHE_RELOAD_LISTENER_ID =
-            Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "render_caches");
-
     /** {@link Direction#values()} clones its array on every call, and this is a per-item loop. */
     private static final Direction[] DIRECTIONS = Direction.values();
 
@@ -152,7 +145,10 @@ public final class CubeRenderHelper {
      */
     private static final Quaternionf[] FACE_ROTATIONS = new Quaternionf[DIRECTIONS.length];
 
-    /** Corners of each cube face in cell space, wound to face outward. */
+    /**
+     * Corners of each unit-cube face, wound to face outward, as four x, y, z triples starting at
+     * the corner that takes the texture's lower-left.
+     */
     private static final float[][] FACE_CORNERS = new float[DIRECTIONS.length][];
 
     /**
@@ -555,6 +551,12 @@ public final class CubeRenderHelper {
         }
     }
 
+    /**
+     * Block mode's half turn about the vertical axis, applied before recentering: it points the
+     * block's north face along +Z, the side its south face would otherwise occupy.
+     */
+    private static final float BLOCK_MODE_Y_ROTATION_DEGREES = 180.0f;
+
     /** Hands a {@code 3d}, {@code gui}, or {@code block} cell to Minecraft's own renderers. */
     private static void submitModel(
             Entry entry, PoseStack pose, SubmitNodeCollector collector, int light) {
@@ -566,7 +568,7 @@ public final class CubeRenderHelper {
                 CELL_LOCAL_CENTRE / scale, CELL_LOCAL_CENTRE / scale, CELL_LOCAL_CENTRE / scale);
         pose.translate(offset.x() / scale, offset.y() / scale, offset.z() / scale);
         if (entry.block() != null) {
-            pose.mulPose(Axis.YP.rotationDegrees(180));
+            pose.mulPose(Axis.YP.rotationDegrees(BLOCK_MODE_Y_ROTATION_DEGREES));
             pose.translate(-0.5, -0.5, -0.5);
             entry.block().submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0);
         } else if (entry.item() != null) {
@@ -635,15 +637,11 @@ public final class CubeRenderHelper {
                 .getSprite(texture);
     }
 
-    /**
-     * Clears model-dependent art and failure state and sprite/profile caches on resource reload.
-     */
-    public static void onResourceReload() {
+    /** Immediately discards captured art and failure state tied to the replaced resources. */
+    static void onResourceReload() {
         FLAT_CAPTURE_FAILURES.clear();
         FLAT_ART.clear();
         errorArt = null;
-        BarStackBER.onResourceReload();
-        ItemRenderOverrides.clearResolvedProfiles();
     }
 
     /**
@@ -797,6 +795,18 @@ public final class CubeRenderHelper {
         vertex(vc, cube, c[3], c[4], c[5], u1, v1, 0xFF, 0xFF, 0xFF, light);
         vertex(vc, cube, c[6], c[7], c[8], u1, v0, 0xFF, 0xFF, 0xFF, light);
         vertex(vc, cube, c[9], c[10], c[11], u0, v0, 0xFF, 0xFF, 0xFF, light);
+    }
+
+    /**
+     * The corners of one unit-cube face, shared with {@link BarStackBER} so both draw a face with
+     * the same winding. Callers only read the array.
+     *
+     * @param face the face
+     * @return four x, y, z triples wound to face outward, starting at the corner that takes the
+     *     texture's lower-left
+     */
+    static float[] faceCorners(Direction face) {
+        return FACE_CORNERS[face.get3DDataValue()];
     }
 
     /**

@@ -86,8 +86,8 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">AutomationChecks</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Automation scenarios shared by every loader, each driven through that loader's own automation
-surface: the <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold.Automation</code></a> its support class builds over Forge's or
-NeoForge's item-handler capability or Fabric's Transfer API storage.</div>
+surface: the <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold.Automation</code></a> its support class builds over NeoForge's
+item-handler capability or Fabric's Transfer API storage.</div>
 </div>
 </section>
 <section class="summary">
@@ -107,22 +107,21 @@ NeoForge's item-handler capability or Fabric's Transfer API storage.</div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#barAutomationBackfillsWithoutDropping(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">barAutomationBackfillsWithoutDropping</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: feed ten <code>somestacks:ingots</code> items through a hopper into a
-one-block Bar Stack, then let a hopper beneath it pull one bar.</div>
+<div class="block">Automation extraction from a Bar column moves the topmost bar into the hole instead of
+dropping what the taken bar held up.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#barBackfillKeepsAStoredItemNoLongerAccepted(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">barBackfillKeepsAStoredItemNoLongerAccepted</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: narrow the ingot rule after storing a bar, then automate extraction
-below it; backfill retains or drops the now-ineligible stored item without deleting it.</div>
+<div class="block">Bar backfill moves a stored bar a data pack reload has since dropped from the ingot tag, so
+no stored item is lost.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#barInsertionAnswersForThePositionItIsGiven(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">barInsertionAnswersForThePositionItIsGiven</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: target individual Bar positions with automation; unsupported positions
-refuse insertion while a grounded empty position accepts exactly one bar.</div>
+<div class="block">No in-game form: a vanilla hopper cannot choose the position it inserts into.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#barSimulationDoesNotMutateExtraction(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">barSimulationDoesNotMutateExtraction</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
@@ -140,44 +139,42 @@ refuse insertion while a grounded empty position accepts exactly one bar.</div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#singlesExtractionUsesThePlayerGravityPath(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">singlesExtractionUsesThePlayerGravityPath</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: extract a lower Singles cell through item automation; the item above
-shifts down by the same gravity path used for player extraction.</div>
+<div class="block">Automation extraction from a Singles column shifts the cells above down exactly as a player's
+extraction does.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#singlesInsertionAnswersForTheCellItIsGiven(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">singlesInsertionAnswersForTheCellItIsGiven</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: target individual Singles cells with item automation; an unsupported
-cell refuses the item while a grounded empty cell accepts exactly one.</div>
+<div class="block">No in-game form: a vanilla hopper cannot choose the cell it inserts into.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#singlesWalkFillsFromTheBottom(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">singlesWalkFillsFromTheBottom</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: let item automation walk advertised Singles cells in order; the first
-supported empty cells accept the offered items without mutating the caller's stack.</div>
+<div class="block">Automation walking a Singles column's positions in order fills only supported cells, so it
+fills from the bottom layer up.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storageFromEveryBlockAddressesTheSamePile(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">storageFromEveryBlockAddressesTheSamePile</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: connect item automation separately to the lower and upper blocks of one
-Storage pile; both connections expose the same items and capacity.</div>
+<div class="block">Automation reaching any block of a Storage pile addresses the whole pile, not that block
+alone.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storageInsertionAnswersForTheSlotItIsGiven(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">storageInsertionAnswersForTheSlotItIsGiven</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: target a named Storage slot with item automation; that slot accepts a
-compatible stack, refuses an incompatible one, and a moment later the pile packs the stack
-toward the base.</div>
+<div class="block">A Storage insertion answers for the slot it names, accepting a compatible stack there and
+refusing an incompatible one, and the next settle packs the stack toward the base.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storageObstructionPreventsGrowthAndSimulationReportsNoRoom(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">storageObstructionPreventsGrowthAndSimulationReportsNoRoom</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: fill a Storage pile, obstruct the space above it, and insert through
-item automation; simulation and mutation both report no room and leave the obstruction.</div>
+<div class="block">A full Storage pile with a block in the space above it does not grow, and automation is told
+there is no room.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#vetoedAutomationGrowthIsRememberedForTheTick(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,boolean,java.lang.Runnable,java.lang.Runnable,java.util.function.IntSupplier)" class="member-name-link">vetoedAutomationGrowthIsRememberedForTheTick</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
@@ -187,9 +184,8 @@ item automation; simulation and mutation both report no room and leave the obstr
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;removeVeto,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntSupplier.html" title="class or interface in java.util.function" class="external-link">IntSupplier</a>&nbsp;refusedPlacements)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: on Forge or NeoForge, fill a Storage Stack and claim the space above it
-with a protection mod that refuses only through the placement event, then feed it from a
-hopper.</div>
+<div class="block">Automation growth refused only by a loader placement event is remembered for the rest of the
+tick, so the claim is asked once per tick, not once per offered position.</div>
 </div>
 </div>
 </div>
@@ -231,7 +227,10 @@ extraction from a Bar Stack reports the bar without changing the stored contents
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">barAutomationBackfillsWithoutDropping</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</span></div>
-<div class="block">To reproduce in-game: feed ten <code>somestacks:ingots</code> items through a hopper into a
+<div class="block">Automation extraction from a Bar column moves the topmost bar into the hole instead of
+dropping what the taken bar held up.
+
+<p>To reproduce in-game: feed ten <code>somestacks:ingots</code> items through a hopper into a
 one-block Bar Stack, then let a hopper beneath it pull one bar. The top bar fills the hole at
 the bottom and no item entity drops.</div>
 <dl class="notes">
@@ -249,8 +248,14 @@ the bottom and no item entity drops.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">barBackfillKeepsAStoredItemNoLongerAccepted</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</span></div>
-<div class="block">To reproduce in-game: narrow the ingot rule after storing a bar, then automate extraction
-below it; backfill retains or drops the now-ineligible stored item without deleting it.</div>
+<div class="block">Bar backfill moves a stored bar a data pack reload has since dropped from the ingot tag, so
+no stored item is lost.
+
+<p>To reproduce in-game: with a data pack that adds <code>minecraft:stick</code> to the <code>
+somestacks:ingots</code> item tag, place a Bar Stack with an iron ingot and deposit a stick beside
+it in the bottom layer. Remove the stick from the tag and run <code>/reload</code>, then put a
+hopper under the Bar Stack. The hopper pulls the ingot; the stick is afterwards either still
+in the Bar Stack or lying on the ground beside it, and never disappears.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -266,8 +271,10 @@ below it; backfill retains or drops the now-ineligible stored item without delet
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">barInsertionAnswersForThePositionItIsGiven</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</span></div>
-<div class="block">To reproduce in-game: target individual Bar positions with automation; unsupported positions
-refuse insertion while a grounded empty position accepts exactly one bar.</div>
+<div class="block">No in-game form: a vanilla hopper cannot choose the position it inserts into. This guards
+position-addressed insertion through the loader's automation view: an unsupported position
+refuses the bars, simulated or committed; a grounded empty position takes exactly one; and
+the caller's offered stack is left untouched.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -302,8 +309,13 @@ succeeds once the edit ends.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">singlesExtractionUsesThePlayerGravityPath</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</span></div>
-<div class="block">To reproduce in-game: extract a lower Singles cell through item automation; the item above
-shifts down by the same gravity path used for player extraction.</div>
+<div class="block">Automation extraction from a Singles column shifts the cells above down exactly as a player's
+extraction does.
+
+<p>To reproduce in-game: place a Singles Stack with a stick in a bottom-layer cell and paper
+on top of it, then put a hopper beneath the block. The hopper pulls the stick and the paper
+drops into the stick's cell. No in-game form for choosing which cell automation takes from: a
+vanilla hopper pulls whatever position it reaches first.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -319,8 +331,10 @@ shifts down by the same gravity path used for player extraction.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">singlesInsertionAnswersForTheCellItIsGiven</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</span></div>
-<div class="block">To reproduce in-game: target individual Singles cells with item automation; an unsupported
-cell refuses the item while a grounded empty cell accepts exactly one.</div>
+<div class="block">No in-game form: a vanilla hopper cannot choose the cell it inserts into. This guards
+cell-addressed insertion through the loader's automation view: an unsupported cell refuses
+the item, simulated or committed; a grounded empty cell takes exactly one; and the caller's
+offered stack is left untouched.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -336,8 +350,13 @@ cell refuses the item while a grounded empty cell accepts exactly one.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">singlesWalkFillsFromTheBottom</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</span></div>
-<div class="block">To reproduce in-game: let item automation walk advertised Singles cells in order; the first
-supported empty cells accept the offered items without mutating the caller's stack.</div>
+<div class="block">Automation walking a Singles column's positions in order fills only supported cells, so it
+fills from the bottom layer up.
+
+<p>To reproduce in-game: place a Singles Stack with one item in a bottom-layer cell, then
+place a hopper holding three sticks on top of it. The hopper empties, and the sticks fill
+empty cells of the bottom layer, never a cell above it. Internal guard with no in-game form:
+the automation view leaves the caller's offered stack untouched.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -353,8 +372,12 @@ supported empty cells accept the offered items without mutating the caller's sta
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">storageFromEveryBlockAddressesTheSamePile</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</span></div>
-<div class="block">To reproduce in-game: connect item automation separately to the lower and upper blocks of one
-Storage pile; both connections expose the same items and capacity.</div>
+<div class="block">Automation reaching any block of a Storage pile addresses the whole pile, not that block
+alone.
+
+<p>To reproduce in-game: build a two-block Storage pile holding a little stone, and point a
+hopper holding more stone into the side of the upper block. The stone it feeds joins the
+stack in the base block. No in-game form for comparing the two views' slot counts directly.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -370,9 +393,12 @@ Storage pile; both connections expose the same items and capacity.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">storageInsertionAnswersForTheSlotItIsGiven</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</span></div>
-<div class="block">To reproduce in-game: target a named Storage slot with item automation; that slot accepts a
-compatible stack, refuses an incompatible one, and a moment later the pile packs the stack
-toward the base.</div>
+<div class="block">A Storage insertion answers for the slot it names, accepting a compatible stack there and
+refusing an incompatible one, and the next settle packs the stack toward the base.
+
+<p>No in-game form for the slot choice: a vanilla hopper cannot choose the slot it inserts
+into. To see the settle in-game: feed stone into a Storage Stack from a hopper; it gathers in
+the base block's first slot.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -388,8 +414,12 @@ toward the base.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">storageObstructionPreventsGrowthAndSimulationReportsNoRoom</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</span></div>
-<div class="block">To reproduce in-game: fill a Storage pile, obstruct the space above it, and insert through
-item automation; simulation and mutation both report no room and leave the obstruction.</div>
+<div class="block">A full Storage pile with a block in the space above it does not grow, and automation is told
+there is no room.
+
+<p>To reproduce in-game: fill a Storage Stack, place stone on top of it, and feed it from a
+hopper at its side. The hopper keeps its items and the stone stays. No in-game form for the
+simulated insertion, which reports the same refusal.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -409,10 +439,13 @@ item automation; simulation and mutation both report no room and leave the obstr
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;installVeto,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;removeVeto,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntSupplier.html" title="class or interface in java.util.function" class="external-link">IntSupplier</a>&nbsp;refusedPlacements)</span></div>
-<div class="block">To reproduce in-game: on Forge or NeoForge, fill a Storage Stack and claim the space above it
-with a protection mod that refuses only through the placement event, then feed it from a
-hopper. The pile does not grow, the hopper keeps its items, and the claim sees one refused
-placement a tick rather than one per offered slot.
+<div class="block">Automation growth refused only by a loader placement event is remembered for the rest of the
+tick, so the claim is asked once per tick, not once per offered position.
+
+<p>To reproduce in-game: on NeoForge, fill a Storage Stack and claim the space above it with
+a protection mod that refuses only through the placement event, then feed it from a hopper.
+The pile does not grow, the hopper keeps its items, and the claim sees one refused placement
+a tick rather than one per offered slot.
 
 <p>Where the loader's simulation places nothing, it cannot see an event-only refusal, so the
 first offer is accepted and refused at commit; where the loader's transaction places

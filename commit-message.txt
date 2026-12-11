@@ -1,0 +1,9 @@
+Port 1.21.1 review fixes for gestures, comparators, config, and automation
+
+Snowball-style items no longer fire on NeoForge when the stack-mode cycle
+claims a right-click in air (protocol 8). Unreadable saved items are set
+aside and reported once, automation growth asks protection for each new
+position, and NeoForge config-file edits reapply through the shared server
+reload. Fabric and NeoForge only; worlds saved by 0.8.3 load as before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

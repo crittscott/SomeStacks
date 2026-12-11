@@ -44,7 +44,7 @@ public final class SinglesColumnGameTests {
      */
     public static void extractionShiftsOneColumnAndCarriesItemRotation(GameTestHelper helper) {
         SinglesColumnChecks.extractionShiftsOneColumnAndCarriesItemRotation(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -54,7 +54,7 @@ public final class SinglesColumnGameTests {
      */
     public static void shiftKeepsAnItemItWouldNoLongerAccept(GameTestHelper helper) {
         SinglesColumnChecks.shiftKeepsAnItemItWouldNoLongerAccept(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -64,7 +64,7 @@ public final class SinglesColumnGameTests {
      */
     public static void drawDownKeepsAnItemItWouldNoLongerAccept(GameTestHelper helper) {
         SinglesColumnChecks.drawDownKeepsAnItemItWouldNoLongerAccept(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -74,7 +74,7 @@ public final class SinglesColumnGameTests {
      */
     public static void extractionPreservesAnExistingGap(GameTestHelper helper) {
         SinglesColumnChecks.extractionPreservesAnExistingGap(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -84,7 +84,17 @@ public final class SinglesColumnGameTests {
      */
     public static void extractionDrawsAcrossDifferentlyRotatedBlockBoundary(GameTestHelper helper) {
         SinglesColumnChecks.extractionDrawsAcrossDifferentlyRotatedBlockBoundary(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
+    }
+
+    /**
+     * See {@link SinglesColumnChecks#depositDownThroughAnUpperBlockFillsItsBottomCell}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    public static void depositDownThroughAnUpperBlockFillsItsBottomCell(GameTestHelper helper) {
+        SinglesColumnChecks.depositDownThroughAnUpperBlockFillsItsBottomCell(
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -94,7 +104,7 @@ public final class SinglesColumnGameTests {
      */
     public static void capabilityInsertionAnswersForTheCellItIsGiven(GameTestHelper helper) {
         AutomationChecks.singlesInsertionAnswersForTheCellItIsGiven(
-                helper, GameTestSupport::automation);
+                helper, NeoForgeGameTestSupport::automation);
     }
 
     /**
@@ -103,7 +113,7 @@ public final class SinglesColumnGameTests {
      * @param helper the GameTest helper running this check
      */
     public static void capabilityWalkFillsTheColumnFromTheBottom(GameTestHelper helper) {
-        AutomationChecks.singlesWalkFillsFromTheBottom(helper, GameTestSupport::automation);
+        AutomationChecks.singlesWalkFillsFromTheBottom(helper, NeoForgeGameTestSupport::automation);
     }
 
     /**
@@ -113,7 +123,7 @@ public final class SinglesColumnGameTests {
      */
     public static void capabilityExtractionUsesThePlayerGravityPath(GameTestHelper helper) {
         AutomationChecks.singlesExtractionUsesThePlayerGravityPath(
-                helper, GameTestSupport::automation);
+                helper, NeoForgeGameTestSupport::automation);
     }
 
     /**
@@ -169,5 +179,14 @@ public final class SinglesColumnGameTests {
      */
     public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
         SinglesColumnChecks.comparatorFollowsAColumnLosingABlock(helper);
+    }
+
+    /**
+     * See {@link SinglesColumnChecks#comparatorFollowsJoinedColumns}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    public static void comparatorFollowsJoinedColumns(GameTestHelper helper) {
+        SinglesColumnChecks.comparatorFollowsJoinedColumns(helper);
     }
 }

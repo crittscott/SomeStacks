@@ -1,17 +1,15 @@
 package com.github.crittscott.somestacks.block;
 
 import com.github.crittscott.somestacks.CommonRegistry;
+import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.ItemOps;
-import com.github.crittscott.somestacks.util.QuarterTurns;
 import com.github.crittscott.somestacks.util.StorageCubeIdx;
 import com.github.crittscott.somestacks.util.ViewRay;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -48,29 +46,7 @@ public class StorageStackBE extends StackBlockEntity {
      * @param state the block's state
      */
     public StorageStackBE(BlockPos pos, BlockState state) {
-        super(CommonRegistry.storageStackBe(), pos, state, SLOTS);
-    }
-
-    /**
-     * Whether Storage accepts this item: anything nonempty from a namespace the server has not
-     * disabled. The per-item deny list applies to player deposits only.
-     *
-     * @param stack the stack offered to Storage
-     * @return whether Storage accepts it
-     */
-    public static boolean isValidStorageItem(ItemStack stack) {
-        if (stack.isEmpty()) {
-            return false;
-        }
-        if (ItemOps.isItemFromDisabledMod(stack)) {
-            return false;
-        }
-        return true;
-    }
-
-    @Override
-    public boolean admits(ItemStack stack) {
-        return isValidStorageItem(stack);
+        super(CommonRegistry.storageStackBe(), pos, state, SLOTS, BlockType.STORAGE_STACK);
     }
 
     /**
@@ -104,39 +80,13 @@ public class StorageStackBE extends StackBlockEntity {
     }
 
     @Override
-    protected StackRunItemAccess resolveRun(ServerLevel serverLevel) {
+    protected StoragePile resolveRun(ServerLevel serverLevel) {
         return StoragePile.resolve(serverLevel, getBlockPos());
     }
 
     @Override
     protected AABB cellBox(int slot) {
         return StorageCubeIdx.GRID.localBox(slot, getRotation());
-    }
-
-    /**
-     * The quarter-turn rotation of this block's layout, from its facing.
-     *
-     * @return the rotation, 0 to 3
-     */
-    public int getRotation() {
-        return blockRotation();
-    }
-
-    /**
-     * Sets the outer block's rendered layout rotation modulo four. Does nothing on the client.
-     *
-     * @param rotation the quarter turns to set; any integer, taken modulo four
-     */
-    public void setRotation(int rotation) {
-        if (level instanceof ServerLevel) {
-            level.setBlock(
-                    getBlockPos(),
-                    getBlockState()
-                            .setValue(
-                                    StackBlock.HORIZONTAL_FACING,
-                                    QuarterTurns.toDirection(rotation)),
-                    Block.UPDATE_ALL);
-        }
     }
 
     /**
@@ -217,11 +167,12 @@ public class StorageStackBE extends StackBlockEntity {
      * @param fromHand the stack to deposit from; it is shrunk by the number of items taken
      * @param placer the player responsible for any block this deposit creates, or null for
      *     automation. See {@link StoragePile#deposit}.
-     * @return how many items were taken; 0 on the client
+     * @return how many items moved
      */
+    // Deposits run on the server against a placed Storage Stack, where its pile resolves.
+    @SuppressWarnings("NullAway")
     public int deposit(ItemStack fromHand, @Nullable ServerPlayer placer) {
-        StoragePile pile = pile();
-        return pile == null ? 0 : pile.deposit(fromHand, placer);
+        return pile().deposit(fromHand, placer);
     }
 
     /**
@@ -235,6 +186,8 @@ public class StorageStackBE extends StackBlockEntity {
      * @param actor the player responsible for the settle, or null for automation
      * @return the items taken, or an empty stack when the slot is empty or cannot join the hand
      */
+    // Extraction runs on the server against a placed Storage Stack, where its pile resolves.
+    @SuppressWarnings("NullAway")
     public ItemStack extractAt(
             int index, int maxCount, ItemStack playerHand, @Nullable ServerPlayer actor) {
         ItemStack inSlot = items.getStackInSlot(index);
@@ -246,11 +199,7 @@ public class StorageStackBE extends StackBlockEntity {
         ItemStack taken = inSlot.copyWithCount(toTake);
         items.extractItem(index, toTake);
 
-        StoragePile pile = pile();
-        if (pile != null) {
-            pile.markDirtyBy(actor);
-        }
-
+        pile().markDirtyBy(actor);
         return taken;
     }
 
@@ -282,10 +231,5 @@ public class StorageStackBE extends StackBlockEntity {
     @Override
     protected void saveStackData(ValueOutput output) {
         output.putBoolean(TAG_PERMANENT, permanent);
-    }
-
-    @Override
-    protected void stripServerOnlyUpdateData(CompoundTag tag) {
-        tag.remove(TAG_PERMANENT);
     }
 }

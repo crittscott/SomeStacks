@@ -31,7 +31,8 @@ public final class StoragePileGameTests {
      * @param helper the GameTest helper running this check
      */
     public static void fullPileGrowsByOneBlock(GameTestHelper helper) {
-        StoragePileChecks.fullPileGrowsByOneBlock(helper, GameTestSupport.playerFactory(helper));
+        StoragePileChecks.fullPileGrowsByOneBlock(
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -41,7 +42,7 @@ public final class StoragePileGameTests {
      */
     public static void capabilityInsertionAnswersForTheSlotItIsGiven(GameTestHelper helper) {
         AutomationChecks.storageInsertionAnswersForTheSlotItIsGiven(
-                helper, GameTestSupport::automation);
+                helper, NeoForgeGameTestSupport::automation);
     }
 
     /**
@@ -51,7 +52,7 @@ public final class StoragePileGameTests {
      */
     public static void obstructionPreventsGrowthAndSimulationReportsNoRoom(GameTestHelper helper) {
         AutomationChecks.storageObstructionPreventsGrowthAndSimulationReportsNoRoom(
-                helper, GameTestSupport::automation);
+                helper, NeoForgeGameTestSupport::automation);
     }
 
     /**
@@ -88,7 +89,7 @@ public final class StoragePileGameTests {
      */
     public static void extractionSettlesOnScheduledBlockTick(GameTestHelper helper) {
         StoragePileChecks.extractionSettlesOnScheduledBlockTick(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -107,7 +108,7 @@ public final class StoragePileGameTests {
      */
     public static void capabilityFromEveryBlockAddressesTheSamePile(GameTestHelper helper) {
         AutomationChecks.storageFromEveryBlockAddressesTheSamePile(
-                helper, GameTestSupport::automation);
+                helper, NeoForgeGameTestSupport::automation);
     }
 
     /**
@@ -163,7 +164,7 @@ public final class StoragePileGameTests {
      */
     public static void storageCapAppliesToPlayersAutomationAndSettlement(GameTestHelper helper) {
         StoragePileChecks.storageCapAppliesToPlayersAutomationAndSettlement(
-                helper, GameTestSupport::automation);
+                helper, NeoForgeGameTestSupport::automation);
     }
 
     /**
@@ -202,7 +203,7 @@ public final class StoragePileGameTests {
         // The transfer's tentative placement fires the event inside the uncommitted transaction.
         AutomationChecks.vetoedAutomationGrowthIsRememberedForTheTick(
                 helper,
-                GameTestSupport::automation,
+                NeoForgeGameTestSupport::automation,
                 true,
                 () -> NeoForge.EVENT_BUS.addListener(deny),
                 () -> NeoForge.EVENT_BUS.unregister(deny),

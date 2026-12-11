@@ -6,6 +6,7 @@ import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.util.BarCubeIdx;
+import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.StorageCubeIdx;
 
 import net.minecraft.core.BlockPos;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
@@ -78,15 +80,24 @@ public final class RenderGalleryGenerator {
         }
 
         /**
-         * Gallery progress sentence for one phase ({@code building}, {@code created}, or {@code
-         * created_partial}) and subject ({@code mod}, {@code mods}, or {@code list}).
+         * Items one stack of this kind shows.
+         *
+         * @return how many items fill one stack
+         */
+        public int itemsPerStack() {
+            return itemsPerStack;
+        }
+
+        /**
+         * Gallery progress sentence for one phase and subject ({@code mod}, {@code mods}, or {@code
+         * list}).
          *
          * @param phase the gallery phase segment of the key
          * @param subject what the gallery was built from: one mod, several mods, or an item list
          * @return the translation key of that sentence for this kind
          */
-        public String messageKey(String phase, String subject) {
-            return "somestacks.command.gallery." + id + "." + phase + "." + subject;
+        public String messageKey(Phase phase, String subject) {
+            return "somestacks.command.gallery." + id + "." + phase.id + "." + subject;
         }
 
         /**
@@ -121,7 +132,7 @@ public final class RenderGalleryGenerator {
          * with at least one. Items the server disabled by id are left out, so a gallery never hands
          * players an item barred from stacks. A command builds this once and reads both its
          * selection and its gallery's columns from it, since each call rechecks every item against
-         * the server's lists and, for Bar, the reloadable ingot tag.
+         * the server's lists and, for Bar, regroups the reloadable ingot tag.
          *
          * @return a new map from namespace to its showable items, sorted by namespace
          */
@@ -155,6 +166,24 @@ public final class RenderGalleryGenerator {
         }
     }
 
+    /** The stage of a gallery a progress message reports. */
+    public enum Phase {
+        /** The gallery is queued and about to be built. */
+        BUILDING("building"),
+
+        /** Every planned stack was placed. */
+        CREATED("created"),
+
+        /** The gallery finished with some placements failed. */
+        CREATED_PARTIAL("created_partial");
+
+        private final String id;
+
+        Phase(String id) {
+            this.id = id;
+        }
+    }
+
     /**
      * Item registry contents grouped by namespace. The registry is frozen before any command or
      * suggestion request can arrive, so one pass serves every later query; without this cache,
@@ -184,16 +213,27 @@ public final class RenderGalleryGenerator {
         return itemsByNamespace;
     }
 
+    /**
+     * Items a Bar Stack accepts, grouped by namespace with namespaces and items in id order,
+     * holding only namespaces that have one. Candidates are the members of {@link
+     * BarStackBE#INGOTS}, each passed through the Bar Stack's own validity test. The tag follows
+     * reloadable data, so the index is grouped afresh on each call rather than cached.
+     */
     private static Map<String, List<Item>> barItemsByNamespace() {
         Map<String, List<Item>> map = new TreeMap<>();
-        itemsByNamespace()
-                .forEach((namespace, items) -> {
-                    List<Item> ingots =
-                            items.stream()
-                                    .filter(item -> BarStackBE.isValidBarItem(new ItemStack(item)))
-                                    .toList();
-                    if (!ingots.isEmpty()) map.put(namespace, ingots);
+        BuiltInRegistries.ITEM
+                .getTagOrEmpty(BarStackBE.INGOTS)
+                .forEach(holder -> {
+                    Item item = holder.value();
+                    if (BlockType.BAR_STACK.admits(new ItemStack(item))) {
+                        map.computeIfAbsent(
+                                        BuiltInRegistries.ITEM.getKey(item).getNamespace(),
+                                        ns -> new ArrayList<>())
+                                .add(item);
+                    }
                 });
+        map.values()
+                .forEach(items -> items.sort(Comparator.comparing(BuiltInRegistries.ITEM::getKey)));
         return map;
     }
 
@@ -302,6 +342,14 @@ public final class RenderGalleryGenerator {
         }
     }
 
+    /**
+     * Drops every queued gallery when its server stops, so an unfinished job does not keep the
+     * stopped server's player and level reachable.
+     */
+    public static void onServerStopped() {
+        jobs.clear();
+    }
+
     private record PendingStack(BlockPos pos, List<Item> batch) {}
 
     /**
@@ -364,9 +412,7 @@ public final class RenderGalleryGenerator {
 
             while (budget > 0 && floorX <= floorMaxX) {
                 BlockPos pos = new BlockPos(floorX, floorY, floorZ);
-                if (!level.isOutsideBuildHeight(pos)) {
-                    level.setBlock(pos, floor, Block.UPDATE_ALL);
-                }
+                level.setBlock(pos, floor, Block.UPDATE_ALL);
                 budget--;
 
                 if (++floorZ > floorMaxZ) {
@@ -391,10 +437,11 @@ public final class RenderGalleryGenerator {
         }
     }
 
-    // placeStack has just set the Storage Stack block at pos, which created its block entity.
+    // setBlock has just set the Storage Stack block at pos, which created its block entity.
     @SuppressWarnings("NullAway")
     private static boolean fillStorageStack(Level level, BlockPos pos, List<Item> batch) {
-        if (!placeStack(level, pos, CommonRegistry.storageStackBlock())) {
+        if (!level.setBlock(
+                pos, CommonRegistry.storageStackBlock().defaultBlockState(), Block.UPDATE_ALL)) {
             return false;
         }
         StorageStackBE sbe = (StorageStackBE) level.getBlockEntity(pos);
@@ -410,10 +457,11 @@ public final class RenderGalleryGenerator {
      * one layer's worth, so the bars land in the bottom layer, which the world beneath the block
      * grounds outright.
      */
-    // placeStack has just set the Bar Stack block at pos, which created its block entity.
+    // setBlock has just set the Bar Stack block at pos, which created its block entity.
     @SuppressWarnings("NullAway")
     private static boolean fillBarStack(Level level, BlockPos pos, List<Item> batch) {
-        if (!placeStack(level, pos, CommonRegistry.barStackBlock())) {
+        if (!level.setBlock(
+                pos, CommonRegistry.barStackBlock().defaultBlockState(), Block.UPDATE_ALL)) {
             return false;
         }
         BarStackBE bbe = (BarStackBE) level.getBlockEntity(pos);
@@ -421,19 +469,6 @@ public final class RenderGalleryGenerator {
         for (int i = 0; i < batch.size(); i++) {
             bbe.depositAt(i, new ItemStack(batch.get(i), 1));
         }
-        return true;
-    }
-
-    /** Places a stack block at {@code pos}. */
-    private static boolean placeStack(Level level, BlockPos pos, Block block) {
-        if (level.isOutsideBuildHeight(pos)) {
-            return false;
-        }
-
-        if (!level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_ALL)) {
-            return false;
-        }
-
         return true;
     }
 }

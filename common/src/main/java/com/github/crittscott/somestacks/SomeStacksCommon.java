@@ -17,7 +17,7 @@ public final class SomeStacksCommon {
      * The network protocol version; a client and server connect only when theirs are equal, so it
      * changes whenever a payload's wire format changes.
      */
-    public static final int PROTOCOL_VERSION = 7;
+    public static final int PROTOCOL_VERSION = 8;
 
     /** The mod's shared logger, named for {@link #MODID}. */
     public static final Logger LOGGER = LoggerFactory.getLogger(MODID);

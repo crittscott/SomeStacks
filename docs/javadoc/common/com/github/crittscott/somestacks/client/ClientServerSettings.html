@@ -58,11 +58,8 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#apply(com.github.crittscott.somestacks.network.ConfigSyncPkt,net.minecraft.world.entity.player.Player)" tabindex="0">apply(ConfigSyncPkt, Player)</a></li>
 <li><a href="#isBlockTypeEnabled(com.github.crittscott.somestacks.util.BlockType)" tabindex="0">isBlockTypeEnabled(BlockType)</a></li>
-<li><a href="#setBlockEnabled(com.github.crittscott.somestacks.util.BlockType,boolean)" tabindex="0">setBlockEnabled(BlockType, boolean)</a></li>
 <li><a href="#genMods()" tabindex="0">genMods()</a></li>
-<li><a href="#disabledMods()" tabindex="0">disabledMods()</a></li>
 <li><a href="#isDisabled(java.lang.String)" tabindex="0">isDisabled(String)</a></li>
-<li><a href="#replace(java.util.List,java.util.List)" tabindex="0">replace(List, List)</a></li>
 <li><a href="#clear()" tabindex="0">clear()</a></li>
 </ol>
 </li>
@@ -110,38 +107,21 @@ it disables and, when a local player exists, shows the new mode.</div>
 <div class="block">Returns to the default policy, with every stack type enabled and both namespace lists empty,
 and starts a new budget for the client block-entity update diagnostic.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#disabledMods()" class="member-name-link">disabledMods</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#genMods()" class="member-name-link">genMods</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The namespaces whose items the server bars from stacks.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#genMods()" class="member-name-link">genMods</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The namespaces the server's render gallery <code>list</code> form builds, which the client <code>
 list</code> dump also covers.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isBlockTypeEnabled(com.github.crittscott.somestacks.util.BlockType)" class="member-name-link">isBlockTypeEnabled</a><wbr>(<a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;type)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isBlockTypeEnabled(com.github.crittscott.somestacks.util.BlockType)" class="member-name-link">isBlockTypeEnabled</a><wbr>(<a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;type)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Whether the server enables a stack type.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isDisabled(java.lang.String)" class="member-name-link">isDisabled</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Whether the server bars items from a namespace.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#replace(java.util.List,java.util.List)" class="member-name-link">replace</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;disabledMods)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isDisabled(java.lang.String)" class="member-name-link">isDisabled</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Replaces authoring lists without changing the enabled stack types.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setBlockEnabled(com.github.crittscott.somestacks.util.BlockType,boolean)" class="member-name-link">setBlockEnabled</a><wbr>(<a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;type,
- boolean&nbsp;enabled)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Changes a flag through the same complete publication used by received snapshots.</div>
+<div class="block">Whether the server bars items from a namespace.</div>
 </div>
 </div>
 </div>
@@ -195,21 +175,6 @@ create a block the server has disabled.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="setBlockEnabled(com.github.crittscott.somestacks.util.BlockType,boolean)">
-<h3>setBlockEnabled</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setBlockEnabled</span><wbr><span class="parameters">(<a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;type,
- boolean&nbsp;enabled)</span></div>
-<div class="block">Changes a flag through the same complete publication used by received snapshots.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>type</code> - the stack type whose flag changes</dd>
-<dd><code>enabled</code> - the new value of that flag</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
 <section class="detail" id="genMods()">
 <h3>genMods</h3>
 <div class="horizontal-scroll">
@@ -219,19 +184,6 @@ list</code> dump also covers.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the server's gallery namespace list, empty when none is set or before any sync</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="disabledMods()">
-<h3>disabledMods</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">disabledMods</span>()</div>
-<div class="block">The namespaces whose items the server bars from stacks.</div>
-<dl class="notes">
-<dt>Returns:</dt>
-<dd>the server's disabled namespaces, empty when none or before any sync</dd>
 </dl>
 </div>
 </section>
@@ -247,21 +199,6 @@ list</code> dump also covers.</div>
 <dd><code>namespace</code> - the namespace to look up, compared exactly</dd>
 <dt>Returns:</dt>
 <dd>whether it is in the server's disabled list</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="replace(java.util.List,java.util.List)">
-<h3>replace</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">replace</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;genMods,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;disabledMods)</span></div>
-<div class="block">Replaces authoring lists without changing the enabled stack types.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>genMods</code> - the new gallery namespace list</dd>
-<dd><code>disabledMods</code> - the new disabled namespace list</dd>
 </dl>
 </div>
 </section>

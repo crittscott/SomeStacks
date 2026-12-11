@@ -1,7 +1,7 @@
 package com.github.crittscott.somestacks.client;
 
 import com.github.crittscott.somestacks.SomeStacksCommon;
-import com.github.crittscott.somestacks.command.ClientRenderCommandSyntax;
+import com.github.crittscott.somestacks.command.SsCommand;
 import com.github.crittscott.somestacks.server.FabricStackInteractionEvents;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -106,7 +106,7 @@ public final class FabricClientEvents {
     private static void registerServerPassThrough(
             CommandDispatcher<FabricClientCommandSource> dispatcher) {
         dispatcher.register(
-                ClientCommands.literal(ClientRenderCommandSyntax.ROOT)
+                ClientCommands.literal(SsCommand.COMMAND_ROOT)
                         .then(
                                 ClientCommands.argument(
                                                 "server_command", StringArgumentType.greedyString())

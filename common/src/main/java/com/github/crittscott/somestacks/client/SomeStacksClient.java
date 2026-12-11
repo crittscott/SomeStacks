@@ -21,6 +21,18 @@ public final class SomeStacksClient {
         AutoRenderProfiles.saveCache();
     }
 
+    /**
+     * Drops every render cache built from baked models after a client resource reload: resource
+     * pack profiles first, then the resolved profiles and prepared stack models that read them,
+     * then Bar sprite UV regions.
+     */
+    public static void onResourceReload() {
+        AutoRenderProfiles.onResourceReload();
+        ItemRenderOverrides.clearResolvedProfiles();
+        CubeRenderHelper.onResourceReload();
+        BarStackBER.onResourceReload();
+    }
+
     /** Stops the client, saving the measured render profile cache. */
     public static void onStopping() {
         AutoRenderProfiles.saveCache();

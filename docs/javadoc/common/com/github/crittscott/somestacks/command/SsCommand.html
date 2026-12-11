@@ -58,6 +58,18 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#field-detail" tabindex="0">Field Details</a>
 <ol class="toc-list">
+<li><a href="#COMMAND_ROOT" tabindex="0">COMMAND_ROOT</a></li>
+<li><a href="#COMMAND_ITEM" tabindex="0">COMMAND_ITEM</a></li>
+<li><a href="#COMMAND_WRITE" tabindex="0">COMMAND_WRITE</a></li>
+<li><a href="#ARG_ITEM" tabindex="0">ARG_ITEM</a></li>
+<li><a href="#ARG_MODE" tabindex="0">ARG_MODE</a></li>
+<li><a href="#ARG_MODID" tabindex="0">ARG_MODID</a></li>
+<li><a href="#ARG_SCALE" tabindex="0">ARG_SCALE</a></li>
+<li><a href="#ARG_X" tabindex="0">ARG_X</a></li>
+<li><a href="#ARG_Y" tabindex="0">ARG_Y</a></li>
+<li><a href="#ARG_Z" tabindex="0">ARG_Z</a></li>
+<li><a href="#ALL" tabindex="0">ALL</a></li>
+<li><a href="#LIST" tabindex="0">LIST</a></li>
 <li><a href="#ALL_MODS_DISABLED" tabindex="0">ALL_MODS_DISABLED</a></li>
 <li><a href="#GEN_MODS_EMPTY" tabindex="0">GEN_MODS_EMPTY</a></li>
 <li><a href="#MOD_DISABLED" tabindex="0">MOD_DISABLED</a></li>
@@ -101,9 +113,9 @@ of subcommands gated by server config rather than a fixed level: <code>render_ga
 <p><code>SsHelp</code> carries each subcommand's forms, gate, and summary, and <code>ss help</code> is
 gated by nothing, so a player who cannot run a subcommand can still read what it needs.
 
-<p>The subcommand names are declared here for this tree and <code>SsHelp</code>, taking the ones the
-client tree also registers from <a href="ClientRenderCommandSyntax.html" title="class in com.github.crittscott.somestacks.command"><code>ClientRenderCommandSyntax</code></a>; the messages both trees send
-are declared here, as is the namespace selection rule both trees follow (<a href="#selectNamespaces(com.github.crittscott.somestacks.command.SsCommand.NamespaceForm,java.lang.String,com.github.crittscott.somestacks.command.RenderGalleryGenerator.Kind,java.util.Set,java.util.List,java.util.function.Predicate)"><code>selectNamespaces(SsCommand.NamespaceForm, String, RenderGalleryGenerator.Kind, Set, List, Predicate)</code></a>).</div>
+<p>The command names and argument names are declared here for this tree, <code>SsHelp</code>, and the
+client tree <code>ClientRenderCommands</code> registers; the messages both trees send are declared
+here, as is the namespace selection rule both trees follow (<a href="#selectNamespaces(com.github.crittscott.somestacks.command.SsCommand.NamespaceForm,java.lang.String,com.github.crittscott.somestacks.command.RenderGalleryGenerator.Kind,java.util.Set,java.util.List,java.util.function.Predicate)"><code>selectNamespaces(SsCommand.NamespaceForm, String, RenderGalleryGenerator.Kind, Set, List, Predicate)</code></a>).</div>
 </div>
 </section>
 <section class="summary">
@@ -146,14 +158,74 @@ request and why; or, when nothing remains, the failure to report instead.</div>
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#ALL_MODS_DISABLED" class="member-name-link">ALL_MODS_DISABLED</a></code></div>
+<div class="col-second even-row-color"><code><a href="#ALL" class="member-name-link">ALL</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">"Every loaded mod is disabled in the server config", taking no arguments.</div>
+<div class="block">The form naming every namespace a gallery or dump can show.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#GEN_MODS_EMPTY" class="member-name-link">GEN_MODS_EMPTY</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#ALL_MODS_DISABLED" class="member-name-link">ALL_MODS_DISABLED</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">"Every loaded mod is disabled in the server config", taking no arguments.</div>
+</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#ARG_ITEM" class="member-name-link">ARG_ITEM</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Argument name of an item id.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#ARG_MODE" class="member-name-link">ARG_MODE</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Argument name of the render mode id.</div>
+</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#ARG_MODID" class="member-name-link">ARG_MODID</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Argument name of a namespace.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#ARG_SCALE" class="member-name-link">ARG_SCALE</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Argument name of the render scale.</div>
+</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#ARG_X" class="member-name-link">ARG_X</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Argument name of the X render offset.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#ARG_Y" class="member-name-link">ARG_Y</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Argument name of the Y render offset.</div>
+</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#ARG_Z" class="member-name-link">ARG_Z</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Argument name of the Z render offset.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#COMMAND_ITEM" class="member-name-link">COMMAND_ITEM</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">The client subcommand that sets or resets one item's render override.</div>
+</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#COMMAND_ROOT" class="member-name-link">COMMAND_ROOT</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">The root literal of both the server and the client <code>ss</code> trees.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#COMMAND_WRITE" class="member-name-link">COMMAND_WRITE</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">The client subcommand that writes render-override files.</div>
+</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#GEN_MODS_EMPTY" class="member-name-link">GEN_MODS_EMPTY</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">"The gen mod list is empty", sent when a gen-list gallery finds no entries on the list.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#LIST" class="member-name-link">LIST</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">The form that reports a list, and the gallery or dump form naming the server's gen mod list.</div>
 </div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#MOD_DISABLED" class="member-name-link">MOD_DISABLED</a></code></div>
@@ -214,6 +286,210 @@ forms both decide through here.</div>
 <section class="field-details" id="field-detail">
 <h2>Field Details</h2>
 <ul class="member-list">
+<li>
+<section class="detail" id="COMMAND_ROOT">
+<h3>COMMAND_ROOT</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">COMMAND_ROOT</span></div>
+<div class="block">The root literal of both the server and the client <code>ss</code> trees.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.command.SsCommand.COMMAND_ROOT">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="COMMAND_ITEM">
+<h3>COMMAND_ITEM</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">COMMAND_ITEM</span></div>
+<div class="block">The client subcommand that sets or resets one item's render override.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.command.SsCommand.COMMAND_ITEM">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="COMMAND_WRITE">
+<h3>COMMAND_WRITE</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">COMMAND_WRITE</span></div>
+<div class="block">The client subcommand that writes render-override files.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.command.SsCommand.COMMAND_WRITE">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ARG_ITEM">
+<h3>ARG_ITEM</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">ARG_ITEM</span></div>
+<div class="block">Argument name of an item id.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.command.SsCommand.ARG_ITEM">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ARG_MODE">
+<h3>ARG_MODE</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">ARG_MODE</span></div>
+<div class="block">Argument name of the render mode id.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.command.SsCommand.ARG_MODE">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ARG_MODID">
+<h3>ARG_MODID</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">ARG_MODID</span></div>
+<div class="block">Argument name of a namespace.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.command.SsCommand.ARG_MODID">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ARG_SCALE">
+<h3>ARG_SCALE</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">ARG_SCALE</span></div>
+<div class="block">Argument name of the render scale.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.command.SsCommand.ARG_SCALE">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ARG_X">
+<h3>ARG_X</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">ARG_X</span></div>
+<div class="block">Argument name of the X render offset.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.command.SsCommand.ARG_X">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ARG_Y">
+<h3>ARG_Y</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">ARG_Y</span></div>
+<div class="block">Argument name of the Y render offset.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.command.SsCommand.ARG_Y">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ARG_Z">
+<h3>ARG_Z</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">ARG_Z</span></div>
+<div class="block">Argument name of the Z render offset.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.command.SsCommand.ARG_Z">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ALL">
+<h3>ALL</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">ALL</span></div>
+<div class="block">The form naming every namespace a gallery or dump can show.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.command.SsCommand.ALL">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="LIST">
+<h3>LIST</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">LIST</span></div>
+<div class="block">The form that reports a list, and the gallery or dump form naming the server's gen mod list.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.command.SsCommand.LIST">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
 <li>
 <section class="detail" id="ALL_MODS_DISABLED">
 <h3>ALL_MODS_DISABLED</h3>

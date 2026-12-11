@@ -40,10 +40,11 @@ public record NeoForgeGrowthPlacement(ServerLevel level, BlockPos pos, BlockStat
         }
         List<BlockSnapshot> snapshots = new ArrayList<>();
         try {
+            // The event takes the clicked face: growth sits on the top face of the block below.
             if (!capture(level, pos, state, snapshots, true)
                     || snapshots.isEmpty()
                     || EventHooks.onBlockPlace(
-                            WorldEdits.automationActor(level), snapshots.get(0), Direction.DOWN)) {
+                            WorldEdits.automationActor(level), snapshots.get(0), Direction.UP)) {
                 return null;
             }
             return new NeoForgeGrowthPlacement(level, pos.immutable(), level.getBlockState(pos));

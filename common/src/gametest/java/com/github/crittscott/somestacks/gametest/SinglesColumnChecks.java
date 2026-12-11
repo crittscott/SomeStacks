@@ -6,26 +6,36 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEq
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.droppedNear;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.firstBarItem;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.heldAt;
+import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeBar;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeSingles;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.seedSlot;
+import static com.github.crittscott.somestacks.gametest.GameTestScaffold.setLayoutRotation;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.signalAt;
 
 import com.github.crittscott.somestacks.block.SinglesStackBE;
+import com.github.crittscott.somestacks.block.StackBlockEntity;
 import com.github.crittscott.somestacks.server.ServerGestureState;
+import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.SinglesCubeIdx;
 import com.github.crittscott.somestacks.util.StackMode;
 import com.github.crittscott.somestacks.util.ViewRay;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Objects;
 import java.util.function.Function;
 
 /**
@@ -35,7 +45,55 @@ import java.util.function.Function;
  * through the loader; automation scenarios are in {@link AutomationChecks}.
  */
 public final class SinglesColumnChecks {
+    // Seam cells below are worked out by hand. A block turned r quarter turns counterclockwise,
+    // seen from above, shows in visual column (vx, vz) the storage column (x, z) given by:
+    //   r = 0: (vx, vz)      r = 1: (3 - vz, vx)
+    //   r = 2: (3 - vx, 3 - vz)      r = 3: (vz, 3 - vx)
+    // Columns number z * 4 + x, and a cell is layer * 16 + column.
+
     private SinglesColumnChecks() {}
+
+    /**
+     * The stack types whose every place holds one item, with the comparator signals each is
+     * expected to give, written out per type rather than read from the run's fill rule.
+     */
+    private enum OneItemType {
+        BAR(3, 64, 1, 8, 15),
+        SINGLES(0, 64, 1, 8, 15);
+
+        /** The signal of a full column. */
+        private final int full;
+
+        /** The signal of a two-block column whose lower block is full. */
+        private final int half;
+
+        /** How far east of {@link GameTestScaffold#ORIGIN} this type's column stands. */
+        private final int offset;
+
+        /** The signal of a one-block column holding one item. */
+        private final int oneItem;
+
+        /** Places in one block. */
+        private final int slots;
+
+        OneItemType(int offset, int slots, int oneItem, int half, int full) {
+            this.offset = offset;
+            this.slots = slots;
+            this.oneItem = oneItem;
+            this.half = half;
+            this.full = full;
+        }
+
+        /** One item this type stores, a fresh stack each call. */
+        ItemStack item() {
+            return new ItemStack(this == SINGLES ? Items.STONE : firstBarItem());
+        }
+
+        /** Places an empty block of this type at the structure-relative {@code relative}. */
+        StackBlockEntity place(GameTestHelper helper, BlockPos relative) {
+            return this == SINGLES ? placeSingles(helper, relative) : placeBar(helper, relative);
+        }
+    }
 
     /**
      * The bottom layer stands on the world, while an unsupported higher cell rejects a deposit. To
@@ -47,7 +105,7 @@ public final class SinglesColumnChecks {
     public static void standaloneBottomIsGroundedAndFloatingCellIsRejected(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         check(
-                SinglesStackBE.isValidSinglesItem(new ItemStack(Items.STICK)),
+                BlockType.SINGLES_STACK.admits(new ItemStack(Items.STICK)),
                 "Stick is not valid for Singles tests");
 
         ItemStack grounded = new ItemStack(Items.STICK, 2);
@@ -89,15 +147,12 @@ public final class SinglesColumnChecks {
     public static void differentlyRotatedBlocksShareVisualSeamColumns(GameTestHelper helper) {
         SinglesStackBE lower = placeSingles(helper, ORIGIN);
         SinglesStackBE upper = placeSingles(helper, ORIGIN.above());
-        lower.setRotation(1);
-        upper.setRotation(3);
-        int visualColumn = 6;
-        int lowerStorage =
-                SinglesCubeIdx.storageColumnFromVisual(visualColumn, lower.getRotation());
-        int upperStorage =
-                SinglesCubeIdx.storageColumnFromVisual(visualColumn, upper.getRotation());
-        int lowerTop = SinglesCubeIdx.indexFromColumn(lowerStorage, 3);
-        int upperBottom = SinglesCubeIdx.indexFromColumn(upperStorage, 0);
+        setLayoutRotation(lower, 1);
+        setLayoutRotation(upper, 3);
+        // Visual column 6 is (vx 2, vz 1): storage column (2, 2), number 10, under one quarter
+        // turn, and (1, 1), number 5, under three.
+        int lowerTop = 3 * 16 + 10;
+        int upperBottom = 5;
 
         lower.getItems().insertItem(lowerTop, new ItemStack(Items.STICK));
         ItemStack offered = new ItemStack(Items.PAPER);
@@ -169,7 +224,7 @@ public final class SinglesColumnChecks {
         BlockPos pos = singles.getBlockPos();
         Item legacy = firstBarItem();
         check(
-                !SinglesStackBE.isValidSinglesItem(new ItemStack(legacy)),
+                !BlockType.SINGLES_STACK.admits(new ItemStack(legacy)),
                 "Test needs an item a Singles Stack refuses");
         int bottom = SinglesCubeIdx.indexFromColumn(0, 0);
         int second = SinglesCubeIdx.indexFromColumn(0, 1);
@@ -204,7 +259,7 @@ public final class SinglesColumnChecks {
         BlockPos upperPos = upper.getBlockPos();
         Item legacy = firstBarItem();
         check(
-                !SinglesStackBE.isValidSinglesItem(new ItemStack(legacy)),
+                !BlockType.SINGLES_STACK.admits(new ItemStack(legacy)),
                 "Test needs an item a Singles Stack refuses");
         int bottom = SinglesCubeIdx.indexFromColumn(0, 0);
         lower.getItems().insertItem(bottom, new ItemStack(Items.APPLE));
@@ -266,13 +321,12 @@ public final class SinglesColumnChecks {
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
         SinglesStackBE lower = placeSingles(helper, ORIGIN);
         SinglesStackBE upper = placeSingles(helper, ORIGIN.above());
-        lower.setRotation(1);
-        upper.setRotation(2);
-        int visualColumn = 9;
-        int lowerColumn = SinglesCubeIdx.storageColumnFromVisual(visualColumn, lower.getRotation());
-        int upperColumn = SinglesCubeIdx.storageColumnFromVisual(visualColumn, upper.getRotation());
-        int lowerTop = SinglesCubeIdx.indexFromColumn(lowerColumn, 3);
-        int upperBottom = SinglesCubeIdx.indexFromColumn(upperColumn, 0);
+        setLayoutRotation(lower, 1);
+        setLayoutRotation(upper, 2);
+        // Visual column 9 is (vx 1, vz 2): storage column (1, 1), number 5, under one quarter
+        // turn, and (2, 1), number 6, under two.
+        int lowerTop = 3 * 16 + 5;
+        int upperBottom = 6;
         lower.getItems().insertItem(lowerTop, new ItemStack(Items.STICK));
         upper.getItems().insertItem(upperBottom, new ItemStack(Items.PAPER));
         upper.setCubeRotation(upperBottom, 3);
@@ -287,6 +341,45 @@ public final class SinglesColumnChecks {
         check(
                 helper.getLevel().getBlockEntity(upper.getBlockPos()) == null,
                 "Emptied top block remained");
+        helper.succeed();
+    }
+
+    /**
+     * A modified click aimed down through an empty column of an upper Singles block, onto the full
+     * block below it, deposits into the upper block's bottom cell of that column. To reproduce
+     * in-game: stack two Singles blocks, fill the lower one, and put one item in a corner column of
+     * the upper one. Holding an item and the Stack Modifier, look straight down through another
+     * empty column of the upper block and right-click: the item lands in the upper block's bottom
+     * cell of that column.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's test player, holding the given stack in its main hand
+     */
+    public static void depositDownThroughAnUpperBlockFillsItsBottomCell(
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
+        SinglesStackBE lower = placeSingles(helper, ORIGIN);
+        SinglesStackBE upper = placeSingles(helper, ORIGIN.above());
+        GameTestScaffold.fill(lower, Items.STONE);
+        // The south-east corner column, cell 15; the click goes down the north-west column, 0.
+        seedSlot(upper.getItems(), 15, new ItemStack(Items.APPLE));
+        ServerPlayer player = playerFactory.apply(new ItemStack(Items.STICK, 2));
+        ServerGestureState.set(player, StackMode.SINGLES_STACK, true);
+        try {
+            InteractionChecks.use(
+                    player, InteractionChecks.aimDown(player, lower.getBlockPos(), 0.125, 0.125));
+            checkEquals(
+                    Items.STICK,
+                    upper.getItems().getStackInSlot(0).getItem(),
+                    "Upper bottom cell after a deposit through it");
+            checkEquals(1, player.getMainHandItem().getCount(), "Deposit did not spend one item");
+            checkEquals(
+                    0,
+                    GameTestScaffold.count(lower.getItems(), Items.STICK),
+                    "Lower block took the deposit");
+        } finally {
+            ServerGestureState.clear(player.getUUID());
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        }
         helper.succeed();
     }
 
@@ -403,45 +496,53 @@ public final class SinglesColumnChecks {
 
     /**
      * The comparator range reserves 0 for an empty column, as a vanilla container's does, and a
-     * cell holds one item, so full means every cell of every block occupied.
+     * Singles cell or Bar position holds one item, so full means every place in every block
+     * occupied.
      *
      * <p>To reproduce in-game: compare an empty Singles column, the same column with one item, and
-     * a full column. Their comparator outputs are 0, at least 1, and 15 respectively.
+     * a full column, then the same with a Bar column and ingots. Their comparator outputs are 0, at
+     * least 1, and 15 respectively.
      *
      * @param helper the GameTest helper running this check
      */
     public static void comparatorReservesZeroForAnEmptyColumn(GameTestHelper helper) {
-        SinglesStackBE singles = placeSingles(helper, ORIGIN);
+        for (OneItemType type : OneItemType.values()) {
+            BlockPos base = ORIGIN.east(type.offset);
+            StackBlockEntity stack = type.place(helper, base);
 
-        checkEquals(0, signalAt(helper, ORIGIN), "Empty column signal");
+            checkEquals(0, signalAt(helper, base), type + " empty column signal");
 
-        singles.getItems().insertItem(0, new ItemStack(Items.STONE, 1));
-        checkEquals(1, signalAt(helper, ORIGIN), "Signal for a single item in a whole column");
+            stack.getItems().insertItem(0, type.item());
+            checkEquals(type.oneItem, signalAt(helper, base), type + " single-item signal");
 
-        for (int slot = 0; slot < SinglesStackBE.SLOTS; slot++) {
-            singles.getItems().insertItem(slot, new ItemStack(Items.STONE, 1));
+            for (int slot = 0; slot < type.slots; slot++) {
+                stack.getItems().insertItem(slot, type.item());
+            }
+            checkEquals(type.full, signalAt(helper, base), type + " full column signal");
         }
-        checkEquals(15, signalAt(helper, ORIGIN), "Full column signal");
         helper.succeed();
     }
 
     /**
-     * Every block in a Singles column reports the same whole-column fill. To reproduce in-game:
-     * make a two-block column with one block's cells full and the other empty, then place
-     * comparators against both blocks. Both report the half-full value.
+     * Every block in a Singles or Bar column reports the same whole-column fill. To reproduce
+     * in-game: make a two-block column of each type with one block full and the other empty, then
+     * place comparators against both blocks. Both report the half-full value.
      *
      * @param helper the GameTest helper running this check
      */
     public static void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
-        SinglesStackBE lower = placeSingles(helper, ORIGIN);
-        placeSingles(helper, ORIGIN.above());
-        for (int slot = 0; slot < SinglesStackBE.SLOTS; slot++) {
-            lower.getItems().insertItem(slot, new ItemStack(Items.STONE, 1));
-        }
+        for (OneItemType type : OneItemType.values()) {
+            BlockPos base = ORIGIN.east(type.offset);
+            StackBlockEntity lower = type.place(helper, base);
+            type.place(helper, base.above());
+            for (int slot = 0; slot < type.slots; slot++) {
+                lower.getItems().insertItem(slot, type.item());
+            }
 
-        // Half the column's cells are occupied, and both blocks report that rather than their own.
-        checkEquals(8, signalAt(helper, ORIGIN), "Lower block signal");
-        checkEquals(8, signalAt(helper, ORIGIN.above()), "Upper block signal");
+            // Half the column is occupied, and both blocks report that rather than their own.
+            checkEquals(type.half, signalAt(helper, base), type + " lower block signal");
+            checkEquals(type.half, signalAt(helper, base.above()), type + " upper block signal");
+        }
         helper.succeed();
     }
 
@@ -450,22 +551,87 @@ public final class SinglesColumnChecks {
      * the same contents as a larger share of a smaller column.
      *
      * <p>To reproduce in-game: fill the lower half of a two-block Singles column, read its
-     * comparator, then remove the empty upper block. The lower block's output rises from half full
-     * to full.
+     * comparator, then remove the empty upper block, and repeat with a Bar column. The lower
+     * block's output rises from half full to full.
      *
      * @param helper the GameTest helper running this check
      */
     public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
-        SinglesStackBE lower = placeSingles(helper, ORIGIN);
-        placeSingles(helper, ORIGIN.above());
-        for (int slot = 0; slot < SinglesStackBE.SLOTS; slot++) {
-            lower.getItems().insertItem(slot, new ItemStack(Items.STONE, 1));
+        for (OneItemType type : OneItemType.values()) {
+            BlockPos base = ORIGIN.east(type.offset);
+            StackBlockEntity lower = type.place(helper, base);
+            type.place(helper, base.above());
+            for (int slot = 0; slot < type.slots; slot++) {
+                lower.getItems().insertItem(slot, type.item());
+            }
+            checkEquals(type.half, signalAt(helper, base), type + " signal before the loss");
+
+            helper.setBlock(base.above(), Blocks.AIR);
+
+            checkEquals(type.full, signalAt(helper, base), type + " signal after the loss");
         }
-        checkEquals(8, signalAt(helper, ORIGIN), "Signal before the block was lost");
-
-        helper.setBlock(ORIGIN.above(), Blocks.AIR);
-
-        checkEquals(15, signalAt(helper, ORIGIN), "Signal after the block was lost");
         helper.succeed();
+    }
+
+    /**
+     * Joining two columns refreshes the comparators beside every block of the joined column, even
+     * when the joined fill reads the same as the lower column did alone.
+     *
+     * <p>To reproduce in-game: put one item in a Singles block, leave a gap above it, place an
+     * empty Singles block above the gap with a comparator against it, then fill the gap with
+     * another Singles block. The comparator turns on, reading the joined column's fill.
+     *
+     * @param helper the GameTest helper running this check
+     */
+    public static void comparatorFollowsJoinedColumns(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos topRelative = ORIGIN.above(2);
+        BlockPos comparatorPos = helper.absolutePos(topRelative).east();
+        SinglesStackBE lower = placeSingles(helper, ORIGIN);
+        placeSingles(helper, topRelative);
+        check(
+                level.setBlock(
+                        comparatorPos.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL),
+                "Could not place comparator support");
+        check(
+                level.setBlock(
+                        comparatorPos,
+                        Blocks.COMPARATOR
+                                .defaultBlockState()
+                                .setValue(HorizontalDirectionalBlock.FACING, Direction.WEST),
+                        Block.UPDATE_ALL),
+                "Could not place comparator");
+        lower.getItems().insertItem(0, new ItemStack(Items.STONE, 1));
+
+        helper.runAfterDelay(
+                3,
+                () -> {
+                    checkEquals(1, signalAt(helper, ORIGIN), "Lower column signal");
+                    checkEquals(0, comparatorOutput(level, comparatorPos), "Upper comparator");
+
+                    placeSingles(helper, ORIGIN.above());
+
+                    helper.runAfterDelay(
+                            4,
+                            () -> {
+                                // One item still reads 1 across three blocks, the same value the
+                                // lower column published alone.
+                                checkEquals(1, signalAt(helper, topRelative), "Joined signal");
+                                checkEquals(
+                                        1,
+                                        comparatorOutput(level, comparatorPos),
+                                        "Upper comparator after joining");
+                                helper.succeed();
+                            });
+                });
+    }
+
+    private static int comparatorOutput(Level level, BlockPos comparatorPos) {
+        ComparatorBlockEntity comparator =
+                (ComparatorBlockEntity)
+                        Objects.requireNonNull(
+                                level.getBlockEntity(comparatorPos),
+                                "Comparator block entity was missing");
+        return comparator.getOutputSignal();
     }
 }

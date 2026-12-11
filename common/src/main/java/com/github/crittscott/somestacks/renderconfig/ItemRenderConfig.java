@@ -48,13 +48,13 @@ public record ItemRenderConfig(
             RecordCodecBuilder.create(instance ->
                     instance.group(
                                     MODE_CODEC
-                                            .optionalFieldOf("mode")
+                                            .optionalFieldOf(OverrideJsonCodec.FIELD_MODE)
                                             .forGetter(config -> Optional.ofNullable(config.mode)),
                                     SCALE_CODEC
-                                            .optionalFieldOf("scale")
+                                            .optionalFieldOf(OverrideJsonCodec.FIELD_SCALE)
                                             .forGetter(config -> Optional.ofNullable(config.scale)),
                                     RenderOffset.CODEC
-                                            .optionalFieldOf("offset")
+                                            .optionalFieldOf(OverrideJsonCodec.FIELD_OFFSET)
                                             .forGetter(
                                                     config -> Optional.ofNullable(config.offset)))
                             .apply(

@@ -2,6 +2,7 @@ package com.github.crittscott.somestacks.gametest;
 
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
@@ -23,8 +24,8 @@ import java.util.function.Function;
 /**
  * Fabric-native scaffolding for the GameTests: the namespaced template name, Transfer API storage
  * access and the shared scenarios' automation view of it, the small transaction helpers used by
- * adapter-specific tests, and the real disconnect event. Everything loader-neutral lives in {@link
- * GameTestScaffold}.
+ * adapter-specific tests, and the real join and disconnect events. Everything loader-neutral lives
+ * in {@link GameTestScaffold}.
  */
 public final class FabricGameTestSupport {
     /** The namespaced name of the empty structure template every Fabric GameTest runs in. */
@@ -35,8 +36,8 @@ public final class FabricGameTestSupport {
     /**
      * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s registered Transfer API
      * storage, as a hopper or pipe reaches it; each call runs in its own outer transaction. A
-     * slot-addressed call mirrors Forge's {@code IItemHandler}; a stacked insertion is offered to
-     * the whole storage.
+     * slot-addressed call goes to that slot's view; a stacked insertion is offered to the whole
+     * storage.
      *
      * @param blockEntity the placed stack block entity whose storage the view wraps
      * @return the automation view; it looks the storage up once, failing the test if none exists
@@ -184,6 +185,21 @@ public final class FabricGameTestSupport {
             }
         }
         return total;
+    }
+
+    /**
+     * Invokes Fabric's play-join event for {@code player}'s connection, as the server does once a
+     * joining player is ready to play, so the mod's own join listener runs.
+     *
+     * @param player the player who joins
+     */
+    public static void join(ServerPlayer player) {
+        ServerPlayConnectionEvents.JOIN
+                .invoker()
+                .onPlayReady(
+                        player.connection,
+                        ServerPlayNetworking.getSender(player),
+                        player.level().getServer());
     }
 
     /**
