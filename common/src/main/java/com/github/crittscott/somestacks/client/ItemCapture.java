@@ -109,7 +109,7 @@ public final class ItemCapture {
         return capture;
     }
 
-    /** /** {@return the captured quads with their tints in submission order, unmodifiable} */
+    /** {@return the captured quads with their tints in submission order, unmodifiable} */
     public List<TintedQuad> quads() {
         return List.copyOf(quads);
     }
