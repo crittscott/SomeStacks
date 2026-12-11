@@ -1,19 +1,11 @@
 package com.github.crittscott.somestacks.gametest;
 
+import com.github.crittscott.somestacks.server.SyntheticPlayer;
 import com.mojang.authlib.GameProfile;
 
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.Connection;
-import net.minecraft.network.PacketListener;
-import net.minecraft.network.PacketSendListener;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -28,15 +20,13 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.Function;
 
-import javax.annotation.Nullable;
-
 /**
  * Forge-native scaffolding for the GameTests: the unprefixed template name, {@code IItemHandler}
  * capability access and the shared scenarios' automation view of it, a synthetic {@link
- * ServerPlayer}, and the real logout event. Everything loader-neutral lives in {@link
+ * ServerPlayer}, and the real login and logout events. Everything loader-neutral lives in {@link
  * GameTestScaffold}.
  */
-public final class GameTestSupport {
+public final class ForgeGameTestSupport {
     /**
      * Fully qualified so Forge does not dot-prefix it with the {@code @GameTestHolder} namespace;
      * it resolves straight to {@code data/somestacks/structure/somestacks_empty.nbt}.
@@ -50,7 +40,7 @@ public final class GameTestSupport {
 
     private static final Map<ServerLevel, ServerPlayer> FAKE_PLAYERS = new WeakHashMap<>();
 
-    private GameTestSupport() {}
+    private ForgeGameTestSupport() {}
 
     /**
      * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s item-handler
@@ -109,35 +99,18 @@ public final class GameTestSupport {
      * @return the level's synthetic player, created on first request
      */
     public static ServerPlayer fakePlayer(ServerLevel level) {
-        return FAKE_PLAYERS.computeIfAbsent(level, TestPlayer::new);
+        return FAKE_PLAYERS.computeIfAbsent(
+                level, key -> new SyntheticPlayer(key, FAKE_PLAYER_PROFILE));
     }
 
-    private static final class TestPlayer extends ServerPlayer {
-        private TestPlayer(ServerLevel level) {
-            super(level.getServer(), level, FAKE_PLAYER_PROFILE, ClientInformation.createDefault());
-            connection =
-                    new ServerGamePacketListenerImpl(
-                            level.getServer(),
-                            new Connection(PacketFlow.SERVERBOUND) {
-                                @Override
-                                public void setListenerForServerboundHandshake(
-                                        PacketListener listener) {}
-                            },
-                            this,
-                            CommonListenerCookie.createInitial(FAKE_PLAYER_PROFILE, false)) {
-                        @Override
-                        public void send(Packet<?> packet) {}
-
-                        @Override
-                        public void send(Packet<?> packet, @Nullable PacketSendListener listener) {}
-                    };
-        }
-
-        @Override
-        public void sendSystemMessage(Component message) {}
-
-        @Override
-        public void displayClientMessage(Component message, boolean actionBar) {}
+    /**
+     * Posts Forge's player-login event for {@code player} on the game bus, as the server does once
+     * a joining player is on the player list, so the mod's own login listener runs.
+     *
+     * @param player the player who joins
+     */
+    public static void join(ServerPlayer player) {
+        MinecraftForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(player));
     }
 
     /**

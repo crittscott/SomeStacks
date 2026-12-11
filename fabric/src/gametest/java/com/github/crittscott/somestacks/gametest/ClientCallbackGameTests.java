@@ -8,6 +8,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.InteractionHand;
@@ -55,9 +56,31 @@ public final class ClientCallbackGameTests implements ClientModInitializer {
                             return ClientCallbackChecks.Result.consumedOnly(succeeded);
                         }, (be, tag, initial) -> be.loadWithComponents(tag,
                                 Objects.requireNonNull(be.getLevel(), "Client stack has no level").registryAccess()),
-                                ClientCallbackGameTests::earlierClaimStillSyncs))));
+                                ClientCallbackGameTests::earlierClaimStillSyncs,
+                                new ClientCallbackChecks.AirClicks(FabricClientSetup.STACK_MODE_KEY, null,
+                                        ClientCallbackGameTests::useItem)))));
     }
     // spotless:on
+
+    /**
+     * Fires Fabric's item-use callback through its invoker, which stops at the first listener that
+     * does not pass. Fabric's empty-hand air click has no callback: the mod reaches it through a
+     * mixin on vanilla's private {@code startUseItem}, which stays a manual check.
+     */
+    private static boolean useItem(InteractionHand hand) {
+        Minecraft client = Minecraft.getInstance();
+        InteractionResult result =
+                UseItemCallback.EVENT
+                        .invoker()
+                        .interact(
+                                Objects.requireNonNull(client.player, "No local player"),
+                                Objects.requireNonNull(client.level, "No client level"),
+                                hand);
+        // InteractionResult.PASS is a shared constant; any other result means a listener took it.
+        @SuppressWarnings("ReferenceEquality")
+        boolean taken = result != InteractionResult.PASS;
+        return taken;
+    }
 
     /**
      * Fires Fabric's block-use callback for a main-hand click while the default-phase claim

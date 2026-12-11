@@ -55,7 +55,15 @@ public final class ClientCallbackGameTests {
                     var registries = Objects.requireNonNull(be.getLevel(), "Client stack has no level").registryAccess();
                     if (initial) be.handleUpdateTag(tag, registries);
                     else be.onDataPacket(null, ClientboundBlockEntityDataPacket.create(be, (entity, access) -> tag), registries);
-                }, ClientCallbackGameTests::earlierCancellationSurvives)));
+                }, ClientCallbackGameTests::earlierCancellationSurvives,
+                        new ClientCallbackChecks.AirClicks(ForgeClientSetup.STACK_MODE_KEY,
+                                hand -> ForgeClientEvents.onRightClickEmpty(
+                                        new PlayerInteractEvent.RightClickEmpty(Minecraft.getInstance().player, hand)),
+                                hand -> {
+                                    var use = new PlayerInteractEvent.RightClickItem(Minecraft.getInstance().player, hand);
+                                    ForgeClientEvents.onRightClickItem(use);
+                                    return use.isCanceled();
+                                }))));
     }
     // spotless:on
 

@@ -2,12 +2,13 @@ package com.github.crittscott.somestacks.util;
 
 import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.ServerConfig;
+import com.github.crittscott.somestacks.block.BarColumn;
 import com.github.crittscott.somestacks.block.BarStackBE;
-import com.github.crittscott.somestacks.block.SinglesStackBE;
+import com.github.crittscott.somestacks.block.SinglesColumn;
 import com.github.crittscott.somestacks.block.StackBlock;
-import com.github.crittscott.somestacks.block.StorageStackBE;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -20,16 +21,23 @@ import javax.annotation.Nullable;
 
 /**
  * The three stack types, as a value that can be looked up in the registry or the server config, and
- * what differs between them before a block of the type exists: admission, enablement, the sounds of
- * deposits, extractions, and block rotations, and the shape of a new block's first deposit.
+ * what differs between them before a block of the type exists: admission, enablement, whether the
+ * block rotates, the sounds of deposits, extractions, and block rotations, and the shape of a new
+ * block's first deposit.
  */
 public enum BlockType {
     /** The Storage Stack, which holds item stacks as bulk storage. */
-    STORAGE_STACK,
+    STORAGE_STACK(true),
     /** The Singles Stack, which holds one item per cell in a cubic grid. */
-    SINGLES_STACK,
+    SINGLES_STACK(true),
     /** The Bar Stack, which holds bars in alternating layers. */
-    BAR_STACK;
+    BAR_STACK(false);
+
+    private final boolean rotates;
+
+    BlockType(boolean rotates) {
+        this.rotates = rotates;
+    }
 
     /**
      * The type whose block this is, or null when it names none of the three.
@@ -43,17 +51,25 @@ public enum BlockType {
     }
 
     /**
-     * Whether this type accepts {@code stack} as a new deposit, the rule its block entities apply
-     * as {@code admits}.
+     * Whether this type accepts {@code stack} as a new player or automation deposit, the rule its
+     * block entities apply as {@code admits}. No type takes an empty stack or an item from a
+     * namespace the server disables; Bar takes only the reloadable {@code somestacks:ingots} item
+     * tag and Singles everything else, so widening the tag narrows what Singles accepts. The
+     * per-item deny list applies to player deposits only and is not part of this rule.
      *
      * @param stack the item stack offered for deposit
      * @return true when this type accepts the stack
      */
     public boolean admits(ItemStack stack) {
+        if (stack.isEmpty()
+                || ServerConfig.isModDisabled(
+                        BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace())) {
+            return false;
+        }
         return switch (this) {
-            case STORAGE_STACK -> StorageStackBE.isValidStorageItem(stack);
-            case SINGLES_STACK -> SinglesStackBE.isValidSinglesItem(stack);
-            case BAR_STACK -> BarStackBE.isValidBarItem(stack);
+            case STORAGE_STACK -> true;
+            case SINGLES_STACK -> !stack.is(BarStackBE.INGOTS);
+            case BAR_STACK -> stack.is(BarStackBE.INGOTS);
         };
     }
 
@@ -87,8 +103,9 @@ public enum BlockType {
      * The collision shape a new block of this type in {@code state} at {@code pos} would have once
      * it holds the first deposit along {@code ray}, or null when that deposit would find no
      * supported cell. Changes nothing. A new block starts empty and takes its real shape only with
-     * its first deposit, so placement tests obstruction against this shape. New blocks are
-     * unrotated, so Singles cells are traced in their storage frame.
+     * its first deposit, so placement tests obstruction against this shape. Singles and Bar answer
+     * through their run's rule for a new block ({@link SinglesColumn#firstDepositShape}, {@link
+     * BarColumn#firstDepositShape}).
      *
      * @param level the level the block would be placed in
      * @param pos the position of the new block
@@ -100,32 +117,14 @@ public enum BlockType {
     public VoxelShape firstDepositShape(Level level, BlockPos pos, BlockState state, ViewRay ray) {
         return switch (this) {
             case STORAGE_STACK -> state.getCollisionShape(level, pos, CollisionContext.empty());
-            case SINGLES_STACK -> {
-                int index =
-                        ray.lastEmptyBeforeOccupied(
-                                SinglesStackBE.SLOTS,
-                                null,
-                                slot -> SinglesCubeIdx.GRID.worldBox(slot, 0, pos));
-                yield index >= 0
-                                && SinglesCubeIdx.freshBlockSupports(
-                                        index, SinglesStackBE.supportSeamBeneath(level, pos))
-                        ? SinglesCubeIdx.shapeFor(index, 0)
-                        : null;
-            }
-            case BAR_STACK -> {
-                int index =
-                        ray.lastEmptyBeforeOccupied(
-                                BarStackBE.SLOTS,
-                                null,
-                                slot ->
-                                        BarCubeIdx.localBox(slot)
-                                                .move(pos.getX(), pos.getY(), pos.getZ()));
-                yield index >= 0
-                                && BarCubeIdx.freshBlockSupports(
-                                        index, BarStackBE.supportSeamBeneath(level, pos))
-                        ? BarCubeIdx.shapeFor(index)
-                        : null;
-            }
+            case SINGLES_STACK ->
+                    SinglesColumn.firstDepositShape(
+                            level,
+                            pos,
+                            QuarterTurns.fromDirection(
+                                    state.getValue(StackBlock.HORIZONTAL_FACING)),
+                            ray);
+            case BAR_STACK -> BarColumn.firstDepositShape(level, pos, ray);
         };
     }
 
@@ -150,11 +149,36 @@ public enum BlockType {
      */
     public boolean isEnabled() {
         ServerConfig.Settings policy = ServerConfig.settings();
+        return enabledAmong(
+                policy.enableStorageStackBlock(),
+                policy.enableSinglesStackBlock(),
+                policy.enableBarStackBlock());
+    }
+
+    /**
+     * Picks this type's flag from one per-type set of enablement flags, so the server's policy and
+     * the client's copy of it map types to flags the same way.
+     *
+     * @param storage whether the Storage Stack is enabled
+     * @param singles whether the Singles Stack is enabled
+     * @param bar whether the Bar Stack is enabled
+     * @return the flag of this type
+     */
+    public boolean enabledAmong(boolean storage, boolean singles, boolean bar) {
         return switch (this) {
-            case STORAGE_STACK -> policy.enableStorageStackBlock();
-            case SINGLES_STACK -> policy.enableSinglesStackBlock();
-            case BAR_STACK -> policy.enableBarStackBlock();
+            case STORAGE_STACK -> storage;
+            case SINGLES_STACK -> singles;
+            case BAR_STACK -> bar;
         };
+    }
+
+    /**
+     * Whether blocks of this type have a layout facing that a player can rotate.
+     *
+     * @return true for Storage and Singles, false for Bar
+     */
+    public boolean rotates() {
+        return rotates;
     }
 
     /**

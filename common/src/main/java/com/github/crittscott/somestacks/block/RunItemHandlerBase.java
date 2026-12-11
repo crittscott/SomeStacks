@@ -55,7 +55,7 @@ public abstract class RunItemHandlerBase {
         if (stack.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        StackRunItemAccess run = blockEntity.itemRun();
+        StackRun<?> run = blockEntity.itemRun();
         if (run == null) {
             return stack;
         }
@@ -90,7 +90,7 @@ public abstract class RunItemHandlerBase {
      */
     @Nonnull
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
-        StackRunItemAccess run = blockEntity.itemRun();
+        StackRun<?> run = blockEntity.itemRun();
         if (run == null) {
             return ItemStack.EMPTY;
         }

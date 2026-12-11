@@ -64,9 +64,6 @@ public final class ModelMeasurement {
                 CubeRenderHelper.applyGuiCounterRotation(pose);
             }
             ItemCapture capture = ItemCapture.capture(stack, context, null, pose);
-            if (capture.isEmpty()) {
-                return new Result(true, false, null, "item resolves to no model");
-            }
             AABB bounds = capture.bounds();
             if (bounds == null) {
                 return new Result(capture.gui3d(), false, null, "item draws nothing");
@@ -75,7 +72,7 @@ public final class ModelMeasurement {
             // stays on the 3-D path.
             boolean flat = !capture.hasVertexGeometry() && !capture.quads().isEmpty();
             return new Result(capture.gui3d(), flat, bounds, null);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             // The caller caches the result per item until the next resource reload, so this is
             // logged once per item and context in each reload cycle.
             SomeStacksCommon.LOGGER.warn(

@@ -45,7 +45,7 @@ public final class StackDataMigration {
     /** Data version of Minecraft 1.21.1, assumed for tags saved without one. */
     private static final int UNVERSIONED_DATA_VERSION = 3955;
 
-    static final String LEGACY_TAG_ROTATION = "Rotation";
+    private static final String LEGACY_TAG_ROTATION = "Rotation";
 
     private static final String ITEM_COUNT_FIELD = "count";
 
@@ -60,9 +60,9 @@ public final class StackDataMigration {
         ListTag retries = inventory.getList(StackItemStorage.TAG_SET_ASIDE, Tag.TAG_COMPOUND);
         boolean overCap = false;
         for (ListTag list : List.of(original, retries)) {
-            for (Tag entry : list) {
-                if (entry instanceof CompoundTag item
-                        && item.getInt(ITEM_COUNT_FIELD) > StackItemStorage.STORAGE_SLOT_LIMIT) {
+            for (int i = 0; i < list.size(); i++) {
+                if (list.getCompound(i).getInt(ITEM_COUNT_FIELD)
+                        > StackItemStorage.STORAGE_SLOT_LIMIT) {
                     overCap = true;
                     break;
                 }
@@ -70,9 +70,9 @@ public final class StackDataMigration {
         }
         if (!overCap) return false;
         boolean[] occupied = new boolean[StorageStackBE.SLOTS];
-        for (Tag entry : original) {
-            if (entry instanceof CompoundTag item
-                    && item.contains(StackItemStorage.TAG_SLOT, Tag.TAG_INT)) {
+        for (int i = 0; i < original.size(); i++) {
+            CompoundTag item = original.getCompound(i);
+            if (item.contains(StackItemStorage.TAG_SLOT, Tag.TAG_INT)) {
                 int slot = item.getInt(StackItemStorage.TAG_SLOT);
                 if (slot >= 0 && slot < occupied.length) occupied[slot] = true;
             }
@@ -83,13 +83,14 @@ public final class StackDataMigration {
         List<Tag> extraItems = new ArrayList<>();
         boolean changed = false;
         for (int source = 0; source < 2; source++) {
-            for (Tag entry : source == 0 ? original : retries) {
-                ListTag destination = source == 0 ? items : retained;
-                if (!(entry instanceof CompoundTag item)
-                        || !item.contains(StackItemStorage.TAG_SLOT, Tag.TAG_INT)
+            ListTag list = source == 0 ? original : retries;
+            ListTag destination = source == 0 ? items : retained;
+            for (int i = 0; i < list.size(); i++) {
+                CompoundTag item = list.getCompound(i);
+                if (!item.contains(StackItemStorage.TAG_SLOT, Tag.TAG_INT)
                         || item.getInt(StackItemStorage.TAG_SLOT) < 0
                         || item.getInt(StackItemStorage.TAG_SLOT) >= occupied.length) {
-                    destination.add(entry.copy());
+                    destination.add(item.copy());
                     continue;
                 }
                 int slot = item.getInt(StackItemStorage.TAG_SLOT);
@@ -98,7 +99,7 @@ public final class StackDataMigration {
                         || parsed.get().isEmpty()
                         || parsed.get().getCount()
                                 <= StackItemStorage.storageSlotLimit(parsed.get())) {
-                    destination.add(entry.copy());
+                    destination.add(item.copy());
                     continue;
                 }
                 ItemStack stack = parsed.get();
@@ -108,20 +109,13 @@ public final class StackDataMigration {
                 boolean first = true;
                 while (remaining > 0) {
                     int count = Math.min(remaining, limit);
-                    Tag encoded;
-                    try {
-                        encoded =
-                                ItemStack.CODEC
-                                        .encodeStart(ops, stack.copyWithCount(count))
-                                        .getOrThrow();
-                    } catch (RuntimeException failure) {
-                        throw new IllegalStateException(
-                                "Cannot normalize saved Storage slot " + slot, failure);
-                    }
-                    if (!(encoded instanceof CompoundTag piece)) {
-                        throw new IllegalStateException(
-                                "Storage item codec did not produce a compound for slot " + slot);
-                    }
+                    // The same codec just parsed this stack, and count stays within its storage
+                    // limit, so the encode cannot fail; the record codec's NBT form is a compound.
+                    CompoundTag piece =
+                            (CompoundTag)
+                                    ItemStack.CODEC
+                                            .encodeStart(ops, stack.copyWithCount(count))
+                                            .getOrThrow();
                     if (first) {
                         piece.putInt(StackItemStorage.TAG_SLOT, slot);
                         destination.add(piece);
@@ -160,8 +154,16 @@ public final class StackDataMigration {
      * @param failedRetries how many previously set-aside entries still could not be read
      * @param setAsideIds the distinct item ids of every entry set aside after this load, in saved
      *     order, with {@code "(no id)"} for an entry that names none
+     * @param upgradeFailures how many saved items the data fixer could not upgrade, which keep
+     *     their saved data
+     * @param upgradeFailure the first of those failures, or {@code null} when there was none
      */
-    public record LoadResult(int newlySetAside, int failedRetries, List<String> setAsideIds) {}
+    public record LoadResult(
+            int newlySetAside,
+            int failedRetries,
+            List<String> setAsideIds,
+            int upgradeFailures,
+            @Nullable RuntimeException upgradeFailure) {}
 
     /** How the set-aside warning names an entry without a readable item id. */
     static final String NO_ITEM_ID = "(no id)";
@@ -191,6 +193,15 @@ public final class StackDataMigration {
             if (!retained.isEmpty()) tag.put(StackItemStorage.TAG_SET_ASIDE, retained.copy());
         }
 
+        /**
+         * Whether no entry is retained.
+         *
+         * @return true when nothing is set aside
+         */
+        public boolean isEmpty() {
+            return retained.isEmpty();
+        }
+
         /** Discards every retained entry. */
         public void clear() {
             retained.clear();
@@ -215,21 +226,22 @@ public final class StackDataMigration {
             int newlySetAside = retained.size();
             read(ops, tag.getList(StackItemStorage.TAG_SET_ASIDE, Tag.TAG_COMPOUND), slots);
             Set<String> ids = new LinkedHashSet<>();
-            for (Tag entry : retained) {
+            for (int i = 0; i < retained.size(); i++) {
+                CompoundTag itemTag = retained.getCompound(i);
                 ids.add(
-                        entry instanceof CompoundTag itemTag
-                                        && itemTag.contains("id", Tag.TAG_STRING)
+                        itemTag.contains("id", Tag.TAG_STRING)
                                 ? itemTag.getString("id")
                                 : NO_ITEM_ID);
             }
-            return new LoadResult(newlySetAside, retained.size() - newlySetAside, List.copyOf(ids));
+            return new LoadResult(
+                    newlySetAside, retained.size() - newlySetAside, List.copyOf(ids), 0, null);
         }
 
         private <T> void read(DynamicOps<T> ops, ListTag entries, ItemStack[] slots) {
-            for (Tag entry : entries) {
-                if (!(entry instanceof CompoundTag itemTag)
-                        || !itemTag.contains(StackItemStorage.TAG_SLOT, Tag.TAG_INT)) {
-                    retained.add(entry.copy());
+            for (int i = 0; i < entries.size(); i++) {
+                CompoundTag itemTag = entries.getCompound(i);
+                if (!itemTag.contains(StackItemStorage.TAG_SLOT, Tag.TAG_INT)) {
+                    retained.add(itemTag.copy());
                     continue;
                 }
                 int slot = itemTag.getInt(StackItemStorage.TAG_SLOT);
@@ -250,43 +262,70 @@ public final class StackDataMigration {
 
     /**
      * Upgrades disk data, normalizes Storage limits, then recovers local slots and retained
-     * entries.
+     * entries. Items the data fixer could not upgrade are counted into the result for {@link
+     * #reportSavedItems}, which knows the block's location.
      */
     static LoadOutcome load(
             CompoundTag tag,
             StackItemStorage items,
             HolderLookup.Provider registries,
             boolean storage) {
-        boolean changed = upgrade(tag, registries);
+        List<RuntimeException> upgradeFailures = new ArrayList<>();
+        boolean changed = upgrade(tag, registries, upgradeFailures);
         CompoundTag inventory = tag.getCompound(StackBlockEntity.TAG_ITEMS);
+        // Scanned on every load, not only for an old data version: an over-cap entry set aside
+        // while its item's mod was missing stays raw in a current-stamped tag until the mod
+        // returns, and must be split then rather than load with a count above the cap.
         if (storage) changed |= normalizeStorageInventory(inventory, registries);
-        return new LoadOutcome(changed, items.load(registries, inventory));
+        LoadResult recovered = items.load(registries, inventory);
+        return new LoadOutcome(
+                changed,
+                new LoadResult(
+                        recovered.newlySetAside(),
+                        recovered.failedRetries(),
+                        recovered.setAsideIds(),
+                        upgradeFailures.size(),
+                        upgradeFailures.isEmpty() ? null : upgradeFailures.getFirst()));
     }
 
     /**
-     * Warns about saved items a block's load set aside. Newly set-aside entries are always
-     * reported; failed retries alone are reported once per location until the session's report
-     * record is cleared.
+     * Warns about saved items a block's load set aside or could not upgrade. Newly set-aside
+     * entries are always reported; failed retries and upgrade failures alone are reported once per
+     * location until the session's report record is cleared. The first upgrade failure's exception
+     * is logged with the report.
      *
      * @param level the server level the block belongs to
      * @param pos the block's position
-     * @param result the counts from the block's load; nothing is logged when both are zero
+     * @param result the counts from the block's load; nothing is logged when all three are zero
      */
     public static synchronized void reportSavedItems(
             ServerLevel level, BlockPos pos, LoadResult result) {
-        if (result.newlySetAside() == 0 && result.failedRetries() == 0) return;
+        if (result.newlySetAside() == 0
+                && result.failedRetries() == 0
+                && result.upgradeFailures() == 0) {
+            return;
+        }
         SavedItemLocation location =
                 new SavedItemLocation(level.dimension().location(), pos.immutable());
         boolean firstReport = reportedSavedItems.add(location);
         if (result.newlySetAside() > 0 || firstReport) {
-            SomeStacksCommon.LOGGER.warn(
+            String message =
                     "Kept saved item stack(s) aside in {} at {}: {} newly retained, {} failed"
-                            + " retries; item ids: {}",
-                    location.dimension(),
-                    pos.toShortString(),
-                    result.newlySetAside(),
-                    result.failedRetries(),
-                    String.join(", ", result.setAsideIds()));
+                            + " retries, {} could not be upgraded and keep their saved data;"
+                            + " item ids: {}";
+            List<Object> arguments =
+                    new ArrayList<>(
+                            List.of(
+                                    location.dimension(),
+                                    pos.toShortString(),
+                                    result.newlySetAside(),
+                                    result.failedRetries(),
+                                    result.upgradeFailures(),
+                                    String.join(", ", result.setAsideIds())));
+            // A trailing exception after the placeholders' arguments is logged with its trace.
+            RuntimeException failure = result.upgradeFailure();
+            if (failure != null) arguments.add(failure);
+            SomeStacksCommon.LOGGER.warn(message, arguments.toArray());
         }
     }
 
@@ -315,18 +354,25 @@ public final class StackDataMigration {
         sessionTargetVersion = 0;
     }
 
-    /** Stamps the running game's data version on a tag being saved. */
-    static void stampVersion(CompoundTag tag) {
-        NbtUtils.addCurrentDataVersion(tag);
+    /**
+     * The running game's data version, which every save and client update carries.
+     *
+     * @return the current data version
+     */
+    static int currentDataVersion() {
+        return SharedConstants.getCurrentVersion().getDataVersion().getVersion();
     }
 
     /**
      * Upgrades {@code tag} in place to the running game's data version. Returns whether anything
      * changed, so the caller can mark its block entity dirty and persist the upgraded form.
+     *
+     * @param failures receives each item upgrade failure; the failed item keeps its saved data
      */
-    static boolean upgrade(CompoundTag tag, HolderLookup.Provider registries) {
+    static boolean upgrade(
+            CompoundTag tag, HolderLookup.Provider registries, List<RuntimeException> failures) {
         int saved = NbtUtils.getDataVersion(tag, UNVERSIONED_DATA_VERSION);
-        int current = SharedConstants.getCurrentVersion().getDataVersion().getVersion();
+        int current = currentDataVersion();
         if (saved >= current) {
             return false;
         }
@@ -335,14 +381,16 @@ public final class StackDataMigration {
                     storage.getList(StackItemStorage.TAG_ITEMS, Tag.TAG_COMPOUND),
                     registries,
                     saved,
-                    current);
+                    current,
+                    failures);
             upgradeItemList(
                     storage.getList(StackItemStorage.TAG_SET_ASIDE, Tag.TAG_COMPOUND),
                     registries,
                     saved,
-                    current);
+                    current,
+                    failures);
         }
-        stampVersion(tag);
+        NbtUtils.addCurrentDataVersion(tag);
         recordUpgrade(saved, current);
         return true;
     }
@@ -367,18 +415,33 @@ public final class StackDataMigration {
         sessionTargetVersion = to;
     }
 
+    /** Upgrades each item entry from {@code from} to {@code to} in place. */
     private static void upgradeItemList(
-            ListTag list, HolderLookup.Provider registries, int from, int to) {
+            ListTag list,
+            HolderLookup.Provider registries,
+            int from,
+            int to,
+            List<RuntimeException> failures) {
         RegistryOps<Tag> ops = RegistryOps.create(NbtOps.INSTANCE, registries);
         for (int i = 0; i < list.size(); i++) {
-            if (!(list.get(i) instanceof CompoundTag itemTag)) continue;
+            CompoundTag itemTag = list.getCompound(i);
             Tag slot = itemTag.get(StackItemStorage.TAG_SLOT);
-            Dynamic<Tag> fixed =
-                    DataFixers.getDataFixer()
-                            .update(References.ITEM_STACK, new Dynamic<>(ops, itemTag), from, to);
-            CompoundTag fixedTag = (CompoundTag) fixed.getValue();
-            if (slot != null) fixedTag.put(StackItemStorage.TAG_SLOT, slot.copy());
-            list.set(i, fixedTag);
+            try {
+                Dynamic<Tag> fixed =
+                        DataFixers.getDataFixer()
+                                .update(
+                                        References.ITEM_STACK,
+                                        new Dynamic<>(ops, itemTag.copy()),
+                                        from,
+                                        to);
+                CompoundTag fixedTag = (CompoundTag) fixed.getValue();
+                if (slot != null) fixedTag.put(StackItemStorage.TAG_SLOT, slot.copy());
+                list.set(i, fixedTag);
+            } catch (RuntimeException exception) {
+                // Keep the original input so storage can retain it in SetAside for repair; the
+                // block's location report names it.
+                failures.add(exception);
+            }
         }
     }
 }

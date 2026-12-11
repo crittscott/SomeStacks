@@ -39,11 +39,11 @@ public final class UseFirstGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void claimedStackClicksSkipTheHeldItemsUseFirstHook(GameTestHelper helper) {
         UseFirstChecks.claimedStackClicksSkipTheHeldItemsUseFirstHook(
                 helper,
-                GameTestSupport.playerFactory(helper),
+                NeoForgeGameTestSupport.playerFactory(helper),
                 Objects.requireNonNull(probe, "Use-first probe item was not registered"));
     }
 

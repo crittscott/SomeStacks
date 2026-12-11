@@ -18,6 +18,7 @@ For Fabric, Forge, and NeoForge.
 
 - Bar Stacks render bricks with their own brick-shaped bars. Blocks made from bricks remain excluded.
 - Stack placement, removal, and content changes emit vibrations for sculk sensors.
+- When a `/ss deny` or `/ss gen` list edit cannot be saved to the config file, the command and the server log say so; the change stays in effect until the server stops.
 - Saved items record their data version and migrate on load. Unreadable items remain in saved recovery data and retry on later loads; cleanup preserves blocks containing recovery data.
 - Singles and Bar selection outlines follow occupied cells, allowing clicks through empty space.
 - Stacks no longer send nearby players the contents of stored containers such as shulker boxes, or the pages of stored books; neither is drawn, and both stay saved.
@@ -27,6 +28,8 @@ For Fabric, Forge, and NeoForge.
 - On Forge and NeoForge, a tool that acts on blocks before they are used (such as a modded wrench) no longer acts first on a stack click Some Stacks handles; the stack gesture applies, as on Fabric.
 - On Fabric, the empty-hand mode cycle no longer fires while mining a block or steering a boat.
 - On Fabric, joining with a different version of Some Stacks than the server's now says the versions do not match and names the server's network protocol, instead of saying the mod is missing.
+- Bars dropped by breaking or collapsing a Bar Stack now spill like a broken chest's contents, as several smaller stacks spread across the block instead of one full stack at its center.
+- When the server policy file cannot be read, the log names the file once and then reports that the defaults are in use; policy edits by command are logged as changes rather than reloads.
 - Item rendering caches prepared profiles and presentations, refreshes them after edits or resource reloads, and displays a red "ERR" cube when a flat item model fails to render.
 - `/ss write changed` no longer replaces `config/somestacks/item_overrides.json` when the file cannot be read; it fails, and the log names the file and the problem. Entries in the file that cannot be used are kept exactly as written instead of being dropped on the next save.
 - On Fabric, `/ss reload` with a `somestacks-server.toml` that cannot be read reports failure and keeps the active policy instead of reverting to defaults; the log names the file. A world JSON policy that cannot be migrated stops the server with a message naming both files.
@@ -35,8 +38,13 @@ For Fabric, Forge, and NeoForge.
 - Bar Stack contents drop when block drops are turned off, like other containers' contents.
 - Placing a stack against grass, snow, or another replaceable block replaces it instead of placing one block further out.
 - Storage slots hold at most 64 items for players, automation, and settlement alike; saved stacks above 64 split into free slots when the world loads.
-- Rendering Bar Stacks reuses prepared presentation between frames, and server settings reach clients as one compact snapshot (network protocol 6).
+- Rendering Bar Stacks reuses prepared presentation between frames, and server settings reach clients as one compact snapshot (network protocol 7).
+- On Fabric, automation acts as Fabric API's fake player, so claim mods that exempt machines recognize it.
 - Expanded loader GameTest coverage for interactions, protection, automation, persistence, and migration.
+- On Forge and NeoForge, cycling the placement mode while holding an item no longer uses the item on the server (for example, throwing a snowball).
+- Holding the Stack Modifier and aiming down through an empty column of an upper Singles or Bar Stack at a full block below now deposits into the upper block's bottom cell instead of doing nothing.
+- Sneaking with an empty main hand in Toggle Permanent mode toggles a Storage pile even while the off hand holds something.
+- On Forge and NeoForge, a stack gesture in a claim that blocks interaction no longer lets the server use the held item instead.
 
 ### Protection integrations
 
@@ -44,6 +52,7 @@ For Fabric, Forge, and NeoForge.
 - Removing a stack honors vanilla game-mode restrictions, so Adventure-mode extraction no longer removes an emptied block it could not break.
 - Rotating a stack with a torch and toggling a pile's permanence need build permission, as vanilla's in-place block changes do, so Adventure-mode players can no longer make them; deposits and extractions remain available.
 - The startup log names the mod version, network protocol, and the protection mods queried directly.
+- Forge and NeoForge tell protection and logging mods the correct block a stack was placed against.
 
 ## 0.8.2 — Minecraft 1.21.1 port 
 

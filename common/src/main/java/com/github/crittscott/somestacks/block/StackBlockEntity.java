@@ -1,15 +1,16 @@
 package com.github.crittscott.somestacks.block;
 
 import com.github.crittscott.somestacks.SomeStacksCommon;
+import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.ItemOps;
 import com.github.crittscott.somestacks.util.QuarterTurns;
 import com.github.crittscott.somestacks.util.StackItemStorage;
 import com.github.crittscott.somestacks.util.ViewRay;
 
-import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -49,6 +50,12 @@ public abstract class StackBlockEntity extends BlockEntity {
     private boolean pendingMigrationSave;
 
     /**
+     * The inventory {@link #isValidClientUpdate} decoded from a native client update, applied by
+     * the {@link #loadClientUpdate} that immediately follows it so the update is decoded once.
+     */
+    @Nullable private ItemStack[] validatedClientItems;
+
+    /**
      * Client-only prepared presentation, discarded whenever server contents replace this entity's.
      */
     @Nullable private Object renderCache;
@@ -63,7 +70,7 @@ public abstract class StackBlockEntity extends BlockEntity {
     private double comparatorContribution;
     private final double[] slotContributions;
     private boolean comparatorDirty;
-    @Nullable private StackRunItemAccess cachedRun;
+    @Nullable private StackRun<?> cachedRun;
     private long cachedRunTick = Long.MIN_VALUE;
     @Nullable private VoxelShape cachedShape;
     private int cachedShapeRotation = -1;
@@ -75,6 +82,8 @@ public abstract class StackBlockEntity extends BlockEntity {
      */
     long automationGrowthRefusedTick = Long.MIN_VALUE;
 
+    private final BlockType stackType;
+
     /**
      * Creates fixed local storage whose mutations refresh fill, notify the subtype, and batch
      * publication.
@@ -83,9 +92,16 @@ public abstract class StackBlockEntity extends BlockEntity {
      * @param pos the block's position
      * @param state the block's state
      * @param slots the number of local slots
+     * @param stackType the stack type whose admission rule this block applies
      */
-    protected StackBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
+    protected StackBlockEntity(
+            BlockEntityType<?> type,
+            BlockPos pos,
+            BlockState state,
+            int slots,
+            BlockType stackType) {
         super(type, pos, state);
+        this.stackType = stackType;
         slotContributions = new double[slots];
         items =
                 new StackItemStorage(slots) {
@@ -102,26 +118,28 @@ public abstract class StackBlockEntity extends BlockEntity {
                     }
 
                     @Override
-                    protected int getSlotLimit(int slot) {
+                    protected int getSlotLimit() {
                         return slotLimit();
                     }
 
                     @Override
-                    protected boolean isItemValid(int slot, @Nonnull ItemStack stack) {
+                    protected boolean isItemValid(@Nonnull ItemStack stack) {
                         return admits(stack);
                     }
                 };
     }
 
     /**
-     * Admission for new player and automation inserts, including current namespace and type policy.
-     * Existing saved or internally relocated items bypass this check; it selects no slot and checks
-     * neither support nor growth authority.
+     * Admission for new player and automation inserts, including current namespace and type policy;
+     * see {@link BlockType#admits}. Existing saved or internally relocated items bypass this check;
+     * it selects no slot and checks neither support nor growth authority.
      *
      * @param stack the stack offered for insertion
      * @return whether this stack type accepts {@code stack}
      */
-    public abstract boolean admits(ItemStack stack);
+    public final boolean admits(ItemStack stack) {
+        return stackType.admits(stack);
+    }
 
     /**
      * Resolves the current server-side run without consulting the per-tick cache.
@@ -129,7 +147,7 @@ public abstract class StackBlockEntity extends BlockEntity {
      * @param serverLevel the server level this block entity belongs to
      * @return the run containing this block
      */
-    protected abstract StackRunItemAccess resolveRun(ServerLevel serverLevel);
+    protected abstract StackRun<?> resolveRun(ServerLevel serverLevel);
 
     /**
      * The block-local box of the cell at {@code slot}, at this block's current layout.
@@ -244,7 +262,7 @@ public abstract class StackBlockEntity extends BlockEntity {
      *     when this entity is not in a server level
      */
     @Nullable
-    public final StackRunItemAccess itemRun() {
+    public final StackRun<?> itemRun() {
         if (!(level instanceof ServerLevel serverLevel)) {
             return null;
         }
@@ -258,19 +276,24 @@ public abstract class StackBlockEntity extends BlockEntity {
     }
 
     /** Shares one resolved run with all current members for this server tick. */
-    final void cacheRun(StackRunItemAccess run, long tick) {
+    final void cacheRun(StackRun<?> run, long tick) {
         cachedRun = run;
         cachedRunTick = tick;
     }
 
-    /** Drops the cached run so a structural edit is visible again within the current tick. */
+    /**
+     * Drops the cached run so a structural edit is visible again within the current tick, and
+     * forgets the last published comparator signal: that value belonged to the old run, and a
+     * merged run whose signal happens to equal it must still notify every member's comparators.
+     */
     final void invalidateRunCache() {
         cachedRun = null;
+        publishedSignal = -1;
     }
 
     /** Schedules the owning run's deferred publication pass. */
     protected final void markRunDirty() {
-        StackRunItemAccess run = itemRun();
+        StackRun<?> run = itemRun();
         if (run != null) {
             run.markDirty();
         }
@@ -283,7 +306,7 @@ public abstract class StackBlockEntity extends BlockEntity {
      * @return the block's current collision and outline shape; empty when it holds no items
      */
     public final VoxelShape getCachedShape() {
-        int rotation = blockRotation();
+        int rotation = getRotation();
         if (cachedShape == null || cachedShapeRotation != rotation) {
             cachedShape = computeShape();
             cachedShapeRotation = rotation;
@@ -323,13 +346,24 @@ public abstract class StackBlockEntity extends BlockEntity {
     }
 
     /**
+     * How many of {@code stack}'s item one slot holds: the per-slot limit, capped by the item's own
+     * maximum stack size.
+     *
+     * @param stack the stack whose item sets the maximum
+     * @return the most items of that kind one slot holds
+     */
+    public final int slotCapacity(ItemStack stack) {
+        return StackItemStorage.slotCapacity(slotLimit(), stack);
+    }
+
+    /**
      * Positions an automation view advertises: the run's positions, including headroom, when a
      * server run resolves, otherwise this block's local slots.
      *
      * @return the number of advertised positions
      */
     public final int advertisedSlots() {
-        StackRunItemAccess run = itemRun();
+        StackRun<?> run = itemRun();
         return run != null ? run.advertisedSlots() : items.getSlots();
     }
 
@@ -342,7 +376,7 @@ public abstract class StackBlockEntity extends BlockEntity {
      *     position
      */
     public final ItemStack advertisedStack(int slot) {
-        StackRunItemAccess run = itemRun();
+        StackRun<?> run = itemRun();
         if (run != null) {
             return run.getSlot(slot);
         }
@@ -371,12 +405,7 @@ public abstract class StackBlockEntity extends BlockEntity {
         slotContributions[slot] =
                 stack.isEmpty()
                         ? 0.0
-                        : slotLimit() == 1
-                                ? 1.0
-                                : Math.min(
-                                        1.0,
-                                        (double) stack.getCount()
-                                                / Math.min(slotLimit(), stack.getMaxStackSize()));
+                        : Math.min(1.0, (double) stack.getCount() / slotCapacity(stack));
         comparatorDirty = true;
     }
 
@@ -407,21 +436,22 @@ public abstract class StackBlockEntity extends BlockEntity {
     }
 
     /**
-     * Adds current subtype metadata after version and inventory serialization. Used for both disk
-     * saves and update tags; remove private fields in stripServerOnlyUpdateData before
-     * transmission.
+     * Adds the subtype metadata clients draw, after version and inventory serialization. Written to
+     * both disk saves and update tags.
+     *
+     * @param tag the block-entity data being written
+     * @param registries the registry lookup used to encode it
+     */
+    protected void saveClientStackData(CompoundTag tag, HolderLookup.Provider registries) {}
+
+    /**
+     * Adds server-only subtype metadata after {@link #saveClientStackData}. Written only to disk
+     * saves; update tags never carry it.
      *
      * @param tag the block-entity data being written
      * @param registries the registry lookup used to encode it
      */
     protected void saveStackData(CompoundTag tag, HolderLookup.Provider registries) {}
-
-    /**
-     * Removes server-only state before a saved tag is sent as a client update.
-     *
-     * @param tag the update tag, edited in place
-     */
-    protected void stripServerOnlyUpdateData(CompoundTag tag) {}
 
     /**
      * Whether every live local slot is empty; retained disk entries do not count as live contents.
@@ -446,7 +476,7 @@ public abstract class StackBlockEntity extends BlockEntity {
      *
      * @return the rotation in quarter turns, in {@code [0, 4)}; 0 for a state without a facing
      */
-    protected final int blockRotation() {
+    public final int getRotation() {
         BlockState state = getBlockState();
         return state.hasProperty(StackBlock.HORIZONTAL_FACING)
                 ? QuarterTurns.fromDirection(state.getValue(StackBlock.HORIZONTAL_FACING))
@@ -659,36 +689,47 @@ public abstract class StackBlockEntity extends BlockEntity {
     }
 
     /**
-     * Validates native ingress before inherited loading can change components or inventory.
+     * Validates native ingress before inherited loading can change components or inventory. A valid
+     * update's decoded inventory is kept for the {@link #loadClientUpdate} that loading it reaches
+     * next, so the update is decoded once.
      *
      * @param tag the received client update tag
      * @param registries the registry lookup used to decode items
      * @return whether the update is well formed
      */
     public final boolean isValidClientUpdate(CompoundTag tag, HolderLookup.Provider registries) {
+        validatedClientItems = decodeClientUpdate(tag, registries);
+        return validatedClientItems != null;
+    }
+
+    /** The update's decoded inventory, or null after reporting why the update is rejected. */
+    @Nullable
+    private ItemStack[] decodeClientUpdate(CompoundTag tag, HolderLookup.Provider registries) {
         String reason = invalidClientMetadata(tag);
-        if (reason != null) return rejectClientUpdate(reason);
-        return items.isValidClientUpdate(registries, tag.getCompound(TAG_ITEMS))
-                || rejectClientUpdate("invalid inventory");
+        if (reason != null) {
+            rejectClientUpdate(reason);
+            return null;
+        }
+        ItemStack[] decoded = items.decodeClientUpdate(registries, tag.getCompound(TAG_ITEMS));
+        if (decoded == null) rejectClientUpdate("invalid inventory");
+        return decoded;
     }
 
     @Nullable
     private String invalidClientMetadata(CompoundTag tag) {
         if (!tag.contains(TAG_DATA_VERSION, Tag.TAG_INT)
-                || tag.getInt(TAG_DATA_VERSION)
-                        != SharedConstants.getCurrentVersion().getDataVersion().getVersion()) {
+                || tag.getInt(TAG_DATA_VERSION) != StackDataMigration.currentDataVersion()) {
             return "missing or mismatched data version";
         }
         if (!(tag.get(TAG_ITEMS) instanceof CompoundTag)) return "missing or malformed inventory";
         if (tag.contains(StackItemStorage.TAG_SET_ASIDE)
-                || tag.contains(StorageStackBE.TAG_PERMANENT)
-                || tag.contains(StackDataMigration.LEGACY_TAG_ROTATION)) {
+                || tag.contains(StorageStackBE.TAG_PERMANENT)) {
             return "server-only field";
         }
         return isValidClientStackData(tag) ? null : "invalid stack metadata";
     }
 
-    private boolean rejectClientUpdate(String reason) {
+    private void rejectClientUpdate(String reason) {
         if (level != null && level.isClientSide && !reportedClientUpdateRejection) {
             reportedClientUpdateRejection = true;
             SomeStacksCommon.LOGGER.warn(
@@ -698,7 +739,6 @@ public abstract class StackBlockEntity extends BlockEntity {
                     getBlockState().getBlock(),
                     reason);
         }
-        return false;
     }
 
     /** Starts a new connection's diagnostic budget without retaining block positions. */
@@ -707,18 +747,22 @@ public abstract class StackBlockEntity extends BlockEntity {
     }
 
     /**
-     * Rejects malformed wire data atomically, without migration or recovery retention.
+     * Rejects malformed wire data atomically, without migration or recovery retention. Applies the
+     * inventory {@link #isValidClientUpdate} just decoded from this update when there is one, and
+     * otherwise validates and decodes {@code tag} itself.
      *
      * @param tag the received update tag
      * @param registries the registry lookup used to decode items
      * @return whether the update was applied; {@code false} leaves this entity unchanged
      */
     public final boolean loadClientUpdate(CompoundTag tag, HolderLookup.Provider registries) {
-        String reason = invalidClientMetadata(tag);
-        if (reason != null) return rejectClientUpdate(reason);
-        if (!items.deserializeClientUpdate(registries, tag.getCompound(TAG_ITEMS))) {
-            return rejectClientUpdate("invalid inventory");
-        }
+        ItemStack[] decoded =
+                validatedClientItems != null
+                        ? validatedClientItems
+                        : decodeClientUpdate(tag, registries);
+        validatedClientItems = null;
+        if (decoded == null) return false;
+        items.applyClientUpdate(decoded);
         pendingLegacyRotation = null;
         loadStackData(tag, registries);
         refreshComparatorContribution();
@@ -750,9 +794,7 @@ public abstract class StackBlockEntity extends BlockEntity {
     @Override
     protected final void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.putInt(
-                TAG_DATA_VERSION,
-                SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+        NbtUtils.addCurrentDataVersion(tag);
         try {
             tag.put(TAG_ITEMS, items.save(registries));
         } catch (RuntimeException failure) {
@@ -762,6 +804,7 @@ public abstract class StackBlockEntity extends BlockEntity {
                     "Cannot save Some Stacks inventory in " + dimension + " at " + getBlockPos(),
                     failure);
         }
+        saveClientStackData(tag, registries);
         saveStackData(tag, registries);
     }
 
@@ -770,14 +813,16 @@ public abstract class StackBlockEntity extends BlockEntity {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
+    /**
+     * Writes only what clients draw: the data version, the client form of the inventory, which
+     * omits set-aside entries and item data no renderer draws, and the subtype's client metadata.
+     */
     @Override
     public final CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag tag = saveWithoutMetadata(registries);
-        tag.remove("Rotation");
-        // The saved inventory is replaced by the client form, which omits set-aside entries and
-        // item data no renderer draws.
+        CompoundTag tag = new CompoundTag();
+        NbtUtils.addCurrentDataVersion(tag);
         tag.put(TAG_ITEMS, items.saveClientUpdate(registries));
-        stripServerOnlyUpdateData(tag);
+        saveClientStackData(tag, registries);
         return tag;
     }
 }

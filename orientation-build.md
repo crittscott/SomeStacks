@@ -8,7 +8,7 @@
 
 ## Dependencies and integration
 
-Common compiles against NightConfig core and TOML. Fabric bundles both and relocates `com.electronwill.nightconfig` under `com.github.crittscott.somestacks.internal.nightconfig`; Forge-family loaders supply NightConfig. No additional configuration mod is required.
+Common compiles against NightConfig core and TOML. Fabric nests both with Loom's `include` (jar-in-jar); Forge-family loaders supply NightConfig. No additional configuration mod is required.
 
 Fabric bundles Common Protection API as a nested library through `include`; users need no separate installation. Other claim integrations remain compile-only and unbundled.
 

@@ -43,8 +43,11 @@ Additional evidence recorded in this checkout. Each evidence mark retains its or
 
 ## NeoForge
 
+- 1.21.4 (NeoForge 21.4): a config registered as `ModConfig.Type.SERVER` without a file name is written to `<game>/config/<modid>-server.toml` (`FMLPaths.CONFIGDIR`), not `<world>/serverconfig/`, where Forge 54 writes it. [recalled for 1.21.4; observed on 1.21.1]
 - 1.21.1: `PacketDistributor.sendToAllPlayers(payload)` builds one clientbound packet and broadcasts it to the current server's players. [recalled; the call compiled in this project's 1.21.3 waypoint]
 - 1.21.1 Forge and NeoForge: a listener without `receiveCanceled = true` is skipped once an earlier listener cancels the event; `addListener(priority, receiveCanceled, eventClass, consumer)` and `unregister(consumer)` add and remove a temporary listener. A canceled client `RightClickBlock` still lets vanilla send the block-use packet. [recalled]
+
+- 1.21.4 Forge 54 and NeoForge 21.4: `ServerPlayerGameMode.useItem` posts the server `PlayerInteractEvent.RightClickItem`, and a canceled event returns without calling `Item.use`. A canceled client `RightClickItem` may still send `ServerboundUseItemPacket`. [recalled for 1.21.4; `claimedAirCycleSpendsNoHeldItem` covers the server half; the owner verifies the client half in game with a snowball]
 
 ## Fabric
 
@@ -78,3 +81,15 @@ Additional evidence recorded in this checkout. Each evidence mark retains its or
 
 - Maven `VersionRange` reads a bare version as a soft recommendation that matches everything, so it is not a drop-in reader for data where a bare version means an exact one. [recalled]
 - Twilight Forest's `AbstractTrophyBlock.use` always consumes the click, so an item's `useOn` never runs on a trophy unless the player sneaks. [recalled]
+
+## For modkit
+
+- Fabric API `FakePlayer.get(ServerLevel, GameProfile)` caches one fake player per level and profile, and its connection drops packets. [recalled, unverified]
+- Forge and NeoForge post `ServerAboutToStartEvent` after SERVER configs load, so that event cannot migrate a config before it is read. [recalled, unverified]
+- 1.21.4: `BlockEntity.loadWithComponents` is final and replaces the component map outside `loadAdditional`. [recalled, unverified]
+- 1.21.4: `SimpleJsonResourceReloadListener<T>` takes a codec (`ExtraCodecs.JSON` for raw JSON) and a `FileToIdConverter.json(directory)`, and passes `apply(Map<ResourceLocation, T>, ...)` keyed by id without `.json`. [recalled, unverified]
+- 1.21.4: `Minecraft.startUseItem` dereferences `gameMode` (`isDestroying`) and `player` (`isHandsBusy`) as its first statements, so both are non-null whenever it runs, including at a `HEAD` injection. [recalled]
+- 1.21.4: `CompoundTag.getList(key, type)` returns a new empty `ListTag` when the key is absent, is not a list, or holds a nonempty list of another element type; a `ListTag` is homogeneous, so every element of the returned list has the requested type. [recalled]
+- 1.21.4: `Level.setBlock(pos, state, flags)` returns false and changes nothing when `pos` is outside build height. [recalled]
+- 1.21.4 Forge 54 and NeoForge 21.4: `ForgeEventFactory.onBlockPlace(Entity, BlockSnapshot, Direction)` and NeoForge `EventHooks.onBlockPlace(Entity, BlockSnapshot, Direction)` take the clicked face, as vanilla `BlockItem` passes `UseOnContext.getClickedFace()`, and resolve `EntityPlaceEvent.getPlacedAgainst()` as the state at `pos.relative(direction.getOpposite())`. A mod placing a block on top of its support passes `Direction.UP`. [recalled; verified by gametest `placeEventNamesTheBlockPlacedAgainst` once it passes on 1.21.4]
+- 1.21.4 NeoForge 21.4: `ModConfigSpec.save()` on the server thread leads to the mod's `ModConfigEvent.Reloading` handling running before the save returns (observed on 1.21.1; [recalled] for 1.21.4). Its file watcher later rereads the file off-thread, so in GameTests several checks saving the native config in one tick let a watcher reread replace values just set; such checks run in their own batches after a settle delay. [recalled for 1.21.4]

@@ -24,6 +24,28 @@ public final class SomeStacksServer {
 
     @Nullable private static ServerConfig.Settings publishedPolicy;
     @Nullable private static ConfigSyncPkt clientSnapshot;
+    @Nullable private static volatile MinecraftServer runningServer;
+
+    /** What made a policy current, as the policy log line reports it. */
+    public enum PolicyCause {
+        /** A {@code /ss deny} or {@code /ss gen} edit changed and saved the policy. */
+        CHANGED("Changed"),
+
+        /** The start-up load could not apply the world's policy, so the defaults are active. */
+        DEFAULTED("Using default"),
+
+        /** The start-up load applied the world's policy. */
+        LOADED("Loaded"),
+
+        /** {@code /ss reload} or a loader config event reread the policy. */
+        RELOADED("Reloaded");
+
+        private final String label;
+
+        PolicyCause(String label) {
+            this.label = label;
+        }
+    }
 
     /**
      * Starts session accounting, loads world policy, then builds the login snapshot. Loader
@@ -33,23 +55,26 @@ public final class SomeStacksServer {
      * @param server the starting server
      */
     public static synchronized void onServerStarting(MinecraftServer server) {
+        runningServer = server;
         StackDataMigration.beginSession();
-        ServerConfig.loadFor(server);
+        PolicyCause cause =
+                ServerConfig.loadFor(server) ? PolicyCause.LOADED : PolicyCause.DEFAULTED;
         ServerConfigMigration.reportRetainedIngots(server);
         publishedPolicy = ServerConfig.settings();
         clientSnapshot = ConfigSyncPkt.fromSettings(publishedPolicy);
-        logPolicy("Loaded");
+        logPolicy(cause);
     }
 
     /**
      * Records the enabled stack types, run height limit, gallery access and pacing, and the deny
-     * lists in full, since they are what makes an item refuse to stack.
+     * lists in full, since they are what makes an item refuse to stack, labeled with what made the
+     * policy current.
      */
-    private static void logPolicy(String action) {
+    private static void logPolicy(PolicyCause cause) {
         ServerConfig.Settings policy = ServerConfig.settings();
         SomeStacksCommon.LOGGER.info(
                 "{} server policy: Storage {}, Singles {}, Bar {}; maximum run height {}; galleries {} at permission {}, {} placements per tick; disabled mods: {}; disabled items: {}",
-                action,
+                cause.label,
                 enabledLabel(policy.enableStorageStackBlock()),
                 enabledLabel(policy.enableSinglesStackBlock()),
                 enabledLabel(policy.enableBarStackBlock()),
@@ -70,11 +95,34 @@ public final class SomeStacksServer {
         return entries.isEmpty() ? "none" : String.join(", ", entries.stream().sorted().toList());
     }
 
-    /** Releases the session's policy record and diagnostics after world activity ends. */
+    /**
+     * Releases the session's server, policy record, queued galleries and diagnostics after world
+     * activity ends, so a later config file event does not reload or resync a stopped server.
+     */
     public static synchronized void onServerStopped() {
+        runningServer = null;
         publishedPolicy = null;
         clientSnapshot = null;
+        RenderGalleryGenerator.onServerStopped();
         StackDataMigration.endSession();
+    }
+
+    /**
+     * Reapplies policy after the loader loaded or reloaded the mod's native config file, from
+     * whichever thread reports it. While a server runs, the reload and client resync run on its
+     * server thread, provided that server is still the running one by then; with no server running,
+     * the next start reads the file anyway.
+     */
+    public static void onConfigFileChanged() {
+        MinecraftServer server = runningServer;
+        if (server == null) return;
+        server.execute(() -> {
+            // The server captured here must still be the running one; identity is the
+            // meaning.
+            @SuppressWarnings("ReferenceEquality")
+            boolean stillRunning = runningServer == server;
+            if (stillRunning) reloadPolicy(server);
+        });
     }
 
     /**
@@ -88,21 +136,23 @@ public final class SomeStacksServer {
      */
     public static int reloadPolicy(MinecraftServer server) {
         if (!ServerConfig.reload()) return -1;
-        return publishPolicy(server);
+        return publishPolicy(server, PolicyCause.RELOADED);
     }
 
     /**
      * Publishes policy changes from file reloads and persisted command edits exactly once. When
      * gallery access changed, every player's command tree is re-sent; when a client-facing value
-     * changed, every player is re-sent client settings.
+     * changed, every player is re-sent client settings. A changed policy is logged with its cause.
      *
      * @param server the running server whose players receive any change
+     * @param cause what made the policy current: {@link PolicyCause#RELOADED} or {@link
+     *     PolicyCause#CHANGED}
      * @return the number of players re-sent client settings; 0 when the policy or its client-facing
      *     values are unchanged
      */
     // Reloads and command edits run while a world is up, after onServerStarting set the policy.
     @SuppressWarnings("NullAway")
-    public static int publishPolicy(MinecraftServer server) {
+    public static int publishPolicy(MinecraftServer server, PolicyCause cause) {
         ServerConfig.Settings previous = publishedPolicy;
         ServerConfig.Settings current = ServerConfig.settings();
         if (current.equals(previous)) return 0;
@@ -120,7 +170,7 @@ public final class SomeStacksServer {
             PlatformServices.broadcastConfig(server, next);
             synced = server.getPlayerList().getPlayerCount();
         }
-        logPolicy("Reloaded");
+        logPolicy(cause);
         return synced;
     }
 

@@ -160,8 +160,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#itemStorageIsAvailableFromEverySide(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">itemStorageIsAvailableFromEverySide</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">To reproduce in-game: connect sided item automation to each face of every stack type and
- verify every face exposes the same inventory.</div>
+<div class="block">Every face of every stack type exposes the same whole-run Transfer API storage.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#reentrantStructuralEditIsRefused(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">reentrantStructuralEditIsRefused</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -258,7 +257,9 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <section class="detail" id="itemStorageIsAvailableFromEverySide(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>itemStorageIsAvailableFromEverySide</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">itemStorageIsAvailableFromEverySide</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: connect sided item automation to each face of every stack type and
+<div class="block">Every face of every stack type exposes the same whole-run Transfer API storage.
+
+ <p>To reproduce in-game: connect sided item automation to each face of every stack type and
  verify every face exposes the same inventory.</div>
 <dl class="notes">
 <dt>Parameters:</dt>

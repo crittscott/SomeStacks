@@ -2,8 +2,6 @@ package com.github.crittscott.somestacks.client;
 
 import com.github.crittscott.somestacks.SomeStacksCommon;
 
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
@@ -19,10 +17,13 @@ import net.minecraftforge.fml.common.Mod;
  * Forge client game-bus listeners: the three right-click events that feed {@link ClientGestures},
  * client command registration, and the join, disconnect, and shutdown lifecycle of {@link
  * SomeStacksClient}. A claimed block gesture is carried by the normal vanilla use packet; the
- * custom packet synchronizes only the selected mode and modifier state.
+ * custom packet synchronizes the selected mode and modifier state, and an air click's claim.
  *
- * <p>A canceled event denies both the block use and the item use, so a gesture never also spends
- * what the player is holding.
+ * <p>A canceled block click denies both the block use and the item use on both sides, since the
+ * server reads the click with the shared gesture rules. A canceled item click stops only this
+ * client's item use: the use-item packet still reaches the server, so the state {@link
+ * ClientGestures#airClick} sends carries its claim, and {@code ForgeStackInteractionEvents} cancels
+ * the server's item use with it. Either way a gesture never also spends what the player is holding.
  */
 @Mod.EventBusSubscriber(
         modid = SomeStacksCommon.MODID,
@@ -38,19 +39,7 @@ public final class ForgeClientEvents {
      */
     @SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
-        ClientRenderCommands.register(
-                event.getDispatcher(),
-                new ClientRenderCommands.Feedback<>() {
-                    @Override
-                    public void success(CommandSourceStack source, Component message) {
-                        source.sendSuccess(() -> message, false);
-                    }
-
-                    @Override
-                    public void failure(CommandSourceStack source, Component message) {
-                        source.sendFailure(message);
-                    }
-                });
+        ClientRenderCommands.register(event.getDispatcher(), ClientRenderCommands.VANILLA_FEEDBACK);
     }
 
     /**
@@ -130,8 +119,8 @@ public final class ForgeClientEvents {
     }
 
     /**
-     * Runs {@link SomeStacksClient#onDisconnect} when the client leaves a world or server, one of
-     * the measured cache's two save points.
+     * Runs {@link SomeStacksClient#onDisconnect} when the client leaves a world or server, which
+     * saves the measured render profile cache.
      *
      * @param event the client's logout from a world or server
      */
@@ -141,8 +130,8 @@ public final class ForgeClientEvents {
     }
 
     /**
-     * Runs {@link SomeStacksClient#onStopping} at shutdown, the measured cache's other save point,
-     * which also saves measurements made outside a world.
+     * Runs {@link SomeStacksClient#onStopping} at shutdown, which saves the measured render profile
+     * cache.
      *
      * @param event Forge's game shutdown event
      */

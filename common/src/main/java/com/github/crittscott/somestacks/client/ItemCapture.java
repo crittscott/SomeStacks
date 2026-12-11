@@ -42,11 +42,11 @@ public final class ItemCapture {
     static final int BLOCK_VERTEX_STRIDE =
             DefaultVertexFormat.BLOCK.getVertexSize() / Integer.BYTES;
 
-    /** Offset of a vertex's three position floats within its block-format data. */
+    /** Ints before a vertex's three position floats within its block-format data. */
     static final int BLOCK_POSITION_OFFSET =
             DefaultVertexFormat.BLOCK.getOffset(VertexFormatElement.POSITION) / Integer.BYTES;
 
-    /** Offset of a vertex's texture coordinates within its block-format data. */
+    /** Ints before a vertex's two texture-coordinate floats within its block-format data. */
     static final int BLOCK_UV_OFFSET =
             DefaultVertexFormat.BLOCK.getOffset(VertexFormatElement.UV0) / Integer.BYTES;
 
@@ -140,16 +140,6 @@ public final class ItemCapture {
     }
 
     /**
-     * Whether the resolved render state has no layers to draw; layers that draw nothing show as
-     * null bounds instead.
-     *
-     * @return whether the render state has no layers
-     */
-    public boolean isEmpty() {
-        return renderState.isEmpty();
-    }
-
-    /**
      * The resolved model's own dimensionality signal.
      *
      * @return whether the model reports itself as 3D in the GUI; true for an empty capture
@@ -209,7 +199,7 @@ public final class ItemCapture {
 
     private void acceptQuad(
             PoseStack.Pose pose, BakedQuad quad, float r, float g, float b, float a) {
-        quads.add(new TintedQuad(quad, color(r, g, b, a)));
+        quads.add(new TintedQuad(quad, ARGB.colorFromFloat(a, r, g, b)));
         if (!recordBounds) return;
         Matrix4f matrix = pose.pose();
         int[] vertices = quad.getVertices();
@@ -222,10 +212,6 @@ public final class ItemCapture {
                     scratch);
             accept(scratch.x(), scratch.y(), scratch.z());
         }
-    }
-
-    private static int color(float r, float g, float b, float a) {
-        return ARGB.colorFromFloat(a, r, g, b);
     }
 
     /** Receives every buffer the render state asks for; it records and never draws. */

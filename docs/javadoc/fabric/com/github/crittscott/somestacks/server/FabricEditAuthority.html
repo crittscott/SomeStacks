@@ -98,7 +98,8 @@ loadScripts(document, 'script');</script>
 implements com.github.crittscott.somestacks.server.EditAuthority</span></div>
 <div class="block">Pure destination permission queries through Common Protection API, followed by Fabric's native
  block-break lifecycle. Providers receive the same player identity for queries and committed
- edits.</div>
+ edits; automation acts as Fabric API's <code>FakePlayer</code> for the level, which protection mods
+ recognize as a machine rather than a player.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -167,7 +168,7 @@ implements com.github.crittscott.somestacks.server.EditAuthority</span></div>
  net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
- net.minecraft.core.Direction&nbsp;placedAgainst)</code></div>
+ net.minecraft.core.Direction&nbsp;clickedFace)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Fabric has no placement event; the protection query already ran in <a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)"><code>mayPlace(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos)</code></a>.</div>
 </div>
@@ -262,7 +263,7 @@ implements com.github.crittscott.somestacks.server.EditAuthority</span></div>
  net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
- net.minecraft.core.Direction&nbsp;placedAgainst)</span></div>
+ net.minecraft.core.Direction&nbsp;clickedFace)</span></div>
 <div class="block">Fabric has no placement event; the protection query already ran in <a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)"><code>mayPlace(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos)</code></a>.</div>
 <dl class="notes">
 <dt>Specified by:</dt>

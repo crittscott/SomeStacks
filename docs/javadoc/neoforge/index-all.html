@@ -113,8 +113,7 @@ loadScripts(document, 'script');</script>
 <dl class="index">
 <dt><a href="com/github/crittscott/somestacks/client/NeoForgeClientNetworking.html#init()" class="member-name-link">init()</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/NeoForgeClientNetworking.html" title="class in com.github.crittscott.somestacks.client">NeoForgeClientNetworking</a></dt>
 <dd>
-<div class="block">Installs the config-snapshot receiver and routes the shared gesture-state sender to the
- server.</div>
+<div class="block">Routes the shared gesture-state sender to the server.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/NeoForgeClientSetup.html#init(net.neoforged.bus.api.IEventBus)" class="member-name-link">init(IEventBus)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/NeoForgeClientSetup.html" title="class in com.github.crittscott.somestacks.client">NeoForgeClientSetup</a></dt>
 <dd>
@@ -152,8 +151,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/NeoForgeClientNetworking.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client">NeoForgeClientNetworking</a> - Class in <a href="com/github/crittscott/somestacks/client/package-summary.html">com.github.crittscott.somestacks.client</a></dt>
 <dd>
-<div class="block">The client half of NeoForge networking: the sender <code>ClientGestures</code> uses for gesture state,
- and the receiver that installs received server policy.</div>
+<div class="block">The client half of NeoForge networking: the sender <code>ClientGestures</code> uses for gesture state.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/NeoForgeClientSetup.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client">NeoForgeClientSetup</a> - Class in <a href="com/github/crittscott/somestacks/client/package-summary.html">com.github.crittscott.somestacks.client</a></dt>
 <dd>
@@ -188,6 +186,14 @@ loadScripts(document, 'script');</script>
 <div class="block">The mod's registered blocks, block entity types, and sounds, the NeoForge registration glue
  behind them, and the block entities' item-handler capability.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/block/NeoForgeRunItemHandler.html" class="type-name-link" title="class in com.github.crittscott.somestacks.block">NeoForgeRunItemHandler</a> - Class in <a href="com/github/crittscott/somestacks/block/package-summary.html">com.github.crittscott.somestacks.block</a></dt>
+<dd>
+<div class="block">NeoForge item-handler view over whichever complete run owns the attached stack block.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/block/NeoForgeRunItemHandler.html#%3Cinit%3E(com.github.crittscott.somestacks.block.StackBlockEntity)" class="member-name-link">NeoForgeRunItemHandler(StackBlockEntity)</a> - Constructor for class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/NeoForgeRunItemHandler.html" title="class in com.github.crittscott.somestacks.block">NeoForgeRunItemHandler</a></dt>
+<dd>
+<div class="block">Creates a view whose run is resolved from this block entity on each access.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/NeoForgeServerConfig.html" class="type-name-link" title="class in com.github.crittscott.somestacks">NeoForgeServerConfig</a> - Class in <a href="com/github/crittscott/somestacks/package-summary.html">com.github.crittscott.somestacks</a></dt>
 <dd>
 <div class="block">Loader-managed server configuration exposed as one immutable common policy snapshot.</div>
@@ -210,8 +216,9 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/server/NeoForgeStackInteractionEvents.html" class="type-name-link" title="class in com.github.crittscott.somestacks.server">NeoForgeStackInteractionEvents</a> - Class in <a href="com/github/crittscott/somestacks/server/package-summary.html">com.github.crittscott.somestacks.server</a></dt>
 <dd>
-<div class="block">Applies Some Stacks gestures from NeoForge's actual server-side right-click event, and keeps a
- held item's NeoForge use-first hook from acting before a stack gesture.</div>
+<div class="block">Applies Some Stacks gestures from NeoForge's actual server-side right-click events, keeps a held
+ item's NeoForge use-first hook from acting before a stack gesture, and keeps a held item from
+ being used by an air click the client claimed as a mode cycle.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:O">O</h2>
@@ -224,8 +231,8 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/client/NeoForgeClientEvents.html#onGameShuttingDown(net.neoforged.neoforge.event.GameShuttingDownEvent)" class="member-name-link">onGameShuttingDown(GameShuttingDownEvent)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/NeoForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">NeoForgeClientEvents</a></dt>
 <dd>
-<div class="block">Runs <code>SomeStacksClient.onStopping()</code> at shutdown, the measured cache's other save point,
- which also saves measurements made outside a world.</div>
+<div class="block">Runs <code>SomeStacksClient.onStopping()</code> at shutdown, which saves the measured render profile
+ cache.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/NeoForgeServerConfig.html#onLoading(net.neoforged.fml.event.config.ModConfigEvent.Loading)" class="member-name-link">onLoading(ModConfigEvent.Loading)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/NeoForgeServerConfig.html" title="class in com.github.crittscott.somestacks">NeoForgeServerConfig</a></dt>
 <dd>
@@ -237,8 +244,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/NeoForgeClientEvents.html#onLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut)" class="member-name-link">onLoggingOut(ClientPlayerNetworkEvent.LoggingOut)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/NeoForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">NeoForgeClientEvents</a></dt>
 <dd>
-<div class="block">Runs <code>SomeStacksClient.onDisconnect()</code> when the client leaves a world or server, one of
- the measured cache's two save points.</div>
+<div class="block">Runs <code>SomeStacksClient.onDisconnect()</code> when the client leaves a world or server, which
+ saves the measured render profile cache.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/NeoForgeClientEvents.html#onRegisterClientCommands(net.neoforged.neoforge.client.event.RegisterClientCommandsEvent)" class="member-name-link">onRegisterClientCommands(RegisterClientCommandsEvent)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/NeoForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">NeoForgeClientEvents</a></dt>
 <dd>
@@ -260,9 +267,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/server/NeoForgeStackInteractionEvents.html#onRightClickBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock)" class="member-name-link">onRightClickBlock(PlayerInteractEvent.RightClickBlock)</a> - Static method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/NeoForgeStackInteractionEvents.html" title="class in com.github.crittscott.somestacks.server">NeoForgeStackInteractionEvents</a></dt>
 <dd>
-<div class="block">Handles sneaking torch rotation and clicks that reach a stack through a neighboring block,
- passing on the block and item denials earlier listeners set, and cancels the click when one
- ran.</div>
+<div class="block">Translates the shared routing of a server-side block click (<code>StackInteractions.routeUseFirstClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, boolean, boolean)</code>) into this event, passing on the block and item denials
+ earlier listeners set.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/NeoForgeClientEvents.html#onRightClickEmpty(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickEmpty)" class="member-name-link">onRightClickEmpty(PlayerInteractEvent.RightClickEmpty)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/NeoForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">NeoForgeClientEvents</a></dt>
 <dd>
@@ -274,13 +280,14 @@ loadScripts(document, 'script');</script>
 <div class="block">Hands an item use to <code>ClientGestures.airClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, boolean)</code> and cancels the use when it claims the
  click.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/server/NeoForgeStackInteractionEvents.html#onRightClickItem(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem)" class="member-name-link">onRightClickItem(PlayerInteractEvent.RightClickItem)</a> - Static method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/NeoForgeStackInteractionEvents.html" title="class in com.github.crittscott.somestacks.server">NeoForgeStackInteractionEvents</a></dt>
+<dd>
+<div class="block">Cancels a server-side item use that the client claimed as an air gesture (<code>ServerGestureState.consumeAirUseClaim(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand)</code>): NeoForge's client still sends the use-item packet
+ for an item click its listener canceled.</div>
+</dd>
 </dl>
 <h2 class="title" id="I:P">P</h2>
 <dl class="index">
-<dt><a href="com/github/crittscott/somestacks/NeoForgeServerConfig.html#path()" class="member-name-link">path()</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/NeoForgeServerConfig.html" title="class in com.github.crittscott.somestacks">NeoForgeServerConfig</a></dt>
-<dd>
-<div class="block">The file the loader loaded this spec's server config from.</div>
-</dd>
 <dt><a href="com/github/crittscott/somestacks/server/NeoForgeEditAuthority.html#place(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction)" class="member-name-link">place(ServerPlayer, ServerLevel, BlockPos, BlockState, Direction)</a> - Method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/NeoForgeEditAuthority.html" title="class in com.github.crittscott.somestacks.server">NeoForgeEditAuthority</a></dt>
 <dd>
 <div class="block">Places under NeoForge's snapshot capture, the way NeoForge's own item placement does, rather
@@ -293,14 +300,6 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Reads the values published by the loader's load/reload lifecycle.</div>
 </dd>
-<dt><a href="com/github/crittscott/somestacks/block/RunItemHandler.html" class="type-name-link" title="class in com.github.crittscott.somestacks.block">RunItemHandler</a> - Class in <a href="com/github/crittscott/somestacks/block/package-summary.html">com.github.crittscott.somestacks.block</a></dt>
-<dd>
-<div class="block">NeoForge item-handler view over whichever complete run owns the attached stack block.</div>
-</dd>
-<dt><a href="com/github/crittscott/somestacks/block/RunItemHandler.html#%3Cinit%3E(com.github.crittscott.somestacks.block.StackBlockEntity)" class="member-name-link">RunItemHandler(StackBlockEntity)</a> - Constructor for class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/RunItemHandler.html" title="class in com.github.crittscott.somestacks.block">RunItemHandler</a></dt>
-<dd>
-<div class="block">Creates a view whose run is resolved from this block entity on each access.</div>
-</dd>
 </dl>
 <h2 class="title" id="I:S">S</h2>
 <dl class="index">
@@ -308,10 +307,6 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/NeoForgePlatformServices.html#sendConfig(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">sendConfig(ServerPlayer, ConfigSyncPkt)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/NeoForgePlatformServices.html" title="class in com.github.crittscott.somestacks">NeoForgePlatformServices</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/github/crittscott/somestacks/network/NeoForgeNetworking.html#setClientReceiver(java.util.function.BiConsumer)" class="member-name-link">setClientReceiver(BiConsumer&lt;ConfigSyncPkt, Player&gt;)</a> - Static method in class com.github.crittscott.somestacks.network.<a href="com/github/crittscott/somestacks/network/NeoForgeNetworking.html" title="class in com.github.crittscott.somestacks.network">NeoForgeNetworking</a></dt>
-<dd>
-<div class="block">Installed once by <code>NeoForgeClientNetworking</code> on the physical client.</div>
-</dd>
 <dt><a href="com/github/crittscott/somestacks/block/NeoForgeStackBlockEntities.Singles.html#%3Cinit%3E(net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState)" class="member-name-link">Singles(BlockPos, BlockState)</a> - Constructor for class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/NeoForgeStackBlockEntities.Singles.html" title="class in com.github.crittscott.somestacks.block">NeoForgeStackBlockEntities.Singles</a></dt>
 <dd>
 <div class="block">Creates the block entity; its block entity type's factory calls this.</div>
@@ -349,11 +344,6 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/github/crittscott/somestacks/client/NeoForgeClientSetup.html#STACK_MODE_KEY" class="member-name-link">STACK_MODE_KEY</a> - Static variable in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/NeoForgeClientSetup.html" title="class in com.github.crittscott.somestacks.client">NeoForgeClientSetup</a></dt>
 <dd>
 <div class="block">The stack modifier, <code>V</code> by default and rebindable.</div>
-</dd>
-<dt><a href="com/github/crittscott/somestacks/NeoForgeServerConfig.html#stop()" class="member-name-link">stop()</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/NeoForgeServerConfig.html" title="class in com.github.crittscott.somestacks">NeoForgeServerConfig</a></dt>
-<dd>
-<div class="block">Forgets the running server on server stop, so a later file event does not reload or resync a
- stopped server.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/block/NeoForgeStackBlockEntities.Storage.html#%3Cinit%3E(net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState)" class="member-name-link">Storage(BlockPos, BlockState)</a> - Constructor for class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/NeoForgeStackBlockEntities.Storage.html" title="class in com.github.crittscott.somestacks.block">NeoForgeStackBlockEntities.Storage</a></dt>
 <dd>

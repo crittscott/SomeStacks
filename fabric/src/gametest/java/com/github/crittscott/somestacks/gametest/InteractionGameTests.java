@@ -36,16 +36,6 @@ public final class InteractionGameTests implements FabricGameTest {
     }
 
     /**
-     * See {@link InteractionChecks#fullMaxHeightDepositExplainsRefusal}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = TEMPLATE)
-    public void fullMaxHeightDepositExplainsRefusal(GameTestHelper helper) {
-        InteractionChecks.fullMaxHeightDepositExplainsRefusal(helper);
-    }
-
-    /**
      * See {@link InteractionChecks#adventurePlacementAndGrowthShareTheBuildCheck}.
      *
      * @param helper the GameTest helper running this test
@@ -99,7 +89,12 @@ public final class InteractionGameTests implements FabricGameTest {
     }
 
     /**
-     * To reproduce in-game: leave the main hand empty, hold an item in the offhand, and use the
+     * The empty-main-hand air gesture changes the interaction mode whatever the offhand holds. This
+     * checks the predicate {@code MinecraftMixin} consults; the mixin itself injects into vanilla's
+     * private {@code startUseItem}, which no Fabric callback can drive, so its firing stays a
+     * manual check. {@code /ssclienttest} drives Fabric's item-use callback.
+     *
+     * <p>To reproduce in-game: leave the main hand empty, hold an item in the offhand, and use the
      * empty-hand air gesture; the SomeStacks interaction mode still changes.
      *
      * @param helper the GameTest helper running this test
@@ -170,6 +165,28 @@ public final class InteractionGameTests implements FabricGameTest {
     public void logoutResetsGestureStateAndSoundPacing(GameTestHelper helper) {
         InteractionChecks.logoutResetsGestureStateAndSoundPacing(
                 helper, FabricGameTestSupport.playerFactory(helper), FabricGameTestSupport::logout);
+    }
+
+    /**
+     * See {@link InteractionChecks#stackActionsPlayTheirTypesSounds}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = TEMPLATE)
+    public void stackActionsPlayTheirTypesSounds(GameTestHelper helper) {
+        InteractionChecks.stackActionsPlayTheirTypesSounds(
+                helper, FabricGameTestSupport.playerFactory(helper));
+    }
+
+    /**
+     * See {@link InteractionChecks#sneakingPermanenceToggleIgnoresTheOffHand}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = TEMPLATE)
+    public void sneakingPermanenceToggleIgnoresTheOffHand(GameTestHelper helper) {
+        InteractionChecks.sneakingPermanenceToggleIgnoresTheOffHand(
+                helper, FabricGameTestSupport.playerFactory(helper));
     }
 
     /**

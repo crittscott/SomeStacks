@@ -104,7 +104,11 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public abstract class </span><span class="element-name type-name-label">StackBlock</span>
 <span class="extends-implements">extends net.minecraft.world.level.block.Block
 implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.level.block.SimpleWaterloggedBlock</span></div>
-<div class="block">Block-state and interaction plumbing shared by all three stack blocks.</div>
+<div class="block">Block-state and interaction plumbing shared by all three stack blocks.
+
+ <p>There are deliberately no block items, recipes, or menus: stacks reach the world only through
+ a player gesture or automation-driven growth, and their contents are reached by clicking the
+ rendered cells rather than by opening a screen.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -129,7 +133,8 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <div class="col-first even-row-color"><code>static final net.minecraft.world.level.block.state.properties.EnumProperty<wbr>&lt;net.minecraft.core.Direction&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#HORIZONTAL_FACING" class="member-name-link">HORIZONTAL_FACING</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The layout facing of Singles and Storage stacks; Bar Stack states do not have this property.</div>
+<div class="block">The layout facing of stacks whose type <a href="../util/BlockType.html#rotates()">rotates</a>; other stack
+ states do not have this property.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.world.level.block.state.properties.IntegerProperty</code></div>
 <div class="col-second odd-row-color"><code><a href="#LIGHT_LEVEL" class="member-name-link">LIGHT_LEVEL</a></code></div>
@@ -371,7 +376,8 @@ implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.leve
 <section class="detail" id="HORIZONTAL_FACING">
 <h3>HORIZONTAL_FACING</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.properties.EnumProperty&lt;net.minecraft.core.Direction&gt;</span>&nbsp;<span class="element-name">HORIZONTAL_FACING</span></div>
-<div class="block">The layout facing of Singles and Storage stacks; Bar Stack states do not have this property.</div>
+<div class="block">The layout facing of stacks whose type <a href="../util/BlockType.html#rotates()">rotates</a>; other stack
+ states do not have this property.</div>
 </section>
 </li>
 </ul>

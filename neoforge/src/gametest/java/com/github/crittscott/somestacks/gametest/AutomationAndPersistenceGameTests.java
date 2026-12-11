@@ -28,12 +28,14 @@ public final class AutomationAndPersistenceGameTests {
     private AutomationAndPersistenceGameTests() {}
 
     /**
-     * To reproduce in-game: connect sided item automation to each face of every stack type and
+     * Every face of every stack type exposes the same whole-run item handler capability.
+     *
+     * <p>To reproduce in-game: connect sided item automation to each face of every stack type and
      * verify every face exposes the same inventory.
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void itemCapabilityIsAvailableFromEverySide(GameTestHelper helper) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
         SinglesStackBE singles = placeSingles(helper, ORIGIN.east(3));
@@ -41,22 +43,24 @@ public final class AutomationAndPersistenceGameTests {
 
         for (Direction side : Direction.values()) {
             check(
-                    GameTestSupport.capabilityPresent(storage, side),
+                    NeoForgeGameTestSupport.capabilityPresent(storage, side),
                     "Storage capability missing on " + side);
             check(
-                    GameTestSupport.capabilityPresent(singles, side),
+                    NeoForgeGameTestSupport.capabilityPresent(singles, side),
                     "Singles capability missing on " + side);
             check(
-                    GameTestSupport.capabilityPresent(bar, side),
+                    NeoForgeGameTestSupport.capabilityPresent(bar, side),
                     "Bar capability missing on " + side);
         }
         check(
-                GameTestSupport.capabilityPresent(storage, null),
+                NeoForgeGameTestSupport.capabilityPresent(storage, null),
                 "Storage capability missing on null side");
         check(
-                GameTestSupport.capabilityPresent(singles, null),
+                NeoForgeGameTestSupport.capabilityPresent(singles, null),
                 "Singles capability missing on null side");
-        check(GameTestSupport.capabilityPresent(bar, null), "Bar capability missing on null side");
+        check(
+                NeoForgeGameTestSupport.capabilityPresent(bar, null),
+                "Bar capability missing on null side");
         helper.succeed();
     }
 
@@ -66,7 +70,7 @@ public final class AutomationAndPersistenceGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void storageDiskSaveRoundTripsItemsRotationAndPermanence(GameTestHelper helper) {
         AutomationAndPersistenceChecks.storageDiskSaveRoundTripsItemsRotationAndPermanence(helper);
     }
@@ -76,7 +80,7 @@ public final class AutomationAndPersistenceGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void singlesDiskSaveRoundTripsItemsAndBothRotations(GameTestHelper helper) {
         AutomationAndPersistenceChecks.singlesDiskSaveRoundTripsItemsAndBothRotations(helper);
     }
@@ -86,7 +90,7 @@ public final class AutomationAndPersistenceGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void barDiskSaveRoundTripsItems(GameTestHelper helper) {
         AutomationAndPersistenceChecks.barDiskSaveRoundTripsItems(helper);
     }
@@ -96,7 +100,7 @@ public final class AutomationAndPersistenceGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void updateTagsCarryRenderStateAndOmitServerOnlyData(GameTestHelper helper) {
         AutomationAndPersistenceChecks.updateTagsCarryRenderStateAndOmitServerOnlyData(helper);
     }
@@ -106,7 +110,7 @@ public final class AutomationAndPersistenceGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void updateTagOmitsContainerContentsAndBookPages(GameTestHelper helper) {
         AutomationAndPersistenceChecks.updateTagOmitsContainerContentsAndBookPages(helper);
     }
@@ -116,7 +120,7 @@ public final class AutomationAndPersistenceGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void unreadableSavedItemsAreKeptAsideOnDisk(GameTestHelper helper) {
         AutomationAndPersistenceChecks.unreadableSavedItemsAreKeptAsideOnDisk(helper);
     }
@@ -126,7 +130,7 @@ public final class AutomationAndPersistenceGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void setAsideItemsRecoverIntoFreeSlots(GameTestHelper helper) {
         AutomationAndPersistenceChecks.setAsideItemsRecoverIntoFreeSlots(helper);
     }
@@ -136,7 +140,7 @@ public final class AutomationAndPersistenceGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void unversionedSaveUpgradesItemsOnLoad(GameTestHelper helper) {
         AutomationAndPersistenceChecks.unversionedSaveUpgradesItemsOnLoad(helper);
     }
@@ -146,7 +150,7 @@ public final class AutomationAndPersistenceGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void releasedSinglesFormatLoads(GameTestHelper helper) {
         AutomationAndPersistenceChecks.releasedSinglesFormatLoads(helper);
     }
@@ -156,7 +160,7 @@ public final class AutomationAndPersistenceGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void releasedBarFormatLoads(GameTestHelper helper) {
         AutomationAndPersistenceChecks.releasedBarFormatLoads(helper);
     }
@@ -166,7 +170,7 @@ public final class AutomationAndPersistenceGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void structureRotationTransformsRotatableStackFacing(GameTestHelper helper) {
         AutomationAndPersistenceChecks.structureRotationTransformsRotatableStackFacing(helper);
     }
@@ -176,10 +180,10 @@ public final class AutomationAndPersistenceGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void cachedShapesInvalidateWhenContentsChange(GameTestHelper helper) {
         AutomationAndPersistenceChecks.cachedShapesInvalidateWhenContentsChange(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -187,9 +191,10 @@ public final class AutomationAndPersistenceGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void reentrantStructuralEditIsRefused(GameTestHelper helper) {
-        AutomationChecks.reentrantStructuralEditIsRefused(helper, GameTestSupport::automation);
+        AutomationChecks.reentrantStructuralEditIsRefused(
+                helper, NeoForgeGameTestSupport::automation);
     }
 
     /**
@@ -197,7 +202,7 @@ public final class AutomationAndPersistenceGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void clientInventoryUpdatesRejectMalformedDataAtomically(GameTestHelper helper) {
         SynchronizationChecks.clientInventoryUpdatesRejectMalformedDataAtomically(helper);
     }
@@ -207,7 +212,7 @@ public final class AutomationAndPersistenceGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = GameTestSupport.TEMPLATE)
+    @GameTest(template = NeoForgeGameTestSupport.TEMPLATE)
     public static void clientSinglesUpdatesValidateRotationBeforeInventory(GameTestHelper helper) {
         SynchronizationChecks.clientSinglesUpdatesValidateRotationBeforeInventory(helper);
     }
