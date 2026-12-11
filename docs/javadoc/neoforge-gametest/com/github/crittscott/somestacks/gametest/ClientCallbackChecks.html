@@ -137,10 +137,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#run(boolean,java.util.function.BiFunction,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate,java.util.function.Consumer,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.AirClicks)" class="member-name-link">run</a><wbr>(boolean&nbsp;modifierDown,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html" title="class or interface in java.util.function" class="external-link">BiFunction</a>&lt;net.minecraft.world.InteractionHand,<wbr>net.minecraft.world.phys.BlockHitResult,<wbr><a href="ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a>&gt;&nbsp;callback,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#run(java.util.function.BiFunction,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate,java.util.function.Function,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.AirClicks)" class="member-name-link">run</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html" title="class or interface in java.util.function" class="external-link">BiFunction</a>&lt;net.minecraft.world.InteractionHand,<wbr>net.minecraft.world.phys.BlockHitResult,<wbr><a href="ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a>&gt;&nbsp;callback,
  <a href="ClientCallbackChecks.ClientUpdate.html" title="interface in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.ClientUpdate</a>&nbsp;update,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.world.phys.BlockHitResult&gt;&nbsp;loaderChecks,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.phys.BlockHitResult,<wbr><a href="ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a>&gt;&nbsp;claimedClick,
  <a href="ClientCallbackChecks.AirClicks.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.AirClicks</a>&nbsp;airClicks)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The loader's real client use callbacks claim a stack click in the same way for both hands,
@@ -165,12 +164,11 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="run(boolean,java.util.function.BiFunction,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate,java.util.function.Consumer,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.AirClicks)">
+<section class="detail" id="run(java.util.function.BiFunction,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate,java.util.function.Function,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.AirClicks)">
 <h3>run</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">run</span><wbr><span class="parameters">(boolean&nbsp;modifierDown,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html" title="class or interface in java.util.function" class="external-link">BiFunction</a>&lt;net.minecraft.world.InteractionHand,<wbr>net.minecraft.world.phys.BlockHitResult,<wbr><a href="ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a>&gt;&nbsp;callback,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">run</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html" title="class or interface in java.util.function" class="external-link">BiFunction</a>&lt;net.minecraft.world.InteractionHand,<wbr>net.minecraft.world.phys.BlockHitResult,<wbr><a href="ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a>&gt;&nbsp;callback,
  <a href="ClientCallbackChecks.ClientUpdate.html" title="interface in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.ClientUpdate</a>&nbsp;update,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.world.phys.BlockHitResult&gt;&nbsp;loaderChecks,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.phys.BlockHitResult,<wbr><a href="ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a>&gt;&nbsp;claimedClick,
  <a href="ClientCallbackChecks.AirClicks.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.AirClicks</a>&nbsp;airClicks)</span></div>
 <div class="block">The loader's real client use callbacks claim a stack click in the same way for both hands,
  and the client-only render caches, profile layers, commands, and update ingress behave on a
@@ -181,22 +179,24 @@ loadScripts(document, 'script');</script>
  loader callback for main/off hand and checks consumption, plus block/item suppression where
  the loader's callback reports it separately. It does not send a vanilla use packet or extract
  contents. A translated success/failure message reports the assertions; server GameTests
- cannot exercise this client-only boundary. It then runs the loader's own checks against the
- same hit, then fires the loader's air-click hooks at a temporary miss with the Stack Modifier
- held, and also checks Bar presentation reuse and invalidation, render-profile layer
+ cannot exercise this client-only boundary. It then fires a main-hand click at the same hit
+ behind an earlier listener that claims it, as a claim mod does, and checks that the claim
+ stands with nothing denied and that gesture state is still sent for the block-use packet that
+ follows. It then fires the loader's air-click hooks at a temporary miss with the Stack
+ Modifier held, and also checks Bar presentation reuse and invalidation, render-profile layer
  precedence and invalidation, and the profile and dump commands. The command also feeds valid
  and malformed initial/subsequent updates through each loader's native client entry point on
  scratch entities, checking inventory and inherited components. Ordinary clients cannot
  reproduce malformed wire data through player actions.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>modifierDown</code> - whether the loader's Stack Modifier key is held; the command refuses to
-     run while it is</dd>
 <dd><code>callback</code> - invokes the loader's client use-block callback for a hand and the aimed hit</dd>
 <dd><code>update</code> - feeds a tag through the loader's native client update entry point</dd>
-<dd><code>loaderChecks</code> - the loader's own checks, run against the aimed hit after the shared
-     callback checks</dd>
-<dd><code>airClicks</code> - the loader's air-click and item-use hooks</dd>
+<dd><code>claimedClick</code> - fires a main-hand click at a hit through the loader's whole use-block
+     listener chain, behind a temporary earlier listener that claims it, and returns the
+     outcome, consumed when the earlier listener's claim stood</dd>
+<dd><code>airClicks</code> - the loader's air-click and item-use hooks; the command refuses to run while
+     their Stack Modifier key is held</dd>
 <dt>Returns:</dt>
 <dd>1 when every check passed, or 0 when one failed or the client was not aimed at a
      stack as required; a chat message reports the outcome</dd>

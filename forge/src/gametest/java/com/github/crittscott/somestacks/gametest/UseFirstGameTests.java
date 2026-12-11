@@ -42,7 +42,7 @@ public final class UseFirstGameTests {
     public static void claimedStackClicksSkipTheHeldItemsUseFirstHook(GameTestHelper helper) {
         UseFirstChecks.claimedStackClicksSkipTheHeldItemsUseFirstHook(
                 helper,
-                ForgeGameTestSupport.playerFactory(helper),
+                ForgeGameTestSupport.HOOKS.playerFactory(helper),
                 Objects.requireNonNull(probe, "Use-first probe item was not registered"));
     }
 

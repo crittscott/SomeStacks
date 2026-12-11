@@ -9,16 +9,13 @@ import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.Objects;
-import java.util.function.Function;
 
 /**
  * Fabric-native scaffolding for the GameTests: the namespaced template name, Transfer API storage
@@ -28,7 +25,22 @@ import java.util.function.Function;
  */
 public final class FabricGameTestSupport {
     /** The namespaced id of the empty structure template the Fabric GameTests run in. */
-    public static final String TEMPLATE = "somestacks:somestacks_empty";
+    public static final String TEMPLATE = GameTestCatalog.TEMPLATE;
+
+    /** The hooks through which the {@link GameTestCatalog} tests reach Fabric. */
+    static final GameTestCatalog.LoaderHooks HOOKS =
+            new GameTestCatalog.LoaderHooks(
+                    GameTestCatalog.Loader.FABRIC,
+                    (helper, check) -> check.run(),
+                    FabricGameTestSupport::automation,
+                    FakePlayer::get,
+                    null,
+                    FabricGameTestSupport::join,
+                    FabricGameTestSupport::logout,
+                    new GameTestCatalog.ProtectionHooks(
+                            ProtectionGameTests::denyBlockUse,
+                            ProtectionGameTests::observeRemoval,
+                            ProtectionGameTests::vetoPlacement));
 
     private FabricGameTestSupport() {}
 
@@ -209,21 +221,5 @@ public final class FabricGameTestSupport {
         ServerPlayConnectionEvents.DISCONNECT
                 .invoker()
                 .onPlayDisconnect(player.connection, player.serverLevel().getServer());
-    }
-
-    /**
-     * A fake-player factory that resets the main hand for each shared check.
-     *
-     * @param helper the GameTest helper whose level the fake player belongs to
-     * @return a function that sets the given stack in the main hand of the level's Fabric fake
-     *     player and returns that player
-     */
-    public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        return mainHand -> {
-            ServerPlayer player = FakePlayer.get(level);
-            player.setItemInHand(InteractionHand.MAIN_HAND, mainHand);
-            return player;
-        };
     }
 }

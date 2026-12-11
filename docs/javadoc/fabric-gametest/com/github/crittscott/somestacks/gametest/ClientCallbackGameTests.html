@@ -95,7 +95,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ClientCallbackGameTests</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements net.fabricmc.api.ClientModInitializer</span></div>
-<div class="block">Fabric development-client registration for <a href="ClientCallbackChecks.html#run(boolean,java.util.function.BiFunction,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate,java.util.function.Consumer,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.AirClicks)"><code>ClientCallbackChecks.run(boolean, java.util.function.BiFunction&lt;net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, com.github.crittscott.somestacks.gametest.ClientCallbackChecks.Result&gt;, com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate, java.util.function.Consumer&lt;net.minecraft.world.phys.BlockHitResult&gt;, com.github.crittscott.somestacks.gametest.ClientCallbackChecks.AirClicks)</code></a>. Fabric's <code>
+<div class="block">Fabric development-client registration for <a href="ClientCallbackChecks.html#run(java.util.function.BiFunction,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate,java.util.function.Function,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.AirClicks)"><code>ClientCallbackChecks.run(java.util.function.BiFunction&lt;net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, com.github.crittscott.somestacks.gametest.ClientCallbackChecks.Result&gt;, com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate, java.util.function.Function&lt;net.minecraft.world.phys.BlockHitResult, com.github.crittscott.somestacks.gametest.ClientCallbackChecks.Result&gt;, com.github.crittscott.somestacks.gametest.ClientCallbackChecks.AirClicks)</code></a>. Fabric's <code>
  UseBlockCallback</code> returns one <code>InteractionResult</code> with no separate block-use or item-use
  denial, so this reports only whether the click was consumed.</div>
 </section>
@@ -133,7 +133,7 @@ implements net.fabricmc.api.ClientModInitializer</span></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Registers the local /ssclienttest smoke command in a client running the test mod, and a
  default-phase block-use listener that claims a click with <code>SUCCESS</code>, as a claim mod
- does, only while <code>earlierClaimStillSyncs(net.minecraft.world.phys.BlockHitResult)</code> runs.</div>
+ does, only while <code>claimedClick(net.minecraft.world.phys.BlockHitResult)</code> runs.</div>
 </div>
 </div>
 </div>
@@ -174,7 +174,7 @@ implements net.fabricmc.api.ClientModInitializer</span></div>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onInitializeClient</span>()</div>
 <div class="block">Registers the local /ssclienttest smoke command in a client running the test mod, and a
  default-phase block-use listener that claims a click with <code>SUCCESS</code>, as a claim mod
- does, only while <code>earlierClaimStillSyncs(net.minecraft.world.phys.BlockHitResult)</code> runs.</div>
+ does, only while <code>claimedClick(net.minecraft.world.phys.BlockHitResult)</code> runs.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code>onInitializeClient</code>&nbsp;in interface&nbsp;<code>net.fabricmc.api.ClientModInitializer</code></dd>

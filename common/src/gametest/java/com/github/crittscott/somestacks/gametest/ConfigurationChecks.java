@@ -36,6 +36,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -660,6 +662,58 @@ public final class ConfigurationChecks {
             }
         }
         return snapshots;
+    }
+
+    /**
+     * A deny or gen list edit by command is saved through the loader's native SERVER config and
+     * read back as common policy.
+     *
+     * <p>To reproduce in-game: use /ss deny item add minecraft:diamond as an operator, inspect the
+     * loader-managed TOML ({@code <world>/serverconfig/somestacks-server.toml} on Forge, {@code
+     * config/somestacks-server.toml} on NeoForge), and reopen the world. The saved denial is
+     * exposed through common policy.
+     *
+     * <p>Forge and NeoForge only, which keep the policy in their own native config. Fabric has no
+     * native config system, and its TOML backend is covered by its own {@code
+     * tomlServerPolicyPersistsCommandLists}.
+     *
+     * @param helper the GameTest helper running this test
+     * @param config the loader's native server config backend
+     * @param file the TOML file the loader writes that config to
+     */
+    public static void nativeServerPolicyPersistsCommandLists(
+            GameTestHelper helper, ServerConfig.Backend config, Path file) {
+        ServerConfig.Settings original = config.reload().orElseThrow();
+        ServerConfig.Backend previous = ServerConfig.backend();
+        MinecraftServer server = helper.getLevel().getServer();
+        try {
+            ServerConfig.install(config);
+            ServerConfig.apply(original);
+            checkEquals(
+                    1,
+                    server.getCommands()
+                            .getDispatcher()
+                            .execute(
+                                    "ss deny item add minecraft:diamond",
+                                    server.createCommandSourceStack()
+                                            .withPermission(4)
+                                            .withSuppressedOutput()),
+                    "Operator deny command failed");
+            check(
+                    config.reload().orElseThrow().disableItems().contains("minecraft:diamond"),
+                    "Command edit did not reach native config values");
+            check(
+                    Files.readString(file).contains("minecraft:diamond"),
+                    "Command edit did not reach the loader-managed TOML");
+        } catch (IOException | CommandSyntaxException e) {
+            throw new GameTestAssertException(
+                    "Could not run the command or read native config: " + e);
+        } finally {
+            config.save(original);
+            ServerConfig.install(previous);
+            ServerConfig.reload();
+        }
+        helper.succeed();
     }
 
     /**

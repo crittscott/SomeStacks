@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
 
@@ -124,50 +125,17 @@ public final class RenderGalleryChecks {
                     GameTestScaffold.policy(
                             original, Map.of(ServerConfig.Setting.PLACEMENTS_PER_TICK, 4)));
             for (int job = 0; job < bases.length; job++) {
-                BlockPos base = bases[job];
-                for (int x = -1; x <= 1; x++) {
-                    for (int z = -1; z <= 1; z++) {
-                        helper.getLevel()
-                                .setBlock(
-                                        base.offset(x, -1, z),
-                                        Blocks.AIR.defaultBlockState(),
-                                        Block.UPDATE_ALL);
-                    }
-                }
-                helper.getLevel().setBlock(base, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                player.setPos(base.getX() - 0.5, base.getY(), base.getZ() + 0.5);
                 int index = job;
-                RenderGalleryGenerator.Plan plan =
-                        RenderGalleryGenerator.enqueue(
-                                player,
-                                RenderGalleryGenerator.Kind.STORAGE,
-                                List.of(List.of(Items.STONE)),
-                                result -> completed[index] = result);
-                checkEquals(1, plan.expectedStacks(), "Planned stack count");
+                enqueueOneStoneGallery(
+                        helper, player, bases[job], result -> completed[index] = result);
             }
 
             // Each job has nine floor positions followed by one stack. Tick three crosses
             // both the floor/stack boundary and the job boundary, sharing the same budget.
             for (int tick = 1; tick <= 5; tick++) {
                 RenderGalleryGenerator.onServerTick();
-                int work = tick * 4;
                 for (int job = 0; job < bases.length; job++) {
-                    int jobWork = Math.max(0, Math.min(10, work - job * 10));
-                    int floorCount = 0;
-                    for (int x = -1; x <= 1; x++) {
-                        for (int z = -1; z <= 1; z++) {
-                            if (helper.getLevel()
-                                    .getBlockState(bases[job].offset(x, -1, z))
-                                    .is(Blocks.SMOOTH_SANDSTONE)) floorCount++;
-                        }
-                    }
-                    checkEquals(Math.min(9, jobWork), floorCount, "Floor count after tick " + tick);
-                    checkEquals(
-                            jobWork == 10,
-                            helper.getLevel().getBlockEntity(bases[job]) instanceof StorageStackBE,
-                            "Stack placement after tick " + tick);
-                    checkEquals(
-                            jobWork == 10, completed[job] != null, "Completion after tick " + tick);
+                    checkJobProgress(helper, bases[job], completed[job] != null, job, tick);
                 }
             }
             for (RenderGalleryGenerator.Result result : completed) {
@@ -188,6 +156,59 @@ public final class RenderGalleryChecks {
             }
         }
         helper.succeed();
+    }
+
+    /**
+     * Clears the floor and stack positions of a one-stack gallery at {@code base} and queues a
+     * Storage gallery of one stone there, with the player beside it.
+     */
+    private static void enqueueOneStoneGallery(
+            GameTestHelper helper,
+            ServerPlayer player,
+            BlockPos base,
+            Consumer<RenderGalleryGenerator.Result> onComplete) {
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                helper.getLevel()
+                        .setBlock(
+                                base.offset(x, -1, z),
+                                Blocks.AIR.defaultBlockState(),
+                                Block.UPDATE_ALL);
+            }
+        }
+        helper.getLevel().setBlock(base, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        player.setPos(base.getX() - 0.5, base.getY(), base.getZ() + 0.5);
+        RenderGalleryGenerator.Plan plan =
+                RenderGalleryGenerator.enqueue(
+                        player,
+                        RenderGalleryGenerator.Kind.STORAGE,
+                        List.of(List.of(Items.STONE)),
+                        onComplete);
+        checkEquals(1, plan.expectedStacks(), "Planned stack count");
+    }
+
+    /**
+     * Checks how far gallery job {@code job}, based at {@code base}, has got after {@code tick}
+     * ticks of four placements each, spent on the jobs in order: its nine floor positions first,
+     * then its stack, and completion with the stack.
+     */
+    private static void checkJobProgress(
+            GameTestHelper helper, BlockPos base, boolean completed, int job, int tick) {
+        int jobWork = Math.max(0, Math.min(10, tick * 4 - job * 10));
+        int floorCount = 0;
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                if (helper.getLevel()
+                        .getBlockState(base.offset(x, -1, z))
+                        .is(Blocks.SMOOTH_SANDSTONE)) floorCount++;
+            }
+        }
+        checkEquals(Math.min(9, jobWork), floorCount, "Floor count after tick " + tick);
+        checkEquals(
+                jobWork == 10,
+                helper.getLevel().getBlockEntity(base) instanceof StorageStackBE,
+                "Stack placement after tick " + tick);
+        checkEquals(jobWork == 10, completed, "Completion after tick " + tick);
     }
 
     /**

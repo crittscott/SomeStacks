@@ -1,12 +1,10 @@
 package com.github.crittscott.somestacks.gametest;
 
-import com.github.crittscott.somestacks.client.ClientGestures;
 import com.github.crittscott.somestacks.client.ForgeClientEvents;
 import com.github.crittscott.somestacks.client.ForgeClientSetup;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -20,8 +18,6 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -42,20 +38,16 @@ public final class ClientCallbackGameTests {
     @SubscribeEvent
     public static void register(RegisterClientCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("ssclienttest").executes(ctx ->
-                ClientCallbackChecks.run(ForgeClientSetup.STACK_MODE_KEY.isDown(), (hand, hit) -> {
+                ClientCallbackChecks.run((hand, hit) -> {
                     var click = new PlayerInteractEvent.RightClickBlock(
                             Minecraft.getInstance().player, hand, hit.getBlockPos(), hit);
                     ForgeClientEvents.onRightClick(click);
-                    // InteractionResult.SUCCESS is a shared constant; the check asks whether that exact result was set.
-                    @SuppressWarnings("ReferenceEquality")
-                    boolean succeeded = click.getCancellationResult() == InteractionResult.SUCCESS;
-                    return ClientCallbackChecks.Result.withDenials(click.isCanceled() && succeeded,
-                            click.getUseBlock() == Event.Result.DENY, click.getUseItem() == Event.Result.DENY);
+                    return outcome(click, InteractionResult.SUCCESS);
                 }, (be, tag, initial) -> {
                     var registries = Objects.requireNonNull(be.getLevel(), "Client stack has no level").registryAccess();
                     if (initial) be.handleUpdateTag(tag, registries);
                     else be.onDataPacket(null, ClientboundBlockEntityDataPacket.create(be, (entity, access) -> tag), registries);
-                }, ClientCallbackGameTests::earlierCancellationSurvives,
+                }, ClientCallbackGameTests::clickBehindEarlierCancellation,
                         new ClientCallbackChecks.AirClicks(ForgeClientSetup.STACK_MODE_KEY,
                                 hand -> ForgeClientEvents.onRightClickEmpty(
                                         new PlayerInteractEvent.RightClickEmpty(Minecraft.getInstance().player, hand)),
@@ -69,19 +61,15 @@ public final class ClientCallbackGameTests {
 
     /**
      * Posts a main-hand click on the event bus behind a temporary default-priority listener that
-     * cancels it, as a claim mod does. The gesture listener runs last, so the earlier result must
-     * survive with nothing denied, while the gesture listener, which also receives canceled clicks,
-     * still sends gesture state for the block-use packet that follows.
+     * cancels it with {@code FAIL}, as a claim mod does. The gesture listener runs last; the result
+     * is consumed when the click is still canceled with that earlier result.
      */
-    private static void earlierCancellationSurvives(BlockHitResult hit) {
+    private static ClientCallbackChecks.Result clickBehindEarlierCancellation(BlockHitResult hit) {
         Consumer<PlayerInteractEvent.RightClickBlock> canceler =
                 click -> {
                     click.setCanceled(true);
                     click.setCancellationResult(InteractionResult.FAIL);
                 };
-        List<CustomPacketPayload> sent = new ArrayList<>();
-        Consumer<CustomPacketPayload> previousSender = ClientGestures.setSender(sent::add);
-        ClientGestures.resetSync();
         MinecraftForge.EVENT_BUS.addListener(
                 EventPriority.NORMAL, false, PlayerInteractEvent.RightClickBlock.class, canceler);
         try {
@@ -92,22 +80,25 @@ public final class ClientCallbackGameTests {
                             hit.getBlockPos(),
                             hit);
             MinecraftForge.EVENT_BUS.post(click);
-            // The canceling listener sets the shared InteractionResult.FAIL constant; identity
-            // confirms it survived.
-            @SuppressWarnings("ReferenceEquality")
-            boolean earlierResultKept =
-                    click.isCanceled() && click.getCancellationResult() == InteractionResult.FAIL;
-            GameTestScaffold.check(
-                    earlierResultKept, "Gesture listener replaced an earlier listener's result");
-            GameTestScaffold.check(
-                    click.getUseBlock() != Event.Result.DENY
-                            && click.getUseItem() != Event.Result.DENY,
-                    "Gesture listener denied a click an earlier listener canceled");
-            GameTestScaffold.checkEquals(1, sent.size(), "Gesture state sent for a canceled click");
+            return outcome(click, InteractionResult.FAIL);
         } finally {
             MinecraftForge.EVENT_BUS.unregister(canceler);
-            ClientGestures.setSender(previousSender);
-            ClientGestures.resetSync();
         }
+    }
+
+    /**
+     * The outcome a click event was left with: consumed when it is canceled with exactly {@code
+     * claimed}, a shared {@link InteractionResult} constant, and which uses it denies.
+     */
+    private static ClientCallbackChecks.Result outcome(
+            PlayerInteractEvent.RightClickBlock click, InteractionResult claimed) {
+        // The listener that claimed the click sets a shared InteractionResult constant; identity
+        // asks whether that exact result was set.
+        @SuppressWarnings("ReferenceEquality")
+        boolean claimedResult = click.getCancellationResult() == claimed;
+        return ClientCallbackChecks.Result.withDenials(
+                click.isCanceled() && claimedResult,
+                click.getUseBlock() == Event.Result.DENY,
+                click.getUseItem() == Event.Result.DENY);
     }
 }

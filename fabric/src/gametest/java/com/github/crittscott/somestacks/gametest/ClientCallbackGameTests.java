@@ -1,6 +1,5 @@
 package com.github.crittscott.somestacks.gametest;
 
-import com.github.crittscott.somestacks.client.ClientGestures;
 import com.github.crittscott.somestacks.client.FabricClientEvents;
 import com.github.crittscott.somestacks.client.FabricClientSetup;
 
@@ -10,15 +9,12 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.phys.BlockHitResult;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
-import java.util.function.Consumer;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Fabric development-client registration for {@link ClientCallbackChecks#run}. Fabric's {@code
@@ -26,8 +22,8 @@ import java.util.function.Consumer;
  * denial, so this reports only whether the click was consumed.
  */
 public final class ClientCallbackGameTests implements ClientModInitializer {
-    /** Set only while {@link #earlierClaimStillSyncs} runs; the claim listener passes otherwise. */
-    private static boolean claiming;
+    /** Set only while {@link #claimedClick} runs; the claim listener passes otherwise. */
+    private static final AtomicBoolean CLAIMING = new AtomicBoolean();
 
     /**
      * Creates the initializer; Fabric Loader instantiates it as a {@code client} entrypoint of the
@@ -38,16 +34,16 @@ public final class ClientCallbackGameTests implements ClientModInitializer {
     /**
      * Registers the local /ssclienttest smoke command in a client running the test mod, and a
      * default-phase block-use listener that claims a click with {@code SUCCESS}, as a claim mod
-     * does, only while {@link #earlierClaimStillSyncs} runs.
+     * does, only while {@link #claimedClick} runs.
      */
     // spotless:off
     @Override
     public void onInitializeClient() {
         UseBlockCallback.EVENT.register((player, level, hand, hit) ->
-                claiming && level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.PASS);
+                CLAIMING.get() && level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.PASS);
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) ->
                 dispatcher.register(ClientCommandManager.literal("ssclienttest").executes(ctx ->
-                        ClientCallbackChecks.run(FabricClientSetup.STACK_MODE_KEY.isDown(), (hand, hit) -> {
+                        ClientCallbackChecks.run((hand, hit) -> {
                             Minecraft client = Minecraft.getInstance();
                             InteractionResult result = FabricClientEvents.onUseBlock(client.player, client.level, hand, hit);
                             // InteractionResult.SUCCESS is a shared constant; the check asks whether that exact result was returned.
@@ -56,7 +52,7 @@ public final class ClientCallbackGameTests implements ClientModInitializer {
                             return ClientCallbackChecks.Result.consumedOnly(succeeded);
                         }, (be, tag, initial) -> be.loadWithComponents(tag,
                                 Objects.requireNonNull(be.getLevel(), "Client stack has no level").registryAccess()),
-                                ClientCallbackGameTests::earlierClaimStillSyncs,
+                                ClientCallbackGameTests::claimedClick,
                                 new ClientCallbackChecks.AirClicks(FabricClientSetup.STACK_MODE_KEY, null,
                                         ClientCallbackGameTests::useItem)))));
     }
@@ -85,13 +81,10 @@ public final class ClientCallbackGameTests implements ClientModInitializer {
     /**
      * Fires Fabric's block-use callback for a main-hand click while the default-phase claim
      * listener takes it with {@code SUCCESS}, for which Fabric still sends the block-use packet.
-     * The earlier result must stand, and the gesture state must still be sent for that packet.
+     * The result is consumed when that claim is the callback's result.
      */
-    private static void earlierClaimStillSyncs(BlockHitResult hit) {
-        List<CustomPacketPayload> sent = new ArrayList<>();
-        Consumer<CustomPacketPayload> previousSender = ClientGestures.setSender(sent::add);
-        ClientGestures.resetSync();
-        claiming = true;
+    private static ClientCallbackChecks.Result claimedClick(BlockHitResult hit) {
+        CLAIMING.set(true);
         try {
             Minecraft client = Minecraft.getInstance();
             InteractionResult result =
@@ -102,13 +95,10 @@ public final class ClientCallbackGameTests implements ClientModInitializer {
                                     Objects.requireNonNull(client.level, "No client level"),
                                     InteractionHand.MAIN_HAND,
                                     hit);
-            GameTestScaffold.checkEquals(
-                    InteractionResult.SUCCESS, result, "Earlier listener's claim was replaced");
-            GameTestScaffold.checkEquals(1, sent.size(), "Gesture state sent for a claimed click");
+            return ClientCallbackChecks.Result.consumedOnly(
+                    InteractionResult.SUCCESS.equals(result));
         } finally {
-            claiming = false;
-            ClientGestures.setSender(previousSender);
-            ClientGestures.resetSync();
+            CLAIMING.set(false);
         }
     }
 }

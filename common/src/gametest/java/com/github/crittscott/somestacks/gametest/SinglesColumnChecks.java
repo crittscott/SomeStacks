@@ -96,6 +96,23 @@ public final class SinglesColumnChecks {
     }
 
     /**
+     * The bottom three cells of one visual column of a Singles Stack.
+     *
+     * @param bottom the cell on the bottom layer
+     * @param middle the cell on the layer above it
+     * @param top the cell on the layer above that
+     */
+    private record ColumnCells(int bottom, int middle, int top) {
+        /** The bottom three cells of visual column {@code column}. */
+        static ColumnCells of(int column) {
+            return new ColumnCells(
+                    SinglesCubeIdx.indexFromColumn(column, 0),
+                    SinglesCubeIdx.indexFromColumn(column, 1),
+                    SinglesCubeIdx.indexFromColumn(column, 2));
+        }
+    }
+
+    /**
      * The bottom layer stands on the world, while an unsupported higher cell rejects a deposit. To
      * reproduce in-game: aim at an empty bottom cell and deposit, then aim at a higher cell with
      * nothing beneath it. Only the bottom deposit succeeds.
@@ -172,14 +189,11 @@ public final class SinglesColumnChecks {
      */
     public static void extractionShiftsOneColumnAndCarriesItemRotation(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
-        SinglesStackBE singles = placeSingles(helper, ORIGIN);
-        int column = 3;
-        int bottom = SinglesCubeIdx.indexFromColumn(column, 0);
-        int middle = SinglesCubeIdx.indexFromColumn(column, 1);
-        int top = SinglesCubeIdx.indexFromColumn(column, 2);
-        singles.getItems().insertItem(bottom, new ItemStack(Items.STICK));
-        singles.getItems().insertItem(middle, new ItemStack(Items.PAPER));
-        singles.getItems().insertItem(top, new ItemStack(Items.APPLE));
+        ColumnCells cells = ColumnCells.of(3);
+        SinglesStackBE singles = seededColumn(helper, cells, Items.STICK, Items.PAPER, Items.APPLE);
+        int bottom = cells.bottom();
+        int middle = cells.middle();
+        int top = cells.top();
         singles.setCubeRotation(middle, 1);
         singles.setCubeRotation(top, 3);
 
@@ -283,22 +297,17 @@ public final class SinglesColumnChecks {
      */
     public static void extractionPreservesAnExistingGap(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
-        SinglesStackBE singles = placeSingles(helper, ORIGIN);
-        int column = 2;
-        int bottom = SinglesCubeIdx.indexFromColumn(column, 0);
-        int second = SinglesCubeIdx.indexFromColumn(column, 1);
-        int third = SinglesCubeIdx.indexFromColumn(column, 2);
-        singles.getItems().insertItem(bottom, new ItemStack(Items.STICK));
-        singles.getItems().insertItem(third, new ItemStack(Items.PAPER));
+        ColumnCells cells = ColumnCells.of(2);
+        SinglesStackBE singles = seededColumn(helper, cells, Items.STICK, Items.AIR, Items.PAPER);
 
-        extractCell(playerFactory, singles, bottom);
+        extractCell(playerFactory, singles, cells.bottom());
 
         check(
-                singles.getItems().getStackInSlot(bottom).isEmpty(),
+                singles.getItems().getStackInSlot(cells.bottom()).isEmpty(),
                 "Existing gap was compacted away");
         checkEquals(
                 Items.PAPER,
-                singles.getItems().getStackInSlot(second).getItem(),
+                singles.getItems().getStackInSlot(cells.middle()).getItem(),
                 "Upper item did not shift exactly one layer");
         helper.succeed();
     }
@@ -376,6 +385,38 @@ public final class SinglesColumnChecks {
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         }
         helper.succeed();
+    }
+
+    /**
+     * Places a two-block column of {@code type} at its offset whose lower block is full and whose
+     * upper block is empty.
+     *
+     * @return the structure-relative position of the lower block
+     */
+    private static BlockPos placeHalfFullColumn(GameTestHelper helper, OneItemType type) {
+        BlockPos base = ORIGIN.east(type.offset);
+        StackBlockEntity lower = type.place(helper, base);
+        type.place(helper, base.above());
+        for (int slot = 0; slot < type.slots; slot++) {
+            lower.getItems().insertItem(slot, type.item());
+        }
+        return base;
+    }
+
+    /**
+     * Places a Singles Stack at {@link GameTestScaffold#ORIGIN} holding one of each given item in
+     * {@code cells}, bottom first; {@link Items#AIR} leaves its cell empty.
+     */
+    private static SinglesStackBE seededColumn(
+            GameTestHelper helper, ColumnCells cells, Item bottom, Item middle, Item top) {
+        SinglesStackBE singles = placeSingles(helper, ORIGIN);
+        int[] slots = {cells.bottom(), cells.middle(), cells.top()};
+        Item[] items = {bottom, middle, top};
+        for (int layer = 0; layer < slots.length; layer++) {
+            ItemStack stack = new ItemStack(items[layer]);
+            if (!stack.isEmpty()) singles.getItems().insertItem(slots[layer], stack);
+        }
+        return singles;
     }
 
     /**
@@ -527,12 +568,7 @@ public final class SinglesColumnChecks {
      */
     public static void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
         for (OneItemType type : OneItemType.values()) {
-            BlockPos base = ORIGIN.east(type.offset);
-            StackBlockEntity lower = type.place(helper, base);
-            type.place(helper, base.above());
-            for (int slot = 0; slot < type.slots; slot++) {
-                lower.getItems().insertItem(slot, type.item());
-            }
+            BlockPos base = placeHalfFullColumn(helper, type);
 
             // Half the column is occupied, and both blocks report that rather than their own.
             checkEquals(type.half, signalAt(helper, base), type + " lower block signal");
@@ -553,12 +589,7 @@ public final class SinglesColumnChecks {
      */
     public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
         for (OneItemType type : OneItemType.values()) {
-            BlockPos base = ORIGIN.east(type.offset);
-            StackBlockEntity lower = type.place(helper, base);
-            type.place(helper, base.above());
-            for (int slot = 0; slot < type.slots; slot++) {
-                lower.getItems().insertItem(slot, type.item());
-            }
+            BlockPos base = placeHalfFullColumn(helper, type);
             checkEquals(type.half, signalAt(helper, base), type + " signal before the loss");
 
             helper.setBlock(base.above(), Blocks.AIR);

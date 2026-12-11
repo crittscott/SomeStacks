@@ -218,57 +218,10 @@ public final class ClientGestureChecks {
                 player.setItemInHand(
                         InteractionHand.MAIN_HAND,
                         occupied ? new ItemStack(Items.APPLE) : ItemStack.EMPTY);
-                for (boolean hittingBlock : new boolean[] {false, true}) {
-                    for (boolean modifier : new boolean[] {false, true}) {
-                        for (InteractionHand hand : InteractionHand.values()) {
-                            var before = ClientGestures.currentMode();
-                            boolean consumed =
-                                    ClientGestures.airClick(player, hand, modifier, hittingBlock);
-                            boolean cycles =
-                                    hand == InteractionHand.MAIN_HAND && modifier && !hittingBlock;
-                            checkEquals(cycles && occupied, consumed, "Air cancellation");
-                            checkEquals(
-                                    cycles,
-                                    before != ClientGestures.currentMode(),
-                                    "Air mode change");
-                            checkEquals(
-                                    new GestureStatePkt(
-                                            ClientGestures.currentMode(), modifier, consumed),
-                                    scope.sent.get(scope.sent.size() - 1),
-                                    "Air state sync");
-                        }
-                    }
-                }
+                checkAirClicks(player, scope, occupied);
             }
             for (int mask = 0; mask < 8; mask++) {
-                publishEnabled(true, true, true);
-                selectMode(StackMode.STORAGE_STACK);
-                boolean storage = (mask & 1) != 0;
-                publishEnabled(storage, (mask & 2) != 0, (mask & 4) != 0);
-                // The modes that follow Storage in cycle order, Storage last when enabled.
-                List<StackMode> expected = new ArrayList<>();
-                if ((mask & 2) != 0) expected.add(StackMode.SINGLES_STACK);
-                if ((mask & 4) != 0) expected.add(StackMode.BAR_STACK);
-                expected.add(StackMode.TOGGLE_PERMANENT);
-                if (storage) expected.add(StackMode.STORAGE_STACK);
-                // A policy disabling the selected Storage moves the selection one step on.
-                int start = storage ? 0 : 1;
-                checkEquals(
-                        storage ? StackMode.STORAGE_STACK : expected.get(0),
-                        ClientGestures.currentMode(),
-                        "Published policy selection " + mask);
-                for (int step = 0; step < expected.size(); step++) {
-                    ClientGestures.cycleMode();
-                    checkEquals(
-                            expected.get((start + step) % expected.size()),
-                            ClientGestures.currentMode(),
-                            "Disabled-mode cycle " + mask);
-                }
-                ClientGestures.cycleMode();
-                checkEquals(
-                        expected.get(start % expected.size()),
-                        ClientGestures.currentMode(),
-                        "Cycle wrap " + mask);
+                checkCycleUnderPolicy(mask);
             }
             publishEnabled(true, true, true);
             selectMode(StackMode.STORAGE_STACK);
@@ -287,6 +240,67 @@ public final class ClientGestureChecks {
             player.setItemInHand(InteractionHand.OFF_HAND, originalOffhand);
         }
         helper.succeed();
+    }
+
+    /**
+     * Air-clicks with each hand, with and without the modifier, at open air and at a block, and
+     * checks that only a main-hand modifier click at open air cycles the mode, that it is consumed
+     * only when the main hand is {@code occupied}, and that each click sends its state.
+     */
+    private static void checkAirClicks(
+            ServerPlayer player, GestureStateScope scope, boolean occupied) {
+        for (boolean hittingBlock : new boolean[] {false, true}) {
+            for (boolean modifier : new boolean[] {false, true}) {
+                for (InteractionHand hand : InteractionHand.values()) {
+                    var before = ClientGestures.currentMode();
+                    boolean consumed =
+                            ClientGestures.airClick(player, hand, modifier, hittingBlock);
+                    boolean cycles = hand == InteractionHand.MAIN_HAND && modifier && !hittingBlock;
+                    checkEquals(cycles && occupied, consumed, "Air cancellation");
+                    checkEquals(cycles, before != ClientGestures.currentMode(), "Air mode change");
+                    checkEquals(
+                            new GestureStatePkt(ClientGestures.currentMode(), modifier, consumed),
+                            scope.sent.get(scope.sent.size() - 1),
+                            "Air state sync");
+                }
+            }
+        }
+    }
+
+    /**
+     * With Storage selected, publishes a policy enabling Storage, Singles, and Bar as bits 0, 1,
+     * and 2 of {@code mask} say, and checks the selection the policy leaves and that cycling visits
+     * only the enabled types and permanence, wrapping round.
+     */
+    private static void checkCycleUnderPolicy(int mask) {
+        publishEnabled(true, true, true);
+        selectMode(StackMode.STORAGE_STACK);
+        boolean storage = (mask & 1) != 0;
+        publishEnabled(storage, (mask & 2) != 0, (mask & 4) != 0);
+        // The modes that follow Storage in cycle order, Storage last when enabled.
+        List<StackMode> expected = new ArrayList<>();
+        if ((mask & 2) != 0) expected.add(StackMode.SINGLES_STACK);
+        if ((mask & 4) != 0) expected.add(StackMode.BAR_STACK);
+        expected.add(StackMode.TOGGLE_PERMANENT);
+        if (storage) expected.add(StackMode.STORAGE_STACK);
+        // A policy disabling the selected Storage moves the selection one step on.
+        int start = storage ? 0 : 1;
+        checkEquals(
+                storage ? StackMode.STORAGE_STACK : expected.get(0),
+                ClientGestures.currentMode(),
+                "Published policy selection " + mask);
+        for (int step = 0; step < expected.size(); step++) {
+            ClientGestures.cycleMode();
+            checkEquals(
+                    expected.get((start + step) % expected.size()),
+                    ClientGestures.currentMode(),
+                    "Disabled-mode cycle " + mask);
+        }
+        ClientGestures.cycleMode();
+        checkEquals(
+                expected.get(start % expected.size()),
+                ClientGestures.currentMode(),
+                "Cycle wrap " + mask);
     }
 
     /**

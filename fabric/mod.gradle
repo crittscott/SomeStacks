@@ -24,15 +24,11 @@ dependencies {
 }
 
 def gameTestHolders = [
+        'SomeStacksGameTests',
         'ConfigurationGameTests',
-        'RenderGalleryGameTests',
-        'RenderDataGameTests',
         'InteractionGameTests',
         'AutomationAndPersistenceGameTests',
         'FabricTransferGameTests',
-        'StoragePileGameTests',
-        'SinglesColumnGameTests',
-        'BarColumnGameTests',
         'ProtectionGameTests',
 ].collect { "com.github.crittscott.somestacks.gametest.${it}".toString() }
 ext.modGameTestProperties = [
