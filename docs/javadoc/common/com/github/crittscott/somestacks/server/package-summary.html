@@ -83,7 +83,7 @@ loadScripts(document, 'script');</script>
 </li>
 <li>
 <div id="class-summary">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="class-summary-tab0" role="tab" aria-selected="true" aria-controls="class-summary.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary', 2)" class="active-table-tab">All Classes and Interfaces</button><button id="class-summary-tab1" role="tab" aria-selected="false" aria-controls="class-summary.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary-tab1', 2)" class="table-tab">Interfaces</button><button id="class-summary-tab2" role="tab" aria-selected="false" aria-controls="class-summary.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary-tab2', 2)" class="table-tab">Classes</button><button id="class-summary-tab4" role="tab" aria-selected="false" aria-controls="class-summary.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary-tab4', 2)" class="table-tab">Record Classes</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="class-summary-tab0" role="tab" aria-selected="true" aria-controls="class-summary.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary', 2)" class="active-table-tab">All Classes and Interfaces</button><button id="class-summary-tab1" role="tab" aria-selected="false" aria-controls="class-summary.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary-tab1', 2)" class="table-tab">Interfaces</button><button id="class-summary-tab2" role="tab" aria-selected="false" aria-controls="class-summary.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary-tab2', 2)" class="table-tab">Classes</button><button id="class-summary-tab3" role="tab" aria-selected="false" aria-controls="class-summary.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary-tab3', 2)" class="table-tab">Enum Classes</button><button id="class-summary-tab4" role="tab" aria-selected="false" aria-controls="class-summary.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary-tab4', 2)" class="table-tab">Record Classes</button></div>
 <div id="class-summary.tabpanel" role="tabpanel">
 <div class="summary-table two-column-summary" aria-labelledby="class-summary-tab0">
 <div class="table-header col-first">Class</div>
@@ -95,7 +95,8 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ServerGestureState.html" title="class in com.github.crittscott.somestacks.server">ServerGestureState</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">Server-side placement mode and modifier state last reported by each connected client.</div>
+<div class="block">Server-side placement mode and modifier state last reported by each connected client, and each
+ client's one-shot claim of its next held-item use.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab4"><a href="ServerGestureState.State.html" title="class in com.github.crittscott.somestacks.server">ServerGestureState.State</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab4">
@@ -107,8 +108,13 @@ loadScripts(document, 'script');</script>
  extraction, and one placement path for every stack type, the sounds they play, and the pacing of
  rotation sounds.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="WorldEdits.html" title="class in com.github.crittscott.somestacks.server">WorldEdits</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab3"><a href="StackInteractions.UseFirstRouting.html" title="enum class in com.github.crittscott.somestacks.server">StackInteractions.UseFirstRouting</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab3">
+<div class="block">What a loader whose server right-click event can deny the held item's use-first hook does
+ with a click; see <a href="StackInteractions.html#routeUseFirstClick(net.minecraft.world.entity.player.Player,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult,boolean,boolean)"><code>StackInteractions.routeUseFirstClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, boolean, boolean)</code></a>.</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="WorldEdits.html" title="class in com.github.crittscott.somestacks.server">WorldEdits</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Vanilla world-edit mechanics for stack placement, growth, and removal: the one placement gate,
  world border and spawn protection, entity obstruction, actor propagation, and the actual block
  edit.</div>

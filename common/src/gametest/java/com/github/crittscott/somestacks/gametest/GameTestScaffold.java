@@ -9,10 +9,14 @@ import com.github.crittscott.somestacks.block.StackBlockEntity;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.util.BarCubeIdx;
 import com.github.crittscott.somestacks.util.BlockType;
+import com.github.crittscott.somestacks.util.QuarterTurns;
 import com.github.crittscott.somestacks.util.SinglesCubeIdx;
 import com.github.crittscott.somestacks.util.SlotAccess;
 import com.github.crittscott.somestacks.util.StackItemStorage;
 import com.github.crittscott.somestacks.util.StorageCubeIdx;
+import com.mojang.authlib.GameProfile;
+
+import io.netty.channel.ChannelFutureListener;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,8 +24,17 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
+import net.minecraft.network.PacketListener;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.cow.Cow;
@@ -29,23 +42,28 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.AABB;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 
 import javax.annotation.Nullable;
 
 /**
  * Scaffolding shared by each loader's GameTests: placing each stack type on the empty template
  * through {@link CommonRegistry}, seeding handlers directly, and the assertion helpers every test
- * reads through. Loader-native automation access stays in Forge's and NeoForge's {@code
- * GameTestSupport} and Fabric's {@code FabricGameTestSupport}.
+ * reads through. Loader-native automation access stays in {@code ForgeGameTestSupport}, {@code
+ * NeoForgeGameTestSupport}, and {@code FabricGameTestSupport}.
  *
  * <p>Seeding writes to a handler rather than going through a deposit, so a test can build a state
  * the ordinary rules would not produce and check what happens next.
@@ -147,6 +165,23 @@ public final class GameTestScaffold {
      */
     public static BarStackBE placeBar(GameTestHelper helper, BlockPos relative) {
         return place(helper, relative, CommonRegistry.barStackBlock(), BarStackBE.class);
+    }
+
+    /**
+     * Sets a placed rotating stack's block facing to a layout rotation, as a test's starting state.
+     *
+     * @param entity a placed stack block entity whose type rotates
+     * @param rotation the layout rotation in the grid's counterclockwise quarter turns, taken
+     *     modulo four
+     */
+    public static void setLayoutRotation(StackBlockEntity entity, int rotation) {
+        Level level = Objects.requireNonNull(entity.getLevel(), "Stack is not placed");
+        BlockPos pos = entity.getBlockPos();
+        level.setBlock(
+                pos,
+                level.getBlockState(pos)
+                        .setValue(StackBlock.HORIZONTAL_FACING, QuarterTurns.toDirection(rotation)),
+                Block.UPDATE_ALL);
     }
 
     /**
@@ -271,7 +306,7 @@ public final class GameTestScaffold {
      */
     public static Item firstBarItem() {
         for (Item item : BuiltInRegistries.ITEM) {
-            if (BarStackBE.isValidBarItem(new ItemStack(item))) {
+            if (BlockType.BAR_STACK.admits(new ItemStack(item))) {
                 return item;
             }
         }
@@ -345,6 +380,101 @@ public final class GameTestScaffold {
         } finally {
             ServerConfig.apply(before);
         }
+    }
+
+    /**
+     * A player outside the level whose connection keeps every packet the server sends it in {@code
+     * sent} instead of sending it, so a check can add the player to the server's player list and
+     * observe what a connected client would receive. Both the listener and the connection record
+     * without passing the packet on, so each packet is kept once whichever one the sender calls:
+     * Forge's {@code PacketDistributor.PLAYER} writes to the {@link Connection} directly, bypassing
+     * the listener.
+     *
+     * <p>The connection has no network channel, so the player may stay on the player list only
+     * within one synchronous step: a periodic broadcast that inspects the channel, such as
+     * NeoForge's time synchronization, fails on it.
+     *
+     * @param level the level the player belongs to
+     * @param sent receives each packet sent to the player, in order
+     * @return the new player, not yet on the server's player list
+     */
+    public static ServerPlayer recordingPlayer(ServerLevel level, List<Packet<?>> sent) {
+        GameProfile profile = new GameProfile(UUID.randomUUID(), "[SSListener]");
+        ServerPlayer player =
+                new ServerPlayer(
+                        level.getServer(), level, profile, ClientInformation.createDefault());
+        player.connection =
+                new ServerGamePacketListenerImpl(
+                        level.getServer(),
+                        new Connection(PacketFlow.SERVERBOUND) {
+                            @Override
+                            public void setListenerForServerboundHandshake(
+                                    PacketListener listener) {}
+
+                            @Override
+                            public void send(Packet<?> packet) {
+                                sent.add(packet);
+                            }
+
+                            @Override
+                            public void send(
+                                    Packet<?> packet, @Nullable ChannelFutureListener listener) {
+                                sent.add(packet);
+                            }
+
+                            @Override
+                            public void send(
+                                    Packet<?> packet,
+                                    @Nullable ChannelFutureListener listener,
+                                    boolean flush) {
+                                sent.add(packet);
+                            }
+                        },
+                        player,
+                        CommonListenerCookie.createInitial(profile, false)) {
+                    @Override
+                    public void send(Packet<?> packet) {
+                        sent.add(packet);
+                    }
+
+                    @Override
+                    public void send(Packet<?> packet, @Nullable ChannelFutureListener listener) {
+                        sent.add(packet);
+                    }
+                };
+        return player;
+    }
+
+    /**
+     * The mutable list behind {@code playerList}, so a check can put a {@link #recordingPlayer} on
+     * the server's player list. Forge and NeoForge make {@link PlayerList#getPlayers()} return an
+     * unmodifiable view, and the only public way onto the list is the full login path, which needs
+     * a real network channel; this finds the one modifiable {@code List} field instead.
+     *
+     * @param playerList the server's player list
+     * @return the list {@code playerList} broadcasts to, which the caller must restore
+     */
+    @SuppressWarnings("unchecked")
+    public static List<ServerPlayer> playerListBacking(PlayerList playerList) {
+        List<ServerPlayer> view = playerList.getPlayers();
+        for (Field field : PlayerList.class.getDeclaredFields()) {
+            if (field.getType() != List.class || Modifier.isStatic(field.getModifiers())) {
+                continue;
+            }
+            try {
+                field.setAccessible(true);
+                if (field.get(playerList) instanceof ArrayList<?> list
+                        && list.size() == view.size()
+                        && list.containsAll(view)) {
+                    return (List<ServerPlayer>) list;
+                }
+            } catch (IllegalAccessException e) {
+                throw new GameTestAssertException(
+                        Component.literal("Cannot read the player list: " + e), 0);
+            }
+        }
+        throw new GameTestAssertException(
+                Component.literal("No modifiable list backs the server's player list"), 0);
     }
 
     /**

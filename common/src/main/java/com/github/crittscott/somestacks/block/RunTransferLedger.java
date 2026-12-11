@@ -24,7 +24,7 @@ public final class RunTransferLedger {
      * @return the staged result for {@code slot}, or the run's current contents when nothing is
      *     staged there
      */
-    public ItemStack current(int slot, StackRunItemAccess run) {
+    public ItemStack current(int slot, StackRun<?> run) {
         ItemStack pending = staged.get(slot);
         return pending != null ? pending : run == null ? ItemStack.EMPTY : run.getSlot(slot);
     }
@@ -65,7 +65,7 @@ public final class RunTransferLedger {
      * @param result the slot's contents after this change; the ledger keeps this instance
      * @param run the run the slot belongs to, read for the slot's original contents
      */
-    public void stage(int slot, ItemStack result, StackRunItemAccess run) {
+    public void stage(int slot, ItemStack result, StackRun<?> run) {
         originals.computeIfAbsent(slot, ignored -> run.getSlot(slot).copy());
         staged.put(slot, result);
     }
@@ -120,7 +120,7 @@ public final class RunTransferLedger {
      */
     // stage records every slot in originals and staged together, so each original has a result.
     @SuppressWarnings("NullAway")
-    public void replay(Supplier<? extends StackRunItemAccess> run, BlockPos where) {
+    public void replay(Supplier<? extends StackRun<?>> run, BlockPos where) {
         var before = originals;
         var after = staged;
         originals = new LinkedHashMap<>();

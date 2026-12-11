@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
@@ -35,8 +36,8 @@ import javax.annotation.Nullable;
 /**
  * Fabric-native scaffolding for the GameTests: the namespaced template name, Transfer API storage
  * access and the shared scenarios' automation view of it, the small transaction helpers used by
- * adapter-specific tests, and the real disconnect event. Everything loader-neutral lives in {@link
- * GameTestScaffold}.
+ * adapter-specific tests, and the real join and disconnect events. Everything loader-neutral lives
+ * in {@link GameTestScaffold}.
  */
 public final class FabricGameTestSupport {
     /** The namespaced name of the empty structure template every Fabric GameTest runs in. */
@@ -209,6 +210,21 @@ public final class FabricGameTestSupport {
             }
         }
         return total;
+    }
+
+    /**
+     * Invokes Fabric's play-join event for {@code player}'s connection, as the server does once a
+     * joining player is ready to play, so the mod's own join listener runs.
+     *
+     * @param player the player who joins
+     */
+    public static void join(ServerPlayer player) {
+        ServerPlayConnectionEvents.JOIN
+                .invoker()
+                .onPlayReady(
+                        player.connection,
+                        ServerPlayNetworking.getSender(player),
+                        player.level().getServer());
     }
 
     /**

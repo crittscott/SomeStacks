@@ -93,8 +93,13 @@ loadScripts(document, 'script');</script>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">NeoForge client game-bus listeners: the three right-click events that feed <code>ClientGestures</code>, client command registration, and the join, disconnect, and shutdown lifecycle of
  <code>SomeStacksClient</code>. A claimed block gesture is carried by the normal vanilla use packet;
- the custom packet synchronizes only the selected mode and modifier state. A canceled event denies
- both block and item use, so a gesture never also spends what the player is holding.</div>
+ the custom packet synchronizes the selected mode and modifier state, and an air click's claim.
+
+ <p>A canceled block click denies both the block use and the item use on both sides, since the
+ server reads the click with the shared gesture rules. A canceled item click stops only this
+ client's item use: the use-item packet still reaches the server, so the state <code>ClientGestures.airClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, boolean)</code> sends carries its claim, and <code>NeoForgeStackInteractionEvents</code>
+ cancels the server's item use with it. Either way a gesture never also spends what the player is
+ holding.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -112,8 +117,8 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onGameShuttingDown(net.neoforged.neoforge.event.GameShuttingDownEvent)" class="member-name-link">onGameShuttingDown</a><wbr>(net.neoforged.neoforge.event.GameShuttingDownEvent&nbsp;event)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Runs <code>SomeStacksClient.onStopping()</code> at shutdown, the measured cache's other save point,
- which also saves measurements made outside a world.</div>
+<div class="block">Runs <code>SomeStacksClient.onStopping()</code> at shutdown, which saves the measured render profile
+ cache.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onLoggingIn(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn)" class="member-name-link">onLoggingIn</a><wbr>(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn&nbsp;event)</code></div>
@@ -123,8 +128,8 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut)" class="member-name-link">onLoggingOut</a><wbr>(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut&nbsp;event)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Runs <code>SomeStacksClient.onDisconnect()</code> when the client leaves a world or server, one of
- the measured cache's two save points.</div>
+<div class="block">Runs <code>SomeStacksClient.onDisconnect()</code> when the client leaves a world or server, which
+ saves the measured render profile cache.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onRegisterClientCommands(net.neoforged.neoforge.client.event.RegisterClientCommandsEvent)" class="member-name-link">onRegisterClientCommands</a><wbr>(net.neoforged.neoforge.client.event.RegisterClientCommandsEvent&nbsp;event)</code></div>
@@ -234,8 +239,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="onLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut)">
 <h3>onLoggingOut</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onLoggingOut</span><wbr><span class="parameters">(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut&nbsp;event)</span></div>
-<div class="block">Runs <code>SomeStacksClient.onDisconnect()</code> when the client leaves a world or server, one of
- the measured cache's two save points.</div>
+<div class="block">Runs <code>SomeStacksClient.onDisconnect()</code> when the client leaves a world or server, which
+ saves the measured render profile cache.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>event</code> - the client's logout from a world or server</dd>
@@ -246,8 +251,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="onGameShuttingDown(net.neoforged.neoforge.event.GameShuttingDownEvent)">
 <h3>onGameShuttingDown</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onGameShuttingDown</span><wbr><span class="parameters">(net.neoforged.neoforge.event.GameShuttingDownEvent&nbsp;event)</span></div>
-<div class="block">Runs <code>SomeStacksClient.onStopping()</code> at shutdown, the measured cache's other save point,
- which also saves measurements made outside a world.</div>
+<div class="block">Runs <code>SomeStacksClient.onStopping()</code> at shutdown, which saves the measured render profile
+ cache.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>event</code> - NeoForge's game shutdown event</dd>

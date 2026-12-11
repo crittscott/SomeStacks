@@ -38,7 +38,10 @@ public final class UseFirstChecks {
     }
 
     /**
-     * To reproduce: on Forge or NeoForge, hold a modded tool that acts on blocks before they
+     * A stack click the mod claims also denies the held item's use-first hook, while a click it
+     * does not claim leaves that hook to act.
+     *
+     * <p>To reproduce: on Forge or NeoForge, hold a modded tool that acts on blocks before they
      * respond (a wrench or configurator that works through the loader's {@code onItemUseFirst}).
      * Hold the Stack Modifier in Storage mode and right-click a Storage Stack with it: the tool is
      * deposited and its own action does not happen. Release the modifier and plain-click the stack:

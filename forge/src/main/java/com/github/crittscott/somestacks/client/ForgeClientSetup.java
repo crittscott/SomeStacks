@@ -1,7 +1,6 @@
 package com.github.crittscott.somestacks.client;
 
 import com.github.crittscott.somestacks.ForgeRegistry;
-import com.github.crittscott.somestacks.client.measure.AutoRenderProfiles;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.KeyMapping;
@@ -11,8 +10,6 @@ import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
-
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Forge client setup: the client networking ({@link ForgeClientNetworking}) and the mod-bus
@@ -36,7 +33,7 @@ public final class ForgeClientSetup {
             new KeyMapping(
                     ClientGestures.STACK_MODE_KEY_TRANSLATION_KEY,
                     KeyConflictContext.IN_GAME,
-                    InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_V),
+                    InputConstants.Type.KEYSYM.getOrCreate(ClientGestures.STACK_MODE_DEFAULT_KEY),
                     CATEGORY,
                     STACK_MODE_KEY_SORT_ORDER);
 
@@ -76,10 +73,6 @@ public final class ForgeClientSetup {
         evt.registerReloadListener(new ItemRenderOverrides());
         evt.registerReloadListener(new BarTextureStore());
         evt.registerReloadListener(
-                (ResourceManagerReloadListener)
-                        manager -> {
-                            AutoRenderProfiles.onResourceReload();
-                            CubeRenderHelper.onResourceReload();
-                        });
+                (ResourceManagerReloadListener) manager -> SomeStacksClient.onResourceReload());
     }
 }

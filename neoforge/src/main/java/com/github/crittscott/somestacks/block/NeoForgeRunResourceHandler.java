@@ -154,28 +154,22 @@ public final class NeoForgeRunResourceHandler
     }
 
     /** Compatible partial slots precede empty slots, including the advertised headroom. */
-    // The growth query scope only coalesces the sweep's automation permission queries until it
-    // closes; the body never reads it.
     @Override
-    @SuppressWarnings("try")
     public int insert(ItemResource resource, int amount, TransactionContext transaction) {
         TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
         NeoForgeRunResourceHandler ledger = ledger();
         if (ledger != this) return ledger.insert(resource, amount, transaction);
-        StackRun<?> run = run();
-        if (run == null) return 0;
-        try (var query = run.growthQuery()) {
-            int inserted = 0;
-            int size = size();
-            for (int pass = 0; pass < 2 && inserted < amount; pass++) {
-                for (int slot = 0; slot < size && inserted < amount; slot++) {
-                    if (current(slot).isEmpty() == (pass == 1)) {
-                        inserted += insert(slot, resource, amount - inserted, transaction);
-                    }
+        if (run() == null) return 0;
+        int inserted = 0;
+        int size = size();
+        for (int pass = 0; pass < 2 && inserted < amount; pass++) {
+            for (int slot = 0; slot < size && inserted < amount; slot++) {
+                if (current(slot).isEmpty() == (pass == 1)) {
+                    inserted += insert(slot, resource, amount - inserted, transaction);
                 }
             }
-            return inserted;
         }
+        return inserted;
     }
 
     @Override

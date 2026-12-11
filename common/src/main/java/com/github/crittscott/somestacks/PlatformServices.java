@@ -83,21 +83,12 @@ public final class PlatformServices {
     }
 
     /**
-     * The game's config directory.
-     *
-     * @return the installed loader's config directory path
-     */
-    public static Path configFolder() {
-        return backend.configFolder();
-    }
-
-    /**
      * This mod's directory beneath the game's config directory.
      *
      * @return the config directory resolved against the mod ID; it may not exist yet
      */
     public static Path modConfigFolder() {
-        return configFolder().resolve(SomeStacksCommon.MODID);
+        return backend.configFolder().resolve(SomeStacksCommon.MODID);
     }
 
     /**

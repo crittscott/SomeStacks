@@ -17,7 +17,7 @@ public final class SomeStacksCommon {
      * The network protocol version; client and server must have the same value to connect with the
      * mod's channels.
      */
-    public static final int PROTOCOL_VERSION = 6;
+    public static final int PROTOCOL_VERSION = 7;
 
     /** The mod's shared logger, named for the mod ID. */
     public static final Logger LOGGER = LoggerFactory.getLogger(MODID);

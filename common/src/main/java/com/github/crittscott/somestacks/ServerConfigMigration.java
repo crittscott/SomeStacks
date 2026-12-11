@@ -4,6 +4,7 @@ import com.electronwill.nightconfig.core.CommentedConfig;
 import com.electronwill.nightconfig.toml.TomlFormat;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 
 import net.minecraft.server.MinecraftServer;
@@ -28,6 +29,15 @@ public final class ServerConfigMigration {
     private static final Set<String> DEFAULT_INGOTS =
             Set.of("#forge:ingots*", "#c:ingots*", "#somestacks:ingots");
 
+    /** The preceding release's world policy file name. */
+    private static final String LEGACY_JSON_FILE_NAME = SomeStacksCommon.MODID + "-server.json";
+
+    /**
+     * The preceding release's {@code compatibility} field listing ingot matchers, now the {@code
+     * somestacks:ingots} item tag.
+     */
+    private static final String LEGACY_INGOTS_FIELD = "ingots";
+
     /**
      * Converts the world policy before the loader selects its TOML override.
      *
@@ -37,8 +47,8 @@ public final class ServerConfigMigration {
      */
     public static Path prepareWorld(MinecraftServer server) {
         Path directory = worldPolicyDirectory(server);
-        Path json = directory.resolve(SomeStacksCommon.MODID + "-server.json");
-        Path toml = directory.resolve(SomeStacksCommon.MODID + "-server.toml");
+        Path json = directory.resolve(LEGACY_JSON_FILE_NAME);
+        Path toml = directory.resolve(ServerConfig.FILE_NAME);
         if (!convertJson(json, toml, ServerConfig.defaults())) {
             throw new IllegalStateException(
                     "Could not migrate server policy "
@@ -77,16 +87,23 @@ public final class ServerConfigMigration {
      * @param server the server whose world directory holds the JSON policy
      */
     public static void reportRetainedIngots(MinecraftServer server) {
-        Path file = worldPolicyDirectory(server).resolve(SomeStacksCommon.MODID + "-server.json");
+        Path file = worldPolicyDirectory(server).resolve(LEGACY_JSON_FILE_NAME);
         if (!Files.exists(file)) return;
         try {
-            JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
-            JsonElement section = root.get(ServerConfig.Section.COMPATIBILITY.key());
+            JsonElement root = JsonParser.parseString(Files.readString(file));
+            if (!root.isJsonObject()) {
+                SomeStacksCommon.LOGGER.warn(
+                        "Could not inspect retained ingot policy {}: it is not a JSON object",
+                        file);
+                return;
+            }
+            JsonElement section =
+                    root.getAsJsonObject().get(ServerConfig.Section.COMPATIBILITY.key());
             if (section != null && section.isJsonObject()) {
-                JsonElement ingots = section.getAsJsonObject().get("ingots");
+                JsonElement ingots = section.getAsJsonObject().get(LEGACY_INGOTS_FIELD);
                 if (ingots != null) reportIngots(file, ingots);
             }
-        } catch (IOException | RuntimeException exception) {
+        } catch (IOException | JsonParseException exception) {
             SomeStacksCommon.LOGGER.warn(
                     "Could not inspect retained ingot policy {}", file, exception);
         }
@@ -96,7 +113,14 @@ public final class ServerConfigMigration {
     @Nullable
     private static ServerConfig.Settings readJson(Path file, ServerConfig.Settings defaults) {
         try {
-            JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            JsonElement parsed = JsonParser.parseString(Files.readString(file));
+            if (!parsed.isJsonObject()) {
+                SomeStacksCommon.LOGGER.warn(
+                        "Cannot migrate server policy {}: it is not a JSON object; leaving it intact for repair",
+                        file);
+                return null;
+            }
+            JsonObject root = parsed.getAsJsonObject();
             CommentedConfig converted = CommentedConfig.of(TomlFormat.instance());
             for (ServerConfig.Section section : ServerConfig.Section.values()) {
                 JsonElement element = root.get(section.key());
@@ -109,7 +133,7 @@ public final class ServerConfigMigration {
                 for (var entry : element.getAsJsonObject().entrySet()) {
                     String key = section.key() + "." + entry.getKey();
                     if (section == ServerConfig.Section.COMPATIBILITY
-                            && entry.getKey().equals("ingots")) {
+                            && entry.getKey().equals(LEGACY_INGOTS_FIELD)) {
                         reportIngots(file, entry.getValue());
                         continue;
                     }
@@ -121,7 +145,7 @@ public final class ServerConfigMigration {
                 }
             }
             return TomlPolicyFile.decode(converted, defaults, file);
-        } catch (IOException | RuntimeException exception) {
+        } catch (IOException | JsonParseException exception) {
             SomeStacksCommon.LOGGER.warn(
                     "Cannot migrate server policy {}; leaving it intact for repair",
                     file,

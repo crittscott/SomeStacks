@@ -111,32 +111,6 @@ public final class BarCubeIdx {
     }
 
     /**
-     * The block-local positions whose bars can hold up {@code index}: overlapping positions in the
-     * layer beneath, which for the bottom layer is the top layer of the Bar Stack below.
-     *
-     * @param index a block-local slot index, from 0 to {@link #CELLS} - 1
-     * @return the supporting slot indexes, in the same block's numbering even for the bottom layer;
-     *     the cached array, which callers must not modify
-     */
-    public static int[] supportersOf(int index) {
-        return SUPPORTERS[index];
-    }
-
-    /**
-     * Whether a prospective Bar Stack could support a bar at {@code index}. Since all of its slots
-     * are still empty, only the bottom layer can be supported. It is grounded when there is no Bar
-     * Stack below; otherwise its footprint must overlap {@code seamBelow}.
-     *
-     * @param index the block-local slot the bar would occupy
-     * @param seamBelow the top-layer occupancy of the Bar Stack below, indexed within the layer, or
-     *     null when there is no Bar Stack below
-     * @return true if a bar at {@code index} would be supported in the new block
-     */
-    public static boolean freshBlockSupports(int index, @Nullable boolean[] seamBelow) {
-        return isGrounded(index, slot -> false, seamBelow);
-    }
-
-    /**
      * A bar's horizontal footprint in model pixels. Every footprint spans the same Y range, so
      * intersecting two compares X and Z only.
      */
@@ -149,32 +123,15 @@ public final class BarCubeIdx {
     }
 
     /**
-     * Whether a bar has support. Layers above the bottom consult the layer beneath them in the same
-     * block. The bottom layer consults {@code seamBelow}, the top-layer occupancy of the Bar Stack
-     * underneath. A null seam means there is no Bar Stack below, so the bottom layer is grounded.
+     * The seam a Bar Stack offers the one above it: whether each top-layer position is occupied.
+     * Live blocks and a run's staged contents both read the seam through this.
      *
-     * @param index the block-local slot to test
-     * @param handler the block's slots; a slot counts as occupied when it is nonempty
-     * @param seamBelow the top-layer occupancy of the Bar Stack below, indexed within the layer, or
-     *     null when there is no Bar Stack below
-     * @return true if a bar at {@code index} has support
+     * @param lowerOccupied tests whether a local slot index of the lower block holds a bar
+     * @return a test of whether a top-layer position (0 to {@link #LAYER_SIZE} - 1) of the lower
+     *     block holds a bar
      */
-    public static boolean isGrounded(int index, SlotAccess handler, @Nullable boolean[] seamBelow) {
-        return isGrounded(index, slot -> !handler.getStackInSlot(slot).isEmpty(), seamBelow);
-    }
-
-    /**
-     * Evaluates live or proposed local occupancy using the same seam rule.
-     *
-     * @param index the block-local slot to test
-     * @param occupied whether a block-local slot holds a bar
-     * @param seamBelow the top-layer occupancy of the Bar Stack below, indexed within the layer, or
-     *     null when there is no Bar Stack below
-     * @return true if a bar at {@code index} has support
-     */
-    public static boolean isGrounded(
-            int index, IntPredicate occupied, @Nullable boolean[] seamBelow) {
-        return isSupported(index, occupied, seamBelow == null ? null : slot -> seamBelow[slot]);
+    public static IntPredicate seamOf(IntPredicate lowerOccupied) {
+        return position -> lowerOccupied.test(TOP_LAYER_START + position);
     }
 
     /**
@@ -268,15 +225,6 @@ public final class BarCubeIdx {
      */
     public static double barWidth(int y) {
         return isEWLayer(y) ? EW_WIDTH : NS_WIDTH;
-    }
-
-    /**
-     * Returns an empty seam used to continue a support cascade after a Bar Stack is removed.
-     *
-     * @return a new all-false seam of {@link #LAYER_SIZE} entries
-     */
-    public static boolean[] emptySeam() {
-        return new boolean[LAYER_SIZE];
     }
 
     /**

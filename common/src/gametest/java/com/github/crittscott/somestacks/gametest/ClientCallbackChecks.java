@@ -5,13 +5,17 @@ import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.StackBlock;
 import com.github.crittscott.somestacks.block.StackBlockEntity;
 import com.github.crittscott.somestacks.client.BarStackBER;
+import com.github.crittscott.somestacks.client.ClientGestures;
 import com.github.crittscott.somestacks.client.ClientRenderCommands;
+import com.github.crittscott.somestacks.client.ClientServerSettings;
 import com.github.crittscott.somestacks.client.CubeRenderHelper;
 import com.github.crittscott.somestacks.client.ItemCapture;
 import com.github.crittscott.somestacks.client.ItemRenderOverrides;
 import com.github.crittscott.somestacks.client.RenderProfile;
+import com.github.crittscott.somestacks.client.SomeStacksClient;
 import com.github.crittscott.somestacks.client.measure.AutoRenderProfiles;
 import com.github.crittscott.somestacks.client.measure.ModelMeasurement;
+import com.github.crittscott.somestacks.command.SsCommand;
 import com.github.crittscott.somestacks.renderconfig.ItemRenderConfig;
 import com.github.crittscott.somestacks.renderconfig.OverrideJsonCodec;
 import com.github.crittscott.somestacks.renderconfig.RenderMode;
@@ -19,6 +23,7 @@ import com.github.crittscott.somestacks.renderconfig.RenderOffset;
 import com.github.crittscott.somestacks.util.BarCubeIdx;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.StackItemStorage;
+import com.github.crittscott.somestacks.util.StackMode;
 import com.github.crittscott.somestacks.util.StorageCubeIdx;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -27,7 +32,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -39,6 +47,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.InteractionHand;
@@ -47,6 +56,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -61,8 +71,16 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
-/** Development-client assertions for callback cancellation and prepared rendering. */
+import javax.annotation.Nullable;
+
+/**
+ * Development-client assertions behind {@code /ssclienttest}: the loader use-block callback's
+ * results, air clicks, item capture and prepared rendering, Bar presentation caching, native
+ * client-update ingress, render-profile layers, and the client-side {@code /ss item} and {@code /ss
+ * write} commands.
+ */
 public final class ClientCallbackChecks {
     private ClientCallbackChecks() {}
 
@@ -105,6 +123,26 @@ public final class ClientCallbackChecks {
         }
     }
 
+    /**
+     * The loader's hooks for a right-click that is not a block click, driven with constructed
+     * events or the callback's own invoker rather than through vanilla's private {@code
+     * startUseItem}.
+     *
+     * @param modifierKey the loader's Stack Modifier key mapping, held down for the gesture clicks
+     * @param emptyHand fires the loader's empty-hand air-click hook for a hand; null where no
+     *     loader event carries that click (Fabric reaches it through a {@code Minecraft} mixin,
+     *     which stays a manual check)
+     * @param useItem fires the loader's held-item use hook for a hand and returns whether the hook
+     *     claimed the use
+     */
+    public record AirClicks(
+            KeyMapping modifierKey,
+            @Nullable Consumer<InteractionHand> emptyHand,
+            Predicate<InteractionHand> useItem) {}
+
+    /** One reply a client command sent through its feedback. */
+    private record Reply(boolean success, Component message) {}
+
     /** Loader-native chunk or block update on an actual client-attached registered entity. */
     @FunctionalInterface
     public interface ClientUpdate {
@@ -121,27 +159,33 @@ public final class ClientCallbackChecks {
     }
 
     /**
-     * To reproduce in-game: launch the loader's runClientGameTests client, join a world, aim at any
-     * stack, release Shift and the Stack Modifier, and run /ssclienttest. It invokes the actual
+     * The loader's real client use callbacks claim a stack click in the same way for both hands,
+     * and the client-only render caches, profile layers, commands, and update ingress behave on a
+     * live client. No in-game form for the malformed update data, which no player action can send.
+     *
+     * <p>To reproduce in-game: launch the loader's runClientGameTests client, join a world, aim at
+     * any stack, release Shift and the Stack Modifier, and run /ssclienttest. It invokes the actual
      * loader callback for main/off hand and checks consumption, plus block/item suppression where
      * the loader's callback reports it separately. It does not send a vanilla use packet or extract
      * contents. A translated success/failure message reports the assertions. It then runs the
-     * loader's own checks against the same hit, and also checks item capture, model measurement,
-     * render-profile layer priority, the drawing work each forced render mode submits, and prepared
-     * grid and Bar submission, Bar presentation reuse and reload invalidation; server GameTests
-     * cannot exercise these client-only boundaries. With default resources, view Stone, an Apple,
-     * and a Chest in 3d/gui/block/2d profiles, rotate Singles items, walk around every face, and
-     * reload resources. Models must remain fitted and correctly tinted, with special models staying
-     * on the 3-D path unless explicitly overridden. The command also feeds valid and malformed
-     * initial/subsequent updates through each loader's native client entry point on scratch
-     * entities, checking inventory and inherited components. Ordinary clients cannot reproduce
-     * malformed wire data through player actions.
+     * loader's own checks against the same hit, fires the loader's air-click hooks at a temporary
+     * miss with the Stack Modifier held, and also checks item capture, model measurement,
+     * render-profile layer priority, the profile and dump commands, the drawing work each forced
+     * render mode submits, and prepared grid and Bar submission, Bar presentation reuse and reload
+     * invalidation; server GameTests cannot exercise these client-only boundaries. With default
+     * resources, view Stone, an Apple, and a Chest in 3d/gui/block/2d profiles, rotate Singles
+     * items, walk around every face, and reload resources. Models must remain fitted and correctly
+     * tinted, with special models staying on the 3-D path unless explicitly overridden. The command
+     * also feeds valid and malformed initial/subsequent updates through each loader's native client
+     * entry point on scratch entities, checking inventory and inherited components. Ordinary
+     * clients cannot reproduce malformed wire data through player actions.
      *
      * @param modifierDown whether the Stack Modifier key is held; the checks refuse to run while it
      *     is
      * @param callback invokes the loader's local use-block callback for a hand and the aimed hit
      * @param update feeds a block entity update through the loader's native client entry point
      * @param loaderChecks the loader's own additional checks, run against the aimed hit
+     * @param airClicks the loader's air-click and item-use hooks
      * @return 1 when every check passed, or 0 when a check failed or the client was not set up for
      *     the run; either way a message reports the outcome to the player
      */
@@ -149,7 +193,8 @@ public final class ClientCallbackChecks {
             boolean modifierDown,
             BiFunction<InteractionHand, BlockHitResult, Result> callback,
             ClientUpdate update,
-            Consumer<BlockHitResult> loaderChecks) {
+            Consumer<BlockHitResult> loaderChecks,
+            AirClicks airClicks) {
         Minecraft client = Minecraft.getInstance();
         try {
             if (client.player == null
@@ -173,6 +218,7 @@ public final class ClientCallbackChecks {
                     ItemStack.matches(off, client.player.getOffhandItem()),
                     "Local callback changed off-hand contents");
             loaderChecks.accept(hit);
+            checkAirClicks(client, client.player, airClicks);
             checkRendering(client, hit);
             checkBarPresentationCache(client, hit);
             checkClientUpdateIngress(client, hit, update);
@@ -192,6 +238,89 @@ public final class ClientCallbackChecks {
                 client.player.displayClientMessage(failed, false);
             }
             return 0;
+        }
+    }
+
+    /**
+     * Fires the loader's air-click hooks with the crosshair at a miss, Stone in the off hand, and
+     * the player's own hands, aim, and placement mode restored afterward. To reproduce in-game:
+     * look at the sky with Stone in both hands and right-click; the stone is used as usual and the
+     * mode stays. Hold the Stack Modifier and right-click again: the action bar shows the next
+     * placement mode and the stone is not used. Empty the main hand, keep the Stone in the off
+     * hand, and right-click with the modifier held: the mode advances again, and the off-hand Stone
+     * is not used. On Fabric the empty-hand click reaches the mod through a mixin on vanilla's
+     * private {@code startUseItem}, which no callback can drive, so that step is only this manual
+     * check there.
+     */
+    private static void checkAirClicks(Minecraft client, LocalPlayer player, AirClicks clicks) {
+        StackMode mode = ClientGestures.currentMode();
+        HitResult aimed = client.hitResult;
+        Screen screen = client.screen;
+        ItemStack main = player.getMainHandItem().copy();
+        ItemStack off = player.getOffhandItem().copy();
+        List<CustomPacketPayload> sent = new ArrayList<>();
+        Consumer<CustomPacketPayload> previousSender = ClientGestures.setSender(sent::add);
+        try {
+            // The hooks read the crosshair from the client, and the command runs aimed at a stack.
+            client.hitResult =
+                    BlockHitResult.miss(
+                            player.getEyePosition(), player.getDirection(), player.blockPosition());
+            // On Forge and NeoForge the Stack Modifier's in-game conflict context reports the key
+            // up while any screen is open, and the chat screen that ran this command still is.
+            client.screen = null;
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE));
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.STONE));
+
+            clicks.modifierKey().setDown(false);
+            GameTestScaffold.check(
+                    !clicks.useItem().test(InteractionHand.MAIN_HAND),
+                    "Item use at the air without the Stack Modifier was claimed");
+            GameTestScaffold.checkEquals(
+                    mode,
+                    ClientGestures.currentMode(),
+                    "Item use at the air without the Stack Modifier changed the mode");
+
+            clicks.modifierKey().setDown(true);
+            GameTestScaffold.check(
+                    clicks.modifierKey().isDown(), "The held Stack Modifier did not read as down");
+            GameTestScaffold.check(
+                    !clicks.useItem().test(InteractionHand.OFF_HAND),
+                    "Off-hand item use at the air was claimed");
+            GameTestScaffold.checkEquals(
+                    mode, ClientGestures.currentMode(), "Off-hand item use changed the mode");
+            GameTestScaffold.check(
+                    clicks.useItem().test(InteractionHand.MAIN_HAND),
+                    "Main-hand item use at the air with the Stack Modifier was not claimed");
+            StackMode cycled = ClientGestures.currentMode();
+            GameTestScaffold.check(
+                    cycled != mode, "Main-hand item use with the Stack Modifier kept the mode");
+
+            Consumer<InteractionHand> emptyHand = clicks.emptyHand();
+            if (emptyHand != null) {
+                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                emptyHand.accept(InteractionHand.MAIN_HAND);
+                GameTestScaffold.check(
+                        ClientGestures.currentMode() != cycled,
+                        "Empty-hand air click with an occupied off hand kept the mode");
+                GameTestScaffold.check(
+                        !clicks.useItem().test(InteractionHand.OFF_HAND),
+                        "Off-hand item use beside an empty main hand was claimed");
+            }
+            GameTestScaffold.check(!sent.isEmpty(), "No gesture state was sent for a mode change");
+        } finally {
+            clicks.modifierKey().setDown(false);
+            ClientGestures.setSender(previousSender);
+            ClientGestures.resetSync();
+            player.setItemInHand(InteractionHand.MAIN_HAND, main);
+            player.setItemInHand(InteractionHand.OFF_HAND, off);
+            client.hitResult = aimed;
+            client.screen = screen;
+            // There is no mode setter; cycling round returns to the player's selection.
+            for (int step = 0;
+                    ClientGestures.currentMode() != mode && step < StackMode.values().length;
+                    step++) {
+                ClientGestures.cycleMode();
+            }
         }
     }
 
@@ -311,7 +440,7 @@ public final class ClientCallbackChecks {
         @SuppressWarnings("ReferenceEquality")
         boolean reused = first == bars.renderCache();
         GameTestScaffold.check(reused, "Bar presentation rebuilt without changes");
-        CubeRenderHelper.onResourceReload();
+        SomeStacksClient.onResourceReload();
         renderer.extractRenderState(bars, state, 0, player.getEyePosition(), null);
         // A rebuild replaces the cached presentation object; identity tells it from the old one.
         @SuppressWarnings("ReferenceEquality")
@@ -431,7 +560,7 @@ public final class ClientCallbackChecks {
                     "An unconfigured item did not use its measured profile");
 
             ItemRenderOverrides.CONFIG_MAP.put(id, pack);
-            CubeRenderHelper.onResourceReload();
+            SomeStacksClient.onResourceReload();
             GameTestScaffold.checkEquals(
                     profileOf(pack),
                     ItemRenderOverrides.resolve(stone),
@@ -470,29 +599,31 @@ public final class ClientCallbackChecks {
     }
 
     /**
-     * Runs the real {@code /ss item} and {@code /ss write changed} commands against scratch layers
-     * and a temporary directory, so the player's own override file is never read or written. To
+     * Runs the real {@code /ss item} and {@code /ss write} commands against scratch layers and a
+     * temporary directory, so the player's own override files are never read or written. To
      * reproduce in-game: {@code /ss item minecraft:stone 2d 1.5 0.25 0.5} changes how Stone
      * renders; {@code /ss write changed} saves it to {@code item_overrides.json}; {@code /ss item
      * minecraft:stone reset} followed by another write removes the entry and Stone is measured
-     * again.
+     * again. {@code /ss write minecraft} writes {@code generated_overrides/minecraft.json} with an
+     * entry for every vanilla item, Stone among them; {@code /ss write list} dumps the server's
+     * {@code gen_mods} namespaces, or says the list is empty when the server lists none.
      */
     private static void checkProfileCommands() {
         var stoneId = BuiltInRegistries.ITEM.getKey(Items.STONE);
         ItemStack stone = new ItemStack(Items.STONE);
         CommandDispatcher<Object> dispatcher = new CommandDispatcher<>();
-        List<Component> feedback = new ArrayList<>();
+        List<Reply> replies = new ArrayList<>();
         ClientRenderCommands.register(
                 dispatcher,
                 new ClientRenderCommands.Feedback<>() {
                     @Override
                     public void success(Object source, Component message) {
-                        feedback.add(message);
+                        replies.add(new Reply(true, message));
                     }
 
                     @Override
                     public void failure(Object source, Component message) {
-                        throw new IllegalStateException("Command failed: " + message.getString());
+                        replies.add(new Reply(false, message));
                     }
                 });
 
@@ -502,7 +633,7 @@ public final class ClientCallbackChecks {
             try (ItemRenderOverrides.Sandbox sandbox = new ItemRenderOverrides.Sandbox(directory)) {
                 RenderProfile measured = ItemRenderOverrides.resolve(stone);
 
-                dispatcher.execute("ss item minecraft:stone 2d 1.5 0.25 0.5", new Object());
+                runReportingOnce(dispatcher, replies, "ss item minecraft:stone 2d 1.5 0.25 0.5");
                 RenderProfile edited = ItemRenderOverrides.resolve(stone);
                 GameTestScaffold.check(
                         edited.mode() == RenderMode.TWO_D
@@ -510,7 +641,7 @@ public final class ClientCallbackChecks {
                                 && edited.offset().equals(new RenderOffset(0.25f, 0.5f, 0.0f)),
                         "The item command did not override the measured profile");
 
-                dispatcher.execute("ss write changed", new Object());
+                runReportingOnce(dispatcher, replies, "ss write changed");
                 GameTestScaffold.checkEquals(
                         Set.of(stoneId),
                         readUserFile(sandbox.userFile()).keySet(),
@@ -521,16 +652,17 @@ public final class ClientCallbackChecks {
                         ItemRenderOverrides.resolve(stone),
                         "The saved user override did not survive a reload");
 
-                dispatcher.execute("ss item minecraft:stone reset", new Object());
+                runReportingOnce(dispatcher, replies, "ss item minecraft:stone reset");
                 GameTestScaffold.checkEquals(
                         measured,
                         ItemRenderOverrides.resolve(stone),
                         "Reset left the user override active");
-                dispatcher.execute("ss write changed", new Object());
+                runReportingOnce(dispatcher, replies, "ss write changed");
                 GameTestScaffold.check(
                         readUserFile(sandbox.userFile()).isEmpty(),
                         "Reset left its entry in the user file");
                 checkUnreadableUserFileIsKept(sandbox);
+                checkDumpCommands(dispatcher, replies, directory, stoneId);
             }
         } catch (IOException | CommandSyntaxException e) {
             throw new IllegalStateException("Profile command check failed: " + e.getMessage(), e);
@@ -543,8 +675,72 @@ public final class ClientCallbackChecks {
                 }
             }
         }
+    }
+
+    /**
+     * Runs one client command and returns its replies, failing the check unless it succeeded and
+     * every reply reported success.
+     */
+    private static List<Reply> runSucceeding(
+            CommandDispatcher<Object> dispatcher, List<Reply> replies, String command)
+            throws CommandSyntaxException {
+        replies.clear();
+        int result = dispatcher.execute(command, new Object());
+        for (Reply reply : replies) {
+            GameTestScaffold.check(
+                    reply.success(), "/" + command + " failed: " + reply.message().getString());
+        }
+        GameTestScaffold.checkEquals(1, result, "/" + command + " result");
+        return List.copyOf(replies);
+    }
+
+    /** Runs one client command that must succeed with exactly one reply. */
+    private static void runReportingOnce(
+            CommandDispatcher<Object> dispatcher, List<Reply> replies, String command)
+            throws CommandSyntaxException {
         GameTestScaffold.checkEquals(
-                2, feedback.size(), "The item commands should each report once");
+                1,
+                runSucceeding(dispatcher, replies, command).size(),
+                "/" + command + " should report once");
+    }
+
+    /**
+     * Runs inside a sandbox whose generated directory is {@code generated_overrides} under {@code
+     * directory}. {@code ss write minecraft} must write a complete, parseable dump holding Stone;
+     * {@code ss write list} must succeed when the server lists dump namespaces and fail with the
+     * empty-list message when it lists none.
+     */
+    private static void checkDumpCommands(
+            CommandDispatcher<Object> dispatcher,
+            List<Reply> replies,
+            Path directory,
+            Identifier stoneId)
+            throws IOException, CommandSyntaxException {
+        runSucceeding(dispatcher, replies, "ss write minecraft");
+        Path dump = directory.resolve("generated_overrides").resolve("minecraft.json");
+        GameTestScaffold.check(Files.exists(dump), "/ss write minecraft wrote no " + dump);
+        OverrideJsonCodec.Document document =
+                OverrideJsonCodec.parse(readJson(dump), dump.toString());
+        GameTestScaffold.check(
+                document.malformed().isEmpty(),
+                "The minecraft dump held entries its own parser skipped: "
+                        + document.malformed().keySet());
+        GameTestScaffold.check(
+                document.entries().containsKey(stoneId), "The minecraft dump left out Stone");
+
+        if (ClientServerSettings.genMods().isEmpty()) {
+            replies.clear();
+            GameTestScaffold.checkEquals(
+                    0,
+                    dispatcher.execute("ss write list", new Object()),
+                    "/ss write list with no server gen_mods result");
+            GameTestScaffold.checkEquals(
+                    List.of(new Reply(false, Component.translatable(SsCommand.GEN_MODS_EMPTY))),
+                    replies,
+                    "/ss write list with no server gen_mods did not report the empty list");
+        } else {
+            runSucceeding(dispatcher, replies, "ss write list");
+        }
     }
 
     private static Map<?, ItemRenderConfig> readUserFile(Path file) throws IOException {

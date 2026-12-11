@@ -96,16 +96,16 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">StackItemStorage</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements <a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util">SlotAccess</a></span></div>
-<div class="block">A fixed-size, NBT-persisted <a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util"><code>SlotAccess</code></a> implementation. It gives both loaders the local
- insert/extract semantics and saved shape (<code>{Items:[{Slot, ...stack}], SetAside:[...]}</code>)
- used by the block entities.
+<div class="block">A fixed-size, NBT-persisted <a href="SlotAccess.html" title="interface in com.github.crittscott.somestacks.util"><code>SlotAccess</code></a> implementation: the common local storage every
+ loader's stack block entities use, with its insert/extract semantics and saved shape (<code>
+ {Items:[{Slot, ...stack}], SetAside:[...]}</code>).
 
  <p>A saved item tag that cannot be read, or whose slot is out of range or already taken, is set
  aside rather than dropped: it is kept verbatim under <code>SetAside</code>, saved back with the block,
  and retried on every load, so contents from a temporarily missing mod return when it does.
 
- <p>Subclasses override <a href="#onContentsChanged(int)"><code>onContentsChanged(int)</code></a>, <a href="#isItemValid(int,net.minecraft.world.item.ItemStack)"><code>isItemValid(int, ItemStack)</code></a>, and
- <a href="#getSlotLimit(int)"><code>getSlotLimit(int)</code></a> to specialize notification, admission, and capacity.</div>
+ <p>Subclasses override <a href="#onContentsChanged(int)"><code>onContentsChanged(int)</code></a>, <a href="#isItemValid(net.minecraft.world.item.ItemStack)"><code>isItemValid(ItemStack)</code></a>, and
+ <a href="#getSlotLimit()"><code>getSlotLimit()</code></a> to specialize notification, admission, and capacity.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -121,7 +121,7 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <div class="col-first even-row-color"><code>static final int</code></div>
 <div class="col-second even-row-color"><code><a href="#STORAGE_SLOT_LIMIT" class="member-name-link">STORAGE_SLOT_LIMIT</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Per-slot max-stack-size cap advertised to automation.</div>
+<div class="block">The most items one Storage slot holds, before the item's own maximum.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#TAG_ITEMS" class="member-name-link">TAG_ITEMS</a></code></div>
@@ -167,37 +167,49 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.mojang.serialization.Codec<wbr>&lt;<a href="StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#codec(int)" class="member-name-link">codec</a><wbr>(int&nbsp;slots)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#applyClientUpdate(net.minecraft.world.item.ItemStack%5B%5D)" class="member-name-link">applyClientUpdate</a><wbr>(net.minecraft.world.item.ItemStack[]&nbsp;decoded)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Replaces every slot with a client snapshot <a href="#decodeClientUpdate(net.minecraft.core.HolderLookup.Provider,net.minecraft.nbt.CompoundTag)"><code>decodeClientUpdate(net.minecraft.core.HolderLookup.Provider, net.minecraft.nbt.CompoundTag)</code></a> produced for this
+ storage, and clears the retained set-aside entries.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.mojang.serialization.Codec<wbr>&lt;<a href="StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#codec(int)" class="member-name-link">codec</a><wbr>(int&nbsp;slots)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Uses the value output's registry context for item components, retaining the disk envelope.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#deserializeClientUpdate(net.minecraft.core.HolderLookup.Provider,net.minecraft.nbt.CompoundTag)" class="member-name-link">deserializeClientUpdate</a><wbr>(net.minecraft.core.HolderLookup.Provider&nbsp;registries,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.item.ItemStack[]</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#decodeClientUpdate(net.minecraft.core.HolderLookup.Provider,net.minecraft.nbt.CompoundTag)" class="member-name-link">decodeClientUpdate</a><wbr>(net.minecraft.core.HolderLookup.Provider&nbsp;registries,
  net.minecraft.nbt.CompoundTag&nbsp;nbt)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Validates a current-format client snapshot before replacing any local contents.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.item.ItemStack</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extractItem(int,int)" class="member-name-link">extractItem</a><wbr>(int&nbsp;slot,
- int&nbsp;amount)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Removes up to the requested amount and returns an owned stack, notifying on mutation.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSlotLimit(int)" class="member-name-link">getSlotLimit</a><wbr>(int&nbsp;slot)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Per-position admission capacity, before the item's own maximum.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSlots()" class="member-name-link">getSlots</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">The number of slots, indexed <code>[0, getSlots())</code>.</div>
+<div class="block">Decodes a current-format client snapshot without changing live slots or retained disk
+ entries.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.item.ItemStack</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getStackInSlot(int)" class="member-name-link">getStackInSlot</a><wbr>(int&nbsp;slot)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extractItem(int,int)" class="member-name-link">extractItem</a><wbr>(int&nbsp;slot,
+ int&nbsp;amount)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Removes up to the requested amount and returns an owned stack, notifying on mutation.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSlotLimit()" class="member-name-link">getSlotLimit</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Per-position admission capacity, before the item's own maximum; every slot has the same one.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSlots()" class="member-name-link">getSlots</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The number of slots, indexed <code>[0, getSlots())</code>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.item.ItemStack</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getStackInSlot(int)" class="member-name-link">getStackInSlot</a><wbr>(int&nbsp;slot)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The stack in <code>slot</code>, or <code>ItemStack.EMPTY</code> if the slot is empty; never null.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hasRetainedItems()" class="member-name-link">hasRetainedItems</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether disk recovery data still needs this block entity to remain in the world.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.item.ItemStack</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#insertItem(int,net.minecraft.world.item.ItemStack)" class="member-name-link">insertItem</a><wbr>(int&nbsp;slot,
@@ -206,44 +218,44 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <div class="block">Inserts up to the legal capacity, returning the remainder; an accepted stack may be retained.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isItemValid(int,net.minecraft.world.item.ItemStack)" class="member-name-link">isItemValid</a><wbr>(int&nbsp;slot,
- net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isItemValid(net.minecraft.world.item.ItemStack)" class="member-name-link">isItemValid</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Admission for a newly offered item; internal relocation bypasses it.</div>
+<div class="block">Admission for a newly offered item, the same for every slot; internal relocation bypasses it.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isValidClientUpdate(net.minecraft.core.HolderLookup.Provider,net.minecraft.nbt.CompoundTag)" class="member-name-link">isValidClientUpdate</a><wbr>(net.minecraft.core.HolderLookup.Provider&nbsp;registries,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../block/StackDataMigration.LoadResult.html" title="class in com.github.crittscott.somestacks.block">StackDataMigration.LoadResult</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#load(net.minecraft.core.HolderLookup.Provider,net.minecraft.nbt.CompoundTag)" class="member-name-link">load</a><wbr>(net.minecraft.core.HolderLookup.Provider&nbsp;registries,
  net.minecraft.nbt.CompoundTag&nbsp;nbt)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Checks a wire inventory without changing live slots or retained disk entries.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../block/StackDataMigration.LoadResult.html" title="class in com.github.crittscott.somestacks.block">StackDataMigration.LoadResult</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#load(net.minecraft.core.HolderLookup.Provider,net.minecraft.nbt.CompoundTag)" class="member-name-link">load</a><wbr>(net.minecraft.core.HolderLookup.Provider&nbsp;registries,
- net.minecraft.nbt.CompoundTag&nbsp;nbt)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Loads slot contents from NBT, setting aside every item tag that cannot be placed.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#onContentsChanged(int)" class="member-name-link">onContentsChanged</a><wbr>(int&nbsp;slot)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#onContentsChanged(int)" class="member-name-link">onContentsChanged</a><wbr>(int&nbsp;slot)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Called after a slot's contents change, including a direct <a href="#setStackInSlot(int,net.minecraft.world.item.ItemStack)"><code>setStackInSlot(int, net.minecraft.world.item.ItemStack)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.nbt.CompoundTag</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#save(net.minecraft.core.HolderLookup.Provider)" class="member-name-link">save</a><wbr>(net.minecraft.core.HolderLookup.Provider&nbsp;registries)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.nbt.CompoundTag</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#save(net.minecraft.core.HolderLookup.Provider)" class="member-name-link">save</a><wbr>(net.minecraft.core.HolderLookup.Provider&nbsp;registries)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The saved form: every nonempty slot, plus the retained set-aside entries.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.nbt.CompoundTag</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveClientUpdate(net.minecraft.core.HolderLookup.Provider)" class="member-name-link">saveClientUpdate</a><wbr>(net.minecraft.core.HolderLookup.Provider&nbsp;registries)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.nbt.CompoundTag</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveClientUpdate(net.minecraft.core.HolderLookup.Provider)" class="member-name-link">saveClientUpdate</a><wbr>(net.minecraft.core.HolderLookup.Provider&nbsp;registries)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The client update form: every nonempty slot without its <code>UNDRAWN_COMPONENTS</code>, and no
  set-aside data, which clients have no use for.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setStackInSlot(int,net.minecraft.world.item.ItemStack)" class="member-name-link">setStackInSlot</a><wbr>(int&nbsp;slot,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setStackInSlot(int,net.minecraft.world.item.ItemStack)" class="member-name-link">setStackInSlot</a><wbr>(int&nbsp;slot,
  net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Replaces a slot directly and reports the change, bypassing admission and capacity checks.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#slotCapacity(int,net.minecraft.world.item.ItemStack)" class="member-name-link">slotCapacity</a><wbr>(int&nbsp;limit,
+ net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">How many of <code>stack</code>'s item one slot with per-slot limit <code>limit</code> holds: the limit,
+ capped by the item's own maximum stack size.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storageSlotLimit(net.minecraft.world.item.ItemStack)" class="member-name-link">storageSlotLimit</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
@@ -316,7 +328,7 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <section class="detail" id="STORAGE_SLOT_LIMIT">
 <h3>STORAGE_SLOT_LIMIT</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">STORAGE_SLOT_LIMIT</span></div>
-<div class="block">Per-slot max-stack-size cap advertised to automation.</div>
+<div class="block">The most items one Storage slot holds, before the item's own maximum.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -354,6 +366,22 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 <section class="method-details" id="method-detail">
 <h2>Method Details</h2>
 <ul class="member-list">
+<li>
+<section class="detail" id="slotCapacity(int,net.minecraft.world.item.ItemStack)">
+<h3>slotCapacity</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">slotCapacity</span><wbr><span class="parameters">(int&nbsp;limit,
+ net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
+<div class="block">How many of <code>stack</code>'s item one slot with per-slot limit <code>limit</code> holds: the limit,
+ capped by the item's own maximum stack size.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>limit</code> - the slot's limit before the item's own maximum</dd>
+<dd><code>stack</code> - the stack whose item sets the maximum</dd>
+<dt>Returns:</dt>
+<dd>the smaller of <code>limit</code> and the item's max stack size</dd>
+</dl>
+</section>
+</li>
 <li>
 <section class="detail" id="storageSlotLimit(net.minecraft.world.item.ItemStack)">
 <h3>storageSlotLimit</h3>
@@ -453,31 +481,27 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 </section>
 </li>
 <li>
-<section class="detail" id="getSlotLimit(int)">
+<section class="detail" id="getSlotLimit()">
 <h3>getSlotLimit</h3>
-<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getSlotLimit</span><wbr><span class="parameters">(int&nbsp;slot)</span></div>
-<div class="block">Per-position admission capacity, before the item's own maximum.</div>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getSlotLimit</span>()</div>
+<div class="block">Per-position admission capacity, before the item's own maximum; every slot has the same one.</div>
 <dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>slot</code> - the slot index</dd>
 <dt>Returns:</dt>
-<dd>the most items the slot admits</dd>
+<dd>the most items a slot admits; <a href="#STORAGE_SLOT_LIMIT"><code>STORAGE_SLOT_LIMIT</code></a> unless overridden</dd>
 </dl>
 </section>
 </li>
 <li>
-<section class="detail" id="isItemValid(int,net.minecraft.world.item.ItemStack)">
+<section class="detail" id="isItemValid(net.minecraft.world.item.ItemStack)">
 <h3>isItemValid</h3>
-<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isItemValid</span><wbr><span class="parameters">(int&nbsp;slot,
- @Nonnull
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isItemValid</span><wbr><span class="parameters">(@Nonnull
  net.minecraft.world.item.ItemStack&nbsp;stack)</span></div>
-<div class="block">Admission for a newly offered item; internal relocation bypasses it.</div>
+<div class="block">Admission for a newly offered item, the same for every slot; internal relocation bypasses it.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>slot</code> - the slot index</dd>
 <dd><code>stack</code> - the offered stack</dd>
 <dt>Returns:</dt>
-<dd>true if the slot may accept the item</dd>
+<dd>true when the storage accepts the item; always true unless overridden</dd>
 </dl>
 </section>
 </li>
@@ -556,34 +580,43 @@ implements <a href="SlotAccess.html" title="interface in com.github.crittscott.s
 </section>
 </li>
 <li>
-<section class="detail" id="isValidClientUpdate(net.minecraft.core.HolderLookup.Provider,net.minecraft.nbt.CompoundTag)">
-<h3>isValidClientUpdate</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isValidClientUpdate</span><wbr><span class="parameters">(net.minecraft.core.HolderLookup.Provider&nbsp;registries,
- net.minecraft.nbt.CompoundTag&nbsp;nbt)</span></div>
-<div class="block">Checks a wire inventory without changing live slots or retained disk entries.</div>
+<section class="detail" id="applyClientUpdate(net.minecraft.world.item.ItemStack[])">
+<h3>applyClientUpdate</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">applyClientUpdate</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack[]&nbsp;decoded)</span></div>
+<div class="block">Replaces every slot with a client snapshot <a href="#decodeClientUpdate(net.minecraft.core.HolderLookup.Provider,net.minecraft.nbt.CompoundTag)"><code>decodeClientUpdate(net.minecraft.core.HolderLookup.Provider, net.minecraft.nbt.CompoundTag)</code></a> produced for this
+ storage, and clears the retained set-aside entries.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>registries</code> - the registry context for decoding item components</dd>
-<dd><code>nbt</code> - the client update form</dd>
-<dt>Returns:</dt>
-<dd>true if every entry decodes to a nonempty stack in a distinct, in-range slot and the
-     tag has no set-aside data</dd>
+<dd><code>decoded</code> - the decoded slots, one per slot of this storage; the slots keep its stacks</dd>
 </dl>
 </section>
 </li>
 <li>
-<section class="detail" id="deserializeClientUpdate(net.minecraft.core.HolderLookup.Provider,net.minecraft.nbt.CompoundTag)">
-<h3>deserializeClientUpdate</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">deserializeClientUpdate</span><wbr><span class="parameters">(net.minecraft.core.HolderLookup.Provider&nbsp;registries,
+<section class="detail" id="hasRetainedItems()">
+<h3>hasRetainedItems</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">hasRetainedItems</span>()</div>
+<div class="block">Whether disk recovery data still needs this block entity to remain in the world.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true when any item entry is set aside</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="decodeClientUpdate(net.minecraft.core.HolderLookup.Provider,net.minecraft.nbt.CompoundTag)">
+<h3>decodeClientUpdate</h3>
+<div class="member-signature"><span class="annotations">@Nullable
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.item.ItemStack[]</span>&nbsp;<span class="element-name">decodeClientUpdate</span><wbr><span class="parameters">(net.minecraft.core.HolderLookup.Provider&nbsp;registries,
  net.minecraft.nbt.CompoundTag&nbsp;nbt)</span></div>
-<div class="block">Validates a current-format client snapshot before replacing any local contents.</div>
+<div class="block">Decodes a current-format client snapshot without changing live slots or retained disk
+ entries.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>registries</code> - the registry context for decoding item components</dd>
 <dd><code>nbt</code> - the client update form</dd>
 <dt>Returns:</dt>
-<dd>true if the snapshot was valid and replaced every slot and cleared set-aside data;
-     false if it was invalid and nothing changed</dd>
+<dd>a new array with one stack per slot when every entry decodes to a nonempty stack in a
+     distinct in-range slot and there is no set-aside data; otherwise null</dd>
 </dl>
 </section>
 </li>

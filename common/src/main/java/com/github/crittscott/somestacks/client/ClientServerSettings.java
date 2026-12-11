@@ -31,14 +31,10 @@ public final class ClientServerSettings {
      * @param localPlayer the player to show a changed mode to, or null when none exists yet
      */
     public static void apply(ConfigSyncPkt snapshot, @Nullable Player localPlayer) {
-        publish(snapshot);
+        policy = new Policy(snapshot, Set.copyOf(snapshot.disabledMods()));
         if (ClientGestures.leaveDisabledMode() && localPlayer != null) {
             ClientGestures.displayModeMessage(localPlayer);
         }
-    }
-
-    private static void publish(ConfigSyncPkt snapshot) {
-        policy = new Policy(snapshot, Set.copyOf(snapshot.disabledMods()));
     }
 
     /**
@@ -51,28 +47,8 @@ public final class ClientServerSettings {
      */
     public static boolean isBlockTypeEnabled(BlockType type) {
         ConfigSyncPkt snapshot = policy.snapshot();
-        return switch (type) {
-            case STORAGE_STACK -> snapshot.enableStorage();
-            case SINGLES_STACK -> snapshot.enableSingles();
-            case BAR_STACK -> snapshot.enableBar();
-        };
-    }
-
-    /**
-     * Changes a flag through the same complete publication used by received snapshots.
-     *
-     * @param type the stack type whose flag changes
-     * @param enabled whether that type is now enabled
-     */
-    public static void setBlockEnabled(BlockType type, boolean enabled) {
-        ConfigSyncPkt previous = policy.snapshot();
-        publish(
-                new ConfigSyncPkt(
-                        type == BlockType.STORAGE_STACK ? enabled : previous.enableStorage(),
-                        type == BlockType.SINGLES_STACK ? enabled : previous.enableSingles(),
-                        type == BlockType.BAR_STACK ? enabled : previous.enableBar(),
-                        previous.genMods(),
-                        previous.disabledMods()));
+        return type.enabledAmong(
+                snapshot.enableStorage(), snapshot.enableSingles(), snapshot.enableBar());
     }
 
     /**
@@ -85,15 +61,6 @@ public final class ClientServerSettings {
     }
 
     /**
-     * The mod ids whose items the server keeps out of stacks.
-     *
-     * @return the disabled namespaces, empty when the server disables none
-     */
-    public static Set<String> disabledMods() {
-        return policy.denied();
-    }
-
-    /**
      * Whether the server keeps a mod's items out of stacks.
      *
      * @param namespace the item namespace to check
@@ -101,23 +68,6 @@ public final class ClientServerSettings {
      */
     public static boolean isDisabled(String namespace) {
         return policy.denied().contains(namespace);
-    }
-
-    /**
-     * Replaces authoring lists without changing the enabled stack types.
-     *
-     * @param genMods the mod ids the gallery {@code list} form builds
-     * @param disabledMods the mod ids whose items the server keeps out of stacks
-     */
-    public static void replace(List<String> genMods, List<String> disabledMods) {
-        ConfigSyncPkt previous = policy.snapshot();
-        publish(
-                new ConfigSyncPkt(
-                        previous.enableStorage(),
-                        previous.enableSingles(),
-                        previous.enableBar(),
-                        genMods,
-                        disabledMods));
     }
 
     /**

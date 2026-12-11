@@ -34,7 +34,8 @@ public final class StoragePileGameTests {
      * @param helper the GameTest helper running this check
      */
     public static void fullPileGrowsByOneBlock(GameTestHelper helper) {
-        StoragePileChecks.fullPileGrowsByOneBlock(helper, GameTestSupport.playerFactory(helper));
+        StoragePileChecks.fullPileGrowsByOneBlock(
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -44,7 +45,7 @@ public final class StoragePileGameTests {
      */
     public static void capabilityInsertionAnswersForTheSlotItIsGiven(GameTestHelper helper) {
         AutomationChecks.storageInsertionAnswersForTheSlotItIsGiven(
-                helper, GameTestSupport::automation);
+                helper, ForgeGameTestSupport::automation);
     }
 
     /**
@@ -54,7 +55,7 @@ public final class StoragePileGameTests {
      */
     public static void obstructionPreventsGrowthAndSimulationReportsNoRoom(GameTestHelper helper) {
         AutomationChecks.storageObstructionPreventsGrowthAndSimulationReportsNoRoom(
-                helper, GameTestSupport::automation);
+                helper, ForgeGameTestSupport::automation);
     }
 
     /**
@@ -91,7 +92,7 @@ public final class StoragePileGameTests {
      */
     public static void extractionSettlesOnScheduledBlockTick(GameTestHelper helper) {
         StoragePileChecks.extractionSettlesOnScheduledBlockTick(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -110,7 +111,7 @@ public final class StoragePileGameTests {
      */
     public static void capabilityFromEveryBlockAddressesTheSamePile(GameTestHelper helper) {
         AutomationChecks.storageFromEveryBlockAddressesTheSamePile(
-                helper, GameTestSupport::automation);
+                helper, ForgeGameTestSupport::automation);
     }
 
     /**
@@ -166,7 +167,7 @@ public final class StoragePileGameTests {
      */
     public static void storageCapAppliesToPlayersAutomationAndSettlement(GameTestHelper helper) {
         StoragePileChecks.storageCapAppliesToPlayersAutomationAndSettlement(
-                helper, GameTestSupport::automation);
+                helper, ForgeGameTestSupport::automation);
     }
 
     /**
@@ -205,7 +206,7 @@ public final class StoragePileGameTests {
         // A simulated insertion places nothing, so only the commit fires the event.
         AutomationChecks.vetoedAutomationGrowthIsRememberedForTheTick(
                 helper,
-                GameTestSupport::automation,
+                ForgeGameTestSupport::automation,
                 false,
                 () -> listener.set(BlockEvent.EntityPlaceEvent.BUS.addListener(deny)),
                 () ->

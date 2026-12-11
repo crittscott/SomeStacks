@@ -20,6 +20,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -320,6 +321,43 @@ public final class RenderGalleryChecks {
                         namespace -> true);
         checkEquals(
                 SsCommand.ALL_MODS_DISABLED, failureKey(all.failure()), "Every namespace disabled");
+        helper.succeed();
+    }
+
+    /**
+     * Every gallery sentence the gallery commands can send is in the language file, for each kind,
+     * phase and subject. To reproduce in-game: enable galleries and, as an operator, run {@code /ss
+     * gallery minecraft}, {@code /ss gallery all}, {@code /ss gallery items} with a gen item list,
+     * {@code /ss ingotgallery minecraft} and {@code /ss ingotgallery all}, then {@code /ss gallery
+     * examplemod} and {@code /ss gallery list} with only {@code examplemod} in the gen mod list,
+     * and the same two for {@code /ss ingotgallery}. Every building, finished and skip report is a
+     * sentence, never a raw key such as {@code somestacks.command.gallery.bar.building.mods}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    public static void galleryMessagesExistInLanguageFile(GameTestHelper helper) {
+        Set<String> language = ConfigurationChecks.languageKeys();
+        List<String> keys = new ArrayList<>();
+        for (RenderGalleryGenerator.Kind kind : RenderGalleryGenerator.Kind.values()) {
+            keys.add(kind.genModsUnusableKey());
+            keys.add(kind.skippedUnusableModsKey());
+            keys.add(kind.unusableModKey());
+            // The subjects SsCommand names a gallery by: one namespace, several, and the gen item
+            // list, which only the Storage gallery's items form builds from.
+            List<String> subjects =
+                    kind == RenderGalleryGenerator.Kind.STORAGE
+                            ? List.of("mod", "mods", "list")
+                            : List.of("mod", "mods");
+            for (RenderGalleryGenerator.Phase phase : RenderGalleryGenerator.Phase.values()) {
+                for (String subject : subjects) {
+                    keys.add(kind.messageKey(phase, subject));
+                }
+            }
+        }
+        checkEquals(
+                List.of(),
+                keys.stream().filter(key -> !language.contains(key)).toList(),
+                "Gallery message keys missing from en_us.json");
         helper.succeed();
     }
 

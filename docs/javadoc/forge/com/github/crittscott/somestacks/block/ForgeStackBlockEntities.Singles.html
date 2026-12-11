@@ -171,9 +171,16 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#handleUpdateTag(net.minecraft.world.level.storage.ValueInput,net.minecraft.core.HolderLookup.Provider)" class="member-name-link">handleUpdateTag</a><wbr>(net.minecraft.world.level.storage.ValueInput&nbsp;input,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;T&gt;&nbsp;net.minecraftforge.common.util.LazyOptional<wbr>&lt;T&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getCapability(net.minecraftforge.common.capabilities.Capability,net.minecraft.core.Direction)" class="member-name-link">getCapability</a><wbr>(net.minecraftforge.common.capabilities.Capability&lt;T&gt;&nbsp;cap,
+ net.minecraft.core.Direction&nbsp;side)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#handleUpdateTag(net.minecraft.world.level.storage.ValueInput,net.minecraft.core.HolderLookup.Provider)" class="member-name-link">handleUpdateTag</a><wbr>(net.minecraft.world.level.storage.ValueInput&nbsp;input,
  net.minecraft.core.HolderLookup.Provider&nbsp;registries)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#invalidateCaps()" class="member-name-link">invalidateCaps</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#onDataPacket(net.minecraft.network.Connection,net.minecraft.world.level.storage.ValueInput,net.minecraft.core.HolderLookup.Provider)" class="member-name-link">onDataPacket</a><wbr>(net.minecraft.network.Connection&nbsp;connection,
@@ -185,10 +192,10 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-com.github.crittscott.somestacks.block.SinglesStackBE">Methods inherited from class&nbsp;com.github.crittscott.somestacks.block.SinglesStackBE</h3>
-<code>admits, canDepositAt, cellBox, column, extractAt, extractIntoHand, getCubeRotation, getRotation, isValidClientStackData, isValidSinglesItem, loadStackData, resolveRun, saveStackData, setCubeRotation, setRotation, slotLimit, supportSeamBeneath</code></div>
+<code>canDepositAt, cellBox, extractAt, extractIntoHand, getCubeRotation, isValidClientStackData, loadStackData, resolveRun, saveClientStackData, setCubeRotation, slotLimit</code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-com.github.crittscott.somestacks.block.StackBlockEntity">Methods inherited from class&nbsp;com.github.crittscott.somestacks.block.StackBlockEntity</h3>
-<code>acceptsDepositAlong, advertisedSlots, advertisedStack, blockRotation, depositAt, depositFromHand, depositTarget, dropContentsOnRemoval, extractionTarget, getCachedShape, getItems, getUpdatePacket, getUpdateTag, isBatching, isEmpty, isValidClientUpdate, itemRun, loadAdditional, loadClientUpdate, markDataChanged, markRunDirty, preRemoveSideEffects, renderCache, resetClientUpdateDiagnostic, saveAdditional, schedulePublish, setLevel, setRenderCache, stripServerOnlyUpdateData, syncToClients</code></div>
+<code>acceptsDepositAlong, admits, advertisedSlots, advertisedStack, depositAt, depositFromHand, depositTarget, dropContentsOnRemoval, extractionTarget, getCachedShape, getItems, getRotation, getUpdatePacket, getUpdateTag, isBatching, isEmpty, isValidClientUpdate, itemRun, loadAdditional, loadClientUpdate, markDataChanged, markRunDirty, preRemoveSideEffects, renderCache, resetClientUpdateDiagnostic, saveAdditional, saveStackData, schedulePublish, setLevel, setRenderCache, slotCapacity, syncToClients</code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-net.minecraft.world.level.block.entity.BlockEntity">Methods inherited from class&nbsp;net.minecraft.world.level.block.entity.BlockEntity</h3>
 <code>addEntityType, applyComponents, applyComponentsFromItemStack, applyImplicitComponents, clearRemoved, collectComponents, collectImplicitComponents, components, fillCrashReportCategory, getBlockPos, getBlockState, getLevel, getNameForReporting, getPosFromTag, getType, hasLevel, isRemoved, isValidBlockState, loadCustomOnly, loadStatic, loadWithComponents, onChunkUnloaded, parseCustomNameSafe, problemPath, registerDebugValues, removeComponentsFromTag, saveCustomOnly, saveCustomOnly, saveWithFullMetadata, saveWithFullMetadata, saveWithId, saveWithoutMetadata, saveWithoutMetadata, setBlockState, setChanged, setChanged, setComponents, setRemoved, triggerEvent</code></div>
@@ -197,13 +204,13 @@ loadScripts(document, 'script');</script>
 <code>fireAttachCapabilitiesEvent, shouldFireAttachCapabilitiesEvent</code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-net.minecraftforge.common.capabilities.CapabilityProvider">Methods inherited from class&nbsp;net.minecraftforge.common.capabilities.CapabilityProvider</h3>
-<code>deserializeCaps, gatherCapabilities, gatherCapabilities, gatherCapabilities, getCapabilities, getCapability, invalidateCaps, reviveCaps, serializeCaps, serializeCaps</code></div>
+<code>deserializeCaps, gatherCapabilities, gatherCapabilities, gatherCapabilities, getCapabilities, reviveCaps, serializeCaps, serializeCaps</code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-java.lang.Object">Methods inherited from class&nbsp;java.lang.<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></h3>
 <code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#clone()" title="class or interface in java.lang" class="external-link">clone</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" title="class or interface in java.lang" class="external-link">equals</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#finalize()" title="class or interface in java.lang" class="external-link">finalize</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#getClass()" title="class or interface in java.lang" class="external-link">getClass</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#hashCode()" title="class or interface in java.lang" class="external-link">hashCode</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#notify()" title="class or interface in java.lang" class="external-link">notify</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#notifyAll()" title="class or interface in java.lang" class="external-link">notifyAll</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#wait()" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#wait(long)" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#wait(long,int)" title="class or interface in java.lang" class="external-link">wait</a></code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-net.minecraftforge.common.capabilities.ICapabilityProvider">Methods inherited from interface&nbsp;net.minecraftforge.common.capabilities.ICapabilityProvider</h3>
-<code>getCapability, getCapability</code></div>
+<code>getCapability</code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-net.minecraftforge.common.extensions.IForgeBlockEntity">Methods inherited from interface&nbsp;net.minecraftforge.common.extensions.IForgeBlockEntity</h3>
 <code>getModelData, getRenderBoundingBox, hasCustomOutlineRendering, onLoad, requestModelDataUpdate</code></div>
@@ -240,10 +247,39 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
+<section class="detail" id="getCapability(net.minecraftforge.common.capabilities.Capability,net.minecraft.core.Direction)">
+<h3>getCapability</h3>
+<div class="member-signature"><span class="annotations">@Nonnull
+</span><span class="modifiers">public</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>
+<span class="return-type">net.minecraftforge.common.util.LazyOptional&lt;T&gt;</span>&nbsp;<span class="element-name">getCapability</span><wbr><span class="parameters">(@Nonnull
+ net.minecraftforge.common.capabilities.Capability&lt;T&gt;&nbsp;cap,
+ @Nullable
+ net.minecraft.core.Direction&nbsp;side)</span></div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code>getCapability</code>&nbsp;in interface&nbsp;<code>net.minecraftforge.common.capabilities.ICapabilityProvider</code></dd>
+<dt>Overrides:</dt>
+<dd><code>getCapability</code>&nbsp;in class&nbsp;<code>net.minecraftforge.common.capabilities.CapabilityProvider&lt;net.minecraft.world.level.block.entity.BlockEntity&gt;</code></dd>
+</dl>
+</section>
+</li>
+<li>
 <section class="detail" id="handleUpdateTag(net.minecraft.world.level.storage.ValueInput,net.minecraft.core.HolderLookup.Provider)">
 <h3>handleUpdateTag</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">handleUpdateTag</span><wbr><span class="parameters">(net.minecraft.world.level.storage.ValueInput&nbsp;input,
  net.minecraft.core.HolderLookup.Provider&nbsp;registries)</span></div>
+</section>
+</li>
+<li>
+<section class="detail" id="invalidateCaps()">
+<h3>invalidateCaps</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">invalidateCaps</span>()</div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code>invalidateCaps</code>&nbsp;in interface&nbsp;<code>net.minecraftforge.common.capabilities.ICapabilityProviderImpl&lt;net.minecraft.world.level.block.entity.BlockEntity&gt;</code></dd>
+<dt>Overrides:</dt>
+<dd><code>invalidateCaps</code>&nbsp;in class&nbsp;<code>net.minecraftforge.common.capabilities.CapabilityProvider&lt;net.minecraft.world.level.block.entity.BlockEntity&gt;</code></dd>
+</dl>
 </section>
 </li>
 <li>

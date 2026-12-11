@@ -112,9 +112,14 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color">
 <div class="block">Id of the controls-screen key category holding this mod's key bindings.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#STACK_MODE_KEY_TRANSLATION_KEY" class="member-name-link">STACK_MODE_KEY_TRANSLATION_KEY</a></code></div>
+<div class="col-first odd-row-color"><code>static final int</code></div>
+<div class="col-second odd-row-color"><code><a href="#STACK_MODE_DEFAULT_KEY" class="member-name-link">STACK_MODE_DEFAULT_KEY</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">Default key of the stack-mode key binding, which players may rebind.</div>
+</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#STACK_MODE_KEY_TRANSLATION_KEY" class="member-name-link">STACK_MODE_KEY_TRANSLATION_KEY</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Translation key naming the stack-mode key binding in the controls screen.</div>
 </div>
 </div>
@@ -218,6 +223,21 @@ loadScripts(document, 'script');</script>
 <h2>Field Details</h2>
 <ul class="member-list">
 <li>
+<section class="detail" id="STACK_MODE_DEFAULT_KEY">
+<h3>STACK_MODE_DEFAULT_KEY</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">STACK_MODE_DEFAULT_KEY</span></div>
+<div class="block">Default key of the stack-mode key binding, which players may rebind.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.client.ClientGestures.STACK_MODE_DEFAULT_KEY">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+<li>
 <section class="detail" id="STACK_MODE_KEY_TRANSLATION_KEY">
 <h3>STACK_MODE_KEY_TRANSLATION_KEY</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">STACK_MODE_KEY_TRANSLATION_KEY</span></div>
@@ -309,7 +329,8 @@ loadScripts(document, 'script');</script>
 <h3>syncState</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">syncState</span><wbr><span class="parameters">(boolean&nbsp;modifierDown)</span></div>
 <div class="block">Sends only state that changed since the last interaction on this connection, through the
- sender the loader's client initializer installed.</div>
+ sender the loader's client initializer installed. State that carried an air-use claim is
+ always followed by a plain report, so the server drops a claim no item use spent.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>modifierDown</code> - whether the stack-mode modifier key is held now</dd>
@@ -357,7 +378,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Handles a right-click that is not a block click: an empty-hand click at open air, or a
  held-item use. Sends the current state first. An item use aimed at a block follows a block
  click no gesture claimed and is left to vanilla. At open air, <a href="../util/StackGesture.html#CYCLE_MODE"><code>StackGesture.CYCLE_MODE</code></a>
- advances the mode, sends the new state, and shows the mode.</div>
+ advances the mode, sends the new state, and shows the mode. When the cycle claims a held
+ item's use, that state also carries the claim, because a loader may still send the server the
+ item use its client hook canceled, and the server must then refuse it too.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>player</code> - the local player who clicked</dd>

@@ -1,6 +1,5 @@
 package com.github.crittscott.somestacks.block;
 
-import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.StackItemStorage;
@@ -13,6 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.shapes.Shapes;
 
@@ -37,6 +37,12 @@ import javax.annotation.Nullable;
  * current tick, and placement or removal invalidates every affected cache immediately.
  */
 public final class StoragePile extends StackRun<StorageStackBE> {
+    /** Whether nothing stood in {@link #automationClearancePos} when automation last asked. */
+    private boolean automationClearance;
+
+    /** The space above the top block that {@link #automationClearance} was asked for. */
+    @Nullable private BlockPos automationClearancePos;
+
     private StoragePile(ServerLevel level, List<StorageStackBE> blocks) {
         super(level, blocks, StorageStackBE.SLOTS, BlockType.STORAGE_STACK);
     }
@@ -104,25 +110,6 @@ public final class StoragePile extends StackRun<StorageStackBE> {
     }
 
     /**
-     * Drops the cached run held by every block a change at {@code pos} could have altered: the run
-     * {@code pos} belongs to when it still holds a Storage Stack, and the runs above and below it
-     * when it no longer does.
-     *
-     * <p>The cache expires on its own at the end of the tick, which covers anything that edits the
-     * world without telling us. This is what covers the same tick, and the block's own place and
-     * remove hooks are where every structural change passes, including the growth and trimming this
-     * class does itself.
-     */
-    static void invalidateAround(Level level, BlockPos pos) {
-        StackRun.invalidateAround(level, pos, CommonRegistry.storageStackBlock());
-    }
-
-    /** Marks the pile at {@code pos} for settling, if one is there. */
-    static void markDirtyAt(Level level, BlockPos pos) {
-        StackRun.markDirtyAt(level, pos, StoragePile::at);
-    }
-
-    /**
      * Notes {@code breaker} as responsible for the cleanup a player's break at {@code removed}
      * causes: on the base of the pile below, and on the block above, which becomes the base of its
      * own pile. It runs while the removed block's entity is still present; the settles the removal
@@ -155,15 +142,26 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      * @param placed the placed block's entity, which takes the neighbor's permanence
      */
     public static void adoptNeighbourState(Level level, BlockPos pos, StorageStackBE placed) {
-        StorageStackBE neighbour = null;
-        if (level.getBlockEntity(pos.below()) instanceof StorageStackBE below) {
-            neighbour = below;
-        } else if (level.getBlockEntity(pos.above()) instanceof StorageStackBE above) {
-            neighbour = above;
-        }
+        StorageStackBE neighbour = joinedNeighbour(level, pos);
         if (neighbour != null) {
             placed.adoptPileState(neighbour.isPermanent());
         }
+    }
+
+    /**
+     * The Storage Stack whose pile a block placed at {@code pos} joins and takes its facing and
+     * permanence from: the one below, or failing that the one above.
+     *
+     * @param level the level the block is placed in
+     * @param pos the placed block's position
+     * @return the Storage Stack below {@code pos}, else the one above, else {@code null}
+     */
+    @Nullable
+    static StorageStackBE joinedNeighbour(BlockGetter level, BlockPos pos) {
+        if (level.getBlockEntity(pos.below()) instanceof StorageStackBE below) {
+            return below;
+        }
+        return level.getBlockEntity(pos.above()) instanceof StorageStackBE above ? above : null;
     }
 
     /**
@@ -241,7 +239,7 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      * @return how many items were taken from {@code fromHand}, which is shrunk by that amount
      */
     public int deposit(ItemStack fromHand, @Nullable ServerPlayer placer) {
-        if (!StorageStackBE.isValidStorageItem(fromHand)) {
+        if (!BlockType.STORAGE_STACK.admits(fromHand)) {
             return 0;
         }
 
@@ -329,7 +327,7 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      */
     @Override
     public int acceptsAt(int flatSlot, ItemStack stack, IntFunction<ItemStack> contents) {
-        if (!StorageStackBE.isValidStorageItem(stack)) {
+        if (!BlockType.STORAGE_STACK.admits(stack)) {
             return 0;
         }
         if (flatSlot < 0 || flatSlot >= advertisedSlots()) {
@@ -399,10 +397,20 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      * <p>Spawn protection exempts operators, so the result depends on who is growing the pile: a
      * player's own deposit is checked against that player, and automation against the level's
      * automation actor, which is never exempt.
+     *
+     * <p>A player's deposit tests entities afresh. Automation asks once per position above the top
+     * block and keeps the answer on this run, as {@link #canGrowBlock} keeps its permission, so an
+     * automation sweep over every headroom slot scans for entities once.
      */
     private boolean canGrow(@Nullable ServerPlayer placer) {
-        return canGrowBlock(placer)
-                && WorldEdits.isUnobstructed(level, topPos().above(), Shapes.block());
+        if (!canGrowBlock(placer)) return false;
+        BlockPos above = topPos().above();
+        if (placer != null) return WorldEdits.isUnobstructed(level, above, Shapes.block());
+        if (!above.equals(automationClearancePos)) {
+            automationClearance = WorldEdits.isUnobstructed(level, above, Shapes.block());
+            automationClearancePos = above;
+        }
+        return automationClearance;
     }
 
     /**
@@ -469,20 +477,10 @@ public final class StoragePile extends StackRun<StorageStackBE> {
             }
         }
 
-        trimEmptyTop(cleanupActor);
+        // Packing has already pushed every item as far down as it goes, so the empty blocks are
+        // exactly the run at the top: trimming them strands nothing below. Permanent blocks stay.
+        trimEmptyTop(cleanupActor, StorageStackBE::isPermanent);
         publishPendingBlocks();
         publishComparatorSignal();
-    }
-
-    /**
-     * Removes empty blocks from the top of the pile, stopping at the first block that still holds
-     * something or is permanent. Packing has already pushed every item as far down as it goes, so
-     * the empty blocks are exactly the run at the top: nothing below can be stranded by this.
-     *
-     * <p>Protection can refuse a removal, and the walk stops there rather than skipping past it:
-     * the pile keeps every block from the refused one down, so what it holds is what stands.
-     */
-    private void trimEmptyTop(@Nullable ServerPlayer actor) {
-        trimEmptyTop(actor, StorageStackBE::isPermanent);
     }
 }

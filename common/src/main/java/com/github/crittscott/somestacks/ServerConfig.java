@@ -6,9 +6,13 @@ import com.github.crittscott.somestacks.util.SinglesCubeIdx;
 import com.github.crittscott.somestacks.util.StorageCubeIdx;
 
 import net.minecraft.commands.Commands;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -59,6 +63,9 @@ public final class ServerConfig {
          */
         boolean save(Settings settings);
     }
+
+    /** The server policy's TOML file name, in the instance config and world directories. */
+    public static final String FILE_NAME = SomeStacksCommon.MODID + "-server.toml";
 
     /** Default tallest run of one stack type, in blocks. */
     public static final int DEFAULT_MAX_PILE_HEIGHT = 8;
@@ -176,30 +183,38 @@ public final class ServerConfig {
 
     /**
      * Loads and applies this world's policy using the installed backend before world activity. When
-     * the policy file cannot be read or the loaded policy is rejected, the defaults stay active.
+     * the policy file cannot be read (the backend has logged which file and why) or the loaded
+     * policy is rejected, the defaults stay active.
      *
      * @param server the server whose world is starting
+     * @return true when the world's policy was applied; false when the defaults stay active
      */
-    public static void loadFor(MinecraftServer server) {
+    public static boolean loadFor(MinecraftServer server) {
         apply(defaults());
+        Optional<Settings> stored = backend.loadFor(server);
+        if (stored.isEmpty()) return false;
         try {
-            apply(readable(backend.loadFor(server)));
+            apply(stored.get());
+            return true;
         } catch (IllegalArgumentException rejected) {
             SomeStacksCommon.LOGGER.warn(
                     "Keeping default server policy: {}", rejected.getMessage());
+            return false;
         }
     }
 
     /**
-     * Refreshes policy without saving or sending packets; an unreadable file or rejected namespaces
-     * preserve the active policy.
+     * Refreshes policy without saving or sending packets; an unreadable file (the backend has
+     * logged which file and why) or rejected namespaces preserve the active policy.
      *
      * @return true if the reloaded policy was applied; false if the file could not be read or the
      *     policy was rejected, and the previous policy kept
      */
     public static boolean reload() {
+        Optional<Settings> stored = backend.reload();
+        if (stored.isEmpty()) return false;
         try {
-            apply(readable(backend.reload()));
+            apply(stored.get());
             return true;
         } catch (IllegalArgumentException rejected) {
             SomeStacksCommon.LOGGER.warn(
@@ -209,24 +224,32 @@ public final class ServerConfig {
     }
 
     /**
-     * The stored policy, or a rejection naming the reason when its file could not be read.
-     *
-     * @param stored the policy a backend read, empty when its file could not be read
-     * @return the stored policy
-     * @throws IllegalArgumentException when {@code stored} is empty
-     */
-    private static Settings readable(Optional<Settings> stored) {
-        return stored.orElseThrow(
-                () -> new IllegalArgumentException("the server policy file could not be read"));
-    }
-
-    /**
-     * Persists policy through the installed backend; false means persistence failed.
+     * Persists policy through the installed backend; false means persistence failed, which is
+     * logged here as well as by the backend, which names the file and the cause.
      *
      * @return true if the current policy was saved
      */
     public static boolean save() {
-        return backend.save(settings);
+        boolean saved = backend.save(settings);
+        if (!saved) {
+            SomeStacksCommon.LOGGER.warn(
+                    "Changed server policy is in effect until the server stops but was not saved;"
+                            + " repeat the change after fixing the file");
+        }
+        return saved;
+    }
+
+    /** What a command edit of one of the server's text lists did. */
+    public enum ListEdit {
+        /** The list already held the entry being added, or lacked the entry being removed. */
+        UNCHANGED,
+        /** The list changed and the changed policy was saved. */
+        SAVED,
+        /**
+         * The list changed and is in effect until the server stops, but saving failed; {@link
+         * #save} logged why.
+         */
+        UNSAVED
     }
 
     /**
@@ -762,11 +785,11 @@ public final class ServerConfig {
      * @param list the {@link Setting.Kind#STRINGS} setting to add to
      * @param entry the namespace or item id to add; namespaces are normalized first, and a
      *     case-insensitive duplicate is not added
-     * @return whether the entry was added; false when the list already contains it. A failed save
-     *     does not change the result.
+     * @return {@link ListEdit#UNCHANGED} when the list already contains the entry; otherwise the
+     *     entry is in effect, and the result tells whether it was saved
      * @throws IllegalArgumentException for an invalid or overlong namespace, or a full list
      */
-    public static boolean addListEntry(Setting list, String entry) {
+    public static ListEdit addListEntry(Setting list, String entry) {
         if (list.holdsNamespaces()) {
             entry = normalizeNamespace(entry);
             if (entry.length() > MAX_NAMESPACE_LENGTH || !isValidNamespace(entry)) {
@@ -776,14 +799,12 @@ public final class ServerConfig {
         List<String> updated = new ArrayList<>(list.strings(settings));
         for (String existing : updated) {
             if (existing.equalsIgnoreCase(entry)) {
-                return false;
+                return ListEdit.UNCHANGED;
             }
         }
 
         updated.add(entry);
-        apply(settings.with(list, updated));
-        save();
-        return true;
+        return applyListEdit(list, updated);
     }
 
     /**
@@ -791,27 +812,32 @@ public final class ServerConfig {
      *
      * @param list the {@link Setting.Kind#STRINGS} setting to remove from
      * @param entry the entry to remove, matched ignoring case
-     * @return whether an entry was removed; false when the list does not contain it
+     * @return {@link ListEdit#UNCHANGED} when the list does not contain the entry; otherwise the
+     *     removal is in effect, and the result tells whether it was saved
      */
-    public static boolean removeListEntry(Setting list, String entry) {
+    public static ListEdit removeListEntry(Setting list, String entry) {
         List<String> updated = new ArrayList<>(list.strings(settings));
         if (!updated.removeIf(existing -> existing.equalsIgnoreCase(entry))) {
-            return false;
+            return ListEdit.UNCHANGED;
         }
+        return applyListEdit(list, updated);
+    }
 
+    /** Puts a changed list into effect and saves the policy holding it. */
+    private static ListEdit applyListEdit(Setting list, List<String> updated) {
         apply(settings.with(list, updated));
-        save();
-        return true;
+        return save() ? ListEdit.SAVED : ListEdit.UNSAVED;
     }
 
     /**
-     * Whether items from {@code namespace}, in any case, are barred from stacks.
+     * Whether items from {@code namespace} are barred from stacks.
      *
-     * @param namespace an item's namespace
+     * @param namespace a registry namespace, which is already in the lowercase form {@link
+     *     #normalizeNamespace} gives the {@code disable_mods} entries
      * @return true if the namespace is in {@code disable_mods}
      */
     public static boolean isModDisabled(String namespace) {
-        return disabledMods.contains(normalizeNamespace(namespace));
+        return disabledMods.contains(namespace);
     }
 
     /**
@@ -822,5 +848,42 @@ public final class ServerConfig {
      */
     public static boolean isItemDisabled(Identifier itemId) {
         return disabledItems.contains(itemId);
+    }
+
+    /**
+     * Whether a player may not deposit the item registered as {@code itemId}: its mod is in {@code
+     * disable_mods} or the item itself is in {@code disable_items}.
+     *
+     * @param itemId the item's registry id
+     * @return true when either deny list bars the item
+     */
+    public static boolean isDenied(Identifier itemId) {
+        return isModDisabled(itemId.getNamespace()) || isItemDisabled(itemId);
+    }
+
+    /**
+     * Refuses a player's deposit of {@code stack} when a deny list bars it, telling the player
+     * which list does. Disabled contents may still be removed.
+     *
+     * @param stack the nonempty stack being deposited
+     * @param player the player shown the refusal message
+     * @return true when the deposit is refused
+     */
+    public static boolean refusesDeposit(ItemStack stack, Player player) {
+        Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (isModDisabled(itemId.getNamespace())) {
+            player.displayClientMessage(
+                    Component.translatable(
+                            "somestacks.message.disabled_mod", itemId.getNamespace()),
+                    true);
+            return true;
+        }
+        if (isItemDisabled(itemId)) {
+            player.displayClientMessage(
+                    Component.translatable("somestacks.message.disabled_item", itemId.toString()),
+                    true);
+            return true;
+        }
+        return false;
     }
 }

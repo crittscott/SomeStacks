@@ -24,7 +24,7 @@ A vertical same-type run shares one inventory. Default height limit: 8 blocks (2
 
 The Stack Modifier is held `V` by default, rebindable under **Options -> Controls -> Some Stacks**.
 
-Hold `V` and right-click air to cycle placement mode: Storage, Singles, Bar, Toggle Permanent. The mode shows above the hotbar and skips disabled types. It determines new blocks, leaving existing stacks unchanged.
+Hold `V` and right-click air to cycle placement mode: Storage, Singles, Bar, Toggle Permanent. The mode shows above the hotbar and skips disabled types. It determines new blocks, leaving existing stacks unchanged. On Forge/NeoForge the cycle does not use the held item.
 
 | Gesture | Result |
 | --- | --- |
@@ -36,9 +36,9 @@ Hold `V` and right-click air to cycle placement mode: Storage, Singles, Bar, Tog
 | Shift-right-click a Storage/Singles Stack with a redstone torch | Rotate that block's layout 90 degrees |
 | Shift-right-click an occupied Singles cell with a soul torch | Rotate that item 90 degrees |
 
-Forge/NeoForge allow deposits into adjacent Singles/Bar Stacks after consulting destination protection; aiming through an empty grounded cell at its support fills that cell. Fabric checks destination permission through Common Protection API providers.
+Forge/NeoForge allow deposits into adjacent Singles/Bar Stacks after consulting destination protection; aiming through an empty grounded cell at its support, whether an ordinary block or a full stack below, fills that cell. Fabric checks destination permission through Common Protection API providers.
 
-Only the main hand acts; torches are not spent. Rotation shows above the hotbar; sound plays at most once per 4 ticks per player. Storage/Singles turn with structures. Sneaking keeps ordinary use except for torch gestures. Modified clicks with no stack gesture keep ordinary held/off-hand use; plain extraction attempts remain consumed.
+Only the main hand acts; torches are not spent. Rotation shows above the hotbar; sound plays at most once per 4 ticks per player. Storage/Singles turn with structures. Sneaking keeps ordinary use except for torch gestures and the empty-hand permanence toggle, which works whatever the off hand holds. Modified clicks with no stack gesture keep ordinary held/off-hand use; plain extraction attempts remain consumed.
 
 ## Depositing and placing
 
@@ -56,7 +56,7 @@ Plain right-click targets the nearest rendered item on the view ray inside the c
 
 - Storage: as much of the targeted stack as the hand can hold.
 - Singles: one item.
-- Bar: one bar, and any bars left unsupported above it collapse and drop. Stored Bar contents still drop when the block-drop game rule is disabled.
+- Bar: one bar, and any bars left unsupported above it collapse and drop. Stored Bar contents scatter like a chest's, even with block drops disabled.
 
 The main hand must be empty or hold matching items/components with room. Plain clicks are consumed even when extraction fails.
 
@@ -91,7 +91,7 @@ Every bar above the bottom layer must overlap a bar directly below, and support 
 - **Pistons:** all three block piston movement.
 - **Collision:** Storage is a full block. Singles and Bar collide only on occupied cells or bars; their empty space does not suffocate or fog the camera, but mobs treat the whole block as unpathable.
 - **Targeting:** Singles and Bar have selection outlines around occupied cells or bars. Aiming through empty space can target a block behind the stack; empty stacks have no outline.
-- **Sounds:** deposits, extraction, and rotations use registered Some Stacks sound events with specific subtitles; resource packs can replace them per type and action through ordinary `sounds.json` entries.
+- **Sounds:** deposits, extraction, and rotations use registered Some Stacks sound events with specific subtitles; resource packs can replace them per type and action in `sounds.json`.
 
 ## Automation
 
@@ -117,7 +117,7 @@ A comparator reads the fill of the entire run, not just one block:
 0 when empty, otherwise floor(fill * 14) + 1
 ```
 
-Storage counts each slot as a fraction of its legal stack size; Singles and Bar count occupied positions. 0 means empty; a full run gives 15.
+Storage counts each slot as a fraction of its legal stack size; Singles and Bar count occupied positions; a full run gives 15.
 
 ## Server configuration
 
@@ -146,7 +146,7 @@ Disabling types, items, mods, or ingot categories preserves contents. Clients re
 | `/ss item ...` / `reset` | anyone; client-local | Change how one item appears on that client |
 | `/ss write changed\|<modid>\|all\|list` | anyone; client-local | Save changed item profiles, or generate complete profile files |
 | `/ss gallery ...` / `/ss ingotgallery ...` | `render_gallery.required_permission_level`; off by default | Build Storage or Bar render galleries |
-| `/ss gen ...` / `deny ...` | level 2 | Edit gallery lists or disabled lists |
+| `/ss gen ...` / `deny ...` | level 2 | Edit gallery lists or disabled lists; say when an edit could not be saved |
 | `/ss reload` | level 2 | Refresh policy and synchronize changed client settings; Fabric rereads TOML |
 
 Galleries build east over sandstone, one alphabetized column per mod over several ticks, skipping disabled mods/items. Fabric defaults malformed TOML fields; Forge/NeoForge validate TOML. A Fabric file that cannot be read keeps the active policy on reload (defaults at startup). Edit ingot classification in `somestacks:ingots`; `/reload` applies it.
@@ -169,7 +169,7 @@ For Bar appearance, resource packs map item ids to textures and tints under `ass
 
 ## Protection and validation
 
-Gestures honor vanilla block-use, loader results, build limits, obstruction, border and spawn protection. Forge/NeoForge consult destination interaction protection for neighbor deposits; Fabric consults Common Protection API for neighbor deposits, placement, growth, and removal. Removal honors game-mode block restrictions, and rotation and permanence need build permission, so Adventure players cannot rotate, toggle permanence or remove empty blocks. Automation uses `[SomeStacks]`; player cleanup retains the player, mixed Storage cleanup uses automation. Forge/NeoForge publish accepted placements and restore denied snapshots without neighbor updates. All loaders fire native break hooks. Surviving edits emit sculk-detectable change; removing the final Single/Bar emits only destruction there.
+Gestures honor vanilla block-use, loader results, build limits, obstruction, border and spawn protection. Forge/NeoForge consult destination interaction protection for neighbor deposits; Fabric consults Common Protection API for neighbor deposits, placement, growth, and removal. Removal honors game-mode block restrictions, and rotation and permanence need build permission, so Adventure players cannot rotate, toggle permanence or remove empty blocks, and a gesture protection refuses does not fall back to item use. Automation uses `[SomeStacks]`; player cleanup retains the player, mixed Storage cleanup uses automation. Forge/NeoForge publish accepted placements and restore denied snapshots without neighbor updates. All loaders fire native break hooks. Surviving edits emit sculk-detectable change; removing the final Single/Bar emits only destruction there.
 
 The server checks hand, spectator/protection, item, target, support, enablement, height, and obstruction, and picks cells on the ray.
 

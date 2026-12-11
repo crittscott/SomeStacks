@@ -79,15 +79,6 @@ public final class SomeStacksGameTests {
                 "barcolumngametests/collapse_does_not_merge_different_components",
                 () -> BarColumnGameTests::collapseDoesNotMergeDifferentComponents);
         TEST_FUNCTIONS.register(
-                "barcolumngametests/comparator_reserves_zero_for_an_empty_column",
-                () -> BarColumnGameTests::comparatorReservesZeroForAnEmptyColumn);
-        TEST_FUNCTIONS.register(
-                "barcolumngametests/comparator_reads_the_whole_column_from_every_block",
-                () -> BarColumnGameTests::comparatorReadsTheWholeColumnFromEveryBlock);
-        TEST_FUNCTIONS.register(
-                "barcolumngametests/comparator_follows_a_column_losing_a_block",
-                () -> BarColumnGameTests::comparatorFollowsAColumnLosingABlock);
-        TEST_FUNCTIONS.register(
                 "protectiongametests/refused_removal_still_lets_the_bars_above_come_down",
                 () -> ProtectionGameTests::refusedRemovalStillLetsTheBarsAboveComeDown);
         TEST_FUNCTIONS.register(
@@ -149,16 +140,6 @@ public final class SomeStacksGameTests {
         TEST_FUNCTIONS.register(
                 "configurationgametests/override_json_uses_inclusive_bounds",
                 () -> ConfigurationGameTests::overrideJsonUsesInclusiveBounds);
-        TEST_FUNCTIONS.register(
-                "configurationgametests/deny_policies_respect_player_automation_and_existing_contents",
-                () ->
-                        ConfigurationGameTests
-                                ::denyPoliciesRespectPlayerAutomationAndExistingContents);
-        TEST_FUNCTIONS.register(
-                "configurationgametests/disabled_types_and_height_limits_refuse_placement_and_growth_atomically",
-                () ->
-                        ConfigurationGameTests
-                                ::disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically);
         TEST_FUNCTIONS.register(
                 "configurationgametests/server_commands_enforce_permissions_and_persist_edits",
                 () -> ConfigurationGameTests::serverCommandsEnforcePermissionsAndPersistEdits);
@@ -418,6 +399,9 @@ public final class SomeStacksGameTests {
                 "neoforgetransfergametests/positional_extraction_rolls_back_and_commits_movement",
                 () -> NeoForgeTransferGameTests::positionalExtractionRollsBackAndCommitsMovement);
         TEST_FUNCTIONS.register(
+                "neoforgetransfergametests/automation_growth_names_the_block_placed_against",
+                () -> NeoForgeTransferGameTests::automationGrowthNamesTheBlockPlacedAgainst);
+        TEST_FUNCTIONS.register(
                 "neoforgetransfergametests/placement_veto_refuses_offer_before_commit",
                 () -> NeoForgeTransferGameTests::placementVetoRefusesOfferBeforeCommit);
         TEST_FUNCTIONS.register(
@@ -454,9 +438,6 @@ public final class SomeStacksGameTests {
         TEST_FUNCTIONS.register(
                 "interactiongametests/disabled_types_refuse_new_blocks_but_keep_existing_ones",
                 () -> InteractionGameTests::disabledTypesRefuseNewBlocksButKeepExistingOnes);
-        TEST_FUNCTIONS.register(
-                "interactiongametests/full_max_height_deposit_explains_refusal",
-                () -> InteractionGameTests::fullMaxHeightDepositExplainsRefusal);
         TEST_FUNCTIONS.register(
                 "interactiongametests/maximum_height_refuses_growth_and_hides_headroom",
                 () -> InteractionGameTests::maximumHeightRefusesGrowthAndHidesHeadroom);
@@ -510,6 +491,39 @@ public final class SomeStacksGameTests {
         TEST_FUNCTIONS.register(
                 "usefirstgametests/claimed_stack_clicks_skip_the_held_items_use_first_hook",
                 () -> UseFirstGameTests::claimedStackClicksSkipTheHeldItemsUseFirstHook);
+        TEST_FUNCTIONS.register(
+                "configurationgametests/policy_reaches_connected_players_only_when_it_changes",
+                () -> ConfigurationGameTests::policyReachesConnectedPlayersOnlyWhenItChanges);
+        TEST_FUNCTIONS.register(
+                "configurationgametests/list_command_replies_exist_in_language_file",
+                () -> ConfigurationGameTests::listCommandRepliesExistInLanguageFile);
+        TEST_FUNCTIONS.register(
+                "configurationgametests/gallery_messages_exist_in_language_file",
+                () -> ConfigurationGameTests::galleryMessagesExistInLanguageFile);
+        TEST_FUNCTIONS.register(
+                "configurationgametests/config_file_reload_reaches_connected_players",
+                () -> ConfigurationGameTests::configFileReloadReachesConnectedPlayers);
+        TEST_FUNCTIONS.register(
+                "interactiongametests/claimed_air_cycle_spends_no_held_item",
+                () -> InteractionGameTests::claimedAirCycleSpendsNoHeldItem);
+        TEST_FUNCTIONS.register(
+                "interactiongametests/stack_actions_play_their_types_sounds",
+                () -> InteractionGameTests::stackActionsPlayTheirTypesSounds);
+        TEST_FUNCTIONS.register(
+                "interactiongametests/sneaking_permanence_toggle_ignores_the_off_hand",
+                () -> InteractionGameTests::sneakingPermanenceToggleIgnoresTheOffHand);
+        TEST_FUNCTIONS.register(
+                "protectiongametests/player_placement_and_growth_answer_to_loader_veto",
+                () -> ProtectionGameTests::playerPlacementAndGrowthAnswerToLoaderVeto);
+        TEST_FUNCTIONS.register(
+                "protectiongametests/place_event_names_the_block_placed_against",
+                () -> ProtectionGameTests::placeEventNamesTheBlockPlacedAgainst);
+        TEST_FUNCTIONS.register(
+                "singlescolumngametests/deposit_down_through_an_upper_block_fills_its_bottom_cell",
+                () -> SinglesColumnGameTests::depositDownThroughAnUpperBlockFillsItsBottomCell);
+        TEST_FUNCTIONS.register(
+                "singlescolumngametests/comparator_follows_joined_columns",
+                () -> SinglesColumnGameTests::comparatorFollowsJoinedColumns);
     }
 
     /**

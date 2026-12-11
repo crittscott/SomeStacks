@@ -2,6 +2,7 @@ package com.github.crittscott.somestacks;
 
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
+import com.electronwill.nightconfig.core.io.ParsingException;
 import com.electronwill.nightconfig.toml.TomlFormat;
 import com.electronwill.nightconfig.toml.TomlParser;
 import com.electronwill.nightconfig.toml.TomlWriter;
@@ -124,9 +125,9 @@ public final class TomlPolicyFile {
         try {
             return Optional.of(
                     decode(new TomlParser().parse(Files.readString(file)), defaults, file));
-        } catch (IOException | RuntimeException exception) {
+        } catch (IOException | ParsingException exception) {
             SomeStacksCommon.LOGGER.warn(
-                    "Could not read server policy {}. Fix it and run /ss reload before editing lists by command, since a command edit rewrites the file",
+                    "Could not read server policy {}; the active policy stays in effect. Fix it and run /ss reload before editing lists by command, since a command edit rewrites the file",
                     file,
                     exception);
             return Optional.empty();
@@ -176,7 +177,7 @@ public final class TomlPolicyFile {
             Files.createDirectories(file.toAbsolutePath().getParent());
             Files.writeString(file, new TomlWriter().writeToString(encode(settings)));
             return true;
-        } catch (IOException | RuntimeException exception) {
+        } catch (IOException exception) {
             SomeStacksCommon.LOGGER.warn("Failed to write server policy {}", file, exception);
             return false;
         }

@@ -151,10 +151,10 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Side-effect-free placement permission, where the loader provides a query API.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#mayUseAdjacent(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)" class="member-name-link">mayUseAdjacent</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#mayUseAdjacent(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)" class="member-name-link">mayUseAdjacent</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.core.BlockPos&nbsp;pos)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Whether a neighboring click may edit an existing destination stack without another click.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
@@ -162,7 +162,7 @@ loadScripts(document, 'script');</script>
  net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
- net.minecraft.core.Direction&nbsp;placedAgainst)</code></div>
+ net.minecraft.core.Direction&nbsp;clickedFace)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Places a block, through the loader's placement event where it has one.</div>
 </div>
@@ -241,7 +241,7 @@ loadScripts(document, 'script');</script>
  net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
- net.minecraft.core.Direction&nbsp;placedAgainst)</span></div>
+ net.minecraft.core.Direction&nbsp;clickedFace)</span></div>
 <div class="block">Places a block, through the loader's placement event where it has one. <a href="WorldEdits.html#placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction,net.minecraft.world.phys.shapes.VoxelShape)"><code>WorldEdits.placeChecked(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.Direction, net.minecraft.world.phys.shapes.VoxelShape)</code></a> has already applied the placement gate, <a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)"><code>mayPlace(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos)</code></a> included.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -249,18 +249,19 @@ loadScripts(document, 'script');</script>
 <dd><code>level</code> - the level to place the block in</dd>
 <dd><code>pos</code> - the position the block will occupy</dd>
 <dd><code>state</code> - the block state to place</dd>
-<dd><code>placedAgainst</code> - the direction from <code>pos</code> to the block the new one is placed
-     against</dd>
+<dd><code>clickedFace</code> - the face of the block placed against that the new one is placed on, as
+     vanilla's <code>UseOnContext.getClickedFace()</code>; that block is at <code>
+     pos.relative(clickedFace.getOpposite())</code></dd>
 <dt>Returns:</dt>
-<dd>whether the block was placed and kept; false when placement failed or the loader's
-     placement event refused it</dd>
+<dd>true when the block was placed and kept; false when the block was not set or a
+     placement listener refused it</dd>
 </dl>
 </section>
 </li>
 <li>
 <section class="detail" id="mayUseAdjacent(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)">
 <h3>mayUseAdjacent</h3>
-<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">mayUseAdjacent</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
+<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">mayUseAdjacent</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Whether a neighboring click may edit an existing destination stack without another click.</div>
 <dl class="notes">
@@ -268,7 +269,7 @@ loadScripts(document, 'script');</script>
 <dd><code>player</code> - the player whose click would edit the destination stack</dd>
 <dd><code>pos</code> - the destination stack's position</dd>
 <dt>Returns:</dt>
-<dd>true when the loader's protection allows the edit; false by default</dd>
+<dd>true when the loader's protection lets the player use the destination</dd>
 </dl>
 </section>
 </li>
