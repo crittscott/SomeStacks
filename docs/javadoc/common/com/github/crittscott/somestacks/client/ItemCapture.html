@@ -59,7 +59,6 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#capture(net.minecraft.world.item.ItemStack,net.minecraft.world.item.ItemDisplayContext,net.minecraft.world.level.Level,com.mojang.blaze3d.vertex.PoseStack)" tabindex="0">capture(ItemStack, ItemDisplayContext, Level, PoseStack)</a></li>
 <li><a href="#captureQuads(net.minecraft.world.item.ItemStack,net.minecraft.world.item.ItemDisplayContext,net.minecraft.world.level.Level,com.mojang.blaze3d.vertex.PoseStack)" tabindex="0">captureQuads(ItemStack, ItemDisplayContext, Level, PoseStack)</a></li>
-<li><a href="#isEmpty()" tabindex="0">isEmpty()</a></li>
 <li><a href="#quads()" tabindex="0">quads()</a></li>
 <li><a href="#hasSpecialGeometry()" tabindex="0">hasSpecialGeometry()</a></li>
 <li><a href="#bounds()" tabindex="0">bounds()</a></li>
@@ -142,15 +141,9 @@ geometry that cannot be projected as flat item art. Each result owns its capture
 <div class="block">Whether the item submitted anything other than baked quads, which cannot be projected as flat
 item art.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isEmpty()" class="member-name-link">isEmpty</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="ItemCapture.TintedQuad.html" title="class in com.github.crittscott.somestacks.client">ItemCapture.TintedQuad</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#quads()" class="member-name-link">quads</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Whether the resolved render state has no layers to draw; layers that declare no extents show
-as null bounds instead.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="ItemCapture.TintedQuad.html" title="class in com.github.crittscott.somestacks.client">ItemCapture.TintedQuad</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#quads()" class="member-name-link">quads</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the baked quads the item submitted, with their tints, in submission order.</div>
 </div>
 </div>
@@ -210,20 +203,6 @@ as null bounds instead.</div>
 <dd><code>pose</code> - the pose the model is submitted under; it is not modified</dd>
 <dt>Returns:</dt>
 <dd>the capture, with quads and the special-geometry flag; its bounds are null</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="isEmpty()">
-<h3>isEmpty</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isEmpty</span>()</div>
-<div class="block">Whether the resolved render state has no layers to draw; layers that declare no extents show
-as null bounds instead.</div>
-<dl class="notes">
-<dt>Returns:</dt>
-<dd>true when the item resolved to no layers</dd>
 </dl>
 </div>
 </section>

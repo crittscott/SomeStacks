@@ -53,7 +53,16 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
+<li><a href="#field-summary" tabindex="0">Field Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
+<li><a href="#field-detail" tabindex="0">Field Details</a>
+<ol class="toc-list">
+<li><a href="#ABOVE_BAR_0" tabindex="0">ABOVE_BAR_0</a></li>
+<li><a href="#ALSO_ABOVE_BAR_0" tabindex="0">ALSO_ABOVE_BAR_0</a></li>
+<li><a href="#ABOVE_BAR_1_ONLY" tabindex="0">ABOVE_BAR_1_ONLY</a></li>
+<li><a href="#CLEAR_OF_BAR_0" tabindex="0">CLEAR_OF_BAR_0</a></li>
+</ol>
+</li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#contentsDropWithBlockDropsDisabled(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">contentsDropWithBlockDropsDisabled(GameTestHelper)</a></li>
@@ -68,12 +77,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#breakingFullColumnConsolidatesDrops(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">breakingFullColumnConsolidatesDrops(GameTestHelper)</a></li>
 <li><a href="#playerCascadeConsolidatesAcrossBlocks(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">playerCascadeConsolidatesAcrossBlocks(GameTestHelper, Function)</a></li>
 <li><a href="#collapseDoesNotMergeDifferentComponents(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">collapseDoesNotMergeDifferentComponents(GameTestHelper, Function)</a></li>
-<li><a href="#comparatorReservesZeroForAnEmptyColumn(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">comparatorReservesZeroForAnEmptyColumn(GameTestHelper)</a></li>
-<li><a href="#comparatorReadsTheWholeColumnFromEveryBlock(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper)</a></li>
-<li><a href="#comparatorFollowsAColumnLosingABlock(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">comparatorFollowsAColumnLosingABlock(GameTestHelper)</a></li>
-<li><a href="#firstSupportedBy(int,int,int)" tabindex="0">firstSupportedBy(int, int, int)</a></li>
-<li><a href="#supportedBy(int,int,int)" tabindex="0">supportedBy(int, int, int)</a></li>
-<li><a href="#firstSeamSupportedBy(int)" tabindex="0">firstSeamSupportedBy(int)</a></li>
+<li><a href="#northWestBar(int)" tabindex="0">northWestBar(int)</a></li>
 </ol>
 </li>
 </ol>
@@ -99,6 +103,39 @@ scenarios are in <a href="AutomationChecks.html" title="class in com.github.crit
 </section>
 <section class="summary">
 <ul class="summary-list">
+<!-- =========== FIELD SUMMARY =========== -->
+<li>
+<section class="field-summary" id="field-summary">
+<h2>Field Summary</h2>
+<div class="caption"><span>Fields</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Field</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>(package private) static final int</code></div>
+<div class="col-second even-row-color"><code><a href="#ABOVE_BAR_0" class="member-name-link">ABOVE_BAR_0</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Second-layer bar 8 (x 0.5-3.5, z 1-7), which overlaps bottom bar 0 (x 1-7, z 0.5-3.5).</div>
+</div>
+<div class="col-first odd-row-color"><code>(package private) static final int</code></div>
+<div class="col-second odd-row-color"><code><a href="#ABOVE_BAR_1_ONLY" class="member-name-link">ABOVE_BAR_1_ONLY</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Second-layer bar 10 (x 8.5-11.5, z 1-7), which overlaps bottom bar 1 (x 9-15, z 0.5-3.5) but
+not bottom bar 0 (x 1-7).</div>
+</div>
+<div class="col-first even-row-color"><code>(package private) static final int</code></div>
+<div class="col-second even-row-color"><code><a href="#ALSO_ABOVE_BAR_0" class="member-name-link">ALSO_ABOVE_BAR_0</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Second-layer bar 9 (x 4.5-7.5, z 1-7), which also overlaps bottom bar 0 (x 1-7).</div>
+</div>
+<div class="col-first odd-row-color"><code>(package private) static final int</code></div>
+<div class="col-second odd-row-color"><code><a href="#CLEAR_OF_BAR_0" class="member-name-link">CLEAR_OF_BAR_0</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Second-layer bar 15 (x 12.5-15.5, z 9-15), whose footprint misses bottom bar 0 entirely.</div>
+</div>
+</div>
+</section>
+</li>
 <!-- ========== METHOD SUMMARY =========== -->
 <li>
 <section class="method-summary" id="method-summary">
@@ -132,56 +169,30 @@ scenarios are in <a href="AutomationChecks.html" title="class in com.github.crit
 <div class="block">A Bar collapse never merges stacks with different data components.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#comparatorFollowsAColumnLosingABlock(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">comparatorFollowsAColumnLosingABlock</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#contentsDropWithBlockDropsDisabled(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">contentsDropWithBlockDropsDisabled</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The fill is measured against the column's current height, so a run that loses a block reports
-the same contents as a larger share of a smaller column.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#comparatorReadsTheWholeColumnFromEveryBlock(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">comparatorReadsTheWholeColumnFromEveryBlock</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Every block in a Bar column reports the same whole-column fill.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#comparatorReservesZeroForAnEmptyColumn(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">comparatorReservesZeroForAnEmptyColumn</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The comparator range reserves 0 for an empty column, as a vanilla container's does, and a
-position holds one bar, so full means every position of every block occupied.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#contentsDropWithBlockDropsDisabled(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">contentsDropWithBlockDropsDisabled</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Stored Bars survive breaking and cascades with block drops disabled.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#depositTraceStopsAtLastEmptyBeforeOccupiedBar(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">depositTraceStopsAtLastEmptyBeforeOccupiedBar</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#depositTraceStopsAtLastEmptyBeforeOccupiedBar(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">depositTraceStopsAtLastEmptyBeforeOccupiedBar</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">A Bar deposit ray selects the last empty bar before the first occupied bar.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#differentlyOrientedSeamUsesFootprintOverlap(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">differentlyOrientedSeamUsesFootprintOverlap</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#differentlyOrientedSeamUsesFootprintOverlap(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">differentlyOrientedSeamUsesFootprintOverlap</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Bar support across a block seam follows cuboid footprint overlap between alternating layers.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#firstSeamSupportedBy(int)" class="member-name-link">firstSeamSupportedBy</a><wbr>(int&nbsp;seamIndex)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The first bottom-layer bar position that a single bar at <code>seamIndex</code> in the seam below
-supports, as <code>BarCubeIdx.isSupported(int, IntPredicate, IntPredicate)</code> decides.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#firstSupportedBy(int,int,int)" class="member-name-link">firstSupportedBy</a><wbr>(int&nbsp;lowerIndex,
- int&nbsp;from,
- int&nbsp;to)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#northWestBar(int)" class="member-name-link">northWestBar</a><wbr>(int&nbsp;layer)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The first bar position in <code>from</code> to <code>to</code> that the bar at <code>lowerIndex</code> alone
-grounds, as <code>BarCubeIdx.isGrounded(int, SlotAccess, boolean[])</code> decides.</div>
+<div class="block">The north-west bar of a layer, its first position.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#playerCascadeConsolidatesAcrossBlocks(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">playerCascadeConsolidatesAcrossBlocks</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">A player-triggered cascade consolidates matching drops across block boundaries.</div>
+<div class="block">A player-triggered cascade crosses block boundaries, consolidating each block's drops.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#playerExtractionDropsUnsupportedBars(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">playerExtractionDropsUnsupportedBars</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
@@ -189,28 +200,20 @@ grounds, as <code>BarCubeIdx.isGrounded(int, SlotAccess, boolean[])</code> decid
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Player extraction cascades through Bars that lose support.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int[]</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#supportedBy(int,int,int)" class="member-name-link">supportedBy</a><wbr>(int&nbsp;lowerIndex,
- int&nbsp;from,
- int&nbsp;to)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Every bar position in <code>from</code> to <code>to</code> that the bar at <code>lowerIndex</code> alone
-grounds, as <code>BarCubeIdx.isGrounded(int, SlotAccess, boolean[])</code> decides, with no Bar Stack below.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#supportedNeighborSurvivesPlayerExtraction(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">supportedNeighborSurvivesPlayerExtraction</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#supportedNeighborSurvivesPlayerExtraction(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">supportedNeighborSurvivesPlayerExtraction</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">A neighboring Bar with another overlapping support survives a player cascade.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#upperBarRequiresOverlappingSupport(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">upperBarRequiresOverlappingSupport</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#upperBarRequiresOverlappingSupport(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">upperBarRequiresOverlappingSupport</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">A Bar above the bottom layer needs footprint overlap with a Bar beneath it.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#validityAndBottomGroundingAreEnforced(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">validityAndBottomGroundingAreEnforced</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#validityAndBottomGroundingAreEnforced(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">validityAndBottomGroundingAreEnforced</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Bar accepts configured ingots on its grounded bottom layer and rejects other items or
 unsupported positions.</div>
 </div>
@@ -226,6 +229,83 @@ unsupported positions.</div>
 </section>
 <section class="details">
 <ul class="details-list">
+<!-- ============ FIELD DETAIL =========== -->
+<li>
+<section class="field-details" id="field-detail">
+<h2>Field Details</h2>
+<ul class="member-list">
+<li>
+<section class="detail" id="ABOVE_BAR_0">
+<h3>ABOVE_BAR_0</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">ABOVE_BAR_0</span></div>
+<div class="block">Second-layer bar 8 (x 0.5-3.5, z 1-7), which overlaps bottom bar 0 (x 1-7, z 0.5-3.5).</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.gametest.BarColumnChecks.ABOVE_BAR_0">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ALSO_ABOVE_BAR_0">
+<h3>ALSO_ABOVE_BAR_0</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">ALSO_ABOVE_BAR_0</span></div>
+<div class="block">Second-layer bar 9 (x 4.5-7.5, z 1-7), which also overlaps bottom bar 0 (x 1-7).</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.gametest.BarColumnChecks.ALSO_ABOVE_BAR_0">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ABOVE_BAR_1_ONLY">
+<h3>ABOVE_BAR_1_ONLY</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">ABOVE_BAR_1_ONLY</span></div>
+<div class="block">Second-layer bar 10 (x 8.5-11.5, z 1-7), which overlaps bottom bar 1 (x 9-15, z 0.5-3.5) but
+not bottom bar 0 (x 1-7).</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.gametest.BarColumnChecks.ABOVE_BAR_1_ONLY">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="CLEAR_OF_BAR_0">
+<h3>CLEAR_OF_BAR_0</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">CLEAR_OF_BAR_0</span></div>
+<div class="block">Second-layer bar 15 (x 12.5-15.5, z 9-15), whose footprint misses bottom bar 0 entirely.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.gametest.BarColumnChecks.CLEAR_OF_BAR_0">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+</ul>
+</section>
+</li>
 <!-- ============ METHOD DETAIL ========== -->
 <li>
 <section class="method-details" id="method-detail">
@@ -376,7 +456,8 @@ The upper dependent Bars drop and its empty block disappears.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">breakingFullColumnConsolidatesDrops</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">Breaking a full Bar column drops all contents without spawning one entity per Bar. To
 reproduce in-game: fill three stacked Bar blocks with one ingot type and break the bottom
-block. Every ingot is returned once in consolidated dropped stacks.</div>
+block. Every ingot is returned once, scattered from each block in a few dropped stacks as a
+broken chest's contents are.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
@@ -390,9 +471,9 @@ block. Every ingot is returned once in consolidated dropped stacks.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">playerCascadeConsolidatesAcrossBlocks</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</span></div>
-<div class="block">A player-triggered cascade consolidates matching drops across block boundaries. To reproduce
-in-game: build a dense supported Bar column spanning two blocks and remove its lowest
-support. All unsupported Bars are returned in consolidated item entities.</div>
+<div class="block">A player-triggered cascade crosses block boundaries, consolidating each block's drops. To
+reproduce in-game: build a dense supported Bar column spanning two blocks and remove its
+lowest support. All unsupported Bars are returned, each dropped from the block it fell from.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
@@ -419,110 +500,18 @@ remove the support. Each component identity remains a separate drop.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="comparatorReservesZeroForAnEmptyColumn(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>comparatorReservesZeroForAnEmptyColumn</h3>
+<section class="detail" id="northWestBar(int)">
+<h3>northWestBar</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">comparatorReservesZeroForAnEmptyColumn</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">The comparator range reserves 0 for an empty column, as a vanilla container's does, and a
-position holds one bar, so full means every position of every block occupied.
-
-<p>To reproduce in-game: compare an empty Bar column, the same column with one Bar, and a
-full column. Their comparator outputs are 0, at least 1, and 15 respectively.</div>
+<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">northWestBar</span><wbr><span class="parameters">(int&nbsp;layer)</span></div>
+<div class="block">The north-west bar of a layer, its first position. An east-west layer's (x 1-7, z 0.5-3.5)
+and a north-south layer's (x 0.5-3.5, z 1-7) overlap, so these bars stand one on another up a
+block, and across a seam: a block's top-layer bar 56 holds bottom bar 0 of the block above.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="comparatorReadsTheWholeColumnFromEveryBlock(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>comparatorReadsTheWholeColumnFromEveryBlock</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">comparatorReadsTheWholeColumnFromEveryBlock</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">Every block in a Bar column reports the same whole-column fill. To reproduce in-game: make a
-two-block column with one block full and the other empty, then place comparators against
-both. Their outputs match.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="comparatorFollowsAColumnLosingABlock(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>comparatorFollowsAColumnLosingABlock</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">comparatorFollowsAColumnLosingABlock</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">The fill is measured against the column's current height, so a run that loses a block reports
-the same contents as a larger share of a smaller column.
-
-<p>To reproduce in-game: fill the lower half of a two-block Bar column, read its comparator,
-then remove the empty upper block. The lower block's output rises from half full to full.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="firstSupportedBy(int,int,int)">
-<h3>firstSupportedBy</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">firstSupportedBy</span><wbr><span class="parameters">(int&nbsp;lowerIndex,
- int&nbsp;from,
- int&nbsp;to)</span></div>
-<div class="block">The first bar position in <code>from</code> to <code>to</code> that the bar at <code>lowerIndex</code> alone
-grounds, as <code>BarCubeIdx.isGrounded(int, SlotAccess, boolean[])</code> decides.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>lowerIndex</code> - the only occupied bar position</dd>
-<dd><code>from</code> - the first candidate position, inclusive</dd>
-<dd><code>to</code> - the end of the candidate range, exclusive</dd>
+<dd><code>layer</code> - the layer, 0 at the bottom</dd>
 <dt>Returns:</dt>
-<dd>the lowest grounded candidate position</dd>
-<dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/AssertionError.html" title="class or interface in java.lang" class="external-link">AssertionError</a></code> - when no candidate is grounded</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="supportedBy(int,int,int)">
-<h3>supportedBy</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int[]</span>&nbsp;<span class="element-name">supportedBy</span><wbr><span class="parameters">(int&nbsp;lowerIndex,
- int&nbsp;from,
- int&nbsp;to)</span></div>
-<div class="block">Every bar position in <code>from</code> to <code>to</code> that the bar at <code>lowerIndex</code> alone
-grounds, as <code>BarCubeIdx.isGrounded(int, SlotAccess, boolean[])</code> decides, with no Bar Stack below.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>lowerIndex</code> - the only occupied bar position</dd>
-<dd><code>from</code> - the first candidate position, inclusive</dd>
-<dd><code>to</code> - the end of the candidate range, exclusive</dd>
-<dt>Returns:</dt>
-<dd>the grounded candidate positions in ascending order; empty when there are none</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="firstSeamSupportedBy(int)">
-<h3>firstSeamSupportedBy</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">firstSeamSupportedBy</span><wbr><span class="parameters">(int&nbsp;seamIndex)</span></div>
-<div class="block">The first bottom-layer bar position that a single bar at <code>seamIndex</code> in the seam below
-supports, as <code>BarCubeIdx.isSupported(int, IntPredicate, IntPredicate)</code> decides.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>seamIndex</code> - the only occupied seam position, from 0 to 7</dd>
-<dt>Returns:</dt>
-<dd>the lowest supported bottom-layer position, from 0 to 7</dd>
-<dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/AssertionError.html" title="class or interface in java.lang" class="external-link">AssertionError</a></code> - when no bottom-layer position is supported</dd>
+<dd>the layer's north-west bar position</dd>
 </dl>
 </div>
 </section>

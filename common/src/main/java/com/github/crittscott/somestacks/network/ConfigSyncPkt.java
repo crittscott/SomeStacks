@@ -3,6 +3,7 @@ package com.github.crittscott.somestacks.network;
 import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.SomeStacksCommon;
 
+import io.netty.buffer.ByteBuf;
 import io.netty.handler.codec.DecoderException;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -11,18 +12,22 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-import java.util.LinkedHashSet;
+import java.util.HashSet;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * Complete client policy snapshot. Fabric sends it as one bounded play payload; NeoForge clients
- * build it from the synced SERVER config instead.
+ * build it from the synced SERVER config instead. Its namespace lists carry the limits {@link
+ * ServerConfig} enforces on the policy itself: at most {@link ServerConfig#MAX_NAMESPACE_ENTRIES}
+ * entries of up to {@link ServerConfig#MAX_NAMESPACE_LENGTH} characters each, so both ASCII lists
+ * together encode to at most about 130 KiB.
  *
  * @param enableStorage whether the server enables the Storage Stack block
  * @param enableSingles whether the server enables the Singles Stack block
  * @param enableBar whether the server enables the Bar Stack block
- * @param genMods the gen mod list's namespaces, normalized, unique, and in config order
- * @param disabledMods the disabled namespaces, normalized, unique, and in config order
+ * @param genMods the gen mod list's namespaces, valid, unique, and in config order
+ * @param disabledMods the disabled namespaces, valid, unique, and in config order
  */
 public record ConfigSyncPkt(
         boolean enableStorage,
@@ -31,17 +36,20 @@ public record ConfigSyncPkt(
         List<String> genMods,
         List<String> disabledMods)
         implements CustomPacketPayload {
-    /** ASCII namespaces: both lists together encode to at most about 130 KiB. */
-    public static final int MAX_NAMESPACES = 256;
-
-    /** Longest namespace the payload carries, in characters. */
-    public static final int MAX_NAMESPACE_LENGTH = 256;
-
     /** The payload type, {@code somestacks:config_sync}. */
     public static final Type<ConfigSyncPkt> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "config_sync"));
 
-    /** Wire codec; decoding runs the record's validation, so a malformed list fails to decode. */
+    /**
+     * One namespace list on the wire. Decoding bounds the list's size and each entry's length, then
+     * rejects an empty, invalid or duplicate namespace; encoding writes the list unchecked.
+     */
+    private static final StreamCodec<ByteBuf, List<String>> NAMESPACES =
+            ByteBufCodecs.stringUtf8(ServerConfig.MAX_NAMESPACE_LENGTH)
+                    .apply(ByteBufCodecs.list(ServerConfig.MAX_NAMESPACE_ENTRIES))
+                    .map(ConfigSyncPkt::validated, Function.identity());
+
+    /** Encodes the three flags and both namespace lists, validating the lists only on decode. */
     public static final StreamCodec<RegistryFriendlyByteBuf, ConfigSyncPkt> STREAM_CODEC =
             StreamCodec.composite(
                     ByteBufCodecs.BOOL,
@@ -50,85 +58,57 @@ public record ConfigSyncPkt(
                     ConfigSyncPkt::enableSingles,
                     ByteBufCodecs.BOOL,
                     ConfigSyncPkt::enableBar,
-                    ByteBufCodecs.stringUtf8(MAX_NAMESPACE_LENGTH)
-                            .apply(ByteBufCodecs.list(MAX_NAMESPACES)),
+                    NAMESPACES,
                     ConfigSyncPkt::genMods,
-                    ByteBufCodecs.stringUtf8(MAX_NAMESPACE_LENGTH)
-                            .apply(ByteBufCodecs.list(MAX_NAMESPACES)),
+                    NAMESPACES,
                     ConfigSyncPkt::disabledMods,
                     ConfigSyncPkt::new);
 
     /**
-     * Validates both namespace lists and stores immutable copies.
+     * Keeps immutable copies of both namespace lists.
      *
      * @param enableStorage whether the server enables the Storage Stack block
      * @param enableSingles whether the server enables the Singles Stack block
      * @param enableBar whether the server enables the Bar Stack block
      * @param genMods the gen mod list's namespaces
      * @param disabledMods the disabled namespaces
-     * @throws DecoderException if a list has more than {@link #MAX_NAMESPACES} entries, or holds an
-     *     empty, overlong, invalid, or duplicate namespace
      */
     public ConfigSyncPkt {
-        genMods = validated(genMods);
-        disabledMods = validated(disabledMods);
-    }
-
-    private static List<String> validated(List<String> namespaces) {
-        if (namespaces.size() > MAX_NAMESPACES)
-            throw new DecoderException("Too many synchronized namespaces");
-        var unique = new LinkedHashSet<String>();
-        for (String namespace : namespaces) {
-            if (namespace.isEmpty()
-                    || namespace.length() > MAX_NAMESPACE_LENGTH
-                    || !ServerConfig.isValidNamespace(namespace)
-                    || !unique.add(namespace)) {
-                throw new DecoderException("Invalid or duplicate synchronized namespace");
-            }
-        }
-        return List.copyOf(namespaces);
+        genMods = List.copyOf(genMods);
+        disabledMods = List.copyOf(disabledMods);
     }
 
     /**
-     * Normalizes the published policy into the client snapshot. Invalid namespaces are dropped and
-     * entries past {@link #MAX_NAMESPACES} are omitted, each with a logged warning.
+     * Accepts a decoded namespace list whose entries are all valid and distinct.
+     *
+     * @param namespaces the decoded list, already bounded in size and entry length
+     * @return the same list
+     * @throws DecoderException when an entry is empty, not a valid namespace, or repeated
+     */
+    private static List<String> validated(List<String> namespaces) {
+        var unique = new HashSet<String>();
+        for (String namespace : namespaces) {
+            if (!ServerConfig.isValidNamespace(namespace) || !unique.add(namespace)) {
+                throw new DecoderException("Invalid or duplicate synchronized namespace");
+            }
+        }
+        return namespaces;
+    }
+
+    /**
+     * The client snapshot of the applied server policy, whose namespace lists {@link
+     * ServerConfig#apply} has already normalized, deduplicated and bounded.
      *
      * @param settings the server policy being published
-     * @return the snapshot to send to clients
+     * @return the snapshot to send to clients, carrying the flags and both lists unchanged
      */
     public static ConfigSyncPkt fromSettings(ServerConfig.Settings settings) {
         return new ConfigSyncPkt(
                 settings.enableStorageStackBlock(),
                 settings.enableSinglesStackBlock(),
                 settings.enableBarStackBlock(),
-                boundedNamespaces(settings.genMods(), "gallery mod"),
-                boundedNamespaces(settings.disableMods(), "disabled mod"));
-    }
-
-    private static List<String> boundedNamespaces(List<String> entries, String label) {
-        var result = new LinkedHashSet<String>();
-        boolean omitted = false;
-        for (String entry : entries) {
-            String namespace = ServerConfig.normalizeNamespace(entry);
-            if (namespace.isEmpty()) continue;
-            if (namespace.length() > MAX_NAMESPACE_LENGTH
-                    || !ServerConfig.isValidNamespace(namespace)) {
-                SomeStacksCommon.LOGGER.warn(
-                        "Ignoring invalid {} namespace '{}' in client policy", label, entry);
-            } else if (!result.contains(namespace)) {
-                if (result.size() < MAX_NAMESPACES) {
-                    result.add(namespace);
-                } else {
-                    omitted = true;
-                }
-            }
-        }
-        if (omitted)
-            SomeStacksCommon.LOGGER.warn(
-                    "The {} list exceeds the client policy limit of {}; remaining entries are omitted",
-                    label,
-                    MAX_NAMESPACES);
-        return List.copyOf(result);
+                settings.genMods(),
+                settings.disableMods());
     }
 
     @Override

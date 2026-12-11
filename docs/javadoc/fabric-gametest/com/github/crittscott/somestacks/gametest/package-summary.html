@@ -84,8 +84,8 @@ contents and presentation state it is responsible for.</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="AutomationChecks.html" title="class in com.github.crittscott.somestacks.gametest">AutomationChecks</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Automation scenarios shared by every loader, each driven through that loader's own automation
-surface: the <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold.Automation</code></a> its support class builds over Forge's or
-NeoForge's item-handler capability or Fabric's Transfer API storage.</div>
+surface: the <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold.Automation</code></a> its support class builds over NeoForge's
+item-handler capability or Fabric's Transfer API storage.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="BarColumnChecks.html" title="class in com.github.crittscott.somestacks.gametest">BarColumnChecks</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
@@ -102,75 +102,88 @@ backfills from the top instead.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ClientCallbackChecks.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">Development-client assertions for callback cancellation and prepared rendering.</div>
+<div class="block">Development-client assertions behind <code>/ssclienttest</code>: the loader use-block callback's
+results, air clicks, item capture and prepared rendering, Bar presentation caching, native
+client-update ingress, render-profile layers, and the client-side <code>/ss item</code> and <code>/ss
+write</code> commands.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab1"><a href="ClientCallbackChecks.ClientUpdate.html" title="interface in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.ClientUpdate</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab1">
+<div class="col-first even-row-color class-summary class-summary-tab4"><a href="ClientCallbackChecks.AirClicks.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.AirClicks</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab4">
+<div class="block">The loader's hooks for a right-click that is not a block click, driven with constructed
+events or the callback's own invoker rather than through vanilla's private <code>
+startUseItem</code>.</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab1"><a href="ClientCallbackChecks.ClientUpdate.html" title="interface in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.ClientUpdate</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab1">
 <div class="block">Loader-native chunk or block update on an actual client-attached registered entity.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab4"><a href="ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab4">
+<div class="col-first even-row-color class-summary class-summary-tab4"><a href="ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab4">
 <div class="block">Observable local callback outputs; none of these performs the server's world action.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="ClientCallbackGameTests.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackGameTests</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">Fabric development-client registration for <a href="ClientCallbackChecks.html#run(boolean,java.util.function.BiFunction,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate,java.util.function.Consumer)"><code>ClientCallbackChecks.run(boolean, BiFunction, ClientCallbackChecks.ClientUpdate, Consumer)</code></a>.</div>
-</div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ClientGestureChecks.html" title="class in com.github.crittscott.somestacks.gametest">ClientGestureChecks</a></div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ClientCallbackGameTests.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackGameTests</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">Fabric development-client registration for <a href="ClientCallbackChecks.html#run(boolean,java.util.function.BiFunction,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate,java.util.function.Consumer,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.AirClicks)"><code>ClientCallbackChecks.run(boolean, BiFunction, ClientCallbackChecks.ClientUpdate, Consumer, ClientCallbackChecks.AirClicks)</code></a>.</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="ClientGestureChecks.html" title="class in com.github.crittscott.somestacks.gametest">ClientGestureChecks</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Checks of the click decisions and state sync in <code>ClientGestures</code>, runnable without a client
 singleton: air clicks state whether the crosshair is on a block instead of reading it.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="ConfigurationChecks.html" title="class in com.github.crittscott.somestacks.gametest">ConfigurationChecks</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ConfigurationChecks.html" title="class in com.github.crittscott.somestacks.gametest">ConfigurationChecks</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Loader-neutral render-override parsing and server-policy checks.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ConfigurationGameTests.html" title="class in com.github.crittscott.somestacks.gametest">ConfigurationGameTests</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="ConfigurationGameTests.html" title="class in com.github.crittscott.somestacks.gametest">ConfigurationGameTests</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Fabric delegates for loader-neutral checks, plus checks of Fabric's TOML server config and of the
 protocol refusal message.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="FabricGameTestSupport.html" title="class in com.github.crittscott.somestacks.gametest">FabricGameTestSupport</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="FabricGameTestSupport.html" title="class in com.github.crittscott.somestacks.gametest">FabricGameTestSupport</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Fabric-native scaffolding for the GameTests: the namespaced template name, Transfer API storage
 access and the shared scenarios' automation view of it, the small transaction helpers used by
-adapter-specific tests, and the real disconnect event.</div>
+adapter-specific tests, and the real join and disconnect events.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="FabricTransferGameTests.html" title="class in com.github.crittscott.somestacks.gametest">FabricTransferGameTests</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="FabricTransferGameTests.html" title="class in com.github.crittscott.somestacks.gametest">FabricTransferGameTests</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Fabric-native transaction behavior exercised through the complete Transfer API storage.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest">GameTestScaffold</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest">GameTestScaffold</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Scaffolding shared by each loader's GameTests: placing each stack type on the empty template
 through <code>CommonRegistry</code>, seeding handlers directly, and the assertion helpers every test
 reads through.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab1"><a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab1">
-<div class="block">A stack block's inventory as a hopper or pipe reaches it through the loader: Forge's and
-NeoForge's <code>IItemHandler</code> capability or Fabric's Transfer API storage.</div>
+<div class="col-first even-row-color class-summary class-summary-tab1"><a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab1">
+<div class="block">A stack block's inventory as a hopper or pipe reaches it through the loader: NeoForge's item
+<code>ResourceHandler</code> capability or Fabric's Transfer API storage.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="InteractionChecks.html" title="class in com.github.crittscott.somestacks.gametest">InteractionChecks</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="InteractionChecks.html" title="class in com.github.crittscott.somestacks.gametest">InteractionChecks</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Loader-neutral checks for the state packet and vanilla-interaction gesture service.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab1"><a href="InteractionChecks.BlockUseDenial.html" title="interface in com.github.crittscott.somestacks.gametest">InteractionChecks.BlockUseDenial</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab1">
+<div class="col-first even-row-color class-summary class-summary-tab1"><a href="InteractionChecks.BlockUseDenial.html" title="interface in com.github.crittscott.somestacks.gametest">InteractionChecks.BlockUseDenial</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab1">
 <div class="block">Makes the loader deny block use at a position, the way a claim or protection mod does; the
 returned action lifts the denial.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="InteractionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">InteractionGameTests</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="InteractionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">InteractionGameTests</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Fabric delegates for loader-neutral interaction and validation checks.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="PolicyParityChecks.html" title="class in com.github.crittscott.somestacks.gametest">PolicyParityChecks</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="PolicyParityChecks.html" title="class in com.github.crittscott.somestacks.gametest">PolicyParityChecks</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Shared command help and atomic namespace-policy validation.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="ProtectionChecks.html" title="class in com.github.crittscott.somestacks.gametest">ProtectionChecks</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ProtectionChecks.html" title="class in com.github.crittscott.somestacks.gametest">ProtectionChecks</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Loader-neutral placement and player-deposit protection scenarios.</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab1"><a href="ProtectionChecks.PlacementVeto.html" title="interface in com.github.crittscott.somestacks.gametest">ProtectionChecks.PlacementVeto</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab1">
+<div class="block">A loader placement refusal whose returned action lifts it.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab1"><a href="ProtectionChecks.RemovalObserver.html" title="interface in com.github.crittscott.somestacks.gametest">ProtectionChecks.RemovalObserver</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab1">

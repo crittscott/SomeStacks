@@ -59,9 +59,6 @@ public final class ModelMeasurement {
                 CubeRenderHelper.applyGuiCounterRotation(pose);
             }
             ItemCapture capture = ItemCapture.capture(stack, context, null, pose);
-            if (capture.isEmpty()) {
-                return new Result(false, null, "item resolves to no model");
-            }
             AABB bounds = capture.bounds();
             if (bounds == null) {
                 return new Result(false, null, "item supplies no model extents");
@@ -69,7 +66,7 @@ public final class ModelMeasurement {
             // Only baked item quads can be laid onto a cube face; special features stay in 3-D.
             boolean flat = !capture.hasSpecialGeometry() && !capture.quads().isEmpty();
             return new Result(flat, bounds, null);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             // The result is cached per item until the next resource reload, so this logs once per
             // cycle.
             SomeStacksCommon.LOGGER.warn(

@@ -8,7 +8,7 @@
 
 ## Dependencies and integration
 
-Common compiles against NightConfig core and TOML. Fabric bundles both and relocates `com.electronwill.nightconfig` under `com.github.crittscott.somestacks.internal.nightconfig`; Forge-family loaders supply NightConfig. No additional configuration mod is required.
+Common compiles against NightConfig core and TOML. Fabric nests both with Loom's `include` (jar-in-jar); NeoForge supplies NightConfig. No additional configuration mod is required.
 
 Fabric bundles Common Protection API as a nested library through `include`; users need no separate installation. Its existing metadata and test registration are retained. Any other claim integrations declared by the checkout remain compile-only and unbundled.
 
@@ -21,7 +21,7 @@ Fabric bundles Common Protection API as a nested library through `include`; user
 
 The root `configureSomeStacksLoader` hook registers `generateGameTestStructures`, which decodes `common/src/gametest/fixtures/somestacks_empty.nbt.b64` into each loader's generated GameTest resources, and adds `runClientGameTests` for the `/ssclienttest` smoke command. Each loader invokes that hook once from its `mod.gradle`. Fabric retains its existing test holders and uses `modGameTestProperties` for dynamic protection-holder selection where present.
 
-SomeStacks shares Java packages between common and its loader adapters. Forge-family development runs load both source sets through `loom.mods.main`; the hook removes common from `developmentForge`/`developmentNeoForge` to avoid loading its packages again in a separate Java module. Production artifacts retain the managed common transformation and bundling.
+SomeStacks shares Java packages between common and its loader adapters. NeoForge development runs load both source sets through `loom.mods.main`; the hook removes common from `developmentNeoForge` to avoid loading its packages again in a separate Java module. Production artifacts retain the managed common transformation and bundling.
 
 SomeStacks has no common access widener or common Mixin config. Its existing loader Mixin configs and metadata remain mod-owned.
 

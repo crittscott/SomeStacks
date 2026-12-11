@@ -23,7 +23,7 @@ public enum StackGesture {
      */
     TOGGLE_PERMANENT,
 
-    /** Rotates a Storage or Singles Stack's layout: a sneaking click with a redstone torch. */
+    /** Rotates the layout of a stack whose type rotates: a sneaking click with a redstone torch. */
     ROTATE_BLOCK,
 
     /** Rotates one item in a Singles Stack: a sneaking click with a soul torch. */
@@ -61,9 +61,7 @@ public enum StackGesture {
                 && held.isEmpty()
                 && mode == StackMode.TOGGLE_PERMANENT
                 && clicked == BlockType.STORAGE_STACK) return TOGGLE_PERMANENT;
-        if (shift
-                && held.is(Items.REDSTONE_TORCH)
-                && (clicked == BlockType.STORAGE_STACK || clicked == BlockType.SINGLES_STACK))
+        if (shift && held.is(Items.REDSTONE_TORCH) && clicked != null && clicked.rotates())
             return ROTATE_BLOCK;
         if (shift && held.is(Items.SOUL_TORCH) && clicked == BlockType.SINGLES_STACK)
             return ROTATE_ITEM;

@@ -20,7 +20,8 @@ import javax.annotation.Nullable;
 /**
  * Pure destination permission queries through Common Protection API, followed by Fabric's native
  * block-break lifecycle. Providers receive the same player identity for queries and committed
- * edits.
+ * edits; automation acts as Fabric API's {@link FakePlayer} for the level, which protection mods
+ * recognize as a machine rather than a player.
  */
 public final class FabricEditAuthority implements EditAuthority {
     /** Creates the Fabric edit authority that the platform services backend holds. */
@@ -61,7 +62,7 @@ public final class FabricEditAuthority implements EditAuthority {
             ServerLevel level,
             BlockPos pos,
             BlockState state,
-            Direction placedAgainst) {
+            Direction clickedFace) {
         return level.setBlock(pos, state, Block.UPDATE_ALL);
     }
 

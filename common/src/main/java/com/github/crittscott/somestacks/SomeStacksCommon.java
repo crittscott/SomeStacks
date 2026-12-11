@@ -17,7 +17,7 @@ public final class SomeStacksCommon {
      * The network protocol version; each loader's networking requires the peer to declare the same
      * value, so a client and server with different packet formats refuse to connect.
      */
-    public static final int PROTOCOL_VERSION = 7;
+    public static final int PROTOCOL_VERSION = 8;
 
     /** The mod's logger, named by {@link #MODID}. */
     public static final Logger LOGGER = LoggerFactory.getLogger(MODID);

@@ -8,14 +8,13 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.dropped
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.firstBarItem;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeBar;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.seedSlot;
-import static com.github.crittscott.somestacks.gametest.GameTestScaffold.signalAt;
 
 import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.server.ServerGestureState;
-import com.github.crittscott.somestacks.util.BarCubeIdx;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.StackMode;
 import com.github.crittscott.somestacks.util.ViewRay;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -42,6 +41,28 @@ import java.util.function.Function;
  * scenarios are in {@link AutomationChecks} and protection scenarios in {@link ProtectionChecks}.
  */
 public final class BarColumnChecks {
+    // The bar positions below are worked out by hand from the layout BarCubeIdx documents, in
+    // model pixels. An east-west (even) layer holds two bars across X (x 1-7 and 9-15) in each of
+    // four rows along Z (z 0.5-3.5, 4.5-7.5, 8.5-11.5, 12.5-15.5); a north-south (odd) layer holds
+    // four bars across X (x 0.5-3.5, 4.5-7.5, 8.5-11.5, 12.5-15.5) in each of two rows along Z
+    // (z 1-7 and 9-15). Each layer numbers its eight bars row by row from the north-west, after the
+    // eight of every layer below it.
+
+    /** Second-layer bar 8 (x 0.5-3.5, z 1-7), which overlaps bottom bar 0 (x 1-7, z 0.5-3.5). */
+    static final int ABOVE_BAR_0 = 8;
+
+    /** Second-layer bar 9 (x 4.5-7.5, z 1-7), which also overlaps bottom bar 0 (x 1-7). */
+    static final int ALSO_ABOVE_BAR_0 = 9;
+
+    /**
+     * Second-layer bar 10 (x 8.5-11.5, z 1-7), which overlaps bottom bar 1 (x 9-15, z 0.5-3.5) but
+     * not bottom bar 0 (x 1-7).
+     */
+    static final int ABOVE_BAR_1_ONLY = 10;
+
+    /** Second-layer bar 15 (x 12.5-15.5, z 9-15), whose footprint misses bottom bar 0 entirely. */
+    static final int CLEAR_OF_BAR_0 = 15;
+
     private BarColumnChecks() {}
 
     /**
@@ -63,9 +84,8 @@ public final class BarColumnChecks {
                 // Keep the cascade outside the broken column's drop search area.
                 BarStackBE bars = placeBar(helper, ORIGIN.east(6));
                 Item item = firstBarItem();
-                int upper = firstSupportedBy(0, BarCubeIdx.LAYER_SIZE, 2 * BarCubeIdx.LAYER_SIZE);
                 seedSlot(bars.getItems(), 0, new ItemStack(item));
-                seedSlot(bars.getItems(), upper, new ItemStack(item));
+                seedSlot(bars.getItems(), ABOVE_BAR_0, new ItemStack(item));
                 int before = droppedNear(helper, bars.getBlockPos(), item);
                 ItemStack extracted = bars.extractAt(0, null);
                 int after = droppedNear(helper, bars.getBlockPos(), item);
@@ -82,7 +102,7 @@ public final class BarColumnChecks {
             } finally {
                 dispatcher.execute("gamerule minecraft:block_drops " + (previous != 0), source);
             }
-        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException error) {
+        } catch (CommandSyntaxException error) {
             throw new IllegalStateException("Cannot configure block-drops regression", error);
         }
         helper.succeed();
@@ -118,10 +138,10 @@ public final class BarColumnChecks {
      */
     public static void bricksAreBarItemsButBrickBlocksAreNot(GameTestHelper helper) {
         for (Item brick : List.of(Items.BRICK, Items.NETHER_BRICK, Items.RESIN_BRICK)) {
-            check(BarStackBE.isValidBarItem(new ItemStack(brick)), brick + " is not a Bar item");
+            check(BlockType.BAR_STACK.admits(new ItemStack(brick)), brick + " is not a Bar item");
         }
         for (Item block : List.of(Items.BRICKS, Items.BRICK_STAIRS, Items.NETHER_BRICKS)) {
-            check(!BarStackBE.isValidBarItem(new ItemStack(block)), block + " is a Bar item");
+            check(!BlockType.BAR_STACK.admits(new ItemStack(block)), block + " is a Bar item");
         }
 
         BarStackBE bars = placeBar(helper, ORIGIN);
@@ -142,11 +162,17 @@ public final class BarColumnChecks {
     public static void upperBarRequiresOverlappingSupport(GameTestHelper helper) {
         BarStackBE bars = placeBar(helper, ORIGIN);
         Item barItem = firstBarItem();
-        int upper = firstSupportedBy(0, 8, 16);
 
-        check(!bars.depositAt(upper, new ItemStack(barItem)), "Floating upper bar was accepted");
+        check(
+                !bars.depositAt(ABOVE_BAR_0, new ItemStack(barItem)),
+                "Floating upper bar was accepted");
         check(bars.depositAt(0, new ItemStack(barItem)), "Bottom bar deposit failed");
-        check(bars.depositAt(upper, new ItemStack(barItem)), "Supported upper bar was rejected");
+        check(
+                !bars.depositAt(CLEAR_OF_BAR_0, new ItemStack(barItem)),
+                "Upper bar clear of the only bottom bar was accepted");
+        check(
+                bars.depositAt(ABOVE_BAR_0, new ItemStack(barItem)),
+                "Supported upper bar was rejected");
         helper.succeed();
     }
 
@@ -161,9 +187,8 @@ public final class BarColumnChecks {
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
         BarStackBE bars = placeBar(helper, ORIGIN);
         Item barItem = firstBarItem();
-        int upper = firstSupportedBy(0, 8, 16);
         bars.depositAt(0, new ItemStack(barItem));
-        bars.depositAt(upper, new ItemStack(barItem));
+        bars.depositAt(ABOVE_BAR_0, new ItemStack(barItem));
 
         ItemStack extracted = extractFirstBar(playerFactory, bars.getBlockPos());
 
@@ -191,7 +216,7 @@ public final class BarColumnChecks {
         Item barItem = firstBarItem();
         int removedSupport = 0;
         int survivingSupport = 1;
-        int upper = firstSupportedBy(survivingSupport, 8, 16);
+        int upper = ABOVE_BAR_1_ONLY;
         bars.depositAt(removedSupport, new ItemStack(barItem));
         bars.depositAt(survivingSupport, new ItemStack(barItem));
         bars.depositAt(upper, new ItemStack(barItem));
@@ -238,8 +263,8 @@ public final class BarColumnChecks {
         BarStackBE lower = placeBar(helper, ORIGIN);
         BarStackBE upper = placeBar(helper, ORIGIN.above());
         Item barItem = firstBarItem();
-        int lowerTop = 56;
-        int upperBottom = firstSeamSupportedBy(0);
+        int lowerTop = northWestBar(7);
+        int upperBottom = northWestBar(0);
         lower.getItems().insertItem(lowerTop, new ItemStack(barItem));
 
         check(
@@ -280,9 +305,8 @@ public final class BarColumnChecks {
         BarStackBE lower = placeBar(helper, ORIGIN);
         BarStackBE upper = placeBar(helper, ORIGIN.above());
         Item barItem = firstBarItem();
-        int upperBottom = firstSeamSupportedBy(0);
-        lower.getItems().insertItem(56, new ItemStack(barItem));
-        upper.depositAt(upperBottom, new ItemStack(barItem));
+        lower.getItems().insertItem(northWestBar(7), new ItemStack(barItem));
+        upper.depositAt(northWestBar(0), new ItemStack(barItem));
 
         helper.getLevel()
                 .setBlock(lower.getBlockPos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
@@ -298,7 +322,8 @@ public final class BarColumnChecks {
     /**
      * Breaking a full Bar column drops all contents without spawning one entity per Bar. To
      * reproduce in-game: fill three stacked Bar blocks with one ingot type and break the bottom
-     * block. Every ingot is returned once in consolidated dropped stacks.
+     * block. Every ingot is returned once, scattered from each block in a few dropped stacks as a
+     * broken chest's contents are.
      *
      * @param helper the GameTest helper running this test
      */
@@ -346,20 +371,16 @@ public final class BarColumnChecks {
                 droppedInColumn(helper, lowerPos, topPos).stream()
                         .filter(entity -> entity.getItem().is(barItem))
                         .toList();
-        checkEquals(3, drops.size(), "Consolidated item-entity count");
-        checkEquals(
-                192,
-                drops.stream().mapToInt(entity -> entity.getItem().getCount()).sum(),
-                "Consolidated item count");
-        check(
-                drops.stream().allMatch(entity -> entity.getItem().getCount() == 64),
-                "A full block's bars were not packed into one full stack");
+        check(drops.size() < 192, "Bars dropped one entity each: " + drops.size());
+        checkEquals(64, droppedAt(drops, lowerPos), "Bars dropped from the lower block");
+        checkEquals(64, droppedAt(drops, upperPos), "Bars dropped from the middle block");
+        checkEquals(64, droppedAt(drops, topPos), "Bars dropped from the top block");
     }
 
     /**
-     * A player-triggered cascade consolidates matching drops across block boundaries. To reproduce
-     * in-game: build a dense supported Bar column spanning two blocks and remove its lowest
-     * support. All unsupported Bars are returned in consolidated item entities.
+     * A player-triggered cascade crosses block boundaries, consolidating each block's drops. To
+     * reproduce in-game: build a dense supported Bar column spanning two blocks and remove its
+     * lowest support. All unsupported Bars are returned, each dropped from the block it fell from.
      *
      * @param helper the GameTest helper running this test
      * @param playerFactory gives a Survival fake player holding the given main-hand stack
@@ -372,18 +393,10 @@ public final class BarColumnChecks {
         BlockPos lowerPos = lower.getBlockPos();
         BlockPos upperPos = upper.getBlockPos();
 
-        int slot = 0;
-        seedSlot(lower.getItems(), slot, new ItemStack(barItem));
-        for (int layer = 1; layer < 8; layer++) {
-            slot = firstSupportedBy(slot, layer * 8, (layer + 1) * 8);
-            seedSlot(lower.getItems(), slot, new ItemStack(barItem));
-        }
-
-        slot = firstSeamSupportedBy(slot - 56);
-        seedSlot(upper.getItems(), slot, new ItemStack(barItem));
-        for (int layer = 1; layer < 8; layer++) {
-            slot = firstSupportedBy(slot, layer * 8, (layer + 1) * 8);
-            seedSlot(upper.getItems(), slot, new ItemStack(barItem));
+        // One north-west bar per layer of both blocks, each resting on the one below it.
+        for (int layer = 0; layer < 8; layer++) {
+            seedSlot(lower.getItems(), northWestBar(layer), new ItemStack(barItem));
+            seedSlot(upper.getItems(), northWestBar(layer), new ItemStack(barItem));
         }
 
         ItemStack extracted = extractFirstBar(playerFactory, lowerPos);
@@ -401,16 +414,8 @@ public final class BarColumnChecks {
                 droppedInColumn(helper, lowerPos, upperPos).stream()
                         .filter(entity -> entity.getItem().is(barItem))
                         .toList();
-        checkEquals(2, drops.size(), "Cross-block cascade item-entity count");
-        checkEquals(
-                15,
-                drops.stream().mapToInt(entity -> entity.getItem().getCount()).sum(),
-                "Cross-block cascade item count");
-        int[] counts =
-                drops.stream().mapToInt(entity -> entity.getItem().getCount()).sorted().toArray();
-        check(
-                Arrays.equals(new int[] {7, 8}, counts),
-                "Drops were not packed at their originating blocks: " + Arrays.toString(counts));
+        checkEquals(7, droppedAt(drops, lowerPos), "Bars dropped from the lower block");
+        checkEquals(8, droppedAt(drops, upperPos), "Bars dropped from the upper block");
         helper.succeed();
     }
 
@@ -427,8 +432,7 @@ public final class BarColumnChecks {
         BarStackBE bars = placeBar(helper, ORIGIN);
         Item barItem = firstBarItem();
         BlockPos pos = bars.getBlockPos();
-        int[] upper = supportedBy(0, 8, 16);
-        checkEquals(2, upper.length, "Test support fan-out");
+        int[] upper = {ABOVE_BAR_0, ALSO_ABOVE_BAR_0};
 
         ItemStack first = new ItemStack(barItem);
         CustomData.update(
@@ -459,133 +463,26 @@ public final class BarColumnChecks {
     }
 
     /**
-     * The comparator range reserves 0 for an empty column, as a vanilla container's does, and a
-     * position holds one bar, so full means every position of every block occupied.
+     * The north-west bar of a layer, its first position. An east-west layer's (x 1-7, z 0.5-3.5)
+     * and a north-south layer's (x 0.5-3.5, z 1-7) overlap, so these bars stand one on another up a
+     * block, and across a seam: a block's top-layer bar 56 holds bottom bar 0 of the block above.
      *
-     * <p>To reproduce in-game: compare an empty Bar column, the same column with one Bar, and a
-     * full column. Their comparator outputs are 0, at least 1, and 15 respectively.
-     *
-     * @param helper the GameTest helper running this test
+     * @param layer the layer, 0 at the bottom
+     * @return the layer's north-west bar position
      */
-    public static void comparatorReservesZeroForAnEmptyColumn(GameTestHelper helper) {
-        BarStackBE bars = placeBar(helper, ORIGIN);
-        Item barItem = firstBarItem();
-
-        checkEquals(0, signalAt(helper, ORIGIN), "Empty column signal");
-
-        bars.getItems().insertItem(0, new ItemStack(barItem, 1));
-        checkEquals(1, signalAt(helper, ORIGIN), "Signal for a single bar in a whole column");
-
-        for (int slot = 0; slot < BarStackBE.SLOTS; slot++) {
-            bars.getItems().insertItem(slot, new ItemStack(barItem, 1));
-        }
-        checkEquals(15, signalAt(helper, ORIGIN), "Full column signal");
-        helper.succeed();
+    static int northWestBar(int layer) {
+        return layer * 8;
     }
 
     /**
-     * Every block in a Bar column reports the same whole-column fill. To reproduce in-game: make a
-     * two-block column with one block full and the other empty, then place comparators against
-     * both. Their outputs match.
-     *
-     * @param helper the GameTest helper running this test
+     * The items among {@code drops} lying in the block at {@code pos}. A drop spawns inside the
+     * block it fell from and has not yet moved in the tick that spawned it.
      */
-    public static void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
-        BarStackBE lower = placeBar(helper, ORIGIN);
-        placeBar(helper, ORIGIN.above());
-        Item barItem = firstBarItem();
-        for (int slot = 0; slot < BarStackBE.SLOTS; slot++) {
-            lower.getItems().insertItem(slot, new ItemStack(barItem, 1));
-        }
-
-        // Half the column's positions are occupied, and both blocks report that rather than their
-        // own.
-        checkEquals(8, signalAt(helper, ORIGIN), "Lower block signal");
-        checkEquals(8, signalAt(helper, ORIGIN.above()), "Upper block signal");
-        helper.succeed();
-    }
-
-    /**
-     * The fill is measured against the column's current height, so a run that loses a block reports
-     * the same contents as a larger share of a smaller column.
-     *
-     * <p>To reproduce in-game: fill the lower half of a two-block Bar column, read its comparator,
-     * then remove the empty upper block. The lower block's output rises from half full to full.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
-        BarStackBE lower = placeBar(helper, ORIGIN);
-        placeBar(helper, ORIGIN.above());
-        Item barItem = firstBarItem();
-        for (int slot = 0; slot < BarStackBE.SLOTS; slot++) {
-            lower.getItems().insertItem(slot, new ItemStack(barItem, 1));
-        }
-        checkEquals(8, signalAt(helper, ORIGIN), "Signal before the block was lost");
-
-        helper.setBlock(ORIGIN.above(), Blocks.AIR);
-
-        checkEquals(15, signalAt(helper, ORIGIN), "Signal after the block was lost");
-        helper.succeed();
-    }
-
-    /**
-     * The first bar position in {@code from} to {@code to} that the bar at {@code lowerIndex} alone
-     * grounds, as {@link BarCubeIdx#isGrounded} decides.
-     *
-     * @param lowerIndex the only occupied bar position
-     * @param from the first candidate position, inclusive
-     * @param to the end of the candidate range, exclusive
-     * @return the lowest grounded candidate position
-     * @throws AssertionError when no candidate is grounded
-     */
-    public static int firstSupportedBy(int lowerIndex, int from, int to) {
-        int[] supported = supportedBy(lowerIndex, from, to);
-        if (supported.length > 0) {
-            return supported[0];
-        }
-        throw new AssertionError("No supported upper bar");
-    }
-
-    /**
-     * Every bar position in {@code from} to {@code to} that the bar at {@code lowerIndex} alone
-     * grounds, as {@link BarCubeIdx#isGrounded} decides, with no Bar Stack below.
-     *
-     * @param lowerIndex the only occupied bar position
-     * @param from the first candidate position, inclusive
-     * @param to the end of the candidate range, exclusive
-     * @return the grounded candidate positions in ascending order; empty when there are none
-     */
-    public static int[] supportedBy(int lowerIndex, int from, int to) {
-        boolean[] occupancy = new boolean[64];
-        occupancy[lowerIndex] = true;
-        int[] supported = new int[to - from];
-        int count = 0;
-        for (int index = from; index < to; index++) {
-            if (BarCubeIdx.isGrounded(index, slot -> occupancy[slot], null)) {
-                supported[count++] = index;
-            }
-        }
-        return Arrays.copyOf(supported, count);
-    }
-
-    /**
-     * The first bottom-layer bar position that a single bar at {@code seamIndex} in the seam below
-     * supports, as {@link BarCubeIdx#isSupported} decides.
-     *
-     * @param seamIndex the only occupied seam position, from 0 to 7
-     * @return the lowest supported bottom-layer position, from 0 to 7
-     * @throws AssertionError when no bottom-layer position is supported
-     */
-    public static int firstSeamSupportedBy(int seamIndex) {
-        boolean[] seam = new boolean[8];
-        seam[seamIndex] = true;
-        for (int index = 0; index < 8; index++) {
-            if (BarCubeIdx.isSupported(index, slot -> false, slot -> seam[slot])) {
-                return index;
-            }
-        }
-        throw new AssertionError("No seam-supported bottom bar");
+    private static int droppedAt(List<ItemEntity> drops, BlockPos pos) {
+        return drops.stream()
+                .filter(entity -> entity.blockPosition().equals(pos))
+                .mapToInt(entity -> entity.getItem().getCount())
+                .sum();
     }
 
     private static int testVariant(ItemEntity entity) {

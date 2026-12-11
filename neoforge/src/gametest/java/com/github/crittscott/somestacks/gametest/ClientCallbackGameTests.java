@@ -52,7 +52,15 @@ public final class ClientCallbackGameTests {
                     boolean succeeded = click.getCancellationResult() == InteractionResult.SUCCESS;
                     return ClientCallbackChecks.Result.withDenials(click.isCanceled() && succeeded,
                             click.getUseBlock() == TriState.FALSE, click.getUseItem() == TriState.FALSE);
-                }, ClientCallbackGameTests::replayUpdate, ClientCallbackGameTests::earlierCancellationSurvives)));
+                }, ClientCallbackGameTests::replayUpdate, ClientCallbackGameTests::earlierCancellationSurvives,
+                        new ClientCallbackChecks.AirClicks(NeoForgeClientSetup.STACK_MODE_KEY,
+                                hand -> NeoForgeClientEvents.onRightClickEmpty(
+                                        new PlayerInteractEvent.RightClickEmpty(player(), hand)),
+                                hand -> {
+                                    var use = new PlayerInteractEvent.RightClickItem(player(), hand);
+                                    NeoForgeClientEvents.onRightClickItem(use);
+                                    return use.isCanceled();
+                                }))));
     }
     // spotless:on
 

@@ -16,6 +16,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 
+import org.lwjgl.glfw.GLFW;
+
 import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
@@ -29,6 +31,9 @@ import javax.annotation.Nullable;
 public final class ClientGestures {
     private ClientGestures() {}
 
+    /** Default key of the stack-mode key mapping, which players may rebind. */
+    public static final int STACK_MODE_DEFAULT_KEY = GLFW.GLFW_KEY_V;
+
     /** Translation key naming the stack-mode key mapping in the controls screen. */
     public static final String STACK_MODE_KEY_TRANSLATION_KEY =
             "key." + SomeStacksCommon.MODID + ".stack_mode";
@@ -40,6 +45,7 @@ public final class ClientGestures {
     private static StackMode stackMode = StackMode.STORAGE_STACK;
     @Nullable private static StackMode lastSentMode;
     private static boolean lastSentModifier;
+    private static boolean lastSentClaim;
     @Nullable private static Consumer<CustomPacketPayload> sender;
 
     /**
@@ -107,19 +113,27 @@ public final class ClientGestures {
 
     /**
      * Sends only state that changed since the last interaction on this connection, through the
-     * sender the loader's client initializer installed.
+     * sender the loader's client initializer installed. State that carried an air-use claim is
+     * always followed by a plain report, so the server drops a claim no item use spent.
      *
      * @param modifierDown whether the stack-mode key is held now
      */
-    // Each loader's client setup installs the sender before any interaction can call this.
-    @SuppressWarnings("NullAway")
     public static void syncState(boolean modifierDown) {
-        if (lastSentMode == stackMode && lastSentModifier == modifierDown) {
+        if (lastSentMode == stackMode && lastSentModifier == modifierDown && !lastSentClaim) {
             return;
         }
-        sender.accept(new GestureStatePkt(stackMode, modifierDown));
-        lastSentMode = stackMode;
-        lastSentModifier = modifierDown;
+        send(new GestureStatePkt(stackMode, modifierDown));
+    }
+
+    /** Sends {@code state} and records it as the last state sent on this connection. */
+    // Each loader's client setup installs the sender before any interaction can call this; only
+    // GameTests swap it, and they restore it.
+    @SuppressWarnings("NullAway")
+    private static void send(GestureStatePkt state) {
+        sender.accept(state);
+        lastSentMode = state.mode();
+        lastSentModifier = state.modifierDown();
+        lastSentClaim = state.airUseClaimed();
     }
 
     /** Forces the next interaction to establish state on a new connection. */
@@ -146,7 +160,9 @@ public final class ClientGestures {
      * Handles a right-click that is not a block click: an empty-hand click at open air, or a
      * held-item use. Sends the current state first. An item use aimed at a block follows a block
      * click no gesture claimed and is left to vanilla. At open air, {@link StackGesture#CYCLE_MODE}
-     * advances the mode, sends the new state, and shows the mode.
+     * advances the mode, sends the new state, and shows the mode. When the cycle claims a held
+     * item's use, that state also carries the claim, because a loader may still send the server the
+     * item use its client hook canceled, and the server must then refuse it too.
      *
      * @param player the local player who clicked
      * @param hand the hand the click is for; only the main hand yields a gesture
@@ -168,12 +184,17 @@ public final class ClientGestures {
                         player.getMainHandItem(),
                         false,
                         hand);
+        boolean claimed = gesture.consumesLocalUse(player.getMainHandItem());
         if (gesture == StackGesture.CYCLE_MODE) {
             cycleMode();
-            syncState(true);
+            if (claimed) {
+                send(new GestureStatePkt(stackMode, true, true));
+            } else {
+                syncState(true);
+            }
             displayModeMessage(player);
         }
-        return gesture.consumesLocalUse(player.getMainHandItem());
+        return claimed;
     }
 
     /**

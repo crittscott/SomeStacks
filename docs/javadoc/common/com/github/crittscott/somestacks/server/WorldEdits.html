@@ -122,7 +122,7 @@ edit. Automation identity and loader-native claim/logging hooks are delegated to
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isConsultingAdjacent()" class="member-name-link">isConsultingAdjacent</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Whether <a href="#mayUseAdjacent(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)"><code>mayUseAdjacent(ServerPlayer, BlockPos)</code></a>'s consultation of other listeners is running.</div>
+<div class="block">Whether a <a href="#mayUseAdjacent(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)"><code>mayUseAdjacent(ServerPlayer, BlockPos)</code></a> consultation of other listeners is running.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isProtected(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)" class="member-name-link">isProtected</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;sp,
@@ -245,8 +245,8 @@ ability counts. Spawn protection exempts operators, so the answer depends on the
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">mayUseAdjacent</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
-<div class="block">Consults destination protection without allowing the consultation to execute gestures. Its
-one caller is a gesture, which never runs during a consultation, so it is never reentered.</div>
+<div class="block">Consults destination protection without allowing the consultation to execute gestures.
+Gestures refuse while a consultation is running, so the consultation cannot reenter itself.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>player</code> - the player whose click reaches the neighboring stack</dd>
@@ -262,8 +262,9 @@ one caller is a gesture, which never runs during a consultation, so it is never 
 <h3>isConsultingAdjacent</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isConsultingAdjacent</span>()</div>
-<div class="block">Whether <a href="#mayUseAdjacent(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)"><code>mayUseAdjacent(ServerPlayer, BlockPos)</code></a>'s consultation of other listeners is running. Every gesture
-entry point refuses while it is set, so a consulted listener cannot start a gesture.</div>
+<div class="block">Whether a <a href="#mayUseAdjacent(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)"><code>mayUseAdjacent(ServerPlayer, BlockPos)</code></a> consultation of other listeners is running. The flag is
+server-wide; consultations run on the server thread. Every gesture entry point refuses while
+it is set, so a consulted listener cannot start a gesture.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>whether a consultation is running</dd>
@@ -386,15 +387,18 @@ vanilla protection, loader-native removal events, and the emitted game event.
 <p>Vanilla's game-mode break restriction (<code>Player.blockActionRestricted(Level, BlockPos, GameType)</code>) applies
 as it does to breaking by hand, so an Adventure mode player whose main-hand item may not
 break the block leaves an emptied stack standing; this is the removal counterpart of the
-item-placement check <a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)"><code>mayPlace(ServerPlayer, ServerLevel, BlockPos, Direction)</code></a> applies. Automation acts in Survival mode.</div>
+item-placement check <a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)"><code>mayPlace(ServerPlayer, ServerLevel, BlockPos, Direction)</code></a> applies. Automation acts in Survival mode.
+
+<p>A block that still holds set-aside recovery entries (<a href="../util/StackItemStorage.html#hasRetainedItems()"><code>StackItemStorage.hasRetainedItems()</code></a>) is never removed,
+so those entries survive until their item returns.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>source</code> - the player removing, or null for the level's automation identity</dd>
-<dd><code>level</code> - the level removed from</dd>
+<dd><code>source</code> - the removing player, or null for the level's automation identity</dd>
+<dd><code>level</code> - the level being edited</dd>
 <dd><code>pos</code> - the position of the block to remove</dd>
 <dt>Returns:</dt>
-<dd>true when the block was removed; false when protection, a game-mode restriction, a
-    loader veto, or the level refused it</dd>
+<dd>true when the block was removed; false when protection, a restriction, retained
+    recovery data, a loader veto, or the level refused the removal</dd>
 </dl>
 </div>
 </section>

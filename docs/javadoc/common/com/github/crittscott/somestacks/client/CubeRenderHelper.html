@@ -60,7 +60,6 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#STACK_CUBE_TEXTURE" tabindex="0">STACK_CUBE_TEXTURE</a></li>
 <li><a href="#STACK_CUBE_ERROR_TEXTURE" tabindex="0">STACK_CUBE_ERROR_TEXTURE</a></li>
-<li><a href="#RENDER_CACHE_RELOAD_LISTENER_ID" tabindex="0">RENDER_CACHE_RELOAD_LISTENER_ID</a></li>
 <li><a href="#CELL_RENDER_SCALE" tabindex="0">CELL_RENDER_SCALE</a></li>
 <li><a href="#STORAGE_CELL_RENDER_SCALE" tabindex="0">STORAGE_CELL_RENDER_SCALE</a></li>
 <li><a href="#CELL_LOCAL_SIZE" tabindex="0">CELL_LOCAL_SIZE</a></li>
@@ -72,7 +71,6 @@ loadScripts(document, 'script');</script>
 <li><a href="#extractGridItems(com.github.crittscott.somestacks.client.CubeRenderHelper.GridCache,com.github.crittscott.somestacks.util.SlotAccess,int,com.github.crittscott.somestacks.util.CubeGrid,int,float,java.util.function.IntUnaryOperator,net.minecraft.client.renderer.block.BlockModelResolver,net.minecraft.world.level.Level,net.minecraft.core.BlockPos,net.minecraft.world.phys.Vec3,com.github.crittscott.somestacks.client.CubeRenderHelper.GridRenderState)" tabindex="0">extractGridItems(CubeRenderHelper.GridCache, SlotAccess, int, CubeGrid, int, float, IntUnaryOperator, BlockModelResolver, Level, BlockPos, Vec3, CubeRenderHelper.GridRenderState)</a></li>
 <li><a href="#submitGridItems(com.github.crittscott.somestacks.client.CubeRenderHelper.GridRenderState,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.SubmitNodeCollector)" tabindex="0">submitGridItems(CubeRenderHelper.GridRenderState, PoseStack, SubmitNodeCollector)</a></li>
 <li><a href="#applyGuiCounterRotation(com.mojang.blaze3d.vertex.PoseStack)" tabindex="0">applyGuiCounterRotation(PoseStack)</a></li>
-<li><a href="#onResourceReload()" tabindex="0">onResourceReload()</a></li>
 </ol>
 </li>
 </ol>
@@ -155,24 +153,18 @@ one submission per render type.</div>
 unit cube becomes <code>RENDER_UNIT_PIXELS</code> pixels of the 16-pixel block.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.resources.Identifier</code></div>
-<div class="col-second odd-row-color"><code><a href="#RENDER_CACHE_RELOAD_LISTENER_ID" class="member-name-link">RENDER_CACHE_RELOAD_LISTENER_ID</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#STACK_CUBE_ERROR_TEXTURE" class="member-name-link">STACK_CUBE_ERROR_TEXTURE</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Identifier under which each loader registers the reload listener that discards cached render
-profiles and captured item art.</div>
-</div>
-<div class="col-first even-row-color"><code>static final net.minecraft.resources.Identifier</code></div>
-<div class="col-second even-row-color"><code><a href="#STACK_CUBE_ERROR_TEXTURE" class="member-name-link">STACK_CUBE_ERROR_TEXTURE</a></code></div>
-<div class="col-last even-row-color">
 <div class="block">The <code>2d</code> background drawn without art for an item whose model threw when captured.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final net.minecraft.resources.Identifier</code></div>
-<div class="col-second odd-row-color"><code><a href="#STACK_CUBE_TEXTURE" class="member-name-link">STACK_CUBE_TEXTURE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static final net.minecraft.resources.Identifier</code></div>
+<div class="col-second even-row-color"><code><a href="#STACK_CUBE_TEXTURE" class="member-name-link">STACK_CUBE_TEXTURE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The block-atlas sprite of the background cube behind <code>2d</code> item art.</div>
 </div>
-<div class="col-first even-row-color"><code>static final float</code></div>
-<div class="col-second even-row-color"><code><a href="#STORAGE_CELL_RENDER_SCALE" class="member-name-link">STORAGE_CELL_RENDER_SCALE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static final float</code></div>
+<div class="col-second odd-row-color"><code><a href="#STORAGE_CELL_RENDER_SCALE" class="member-name-link">STORAGE_CELL_RENDER_SCALE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Storage's own cell-render scale, grown by the ratio of a Storage cell to a Singles cell so a
 cell's rendered content fills more of its cell, halving the gap between Storage's cells.</div>
 </div>
@@ -214,15 +206,10 @@ degrees of the 225-degree turn of the GUI transform vanilla's block model parent
 <div class="block">Prepares one frame of a grid.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onResourceReload()" class="member-name-link">onResourceReload</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Clears model-dependent art and failure state and sprite/profile caches on resource reload.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#submitGridItems(com.github.crittscott.somestacks.client.CubeRenderHelper.GridRenderState,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.SubmitNodeCollector)" class="member-name-link">submitGridItems</a><wbr>(<a href="CubeRenderHelper.GridRenderState.html" title="class in com.github.crittscott.somestacks.client">CubeRenderHelper.GridRenderState</a>&nbsp;state,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#submitGridItems(com.github.crittscott.somestacks.client.CubeRenderHelper.GridRenderState,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.SubmitNodeCollector)" class="member-name-link">submitGridItems</a><wbr>(<a href="CubeRenderHelper.GridRenderState.html" title="class in com.github.crittscott.somestacks.client">CubeRenderHelper.GridRenderState</a>&nbsp;state,
  com.mojang.blaze3d.vertex.PoseStack&nbsp;pose,
  net.minecraft.client.renderer.SubmitNodeCollector&nbsp;collector)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Submits prepared cells without consulting the level or inventories.</div>
 </div>
 </div>
@@ -257,16 +244,6 @@ degrees of the 225-degree turn of the GUI transform vanilla's block model parent
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.Identifier</span>&nbsp;<span class="element-name">STACK_CUBE_ERROR_TEXTURE</span></div>
 <div class="block">The <code>2d</code> background drawn without art for an item whose model threw when captured.</div>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="RENDER_CACHE_RELOAD_LISTENER_ID">
-<h3>RENDER_CACHE_RELOAD_LISTENER_ID</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.Identifier</span>&nbsp;<span class="element-name">RENDER_CACHE_RELOAD_LISTENER_ID</span></div>
-<div class="block">Identifier under which each loader registers the reload listener that discards cached render
-profiles and captured item art.</div>
 </div>
 </section>
 </li>
@@ -426,15 +403,6 @@ angle it is drawn.</div>
 <dt>Parameters:</dt>
 <dd><code>pose</code> - the pose stack to turn</dd>
 </dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="onResourceReload()">
-<h3>onResourceReload</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onResourceReload</span>()</div>
-<div class="block">Clears model-dependent art and failure state and sprite/profile caches on resource reload.</div>
 </div>
 </section>
 </li>

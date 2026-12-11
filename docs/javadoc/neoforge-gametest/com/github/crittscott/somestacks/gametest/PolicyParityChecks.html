@@ -94,8 +94,8 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#commandHelpAndNamespaceLimits(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">commandHelpAndNamespaceLimits</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: run /ss help for each listed command without operator permission;
-usages and audience remain visible.</div>
+<div class="block"><code>/ss help</code> shows every subcommand to anyone, and the namespace lists normalize their
+entries and enforce their count and length limits without losing the current policy.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">unreadablePolicyReloadKeepsActivePolicy</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -125,7 +125,10 @@ while a server starting with that file runs on the default policy.</div>
 <h3>commandHelpAndNamespaceLimits</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">commandHelpAndNamespaceLimits</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: run /ss help for each listed command without operator permission;
+<div class="block"><code>/ss help</code> shows every subcommand to anyone, and the namespace lists normalize their
+entries and enforce their count and length limits without losing the current policy.
+
+<p>To reproduce in-game: run /ss help for each listed command without operator permission;
 usages and audience remain visible. As an operator add a mixed-case mod namespace, try an
 invalid namespace and a 257-character name, and fill the list to 256 unique entries. Rejected
 additions leave it intact. Reload an over-limit policy: the current policy remains active.</div>

@@ -1,8 +1,9 @@
-Port 1.20.1 review fixes for Adventure rules, use-first clicks, and reloads
+Port 1.21.1 review fixes for gestures, comparators, config, and automation
 
-Adventure players can no longer rotate stacks or toggle permanence, NeoForge
-skips a held item's use-first hook for claimed stack clicks, and StackRun guards
-automation edits and remembers refused growth per tick on Fabric and NeoForge.
-An unreadable policy file keeps the active policy on /ss reload.
+Snowball-style items no longer fire on NeoForge when the stack-mode cycle
+claims a right-click in air (protocol 8). Unreadable saved items are set
+aside and reported once, automation growth asks protection for each new
+position, and NeoForge config-file edits reapply through the shared server
+reload. Fabric and NeoForge only; worlds saved by 0.8.3 load as before.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
