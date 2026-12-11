@@ -367,6 +367,10 @@ public final class ProtectionGameTests implements FabricGameTest {
     /**
      * Refuses Common Protection API placement queries at {@code pos} through this holder's
      * provider, as a claim mod does.
+     *
+     * @param level the test's level
+     * @param pos the protected position
+     * @return the action that removes the probe
      */
     static Runnable vetoPlacement(ServerLevel level, BlockPos pos) {
         TestTarget key = new TestTarget(level, pos);
@@ -384,6 +388,10 @@ public final class ProtectionGameTests implements FabricGameTest {
     /**
      * Denies block use at {@code pos} by failing the default-phase {@code UseBlockCallback}, which
      * runs before the mod's gesture phase, as a claim mod does.
+     *
+     * @param level the test's level
+     * @param pos the protected position
+     * @return the action that removes the probe
      */
     static Runnable denyBlockUse(ServerLevel level, BlockPos pos) {
         TestTarget key = new TestTarget(level, pos);
@@ -395,6 +403,12 @@ public final class ProtectionGameTests implements FabricGameTest {
      * Watches Fabric's {@code PlayerBlockBreakEvents.BEFORE} at {@code pos}: it reports each acting
      * player to {@code observed} and refuses the break unless {@code allowed} accepts that player,
      * as a claim mod does.
+     *
+     * @param level the test's level
+     * @param pos the protected position
+     * @param observed receives the player acting in each break at {@code pos}
+     * @param allowed accepts the players whose breaks go ahead
+     * @return the action that removes the probe
      */
     static Runnable observeRemoval(
             ServerLevel level, BlockPos pos, Consumer<Player> observed, Predicate<Player> allowed) {

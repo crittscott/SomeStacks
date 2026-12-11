@@ -113,7 +113,13 @@ public final class NeoForgeGameTestSupport {
         return handlerOn(blockEntity, side) != null;
     }
 
-    /** Denies block use at {@code pos} from a default-priority listener, as a claim mod does. */
+    /**
+     * Denies block use at {@code pos} from a default-priority listener, as a claim mod does.
+     *
+     * @param level the test's level; events from any other level are ignored
+     * @param pos the protected position
+     * @return the action that removes the listener
+     */
     static Runnable denyBlockUse(ServerLevel level, BlockPos pos) {
         return probeBlockUse(level, pos, () -> ProtectionChecks.BlockUseRefusal.DENY_BLOCK_USE);
     }
@@ -173,6 +179,11 @@ public final class NeoForgeGameTestSupport {
 
     /**
      * Runs {@code notified} for each NeoForge neighbor-notify event a change at {@code pos} posts.
+     *
+     * @param level the test's level; events from any other level are ignored
+     * @param pos the position whose neighbor notifications are watched
+     * @param notified run once for each notification
+     * @return the action that removes the listener
      */
     static Runnable observeNeighbors(ServerLevel level, BlockPos pos, Runnable notified) {
         return listen((BlockEvent.NeighborNotifyEvent event) -> {
@@ -186,6 +197,11 @@ public final class NeoForgeGameTestSupport {
     /**
      * Hands each NeoForge place event in {@code level} to {@code listener} with the block placed
      * against, and cancels the event when the listener refuses it.
+     *
+     * @param level the test's level; events from any other level are ignored
+     * @param listener given each placed position and the state it was placed against; {@code false}
+     *     cancels the placement
+     * @return the action that removes the listener
      */
     static Runnable observePlacement(
             ServerLevel level, BiPredicate<BlockPos, BlockState> listener) {
@@ -203,6 +219,12 @@ public final class NeoForgeGameTestSupport {
      * Observes NeoForge's break event at {@code pos}: it reports each acting player to {@code
      * observed} and cancels the break unless {@code allowed} accepts that player, as a claim mod
      * does.
+     *
+     * @param level the test's level; events from any other level are ignored
+     * @param pos the protected position
+     * @param observed receives the player acting in each break at {@code pos}
+     * @param allowed accepts the players whose breaks go ahead
+     * @return the action that removes the listener
      */
     static Runnable observeRemoval(
             ServerLevel level, BlockPos pos, Consumer<Player> observed, Predicate<Player> allowed) {
@@ -222,6 +244,11 @@ public final class NeoForgeGameTestSupport {
     /**
      * Answers each NeoForge block-use event at {@code pos} as {@code onClick} says, from a
      * default-priority listener, as a claim mod does.
+     *
+     * @param level the test's level; events from any other level are ignored
+     * @param pos the protected position
+     * @param onClick asked at each click for the refusal to apply
+     * @return the action that removes the listener
      */
     static Runnable probeBlockUse(
             ServerLevel level, BlockPos pos, Supplier<ProtectionChecks.BlockUseRefusal> onClick) {
@@ -239,7 +266,13 @@ public final class NeoForgeGameTestSupport {
         });
     }
 
-    /** Cancels NeoForge's place event at {@code pos}, as a claim mod refusing placement does. */
+    /**
+     * Cancels NeoForge's place event at {@code pos}, as a claim mod refusing placement does.
+     *
+     * @param level the test's level; events from any other level are ignored
+     * @param pos the protected position
+     * @return the action that removes the listener
+     */
     static Runnable vetoPlacement(ServerLevel level, BlockPos pos) {
         return observePlacement(level, (placed, against) -> !placed.equals(pos));
     }

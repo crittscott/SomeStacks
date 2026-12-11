@@ -109,7 +109,13 @@ public final class ForgeGameTestSupport {
         return handler;
     }
 
-    /** Denies block use at {@code pos} from a default-priority listener, as a claim mod does. */
+    /**
+     * Denies block use at {@code pos} from a default-priority listener, as a claim mod does.
+     *
+     * @param level the test's level; events from any other level are ignored
+     * @param pos the protected position
+     * @return the action that removes the listener
+     */
     static Runnable denyBlockUse(ServerLevel level, BlockPos pos) {
         return probeBlockUse(level, pos, () -> ProtectionChecks.BlockUseRefusal.DENY_BLOCK_USE);
     }
@@ -156,7 +162,14 @@ public final class ForgeGameTestSupport {
         MinecraftForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(player));
     }
 
-    /** Runs {@code notified} for each Forge neighbor-notify event a change at {@code pos} posts. */
+    /**
+     * Runs {@code notified} for each Forge neighbor-notify event a change at {@code pos} posts.
+     *
+     * @param level the test's level; events from any other level are ignored
+     * @param pos the position whose neighbor notifications are watched
+     * @param notified run once for each notification
+     * @return the action that removes the listener
+     */
     static Runnable observeNeighbors(ServerLevel level, BlockPos pos, Runnable notified) {
         return listen((BlockEvent.NeighborNotifyEvent event) -> {
             // Events from the live test level are told apart by identity.
@@ -169,6 +182,11 @@ public final class ForgeGameTestSupport {
     /**
      * Hands each Forge place event in {@code level} to {@code listener} with the block placed
      * against, and cancels the event when the listener refuses it.
+     *
+     * @param level the test's level; events from any other level are ignored
+     * @param listener given each placed position and the state it was placed against; {@code false}
+     *     cancels the placement
+     * @return the action that removes the listener
      */
     static Runnable observePlacement(
             ServerLevel level, BiPredicate<BlockPos, BlockState> listener) {
@@ -186,6 +204,12 @@ public final class ForgeGameTestSupport {
      * Observes Forge's break event at {@code pos}: it reports each acting player to {@code
      * observed} and cancels the break unless {@code allowed} accepts that player, as a claim mod
      * does.
+     *
+     * @param level the test's level; events from any other level are ignored
+     * @param pos the protected position
+     * @param observed receives the player acting in each break at {@code pos}
+     * @param allowed accepts the players whose breaks go ahead
+     * @return the action that removes the listener
      */
     static Runnable observeRemoval(
             ServerLevel level, BlockPos pos, Consumer<Player> observed, Predicate<Player> allowed) {
@@ -205,6 +229,11 @@ public final class ForgeGameTestSupport {
     /**
      * Answers each Forge block-use event at {@code pos} as {@code onClick} says, from a
      * default-priority listener, as a claim mod does.
+     *
+     * @param level the test's level; events from any other level are ignored
+     * @param pos the protected position
+     * @param onClick asked at each click for the refusal to apply
+     * @return the action that removes the listener
      */
     static Runnable probeBlockUse(
             ServerLevel level, BlockPos pos, Supplier<ProtectionChecks.BlockUseRefusal> onClick) {
@@ -222,7 +251,13 @@ public final class ForgeGameTestSupport {
         });
     }
 
-    /** Cancels Forge's place event at {@code pos}, as a claim mod refusing placement there does. */
+    /**
+     * Cancels Forge's place event at {@code pos}, as a claim mod refusing placement there does.
+     *
+     * @param level the test's level; events from any other level are ignored
+     * @param pos the protected position
+     * @return the action that removes the listener
+     */
     static Runnable vetoPlacement(ServerLevel level, BlockPos pos) {
         return observePlacement(level, (placed, against) -> !placed.equals(pos));
     }

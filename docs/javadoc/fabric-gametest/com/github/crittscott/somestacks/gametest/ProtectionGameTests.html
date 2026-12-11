@@ -393,6 +393,13 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Refuses Common Protection API placement queries at <code>pos</code> through this holder's
  provider, as a claim mod does.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the test's level</dd>
+<dd><code>pos</code> - the protected position</dd>
+<dt>Returns:</dt>
+<dd>the action that removes the probe</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -402,6 +409,13 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
  net.minecraft.core.BlockPos&nbsp;pos)</span></div>
 <div class="block">Denies block use at <code>pos</code> by failing the default-phase <code>UseBlockCallback</code>, which
  runs before the mod's gesture phase, as a claim mod does.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the test's level</dd>
+<dd><code>pos</code> - the protected position</dd>
+<dt>Returns:</dt>
+<dd>the action that removes the probe</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -414,6 +428,15 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="block">Watches Fabric's <code>PlayerBlockBreakEvents.BEFORE</code> at <code>pos</code>: it reports each acting
  player to <code>observed</code> and refuses the break unless <code>allowed</code> accepts that player,
  as a claim mod does.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the test's level</dd>
+<dd><code>pos</code> - the protected position</dd>
+<dd><code>observed</code> - receives the player acting in each break at <code>pos</code></dd>
+<dd><code>allowed</code> - accepts the players whose breaks go ahead</dd>
+<dt>Returns:</dt>
+<dd>the action that removes the probe</dd>
+</dl>
 </section>
 </li>
 <li>

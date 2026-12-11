@@ -901,8 +901,11 @@ public final class GameTestCatalog {
 
     /** The loaders a catalog test can run on. */
     public enum Loader {
+        /** The Fabric loader. */
         FABRIC,
+        /** The Forge loader. */
         FORGE,
+        /** The NeoForge loader. */
         NEOFORGE
     }
 

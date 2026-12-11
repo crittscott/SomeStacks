@@ -47,6 +47,9 @@ public final class ConfigurationGameTests {
      * rereads the file on its own thread after a save; a report of an earlier save arriving while a
      * check saves can put stale file values in place of those just set. Each check that saves the
      * native config therefore also runs alone in its own batch.
+     *
+     * @param helper the GameTest helper running the check
+     * @param check the check to run
      */
     static void afterFileWatcherSettles(GameTestHelper helper, Runnable check) {
         helper.runAfterDelay(ConfigurationChecks.FILE_WATCHER_SETTLE_TICKS, check);
