@@ -7,6 +7,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import javax.annotation.Nullable;
+
 /** Loader-neutral staged slot differences, rollback state, and ordered commit replay. */
 public final class RunTransferLedger {
     private LinkedHashMap<Integer, ItemStack> originals = new LinkedHashMap<>();
@@ -25,7 +27,7 @@ public final class RunTransferLedger {
      * @return the staged stack itself (not a copy) when one is staged, the run's slot when not, or
      *     {@link ItemStack#EMPTY} when nothing is staged and {@code run} is null
      */
-    public ItemStack current(int slot, StackRunItemAccess run) {
+    public ItemStack current(int slot, @Nullable StackRun<?> run) {
         ItemStack pending = staged.get(slot);
         return pending != null ? pending : run == null ? ItemStack.EMPTY : run.getSlot(slot);
     }
@@ -66,7 +68,7 @@ public final class RunTransferLedger {
      * @param result the slot's new contents; the ledger keeps this instance
      * @param run the run's live item access, read for the original contents
      */
-    public void stage(int slot, ItemStack result, StackRunItemAccess run) {
+    public void stage(int slot, ItemStack result, StackRun<?> run) {
         originals.computeIfAbsent(slot, ignored -> run.getSlot(slot).copy());
         staged.put(slot, result);
     }
@@ -119,7 +121,7 @@ public final class RunTransferLedger {
     // stage writes originals and staged under the same slot keys, so each key of before is in
     // after.
     @SuppressWarnings("NullAway")
-    public void replay(Supplier<? extends StackRunItemAccess> run, BlockPos where) {
+    public void replay(Supplier<? extends StackRun<?>> run, BlockPos where) {
         var before = originals;
         var after = staged;
         originals = new LinkedHashMap<>();

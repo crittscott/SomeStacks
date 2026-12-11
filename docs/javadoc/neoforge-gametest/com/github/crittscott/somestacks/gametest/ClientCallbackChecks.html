@@ -57,7 +57,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#run(boolean,java.util.function.BiFunction,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate,java.util.function.Consumer)" tabindex="0">run(boolean, BiFunction, ClientCallbackChecks.ClientUpdate, Consumer)</a></li>
+<li><a href="#run(boolean,java.util.function.BiFunction,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate,java.util.function.Consumer,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.AirClicks)" tabindex="0">run(boolean, BiFunction, ClientCallbackChecks.ClientUpdate, Consumer, ClientCallbackChecks.AirClicks)</a></li>
 </ol>
 </li>
 </ol>
@@ -75,7 +75,10 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ClientCallbackChecks</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Development-client assertions for callback cancellation and prepared rendering.</div>
+<div class="block">Development-client assertions behind <code>/ssclienttest</code>: the loader use-block callback's
+results, air clicks, item capture and prepared rendering, Bar presentation caching, native
+client-update ingress, render-profile layers, and the client-side <code>/ss item</code> and <code>/ss
+write</code> commands.</div>
 </div>
 </section>
 <section class="summary">
@@ -89,14 +92,21 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Class</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static interface&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="ClientCallbackChecks.ClientUpdate.html" class="type-name-link" title="interface in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.ClientUpdate</a></code></div>
+<div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="ClientCallbackChecks.AirClicks.html" class="type-name-link" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.AirClicks</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">The loader's hooks for a right-click that is not a block click, driven with constructed
+events or the callback's own invoker rather than through vanilla's private <code>
+startUseItem</code>.</div>
+</div>
+<div class="col-first odd-row-color"><code>static interface&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="ClientCallbackChecks.ClientUpdate.html" class="type-name-link" title="interface in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.ClientUpdate</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Loader-native chunk or block update on an actual client-attached registered entity.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final record&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="ClientCallbackChecks.Result.html" class="type-name-link" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="ClientCallbackChecks.Result.html" class="type-name-link" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Observable local callback outputs; none of these performs the server's world action.</div>
 </div>
 </div>
@@ -114,13 +124,15 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#run(boolean,java.util.function.BiFunction,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate,java.util.function.Consumer)" class="member-name-link">run</a><wbr>(boolean&nbsp;modifierDown,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#run(boolean,java.util.function.BiFunction,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate,java.util.function.Consumer,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.AirClicks)" class="member-name-link">run</a><wbr>(boolean&nbsp;modifierDown,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/BiFunction.html" title="class or interface in java.util.function" class="external-link">BiFunction</a>&lt;net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, <a href="ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a>&gt;&nbsp;callback,
  <a href="ClientCallbackChecks.ClientUpdate.html" title="interface in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.ClientUpdate</a>&nbsp;update,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.world.phys.BlockHitResult&gt;&nbsp;loaderChecks)</code></div>
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.world.phys.BlockHitResult&gt;&nbsp;loaderChecks,
+ <a href="ClientCallbackChecks.AirClicks.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.AirClicks</a>&nbsp;airClicks)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: launch the loader's runClientGameTests client, join a world, aim at any
-stack, release Shift and the Stack Modifier, and run /ssclienttest.</div>
+<div class="block">The loader's real client use callbacks claim a stack click in the same way for both hands,
+and the client-only render caches, profile layers, commands, and update ingress behave on a
+live client.</div>
 </div>
 </div>
 </div>
@@ -140,30 +152,35 @@ stack, release Shift and the Stack Modifier, and run /ssclienttest.</div>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="run(boolean,java.util.function.BiFunction,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate,java.util.function.Consumer)">
+<section class="detail" id="run(boolean,java.util.function.BiFunction,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate,java.util.function.Consumer,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.AirClicks)">
 <h3>run</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">run</span><wbr><span class="parameters">(boolean&nbsp;modifierDown,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/BiFunction.html" title="class or interface in java.util.function" class="external-link">BiFunction</a>&lt;net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, <a href="ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a>&gt;&nbsp;callback,
  <a href="ClientCallbackChecks.ClientUpdate.html" title="interface in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.ClientUpdate</a>&nbsp;update,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.world.phys.BlockHitResult&gt;&nbsp;loaderChecks)</span></div>
-<div class="block">To reproduce in-game: launch the loader's runClientGameTests client, join a world, aim at any
-stack, release Shift and the Stack Modifier, and run /ssclienttest. It invokes the actual
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.world.phys.BlockHitResult&gt;&nbsp;loaderChecks,
+ <a href="ClientCallbackChecks.AirClicks.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.AirClicks</a>&nbsp;airClicks)</span></div>
+<div class="block">The loader's real client use callbacks claim a stack click in the same way for both hands,
+and the client-only render caches, profile layers, commands, and update ingress behave on a
+live client. No in-game form for the malformed update data, which no player action can send.
+
+<p>To reproduce in-game: launch the loader's runClientGameTests client, join a world, aim at
+any stack, release Shift and the Stack Modifier, and run /ssclienttest. It invokes the actual
 loader callback for main/off hand and checks consumption, plus block/item suppression where
 the loader's callback reports it separately. It does not send a vanilla use packet or extract
 contents. A translated success/failure message reports the assertions. It then runs the
-loader's own checks against the same hit, and also checks item capture, model measurement,
-prepared grid submission, Bar presentation reuse and reload invalidation, and render-profile
-precedence and invalidation through <a href="RenderProfileChecks.html#run()"><code>RenderProfileChecks.run()</code></a>; server GameTests
-cannot exercise these client-only boundaries. With default resources, view Stone, an Apple,
-and a Chest in 3d/gui/block/2d profiles, rotate Singles items, walk around every face, and
-reload resources. Models must remain fitted and correctly tinted, with special models staying
-on the 3-D path unless explicitly overridden. With default resources, deposit resin bricks
-into a Bar Stack: the bars must be orange on a fresh launch and after F3+T. Run /ssclienttest
-before and after reload to check the resolved resin tint. The command also feeds valid and
-malformed initial/subsequent updates through each loader's native client entry point on
-scratch entities, checking inventory and inherited components. Ordinary clients cannot
-reproduce malformed wire data through player actions.</div>
+loader's own checks against the same hit, fires the loader's air-click hooks at a temporary
+miss with the Stack Modifier held, and also checks item capture, model measurement, prepared
+grid submission, Bar presentation reuse and reload invalidation, the profile and dump
+commands, and render-profile precedence and invalidation through <a href="RenderProfileChecks.html#run()"><code>RenderProfileChecks.run()</code></a>; server GameTests cannot exercise these client-only boundaries.
+With default resources, view Stone, an Apple, and a Chest in 3d/gui/block/2d profiles, rotate
+Singles items, walk around every face, and reload resources. Models must remain fitted and
+correctly tinted, with special models staying on the 3-D path unless explicitly overridden.
+With default resources, deposit resin bricks into a Bar Stack: the bars must be orange on a
+fresh launch and after F3+T. Run /ssclienttest before and after reload to check the resolved
+resin tint. The command also feeds valid and malformed initial/subsequent updates through
+each loader's native client entry point on scratch entities, checking inventory and inherited
+components. Ordinary clients cannot reproduce malformed wire data through player actions.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>modifierDown</code> - whether the Stack Modifier key is held; the checks refuse to run if it is</dd>
@@ -171,6 +188,7 @@ reproduce malformed wire data through player actions.</div>
     hit, and reports its outputs</dd>
 <dd><code>update</code> - feeds update data through the loader's native client block-entity entry point</dd>
 <dd><code>loaderChecks</code> - runs the loader's own extra checks against the aimed hit</dd>
+<dd><code>airClicks</code> - the loader's air-click and item-use hooks</dd>
 <dt>Returns:</dt>
 <dd>1 when every check passed, 0 when one failed or the preconditions were not met; the
     outcome is also reported to the player as a chat message</dd>

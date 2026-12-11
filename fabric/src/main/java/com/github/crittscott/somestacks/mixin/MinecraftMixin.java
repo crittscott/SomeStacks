@@ -33,12 +33,12 @@ abstract class MinecraftMixin {
     @Shadow @Nullable public LocalPlayer player;
 
     // Mixin invokes this injector from startUseItem; the callback parameter keeps its signature.
-    @SuppressWarnings({"UnusedMethod", "UnusedVariable", "PMD.UnusedPrivateMethod"})
+    // Vanilla startUseItem's first statements dereference gameMode (isDestroying) and player
+    // (isHandsBusy), so both are non-null whenever it runs, and so at its head.
+    @SuppressWarnings({"UnusedMethod", "UnusedVariable", "PMD.UnusedPrivateMethod", "NullAway"})
     @Inject(method = "startUseItem", at = @At("HEAD"))
     private void somestacks$onEmptyHandAirClick(CallbackInfo callback) {
-        if (player == null
-                || gameMode == null
-                || gameMode.isDestroying()
+        if (gameMode.isDestroying()
                 || player.isHandsBusy()
                 || !ClientGestures.isEmptyMainHandAirClick(player, hitResult)) {
             return;

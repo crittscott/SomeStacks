@@ -98,6 +98,17 @@ public final class SinglesColumnGameTests {
     }
 
     /**
+     * See {@link SinglesColumnChecks#depositDownThroughAnUpperBlockFillsItsBottomCell}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
+    public void depositDownThroughAnUpperBlockFillsItsBottomCell(GameTestHelper helper) {
+        SinglesColumnChecks.depositDownThroughAnUpperBlockFillsItsBottomCell(
+                helper, FabricGameTestSupport.playerFactory(helper));
+    }
+
+    /**
      * See {@link AutomationChecks#singlesInsertionAnswersForTheCellItIsGiven}.
      *
      * @param helper the GameTest helper running this test
@@ -187,5 +198,15 @@ public final class SinglesColumnGameTests {
     @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
     public void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
         SinglesColumnChecks.comparatorFollowsAColumnLosingABlock(helper);
+    }
+
+    /**
+     * See {@link SinglesColumnChecks#comparatorFollowsJoinedColumns}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
+    public void comparatorFollowsJoinedColumns(GameTestHelper helper) {
+        SinglesColumnChecks.comparatorFollowsJoinedColumns(helper);
     }
 }

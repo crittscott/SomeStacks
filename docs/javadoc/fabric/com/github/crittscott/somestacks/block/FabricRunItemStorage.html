@@ -114,7 +114,7 @@ positions at commit.</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.github.crittscott.somestacks.block.StackBlockEntity)" class="member-name-link">FabricRunItemStorage</a><wbr>(com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;blockEntity)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Creates the adapter for one stack block entity; <a href="../FabricRegistry.html#itemStorage(com.github.crittscott.somestacks.block.StackBlockEntity)"><code>FabricRegistry.itemStorage(StackBlockEntity)</code></a> keeps one per entity.</div>
+<div class="block">Creates the adapter for one stack block entity, which owns it for its lifetime; <a href="../FabricRegistry.html#itemStorage(com.github.crittscott.somestacks.block.StackBlockEntity)"><code>FabricRegistry.itemStorage(StackBlockEntity)</code></a> returns it.</div>
 </div>
 </div>
 </section>
@@ -192,10 +192,10 @@ positions at commit.</div>
 <h3>FabricRunItemStorage</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">FabricRunItemStorage</span><wbr><span class="parameters">(com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;blockEntity)</span></div>
-<div class="block">Creates the adapter for one stack block entity; <a href="../FabricRegistry.html#itemStorage(com.github.crittscott.somestacks.block.StackBlockEntity)"><code>FabricRegistry.itemStorage(StackBlockEntity)</code></a> keeps one per entity.</div>
+<div class="block">Creates the adapter for one stack block entity, which owns it for its lifetime; <a href="../FabricRegistry.html#itemStorage(com.github.crittscott.somestacks.block.StackBlockEntity)"><code>FabricRegistry.itemStorage(StackBlockEntity)</code></a> returns it.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>blockEntity</code> - the block entity whose whole run this storage exposes</dd>
+<dd><code>blockEntity</code> - the block entity that owns this adapter, whose whole run it exposes</dd>
 </dl>
 </div>
 </section>

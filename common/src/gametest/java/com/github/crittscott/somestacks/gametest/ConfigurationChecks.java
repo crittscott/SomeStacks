@@ -3,50 +3,68 @@ package com.github.crittscott.somestacks.gametest;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.check;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEquals;
 
-import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.ServerConfig;
+import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.github.crittscott.somestacks.SomeStacksServer;
 import com.github.crittscott.somestacks.block.BarStackBE;
-import com.github.crittscott.somestacks.block.SinglesStackBE;
-import com.github.crittscott.somestacks.block.StackBlockEntity;
-import com.github.crittscott.somestacks.block.StackRunItemAccess;
-import com.github.crittscott.somestacks.block.StorageStackBE;
+import com.github.crittscott.somestacks.network.ConfigSyncPkt;
 import com.github.crittscott.somestacks.renderconfig.ItemRenderConfig;
 import com.github.crittscott.somestacks.renderconfig.OverrideJsonCodec;
 import com.github.crittscott.somestacks.renderconfig.RenderMode;
 import com.github.crittscott.somestacks.renderconfig.RenderOffset;
-import com.github.crittscott.somestacks.server.ServerGestureState;
-import com.github.crittscott.somestacks.util.StackMode;
+import com.github.crittscott.somestacks.util.BlockType;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
+import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import javax.annotation.Nullable;
 
 /** Loader-neutral render-override parsing and server-policy checks. */
 public final class ConfigurationChecks {
+    /** The mod's language file, as a resource path. */
+    private static final String LANGUAGE_FILE =
+            "/assets/" + SomeStacksCommon.MODID + "/lang/en_us.json";
+
+    /** A namespace the checks add to and remove from server lists. */
+    private static final String EDITED_NAMESPACE = "examplemod";
+
+    /**
+     * Ticks a check that saves or reads the loader-managed config file waits before starting, for
+     * the loader's file watcher to report any save an earlier test made. The watcher rereads the
+     * file on its own thread, so a report arriving while a check saves can put the file's older
+     * values back in place of those the check just set.
+     */
+    static final int FILE_WATCHER_SETTLE_TICKS = 20;
+
     private ConfigurationChecks() {}
 
     /**
@@ -206,166 +224,13 @@ public final class ConfigurationChecks {
     }
 
     /**
-     * Exact-item denial applies to player deposits but not automation, namespace denial applies to
-     * both, and contents already stored remain extractable. To reproduce in-game: deny one item,
-     * try it by hand and by a pipe, then deny its namespace after storing it. The pipe can insert
-     * through the exact-item rule, the namespace rule refuses new input, and the old contents can
-     * still be removed.
-     *
-     * @param helper the GameTest helper running this check
-     * @param playerFactory makes a Survival test player holding the given stack in its main hand
-     */
-    public static void denyPoliciesRespectPlayerAutomationAndExistingContents(
-            GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
-        ServerConfig.Settings original = ServerConfig.settings();
-        StorageStackBE storage = GameTestScaffold.placeStorage(helper, GameTestScaffold.ORIGIN);
-        ServerPlayer player = playerFactory.apply(new ItemStack(Items.STONE, 4));
-        try {
-            ServerConfig.apply(policy(8, true, true, true, List.of(), List.of("minecraft:stone")));
-            ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
-            InteractionChecks.use(player, centerHit(storage.getBlockPos()));
-            checkEquals(
-                    4,
-                    player.getMainHandItem().getCount(),
-                    "Exact-item denial changed the player hand");
-            checkEquals(
-                    0,
-                    GameTestScaffold.count(storage.getItems(), Items.STONE),
-                    "Exact-item denial admitted a player deposit");
-
-            checkEquals(
-                    2,
-                    serverRun(storage).insertAt(0, new ItemStack(Items.STONE, 2), false),
-                    "Exact-item denial reached automation");
-            ServerConfig.apply(policy(8, true, true, true, List.of("minecraft"), List.of()));
-            checkEquals(
-                    0,
-                    serverRun(storage).insertAt(1, new ItemStack(Items.STONE), false),
-                    "Namespace denial did not reach automation");
-            checkEquals(
-                    2,
-                    serverRun(storage).extract(0, 64, false).getCount(),
-                    "Stored denied contents were not extractable");
-        } finally {
-            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            ServerGestureState.clear(player.getUUID());
-            ServerConfig.apply(original);
-        }
-        helper.succeed();
-    }
-
-    /**
-     * Disabled types and the maximum run height refuse placement and growth without spending the
-     * input. To reproduce in-game: disable Bar placement, cap runs at one block, and try placement,
-     * player growth, and automation growth. No second block appears and every held item remains.
-     *
-     * @param helper the GameTest helper running this check
-     * @param playerFactory makes a Survival test player holding the given stack in its main hand
-     */
-    public static void disabledTypesAndHeightLimitsRefusePlacementAndGrowthAtomically(
-            GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
-        ServerConfig.Settings original = ServerConfig.settings();
-        try {
-            ServerConfig.apply(policy(1, true, true, false, List.of(), List.of()));
-
-            StorageStackBE storage = GameTestScaffold.placeStorage(helper, GameTestScaffold.ORIGIN);
-            for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
-                storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
-            }
-            checkEquals(
-                    StorageStackBE.SLOTS,
-                    serverRun(storage).advertisedSlots(),
-                    "Height-capped run advertised headroom");
-            checkEquals(
-                    0,
-                    serverRun(storage)
-                            .insertAt(StorageStackBE.SLOTS, new ItemStack(Items.STONE), false),
-                    "Height-capped automation grew the run");
-            ServerPlayer depositor = playerFactory.apply(new ItemStack(Items.STONE));
-            ServerGestureState.set(depositor, StackMode.STORAGE_STACK, true);
-            try {
-                InteractionChecks.use(depositor, centerHit(storage.getBlockPos()));
-                checkEquals(
-                        1,
-                        depositor.getMainHandItem().getCount(),
-                        "Height-capped player deposit spent its input");
-            } finally {
-                depositor.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                ServerGestureState.clear(depositor.getUUID());
-            }
-            helper.assertBlockNotPresent(
-                    CommonRegistry.storageStackBlock(), GameTestScaffold.ORIGIN.above());
-
-            BlockPos supportRelative = GameTestScaffold.ORIGIN.east(4);
-            BlockPos support = helper.absolutePos(supportRelative);
-            helper.setBlock(supportRelative, Blocks.STONE);
-            Item barItem = GameTestScaffold.firstBarItem();
-            ServerPlayer player = playerFactory.apply(new ItemStack(barItem, 3));
-            ServerGestureState.set(player, StackMode.BAR_STACK, true);
-            try {
-                InteractionChecks.use(
-                        player,
-                        new BlockHitResult(
-                                new Vec3(
-                                        support.getX() + 0.5,
-                                        support.getY() + 1.0,
-                                        support.getZ() + 0.5),
-                                Direction.UP,
-                                support,
-                                false));
-                checkEquals(
-                        3,
-                        player.getMainHandItem().getCount(),
-                        "Disabled Bar placement spent the hand");
-                helper.assertBlockNotPresent(
-                        CommonRegistry.barStackBlock(), supportRelative.above());
-            } finally {
-                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                ServerGestureState.clear(player.getUUID());
-            }
-
-            ServerConfig.apply(policy(8, true, true, false, List.of(), List.of()));
-            BarStackBE bars = GameTestScaffold.placeBar(helper, GameTestScaffold.ORIGIN.east(7));
-            for (int slot = 0; slot < BarStackBE.SLOTS; slot++) {
-                bars.getItems().insertItem(slot, new ItemStack(barItem));
-            }
-            checkEquals(
-                    0,
-                    serverRun(bars).insertAt(BarStackBE.SLOTS, new ItemStack(barItem), false),
-                    "Disabled Bar type allowed automation growth");
-
-            ServerConfig.apply(policy(8, true, true, true, List.of(), List.of()));
-            ServerPlayer invalidPlayer = playerFactory.apply(new ItemStack(Items.STICK, 2));
-            ServerGestureState.set(invalidPlayer, StackMode.BAR_STACK, true);
-            try {
-                InteractionChecks.use(
-                        invalidPlayer,
-                        new BlockHitResult(Vec3.atCenterOf(support), Direction.UP, support, false));
-                checkEquals(
-                        2,
-                        invalidPlayer.getMainHandItem().getCount(),
-                        "Invalid first Bar deposit spent the hand");
-                helper.assertBlockNotPresent(
-                        CommonRegistry.barStackBlock(), supportRelative.above());
-            } finally {
-                invalidPlayer.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                ServerGestureState.clear(invalidPlayer.getUUID());
-            }
-        } finally {
-            ServerConfig.apply(original);
-        }
-        helper.succeed();
-    }
-
-    /**
-     * Server commands enforce permissions and save list edits immediately through the loader's
-     * installed configuration. To reproduce in-game: try the administrative list commands without
-     * permission, then as an operator, then run {@code /ss reload}. Only the operator edits
-     * succeed, and reloading reads them back from the server config. As an operator, {@code /ss
-     * deny mod add Minecraft} reports the mod added and Storage Stacks refuse stone deposits;
-     * {@code /ss deny mod remove minecraft} reports it removed and stone deposits again. Enable
-     * galleries and change their required permission while connected: command availability updates
-     * without reconnecting.
+     * Server commands enforce permissions and save list edits immediately. To reproduce in-game:
+     * try the administrative list commands without permission, then as an operator, and run {@code
+     * /ss reload}. Only the operator edits succeed, and they are already in the loader's server
+     * config file, so the reload keeps them. As an operator, {@code /ss deny mod add Minecraft}
+     * reports the mod added and Storage Stacks refuse stone deposits; {@code /ss deny mod remove
+     * minecraft} reports it removed and stone deposits again. Enable galleries and change their
+     * required permission while connected: command availability updates without reconnecting.
      *
      * @param helper the GameTest helper running this check
      * @param playerFactory makes a Survival test player holding the given stack in its main hand
@@ -373,9 +238,17 @@ public final class ConfigurationChecks {
     public static void serverCommandsEnforcePermissionsAndPersistEdits(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
         ServerConfig.Settings original = ServerConfig.settings();
+        ServerConfig.Settings blank =
+                GameTestScaffold.policy(
+                        ServerConfig.defaults(),
+                        Map.of(
+                                ServerConfig.Setting.DISABLE_MODS,
+                                List.of(),
+                                ServerConfig.Setting.DISABLE_ITEMS,
+                                List.of()));
         MinecraftServer server = helper.getLevel().getServer();
         try {
-            ServerConfig.apply(policy(8, true, true, true, List.of(), List.of()));
+            ServerConfig.apply(blank);
             var commands = server.getCommands();
             // Minecraft 26.1.1 still offers the deprecated LevelBasedPermissionSet.ALL as the
             // permission-zero set this refusal check needs.
@@ -420,7 +293,8 @@ public final class ConfigurationChecks {
                     ServerConfig.settings().genMods().contains("examplemod"),
                     "Gen command did not update policy");
 
-            ServerConfig.apply(policy(8, true, true, true, List.of(), List.of()));
+            // Forget the edits in memory; reload must bring them back from the saved config.
+            ServerConfig.apply(blank);
             checkEquals(
                     1,
                     execute(commands.getDispatcher(), operator, "ss reload"),
@@ -485,7 +359,293 @@ public final class ConfigurationChecks {
     }
 
     /**
-     * To reproduce in-game: add an item to somestacks:ingots with a data pack and reload. Bar
+     * Every {@code /ss deny} and {@code /ss gen} list command answers with a sentence the language
+     * file holds, a different one for each list and outcome. To reproduce in-game: as an operator,
+     * with the list empty, run {@code /ss deny mod list}, {@code /ss deny mod add examplemod}
+     * twice, {@code /ss deny mod list}, and {@code /ss deny mod remove examplemod} twice; do the
+     * same for {@code /ss gen mod}, and for {@code /ss deny item} and {@code /ss gen item} with
+     * {@code minecraft:diamond}. Every reply is a sentence naming its list, never a raw key such as
+     * {@code somestacks.command.list.disable_mods.added}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    public static void listCommandRepliesExistInLanguageFile(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        CommandDispatcher<CommandSourceStack> dispatcher = server.getCommands().getDispatcher();
+        ServerConfig.Settings original = ServerConfig.settings();
+        List<Component> messages = new ArrayList<>();
+        CommandSourceStack operator =
+                server.createCommandSourceStack()
+                        .withSource(messageRecorder(messages))
+                        .withPermission(LevelBasedPermissionSet.OWNER);
+        Set<String> language = languageKeys();
+        Set<String> replies = new HashSet<>();
+        int commands = 0;
+        try {
+            ServerConfig.apply(
+                    GameTestScaffold.policy(
+                            original,
+                            Map.of(
+                                    ServerConfig.Setting.DISABLE_MODS, List.of(),
+                                    ServerConfig.Setting.DISABLE_ITEMS, List.of(),
+                                    ServerConfig.Setting.GEN_MODS, List.of(),
+                                    ServerConfig.Setting.GEN_ITEMS, List.of())));
+            for (String list : List.of("deny mod", "deny item", "gen mod", "gen item")) {
+                String entry = list.endsWith("mod") ? EDITED_NAMESPACE : "minecraft:diamond";
+                // Each form in turn meets the list empty, adds, re-adds, lists, removes and
+                // re-removes, so the six forms produce the six outcomes.
+                for (String form :
+                        List.of(
+                                "list",
+                                "add " + entry,
+                                "add " + entry,
+                                "list",
+                                "remove " + entry,
+                                "remove " + entry)) {
+                    String command = "ss " + list + " " + form;
+                    messages.clear();
+                    execute(dispatcher, operator, command);
+                    checkEquals(1, messages.size(), "Replies to " + command);
+                    String key = translationKey(messages.get(0));
+                    check(
+                            language.contains(key),
+                            command + " replied with " + key + ", which en_us.json lacks");
+                    replies.add(key);
+                    commands++;
+                }
+            }
+            checkEquals(commands, replies.size(), "Distinct replies to the list commands");
+        } finally {
+            ServerConfig.apply(original);
+            ServerConfig.save();
+            execute(
+                    dispatcher,
+                    server.createCommandSourceStack().withPermission(LevelBasedPermissionSet.OWNER),
+                    "ss reload");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The keys of the mod's {@code en_us.json}, read from the mod's own resources. A dedicated
+     * GameTest server's {@code Language} need not hold mod lang files, so the file is read
+     * directly.
+     *
+     * @return every key the file defines
+     */
+    static Set<String> languageKeys() {
+        try (InputStream stream = SomeStacksCommon.class.getResourceAsStream(LANGUAGE_FILE)) {
+            if (stream == null) {
+                throw new GameTestAssertException(
+                        Component.literal("The mod's resources lack " + LANGUAGE_FILE), 0);
+            }
+            return Set.copyOf(
+                    JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8))
+                            .getAsJsonObject()
+                            .keySet());
+        } catch (IOException e) {
+            throw new GameTestAssertException(
+                    Component.literal("Could not read " + LANGUAGE_FILE + ": " + e), 0);
+        }
+    }
+
+    /**
+     * The key of the first translatable part of {@code message}, searching its siblings too, since
+     * a command failure arrives wrapped in a styled empty component; the text when no part is.
+     */
+    private static String translationKey(Component message) {
+        String key = translatableKey(message);
+        return key != null ? key : message.getString();
+    }
+
+    @Nullable
+    private static String translatableKey(Component message) {
+        if (message.getContents() instanceof TranslatableContents translatable) {
+            return translatable.getKey();
+        }
+        for (Component sibling : message.getSiblings()) {
+            String key = translatableKey(sibling);
+            if (key != null) return key;
+        }
+        return null;
+    }
+
+    /** A command output that keeps every message it is sent and informs no admins. */
+    private static CommandSource messageRecorder(List<Component> messages) {
+        return new CommandSource() {
+            @Override
+            public void sendSystemMessage(Component message) {
+                messages.add(message);
+            }
+
+            @Override
+            public boolean acceptsSuccess() {
+                return true;
+            }
+
+            @Override
+            public boolean acceptsFailure() {
+                return true;
+            }
+
+            @Override
+            public boolean shouldInformAdmins() {
+                return false;
+            }
+        };
+    }
+
+    /**
+     * A joining player receives the policy players see once; afterwards a change to it reaches
+     * every connected player once, while a server-only change or a reload that changes nothing
+     * sends nothing. To reproduce in-game: with a second player connected, run {@code /ss deny mod
+     * add minecraft} as an operator; without reconnecting, that player's {@code /ss write} and
+     * stack hints treat minecraft items as disabled at once. The packet counts themselves have no
+     * in-game form: this guards that an item denial, which clients never use, and an unchanged
+     * {@code /ss reload} resend nothing.
+     *
+     * @param helper the GameTest helper running this test
+     * @param join fires this loader's own player-join event for a player already on the server's
+     *     player list
+     */
+    public static void policyReachesConnectedPlayersOnlyWhenItChanges(
+            GameTestHelper helper, Consumer<ServerPlayer> join) {
+        MinecraftServer server = helper.getLevel().getServer();
+        CommandDispatcher<CommandSourceStack> dispatcher = server.getCommands().getDispatcher();
+        CommandSourceStack operator =
+                server.createCommandSourceStack().withPermission(LevelBasedPermissionSet.OWNER);
+        ServerConfig.Settings original = ServerConfig.settings();
+        List<Packet<?>> sent = new ArrayList<>();
+        ServerPlayer player = GameTestScaffold.recordingPlayer(helper.getLevel(), sent);
+        List<ServerPlayer> players = GameTestScaffold.playerListBacking(server.getPlayerList());
+        try {
+            ServerConfig.apply(
+                    GameTestScaffold.policy(
+                            original,
+                            Map.of(
+                                    ServerConfig.Setting.DISABLE_MODS,
+                                    List.of(),
+                                    ServerConfig.Setting.DISABLE_ITEMS,
+                                    List.of())));
+            check(ServerConfig.save(), "Could not save the starting policy");
+            check(execute(dispatcher, operator, "ss reload") > 0, "Starting policy reload failed");
+            players.add(player);
+            join.accept(player);
+            checkEquals(1, configSnapshots(sent).size(), "Snapshots sent on join");
+
+            sent.clear();
+            check(
+                    execute(dispatcher, operator, "ss deny item add minecraft:diamond") > 0,
+                    "Item denial command failed");
+            checkEquals(0, configSnapshots(sent).size(), "Snapshots sent for an item denial");
+
+            check(
+                    execute(dispatcher, operator, "ss deny mod add examplemod") > 0,
+                    "Mod denial command failed");
+            List<ConfigSyncPkt> changed = configSnapshots(sent);
+            checkEquals(1, changed.size(), "Snapshots sent for a mod denial");
+            check(
+                    changed.get(0).disabledMods().contains("examplemod"),
+                    "Mod denial snapshot lacks the new namespace");
+
+            sent.clear();
+            check(execute(dispatcher, operator, "ss reload") > 0, "Unchanged reload failed");
+            checkEquals(0, configSnapshots(sent).size(), "Snapshots sent for an unchanged reload");
+        } finally {
+            players.remove(player);
+            ServerConfig.apply(original);
+            ServerConfig.save();
+            execute(dispatcher, operator, "ss reload");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * An edit to the loader-managed server config file reaches the running server once the loader
+     * reports the file reloaded, while the loader's report of another config file changes nothing.
+     * To reproduce in-game: on a NeoForge server, add {@code minecraft} to {@code disable_mods} in
+     * {@code somestacks-server.toml} and save the file; the server log records the reloaded policy
+     * and minecraft items no longer stack, while saving another mod's config file changes nothing.
+     *
+     * <p>NeoForge delivers server policy to clients through its own config sync, not the mod's
+     * snapshot payload, so this checks only the server's policy. The check moves the active policy
+     * away from the file's values rather than rewriting the file, so the loader's file watcher has
+     * no save of this test's own to report while it runs. It first waits for any save made by an
+     * earlier batch to be reported. The listener hands its reload to the server thread, where the
+     * check runs, so the reload runs before the hand-over returns.
+     *
+     * @param helper the GameTest helper running this test
+     * @param backend the loader-managed backend whose file the events report
+     * @param ownReload hands the backend's listener the loader's reload event for the mod's server
+     *     config
+     * @param foreignReload hands the same listener the loader's reload event for another config
+     */
+    public static void configFileReloadReachesTheRunningServer(
+            GameTestHelper helper,
+            ServerConfig.Backend backend,
+            Runnable ownReload,
+            Runnable foreignReload) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerConfig.Backend previous = ServerConfig.backend();
+        ServerConfig.Settings original = ServerConfig.settings();
+        helper.runAfterDelay(
+                FILE_WATCHER_SETTLE_TICKS,
+                () -> {
+                    try {
+                        ServerConfig.Settings file = backend.reload().orElseThrow();
+                        check(
+                                !file.disableMods().contains(EDITED_NAMESPACE),
+                                "Fixture namespace is already disabled in the config file");
+                        List<String> disabled = new ArrayList<>(file.disableMods());
+                        disabled.add(EDITED_NAMESPACE);
+                        ServerConfig.Settings active =
+                                GameTestScaffold.policy(
+                                        file, Map.of(ServerConfig.Setting.DISABLE_MODS, disabled));
+                        ServerConfig.install(backend);
+                        ServerConfig.apply(active);
+                        SomeStacksServer.publishPolicy(
+                                server, SomeStacksServer.PolicyCause.CHANGED);
+
+                        foreignReload.run();
+                        checkEquals(
+                                active,
+                                ServerConfig.settings(),
+                                "Another config's reload replaced the policy");
+
+                        ownReload.run();
+                        checkEquals(
+                                file,
+                                ServerConfig.settings(),
+                                "The config file's reload left the policy");
+                    } finally {
+                        ServerConfig.install(previous);
+                        ServerConfig.apply(original);
+                        SomeStacksServer.publishPolicy(
+                                server, SomeStacksServer.PolicyCause.CHANGED);
+                    }
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * The mod's policy snapshots among {@code sent}, in order. Fabric sends the snapshot itself as
+     * the custom payload; NeoForge carries policy in its own config sync and sends none.
+     */
+    private static List<ConfigSyncPkt> configSnapshots(List<Packet<?>> sent) {
+        List<ConfigSyncPkt> snapshots = new ArrayList<>();
+        for (Packet<?> packet : sent) {
+            if (packet instanceof ClientboundCustomPayloadPacket custom
+                    && custom.payload() instanceof ConfigSyncPkt snapshot) {
+                snapshots.add(snapshot);
+            }
+        }
+        return snapshots;
+    }
+
+    /**
+     * The {@code somestacks:ingots} tag alone decides admission between Bar and Singles.
+     *
+     * <p>To reproduce in-game: add an item to somestacks:ingots with a data pack and reload. Bar
      * accepts that item and Singles refuses it; items outside the tag follow the opposite admission
      * rule.
      *
@@ -497,14 +657,14 @@ public final class ConfigurationChecks {
             ServerConfig.apply(ServerConfig.defaults());
             ItemStack ingot = new ItemStack(GameTestScaffold.firstBarItem());
             check(ingot.is(BarStackBE.INGOTS), "Bar item was not in the ingot tag");
-            check(BarStackBE.isValidBarItem(ingot), "Tag item was refused by Bar");
-            check(!SinglesStackBE.isValidSinglesItem(ingot), "Tag item was admitted by Singles");
+            check(BlockType.BAR_STACK.admits(ingot), "Tag item was refused by Bar");
+            check(!BlockType.SINGLES_STACK.admits(ingot), "Tag item was admitted by Singles");
             ItemStack stick = new ItemStack(Items.STICK);
             check(
                     !stick.is(BarStackBE.INGOTS),
                     "Fixture stick unexpectedly belongs to the ingot tag");
-            check(!BarStackBE.isValidBarItem(stick), "Non-tag item was admitted by Bar");
-            check(SinglesStackBE.isValidSinglesItem(stick), "Non-tag item was refused by Singles");
+            check(!BlockType.BAR_STACK.admits(stick), "Non-tag item was admitted by Bar");
+            check(BlockType.SINGLES_STACK.admits(stick), "Non-tag item was refused by Singles");
         } finally {
             ServerConfig.apply(original);
         }
@@ -513,26 +673,17 @@ public final class ConfigurationChecks {
 
     private static ServerConfig.Settings galleryPolicy(
             ServerConfig.Settings policy, boolean enabled, int permission) {
-        return new ServerConfig.Settings(
-                policy.maxPileHeight(),
-                policy.enableStorageStackBlock(),
-                policy.enableSinglesStackBlock(),
-                policy.enableBarStackBlock(),
-                policy.disableMods(),
-                policy.disableItems(),
-                policy.renderGalleryPlacementsPerTick(),
-                enabled,
-                permission,
-                policy.genMods(),
-                policy.genItems());
-    }
-
-    private static BlockHitResult centerHit(BlockPos pos) {
-        return new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        return GameTestScaffold.policy(
+                policy,
+                Map.of(
+                        ServerConfig.Setting.GALLERY_ENABLED,
+                        enabled,
+                        ServerConfig.Setting.REQUIRED_PERMISSION_LEVEL,
+                        permission));
     }
 
     private static int execute(
-            com.mojang.brigadier.CommandDispatcher<CommandSourceStack> dispatcher,
+            CommandDispatcher<CommandSourceStack> dispatcher,
             CommandSourceStack source,
             String command) {
         try {
@@ -540,32 +691,6 @@ public final class ConfigurationChecks {
         } catch (CommandSyntaxException ignored) {
             return 0;
         }
-    }
-
-    /**
-     * Default policy with the given height, enablement, and deny lists; gallery settings stay
-     * default.
-     */
-    private static ServerConfig.Settings policy(
-            int maxHeight,
-            boolean storage,
-            boolean singles,
-            boolean bars,
-            List<String> disabledMods,
-            List<String> disabledItems) {
-        ServerConfig.Settings defaults = ServerConfig.defaults();
-        return new ServerConfig.Settings(
-                maxHeight,
-                storage,
-                singles,
-                bars,
-                disabledMods,
-                disabledItems,
-                defaults.renderGalleryPlacementsPerTick(),
-                defaults.galleryEnabled(),
-                defaults.galleryPermissionLevel(),
-                defaults.genMods(),
-                defaults.genItems());
     }
 
     private static void checkOffsetEquals(
@@ -579,9 +704,5 @@ public final class ConfigurationChecks {
         checkEquals(expected.mode(), present.mode(), message + " mode");
         checkEquals(expected.scale(), present.scale(), message + " scale");
         checkOffsetEquals(expected.offset(), present.offset(), message + " offset");
-    }
-
-    private static StackRunItemAccess serverRun(StackBlockEntity block) {
-        return Objects.requireNonNull(block.itemRun(), "Fixture block has no server-side run");
     }
 }

@@ -115,8 +115,8 @@ runs above and below.</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#comparatorContributionLoadsAndTracksMutations(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">comparatorContributionLoadsAndTracksMutations</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: fill a Storage pile with mixed stack limits, save and reopen the world,
-then extract an item.</div>
+<div class="block">A Storage block's comparator contribution is right straight after loading and follows each
+later change before the deferred settle runs.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#comparatorFollowsAContentChange(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">comparatorFollowsAContentChange</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -177,13 +177,14 @@ own stack, leaving the stacks it read from untouched.</div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storageCapAppliesToPlayersAutomationAndSettlement(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">storageCapAppliesToPlayersAutomationAndSettlement</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: use an item with max_stack_size=99, fill Storage by hand and through
-automation, then let it settle.</div>
+<div class="block">A Storage slot holds at most 64, or the item's own smaller maximum, whether filled by a
+player, by automation, or by settling.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storageDiskMigrationPreservesOverCapContents(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageDiskMigrationPreservesOverCapContents</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: load a preceding-release Storage block containing stacks above 64.</div>
+<div class="block">Loading a Storage block saved with stacks above the slot limit keeps every item: the excess
+moves to free slots, or into SetAside when none is free.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storedLightIsPerOccupiedSlotAndCapped(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storedLightIsPerOccupiedSlotAndCapped</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -213,11 +214,11 @@ and independent of the stack's count, and the total caps at full light.</div>
 <h3>depositFillsCompatiblePartialBeforeEmptySlot</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">depositFillsCompatiblePartialBeforeEmptySlot</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">A deposit fills a compatible partial stack before using an empty slot. Internal: this calls
-the pile's deposit directly to pin which slot fills first, which a click cannot observe slot
-by slot; <a href="#fullPileGrowsByOneBlock(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>fullPileGrowsByOneBlock(GameTestHelper, Function)</code></a> is the nearest real-click check. To reproduce
-in-game: leave a partial stack of one item in Storage, then deposit more of that item. The
-partial reaches its limit before any remainder appears in another cube.</div>
+<div class="block">A deposit fills a compatible partial stack before using an empty slot.
+
+<p>No in-game form: the deposit schedules a settle that consolidates the pile on the next
+tick, after which filling the partial first and filling an empty slot first leave the same
+contents. This calls the pile's deposit directly to pin which slot fills first; <a href="#fullPileGrowsByOneBlock(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>fullPileGrowsByOneBlock(GameTestHelper, Function)</code></a> is the nearest real-click check.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -415,9 +416,12 @@ the comparator rises from 0 to 15.</div>
 <h3>comparatorContributionLoadsAndTracksMutations</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">comparatorContributionLoadsAndTracksMutations</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: fill a Storage pile with mixed stack limits, save and reopen the world,
-then extract an item. Comparators match the contents immediately after loading and again
-after extraction, before the deferred settlement runs.</div>
+<div class="block">A Storage block's comparator contribution is right straight after loading and follows each
+later change before the deferred settle runs.
+
+<p>To reproduce in-game: fill a Storage pile with mixed stack limits, save and reopen the
+world, then extract an item. Comparators match the contents immediately after loading and
+again after extraction, before the deferred settlement runs.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
@@ -431,7 +435,10 @@ after extraction, before the deferred settlement runs.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">storageCapAppliesToPlayersAutomationAndSettlement</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation)</span></div>
-<div class="block">To reproduce in-game: use an item with max_stack_size=99, fill Storage by hand and through
+<div class="block">A Storage slot holds at most 64, or the item's own smaller maximum, whether filled by a
+player, by automation, or by settling.
+
+<p>To reproduce in-game: use an item with max_stack_size=99, fill Storage by hand and through
 automation, then let it settle. Every slot holds at most 64 and a fully filled pile gives
 comparator strength 15. An item with a smaller maximum still uses that smaller capacity.</div>
 <dl class="notes">
@@ -447,7 +454,10 @@ comparator strength 15. An item with a smaller maximum still uses that smaller c
 <h3>storageDiskMigrationPreservesOverCapContents</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">storageDiskMigrationPreservesOverCapContents</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: load a preceding-release Storage block containing stacks above 64.
+<div class="block">Loading a Storage block saved with stacks above the slot limit keeps every item: the excess
+moves to free slots, or into SetAside when none is free.
+
+<p>To reproduce in-game: load a preceding-release Storage block containing stacks above 64.
 Spare cubes take the excess. When every cube is occupied, excess remains saved in SetAside
 and returns after freeing its original cube and loading the block again.</div>
 <dl class="notes">

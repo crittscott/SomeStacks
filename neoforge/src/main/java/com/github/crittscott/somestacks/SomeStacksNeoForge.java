@@ -64,7 +64,6 @@ public class SomeStacksNeoForge {
 
     private void onServerStopped(ServerStoppedEvent event) {
         SomeStacksServer.onServerStopped();
-        NeoForgeServerConfig.INSTANCE.stop();
     }
 
     private void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {

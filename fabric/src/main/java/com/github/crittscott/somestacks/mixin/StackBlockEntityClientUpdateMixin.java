@@ -10,7 +10,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Rejects malformed stack updates before vanilla changes inherited component state. */
+/**
+ * Rejects malformed stack updates before vanilla changes inherited component state.
+ *
+ * <p>Fabric has no update-tag or data-packet hook like the {@code handleUpdateTag}/{@code
+ * onDataPacket} overrides in {@code NeoForgeStackBlockEntities}; both call {@link
+ * StackBlockEntity#isValidClientUpdate}. An override of {@code loadAdditional} cannot refuse the
+ * whole update, because {@code loadWithComponents}, which is final, also replaces the inherited
+ * component map outside it.
+ */
 @Mixin(BlockEntity.class)
 abstract class StackBlockEntityClientUpdateMixin {
     // Mixin invokes this injector from loadWithComponents.

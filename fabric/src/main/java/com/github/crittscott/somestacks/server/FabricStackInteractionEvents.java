@@ -20,7 +20,7 @@ public final class FabricStackInteractionEvents {
     private FabricStackInteractionEvents() {}
 
     /**
-     * Registers the server gesture listener for sneaking rotation and adjacent clicks in {@link
+     * Registers the server gesture listener for sneaking gestures and adjacent clicks in {@link
      * #STACK_GESTURES_PHASE}, so default-phase listeners, such as protection mods, decide first and
      * a click one of them handles never reaches it.
      */

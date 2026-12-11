@@ -109,17 +109,7 @@ public final class ItemCapture {
         return capture;
     }
 
-    /**
-     * Whether the resolved render state has no layers to draw; layers that declare no extents show
-     * as null bounds instead.
-     *
-     * @return true if the resolved render state has no layers
-     */
-    public boolean isEmpty() {
-        return renderState.isEmpty();
-    }
-
-    /** {@return the captured quads with their tints in submission order, unmodifiable} */
+    /** /** {@return the captured quads with their tints in submission order, unmodifiable} */
     public List<TintedQuad> quads() {
         return List.copyOf(quads);
     }

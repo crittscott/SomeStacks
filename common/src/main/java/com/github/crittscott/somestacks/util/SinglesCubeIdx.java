@@ -14,9 +14,9 @@ import javax.annotation.Nullable;
  *
  * <p>A block contains a 4 x 4 x 4 grid indexed from the bottom layer upward and row by row within
  * each layer. Each cell is supported by the cell directly below it. At a block boundary, callers
- * supply the lower block's top-layer occupancy as the supporting seam. Support follows visual
- * columns rather than storage indexes, so adjacent blocks remain aligned even when rotated
- * differently.
+ * supply the lower block's top-layer occupancy ({@link #seamOf}) as the supporting seam. Support
+ * follows visual columns rather than storage indexes, so adjacent blocks remain aligned even when
+ * rotated differently.
  */
 public final class SinglesCubeIdx {
     private SinglesCubeIdx() {}
@@ -46,56 +46,18 @@ public final class SinglesCubeIdx {
     public static final int TOP_LAYER_Y = LAYERS - 1;
 
     /**
-     * Whether a prospective Singles Stack could support an item at {@code index}. Since all of its
-     * slots are still empty, only the bottom layer can be supported. It is grounded when there is
-     * no Singles Stack below; otherwise its visual column must be occupied in {@code seamBelow}.
-     * New blocks are unrotated, so {@code index} is already in the visual frame.
+     * The seam a Singles Stack offers the one above it: whether each visual column of its top layer
+     * is occupied. Live blocks and a run's staged contents both read the seam through this.
      *
-     * @param index the slot index in the prospective block
-     * @param seamBelow the lower Singles Stack's top-layer occupancy indexed by visual column, or
-     *     null when no Singles Stack is below
-     * @return true when an item at {@code index} would be supported
+     * @param lowerOccupied tests whether a local slot index of the lower block holds an item
+     * @param lowerRotation the lower block's layout rotation in counterclockwise quarter turns
+     * @return a test of whether a visual column of the lower block's top layer is occupied
      */
-    public static boolean freshBlockSupports(int index, @Nullable boolean[] seamBelow) {
-        return isGrounded(index, slot -> false, 0, seamBelow);
-    }
-
-    /**
-     * Whether a cell has support. Cells above the bottom consult the cell beneath them in the same
-     * storage column. The bottom layer consults {@code seamBelow}, the top-layer occupancy of the
-     * Singles Stack underneath. A null seam means there is no Singles Stack below, so the bottom
-     * layer is grounded.
-     *
-     * @param index the slot index of the cell
-     * @param handler the block's live slots, read for occupancy
-     * @param blockRotation the block's rotation in quarter turns
-     * @param seamBelow the lower Singles Stack's top-layer occupancy indexed by visual column, or
-     *     null when no Singles Stack is below
-     * @return true when the cell has support
-     */
-    public static boolean isGrounded(
-            int index, SlotAccess handler, int blockRotation, @Nullable boolean[] seamBelow) {
-        return isGrounded(
-                index, slot -> !handler.getStackInSlot(slot).isEmpty(), blockRotation, seamBelow);
-    }
-
-    /**
-     * Evaluates live or proposed local occupancy using the same visual seam rule.
-     *
-     * @param index the slot index of the cell
-     * @param occupied tests whether a local slot index is occupied
-     * @param blockRotation the block's rotation in quarter turns
-     * @param seamBelow the lower Singles Stack's top-layer occupancy indexed by visual column, or
-     *     null when no Singles Stack is below
-     * @return true when the cell has support
-     */
-    public static boolean isGrounded(
-            int index, IntPredicate occupied, int blockRotation, @Nullable boolean[] seamBelow) {
-        return isSupported(
-                index,
-                occupied,
-                blockRotation,
-                seamBelow == null ? null : column -> seamBelow[column]);
+    public static IntPredicate seamOf(IntPredicate lowerOccupied, int lowerRotation) {
+        return visualColumn ->
+                lowerOccupied.test(
+                        indexFromColumn(
+                                storageColumnFromVisual(visualColumn, lowerRotation), TOP_LAYER_Y));
     }
 
     /**
@@ -146,25 +108,6 @@ public final class SinglesCubeIdx {
                         visualColumn / GRID_EDGE,
                         QuarterTurns.inverse(blockRotation));
         return storage[2] * GRID_EDGE + storage[0];
-    }
-
-    /**
-     * Returns top-layer occupancy in visual columns, the coordinate system shared across a block
-     * boundary even when adjacent blocks have different rotations.
-     *
-     * @param handler the block's live slots
-     * @param blockRotation the block's rotation in quarter turns
-     * @return a new array of {@link #LAYER_SIZE} flags, true where the visual column's top cell is
-     *     occupied
-     */
-    public static boolean[] topLayerOccupancy(SlotAccess handler, int blockRotation) {
-        boolean[] occupancy = new boolean[LAYER_SIZE];
-        for (int column = 0; column < LAYER_SIZE; column++) {
-            if (!handler.getStackInSlot(indexFromColumn(column, TOP_LAYER_Y)).isEmpty()) {
-                occupancy[visualColumnFromStorage(column, blockRotation)] = true;
-            }
-        }
-        return occupancy;
     }
 
     /**

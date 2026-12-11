@@ -5,6 +5,7 @@ import com.github.crittscott.somestacks.client.NeoForgeClientEvents;
 import com.github.crittscott.somestacks.client.NeoForgeClientSetup;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.ProblemReporter;
@@ -44,7 +45,7 @@ public final class ClientCallbackGameTests {
         event.getDispatcher().register(Commands.literal("ssclienttest").executes(ctx ->
                 ClientCallbackChecks.run(NeoForgeClientSetup.STACK_MODE_KEY.isDown(), (hand, hit) -> {
                     var click = new PlayerInteractEvent.RightClickBlock(
-                            Objects.requireNonNull(Minecraft.getInstance().player, "Client command ran without a player"),
+                            clientPlayer(),
                             hand, hit.getBlockPos(), hit);
                     NeoForgeClientEvents.onRightClick(click);
                     // The gesture listener sets the InteractionResult.SUCCESS constant itself when it consumes the click.
@@ -58,7 +59,15 @@ public final class ClientCallbackGameTests {
                     IBlockEntityExtension nativeEntity = (IBlockEntityExtension) be;
                     if (initial) nativeEntity.handleUpdateTag(input);
                     else receiveDataPacket(nativeEntity, input);
-                }, ClientCallbackGameTests::earlierCancellationSurvives)));
+                }, ClientCallbackGameTests::earlierCancellationSurvives,
+                        new ClientCallbackChecks.AirClicks(NeoForgeClientSetup.STACK_MODE_KEY,
+                                hand -> NeoForgeClientEvents.onRightClickEmpty(
+                                        new PlayerInteractEvent.RightClickEmpty(clientPlayer(), hand)),
+                                hand -> {
+                                    var use = new PlayerInteractEvent.RightClickItem(clientPlayer(), hand);
+                                    NeoForgeClientEvents.onRightClickItem(use);
+                                    return use.isCanceled();
+                                }))));
     }
     // spotless:on
 
@@ -88,12 +97,7 @@ public final class ClientCallbackGameTests {
         try {
             var click =
                     new PlayerInteractEvent.RightClickBlock(
-                            Objects.requireNonNull(
-                                    Minecraft.getInstance().player,
-                                    "Client check ran without a player"),
-                            InteractionHand.MAIN_HAND,
-                            hit.getBlockPos(),
-                            hit);
+                            clientPlayer(), InteractionHand.MAIN_HAND, hit.getBlockPos(), hit);
             NeoForge.EVENT_BUS.post(click);
             // The earlier listener set the InteractionResult.FAIL constant itself, so it must
             // survive as that object.
@@ -111,5 +115,11 @@ public final class ClientCallbackGameTests {
             ClientGestures.setSender(previousSender);
             ClientGestures.resetSync();
         }
+    }
+
+    /** The local player running /ssclienttest, which exists while a client command runs. */
+    private static LocalPlayer clientPlayer() {
+        return Objects.requireNonNull(
+                Minecraft.getInstance().player, "client player running /ssclienttest");
     }
 }

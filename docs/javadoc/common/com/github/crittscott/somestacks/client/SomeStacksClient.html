@@ -58,6 +58,7 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#onJoin()" tabindex="0">onJoin()</a></li>
 <li><a href="#onDisconnect()" tabindex="0">onDisconnect()</a></li>
+<li><a href="#onResourceReload()" tabindex="0">onResourceReload()</a></li>
 <li><a href="#onStopping()" tabindex="0">onStopping()</a></li>
 </ol>
 </li>
@@ -104,8 +105,15 @@ measured render-profile cache.</div>
 <div class="block">On joining a server, forces the next interaction to send gesture state to the new server.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onStopping()" class="member-name-link">onStopping</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onResourceReload()" class="member-name-link">onResourceReload</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Drops every render cache built from baked models after a client resource reload: resource
+pack profiles first, then the resolved profiles and prepared stack models that read them,
+then Bar sprite UV regions.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onStopping()" class="member-name-link">onStopping</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">On client shutdown, saves the measured render-profile cache.</div>
 </div>
 </div>
@@ -141,6 +149,17 @@ measured render-profile cache.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onDisconnect</span>()</div>
 <div class="block">On leaving a server, resets gesture sync, restores the default server policy, and saves the
 measured render-profile cache.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="onResourceReload()">
+<h3>onResourceReload</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onResourceReload</span>()</div>
+<div class="block">Drops every render cache built from baked models after a client resource reload: resource
+pack profiles first, then the resolved profiles and prepared stack models that read them,
+then Bar sprite UV regions.</div>
 </div>
 </section>
 </li>

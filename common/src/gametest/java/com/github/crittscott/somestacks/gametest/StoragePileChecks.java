@@ -4,6 +4,7 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.ORIGIN;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.check;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEquals;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeStorage;
+import static com.github.crittscott.somestacks.gametest.GameTestScaffold.setLayoutRotation;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.signalAt;
 
 import com.github.crittscott.somestacks.CommonRegistry;
@@ -50,11 +51,12 @@ public final class StoragePileChecks {
     private StoragePileChecks() {}
 
     /**
-     * A deposit fills a compatible partial stack before using an empty slot. Internal: this calls
-     * the pile's deposit directly to pin which slot fills first, which a click cannot observe slot
-     * by slot; {@link #fullPileGrowsByOneBlock} is the nearest real-click check. To reproduce
-     * in-game: leave a partial stack of one item in Storage, then deposit more of that item. The
-     * partial reaches its limit before any remainder appears in another cube.
+     * A deposit fills a compatible partial stack before using an empty slot.
+     *
+     * <p>No in-game form: the deposit schedules a settle that consolidates the pile on the next
+     * tick, after which filling the partial first and filling an empty slot first leave the same
+     * contents. This calls the pile's deposit directly to pin which slot fills first; {@link
+     * #fullPileGrowsByOneBlock} is the nearest real-click check.
      *
      * @param helper the GameTest helper running this check
      */
@@ -88,7 +90,7 @@ public final class StoragePileChecks {
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
             storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
         }
-        storage.setRotation(2);
+        setLayoutRotation(storage, 2);
         ServerPlayer player = playerFactory.apply(new ItemStack(Items.STONE, 1));
         ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
         try {
@@ -589,9 +591,12 @@ public final class StoragePileChecks {
     }
 
     /**
-     * To reproduce in-game: fill a Storage pile with mixed stack limits, save and reopen the world,
-     * then extract an item. Comparators match the contents immediately after loading and again
-     * after extraction, before the deferred settlement runs.
+     * A Storage block's comparator contribution is right straight after loading and follows each
+     * later change before the deferred settle runs.
+     *
+     * <p>To reproduce in-game: fill a Storage pile with mixed stack limits, save and reopen the
+     * world, then extract an item. Comparators match the contents immediately after loading and
+     * again after extraction, before the deferred settlement runs.
      *
      * @param helper the GameTest helper running this check
      */
@@ -623,7 +628,10 @@ public final class StoragePileChecks {
     }
 
     /**
-     * To reproduce in-game: use an item with max_stack_size=99, fill Storage by hand and through
+     * A Storage slot holds at most 64, or the item's own smaller maximum, whether filled by a
+     * player, by automation, or by settling.
+     *
+     * <p>To reproduce in-game: use an item with max_stack_size=99, fill Storage by hand and through
      * automation, then let it settle. Every slot holds at most 64 and a fully filled pile gives
      * comparator strength 15. An item with a smaller maximum still uses that smaller capacity.
      *
@@ -669,7 +677,10 @@ public final class StoragePileChecks {
     }
 
     /**
-     * To reproduce in-game: load a preceding-release Storage block containing stacks above 64.
+     * Loading a Storage block saved with stacks above the slot limit keeps every item: the excess
+     * moves to free slots, or into SetAside when none is free.
+     *
+     * <p>To reproduce in-game: load a preceding-release Storage block containing stacks above 64.
      * Spare cubes take the excess. When every cube is occupied, excess remains saved in SetAside
      * and returns after freeing its original cube and loading the block again.
      *

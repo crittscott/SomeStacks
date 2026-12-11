@@ -38,9 +38,7 @@ public final class NeoForgeRunResourceHandler
 
     @Nullable
     private StackRun<?> run() {
-        return !blockEntity.isRemoved() && blockEntity.itemRun() instanceof StackRun<?> run
-                ? run
-                : null;
+        return blockEntity.isRemoved() ? null : blockEntity.itemRun();
     }
 
     /** Sided lookups and different blocks in a run all address one native journal. */
@@ -155,28 +153,22 @@ public final class NeoForgeRunResourceHandler
     }
 
     /** Compatible partial slots precede empty slots, including the advertised headroom. */
-    // The growth query is held only to share one permission answer across both passes; closing it
-    // clears that answer.
-    @SuppressWarnings("try")
     @Override
     public int insert(ItemResource resource, int amount, TransactionContext transaction) {
         TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
         NeoForgeRunResourceHandler ledger = ledger();
         if (ledger != this) return ledger.insert(resource, amount, transaction);
-        StackRun<?> run = run();
-        if (run == null) return 0;
-        try (var query = run.growthQuery()) {
-            int inserted = 0;
-            int size = size();
-            for (int pass = 0; pass < 2 && inserted < amount; pass++) {
-                for (int slot = 0; slot < size && inserted < amount; slot++) {
-                    if (current(slot).isEmpty() == (pass == 1)) {
-                        inserted += insert(slot, resource, amount - inserted, transaction);
-                    }
+        if (run() == null) return 0;
+        int inserted = 0;
+        int size = size();
+        for (int pass = 0; pass < 2 && inserted < amount; pass++) {
+            for (int slot = 0; slot < size && inserted < amount; slot++) {
+                if (current(slot).isEmpty() == (pass == 1)) {
+                    inserted += insert(slot, resource, amount - inserted, transaction);
                 }
             }
-            return inserted;
         }
+        return inserted;
     }
 
     @Override

@@ -38,7 +38,13 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nullable;
 
-/** Block-state and interaction plumbing shared by all three stack blocks. */
+/**
+ * Block-state and interaction plumbing shared by all three stack blocks.
+ *
+ * <p>There are deliberately no block items, recipes, or menus: stacks reach the world only through
+ * a player gesture or automation-driven growth, and their contents are reached by clicking the
+ * rendered cells rather than by opening a screen.
+ */
 public abstract class StackBlock extends Block implements EntityBlock, SimpleWaterloggedBlock {
     /** Mining time, shared by every stack type. */
     private static final float DESTROY_TIME = 0.5F;
@@ -54,8 +60,8 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     /**
-     * The horizontal facing of Singles and Storage Stacks, north by default; Bar Stacks do not have
-     * this property.
+     * The layout facing of stacks whose type {@linkplain BlockType#rotates() rotates}; other stack
+     * states do not have this property.
      */
     public static final EnumProperty<Direction> HORIZONTAL_FACING =
             BlockStateProperties.HORIZONTAL_FACING;
@@ -74,7 +80,7 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
         super(properties);
         registerDefaultState(
                 defaultBlockState().setValue(LIGHT_LEVEL, 0).setValue(WATERLOGGED, false));
-        if (type() != BlockType.BAR_STACK) {
+        if (type().rotates()) {
             registerDefaultState(defaultBlockState().setValue(HORIZONTAL_FACING, Direction.NORTH));
         }
     }
@@ -94,12 +100,7 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
         boolean water = level.getFluidState(pos).getType() == Fluids.WATER;
         BlockState state = block.defaultBlockState().setValue(WATERLOGGED, water);
         if (block instanceof StackBlock stack && stack.type() == BlockType.STORAGE_STACK) {
-            StorageStackBE neighbour =
-                    level.getBlockEntity(pos.below()) instanceof StorageStackBE below
-                            ? below
-                            : level.getBlockEntity(pos.above()) instanceof StorageStackBE above
-                                    ? above
-                                    : null;
+            StorageStackBE neighbour = StoragePile.joinedNeighbour(level, pos);
             if (neighbour != null) {
                 state =
                         state.setValue(
@@ -151,7 +152,8 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
 
     /**
      * Properties every stack shares. A stack drops its contents, never itself, so it has no loot
-     * table.
+     * table. Every stack blocks piston movement, since a moved stack would leave its block entity
+     * behind; Singles and Bar add a dynamic shape, because theirs follows their contents.
      */
     private static BlockBehaviour.Properties commonProperties(MapColor mapColor) {
         return BlockBehaviour.Properties.of()
@@ -166,7 +168,7 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LIGHT_LEVEL, WATERLOGGED);
-        if (type() != BlockType.BAR_STACK) builder.add(HORIZONTAL_FACING);
+        if (type().rotates()) builder.add(HORIZONTAL_FACING);
     }
 
     @Override
@@ -188,8 +190,7 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
     private StackRun<?> runAt(Level level, BlockPos pos) {
         return level.getBlockState(pos).is(this)
                         && level.getBlockEntity(pos) instanceof StackBlockEntity member
-                        && member.itemRun() instanceof StackRun<?> run
-                ? run
+                ? member.itemRun()
                 : null;
     }
 

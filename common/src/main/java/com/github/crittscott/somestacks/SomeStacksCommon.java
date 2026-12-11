@@ -17,7 +17,7 @@ public final class SomeStacksCommon {
      * The network protocol version each loader's networking requires a connected peer to match.
      * Raise it whenever a payload's wire format or meaning changes.
      */
-    public static final int PROTOCOL_VERSION = 7;
+    public static final int PROTOCOL_VERSION = 8;
 
     /** The mod's shared logger. */
     public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
