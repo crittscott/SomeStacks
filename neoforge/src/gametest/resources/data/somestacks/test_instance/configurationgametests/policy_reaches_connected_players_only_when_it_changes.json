@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "somestacks:configurationgametests/policy_reaches_connected_players_only_when_it_changes",
+  "environment": "somestacks_gametest:config_policy_sync",
+  "structure": "somestacks:somestacks_empty",
+  "max_ticks": 100
+}

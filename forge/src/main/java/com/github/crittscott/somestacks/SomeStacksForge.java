@@ -81,7 +81,6 @@ public class SomeStacksForge {
 
     private void onServerStopped(ServerStoppedEvent event) {
         SomeStacksServer.onServerStopped();
-        ForgeServerConfig.INSTANCE.stop();
         platform.editAuthority().clear();
     }
 

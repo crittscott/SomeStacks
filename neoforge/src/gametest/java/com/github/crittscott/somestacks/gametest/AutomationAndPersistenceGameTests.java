@@ -22,7 +22,9 @@ public final class AutomationAndPersistenceGameTests {
     private AutomationAndPersistenceGameTests() {}
 
     /**
-     * To reproduce in-game: connect sided item automation to each face of every stack type and
+     * Every face of every stack type exposes the same whole-run item handler capability.
+     *
+     * <p>To reproduce in-game: connect sided item automation to each face of every stack type and
      * verify every face exposes the same inventory.
      *
      * @param helper the GameTest helper running this test
@@ -34,22 +36,24 @@ public final class AutomationAndPersistenceGameTests {
 
         for (Direction side : Direction.values()) {
             check(
-                    GameTestSupport.capabilityPresent(storage, side),
+                    NeoForgeGameTestSupport.capabilityPresent(storage, side),
                     "Storage capability missing on " + side);
             check(
-                    GameTestSupport.capabilityPresent(singles, side),
+                    NeoForgeGameTestSupport.capabilityPresent(singles, side),
                     "Singles capability missing on " + side);
             check(
-                    GameTestSupport.capabilityPresent(bar, side),
+                    NeoForgeGameTestSupport.capabilityPresent(bar, side),
                     "Bar capability missing on " + side);
         }
         check(
-                GameTestSupport.capabilityPresent(storage, null),
+                NeoForgeGameTestSupport.capabilityPresent(storage, null),
                 "Storage capability missing on null side");
         check(
-                GameTestSupport.capabilityPresent(singles, null),
+                NeoForgeGameTestSupport.capabilityPresent(singles, null),
                 "Singles capability missing on null side");
-        check(GameTestSupport.capabilityPresent(bar, null), "Bar capability missing on null side");
+        check(
+                NeoForgeGameTestSupport.capabilityPresent(bar, null),
+                "Bar capability missing on null side");
         helper.succeed();
     }
 
@@ -160,7 +164,7 @@ public final class AutomationAndPersistenceGameTests {
      */
     public static void cachedShapesInvalidateWhenContentsChange(GameTestHelper helper) {
         AutomationAndPersistenceChecks.cachedShapesInvalidateWhenContentsChange(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -169,7 +173,8 @@ public final class AutomationAndPersistenceGameTests {
      * @param helper the GameTest helper running this test
      */
     public static void reentrantStructuralEditIsRefused(GameTestHelper helper) {
-        AutomationChecks.reentrantStructuralEditIsRefused(helper, GameTestSupport::automation);
+        AutomationChecks.reentrantStructuralEditIsRefused(
+                helper, NeoForgeGameTestSupport::automation);
     }
 
     /**

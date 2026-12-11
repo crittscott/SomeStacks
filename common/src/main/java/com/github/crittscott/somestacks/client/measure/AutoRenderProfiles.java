@@ -10,8 +10,9 @@ import com.github.crittscott.somestacks.renderconfig.RenderMode;
 import com.github.crittscott.somestacks.renderconfig.RenderOffset;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonPrimitive;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -170,8 +171,10 @@ public final class AutoRenderProfiles {
             return;
         }
         try {
+            // Null for an empty file, which isCurrentCacheFormat rejects.
             JsonObject root = GSON.fromJson(Files.readString(cacheFile), JsonObject.class);
-            if (!isCurrentCacheFormat(root) || !root.has(FIELD_ENTRIES)) {
+            if (!isCurrentCacheFormat(root)
+                    || !(root.get(FIELD_ENTRIES) instanceof JsonObject encodedEntries)) {
                 dirty = true;
                 SomeStacksCommon.LOGGER.info(
                         "Discarded measured render cache {} because its format is obsolete or invalid",
@@ -182,8 +185,8 @@ public final class AutoRenderProfiles {
             // Measurements read baked models, which a resource pack rewrites as surely as a mod
             // update does. A cache written under a different set of packs describes models that are
             // no longer loaded, so none of it is kept.
-            String packs = root.has(FIELD_PACKS) ? root.get(FIELD_PACKS).getAsString() : null;
-            if (packs == null || !packs.equals(selectedPackIds())) {
+            if (!(root.get(FIELD_PACKS) instanceof JsonPrimitive packs)
+                    || !packs.getAsString().equals(selectedPackIds())) {
                 dirty = true;
                 SomeStacksCommon.LOGGER.info(
                         "Discarded measured render cache {} because the selected resource packs changed",
@@ -191,12 +194,12 @@ public final class AutoRenderProfiles {
                 return;
             }
 
+            // Without a versions table no entry's owning mod version can match, so all are stale.
             JsonObject versions =
-                    root.has(FIELD_VERSIONS)
-                            ? root.getAsJsonObject(FIELD_VERSIONS)
+                    root.get(FIELD_VERSIONS) instanceof JsonObject recordedVersions
+                            ? recordedVersions
                             : new JsonObject();
 
-            JsonObject encodedEntries = root.getAsJsonObject(FIELD_ENTRIES);
             Map<ResourceLocation, ItemRenderConfig> entries =
                     OverrideJsonCodec.parse(encodedEntries, cacheFile.toString()).entries();
             int skipped = encodedEntries.size() - entries.size();
@@ -208,8 +211,7 @@ public final class AutoRenderProfiles {
                     skipped++;
                     continue;
                 }
-                JsonElement recorded = versions.get(id.getNamespace());
-                if (recorded == null
+                if (!(versions.get(id.getNamespace()) instanceof JsonPrimitive recorded)
                         || !recorded.getAsString()
                                 .equals(PlatformServices.modVersion(id.getNamespace()))) {
                     dirty = true;
@@ -229,7 +231,8 @@ public final class AutoRenderProfiles {
                     CACHE.size(),
                     cacheFile,
                     skipped);
-        } catch (Exception e) {
+        } catch (IOException | JsonParseException e) {
+            // An unreadable file, malformed JSON, or a root that is not a JSON object.
             SomeStacksCommon.LOGGER.warn("Failed to read {}", cacheFile, e);
         }
     }
@@ -239,14 +242,10 @@ public final class AutoRenderProfiles {
     }
 
     static boolean isCurrentCacheFormat(@Nullable JsonObject root) {
-        if (root == null || !root.has(FIELD_FORMAT)) {
-            return false;
-        }
-        try {
-            return root.get(FIELD_FORMAT).getAsInt() == CACHE_FORMAT_VERSION;
-        } catch (RuntimeException e) {
-            return false;
-        }
+        return root != null
+                && root.get(FIELD_FORMAT) instanceof JsonPrimitive format
+                && format.isNumber()
+                && format.getAsInt() == CACHE_FORMAT_VERSION;
     }
 
     /** The enabled resource packs in application order, which determines the baked models. */
@@ -271,12 +270,14 @@ public final class AutoRenderProfiles {
         ModelMeasurement.Result result = ModelMeasurement.measure(stack);
         RenderMode mode = selectMode(result);
         if (mode == RenderMode.TWO_D) {
-            return new RenderProfile(RenderMode.TWO_D, 1.0f, RenderOffset.ZERO);
+            return new RenderProfile(
+                    RenderMode.TWO_D, OverrideJsonCodec.DEFAULT_SCALE, RenderOffset.ZERO);
         }
 
         RenderProfile fitted = fit(result, RenderMode.THREE_D, scaleFactor);
         if (fitted == null) {
-            return new RenderProfile(RenderMode.THREE_D, 1.0f, RenderOffset.ZERO);
+            return new RenderProfile(
+                    RenderMode.THREE_D, OverrideJsonCodec.DEFAULT_SCALE, RenderOffset.ZERO);
         }
         return fitted;
     }

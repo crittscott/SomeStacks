@@ -109,20 +109,6 @@ public final class BarCubeIdx {
     }
 
     /**
-     * Whether a prospective Bar Stack could support a bar at {@code index}. Since all of its slots
-     * are still empty, only the bottom layer can be supported. It is grounded when there is no Bar
-     * Stack below; otherwise its footprint must overlap {@code seamBelow}.
-     *
-     * @param index the local slot index, from 0 to {@link #CELLS} - 1
-     * @param seamBelow the top-layer occupancy of the Bar Stack below, indexed from 0 to {@link
-     *     #LAYER_SIZE} - 1, or null when there is no Bar Stack below
-     * @return true when a bar at {@code index} would be supported in an otherwise empty block
-     */
-    public static boolean freshBlockSupports(int index, @Nullable boolean[] seamBelow) {
-        return isGrounded(index, slot -> false, seamBelow);
-    }
-
-    /**
      * A bar's horizontal footprint in model pixels. Every footprint spans the same Y range, so
      * intersecting two compares X and Z only.
      */
@@ -135,30 +121,15 @@ public final class BarCubeIdx {
     }
 
     /**
-     * Whether a bar has support. Layers above the bottom consult the layer beneath them in the same
-     * block. The bottom layer consults {@code seamBelow}, the top-layer occupancy of the Bar Stack
-     * underneath. A null seam means there is no Bar Stack below, so the bottom layer is grounded.
+     * The seam a Bar Stack offers the one above it: whether each top-layer position is occupied.
+     * Live blocks and a run's staged contents both read the seam through this.
      *
-     * @param index the local slot index of the bar
-     * @param handler the block's slots, read for occupancy of the layer beneath {@code index}
-     * @param seamBelow the top-layer occupancy of the Bar Stack below, or null when there is none
-     * @return true when the bar at {@code index} is supported
+     * @param lowerOccupied tests whether a local slot index of the lower block holds a bar
+     * @return a test of whether a top-layer position (0 to {@link #LAYER_SIZE} - 1) of the lower
+     *     block holds a bar
      */
-    public static boolean isGrounded(int index, SlotAccess handler, @Nullable boolean[] seamBelow) {
-        return isGrounded(index, slot -> !handler.getStackInSlot(slot).isEmpty(), seamBelow);
-    }
-
-    /**
-     * Evaluates live or proposed local occupancy using the same seam rule.
-     *
-     * @param index the local slot index of the bar
-     * @param occupied tests whether a local slot index holds a bar
-     * @param seamBelow the top-layer occupancy of the Bar Stack below, or null when there is none
-     * @return true when the bar at {@code index} is supported
-     */
-    public static boolean isGrounded(
-            int index, IntPredicate occupied, @Nullable boolean[] seamBelow) {
-        return isSupported(index, occupied, seamBelow == null ? null : slot -> seamBelow[slot]);
+    public static IntPredicate seamOf(IntPredicate lowerOccupied) {
+        return position -> lowerOccupied.test(TOP_LAYER_START + position);
     }
 
     /**
@@ -183,19 +154,6 @@ public final class BarCubeIdx {
                 return true;
         }
         return false;
-    }
-
-    /**
-     * The positions in the layer beneath {@code index} whose footprints overlap it; for the bottom
-     * layer, top-layer positions of the Bar Stack below. The returned array is shared and must not
-     * be modified.
-     *
-     * @param index the local slot index
-     * @return the supporting slot indexes; bottom-layer entries are local slot indexes in the Bar
-     *     Stack below, from {@link #TOP_LAYER_START}
-     */
-    public static int[] supportersOf(int index) {
-        return SUPPORTERS[index];
     }
 
     /**
@@ -264,15 +222,6 @@ public final class BarCubeIdx {
      */
     public static double barWidth(int y) {
         return isEWLayer(y) ? EW_WIDTH : NS_WIDTH;
-    }
-
-    /**
-     * Returns an empty seam used to continue a support cascade after a Bar Stack is removed.
-     *
-     * @return a new all-false top-layer occupancy of {@link #LAYER_SIZE} entries
-     */
-    public static boolean[] emptySeam() {
-        return new boolean[LAYER_SIZE];
     }
 
     /**

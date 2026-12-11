@@ -45,7 +45,7 @@ public final class BarColumnGameTests {
      */
     public static void playerExtractionDropsUnsupportedBars(GameTestHelper helper) {
         BarColumnChecks.playerExtractionDropsUnsupportedBars(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -55,7 +55,7 @@ public final class BarColumnGameTests {
      */
     public static void supportedNeighborSurvivesPlayerExtraction(GameTestHelper helper) {
         BarColumnChecks.supportedNeighborSurvivesPlayerExtraction(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -82,7 +82,8 @@ public final class BarColumnGameTests {
      * @param helper the GameTest helper running this test
      */
     public static void automationBackfillsWithoutDropping(GameTestHelper helper) {
-        AutomationChecks.barAutomationBackfillsWithoutDropping(helper, GameTestSupport::automation);
+        AutomationChecks.barAutomationBackfillsWithoutDropping(
+                helper, NeoForgeGameTestSupport::automation);
     }
 
     /**
@@ -92,7 +93,7 @@ public final class BarColumnGameTests {
      */
     public static void capabilityInsertionAnswersForThePositionItIsGiven(GameTestHelper helper) {
         AutomationChecks.barInsertionAnswersForThePositionItIsGiven(
-                helper, GameTestSupport::automation);
+                helper, NeoForgeGameTestSupport::automation);
     }
 
     /**
@@ -102,7 +103,7 @@ public final class BarColumnGameTests {
      */
     public static void backfillKeepsABarItWouldNoLongerAccept(GameTestHelper helper) {
         AutomationChecks.barBackfillKeepsAStoredItemNoLongerAccepted(
-                helper, GameTestSupport::automation);
+                helper, NeoForgeGameTestSupport::automation);
     }
 
     /**
@@ -111,7 +112,8 @@ public final class BarColumnGameTests {
      * @param helper the GameTest helper running this test
      */
     public static void capabilitySimulationDoesNotMutateExtraction(GameTestHelper helper) {
-        AutomationChecks.barSimulationDoesNotMutateExtraction(helper, GameTestSupport::automation);
+        AutomationChecks.barSimulationDoesNotMutateExtraction(
+                helper, NeoForgeGameTestSupport::automation);
     }
 
     /**
@@ -139,7 +141,7 @@ public final class BarColumnGameTests {
      */
     public static void playerCascadeConsolidatesAcrossBlocks(GameTestHelper helper) {
         BarColumnChecks.playerCascadeConsolidatesAcrossBlocks(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -149,34 +151,7 @@ public final class BarColumnGameTests {
      */
     public static void collapseDoesNotMergeDifferentComponents(GameTestHelper helper) {
         BarColumnChecks.collapseDoesNotMergeDifferentComponents(
-                helper, GameTestSupport.playerFactory(helper));
-    }
-
-    /**
-     * See {@link BarColumnChecks#comparatorReservesZeroForAnEmptyColumn}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void comparatorReservesZeroForAnEmptyColumn(GameTestHelper helper) {
-        BarColumnChecks.comparatorReservesZeroForAnEmptyColumn(helper);
-    }
-
-    /**
-     * See {@link BarColumnChecks#comparatorReadsTheWholeColumnFromEveryBlock}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
-        BarColumnChecks.comparatorReadsTheWholeColumnFromEveryBlock(helper);
-    }
-
-    /**
-     * See {@link BarColumnChecks#comparatorFollowsAColumnLosingABlock}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
-        BarColumnChecks.comparatorFollowsAColumnLosingABlock(helper);
+                helper, NeoForgeGameTestSupport.playerFactory(helper));
     }
 
     /**

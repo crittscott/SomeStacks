@@ -47,7 +47,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
     /**
      * Creates the view for one block entity's run, with nothing staged.
      *
-     * @param blockEntity the block entity this adapter is attached to; any block of the run
+     * @param blockEntity the block entity that owns this adapter; any block of the run
      */
     public FabricRunItemStorage(StackBlockEntity blockEntity) {
         this.blockEntity = blockEntity;
@@ -94,9 +94,6 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
         };
     }
 
-    // The growth query only shares automation's growth permission across the sweep and ends it on
-    // close; the body never reads it.
-    @SuppressWarnings("try")
     @Override
     public long insert(ItemVariant resource, long maxAmount, TransactionContext transaction) {
         StoragePreconditions.notBlankNotNegative(resource, maxAmount);
@@ -105,10 +102,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
         // Admission does not depend on the position, so a refused resource is turned away once
         // here instead of at every position of the sweep, which a stuck hopper repeats each tick.
         if (!blockEntity.admits(resource.toStack())) return 0;
-        if (!(blockEntity.itemRun() instanceof StackRun<?> run)) return 0;
-        try (var query = run.growthQuery()) {
-            return StorageUtil.insertStacking(getSlots(), resource, maxAmount, transaction);
-        }
+        return StorageUtil.insertStacking(getSlots(), resource, maxAmount, transaction);
     }
 
     @Override
@@ -127,8 +121,8 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
     /** All adapters addressing one run share its bottom block's transaction ledger. */
     private FabricRunItemStorage ledger() {
         if (blockEntity.isRemoved()) return this;
-        StackRunItemAccess access = blockEntity.itemRun();
-        if (access instanceof StackRun<?> run) {
+        StackRun<?> run = blockEntity.itemRun();
+        if (run != null) {
             StackBlockEntity base = run.baseBlockEntity();
             // The run's base is the very live block entity this adapter serves, or another one.
             @SuppressWarnings("ReferenceEquality")
@@ -164,7 +158,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
      */
     private int acceptedAt(int slot, ItemStack stack) {
         if (blockEntity.isRemoved()) return 0;
-        StackRunItemAccess run = blockEntity.itemRun();
+        StackRun<?> run = blockEntity.itemRun();
         return run != null ? run.acceptsAt(slot, stack, this::stagedOrLive) : 0;
     }
 
@@ -177,10 +171,6 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
             }
         }
         return false;
-    }
-
-    private int capacity(ItemVariant resource) {
-        return Math.min(blockEntity.slotLimit(), resource.toStack().getMaxStackSize());
     }
 
     private boolean isStructural() {
@@ -197,8 +187,8 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
     /**
      * The run as it stands now; growth and removal during a commit change it between operations.
      */
-    private StackRunItemAccess committedRun() {
-        StackRunItemAccess run = blockEntity.isRemoved() ? null : blockEntity.itemRun();
+    private StackRun<?> committedRun() {
+        StackRun<?> run = blockEntity.isRemoved() ? null : blockEntity.itemRun();
         if (run == null) {
             throw new IllegalStateException(
                     "Fabric transfer commit lost its run at " + blockEntity.getBlockPos());
@@ -326,20 +316,16 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
                 return 0;
             }
 
+            // The run decides matching and room against the staged contents; the offer is only
+            // bounded by what one stack of the resource can hold.
+            ItemStack offer = resource.toStack();
+            offer.setCount((int) Math.min(maxAmount, offer.getMaxStackSize()));
+            int amount = acceptedAt(slot, offer);
+            if (amount <= 0) {
+                return 0;
+            }
+
             ItemStack current = stagedOrLive(slot);
-            if (!current.isEmpty() && !resource.matches(current)) {
-                return 0;
-            }
-
-            int amount = (int) Math.min(maxAmount, capacity(resource) - current.getCount());
-            if (amount <= 0) {
-                return 0;
-            }
-            amount = Math.min(amount, acceptedAt(slot, resource.toStack(amount)));
-            if (amount <= 0) {
-                return 0;
-            }
-
             stage(
                     slot,
                     current.isEmpty()
@@ -373,10 +359,6 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
             }
 
             int amount = (int) Math.min(maxAmount, current.getCount());
-            if (amount <= 0) {
-                return 0;
-            }
-
             stage(slot, current.copyWithCount(current.getCount() - amount), transaction);
             if (isStructural()) {
                 structuralExtractionSlot = slot;
@@ -404,7 +386,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
             ItemVariant resource = getResource();
             return resource.isBlank() && !isStructural()
                     ? blockEntity.slotLimit()
-                    : capacity(resource);
+                    : blockEntity.slotCapacity(resource.toStack());
         }
     }
 }

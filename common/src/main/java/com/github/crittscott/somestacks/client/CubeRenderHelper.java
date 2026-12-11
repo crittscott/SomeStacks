@@ -76,13 +76,6 @@ public final class CubeRenderHelper {
     public static final ResourceLocation STACK_CUBE_ERROR_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "block/stack_cube_error");
 
-    /**
-     * The id of the client reload listener that calls {@link #onResourceReload()} to drop render
-     * caches tied to the replaced resources.
-     */
-    public static final ResourceLocation RENDER_CACHE_RELOAD_LISTENER_ID =
-            ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "render_caches");
-
     /** {@link Direction#values()} clones its array on every call, and this is a per-item loop. */
     private static final Direction[] DIRECTIONS = Direction.values();
 
@@ -141,7 +134,10 @@ public final class CubeRenderHelper {
      */
     private static final Quaternionf[] FACE_ROTATIONS = new Quaternionf[DIRECTIONS.length];
 
-    /** Corners of each cube face in cell space, wound to face outward. */
+    /**
+     * Corners of each unit-cube face, wound to face outward, as four x, y, z triples starting at
+     * the corner that takes the texture's lower-left.
+     */
     private static final float[][] FACE_CORNERS = new float[DIRECTIONS.length][];
 
     static {
@@ -425,6 +421,12 @@ public final class CubeRenderHelper {
         }
     }
 
+    /**
+     * Block mode's half turn about the vertical axis, applied before recentering: it points the
+     * block's north face along +Z, the side its south face would otherwise occupy.
+     */
+    private static final float BLOCK_MODE_Y_ROTATION_DEGREES = 180.0f;
+
     private static void renderBlockItem(
             ItemStack stack,
             ItemStackRenderState item,
@@ -453,13 +455,13 @@ public final class CubeRenderHelper {
 
         pose.pushPose();
         applyProfileTransform(pose, finalScale, offset);
-        pose.mulPose(Axis.YP.rotationDegrees(180));
+        pose.mulPose(Axis.YP.rotationDegrees(BLOCK_MODE_Y_ROTATION_DEGREES));
         pose.translate(-0.5, -0.5, -0.5);
 
         try {
             blockRenderer.renderSingleBlock(
                     blockState, pose, buffers, light, OverlayTexture.NO_OVERLAY);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             // A third-party block model that cannot be baked or drawn on its own. The model path
             // works from the pose it is handed and never pushes, so the stack is where we left it.
             pose.popPose();
@@ -508,16 +510,11 @@ public final class CubeRenderHelper {
         emitPlates(vc, quads, light, faces);
     }
 
-    /**
-     * Immediately discards prepared models, failure state, Bar sprite UV regions, and resolved
-     * profiles tied to the replaced resources.
-     */
-    public static void onResourceReload() {
+    /** Immediately discards prepared models and failure state tied to the replaced resources. */
+    static void onResourceReload() {
         PREPARED.clear();
         BLOCK_RENDER_FAILURES.clear();
         FLAT_CAPTURE_FAILURES.clear();
-        BarStackBER.onResourceReload();
-        ItemRenderOverrides.clearResolvedProfiles();
     }
 
     /**
@@ -641,6 +638,18 @@ public final class CubeRenderHelper {
         vertex(vc, cell, c[3], c[4], c[5], u1, v1, 0xFF, 0xFF, 0xFF, light, target);
         vertex(vc, cell, c[6], c[7], c[8], u1, v0, 0xFF, 0xFF, 0xFF, light, target);
         vertex(vc, cell, c[9], c[10], c[11], u0, v0, 0xFF, 0xFF, 0xFF, light, target);
+    }
+
+    /**
+     * The corners of one unit-cube face, shared with {@link BarStackBER} so both draw a face with
+     * the same winding. Callers only read the array.
+     *
+     * @param face the face
+     * @return four x, y, z triples wound to face outward, starting at the corner that takes the
+     *     texture's lower-left
+     */
+    static float[] faceCorners(Direction face) {
+        return FACE_CORNERS[face.get3DDataValue()];
     }
 
     /**

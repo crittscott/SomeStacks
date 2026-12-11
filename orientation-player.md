@@ -24,7 +24,7 @@ A vertical same-type run shares one inventory. Default height limit: 8 blocks (2
 
 The Stack Modifier is held `V` by default, rebindable under **Options -> Controls -> Some Stacks**.
 
-Hold `V` and right-click air to cycle placement mode: Storage, Singles, Bar, Toggle Permanent. The selected mode shows above the hotbar; server-disabled types are skipped. The mode determines new blocks; it never changes existing stacks.
+Hold `V` and right-click air to cycle placement mode without using the held item: Storage, Singles, Bar, Toggle Permanent. The selected mode shows above the hotbar; server-disabled types are skipped. The mode determines new blocks; it never changes existing stacks.
 
 | Gesture | Result |
 | --- | --- |
@@ -36,15 +36,15 @@ Hold `V` and right-click air to cycle placement mode: Storage, Singles, Bar, Tog
 | Shift-right-click a Storage/Singles Stack with a redstone torch | Rotate that block's layout 90 degrees |
 | Shift-right-click an occupied Singles cell with a soul torch | Rotate that item 90 degrees |
 
-Forge/NeoForge allow deposits into adjacent Singles/Bar Stacks after consulting destination protection; aiming through an empty grounded cell at its support fills that cell. Fabric checks destination block-use callbacks and also the bundled Common Protection API.
+Forge/NeoForge allow deposits into adjacent Singles/Bar Stacks after consulting destination protection; aiming through an empty grounded cell at its support, whether an ordinary block or a full stack below, fills that cell. Fabric checks destination block-use callbacks and also the bundled Common Protection API.
 
-Only the main hand acts; torches are not spent. Rotation shows above the hotbar; sound plays at most once per 4 ticks per player. Storage/Singles turn with structures. Sneaking retains ordinary use except for torch gestures. Modified clicks with no stack gesture keep ordinary use; plain extraction attempts stay consumed.
+Only the main hand acts; torches are not spent. Rotation shows above the hotbar; sound plays at most once per 4 ticks per player. Storage/Singles turn with structures. Sneaking retains ordinary use except for torch gestures and the empty-hand permanence toggle, which works whatever the off hand holds. Modified clicks with no stack gesture keep ordinary use; plain extraction attempts stay consumed.
 
 ## Depositing and placing
 
 A placement and its first deposit are atomic: the block is not placed unless the item is valid, the target cell is supported, the final shape is unobstructed and replaceable, the run stays within its height limit, and protection allows the edit. A successful placement counts as placing a block for advancements.
 
-Placement into water waterlogs the stack and keeps the water. A top-face deposit onto an occupied or unsupported top cell adds a new block above the run, of the currently selected type; different types can therefore sit beside or atop one another, and only contiguous same-type blocks share a run.
+A top-face deposit onto an occupied or unsupported top cell adds a new block above the run, of the currently selected type; different types can therefore sit beside or atop one another, and only contiguous same-type blocks share a run.
 
 In creative mode, deposits do not reduce the held stack.
 
@@ -56,7 +56,7 @@ Plain right-click targets the nearest rendered item on the view ray inside the c
 
 - Storage: as much of the targeted stack as the hand can hold.
 - Singles: one item.
-- Bar: one bar, and any bars left unsupported above it collapse and drop.
+- Bar: one bar, and any bars left unsupported above it collapse and drop, scattered like a chest's contents.
 
 The main hand must be empty or hold matching items/components with room. A plain click on a stack is consumed even when extraction fails, so an unrelated held item is not used against the stack.
 
@@ -86,12 +86,12 @@ Every bar above the bottom layer must overlap a bar directly below, and support 
 
 ## Shared block behavior
 
-- **Water:** all three are waterloggable.
+- **Water:** all three are waterloggable; placing into water waterlogs and keeps the water.
 - **Light:** each cell holding a glowing `BlockItem` contributes a quarter of that block's light level by integer division; contributions add, capped at 15. Item count in a Storage slot does not matter.
 - **Pistons:** all three block piston movement.
 - **Collision:** Storage is a full block. Singles and Bar collide only on occupied cells or bars; their empty space does not suffocate or fog the camera, but mobs treat the whole block as unpathable.
 - **Targeting:** Singles and Bar have selection outlines around occupied cells or bars. Aiming through empty space can target a block behind the stack; empty stacks have no outline.
-- **Sounds:** deposits, extraction, and rotations use registered Some Stacks sound events with specific subtitles; resource packs can replace them per type and action through ordinary `sounds.json` entries.
+- **Sounds:** deposits, extraction, and rotations use registered Some Stacks sound events with specific subtitles; resource packs can replace them per type and action in `sounds.json`.
 
 ## Automation
 
@@ -117,7 +117,7 @@ A comparator reads the fill of the entire run, not just one block:
 0 when empty, otherwise floor(fill * 14) + 1
 ```
 
-Storage counts each slot as a fraction of its legal stack size; Singles and Bar count occupied positions. 0 means empty; a full run gives 15.
+Storage counts each slot as a fraction of its legal stack size; Singles and Bar count occupied positions; a full run gives 15.
 
 ## Server configuration
 
@@ -146,7 +146,7 @@ Disabling types, items, mods, or ingot categories preserves existing contents. C
 | `/ss item ...` / `reset` | anyone; client-local | Change how one item appears on that client |
 | `/ss write changed\|<modid>\|all\|list` | anyone; client-local | Save changed item profiles, or generate complete profile files |
 | `/ss gallery ...` / `/ss ingotgallery ...` | `render_gallery.required_permission_level`; off by default | Build Storage or Bar render galleries |
-| `/ss gen ...` / `deny ...` | level 2 | Edit gallery lists or disabled lists |
+| `/ss gen ...` / `deny ...` | level 2 | Edit gallery lists or disabled lists; say when an edit could not be saved |
 | `/ss reload` | level 2 | Refresh policy and resync changed client settings; Fabric rereads TOML |
 
 Galleries build east over sandstone, one alphabetized column per mod over several ticks, skipping disabled mods/items. Fabric defaults malformed TOML fields; Forge/NeoForge validate TOML. Edit ingot classification in `somestacks:ingots`; `/reload` applies it.
@@ -169,13 +169,13 @@ For Bar appearance, resource packs map item ids to textures and tints under `ass
 
 ## Protection and validation
 
-Gestures honor vanilla block-use, loader results, build limits, obstruction, border, and spawn. For neighbor deposits, Forge/NeoForge consult destination interaction protection; Fabric consults the bundled Common Protection API for neighbor deposits, placement, growth, and removal. Adventure players cannot rotate, toggle permanence, or remove empty blocks. Automation uses `[SomeStacks]`; player cleanup retains the player, mixed Storage cleanup uses automation. Forge/NeoForge publish accepted placements and restore denied snapshots without neighbor updates. All loaders fire native break hooks. Surviving edits emit sculk-detectable change; removing the final Single/Bar emits only destruction there.
+Gestures honor vanilla block-use, loader results, build limits, obstruction, border, and spawn. For neighbor deposits, Forge/NeoForge consult destination interaction protection; Fabric consults the bundled Common Protection API for neighbor deposits, placement, growth, and removal. Adventure players cannot rotate, toggle permanence, or remove empty blocks. A gesture protection refuses does not fall back to item use. Automation uses `[SomeStacks]`; player cleanup retains the player, mixed Storage cleanup uses automation. Forge/NeoForge publish accepted placements and restore denied snapshots without neighbor updates. All loaders fire native break hooks. Surviving edits emit sculk-detectable change; removing the final Single/Bar emits only destruction there.
 
-Gestures use vanilla block-use hits. The server checks hand, spectator/protection, item, target, support, enablement, height, and obstruction, and picks cells on the ray.
+The server also checks hand, item, target, support, enablement, height, and obstruction, and picks cells on the vanilla hit's ray.
 
 ## Saved worlds
 
 A 1.21.1 world migrates its items and rotations on load; versioned 1.21.4 and 1.21.5 saves also upgrade their items. Unreadable items stay saved and return when readable into a free valid slot. Saved Storage stacks above 64 split into free slots and otherwise stay saved. Warnings include dimension and position; failed retries warn once per location per server session. Custom 1.21.1 `compatibility.ingots` entries are unread; server start logs them for moving into `somestacks:ingots`.
 
-Mod lists: 256 namespaces, 256 characters each; excess preserves policy. Reload reports online players and succeeds with none. Help uses translated usages.
+Mod lists: 256 namespaces of 256 characters; excess preserves policy. Reload reports online players and succeeds with none. Help uses translated usages.
 

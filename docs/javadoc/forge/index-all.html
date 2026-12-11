@@ -49,7 +49,7 @@ loadScripts(document, 'script');</script>
 <div class="header">
 <h1>Index</h1>
 </div>
-<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a>
+<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a>
 <h2 class="title" id="I:A">A</h2>
 <dl class="index">
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientNetworking.html#applyServerSettings(com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">applyServerSettings(ConfigSyncPkt)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientNetworking.html" title="class in com.github.crittscott.somestacks.client">ForgeClientNetworking</a></dt>
@@ -107,6 +107,11 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/github/crittscott/somestacks/ForgePlatformServices.html#configFolder()" class="member-name-link">configFolder()</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ForgePlatformServices.html" title="class in com.github.crittscott.somestacks">ForgePlatformServices</a></dt>
 <dd>&nbsp;</dd>
 </dl>
+<h2 class="title" id="I:D">D</h2>
+<dl class="index">
+<dt><a href="com/github/crittscott/somestacks/server/SyntheticPlayer.html#displayClientMessage(net.minecraft.network.chat.Component,boolean)" class="member-name-link">displayClientMessage(Component, boolean)</a> - Method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/SyntheticPlayer.html" title="class in com.github.crittscott.somestacks.server">SyntheticPlayer</a></dt>
+<dd>&nbsp;</dd>
+</dl>
 <h2 class="title" id="I:E">E</h2>
 <dl class="index">
 <dt><a href="com/github/crittscott/somestacks/ForgePlatformServices.html#editAuthority()" class="member-name-link">editAuthority()</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ForgePlatformServices.html" title="class in com.github.crittscott.somestacks">ForgePlatformServices</a></dt>
@@ -114,11 +119,6 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:F">F</h2>
 <dl class="index">
-<dt><a href="com/github/crittscott/somestacks/block/ForgeCapabilityAttachment.html" class="type-name-link" title="class in com.github.crittscott.somestacks.block">ForgeCapabilityAttachment</a> - Class in <a href="com/github/crittscott/somestacks/block/package-summary.html">com.github.crittscott.somestacks.block</a></dt>
-<dd>
-<div class="block">Attaches one whole-run <code>ForgeCapabilities.ITEM_HANDLER</code> view to each stack block entity
- through Forge's capability-attachment event.</div>
-</dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a> - Class in <a href="com/github/crittscott/somestacks/client/package-summary.html">com.github.crittscott.somestacks.client</a></dt>
 <dd>
 <div class="block">Forge client game-bus listeners: the three right-click events that feed <code>ClientGestures</code>,
@@ -162,13 +162,21 @@ loadScripts(document, 'script');</script>
 <div class="block">The mod's registered blocks, block entity types, and sounds, and the Forge registration glue
  behind them.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/block/ForgeRunItemHandler.html" class="type-name-link" title="class in com.github.crittscott.somestacks.block">ForgeRunItemHandler</a> - Class in <a href="com/github/crittscott/somestacks/block/package-summary.html">com.github.crittscott.somestacks.block</a></dt>
+<dd>
+<div class="block">Forge item-handler view over whichever complete run owns the attached stack block.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/block/ForgeRunItemHandler.html#%3Cinit%3E(com.github.crittscott.somestacks.block.StackBlockEntity)" class="member-name-link">ForgeRunItemHandler(StackBlockEntity)</a> - Constructor for class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/ForgeRunItemHandler.html" title="class in com.github.crittscott.somestacks.block">ForgeRunItemHandler</a></dt>
+<dd>
+<div class="block">Creates a view whose run is resolved from this block entity on each access.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/ForgeServerConfig.html" class="type-name-link" title="class in com.github.crittscott.somestacks">ForgeServerConfig</a> - Class in <a href="com/github/crittscott/somestacks/package-summary.html">com.github.crittscott.somestacks</a></dt>
 <dd>
 <div class="block">Loader-managed server configuration exposed as one immutable common policy snapshot.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.html" class="type-name-link" title="class in com.github.crittscott.somestacks.block">ForgeStackBlockEntities</a> - Class in <a href="com/github/crittscott/somestacks/block/package-summary.html">com.github.crittscott.somestacks.block</a></dt>
 <dd>
-<div class="block">Native update entry points validate the complete stack snapshot before inherited loading.</div>
+<div class="block">The Forge stack block entities.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Bar.html" class="type-name-link" title="class in com.github.crittscott.somestacks.block">ForgeStackBlockEntities.Bar</a> - Class in <a href="com/github/crittscott/somestacks/block/package-summary.html">com.github.crittscott.somestacks.block</a></dt>
 <dd>
@@ -184,9 +192,19 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/server/ForgeStackInteractionEvents.html" class="type-name-link" title="class in com.github.crittscott.somestacks.server">ForgeStackInteractionEvents</a> - Class in <a href="com/github/crittscott/somestacks/server/package-summary.html">com.github.crittscott.somestacks.server</a></dt>
 <dd>
-<div class="block">Applies Some Stacks gestures from Forge's actual server-side right-click event, and keeps a held
- item's Forge use-first hook from acting before a stack gesture.</div>
+<div class="block">Applies Some Stacks gestures from Forge's actual server-side right-click events, keeps a held
+ item's Forge use-first hook from acting before a stack gesture, and keeps a held item from being
+ used by an air click the client claimed as a mode cycle.</div>
 </dd>
+</dl>
+<h2 class="title" id="I:G">G</h2>
+<dl class="index">
+<dt><a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Bar.html#getCapability(net.minecraftforge.common.capabilities.Capability,net.minecraft.core.Direction)" class="member-name-link">getCapability(Capability&lt;T&gt;, Direction)</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Bar.html" title="class in com.github.crittscott.somestacks.block">ForgeStackBlockEntities.Bar</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Singles.html#getCapability(net.minecraftforge.common.capabilities.Capability,net.minecraft.core.Direction)" class="member-name-link">getCapability(Capability&lt;T&gt;, Direction)</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Singles.html" title="class in com.github.crittscott.somestacks.block">ForgeStackBlockEntities.Singles</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Storage.html#getCapability(net.minecraftforge.common.capabilities.Capability,net.minecraft.core.Direction)" class="member-name-link">getCapability(Capability&lt;T&gt;, Direction)</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Storage.html" title="class in com.github.crittscott.somestacks.block">ForgeStackBlockEntities.Storage</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:H">H</h2>
 <dl class="index">
@@ -222,6 +240,12 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">The one backend, whose <a href="com/github/crittscott/somestacks/ForgeServerConfig.html#spec"><code>ForgeServerConfig.spec</code></a> the mod registers as its server config.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Bar.html#invalidateCaps()" class="member-name-link">invalidateCaps()</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Bar.html" title="class in com.github.crittscott.somestacks.block">ForgeStackBlockEntities.Bar</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Singles.html#invalidateCaps()" class="member-name-link">invalidateCaps()</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Singles.html" title="class in com.github.crittscott.somestacks.block">ForgeStackBlockEntities.Singles</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Storage.html#invalidateCaps()" class="member-name-link">invalidateCaps()</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Storage.html" title="class in com.github.crittscott.somestacks.block">ForgeStackBlockEntities.Storage</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:L">L</h2>
 <dl class="index">
@@ -237,11 +261,6 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:O">O</h2>
 <dl class="index">
-<dt><a href="com/github/crittscott/somestacks/block/ForgeCapabilityAttachment.html#onAttachCapabilities(net.minecraftforge.event.AttachCapabilitiesEvent.BlockEntities)" class="member-name-link">onAttachCapabilities(AttachCapabilitiesEvent.BlockEntities)</a> - Static method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/ForgeCapabilityAttachment.html" title="class in com.github.crittscott.somestacks.block">ForgeCapabilityAttachment</a></dt>
-<dd>
-<div class="block">Attaches the item-handler provider to a stack block entity; other block entities are left
- alone.</div>
-</dd>
 <dt><a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Bar.html#onDataPacket(net.minecraft.network.Connection,net.minecraft.world.level.storage.ValueInput,net.minecraft.core.HolderLookup.Provider)" class="member-name-link">onDataPacket(Connection, ValueInput, HolderLookup.Provider)</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Bar.html" title="class in com.github.crittscott.somestacks.block">ForgeStackBlockEntities.Bar</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Singles.html#onDataPacket(net.minecraft.network.Connection,net.minecraft.world.level.storage.ValueInput,net.minecraft.core.HolderLookup.Provider)" class="member-name-link">onDataPacket(Connection, ValueInput, HolderLookup.Provider)</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Singles.html" title="class in com.github.crittscott.somestacks.block">ForgeStackBlockEntities.Singles</a></dt>
@@ -250,8 +269,8 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onGameShuttingDown(net.minecraftforge.event.GameShuttingDownEvent)" class="member-name-link">onGameShuttingDown(GameShuttingDownEvent)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
 <dd>
-<div class="block">Runs <code>SomeStacksClient.onStopping()</code> at shutdown, the measured cache's other save point,
- which also saves measurements made outside a world.</div>
+<div class="block">Runs <code>SomeStacksClient.onStopping()</code> at shutdown, which saves the measured render profile
+ cache.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/ForgeServerConfig.html#onLoading(net.minecraftforge.fml.event.config.ModConfigEvent.Loading)" class="member-name-link">onLoading(ModConfigEvent.Loading)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ForgeServerConfig.html" title="class in com.github.crittscott.somestacks">ForgeServerConfig</a></dt>
 <dd>
@@ -263,8 +282,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onLoggingOut(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut)" class="member-name-link">onLoggingOut(ClientPlayerNetworkEvent.LoggingOut)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
 <dd>
-<div class="block">Runs <code>SomeStacksClient.onDisconnect()</code> when the client leaves a world or server, one of
- the measured cache's two save points.</div>
+<div class="block">Runs <code>SomeStacksClient.onDisconnect()</code> when the client leaves a world or server, which
+ saves the measured render profile cache.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onRegisterClientCommands(net.minecraftforge.client.event.RegisterClientCommandsEvent)" class="member-name-link">onRegisterClientCommands(RegisterClientCommandsEvent)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
 <dd>
@@ -281,9 +300,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/server/ForgeStackInteractionEvents.html#onRightClickBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock)" class="member-name-link">onRightClickBlock(PlayerInteractEvent.RightClickBlock)</a> - Static method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/ForgeStackInteractionEvents.html" title="class in com.github.crittscott.somestacks.server">ForgeStackInteractionEvents</a></dt>
 <dd>
-<div class="block">Handles sneaking torch rotation and clicks that reach a stack through a neighboring block,
- passing on the block and item denials earlier listeners set, and cancels the click when one
- ran.</div>
+<div class="block">Translates the shared routing of a server-side block click (<code>StackInteractions.routeUseFirstClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, boolean, boolean)</code>) into this event, passing on the block and item denials
+ earlier listeners set.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onRightClickEmpty(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickEmpty)" class="member-name-link">onRightClickEmpty(PlayerInteractEvent.RightClickEmpty)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
 <dd>
@@ -295,6 +313,11 @@ loadScripts(document, 'script');</script>
 <div class="block">Hands an item use to <code>ClientGestures.airClick(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, boolean)</code> and cancels the use when it claims the
  click.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/server/ForgeStackInteractionEvents.html#onRightClickItem(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem)" class="member-name-link">onRightClickItem(PlayerInteractEvent.RightClickItem)</a> - Static method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/ForgeStackInteractionEvents.html" title="class in com.github.crittscott.somestacks.server">ForgeStackInteractionEvents</a></dt>
+<dd>
+<div class="block">Cancels a server-side item use that the client claimed as an air gesture (<code>ServerGestureState.consumeAirUseClaim(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand)</code>): Forge's client still sends the use-item packet for
+ an item click its listener canceled.</div>
+</dd>
 <dt><a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html#onRightClickSync(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock)" class="member-name-link">onRightClickSync(PlayerInteractEvent.RightClickBlock)</a> - Static method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeClientEvents.html" title="class in com.github.crittscott.somestacks.client">ForgeClientEvents</a></dt>
 <dd>
 <div class="block">Synchronizes gesture state for every client block click, including one a later listener
@@ -304,10 +327,6 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:P">P</h2>
 <dl class="index">
-<dt><a href="com/github/crittscott/somestacks/ForgeServerConfig.html#path()" class="member-name-link">path()</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ForgeServerConfig.html" title="class in com.github.crittscott.somestacks">ForgeServerConfig</a></dt>
-<dd>
-<div class="block">The file the loader loaded this spec's server config from.</div>
-</dd>
 <dt><a href="com/github/crittscott/somestacks/server/ForgeEditAuthority.html#place(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction)" class="member-name-link">place(ServerPlayer, ServerLevel, BlockPos, BlockState, Direction)</a> - Method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/ForgeEditAuthority.html" title="class in com.github.crittscott.somestacks.server">ForgeEditAuthority</a></dt>
 <dd>
 <div class="block">Places under Forge's snapshot capture, the way Forge's own item placement does, rather than
@@ -320,20 +339,14 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Reads the values published by the loader's load/reload lifecycle.</div>
 </dd>
-<dt><a href="com/github/crittscott/somestacks/block/RunItemHandler.html" class="type-name-link" title="class in com.github.crittscott.somestacks.block">RunItemHandler</a> - Class in <a href="com/github/crittscott/somestacks/block/package-summary.html">com.github.crittscott.somestacks.block</a></dt>
-<dd>
-<div class="block">Forge item-handler view over whichever complete run owns the attached stack block.</div>
-</dd>
-<dt><a href="com/github/crittscott/somestacks/block/RunItemHandler.html#%3Cinit%3E(com.github.crittscott.somestacks.block.StackBlockEntity)" class="member-name-link">RunItemHandler(StackBlockEntity)</a> - Constructor for class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/RunItemHandler.html" title="class in com.github.crittscott.somestacks.block">RunItemHandler</a></dt>
-<dd>
-<div class="block">Creates a view whose run is resolved from this block entity on each access.</div>
-</dd>
 </dl>
 <h2 class="title" id="I:S">S</h2>
 <dl class="index">
 <dt><a href="com/github/crittscott/somestacks/ForgeServerConfig.html#save(com.github.crittscott.somestacks.ServerConfig.Settings)" class="member-name-link">save(ServerConfig.Settings)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ForgeServerConfig.html" title="class in com.github.crittscott.somestacks">ForgeServerConfig</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/ForgePlatformServices.html#sendConfig(net.minecraft.server.level.ServerPlayer,com.github.crittscott.somestacks.network.ConfigSyncPkt)" class="member-name-link">sendConfig(ServerPlayer, ConfigSyncPkt)</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ForgePlatformServices.html" title="class in com.github.crittscott.somestacks">ForgePlatformServices</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/github/crittscott/somestacks/server/SyntheticPlayer.html#sendSystemMessage(net.minecraft.network.chat.Component)" class="member-name-link">sendSystemMessage(Component)</a> - Method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/SyntheticPlayer.html" title="class in com.github.crittscott.somestacks.server">SyntheticPlayer</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Singles.html#%3Cinit%3E(net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState)" class="member-name-link">Singles(BlockPos, BlockState)</a> - Constructor for class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Singles.html" title="class in com.github.crittscott.somestacks.block">ForgeStackBlockEntities.Singles</a></dt>
 <dd>
@@ -374,11 +387,6 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">The stack modifier, <code>V</code> by default and rebindable.</div>
 </dd>
-<dt><a href="com/github/crittscott/somestacks/ForgeServerConfig.html#stop()" class="member-name-link">stop()</a> - Method in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ForgeServerConfig.html" title="class in com.github.crittscott.somestacks">ForgeServerConfig</a></dt>
-<dd>
-<div class="block">Forgets the running server on server stop, so a later file event does not reload or resync a
- stopped server.</div>
-</dd>
 <dt><a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Storage.html#%3Cinit%3E(net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState)" class="member-name-link">Storage(BlockPos, BlockState)</a> - Constructor for class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/ForgeStackBlockEntities.Storage.html" title="class in com.github.crittscott.somestacks.block">ForgeStackBlockEntities.Storage</a></dt>
 <dd>
 <div class="block">Creates the block entity; its block entity type's factory calls this.</div>
@@ -390,6 +398,15 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/github/crittscott/somestacks/ForgeRegistry.html#STORAGE_STACK_BLOCK" class="member-name-link">STORAGE_STACK_BLOCK</a> - Static variable in class com.github.crittscott.somestacks.<a href="com/github/crittscott/somestacks/ForgeRegistry.html" title="class in com.github.crittscott.somestacks">ForgeRegistry</a></dt>
 <dd>
 <div class="block">The registered storage stack block.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/server/SyntheticPlayer.html" class="type-name-link" title="class in com.github.crittscott.somestacks.server">SyntheticPlayer</a> - Class in <a href="com/github/crittscott/somestacks/server/package-summary.html">com.github.crittscott.somestacks.server</a></dt>
+<dd>
+<div class="block">A server-only player whose native event callbacks can safely send correction packets; Forge ships
+ no fake player of its own.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/server/SyntheticPlayer.html#%3Cinit%3E(net.minecraft.server.level.ServerLevel,com.mojang.authlib.GameProfile)" class="member-name-link">SyntheticPlayer(ServerLevel, GameProfile)</a> - Constructor for class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/SyntheticPlayer.html" title="class in com.github.crittscott.somestacks.server">SyntheticPlayer</a></dt>
+<dd>
+<div class="block">Creates a player in <code>level</code> whose connection discards every outgoing packet.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:U">U</h2>
@@ -404,7 +421,7 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/github/crittscott/somestacks/server/ForgeEditAuthority.html#vetoesRemoval(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.level.block.entity.BlockEntity)" class="member-name-link">vetoesRemoval(ServerPlayer, ServerLevel, BlockPos, BlockState, BlockEntity)</a> - Method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/ForgeEditAuthority.html" title="class in com.github.crittscott.somestacks.server">ForgeEditAuthority</a></dt>
 <dd>&nbsp;</dd>
 </dl>
-<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a></main>
+<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a></main>
 </div>
 </div>
 </body>

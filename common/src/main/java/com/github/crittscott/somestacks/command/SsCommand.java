@@ -54,36 +54,65 @@ import javax.annotation.Nullable;
  * <p>{@link SsHelp} carries each subcommand's forms, gate, and summary, and {@code ss help} is
  * gated by nothing, so a player who cannot run a subcommand can still read what it needs.
  *
- * <p>The subcommand names are declared here for this tree and {@link SsHelp}, taking the ones the
- * client tree also registers from {@link ClientRenderCommandSyntax}; the messages both trees send
- * are declared here, as is the namespace selection rule both trees follow ({@link
- * #selectNamespaces}).
+ * <p>The command names and argument names are declared here for this tree, {@link SsHelp}, and the
+ * client tree {@code ClientRenderCommands} registers; the messages both trees send are declared
+ * here, as is the namespace selection rule both trees follow ({@link #selectNamespaces}).
  */
 public final class SsCommand {
     /** Vanilla's gamerule and world-editing level, the gate on the administrative subcommands. */
     private static final int GAME_MASTER_PERMISSION_LEVEL = Commands.LEVEL_GAMEMASTERS;
 
-    static final String COMMAND_ROOT = ClientRenderCommandSyntax.ROOT;
-    static final String COMMAND_ITEM = ClientRenderCommandSyntax.ITEM;
+    /** The root literal of both the server and the client {@code ss} trees. */
+    public static final String COMMAND_ROOT = "ss";
+
+    /** The client subcommand that sets or resets one item's render override. */
+    public static final String COMMAND_ITEM = "item";
+
     static final String COMMAND_GALLERY = "gallery";
     static final String COMMAND_INGOT_GALLERY = "ingotgallery";
-    static final String COMMAND_WRITE = ClientRenderCommandSyntax.WRITE;
+
+    /** The client subcommand that writes render-override files. */
+    public static final String COMMAND_WRITE = "write";
+
     static final String COMMAND_RELOAD = "reload";
     static final String COMMAND_GEN = "gen";
     static final String COMMAND_DENY = "deny";
     static final String COMMAND_HELP = "help";
 
-    private static final String ARG_ITEM = ClientRenderCommandSyntax.ARG_ITEM;
-    private static final String ARG_MODID = ClientRenderCommandSyntax.ARG_MODID;
+    /** Argument name of an item id. */
+    public static final String ARG_ITEM = "item";
+
+    /** Argument name of the render mode id. */
+    public static final String ARG_MODE = "mode";
+
+    /** Argument name of a namespace. */
+    public static final String ARG_MODID = "modid";
+
+    /** Argument name of the render scale. */
+    public static final String ARG_SCALE = "scale";
+
+    /** Argument name of the X render offset. */
+    public static final String ARG_X = "x";
+
+    /** Argument name of the Y render offset. */
+    public static final String ARG_Y = "y";
+
+    /** Argument name of the Z render offset. */
+    public static final String ARG_Z = "z";
 
     /** The list-editing form of {@code ss deny} and {@code ss gen} that adds an entry. */
     private static final String ADD = "add";
 
+    /** The form naming every namespace a gallery or dump can show. */
+    public static final String ALL = "all";
+
     /** The item-list half of {@code ss deny} and {@code ss gen}. */
     private static final String ITEM_ENTRIES = "item";
 
-    /** The form that reports a list, and the gallery form naming the gen mod list. */
-    private static final String LIST = ClientRenderCommandSyntax.LIST;
+    /**
+     * The form that reports a list, and the gallery or dump form naming the server's gen mod list.
+     */
+    public static final String LIST = "list";
 
     /** The namespace-list half of {@code ss deny} and {@code ss gen}. */
     private static final String MOD_ENTRIES = "mod";
@@ -105,12 +134,38 @@ public final class SsCommand {
 
     /**
      * Prefix of the messages about each server list. Each message is a whole sentence naming its
-     * list, keyed by the prefix, the list's setting key, and {@code .added}, {@code .contains},
-     * {@code .empty}, {@code .entries}, {@code .missing}, or {@code .removed}.
+     * list, keyed by the prefix, the list's setting key, and a {@link ListOutcome}.
      */
     private static final String LIST_MESSAGE_PREFIX = "somestacks.command.list.";
 
     private SsCommand() {}
+
+    /** What a server list command found or did, the last part of its message key. */
+    private enum ListOutcome {
+        /** The entry was added. */
+        ADDED("added"),
+
+        /** The entry to add was already present. */
+        CONTAINS("contains"),
+
+        /** The list holds nothing. */
+        EMPTY("empty"),
+
+        /** The list's entries, counted and listed. */
+        ENTRIES("entries"),
+
+        /** The entry to remove was not present. */
+        MISSING("missing"),
+
+        /** The entry was removed. */
+        REMOVED("removed");
+
+        private final String id;
+
+        ListOutcome(String id) {
+            this.id = id;
+        }
+    }
 
     /** Which namespaces a gallery or dump form asks for. */
     public enum NamespaceForm {
@@ -195,7 +250,7 @@ public final class SsCommand {
                     return source.isPlayer() && policy.galleryEnabled()
                             && source.hasPermission(policy.galleryPermissionLevel());
                 })
-                .then(Commands.literal(ClientRenderCommandSyntax.ALL)
+                .then(Commands.literal(ALL)
                         .executes(ctx -> galleryNamespaces(ctx, kind, NamespaceForm.ALL, "")))
                 .then(Commands.literal(LIST)
                         .executes(ctx -> galleryNamespaces(ctx, kind, NamespaceForm.LIST, "")))
@@ -266,9 +321,9 @@ public final class SsCommand {
         return SharedSuggestionProvider.suggest(list.strings(ServerConfig.settings()), builder);
     }
 
-    /** The message about {@code list} for one {@code outcome}, such as {@code added}. */
-    private static String listKey(ServerConfig.Setting list, String outcome) {
-        return LIST_MESSAGE_PREFIX + list.key() + "." + outcome;
+    /** The message about {@code list} for one {@code outcome}. */
+    private static String listKey(ServerConfig.Setting list, ListOutcome outcome) {
+        return LIST_MESSAGE_PREFIX + list.key() + "." + outcome.id;
     }
 
     /**
@@ -303,12 +358,21 @@ public final class SsCommand {
      * several namespaces counted, or the gen item list.
      */
     private record Subject(String id, List<Object> args) {
-        private static final Subject GEN_ITEMS = new Subject("list", List.of());
+        /** The subject id of a gallery of the gen item list. */
+        private static final String GEN_ITEM_LIST = "list";
+
+        private static final Subject GEN_ITEMS = new Subject(GEN_ITEM_LIST, List.of());
+
+        /** The subject id of a gallery of one namespace, taking its name. */
+        private static final String ONE_MOD = "mod";
+
+        /** The subject id of a gallery of several namespaces, taking their count. */
+        private static final String SEVERAL_MODS = "mods";
 
         private static Subject of(List<String> modIds) {
             return modIds.size() == 1
-                    ? new Subject("mod", List.of(modIds.get(0)))
-                    : new Subject("mods", List.of(modIds.size()));
+                    ? new Subject(ONE_MOD, List.of(modIds.get(0)))
+                    : new Subject(SEVERAL_MODS, List.of(modIds.size()));
         }
     }
 
@@ -411,8 +475,7 @@ public final class SsCommand {
 
             if (itemId == null || !BuiltInRegistries.ITEM.containsKey(itemId)) {
                 unknownItems.add(label);
-            } else if (ServerConfig.isModDisabled(itemId.getNamespace())
-                    || ServerConfig.isItemDisabled(itemId)) {
+            } else if (ServerConfig.isDenied(itemId)) {
                 disabledItems.add(label);
             } else {
                 itemIds.add(itemId);
@@ -518,20 +581,26 @@ public final class SsCommand {
                                         result.totalStacks() < result.expectedStacks()
                                                 ? galleryMessage(
                                                         kind,
-                                                        "created_partial",
+                                                        RenderGalleryGenerator.Phase
+                                                                .CREATED_PARTIAL,
                                                         subject,
                                                         result.totalStacks(),
                                                         result.expectedStacks(),
                                                         result.totalItems())
                                                 : galleryMessage(
                                                         kind,
-                                                        "created",
+                                                        RenderGalleryGenerator.Phase.CREATED,
                                                         subject,
                                                         result.totalStacks(),
                                                         result.totalItems())));
 
         Component building =
-                galleryMessage(kind, "building", subject, plan.expectedStacks(), plan.totalItems());
+                galleryMessage(
+                        kind,
+                        RenderGalleryGenerator.Phase.BUILDING,
+                        subject,
+                        plan.expectedStacks(),
+                        plan.totalItems());
         ctx.getSource().sendSuccess(() -> building, true);
         Skips.report(skips, line -> ctx.getSource().sendSuccess(() -> line, true));
         return 1;
@@ -539,7 +608,10 @@ public final class SsCommand {
 
     /** One gallery progress sentence: the counts, then whatever names the subject. */
     private static Component galleryMessage(
-            RenderGalleryGenerator.Kind kind, String phase, Subject subject, Object... counts) {
+            RenderGalleryGenerator.Kind kind,
+            RenderGalleryGenerator.Phase phase,
+            Subject subject,
+            Object... counts) {
         Object[] args =
                 Stream.concat(Stream.of(counts), subject.args().stream()).toArray(Object[]::new);
         return Component.translatable(kind.messageKey(phase, subject.id()), args);
@@ -577,9 +649,9 @@ public final class SsCommand {
 
     private static int addEntry(
             CommandContext<CommandSourceStack> ctx, ServerConfig.Setting list, String entry) {
-        boolean added;
+        ServerConfig.ListEdit edit;
         try {
-            added = ServerConfig.addListEntry(list, entry);
+            edit = ServerConfig.addListEntry(list, entry);
         } catch (IllegalArgumentException rejected) {
             ctx.getSource()
                     .sendFailure(
@@ -590,30 +662,50 @@ public final class SsCommand {
                                     ServerConfig.MAX_NAMESPACE_ENTRIES));
             return 0;
         }
-        if (!added) {
-            ctx.getSource().sendFailure(Component.translatable(listKey(list, "contains"), entry));
+        if (edit == ServerConfig.ListEdit.UNCHANGED) {
+            ctx.getSource()
+                    .sendFailure(
+                            Component.translatable(listKey(list, ListOutcome.CONTAINS), entry));
             return 0;
         }
 
         ctx.getSource()
-                .sendSuccess(() -> Component.translatable(listKey(list, "added"), entry), true);
+                .sendSuccess(
+                        () -> Component.translatable(listKey(list, ListOutcome.ADDED), entry),
+                        true);
+        reportUnsaved(ctx, edit);
         // Keeps client-local `ss write list` inputs current.
-        SomeStacksServer.publishPolicy(ctx.getSource().getServer());
+        SomeStacksServer.publishPolicy(
+                ctx.getSource().getServer(), SomeStacksServer.PolicyCause.CHANGED);
         return 1;
     }
 
     private static int removeEntry(
             CommandContext<CommandSourceStack> ctx, ServerConfig.Setting list, String entry) {
-        if (!ServerConfig.removeListEntry(list, entry)) {
-            ctx.getSource().sendFailure(Component.translatable(listKey(list, "missing"), entry));
+        ServerConfig.ListEdit edit = ServerConfig.removeListEntry(list, entry);
+        if (edit == ServerConfig.ListEdit.UNCHANGED) {
+            ctx.getSource()
+                    .sendFailure(Component.translatable(listKey(list, ListOutcome.MISSING), entry));
             return 0;
         }
 
         ctx.getSource()
-                .sendSuccess(() -> Component.translatable(listKey(list, "removed"), entry), true);
+                .sendSuccess(
+                        () -> Component.translatable(listKey(list, ListOutcome.REMOVED), entry),
+                        true);
+        reportUnsaved(ctx, edit);
         // Keeps client-local `ss write list` inputs current.
-        SomeStacksServer.publishPolicy(ctx.getSource().getServer());
+        SomeStacksServer.publishPolicy(
+                ctx.getSource().getServer(), SomeStacksServer.PolicyCause.CHANGED);
         return 1;
+    }
+
+    /** Tells the command source that a list change is in effect but could not be saved. */
+    private static void reportUnsaved(
+            CommandContext<CommandSourceStack> ctx, ServerConfig.ListEdit edit) {
+        if (edit == ServerConfig.ListEdit.UNSAVED) {
+            ctx.getSource().sendFailure(Component.translatable("somestacks.command.list_unsaved"));
+        }
     }
 
     /** Reports one of the server's text lists, sorted, since no list's order means anything. */
@@ -622,7 +714,8 @@ public final class SsCommand {
         List<String> entries = new ArrayList<>(list.strings(ServerConfig.settings()));
         if (entries.isEmpty()) {
             ctx.getSource()
-                    .sendSuccess(() -> Component.translatable(listKey(list, "empty")), false);
+                    .sendSuccess(
+                            () -> Component.translatable(listKey(list, ListOutcome.EMPTY)), false);
             return 0;
         }
 
@@ -631,7 +724,7 @@ public final class SsCommand {
                 .sendSuccess(
                         () ->
                                 Component.translatable(
-                                        listKey(list, "entries"),
+                                        listKey(list, ListOutcome.ENTRIES),
                                         entries.size(),
                                         String.join(", ", entries)),
                         false);

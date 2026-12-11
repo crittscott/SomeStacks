@@ -57,7 +57,12 @@ public final class ClientCallbackGameTests {
                     var input = TagValueInput.create(ProblemReporter.DISCARDING, registries, tag);
                     if (initial) be.handleUpdateTag(input, registries);
                     else be.onDataPacket(null, input, registries);
-                }, ClientCallbackGameTests::earlierCancellationSurvives)));
+                }, ClientCallbackGameTests::earlierCancellationSurvives,
+                        new ClientCallbackChecks.AirClicks(ForgeClientSetup.STACK_MODE_KEY,
+                                hand -> ForgeClientEvents.onRightClickEmpty(
+                                        new PlayerInteractEvent.RightClickEmpty(Minecraft.getInstance().player, hand)),
+                                hand -> ForgeClientEvents.onRightClickItem(
+                                        new PlayerInteractEvent.RightClickItem(Minecraft.getInstance().player, hand))))));
     }
     // spotless:on
 

@@ -56,7 +56,15 @@ public final class ClientCallbackGameTests {
                     IBlockEntityExtension nativeEntity = (IBlockEntityExtension) be;
                     if (initial) nativeEntity.handleUpdateTag(input);
                     else nativeEntity.onDataPacket(null, input);
-                }, ClientCallbackGameTests::earlierCancellationSurvives)));
+                }, ClientCallbackGameTests::earlierCancellationSurvives,
+                        new ClientCallbackChecks.AirClicks(NeoForgeClientSetup.STACK_MODE_KEY,
+                                hand -> NeoForgeClientEvents.onRightClickEmpty(
+                                        new PlayerInteractEvent.RightClickEmpty(Minecraft.getInstance().player, hand)),
+                                hand -> {
+                                    var use = new PlayerInteractEvent.RightClickItem(Minecraft.getInstance().player, hand);
+                                    NeoForgeClientEvents.onRightClickItem(use);
+                                    return use.isCanceled();
+                                }))));
     }
     // spotless:on
 

@@ -155,7 +155,7 @@ implements com.github.crittscott.somestacks.server.EditAuthority</span></div>
  net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
- net.minecraft.core.Direction&nbsp;placedAgainst)</code></div>
+ net.minecraft.core.Direction&nbsp;clickedFace)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Places under Forge's snapshot capture, the way Forge's own item placement does, rather than
  with the shorter snapshot, <code>setBlock</code>, place event, restore-on-veto pattern.</div>
@@ -253,7 +253,7 @@ implements com.github.crittscott.somestacks.server.EditAuthority</span></div>
  net.minecraft.server.level.ServerLevel&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
- net.minecraft.core.Direction&nbsp;placedAgainst)</span></div>
+ net.minecraft.core.Direction&nbsp;clickedFace)</span></div>
 <div class="block">Places under Forge's snapshot capture, the way Forge's own item placement does, rather than
  with the shorter snapshot, <code>setBlock</code>, place event, restore-on-veto pattern. Outside
  capture, <code>setBlock</code> runs the new block's <code>onPlace</code> and notifies neighbors before

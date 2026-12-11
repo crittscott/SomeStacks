@@ -16,7 +16,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.function.Function;
 import java.util.function.IntUnaryOperator;
-import java.util.function.ToIntFunction;
 
 /**
  * Loader-neutral renderer for the Storage and Singles cube grids. {@link
@@ -32,7 +31,6 @@ public final class GridStackBER<T extends StackBlockEntity> implements BlockEnti
     private final int slots;
     private final CubeGrid grid;
     private final float scale;
-    private final ToIntFunction<T> rotation;
     private final Function<T, IntUnaryOperator> itemRotation;
 
     private GridStackBER(
@@ -40,13 +38,11 @@ public final class GridStackBER<T extends StackBlockEntity> implements BlockEnti
             int slots,
             CubeGrid grid,
             float scale,
-            ToIntFunction<T> rotation,
             Function<T, IntUnaryOperator> itemRotation) {
         this.blockRenderer = context.getBlockRenderDispatcher();
         this.slots = slots;
         this.grid = grid;
         this.scale = scale;
-        this.rotation = rotation;
         this.itemRotation = itemRotation;
     }
 
@@ -63,7 +59,6 @@ public final class GridStackBER<T extends StackBlockEntity> implements BlockEnti
                 StorageStackBE.SLOTS,
                 StorageCubeIdx.GRID,
                 CubeRenderHelper.STORAGE_CELL_RENDER_SCALE,
-                StorageStackBE::getRotation,
                 be -> index -> 0);
     }
 
@@ -80,7 +75,6 @@ public final class GridStackBER<T extends StackBlockEntity> implements BlockEnti
                 SinglesStackBE.SLOTS,
                 SinglesCubeIdx.GRID,
                 CubeRenderHelper.CELL_RENDER_SCALE,
-                SinglesStackBE::getRotation,
                 be -> be::getCubeRotation);
     }
 
@@ -97,7 +91,7 @@ public final class GridStackBER<T extends StackBlockEntity> implements BlockEnti
                 be.getItems(),
                 slots,
                 grid,
-                rotation.applyAsInt(be),
+                be.getRotation(),
                 scale,
                 itemRotation.apply(be),
                 be.getLevel(),

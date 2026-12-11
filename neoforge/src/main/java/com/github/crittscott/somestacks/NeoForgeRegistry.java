@@ -2,8 +2,8 @@ package com.github.crittscott.somestacks;
 
 import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.BarStackBlock;
+import com.github.crittscott.somestacks.block.NeoForgeRunItemHandler;
 import com.github.crittscott.somestacks.block.NeoForgeStackBlockEntities;
-import com.github.crittscott.somestacks.block.RunItemHandler;
 import com.github.crittscott.somestacks.block.SinglesStackBE;
 import com.github.crittscott.somestacks.block.SinglesStackBlock;
 import com.github.crittscott.somestacks.block.StackBlock;
@@ -112,21 +112,22 @@ public final class NeoForgeRegistry {
 
     /**
      * Exposes {@code Capabilities.ItemHandler.BLOCK} on the three block entity types. Each provider
-     * hands back a {@link RunItemHandler} whole-run view, so a machine on any block of a run sees
-     * the entire run; the handler reads its run live on every call, so growth does not stale it.
+     * hands back a {@link NeoForgeRunItemHandler} whole-run view, so a machine on any block of a
+     * run sees the entire run; the handler reads its run live on every call, so growth does not
+     * stale it.
      */
     private static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 STORAGE_STACK_BE.get(),
-                (blockEntity, side) -> new RunItemHandler(blockEntity));
+                (blockEntity, side) -> new NeoForgeRunItemHandler(blockEntity));
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 SINGLES_STACK_BE.get(),
-                (blockEntity, side) -> new RunItemHandler(blockEntity));
+                (blockEntity, side) -> new NeoForgeRunItemHandler(blockEntity));
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 BAR_STACK_BE.get(),
-                (blockEntity, side) -> new RunItemHandler(blockEntity));
+                (blockEntity, side) -> new NeoForgeRunItemHandler(blockEntity));
     }
 }

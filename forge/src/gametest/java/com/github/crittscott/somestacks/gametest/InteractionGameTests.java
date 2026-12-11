@@ -17,15 +17,6 @@ public final class InteractionGameTests {
     }
 
     /**
-     * See {@link InteractionChecks#fullMaxHeightDepositExplainsRefusal}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void fullMaxHeightDepositExplainsRefusal(GameTestHelper helper) {
-        InteractionChecks.fullMaxHeightDepositExplainsRefusal(helper);
-    }
-
-    /**
      * See {@link InteractionChecks#adventurePlacementAndGrowthShareTheBuildCheck}.
      *
      * @param helper the GameTest helper running this test
@@ -41,7 +32,7 @@ public final class InteractionGameTests {
      */
     public static void barGestureDepositRefusesNonIngots(GameTestHelper helper) {
         InteractionChecks.barGestureDepositRefusesNonIngots(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -60,7 +51,7 @@ public final class InteractionGameTests {
      */
     public static void gestureStateTracksModeAndModifier(GameTestHelper helper) {
         InteractionChecks.gestureStateTracksModeAndModifier(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -70,7 +61,7 @@ public final class InteractionGameTests {
      */
     public static void interactionReadsOnlyTheMainHand(GameTestHelper helper) {
         InteractionChecks.interactionReadsOnlyTheMainHand(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -80,7 +71,7 @@ public final class InteractionGameTests {
      */
     public static void rotationValidatesHeldItemAndBlockType(GameTestHelper helper) {
         InteractionChecks.rotationValidatesHeldItemAndBlockType(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -90,7 +81,7 @@ public final class InteractionGameTests {
      */
     public static void vanillaInteractionReachesDepositExtractAndPlacement(GameTestHelper helper) {
         InteractionChecks.vanillaInteractionReachesDepositExtractAndPlacement(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -100,7 +91,7 @@ public final class InteractionGameTests {
      */
     public static void itemRotationTargetsOnlyAnOccupiedCell(GameTestHelper helper) {
         InteractionChecks.itemRotationTargetsOnlyAnOccupiedCell(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -110,7 +101,7 @@ public final class InteractionGameTests {
      */
     public static void permanenceRequiresAnEmptyHand(GameTestHelper helper) {
         InteractionChecks.permanenceRequiresAnEmptyHand(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -120,7 +111,37 @@ public final class InteractionGameTests {
      */
     public static void logoutResetsGestureStateAndSoundPacing(GameTestHelper helper) {
         InteractionChecks.logoutResetsGestureStateAndSoundPacing(
-                helper, GameTestSupport.playerFactory(helper), GameTestSupport::logout);
+                helper, ForgeGameTestSupport.playerFactory(helper), ForgeGameTestSupport::logout);
+    }
+
+    /**
+     * See {@link InteractionChecks#stackActionsPlayTheirTypesSounds}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    public static void stackActionsPlayTheirTypesSounds(GameTestHelper helper) {
+        InteractionChecks.stackActionsPlayTheirTypesSounds(
+                helper, ForgeGameTestSupport.playerFactory(helper));
+    }
+
+    /**
+     * See {@link InteractionChecks#claimedAirCycleSpendsNoHeldItem}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    public static void claimedAirCycleSpendsNoHeldItem(GameTestHelper helper) {
+        InteractionChecks.claimedAirCycleSpendsNoHeldItem(
+                helper, ForgeGameTestSupport.playerFactory(helper));
+    }
+
+    /**
+     * See {@link InteractionChecks#sneakingPermanenceToggleIgnoresTheOffHand}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    public static void sneakingPermanenceToggleIgnoresTheOffHand(GameTestHelper helper) {
+        InteractionChecks.sneakingPermanenceToggleIgnoresTheOffHand(
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -130,7 +151,7 @@ public final class InteractionGameTests {
      */
     public static void playerMutationEmitsBlockChange(GameTestHelper helper) {
         InteractionChecks.playerMutationEmitsBlockChange(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -140,7 +161,7 @@ public final class InteractionGameTests {
      */
     public static void extractionRefusesIncompatibleOrFullHands(GameTestHelper helper) {
         InteractionChecks.extractionRefusesIncompatibleOrFullHands(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -150,7 +171,7 @@ public final class InteractionGameTests {
      */
     public static void fullTopFacePlacesTheSelectedStackType(GameTestHelper helper) {
         InteractionChecks.fullTopFacePlacesTheSelectedStackType(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -169,7 +190,7 @@ public final class InteractionGameTests {
      */
     public static void extractionEventsFollowBlockSurvival(GameTestHelper helper) {
         InteractionChecks.extractionEventsFollowBlockSurvival(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -197,7 +218,7 @@ public final class InteractionGameTests {
      */
     public static void blockRulesRespectPrecedenceAndHands(GameTestHelper helper) {
         ClientGestureChecks.blockRulesRespectPrecedenceAndHands(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -207,7 +228,7 @@ public final class InteractionGameTests {
      */
     public static void topFaceModifiedClicksAreConsumed(GameTestHelper helper) {
         ClientGestureChecks.topFaceModifiedClicksAreConsumed(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -217,7 +238,7 @@ public final class InteractionGameTests {
      */
     public static void airRulesAndDisabledModeCycling(GameTestHelper helper) {
         ClientGestureChecks.airRulesAndDisabledModeCycling(
-                helper, GameTestSupport.playerFactory(helper));
+                helper, ForgeGameTestSupport.playerFactory(helper));
     }
 
     /**
@@ -236,7 +257,7 @@ public final class InteractionGameTests {
      */
     public static void disabledTypesRefuseNewBlocksButKeepExistingOnes(GameTestHelper helper) {
         InteractionChecks.disabledTypesRefuseNewBlocksButKeepExistingOnes(
-                helper, GameTestSupport::automation);
+                helper, ForgeGameTestSupport::automation);
     }
 
     /**
@@ -246,7 +267,7 @@ public final class InteractionGameTests {
      */
     public static void maximumHeightRefusesGrowthAndHidesHeadroom(GameTestHelper helper) {
         InteractionChecks.maximumHeightRefusesGrowthAndHidesHeadroom(
-                helper, GameTestSupport::automation);
+                helper, ForgeGameTestSupport::automation);
     }
 
     /**
@@ -257,6 +278,6 @@ public final class InteractionGameTests {
     public static void deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(
             GameTestHelper helper) {
         InteractionChecks.deniedItemsRefuseDepositsAndOnlyModDenialStopsAutomation(
-                helper, GameTestSupport::automation);
+                helper, ForgeGameTestSupport::automation);
     }
 }

@@ -2,9 +2,7 @@ package com.github.crittscott.somestacks.server;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -48,22 +46,8 @@ public final class ForgeEditAuthority implements EditAuthority {
 
     @Override
     public ServerPlayer automationActor(ServerLevel level) {
-        return actors.computeIfAbsent(level.dimension(), key -> new AutomationPlayer(level));
-    }
-
-    /**
-     * Forge has no fake-player facility; automation must not try to write to a missing connection.
-     */
-    private static final class AutomationPlayer extends ServerPlayer {
-        private AutomationPlayer(ServerLevel level) {
-            super(level.getServer(), level, AUTOMATION_PROFILE, ClientInformation.createDefault());
-        }
-
-        @Override
-        public void sendSystemMessage(Component message) {}
-
-        @Override
-        public void displayClientMessage(Component message, boolean actionBar) {}
+        return actors.computeIfAbsent(
+                level.dimension(), key -> new SyntheticPlayer(level, AUTOMATION_PROFILE));
     }
 
     /**
@@ -103,7 +87,7 @@ public final class ForgeEditAuthority implements EditAuthority {
             ServerLevel level,
             BlockPos pos,
             BlockState state,
-            Direction placedAgainst) {
+            Direction clickedFace) {
         if (placing || level.captureBlockSnapshots || level.restoringBlockSnapshots) {
             return false;
         }
@@ -126,7 +110,7 @@ public final class ForgeEditAuthority implements EditAuthority {
             }
             if (!placed
                     || snapshots.isEmpty()
-                    || ForgeEventFactory.onBlockPlace(placer, snapshots.get(0), placedAgainst)) {
+                    || ForgeEventFactory.onBlockPlace(placer, snapshots.get(0), clickedFace)) {
                 level.restoringBlockSnapshots = true;
                 level.captureBlockSnapshots = true;
                 int rollbackStart = level.capturedBlockSnapshots.size();

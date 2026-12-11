@@ -1,7 +1,7 @@
 package com.github.crittscott.somestacks.client;
 
 import com.github.crittscott.somestacks.FabricRegistry;
-import com.github.crittscott.somestacks.client.measure.AutoRenderProfiles;
+import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -14,8 +14,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Fabric's client entry point and client setup: the three block entity renderers, the key binding,
@@ -32,8 +30,17 @@ public final class FabricClientSetup implements ClientModInitializer {
             new KeyMapping(
                     ClientGestures.STACK_MODE_KEY_TRANSLATION_KEY,
                     InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_V,
+                    ClientGestures.STACK_MODE_DEFAULT_KEY,
                     ClientGestures.KEY_CATEGORY_TRANSLATION_KEY);
+
+    private static final ResourceLocation BAR_TEXTURES_LISTENER_ID =
+            ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "bar_textures");
+
+    private static final ResourceLocation ITEM_OVERRIDES_LISTENER_ID =
+            ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "item_render_overrides");
+
+    private static final ResourceLocation RENDER_CACHES_LISTENER_ID =
+            ResourceLocation.fromNamespaceAndPath(SomeStacksCommon.MODID, "render_caches");
 
     /** Creates the client entry point; Fabric instantiates it from fabric.mod.json. */
     public FabricClientSetup() {}
@@ -43,7 +50,7 @@ public final class FabricClientSetup implements ClientModInitializer {
             implements IdentifiableResourceReloadListener {
         @Override
         public ResourceLocation getFabricId() {
-            return RELOAD_LISTENER_ID;
+            return BAR_TEXTURES_LISTENER_ID;
         }
     }
 
@@ -52,7 +59,7 @@ public final class FabricClientSetup implements ClientModInitializer {
             implements IdentifiableResourceReloadListener {
         @Override
         public ResourceLocation getFabricId() {
-            return RELOAD_LISTENER_ID;
+            return ITEM_OVERRIDES_LISTENER_ID;
         }
     }
 
@@ -61,13 +68,12 @@ public final class FabricClientSetup implements ClientModInitializer {
             implements IdentifiableResourceReloadListener, ResourceManagerReloadListener {
         @Override
         public ResourceLocation getFabricId() {
-            return CubeRenderHelper.RENDER_CACHE_RELOAD_LISTENER_ID;
+            return RENDER_CACHES_LISTENER_ID;
         }
 
         @Override
         public void onResourceManagerReload(ResourceManager resourceManager) {
-            AutoRenderProfiles.onResourceReload();
-            CubeRenderHelper.onResourceReload();
+            SomeStacksClient.onResourceReload();
         }
     }
 

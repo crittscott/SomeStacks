@@ -113,8 +113,8 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory,
  net.minecraft.world.item.Item&nbsp;probe)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce: on Forge or NeoForge, hold a modded tool that acts on blocks before they
- respond (a wrench or configurator that works through the loader's <code>onItemUseFirst</code>).</div>
+<div class="block">A stack click the mod claims also denies the held item's use-first hook, while a click it
+ does not claim leaves that hook to act.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#recordUseFirst()" class="member-name-link">recordUseFirst</a>()</code></div>
@@ -151,7 +151,10 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">claimedStackClicksSkipTheHeldItemsUseFirstHook</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory,
  net.minecraft.world.item.Item&nbsp;probe)</span></div>
-<div class="block">To reproduce: on Forge or NeoForge, hold a modded tool that acts on blocks before they
+<div class="block">A stack click the mod claims also denies the held item's use-first hook, while a click it
+ does not claim leaves that hook to act.
+
+ <p>To reproduce: on Forge or NeoForge, hold a modded tool that acts on blocks before they
  respond (a wrench or configurator that works through the loader's <code>onItemUseFirst</code>).
  Hold the Stack Modifier in Storage mode and right-click a Storage Stack with it: the tool is
  deposited and its own action does not happen. Release the modifier and plain-click the stack:

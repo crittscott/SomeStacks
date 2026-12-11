@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -42,6 +43,16 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
     // (width x height) one below another from the grid's top-left corner. Each rectangle below is
     // {u0, v0, u1, v1} on that grid, declared after the sizes it is computed from.
 
+    /** The faces of a bar, in the order its quads are written. */
+    private static final Direction[] BAR_FACES = {
+        Direction.SOUTH,
+        Direction.NORTH,
+        Direction.EAST,
+        Direction.WEST,
+        Direction.UP,
+        Direction.DOWN
+    };
+
     /** A bar's height, in layout grid units. */
     private static final float BAR_GRID_HEIGHT =
             (float) BarCubeIdx.barHeight(0) * GRID_UNITS_PER_PIXEL;
@@ -54,13 +65,30 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
     private static final float BAR_GRID_WIDTH =
             (float) Math.min(BarCubeIdx.barWidth(0), BarCubeIdx.barDepth(0)) * GRID_UNITS_PER_PIXEL;
 
+    /** Coordinates per corner in a face's corner array: x, y, z. */
+    private static final int CORNER_COORDINATES = 3;
+
     private static final float[] END_CAP_RECT = {
         0f, BAR_GRID_WIDTH + BAR_GRID_HEIGHT, BAR_GRID_WIDTH, BAR_GRID_WIDTH + 2 * BAR_GRID_HEIGHT
     };
+
+    /** Corners, and so vertices, of one face. */
+    private static final int FACE_VERTICES = 4;
+
     private static final float[] LONG_SIDE_RECT = {
         0f, BAR_GRID_WIDTH, BAR_GRID_LENGTH, BAR_GRID_WIDTH + BAR_GRID_HEIGHT
     };
-    private static final IdentityHashMap<TextureAtlasSprite, UvRegion[]> SPRITE_REGIONS =
+
+    /** The corner a north-south layer's bottom face starts at, turning its texture a quarter. */
+    private static final int ROTATED_BOTTOM_START_CORNER = 1;
+
+    /**
+     * The corner a north-south layer's top face starts at, one corner back from the first, turning
+     * its texture a quarter.
+     */
+    private static final int ROTATED_TOP_START_CORNER = FACE_VERTICES - 1;
+
+    private static final IdentityHashMap<TextureAtlasSprite, SpriteRegions> SPRITE_REGIONS =
             new IdentityHashMap<>();
 
     /** Units along each edge of the bar texture's layout grid, which spans the whole sprite. */
@@ -75,14 +103,21 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
         SPRITE_REGIONS.clear();
     }
 
-    // regions is the per-sprite array SPRITE_REGIONS owns; emitBar only reads it, and record
-    // equality of these cached bars is never used.
-    @SuppressWarnings("ArrayRecordComponent")
     private record BarRenderData(
-            AABB bounds, int layer, UvRegion[] regions, BarTextureStore.BarTextureData texture) {}
+            AABB bounds,
+            int layer,
+            SpriteRegions regions,
+            BarTextureStore.BarTextureData texture) {}
 
     /** Prepared bars for one block's contents, valid until its contents or resources change. */
     private record BarCache(int generation, List<BarRenderData> bars) {}
+
+    /**
+     * One sprite's face regions on its layout grid: the top and bottom, the top with V reversed for
+     * a north-south layer's top, a long side, and an end cap.
+     */
+    private record SpriteRegions(
+            UvRegion top, UvRegion flippedTop, UvRegion longSide, UvRegion endCap) {}
 
     /**
      * Creates the renderer; it keeps no state from the provider context.
@@ -155,177 +190,62 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
         return prepared;
     }
 
-    private static UvRegion[] regions(TextureAtlasSprite sp) {
+    private static SpriteRegions regions(TextureAtlasSprite sp) {
         return SPRITE_REGIONS.computeIfAbsent(
                 sp,
                 sprite -> {
                     float u0 = sprite.getU0(), v0 = sprite.getV0();
                     float uRange = sprite.getU1() - u0, vRange = sprite.getV1() - v0;
-                    // Top/bottom, long side, and end cap on the sprite's layout grid.
-                    return new UvRegion[] {
-                        region(u0, v0, uRange, vRange, TOP_BOTTOM_RECT),
-                        region(u0, v0, uRange, vRange, LONG_SIDE_RECT),
-                        region(u0, v0, uRange, vRange, END_CAP_RECT)
-                    };
+                    UvRegion top = region(u0, v0, uRange, vRange, TOP_BOTTOM_RECT);
+                    return new SpriteRegions(
+                            top,
+                            new UvRegion(top.u0(), top.v1(), top.u1(), top.v0()),
+                            region(u0, v0, uRange, vRange, LONG_SIDE_RECT),
+                            region(u0, v0, uRange, vRange, END_CAP_RECT));
                 });
     }
 
     private static void emitBar(
             PoseStack pose,
             VertexConsumer vc,
-            UvRegion[] regions,
+            SpriteRegions regions,
             int light,
             int layer,
-            BarTextureStore.BarTextureData textureData) {
-        int overlay = OverlayTexture.NO_OVERLAY;
-        UvRegion top = regions[0], longSide = regions[1], endCap = regions[2];
-
+            BarTextureStore.BarTextureData color) {
         // East-west layers lay their bars along X, so the Z faces are the long sides and the X
-        // faces the end caps. North-south layers lay them along Z and the two trade places.
+        // faces the end caps. North-south layers lay them along Z and the two trade places, and
+        // their top and bottom start one corner along, turning the texture a quarter turn so it
+        // still runs along the bar. The top also flips V.
         boolean rotated = !BarCubeIdx.isEWLayer(layer);
-        UvRegion zFace = rotated ? endCap : longSide;
-        UvRegion xFace = rotated ? longSide : endCap;
+        UvRegion zFace = rotated ? regions.endCap() : regions.longSide();
+        UvRegion xFace = rotated ? regions.longSide() : regions.endCap();
 
-        int r = textureData.red();
-        int g = textureData.green();
-        int b = textureData.blue();
-        int a = textureData.alpha();
-
-        // +Z face
-        quad(
-                pose,
-                vc,
-                light,
-                overlay,
-                0,
-                0,
-                1,
-                1,
-                0,
-                1,
-                1,
-                1,
-                1,
-                0,
-                1,
-                1,
-                zFace.u0(),
-                zFace.v1(),
-                zFace.u1(),
-                zFace.v0(),
-                0,
-                0,
-                1,
-                r,
-                g,
-                b,
-                a);
-        // -Z face
-        quad(
-                pose,
-                vc,
-                light,
-                overlay,
-                1,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                1,
-                0,
-                1,
-                1,
-                0,
-                zFace.u0(),
-                zFace.v1(),
-                zFace.u1(),
-                zFace.v0(),
-                0,
-                0,
-                -1,
-                r,
-                g,
-                b,
-                a);
-        // +X face
-        quad(
-                pose,
-                vc,
-                light,
-                overlay,
-                1,
-                0,
-                1,
-                1,
-                0,
-                0,
-                1,
-                1,
-                0,
-                1,
-                1,
-                1,
-                xFace.u0(),
-                xFace.v1(),
-                xFace.u1(),
-                xFace.v0(),
-                1,
-                0,
-                0,
-                r,
-                g,
-                b,
-                a);
-        // -X face
-        quad(
-                pose,
-                vc,
-                light,
-                overlay,
-                0,
-                0,
-                0,
-                0,
-                0,
-                1,
-                0,
-                1,
-                1,
-                0,
-                1,
-                0,
-                xFace.u0(),
-                xFace.v1(),
-                xFace.u1(),
-                xFace.v0(),
-                -1,
-                0,
-                0,
-                r,
-                g,
-                b,
-                a);
-
-        if (rotated) {
-            // +Y face (top) - reordered vertices to rotate texture 90°
-            quad(
-                    pose, vc, light, overlay, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, top.u0(),
-                    top.v0(), top.u1(), top.v1(), 0, 1, 0, r, g, b, a);
-            // -Y face (bottom) - reordered vertices to rotate texture 90°
-            quad(
-                    pose, vc, light, overlay, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, top.u0(),
-                    top.v1(), top.u1(), top.v0(), 0, -1, 0, r, g, b, a);
-        } else {
-            // +Y face (top)
-            quad(
-                    pose, vc, light, overlay, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, top.u0(),
-                    top.v1(), top.u1(), top.v0(), 0, 1, 0, r, g, b, a);
-            // -Y face (bottom)
-            quad(
-                    pose, vc, light, overlay, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, top.u0(),
-                    top.v1(), top.u1(), top.v0(), 0, -1, 0, r, g, b, a);
+        for (Direction face : BAR_FACES) {
+            float[] corners = CubeRenderHelper.faceCorners(face);
+            switch (face) {
+                case NORTH, SOUTH -> quad(pose, vc, corners, 0, zFace, face, light, color);
+                case EAST, WEST -> quad(pose, vc, corners, 0, xFace, face, light, color);
+                case UP ->
+                        quad(
+                                pose,
+                                vc,
+                                corners,
+                                rotated ? ROTATED_TOP_START_CORNER : 0,
+                                rotated ? regions.flippedTop() : regions.top(),
+                                face,
+                                light,
+                                color);
+                case DOWN ->
+                        quad(
+                                pose,
+                                vc,
+                                corners,
+                                rotated ? ROTATED_BOTTOM_START_CORNER : 0,
+                                regions.top(),
+                                face,
+                                light,
+                                color);
+            }
         }
     }
 
@@ -342,59 +262,29 @@ public class BarStackBER implements BlockEntityRenderer<BarStackBE> {
                 v0 + vRange * (rectangle[3] / TEXTURE_GRID));
     }
 
+    /**
+     * Writes one face. Vertex {@code i} sits at corner {@code start + i}, wrapping, of {@code
+     * corners} and takes the region's lower-left, lower-right, upper-right, then upper-left.
+     */
     private static void quad(
             PoseStack pose,
             VertexConsumer vc,
+            float[] corners,
+            int start,
+            UvRegion uv,
+            Direction normal,
             int light,
-            int overlay,
-            float x1,
-            float y1,
-            float z1,
-            float x2,
-            float y2,
-            float z2,
-            float x3,
-            float y3,
-            float z3,
-            float x4,
-            float y4,
-            float z4,
-            float u0,
-            float v0,
-            float u1,
-            float v1,
-            float nx,
-            float ny,
-            float nz,
-            int r,
-            int g,
-            int b,
-            int a) {
+            BarTextureStore.BarTextureData color) {
         var last = pose.last();
         var m = last.pose();
-        vc.addVertex(m, x1, y1, z1)
-                .setColor(r, g, b, a)
-                .setUv(u0, v0)
-                .setOverlay(overlay)
-                .setLight(light)
-                .setNormal(last, nx, ny, nz);
-        vc.addVertex(m, x2, y2, z2)
-                .setColor(r, g, b, a)
-                .setUv(u1, v0)
-                .setOverlay(overlay)
-                .setLight(light)
-                .setNormal(last, nx, ny, nz);
-        vc.addVertex(m, x3, y3, z3)
-                .setColor(r, g, b, a)
-                .setUv(u1, v1)
-                .setOverlay(overlay)
-                .setLight(light)
-                .setNormal(last, nx, ny, nz);
-        vc.addVertex(m, x4, y4, z4)
-                .setColor(r, g, b, a)
-                .setUv(u0, v1)
-                .setOverlay(overlay)
-                .setLight(light)
-                .setNormal(last, nx, ny, nz);
+        for (int i = 0; i < FACE_VERTICES; i++) {
+            int c = ((start + i) % FACE_VERTICES) * CORNER_COORDINATES;
+            vc.addVertex(m, corners[c], corners[c + 1], corners[c + 2])
+                    .setColor(color.red(), color.green(), color.blue(), color.alpha())
+                    .setUv(i == 1 || i == 2 ? uv.u1() : uv.u0(), i < 2 ? uv.v1() : uv.v0())
+                    .setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(light)
+                    .setNormal(last, normal.getStepX(), normal.getStepY(), normal.getStepZ());
+        }
     }
 }

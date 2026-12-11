@@ -34,7 +34,9 @@ public final class AutomationAndPersistenceGameTests {
     public AutomationAndPersistenceGameTests() {}
 
     /**
-     * To reproduce in-game: connect sided item automation to each face of every stack type and
+     * Every face of every stack type exposes the same whole-run Transfer API storage.
+     *
+     * <p>To reproduce in-game: connect sided item automation to each face of every stack type and
      * verify every face exposes the same inventory.
      *
      * @param helper the GameTest helper running this test
