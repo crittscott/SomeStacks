@@ -25,25 +25,9 @@ Additional evidence recorded in this checkout. Each evidence mark retains its or
 - Brigadier evaluates `requires` at parse time for each execution, but the client's copy of the tree is only resent on login, reload, and permission change, not on `/gamemode`. Mutable state in `requires` gives stale tab completion. [recalled]
 - `StringArgumentType.word()` stops at `:`, and `FloatArgumentType` accepts a dot only, whatever the locale. [recalled]
 
-## Forge
-
-- 1.21.1: The JVM verifier loads a client class such as `LocalPlayer` when a method passes it where a supertype such as `Player` is expected. If that call sits in a lambda inside a class that the server loads, the dedicated server fails with "invalid dist DEDICATED_SERVER", even when `DistExecutor` guards the call. Put the call in a separate class. [tested: Forge `runGameTestServer` crash]
-- 1.20.1: `LivingDropsEvent` fires after the loot gate in `dropAllDeathLoot`, whatever `doMobLoot` says, because it also carries equipment drops. A listener must check the game rule itself. [tested]
-- 1.20.1: `LivingDamageEvent` fires from both `actuallyHurt` implementations. `LivingHealEvent` fires before the heal. [tested]
-- 1.20.1: `ForgeEventFactory.onLivingConvert` is patched into the hand-built lightning conversions, so `LivingConversionEvent` covers them. [tested]
-- 1.20.1: `TradeWithVillagerEvent` is posted from `AbstractVillager.notifyTrade`. [tested]
-- 1.20.1: `onPlayerDestroyItem` is called from `Player.interactOn` and similar callers, not `hurtAndBreak`. A cancelled interaction that breaks a tool must call it itself. [tested]
-- 1.20.1: `RightClickBlock` fires before vanilla's spectator check; so does `EntityInteractSpecific`. [recalled]
-- 1.20.1: `EntityInteractSpecific` fires before an armor stand's own `interactAt`. [tested]
-- NeoForge 26.2.0.57: `PlayerInteractEvent.EntityInteractSpecific` does not exist, so `EntityInteract` is the entity-click event. [tested]
-- 1.20.1: `getPersistentData` has no non-creating read. [recalled]
-- 1.20.1: `SimpleChannel` prepends a one-byte handler index to the encoded body, which counts against the vanilla packet limit. `IndexedMessageCodec.consume` validates packet direction before decoding. [settled during review; not re-verified]
-- 1.20.1: a loot modifier is the normal way to change existing loot, because Forge has no way to add a function to an existing pool. [recalled]
-- 1.20.1: `AddLayers.getRenderer` casts generically and throws `ClassCastException` for non-living renderers. Walk `EntityRenderDispatcher.renderers`, widened by an access widener, instead. [tested]
-- 1.21.1 (Forge 52): `SimpleChannel.send(payload, PacketDistributor.ALL.noArg())` sends one packet to every player. [recalled; the same call compiled in this project's 1.21.3 waypoint]
-
 ## NeoForge
 
+- NeoForge 26.2.0.57: `PlayerInteractEvent.EntityInteractSpecific` does not exist, so `EntityInteract` is the entity-click event. [tested]
 - 1.21.1: `PacketDistributor.sendToAllPlayers(payload)` builds one clientbound packet and broadcasts it to the current server's players. [recalled; the call compiled in this project's 1.21.3 waypoint]
 - 1.21.1 NeoForge: a listener without `receiveCanceled = true` is skipped once an earlier listener cancels the event; `addListener(priority, receiveCanceled, eventClass, consumer)` and `unregister(consumer)` add and remove a temporary listener. A canceled client `RightClickBlock` still lets vanilla send the block-use packet. [recalled]
 - 26.3 NeoForge: `ServerPlayerGameMode.useItem` posts the server `PlayerInteractEvent.RightClickItem`, and a canceled event returns without calling `Item.use`. A canceled client `RightClickItem` may still send `ServerboundUseItemPacket`. [recalled for 26.3; `NeoForgeStackInteractionEvents.onRightClickItem` relies on the server half and `claimedAirCycleSpendsNoHeldItem` covers it; the owner verifies the client half in game with a snowball]
@@ -78,7 +62,7 @@ Additional evidence recorded in this checkout. Each evidence mark retains its or
 
 - 26.3: the build applies `dev.architectury.loom-no-remap`, so nothing is remapped and no refmap exists. Mixin configs carry no `refmap` key, common's `build.gradle` sets no refmap name, and Mixins target the unobfuscated names directly. [source: active build scripts and Mixin configs]
 - `@ExpectPlatform` needs a per-loader class, so its one-line forwarding is forced. [tested]
-- 26.3: the no-remap build uses one common access widener. Fabric injects it into `shadowJar` with `loom.injectAccessWidener`; Forge and NeoForge convert it on their Shadow tasks through `loom.getForge().convertAccessWideners` and `loom.getNeoForge().convertAccessWideners`. There is no `remapJar` task. [source: active loader build scripts; owner reports successful builds, production rules not independently inspected]
+- 26.3: the no-remap build uses one common access widener. Fabric injects it into `shadowJar` with `loom.injectAccessWidener`; NeoForge converts it on its Shadow task through `loom.getNeoForge().convertAccessWideners`. There is no `remapJar` task. [source: active loader build scripts; owner reports successful builds, production rules not independently inspected]
 - GeckoLib publishes no common artifact for 1.20.1. Common compiles against the Fabric artifact with `modCompileOnly`. Only `GeoRenderEvent` differs by loader. [tested]
 
 ## Libraries and other mods
