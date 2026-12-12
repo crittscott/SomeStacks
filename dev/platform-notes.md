@@ -1,8 +1,8 @@
 # Platform notes
 
-Facts about how Minecraft 26.1, its loaders, and the build's libraries behave, learned the hard way. General rules belong in `CLAUDE.md` and `code-conventions.md`; this file holds what is true only of a particular platform. Nothing here is about one mod: facts only this mod depends on, such as the behavior of mods it integrates with, are in `mod-platform-notes.md`.
+Facts about how Minecraft 26.1, its loaders, and the build's libraries behave, learned the hard way. General rules belong in `CLAUDE.md` and `dev/code-conventions.md`; this file holds what is true only of a particular platform. Nothing here is about one mod: facts only this mod depends on, such as the behavior of mods it integrates with, are in `dev/mod/mod-platform-notes.md`.
 
-modkit renders this file for this checkout's Minecraft version; do not edit it here. Record a new general fact under "For modkit" in `mod-platform-notes.md`, and the owner moves it into modkit.
+modkit renders this file for this checkout's Minecraft version; do not edit it here. Record a new general fact under "For modkit" in `dev/mod/mod-platform-notes.md`, and the owner moves it into modkit.
 
 Every fact is scoped to the version it was learned on unless it says otherwise. Do not assume it holds on another version; check it when porting.
 

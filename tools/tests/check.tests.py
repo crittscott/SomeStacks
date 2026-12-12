@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-PROJECT = Path(__file__).resolve().parents[1]
+PROJECT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT/'tools'))
 import check as C
 

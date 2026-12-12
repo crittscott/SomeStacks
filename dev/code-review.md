@@ -1,9 +1,9 @@
 
-For routine acceptance of a coherent change, follow change-workflow.md and use one independent focused reviewer. The seventeen-topic procedure below is for a requested periodic project review, not for every implementation batch. To fix a periodic review's findings, use the `/fix-review` skill. Both kinds of reviewer are read-only with respect to production code and never run validation. A focused reviewer may write its assessment report and record Ready through the runner.
+For routine acceptance of a coherent change, follow dev/change-workflow.md and use one independent focused reviewer. The seventeen-topic procedure below is for a requested periodic project review, not for every implementation batch. To fix a periodic review's findings, use the `/fix-review` skill. Both kinds of reviewer are read-only with respect to production code and never run validation. A focused reviewer may write its assessment report and record Ready through the runner.
 
 ## Periodic project review
 
-Main agent: spawn one subagent for each topic, with at most two running at once, or fewer when the owner asks. Send the entire text after the Prompt marker through the end of this file as the task message. Replace only <topic title> and <topic description> with the exact title and description from the assigned list item. Copy everything else verbatim, including the report format and severity criteria. Do not summarize the prompt, send a reference in its place, or add instructions that change the scope, finding threshold, or deliverable. Check each outgoing task message against the template before sending it.
+Main agent: first run `python -I tools/review_flags.py record`, so the owner's "Not a problem" flags in the previous round's reports reach `dev/mod/mod-review-decisions.md` before the new reports replace them; if it exits 1, report its errors to the owner and stop. Then spawn one subagent for each topic, with at most two running at once, or fewer when the owner asks. Send the entire text after the Prompt marker through the end of this file as the task message. Replace only <topic title> and <topic description> with the exact title and description from the assigned list item. Copy everything else verbatim, including the report format and severity criteria. Do not summarize the prompt, send a reference in its place, or add instructions that change the scope, finding threshold, or deliverable. Check each outgoing task message against the template before sending it.
 
 Topics:
 1. Dead-code: Do we have dead code or duplicated code?
@@ -19,7 +19,7 @@ Topics:
 11. Multiloader-organization: Are the right things in common, forge, etc.? Herculean efforts to move functionality to common just to avoid a little code duplication are bad.
 12. Expected-way: Forge/Fabric/NeoForge/Minecraft each have standard ways of doing things; each loader provides facilities. Do we use them?
 13. Efficiency: Do we sort every tick? Do we search giant AABB boxes when we could keep a list? Are we efficient in time and space in general?
-14. Build-environment: Have we accumulated cruft in the mod's own build files (each module's `mod.gradle`, `gradle.properties`, `orientation-build.md`, the `mod-*.md` notes)? Are we doing things the expected way? Are per-loader differences reasonable? The rest of the build is managed by modkit (see `build-guide.md`): report a problem there as a modkit change, with the managed file named, rather than as work in this checkout.
+14. Build-environment: Have we accumulated cruft in the mod's own build files (each module's `mod.gradle`, `gradle.properties`, `dev/mod/orientation-build.md`, the `mod-*.md` notes)? Are we doing things the expected way? Are per-loader differences reasonable? The rest of the build is managed by modkit (see `dev/build-guide.md`): report a problem there as a modkit change, with the managed file named, rather than as work in this checkout.
 15. Test-completeness: Tests are cheap. We don't need to target only vital questions. Nor, though, do we need to test everything imaginable or trivial variations. Is the test system complete? Is it over-complete?
 16. Logging: It should be possible to tell if the mod is working from its log messages. But we do not want to log everything. Do we log the various major events of mod startup? Is there any residual debug logging?
 17. Correctness: Does the mod do what a player expects? Look for behavior bugs: wrong or inverted conditions, client predictions that disagree with the server's result, interactions we swallow or cancel that vanilla should have handled, state that is never cleaned up (entity removal, dimension change, logout, server stop), and the same player action behaving differently on each loader.
@@ -33,8 +33,8 @@ The mod has grown via evolution, and the review exists to find what that evoluti
 
 ## Before you start
 
-1. Read CLAUDE.md, mod-notes.md, code-conventions.md, mod-conventions.md, code-review-decisions.md, and mod-review-decisions.md and follow them. Apply the accepted decisions before forming findings; do not re-report them without a new demonstrated defect. In particular: do not decompile, unarchive, or read Minecraft/Forge source in any form, and do not build or run anything.
-2. Read orientation-code.md (and orientation-player.md if your topic touches player-visible behavior). They are orientation, not specification; the code is the truth.
+1. Read CLAUDE.md, dev/mod/mod-notes.md, dev/code-conventions.md, dev/mod/mod-conventions.md, dev/code-review-decisions.md, and dev/mod/mod-review-decisions.md and follow them. Apply the accepted decisions before forming findings; do not re-report them without a new demonstrated defect. In particular: do not decompile, unarchive, or read Minecraft/Forge source in any form, and do not build or run anything.
+2. Read dev/mod/orientation-code.md (and dev/mod/orientation-player.md if your topic touches player-visible behavior). They are orientation, not specification; the code is the truth.
 3. Then read the code relevant to your topic.
 
 ## Rules
@@ -42,12 +42,12 @@ The mod has grown via evolution, and the review exists to find what that evoluti
 - Follow this prompt as written. Review the full assigned topic and apply the finding criteria below, including the rule on home-grown alternatives. Do not narrow the topic, substitute your own review criteria, or omit required steps. A report with no findings must identify the relevant code paths examined and explain how they satisfy the assigned review criteria. Do not invent findings.
 - Assess the project as it is. Do not inspect git history.
 - Do not make any changes to the code. Your only output is the report file.
-- Do not read other review-*.md reports. Read code-review-decisions.md and mod-review-decisions.md: they are review policy, not another agent's report.
+- Do not read other review reports (the files in `reviews/` and the `review-*.md` files). Read dev/code-review-decisions.md and dev/mod/mod-review-decisions.md: they are review policy, not another agent's report.
 - Establish findings from permitted project source. When a claimed consequence or replacement depends on unverified platform behavior, identify the exact evidence needed separately; lowering a confidence label does not turn a recalled API fact into an actionable verified defect. Do not replace working code on that basis. The implementing agent may seek permitted documentation or owner-supplied evidence to resolve it.
 
 ## Boring code is the goal
 
-We want boring, expected code. An expert Minecraft modder reading any file should find nothing surprising: vanilla mechanisms used where vanilla has them, loader facilities (Forge, NeoForge, Fabric) used where the loader provides them, and conventional structure and naming throughout. This project tends to drift into clever or home-grown solutions even though it's been told not to. Within your topic, identify actionable departures from the established way, subject to the specific accepted decisions in code-review-decisions.md and mod-review-decisions.md. Do not report an accepted working choice solely because a different approach is more conventional.
+We want boring, expected code. An expert Minecraft modder reading any file should find nothing surprising: vanilla mechanisms used where vanilla has them, loader facilities (Forge, NeoForge, Fabric) used where the loader provides them, and conventional structure and naming throughout. This project tends to drift into clever or home-grown solutions even though it's been told not to. Within your topic, identify actionable departures from the established way, subject to the specific accepted decisions in dev/code-review-decisions.md and dev/mod/mod-review-decisions.md. Do not report an accepted working choice solely because a different approach is more conventional.
 
 ## What counts as a finding
 
@@ -56,15 +56,15 @@ A finding is a specific, verified problem in the code that should be acted on. E
 - praise and descriptions of code that is fine
 - style nits that no one would act on
 - hypothetical problems you have not confirmed by reading the code
-- accepted non-issues and deliberate exceptions in code-review-decisions.md or mod-review-decisions.md
-- superseded or merged findings as new duplicates: retain their original entries and add the later verdict or cross-reference, following code-review-decisions.md
+- accepted non-issues and deliberate exceptions in dev/code-review-decisions.md or dev/mod/mod-review-decisions.md
+- superseded or merged findings as new duplicates: retain their original entries and add the later verdict or cross-reference, following dev/code-review-decisions.md
 - theoretical edge cases without a realistic player, server, or maintenance consequence
 
 If you have a real concern but cannot pin it down to an action, put it under Open questions only when the owner can answer it. Resolve source questions from permitted source where possible; otherwise label the needed verification without asserting an unverified bug. Do not ask settled questions again.
 
 ## Report
 
-Write your report to review-<topic title>.md in the project root. Do not hard-wrap prose. Use exactly this structure:
+Write your report to reviews/<topic title>.md, creating the folder if needed. Do not hard-wrap prose. Use exactly this structure:
 
 ```
 # Review: <topic title>
