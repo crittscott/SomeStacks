@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "somestacks_gametest:comparator_follows_a_content_change",
+  "environment": "minecraft:default",
+  "structure": "somestacks:somestacks_empty",
+  "max_ticks": 20
+}

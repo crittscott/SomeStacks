@@ -132,12 +132,8 @@ public final class ProtectionChecks {
         GameType previous = player.gameMode.getGameModeForPlayer();
         try {
             player.setGameMode(GameType.ADVENTURE);
-            player.setShiftKeyDown(true);
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.REDSTONE_TORCH));
-            InteractionChecks.use(player, InteractionChecks.aim(player, pile, 0.5, 0.5, 0.5));
+            rotateWithTorches(player, pile, cell);
             checkEquals(0, storage.getRotation(), "Adventure redstone torch rotated the block");
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SOUL_TORCH));
-            InteractionChecks.use(player, InteractionChecks.aim(player, cell, 0.125, 0.125, 0.125));
             checkEquals(0, singles.getCubeRotation(0), "Adventure soul torch rotated the item");
 
             player.setShiftKeyDown(false);
@@ -168,12 +164,8 @@ public final class ProtectionChecks {
             InteractionChecks.use(player, InteractionChecks.aim(player, pile, 0.5, 0.5, 0.5));
             check(storage.isPermanent(), "Survival toggle refused");
             ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
-            player.setShiftKeyDown(true);
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.REDSTONE_TORCH));
-            InteractionChecks.use(player, InteractionChecks.aim(player, pile, 0.5, 0.5, 0.5));
+            rotateWithTorches(player, pile, cell);
             checkEquals(1, storage.getRotation(), "Survival block rotation refused");
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SOUL_TORCH));
-            InteractionChecks.use(player, InteractionChecks.aim(player, cell, 0.125, 0.125, 0.125));
             checkEquals(1, singles.getCubeRotation(0), "Survival item rotation refused");
         } finally {
             player.setGameMode(previous);
@@ -569,24 +561,14 @@ public final class ProtectionChecks {
         bars.getItems().insertItem(0, new ItemStack(GameTestScaffold.firstBarItem()));
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         AtomicReference<Player> actor = new AtomicReference<>();
-        Runnable unregister =
-                observer.install(
-                        helper.getLevel(),
-                        bars.getBlockPos(),
-                        actor::set,
-                        ProtectionChecks::notAutomation);
-        ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
-        try {
-            InteractionChecks.use(
-                    player,
-                    InteractionChecks.aimAt(
-                            player,
-                            bars.getBlockPos(),
-                            GameTestScaffold.cellBox(BlockType.BAR_STACK, 0)));
-        } finally {
-            unregister.run();
-            ServerGestureState.clear(player.getUUID());
-        }
+        extractFirstCellObserved(
+                helper,
+                player,
+                bars,
+                BlockType.BAR_STACK,
+                observer,
+                actor::set,
+                ProtectionChecks::notAutomation);
         check(!player.getMainHandItem().isEmpty(), "Player extraction returned nothing");
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         // The observer must receive the acting player object itself.
@@ -1022,24 +1004,14 @@ public final class ProtectionChecks {
         singles.getItems().insertItem(0, new ItemStack(Items.STONE));
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         AtomicReference<Player> actor = new AtomicReference<>();
-        Runnable unregister =
-                observer.install(
-                        helper.getLevel(),
-                        singles.getBlockPos(),
-                        actor::set,
-                        ProtectionChecks::notAutomation);
-        ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
-        try {
-            InteractionChecks.use(
-                    player,
-                    InteractionChecks.aimAt(
-                            player,
-                            singles.getBlockPos(),
-                            GameTestScaffold.cellBox(BlockType.SINGLES_STACK, 0)));
-        } finally {
-            unregister.run();
-            ServerGestureState.clear(player.getUUID());
-        }
+        extractFirstCellObserved(
+                helper,
+                player,
+                singles,
+                BlockType.SINGLES_STACK,
+                observer,
+                actor::set,
+                ProtectionChecks::notAutomation);
         checkEquals(Items.STONE, player.getMainHandItem().getItem(), "Extracted item");
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         // The observer must receive the acting player object itself.
@@ -1136,21 +1108,8 @@ public final class ProtectionChecks {
                 upper.getItems(), BarColumnChecks.northWestBar(0), new ItemStack(barItem));
 
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
-        Runnable unregister =
-                observer.install(
-                        helper.getLevel(), lower.getBlockPos(), actor -> {}, actor -> false);
-        ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
-        try {
-            InteractionChecks.use(
-                    player,
-                    InteractionChecks.aimAt(
-                            player,
-                            lower.getBlockPos(),
-                            GameTestScaffold.cellBox(BlockType.BAR_STACK, 0)));
-        } finally {
-            unregister.run();
-            ServerGestureState.clear(player.getUUID());
-        }
+        extractFirstCellObserved(
+                helper, player, lower, BlockType.BAR_STACK, observer, actor -> {}, actor -> false);
         checkEquals(barItem, player.getMainHandItem().getItem(), "Extracted support");
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 
@@ -1356,6 +1315,45 @@ public final class ProtectionChecks {
             case SINGLES_STACK -> ServerConfig.Setting.ENABLE_SINGLES_STACK_BLOCK;
             case BAR_STACK -> ServerConfig.Setting.ENABLE_BAR_STACK_BLOCK;
         };
+    }
+
+    /**
+     * Sneak-uses a redstone torch on the Storage {@code pile} and a soul torch on the bottom
+     * north-west Singles {@code cell}: the block-rotation and item-rotation gestures.
+     */
+    private static void rotateWithTorches(ServerPlayer player, BlockPos pile, BlockPos cell) {
+        player.setShiftKeyDown(true);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.REDSTONE_TORCH));
+        InteractionChecks.use(player, InteractionChecks.aim(player, pile, 0.5, 0.5, 0.5));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SOUL_TORCH));
+        InteractionChecks.use(player, InteractionChecks.aim(player, cell, 0.125, 0.125, 0.125));
+    }
+
+    /**
+     * Plain-clicks the first cell of {@code target} as {@code player} in Storage Stack mode while
+     * {@code observer} watches removals at the target, then removes the observer and clears the
+     * player's gesture state.
+     */
+    private static void extractFirstCellObserved(
+            GameTestHelper helper,
+            ServerPlayer player,
+            StackBlockEntity target,
+            BlockType type,
+            RemovalObserver observer,
+            Consumer<Player> observed,
+            Predicate<Player> allowed) {
+        Runnable unregister =
+                observer.install(helper.getLevel(), target.getBlockPos(), observed, allowed);
+        ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
+        try {
+            InteractionChecks.use(
+                    player,
+                    InteractionChecks.aimAt(
+                            player, target.getBlockPos(), GameTestScaffold.cellBox(type, 0)));
+        } finally {
+            unregister.run();
+            ServerGestureState.clear(player.getUUID());
+        }
     }
 
     private static StackBlockEntity fullBlock(GameTestHelper helper, BlockType type) {

@@ -30,12 +30,18 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import java.util.Objects;
 
-/** Fabric-native transaction behavior exercised through the complete Transfer API storage. */
+import javax.annotation.Nullable;
+
+/**
+ * Fabric-native Transfer API behavior: the whole-run storage each stack type registers on every
+ * side, and the transactions, rollback, and protected growth exercised through it.
+ */
 public final class FabricTransferGameTests {
     /**
      * Creates the holder Fabric GameTest instantiates from the {@code fabric-gametest} entrypoint.
@@ -48,7 +54,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
+    @GameTest(structure = GameTestCatalog.TEMPLATE, maxTicks = 100)
     public void stagedInsertionIsInvisibleUntilCommit(GameTestHelper helper) {
         StorageStackBE blockEntity = placeStorage(helper, ORIGIN);
         SlottedStorage<ItemVariant> storage = FabricGameTestSupport.storage(blockEntity);
@@ -76,7 +82,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
+    @GameTest(structure = GameTestCatalog.TEMPLATE, maxTicks = 100)
     public void wholeStorageInsertExtractAndNestedRollbackAreAtomic(GameTestHelper helper) {
         StorageStackBE blockEntity = placeStorage(helper, ORIGIN);
         SlottedStorage<ItemVariant> storage = FabricGameTestSupport.storage(blockEntity);
@@ -130,7 +136,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
+    @GameTest(structure = GameTestCatalog.TEMPLATE, maxTicks = 100)
     public void storageUtilMovesItemsFromChestIntoRun(GameTestHelper helper) {
         StorageStackBE blockEntity = placeStorage(helper, ORIGIN);
         SlottedStorage<ItemVariant> destination = FabricGameTestSupport.storage(blockEntity);
@@ -171,7 +177,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
+    @GameTest(structure = GameTestCatalog.TEMPLATE, maxTicks = 100)
     public void transactionAllowsOnlyOneStructuralExtractionPosition(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         int firstSlot = SinglesCubeIdx.indexFromColumn(0, 0);
@@ -207,7 +213,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
+    @GameTest(structure = GameTestCatalog.TEMPLATE, maxTicks = 100)
     public void repeatedLookupsShareOneRunLedger(GameTestHelper helper) {
         StorageStackBE base = placeStorage(helper, ORIGIN);
         StorageStackBE top = placeStorage(helper, ORIGIN.above());
@@ -261,7 +267,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
+    @GameTest(structure = GameTestCatalog.TEMPLATE, maxTicks = 100)
     public void headroomRollbackRestoresWaterAndCommitGrowsEachType(GameTestHelper helper) {
         StackBlockEntity[] bases = {
             placeStorage(helper, ORIGIN),
@@ -334,7 +340,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
+    @GameTest(structure = GameTestCatalog.TEMPLATE, maxTicks = 100)
     public void stagedSupportFillsCellsAndHeadroomBottomUp(GameTestHelper helper) {
         StackBlockEntity[] bases = {placeSingles(helper, ORIGIN), placeBar(helper, ORIGIN.east(3))};
         for (StackBlockEntity base : bases) {
@@ -363,7 +369,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
+    @GameTest(structure = GameTestCatalog.TEMPLATE, maxTicks = 100)
     public void positionalExtractionRollsBackAndCommitsMovement(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         int aboveSlot = SinglesCubeIdx.indexFromColumn(0, 1);
@@ -420,7 +426,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
+    @GameTest(structure = GameTestCatalog.TEMPLATE, maxTicks = 100)
     public void storageSlotReplacementUsesStagedCapacity(GameTestHelper helper) {
         StorageStackBE base = placeStorage(helper, ORIGIN);
         base.getItems().insertItem(0, new ItemStack(Items.STONE, 64));
@@ -451,7 +457,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
+    @GameTest(structure = GameTestCatalog.TEMPLATE, maxTicks = 100)
     public void refusedResourceIsTurnedAwayBeforeAnyPosition(GameTestHelper helper) {
         BarStackBE bars = placeBar(helper, ORIGIN);
         SlottedStorage<ItemVariant> storage = FabricGameTestSupport.storage(bars);
@@ -472,5 +478,49 @@ public final class FabricTransferGameTests {
         }
         checkEquals(1, occupied(bars.getItems()), "Ingot control did not reach the Bar Stack");
         helper.succeed();
+    }
+
+    /**
+     * Every face of every stack type exposes the same whole-run Transfer API storage.
+     *
+     * <p>To reproduce in-game: connect sided item automation to each face of every stack type and
+     * verify every face exposes the same inventory.
+     *
+     * @param helper the GameTest helper running this check
+     */
+    @GameTest(structure = GameTestCatalog.TEMPLATE, maxTicks = 100)
+    public void itemAccessIsAvailableFromEverySide(GameTestHelper helper) {
+        StorageStackBE storage = placeStorage(helper, ORIGIN);
+        SinglesStackBE singles = placeSingles(helper, ORIGIN.east(3));
+        BarStackBE bar = placeBar(helper, ORIGIN.east(6));
+
+        for (Direction side : Direction.values()) {
+            check(sidedStorage(storage, side) != null, "Storage storage missing on " + side);
+            check(sidedStorage(singles, side) != null, "Singles storage missing on " + side);
+            check(sidedStorage(bar, side) != null, "Bar storage missing on " + side);
+        }
+        check(sidedStorage(storage, null) != null, "Storage storage missing on null side");
+        check(sidedStorage(singles, null) != null, "Singles storage missing on null side");
+        check(sidedStorage(bar, null) != null, "Bar storage missing on null side");
+        helper.succeed();
+    }
+
+    @Nullable
+    private static Storage<ItemVariant> sidedStorage(
+            BlockEntity blockEntity, @Nullable Direction side) {
+        ServerLevel level =
+                (ServerLevel)
+                        Objects.requireNonNull(
+                                blockEntity.getLevel(), "Placed block entity has no level");
+        // ItemStorage.SIDED declares its Direction context nullable; null is the sideless query.
+        @SuppressWarnings("NullAway")
+        Storage<ItemVariant> found =
+                ItemStorage.SIDED.find(
+                        level,
+                        blockEntity.getBlockPos(),
+                        blockEntity.getBlockState(),
+                        blockEntity,
+                        side);
+        return found;
     }
 }

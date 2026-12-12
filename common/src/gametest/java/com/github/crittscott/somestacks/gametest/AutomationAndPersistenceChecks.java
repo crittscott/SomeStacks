@@ -70,9 +70,9 @@ import java.util.function.Function;
 /**
  * Disk persistence, client render tags, saved-world migration/recovery, and block shape contracts.
  * The automation-surface half (whole-run automation-view presence and headroom) stays in each
- * loader's own {@code AutomationAndPersistenceGameTests}, since it addresses the loader-native
- * storage view directly. Native client ingress is exercised by /ssclienttest on client-attached
- * entities.
+ * loader's own transfer GameTests ({@code FabricTransferGameTests}, {@code
+ * NeoForgeTransferGameTests}), since it addresses the loader-native storage view directly. Native
+ * client ingress is exercised by /ssclienttest on client-attached entities.
  */
 public final class AutomationAndPersistenceChecks {
     /** Data version written by Minecraft 26.1, the target of the preceding Some Stacks release. */
@@ -107,30 +107,21 @@ public final class AutomationAndPersistenceChecks {
 
         CompoundTag saved = source.saveWithoutMetadata(registries);
         copyFacing(helper, source, loaded);
-        for (int version :
-                new int[] {
-                    SharedConstants.getCurrentVersion().dataVersion().version(), DATA_VERSION_26_1
-                }) {
-            CompoundTag input = saved.copy();
-            input.putInt("DataVersion", version);
-            loaded.loadWithComponents(
-                    TagValueInput.create(ProblemReporter.DISCARDING, registries, input));
-
-            ItemStack restored = loaded.getItems().getStackInSlot(7);
-            checkEquals(Items.STONE, restored.getItem(), "Restored Storage item");
-            checkEquals(23, restored.getCount(), "Restored Storage count");
-            checkEquals(
-                    CustomData.of(identity),
-                    restored.get(DataComponents.CUSTOM_DATA),
-                    "Restored Storage custom data");
-            checkEquals(3, loaded.getRotation(), "Restored Storage rotation");
-            check(loaded.isPermanent(), "Restored Storage permanence");
-            CompoundTag persisted = loaded.saveWithoutMetadata(registries);
-            checkEquals(
-                    SharedConstants.getCurrentVersion().dataVersion().version(),
-                    persisted.getInt("DataVersion").orElseThrow(),
-                    "Saved data version");
-        }
+        checkEachSavedVersionRestores(
+                registries,
+                saved,
+                loaded,
+                () -> {
+                    ItemStack restored = loaded.getItems().getStackInSlot(7);
+                    checkEquals(Items.STONE, restored.getItem(), "Restored Storage item");
+                    checkEquals(23, restored.getCount(), "Restored Storage count");
+                    checkEquals(
+                            CustomData.of(identity),
+                            restored.get(DataComponents.CUSTOM_DATA),
+                            "Restored Storage custom data");
+                    checkEquals(3, loaded.getRotation(), "Restored Storage rotation");
+                    check(loaded.isPermanent(), "Restored Storage permanence");
+                });
         checkPreviousReleaseBaseline(helper, loaded);
         checkFailedItemEncoding(helper, loaded);
         helper.succeed();
@@ -262,6 +253,30 @@ public final class AutomationAndPersistenceChecks {
     }
 
     /**
+     * Loads {@code saved} into {@code loaded} stamped with the current data version and with the
+     * 26.1 release's, runs {@code restored} after each load to check what came back, and checks
+     * that each load saves again in the current data version.
+     */
+    private static void checkEachSavedVersionRestores(
+            HolderLookup.Provider registries,
+            CompoundTag saved,
+            StackBlockEntity loaded,
+            Runnable restored) {
+        int current = SharedConstants.getCurrentVersion().dataVersion().version();
+        for (int version : new int[] {current, DATA_VERSION_26_1}) {
+            CompoundTag input = saved.copy();
+            input.putInt("DataVersion", version);
+            loaded.loadWithComponents(
+                    TagValueInput.create(ProblemReporter.DISCARDING, registries, input));
+            restored.run();
+            checkEquals(
+                    current,
+                    loaded.saveWithoutMetadata(registries).getInt("DataVersion").orElseThrow(),
+                    "Saved data version");
+        }
+    }
+
+    /**
      * Singles disk data from the current format and the 26.1 release preserves contents plus
      * block-state and per-item rotations. To reproduce in-game: deposit an item, rotate its block
      * and the item itself, then unload and revisit the chunk after it has saved and unloaded, or
@@ -279,27 +294,18 @@ public final class AutomationAndPersistenceChecks {
 
         CompoundTag saved = source.saveWithoutMetadata(registries);
         copyFacing(helper, source, loaded);
-        for (int version :
-                new int[] {
-                    SharedConstants.getCurrentVersion().dataVersion().version(), DATA_VERSION_26_1
-                }) {
-            CompoundTag input = saved.copy();
-            input.putInt("DataVersion", version);
-            loaded.loadWithComponents(
-                    TagValueInput.create(ProblemReporter.DISCARDING, registries, input));
-
-            checkEquals(
-                    Items.APPLE,
-                    loaded.getItems().getStackInSlot(21).getItem(),
-                    "Restored Singles item");
-            checkEquals(2, loaded.getRotation(), "Restored Singles block rotation");
-            checkEquals(3, loaded.getCubeRotation(21), "Restored Singles item rotation");
-            CompoundTag persisted = loaded.saveWithoutMetadata(registries);
-            checkEquals(
-                    SharedConstants.getCurrentVersion().dataVersion().version(),
-                    persisted.getInt("DataVersion").orElseThrow(),
-                    "Saved data version");
-        }
+        checkEachSavedVersionRestores(
+                registries,
+                saved,
+                loaded,
+                () -> {
+                    checkEquals(
+                            Items.APPLE,
+                            loaded.getItems().getStackInSlot(21).getItem(),
+                            "Restored Singles item");
+                    checkEquals(2, loaded.getRotation(), "Restored Singles block rotation");
+                    checkEquals(3, loaded.getCubeRotation(21), "Restored Singles item rotation");
+                });
         helper.succeed();
     }
 
@@ -318,24 +324,20 @@ public final class AutomationAndPersistenceChecks {
         source.getItems().insertItem(37, new ItemStack(barItem));
 
         CompoundTag saved = source.saveWithoutMetadata(registries);
-        for (int version :
-                new int[] {
-                    SharedConstants.getCurrentVersion().dataVersion().version(), DATA_VERSION_26_1
-                }) {
-            CompoundTag input = saved.copy();
-            input.putInt("DataVersion", version);
-            loaded.loadWithComponents(
-                    TagValueInput.create(ProblemReporter.DISCARDING, registries, input));
-
-            checkEquals(
-                    barItem, loaded.getItems().getStackInSlot(37).getItem(), "Restored Bar item");
-            checkEquals(1, loaded.getItems().getStackInSlot(37).getCount(), "Restored Bar count");
-            CompoundTag persisted = loaded.saveWithoutMetadata(registries);
-            checkEquals(
-                    SharedConstants.getCurrentVersion().dataVersion().version(),
-                    persisted.getInt("DataVersion").orElseThrow(),
-                    "Saved data version");
-        }
+        checkEachSavedVersionRestores(
+                registries,
+                saved,
+                loaded,
+                () -> {
+                    checkEquals(
+                            barItem,
+                            loaded.getItems().getStackInSlot(37).getItem(),
+                            "Restored Bar item");
+                    checkEquals(
+                            1,
+                            loaded.getItems().getStackInSlot(37).getCount(),
+                            "Restored Bar count");
+                });
         helper.succeed();
     }
 

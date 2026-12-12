@@ -10,6 +10,7 @@ import com.github.crittscott.somestacks.block.SinglesStackBE;
 import com.github.crittscott.somestacks.block.StackBlock;
 import com.github.crittscott.somestacks.block.StackBlockEntity;
 import com.github.crittscott.somestacks.block.StorageStackBE;
+import com.github.crittscott.somestacks.client.ClientGestures;
 import com.github.crittscott.somestacks.network.GestureStatePkt;
 import com.github.crittscott.somestacks.server.ServerGestureState;
 import com.github.crittscott.somestacks.server.StackInteractions;
@@ -614,6 +615,32 @@ public final class InteractionChecks {
         } finally {
             player.setItemInHand(HAND, ItemStack.EMPTY);
             ServerGestureState.clear(player.getUUID());
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The empty-main-hand air gesture counts whatever the off hand holds. This checks the predicate
+     * Fabric's {@code MinecraftMixin} consults; the mixin itself injects into vanilla's private
+     * {@code startUseItem}, which no callback can drive, so its firing stays a manual check.
+     *
+     * <p>To reproduce in-game on Fabric: leave the main hand empty, hold a shield in the off hand,
+     * and right-click open air; the Some Stacks interaction mode still changes.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's test player, holding the given stack in its main hand
+     */
+    public static void emptyMainHandAirClickIgnoresOccupiedOffhand(
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
+        ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        try {
+            BlockHitResult miss = BlockHitResult.miss(Vec3.ZERO, Direction.NORTH, BlockPos.ZERO);
+            check(
+                    ClientGestures.isEmptyMainHandAirClick(player, miss),
+                    "Occupied offhand blocked empty-main-hand mode cycling");
+        } finally {
+            player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
         }
         helper.succeed();
     }

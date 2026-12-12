@@ -93,6 +93,23 @@ public final class SinglesColumnChecks {
         StackBlockEntity place(GameTestHelper helper, BlockPos relative) {
             return this == SINGLES ? placeSingles(helper, relative) : placeBar(helper, relative);
         }
+
+        /** Puts one item in every place of {@code stack}. */
+        void fill(StackBlockEntity stack) {
+            for (int slot = 0; slot < slots; slot++) {
+                stack.getItems().insertItem(slot, item());
+            }
+        }
+
+        /**
+         * Places a two-block column of this type at {@code base}, its lower block full and its
+         * upper block empty.
+         */
+        void placeHalfFullColumn(GameTestHelper helper, BlockPos base) {
+            StackBlockEntity lower = place(helper, base);
+            place(helper, base.above());
+            fill(lower);
+        }
     }
 
     /**
@@ -220,10 +237,7 @@ public final class SinglesColumnChecks {
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         BlockPos pos = singles.getBlockPos();
-        Item legacy = firstBarItem();
-        check(
-                !BlockType.SINGLES_STACK.admits(new ItemStack(legacy)),
-                "Test needs an item a Singles Stack refuses");
+        Item legacy = itemSinglesRefuses();
         int bottom = SinglesCubeIdx.indexFromColumn(0, 0);
         int second = SinglesCubeIdx.indexFromColumn(0, 1);
         singles.getItems().insertItem(bottom, new ItemStack(Items.APPLE));
@@ -254,10 +268,7 @@ public final class SinglesColumnChecks {
         SinglesStackBE upper = placeSingles(helper, ORIGIN.above());
         BlockPos lowerPos = lower.getBlockPos();
         BlockPos upperPos = upper.getBlockPos();
-        Item legacy = firstBarItem();
-        check(
-                !BlockType.SINGLES_STACK.admits(new ItemStack(legacy)),
-                "Test needs an item a Singles Stack refuses");
+        Item legacy = itemSinglesRefuses();
         int bottom = SinglesCubeIdx.indexFromColumn(0, 0);
         lower.getItems().insertItem(bottom, new ItemStack(Items.APPLE));
         seedSlot(upper.getItems(), bottom, new ItemStack(legacy));
@@ -376,6 +387,18 @@ public final class SinglesColumnChecks {
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         }
         helper.succeed();
+    }
+
+    /**
+     * An item a Singles Stack refuses from a deposit because a Bar Stack accepts it, standing in
+     * for one stored before a data pack reload narrowed what Singles accepts.
+     */
+    private static Item itemSinglesRefuses() {
+        Item item = firstBarItem();
+        check(
+                !BlockType.SINGLES_STACK.admits(new ItemStack(item)),
+                "Test needs an item a Singles Stack refuses");
+        return item;
     }
 
     /**
@@ -510,9 +533,7 @@ public final class SinglesColumnChecks {
             stack.getItems().insertItem(0, type.item());
             checkEquals(type.oneItem, signalAt(helper, base), type + " single-item signal");
 
-            for (int slot = 0; slot < type.slots; slot++) {
-                stack.getItems().insertItem(slot, type.item());
-            }
+            type.fill(stack);
             checkEquals(type.full, signalAt(helper, base), type + " full column signal");
         }
         helper.succeed();
@@ -528,11 +549,7 @@ public final class SinglesColumnChecks {
     public static void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
         for (OneItemType type : OneItemType.values()) {
             BlockPos base = ORIGIN.east(type.offset);
-            StackBlockEntity lower = type.place(helper, base);
-            type.place(helper, base.above());
-            for (int slot = 0; slot < type.slots; slot++) {
-                lower.getItems().insertItem(slot, type.item());
-            }
+            type.placeHalfFullColumn(helper, base);
 
             // Half the column is occupied, and both blocks report that rather than their own.
             checkEquals(type.half, signalAt(helper, base), type + " lower block signal");
@@ -554,11 +571,7 @@ public final class SinglesColumnChecks {
     public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
         for (OneItemType type : OneItemType.values()) {
             BlockPos base = ORIGIN.east(type.offset);
-            StackBlockEntity lower = type.place(helper, base);
-            type.place(helper, base.above());
-            for (int slot = 0; slot < type.slots; slot++) {
-                lower.getItems().insertItem(slot, type.item());
-            }
+            type.placeHalfFullColumn(helper, base);
             checkEquals(type.half, signalAt(helper, base), type + " signal before the loss");
 
             helper.setBlock(base.above(), Blocks.AIR);

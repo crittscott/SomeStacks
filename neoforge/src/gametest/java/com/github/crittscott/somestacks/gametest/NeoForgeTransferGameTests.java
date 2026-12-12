@@ -34,9 +34,13 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
-/** NeoForge-native whole-run transactions, rollback, and protected growth. */
+/**
+ * NeoForge-native item access: the capability each stack type exposes on every side, and the
+ * whole-run transactions, rollback, and protected growth exercised through it.
+ */
 public final class NeoForgeTransferGameTests {
     private NeoForgeTransferGameTests() {}
 
@@ -510,5 +514,67 @@ public final class NeoForgeTransferGameTests {
                 Items.DIRT, base.getItems().getStackInSlot(0).getItem(), "Replacement identity");
         checkEquals(8, base.getItems().getStackInSlot(0).getCount(), "Replacement amount");
         helper.succeed();
+    }
+
+    /**
+     * Every face of every stack type exposes the same whole-run item handler capability.
+     *
+     * <p>To reproduce in-game: connect sided item automation to each face of every stack type and
+     * verify every face exposes the same inventory.
+     *
+     * @param helper the GameTest helper running this check
+     */
+    public static void itemAccessIsAvailableFromEverySide(GameTestHelper helper) {
+        StorageStackBE storage = placeStorage(helper, ORIGIN);
+        SinglesStackBE singles = placeSingles(helper, ORIGIN.east(3));
+        BarStackBE bar = placeBar(helper, ORIGIN.east(6));
+
+        for (Direction side : Direction.values()) {
+            check(
+                    NeoForgeGameTestSupport.capabilityPresent(storage, side),
+                    "Storage capability missing on " + side);
+            check(
+                    NeoForgeGameTestSupport.capabilityPresent(singles, side),
+                    "Singles capability missing on " + side);
+            check(
+                    NeoForgeGameTestSupport.capabilityPresent(bar, side),
+                    "Bar capability missing on " + side);
+        }
+        check(
+                NeoForgeGameTestSupport.capabilityPresent(storage, null),
+                "Storage capability missing on null side");
+        check(
+                NeoForgeGameTestSupport.capabilityPresent(singles, null),
+                "Singles capability missing on null side");
+        check(
+                NeoForgeGameTestSupport.capabilityPresent(bar, null),
+                "Bar capability missing on null side");
+        helper.succeed();
+    }
+
+    /**
+     * See {@link AutomationChecks#vetoedAutomationGrowthIsRememberedForTheTick}. NeoForge only:
+     * Fabric has no placement event for a protection mod to refuse growth through.
+     *
+     * @param helper the GameTest helper running this check
+     */
+    public static void vetoedAutomationGrowthIsRememberedForTheTick(GameTestHelper helper) {
+        BlockPos above = helper.absolutePos(GameTestScaffold.ORIGIN.above());
+        AtomicInteger refused = new AtomicInteger();
+        Consumer<BlockEvent.EntityPlaceEvent> deny =
+                event -> {
+                    if (event.getPos().equals(above)) {
+                        refused.incrementAndGet();
+                        event.setCanceled(true);
+                    }
+                };
+        // The transfer's tentative placement fires the event inside the uncommitted transaction.
+        AutomationChecks.vetoedAutomationGrowthIsRememberedForTheTick(
+                helper,
+                NeoForgeGameTestSupport::automation,
+                true,
+                () -> NeoForge.EVENT_BUS.addListener(deny),
+                () -> NeoForge.EVENT_BUS.unregister(deny),
+                refused::get);
     }
 }

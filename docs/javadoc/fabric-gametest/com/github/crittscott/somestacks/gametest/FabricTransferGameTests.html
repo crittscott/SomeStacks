@@ -72,6 +72,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#positionalExtractionRollsBackAndCommitsMovement(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">positionalExtractionRollsBackAndCommitsMovement(GameTestHelper)</a></li>
 <li><a href="#storageSlotReplacementUsesStagedCapacity(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">storageSlotReplacementUsesStagedCapacity(GameTestHelper)</a></li>
 <li><a href="#refusedResourceIsTurnedAwayBeforeAnyPosition(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">refusedResourceIsTurnedAwayBeforeAnyPosition(GameTestHelper)</a></li>
+<li><a href="#itemAccessIsAvailableFromEverySide(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">itemAccessIsAvailableFromEverySide(GameTestHelper)</a></li>
 </ol>
 </li>
 </ol>
@@ -89,7 +90,8 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">FabricTransferGameTests</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Fabric-native transaction behavior exercised through the complete Transfer API storage.</div>
+<div class="block">Fabric-native Transfer API behavior: the whole-run storage each stack type registers on every
+side, and the transactions, rollback, and protected growth exercised through it.</div>
 </div>
 </section>
 <section class="summary">
@@ -126,54 +128,59 @@ loadScripts(document, 'script');</script>
 <div class="block">To reproduce in-game: pump into the headroom of each stack type in water.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#positionalExtractionRollsBackAndCommitsMovement(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">positionalExtractionRollsBackAndCommitsMovement</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#itemAccessIsAvailableFromEverySide(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">itemAccessIsAvailableFromEverySide</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Every face of every stack type exposes the same whole-run Transfer API storage.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#positionalExtractionRollsBackAndCommitsMovement(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">positionalExtractionRollsBackAndCommitsMovement</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">No in-game reproduction applies: aborting extraction preserves Singles rotations and Bar
 positions; committing invokes the common gravity or backfill path exactly once.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#refusedResourceIsTurnedAwayBeforeAnyPosition(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">refusedResourceIsTurnedAwayBeforeAnyPosition</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#refusedResourceIsTurnedAwayBeforeAnyPosition(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">refusedResourceIsTurnedAwayBeforeAnyPosition</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">A Bar run turns away an item outside the ingot tag before offering any position, while an
 ingot is accepted.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#repeatedLookupsShareOneRunLedger(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">repeatedLookupsShareOneRunLedger</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#repeatedLookupsShareOneRunLedger(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">repeatedLookupsShareOneRunLedger</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">No in-game reproduction applies: repeated sided lookups and different blocks in a run must
 observe the same staged contents, including nested rollback and outer abort.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#stagedInsertionIsInvisibleUntilCommit(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">stagedInsertionIsInvisibleUntilCommit</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#stagedInsertionIsInvisibleUntilCommit(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">stagedInsertionIsInvisibleUntilCommit</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">No in-game reproduction applies: Fabric automation stages an insertion without publishing it
 to the block entity, then publishes the complete edit when the transaction commits.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#stagedSupportFillsCellsAndHeadroomBottomUp(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">stagedSupportFillsCellsAndHeadroomBottomUp</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#stagedSupportFillsCellsAndHeadroomBottomUp(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">stagedSupportFillsCellsAndHeadroomBottomUp</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">To reproduce in-game: fill Singles and Bar columns through automation.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#storageSlotReplacementUsesStagedCapacity(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageSlotReplacementUsesStagedCapacity</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#storageSlotReplacementUsesStagedCapacity(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageSlotReplacementUsesStagedCapacity</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">No in-game reproduction applies: one transaction can replace a Storage slot's identity.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#storageUtilMovesItemsFromChestIntoRun(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageUtilMovesItemsFromChestIntoRun</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#storageUtilMovesItemsFromChestIntoRun(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageUtilMovesItemsFromChestIntoRun</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Fabric's generic Transfer API movement takes items from a chest into a stack run in one
 transaction.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#transactionAllowsOnlyOneStructuralExtractionPosition(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">transactionAllowsOnlyOneStructuralExtractionPosition</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#transactionAllowsOnlyOneStructuralExtractionPosition(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">transactionAllowsOnlyOneStructuralExtractionPosition</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">No in-game reproduction applies: this verifies one Fabric transaction cannot stage structural
 extraction from two run positions whose simultaneous gravity updates would conflict.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#wholeStorageInsertExtractAndNestedRollbackAreAtomic(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">wholeStorageInsertExtractAndNestedRollbackAreAtomic</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#wholeStorageInsertExtractAndNestedRollbackAreAtomic(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">wholeStorageInsertExtractAndNestedRollbackAreAtomic</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">No in-game reproduction applies: this verifies whole-storage Fabric transactions, including
 nested rollback, commit all mutations together or leave the run unchanged.</div>
 </div>
@@ -369,6 +376,24 @@ ingot is accepted.
 
 <p>To reproduce in-game: point a hopper holding sticks into a Bar Stack. Nothing moves and
 the stack stays empty; a hopper holding an ingot fills the first bottom position.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="itemAccessIsAvailableFromEverySide(net.minecraft.gametest.framework.GameTestHelper)">
+<h3>itemAccessIsAvailableFromEverySide</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations">@GameTest(structure="somestacks:somestacks_empty",
+          maxTicks=100)
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">itemAccessIsAvailableFromEverySide</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
+<div class="block">Every face of every stack type exposes the same whole-run Transfer API storage.
+
+<p>To reproduce in-game: connect sided item automation to each face of every stack type and
+verify every face exposes the same inventory.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>

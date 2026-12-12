@@ -62,17 +62,8 @@ loadScripts(document, 'script');</script>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#commandHelpAndNamespaceLimits(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">commandHelpAndNamespaceLimits(GameTestHelper)</a></li>
-<li><a href="#unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">unreadablePolicyReloadKeepsActivePolicy(GameTestHelper)</a></li>
-<li><a href="#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(GameTestHelper)</a></li>
-<li><a href="#overrideJsonUsesInclusiveBounds(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">overrideJsonUsesInclusiveBounds(GameTestHelper)</a></li>
 <li><a href="#tomlServerPolicyPersistsCommandLists(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">tomlServerPolicyPersistsCommandLists(GameTestHelper)</a></li>
-<li><a href="#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper)</a></li>
 <li><a href="#policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">policyReachesConnectedPlayersOnlyWhenItChanges(GameTestHelper)</a></li>
-<li><a href="#listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">listCommandRepliesExistInLanguageFile(GameTestHelper)</a></li>
-<li><a href="#galleryMessagesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">galleryMessagesExistInLanguageFile(GameTestHelper)</a></li>
-<li><a href="#ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">ingotTagControlsBarAndSinglesAdmission(GameTestHelper)</a></li>
-<li><a href="#tomlPolicyParsesRoundTripsAndMigrates(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper)</a></li>
 <li><a href="#protocolRefusalTellsMissingModFromVersionMismatch(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">protocolRefusalTellsMissingModFromVersionMismatch(GameTestHelper)</a></li>
 </ol>
 </li>
@@ -91,8 +82,8 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ConfigurationGameTests</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Fabric delegates for loader-neutral checks, plus checks of Fabric's TOML server config and of the
-protocol refusal message.</div>
+<div class="block">Fabric's own configuration GameTests: its TOML server config, the policy packet that carries the
+server's policy to Fabric clients, and its protocol refusal message.</div>
 </div>
 </section>
 <section class="summary">
@@ -124,36 +115,6 @@ protocol refusal message.</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#commandHelpAndNamespaceLimits(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">commandHelpAndNamespaceLimits</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">See <a href="PolicyParityChecks.html#commandHelpAndNamespaceLimits(net.minecraft.gametest.framework.GameTestHelper)"><code>PolicyParityChecks.commandHelpAndNamespaceLimits(GameTestHelper)</code></a>.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#galleryMessagesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">galleryMessagesExistInLanguageFile</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">See <a href="RenderGalleryChecks.html#galleryMessagesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)"><code>RenderGalleryChecks.galleryMessagesExistInLanguageFile(GameTestHelper)</code></a>.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">ingotTagControlsBarAndSinglesAdmission</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">See <a href="ConfigurationChecks.html#ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.ingotTagControlsBarAndSinglesAdmission(GameTestHelper)</code></a>.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">listCommandRepliesExistInLanguageFile</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">See <a href="ConfigurationChecks.html#listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.listCommandRepliesExistInLanguageFile(GameTestHelper)</code></a>.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">See <a href="ConfigurationChecks.html#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(GameTestHelper)</code></a>.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#overrideJsonUsesInclusiveBounds(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">overrideJsonUsesInclusiveBounds</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">See <a href="ConfigurationChecks.html#overrideJsonUsesInclusiveBounds(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.overrideJsonUsesInclusiveBounds(GameTestHelper)</code></a>.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">policyReachesConnectedPlayersOnlyWhenItChanges</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">See <a href="ConfigurationChecks.html#policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Consumer)"><code>ConfigurationChecks.policyReachesConnectedPlayersOnlyWhenItChanges(GameTestHelper, Consumer)</code></a>.</div>
@@ -165,24 +126,9 @@ protocol refusal message.</div>
 message naming the problem.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">serverCommandsEnforcePermissionsAndPersistEdits</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">See <a href="ConfigurationChecks.html#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper, Function)</code></a>.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tomlPolicyParsesRoundTripsAndMigrates(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">tomlPolicyParsesRoundTripsAndMigrates</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">See <a href="TomlPolicyChecks.html#tomlPolicyParsesRoundTripsAndMigrates(net.minecraft.gametest.framework.GameTestHelper)"><code>TomlPolicyChecks.tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper)</code></a>.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tomlServerPolicyPersistsCommandLists(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">tomlServerPolicyPersistsCommandLists</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">A deny or gen list edit by command is saved to the Fabric TOML policy file at once.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">unreadablePolicyReloadKeepsActivePolicy</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">See <a href="PolicyParityChecks.html#unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)"><code>PolicyParityChecks.unreadablePolicyReloadKeepsActivePolicy(GameTestHelper)</code></a>.</div>
 </div>
 </div>
 </div>
@@ -219,66 +165,6 @@ message naming the problem.</div>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="commandHelpAndNamespaceLimits(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>commandHelpAndNamespaceLimits</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@GameTest(structure="somestacks:somestacks_empty",
-          maxTicks=100)
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">commandHelpAndNamespaceLimits</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="PolicyParityChecks.html#commandHelpAndNamespaceLimits(net.minecraft.gametest.framework.GameTestHelper)"><code>PolicyParityChecks.commandHelpAndNamespaceLimits(GameTestHelper)</code></a>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>unreadablePolicyReloadKeepsActivePolicy</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@GameTest(structure="somestacks:somestacks_empty",
-          maxTicks=100)
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">unreadablePolicyReloadKeepsActivePolicy</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="PolicyParityChecks.html#unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)"><code>PolicyParityChecks.unreadablePolicyReloadKeepsActivePolicy(GameTestHelper)</code></a>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@GameTest(structure="somestacks:somestacks_empty",
-          maxTicks=100)
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="ConfigurationChecks.html#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(GameTestHelper)</code></a>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="overrideJsonUsesInclusiveBounds(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>overrideJsonUsesInclusiveBounds</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@GameTest(structure="somestacks:somestacks_empty",
-          maxTicks=100)
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">overrideJsonUsesInclusiveBounds</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="ConfigurationChecks.html#overrideJsonUsesInclusiveBounds(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.overrideJsonUsesInclusiveBounds(GameTestHelper)</code></a>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
 <section class="detail" id="tomlServerPolicyPersistsCommandLists(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>tomlServerPolicyPersistsCommandLists</h3>
 <div class="horizontal-scroll">
@@ -297,88 +183,15 @@ the active <code>somestacks-server.toml</code>. The denial is already saved ther
 </section>
 </li>
 <li>
-<section class="detail" id="serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>serverCommandsEnforcePermissionsAndPersistEdits</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@GameTest(structure="somestacks:somestacks_empty",
-          maxTicks=100)
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">serverCommandsEnforcePermissionsAndPersistEdits</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="ConfigurationChecks.html#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper, Function)</code></a>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
 <section class="detail" id="policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>policyReachesConnectedPlayersOnlyWhenItChanges</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@GameTest(structure="somestacks:somestacks_empty",
           maxTicks=100)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">policyReachesConnectedPlayersOnlyWhenItChanges</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="ConfigurationChecks.html#policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Consumer)"><code>ConfigurationChecks.policyReachesConnectedPlayersOnlyWhenItChanges(GameTestHelper, Consumer)</code></a>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>listCommandRepliesExistInLanguageFile</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@GameTest(structure="somestacks:somestacks_empty",
-          maxTicks=100)
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">listCommandRepliesExistInLanguageFile</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="ConfigurationChecks.html#listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.listCommandRepliesExistInLanguageFile(GameTestHelper)</code></a>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="galleryMessagesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>galleryMessagesExistInLanguageFile</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@GameTest(structure="somestacks:somestacks_empty",
-          maxTicks=100)
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">galleryMessagesExistInLanguageFile</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="RenderGalleryChecks.html#galleryMessagesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)"><code>RenderGalleryChecks.galleryMessagesExistInLanguageFile(GameTestHelper)</code></a>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>ingotTagControlsBarAndSinglesAdmission</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@GameTest(structure="somestacks:somestacks_empty",
-          maxTicks=100)
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">ingotTagControlsBarAndSinglesAdmission</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="ConfigurationChecks.html#ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.ingotTagControlsBarAndSinglesAdmission(GameTestHelper)</code></a>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this check</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="tomlPolicyParsesRoundTripsAndMigrates(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>tomlPolicyParsesRoundTripsAndMigrates</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations">@GameTest(structure="somestacks:somestacks_empty",
-          maxTicks=100)
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">tomlPolicyParsesRoundTripsAndMigrates</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="TomlPolicyChecks.html#tomlPolicyParsesRoundTripsAndMigrates(net.minecraft.gametest.framework.GameTestHelper)"><code>TomlPolicyChecks.tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper)</code></a>.</div>
+<div class="block">See <a href="ConfigurationChecks.html#policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Consumer)"><code>ConfigurationChecks.policyReachesConnectedPlayersOnlyWhenItChanges(GameTestHelper, Consumer)</code></a>. Fabric only:
+the mod sends this policy packet on Fabric, while on NeoForge the policy reaches clients
+through NeoForge's own synced-config sync.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>

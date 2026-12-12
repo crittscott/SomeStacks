@@ -81,7 +81,10 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">SomeStacksGameTests</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Development-only test functions; datapack test instances supply their structure and timing.</div>
+<div class="block">Registers the catalog tests that run on NeoForge, and NeoForge's own GameTests, as test
+functions. Each test's instance, which sets its timeout and environment, is a datapack file in
+<code>data/somestacks_gametest/test_instance</code>: the common GameTest resources hold the catalog's,
+and NeoForge's own resources hold those of its own tests and of catalog tests listed only for it.</div>
 </div>
 </section>
 <section class="summary">

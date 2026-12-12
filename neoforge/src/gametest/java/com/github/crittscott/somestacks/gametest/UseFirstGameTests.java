@@ -17,8 +17,8 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 
 /**
- * NeoForge delegates for {@link UseFirstChecks}, and the probe item whose {@code onItemUseFirst}
- * the check counts, registered in the test mod's namespace.
+ * NeoForge's use-first GameTest, NeoForge only because Fabric has no use-first item hook, and the
+ * probe item whose {@code onItemUseFirst} the check counts, registered in the test mod's namespace.
  */
 @EventBusSubscriber(modid = SomeStacksGameTests.MOD_ID)
 public final class UseFirstGameTests {
@@ -35,7 +35,7 @@ public final class UseFirstGameTests {
     public static void claimedStackClicksSkipTheHeldItemsUseFirstHook(GameTestHelper helper) {
         UseFirstChecks.claimedStackClicksSkipTheHeldItemsUseFirstHook(
                 helper,
-                NeoForgeGameTestSupport.playerFactory(helper),
+                NeoForgeGameTestSupport.HOOKS.playerFactory(helper),
                 Objects.requireNonNull(probe, "Use-first probe item was not registered"));
     }
 
