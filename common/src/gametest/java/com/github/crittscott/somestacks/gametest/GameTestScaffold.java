@@ -52,6 +52,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.IntFunction;
+import java.util.function.IntSupplier;
 
 import javax.annotation.Nullable;
 
@@ -77,6 +79,34 @@ public final class GameTestScaffold {
      * loader. Insertion returns what was left over, and neither call changes the stack it is given.
      */
     public interface Automation {
+        /** A loader item handler's slot extraction, as {@link #extract} describes it. */
+        @FunctionalInterface
+        interface SlotExtraction {
+            /**
+             * Extracts from one slot.
+             *
+             * @param slot the slot to extract from
+             * @param amount the most items to extract
+             * @param simulate true to report the result without changing the contents
+             * @return the items extracted, or an empty stack when none were
+             */
+            ItemStack extract(int slot, int amount, boolean simulate);
+        }
+
+        /** A loader item handler's slot insertion, as {@link #insert} describes it. */
+        @FunctionalInterface
+        interface SlotInsertion {
+            /**
+             * Inserts into one slot.
+             *
+             * @param slot the slot to insert into
+             * @param stack the items to insert; not changed
+             * @param simulate true to report the result without changing the contents
+             * @return what the slot did not take, or an empty stack when it took everything
+             */
+            ItemStack insert(int slot, ItemStack stack, boolean simulate);
+        }
+
         /**
          * Extracts from one slot as automation does.
          *
@@ -120,6 +150,45 @@ public final class GameTestScaffold {
          * @return the slot count
          */
         int slots();
+
+        /**
+         * An automation view that delegates each call to the slot-addressed methods of a loader
+         * item handler, such as Forge's and NeoForge's {@code IItemHandler}, whose types share no
+         * supertype the view could take instead.
+         *
+         * @param extract the handler's slot extraction
+         * @param insert the handler's slot insertion
+         * @param slots the handler's slot count
+         * @param stackAt the handler's slot read
+         * @return a view whose calls go straight to those methods
+         */
+        static Automation slotted(
+                SlotExtraction extract,
+                SlotInsertion insert,
+                IntSupplier slots,
+                IntFunction<ItemStack> stackAt) {
+            return new Automation() {
+                @Override
+                public ItemStack extract(int slot, int amount, boolean simulate) {
+                    return extract.extract(slot, amount, simulate);
+                }
+
+                @Override
+                public ItemStack insert(int slot, ItemStack stack, boolean simulate) {
+                    return insert.insert(slot, stack, simulate);
+                }
+
+                @Override
+                public int slots() {
+                    return slots.getAsInt();
+                }
+
+                @Override
+                public ItemStack stackAt(int slot) {
+                    return stackAt.apply(slot);
+                }
+            };
+        }
 
         /**
          * The contents of one slot as automation sees them.

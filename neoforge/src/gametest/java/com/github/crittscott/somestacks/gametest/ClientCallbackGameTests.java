@@ -1,12 +1,10 @@
 package com.github.crittscott.somestacks.gametest;
 
-import com.github.crittscott.somestacks.client.ClientGestures;
 import com.github.crittscott.somestacks.client.NeoForgeClientEvents;
 import com.github.crittscott.somestacks.client.NeoForgeClientSetup;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -21,8 +19,6 @@ import net.neoforged.neoforge.common.extensions.IBlockEntityExtension;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -40,19 +36,17 @@ public final class ClientCallbackGameTests {
     @SubscribeEvent
     public static void register(RegisterClientCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("ssclienttest").executes(ctx ->
-                ClientCallbackChecks.run(NeoForgeClientSetup.STACK_MODE_KEY.isDown(), (hand, hit) -> {
+                ClientCallbackChecks.run((hand, hit) -> {
                     var click = new PlayerInteractEvent.RightClickBlock(
                             Minecraft.getInstance().player, hand, hit.getBlockPos(), hit);
                     NeoForgeClientEvents.onRightClick(click);
-                    return ClientCallbackChecks.Result.withDenials(click.isCanceled()
-                            && click.getCancellationResult() == InteractionResult.SUCCESS,
-                            click.getUseBlock() == TriState.FALSE, click.getUseItem() == TriState.FALSE);
+                    return outcome(click, InteractionResult.SUCCESS);
                 }, (be, tag, initial) -> {
                     var registries = Objects.requireNonNull(be.getLevel(), "Client stack has no level").registryAccess();
                     IBlockEntityExtension nativeEntity = (IBlockEntityExtension) be;
                     if (initial) nativeEntity.handleUpdateTag(tag, registries);
                     else nativeEntity.onDataPacket(null, ClientboundBlockEntityDataPacket.create(be, (entity, access) -> tag), registries);
-                }, ClientCallbackGameTests::earlierCancellationSurvives,
+                }, ClientCallbackGameTests::clickBehindEarlierCancellation,
                         new ClientCallbackChecks.AirClicks(NeoForgeClientSetup.STACK_MODE_KEY,
                                 hand -> NeoForgeClientEvents.onRightClickEmpty(
                                         new PlayerInteractEvent.RightClickEmpty(Minecraft.getInstance().player, hand)),
@@ -66,18 +60,15 @@ public final class ClientCallbackGameTests {
 
     /**
      * Posts a main-hand click on the event bus behind a temporary highest-priority listener that
-     * cancels it. The gesture listener runs last, so the earlier result must survive with nothing
-     * denied, while gesture state is still sent for the block-use packet that follows.
+     * cancels it with {@code FAIL}. The gesture listener runs last; the result is consumed when the
+     * click is still canceled with that earlier result.
      */
-    private static void earlierCancellationSurvives(BlockHitResult hit) {
+    private static ClientCallbackChecks.Result clickBehindEarlierCancellation(BlockHitResult hit) {
         Consumer<PlayerInteractEvent.RightClickBlock> canceler =
                 click -> {
                     click.setCanceled(true);
                     click.setCancellationResult(InteractionResult.FAIL);
                 };
-        List<CustomPacketPayload> sent = new ArrayList<>();
-        Consumer<CustomPacketPayload> previousSender = ClientGestures.setSender(sent::add);
-        ClientGestures.resetSync();
         NeoForge.EVENT_BUS.addListener(
                 EventPriority.HIGHEST, false, PlayerInteractEvent.RightClickBlock.class, canceler);
         try {
@@ -88,17 +79,21 @@ public final class ClientCallbackGameTests {
                             hit.getBlockPos(),
                             hit);
             NeoForge.EVENT_BUS.post(click);
-            GameTestScaffold.check(
-                    click.isCanceled() && click.getCancellationResult() == InteractionResult.FAIL,
-                    "Gesture listener replaced an earlier listener's result");
-            GameTestScaffold.check(
-                    click.getUseBlock() != TriState.FALSE && click.getUseItem() != TriState.FALSE,
-                    "Gesture listener denied a click an earlier listener canceled");
-            GameTestScaffold.checkEquals(1, sent.size(), "Gesture state sent for a canceled click");
+            return outcome(click, InteractionResult.FAIL);
         } finally {
             NeoForge.EVENT_BUS.unregister(canceler);
-            ClientGestures.setSender(previousSender);
-            ClientGestures.resetSync();
         }
+    }
+
+    /**
+     * The outcome a click event was left with: consumed when it is canceled with the result {@code
+     * claimed}, and which uses it denies.
+     */
+    private static ClientCallbackChecks.Result outcome(
+            PlayerInteractEvent.RightClickBlock click, InteractionResult claimed) {
+        return ClientCallbackChecks.Result.withDenials(
+                click.isCanceled() && click.getCancellationResult() == claimed,
+                click.getUseBlock() == TriState.FALSE,
+                click.getUseItem() == TriState.FALSE);
     }
 }

@@ -90,7 +90,8 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ConfigurationGameTests</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">NeoForge delegates for loader-neutral JSON and server-policy checks.</div>
+<div class="block">NeoForge's native-config check, a config-file reload reaching connected players, and the
+ file-watcher wait that every check saving the native config runs behind.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -105,66 +106,16 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#commandHelpAndNamespaceLimits(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">commandHelpAndNamespaceLimits</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#afterFileWatcherSettles(net.minecraft.gametest.framework.GameTestHelper,java.lang.Runnable)" class="member-name-link">afterFileWatcherSettles</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;check)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">See <a href="PolicyParityChecks.html#commandHelpAndNamespaceLimits(net.minecraft.gametest.framework.GameTestHelper)"><code>PolicyParityChecks.commandHelpAndNamespaceLimits(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<div class="block">Runs <code>check</code> once a save an earlier batch made has been reported by the file watcher.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#configFileReloadReachesConnectedPlayers(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">configFileReloadReachesConnectedPlayers</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">See <a href="ConfigurationChecks.html#configFileReloadReachesConnectedPlayers(net.minecraft.gametest.framework.GameTestHelper,com.github.crittscott.somestacks.ServerConfig.Backend,java.lang.Runnable,java.lang.Runnable)"><code>ConfigurationChecks.configFileReloadReachesConnectedPlayers(net.minecraft.gametest.framework.GameTestHelper, com.github.crittscott.somestacks.ServerConfig.Backend, java.lang.Runnable, java.lang.Runnable)</code></a>.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#galleryMessagesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">galleryMessagesExistInLanguageFile</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">See <a href="RenderGalleryChecks.html#galleryMessagesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)"><code>RenderGalleryChecks.galleryMessagesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">ingotTagControlsBarAndSinglesAdmission</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">See <a href="ConfigurationChecks.html#ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">listCommandRepliesExistInLanguageFile</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">See <a href="ConfigurationChecks.html#listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#nativeServerPolicyPersistsCommandLists(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">nativeServerPolicyPersistsCommandLists</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">A deny or gen list edit by command is saved through NeoForge's native SERVER config and read
- back as common policy.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">See <a href="ConfigurationChecks.html#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#overrideJsonUsesInclusiveBounds(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">overrideJsonUsesInclusiveBounds</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">See <a href="ConfigurationChecks.html#overrideJsonUsesInclusiveBounds(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.overrideJsonUsesInclusiveBounds(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">policyReachesConnectedPlayersOnlyWhenItChanges</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">See <a href="ConfigurationChecks.html#policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Consumer)"><code>ConfigurationChecks.policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Consumer&lt;net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">serverCommandsEnforcePermissionsAndPersistEdits</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">See <a href="ConfigurationChecks.html#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#tomlPolicyParsesRoundTripsAndMigrates(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">tomlPolicyParsesRoundTripsAndMigrates</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">See <a href="TomlPolicyChecks.html#tomlPolicyParsesRoundTripsAndMigrates(net.minecraft.gametest.framework.GameTestHelper)"><code>TomlPolicyChecks.tomlPolicyParsesRoundTripsAndMigrates(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">unreadablePolicyReloadKeepsActivePolicy</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">See <a href="PolicyParityChecks.html#unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)"><code>PolicyParityChecks.unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
 </div>
 </div>
 </div>
@@ -184,97 +135,6 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="commandHelpAndNamespaceLimits(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>commandHelpAndNamespaceLimits</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">commandHelpAndNamespaceLimits</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="PolicyParityChecks.html#commandHelpAndNamespaceLimits(net.minecraft.gametest.framework.GameTestHelper)"><code>PolicyParityChecks.commandHelpAndNamespaceLimits(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>unreadablePolicyReloadKeepsActivePolicy</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">unreadablePolicyReloadKeepsActivePolicy</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="PolicyParityChecks.html#unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)"><code>PolicyParityChecks.unreadablePolicyReloadKeepsActivePolicy(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="ConfigurationChecks.html#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="overrideJsonUsesInclusiveBounds(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>overrideJsonUsesInclusiveBounds</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">overrideJsonUsesInclusiveBounds</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="ConfigurationChecks.html#overrideJsonUsesInclusiveBounds(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.overrideJsonUsesInclusiveBounds(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>serverCommandsEnforcePermissionsAndPersistEdits</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">serverCommandsEnforcePermissionsAndPersistEdits</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="ConfigurationChecks.html#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Function&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;)</code></a>. Runs alone,
- once the file watcher settles, because it saves the native config.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>policyReachesConnectedPlayersOnlyWhenItChanges</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">policyReachesConnectedPlayersOnlyWhenItChanges</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="ConfigurationChecks.html#policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Consumer)"><code>ConfigurationChecks.policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper, java.util.function.Consumer&lt;net.minecraft.server.level.ServerPlayer&gt;)</code></a>. Runs alone,
- once the file watcher settles, because it saves the native config.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>listCommandRepliesExistInLanguageFile</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">listCommandRepliesExistInLanguageFile</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="ConfigurationChecks.html#listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)</code></a>. Runs alone, once the
- file watcher settles, because it saves the native config.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="galleryMessagesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>galleryMessagesExistInLanguageFile</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">galleryMessagesExistInLanguageFile</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="RenderGalleryChecks.html#galleryMessagesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)"><code>RenderGalleryChecks.galleryMessagesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</section>
-</li>
-<li>
 <section class="detail" id="configFileReloadReachesConnectedPlayers(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>configFileReloadReachesConnectedPlayers</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">configFileReloadReachesConnectedPlayers</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
@@ -288,42 +148,19 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>ingotTagControlsBarAndSinglesAdmission</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">ingotTagControlsBarAndSinglesAdmission</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="ConfigurationChecks.html#ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)"><code>ConfigurationChecks.ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
+<section class="detail" id="afterFileWatcherSettles(net.minecraft.gametest.framework.GameTestHelper,java.lang.Runnable)">
+<h3>afterFileWatcherSettles</h3>
+<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">afterFileWatcherSettles</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;check)</span></div>
+<div class="block">Runs <code>check</code> once a save an earlier batch made has been reported by the file watcher.
+ NeoForge reloads the mod's config values as soon as they are saved, and its file watcher
+ rereads the file on its own thread after a save; a report of an earlier save arriving while a
+ check saves can put stale file values in place of those just set. Each check that saves the
+ native config therefore also runs alone in its own batch.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="tomlPolicyParsesRoundTripsAndMigrates(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>tomlPolicyParsesRoundTripsAndMigrates</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">tomlPolicyParsesRoundTripsAndMigrates</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">See <a href="TomlPolicyChecks.html#tomlPolicyParsesRoundTripsAndMigrates(net.minecraft.gametest.framework.GameTestHelper)"><code>TomlPolicyChecks.tomlPolicyParsesRoundTripsAndMigrates(net.minecraft.gametest.framework.GameTestHelper)</code></a>.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="nativeServerPolicyPersistsCommandLists(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>nativeServerPolicyPersistsCommandLists</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">nativeServerPolicyPersistsCommandLists</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">A deny or gen list edit by command is saved through NeoForge's native SERVER config and read
- back as common policy.
-
- <p>To reproduce in-game: use /ss deny item add minecraft:diamond as an operator, inspect the
- loader-managed TOML <code>config/somestacks-server.toml</code>, and reopen the world. The saved
- denial is exposed through common policy.
-
- <p>Runs alone, once the file watcher settles, because it saves the native config.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>helper</code> - the GameTest helper running the check</dd>
+<dd><code>check</code> - the check to run</dd>
 </dl>
 </section>
 </li>

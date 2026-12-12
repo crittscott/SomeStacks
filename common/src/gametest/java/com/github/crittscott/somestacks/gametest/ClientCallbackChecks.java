@@ -60,6 +60,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
@@ -155,29 +156,30 @@ public final class ClientCallbackChecks {
      * loader callback for main/off hand and checks consumption, plus block/item suppression where
      * the loader's callback reports it separately. It does not send a vanilla use packet or extract
      * contents. A translated success/failure message reports the assertions; server GameTests
-     * cannot exercise this client-only boundary. It then runs the loader's own checks against the
-     * same hit, then fires the loader's air-click hooks at a temporary miss with the Stack Modifier
-     * held, and also checks Bar presentation reuse and invalidation, render-profile layer
+     * cannot exercise this client-only boundary. It then fires a main-hand click at the same hit
+     * behind an earlier listener that claims it, as a claim mod does, and checks that the claim
+     * stands with nothing denied and that gesture state is still sent for the block-use packet that
+     * follows. It then fires the loader's air-click hooks at a temporary miss with the Stack
+     * Modifier held, and also checks Bar presentation reuse and invalidation, render-profile layer
      * precedence and invalidation, and the profile and dump commands. The command also feeds valid
      * and malformed initial/subsequent updates through each loader's native client entry point on
      * scratch entities, checking inventory and inherited components. Ordinary clients cannot
      * reproduce malformed wire data through player actions.
      *
-     * @param modifierDown whether the loader's Stack Modifier key is held; the command refuses to
-     *     run while it is
      * @param callback invokes the loader's client use-block callback for a hand and the aimed hit
      * @param update feeds a tag through the loader's native client update entry point
-     * @param loaderChecks the loader's own checks, run against the aimed hit after the shared
-     *     callback checks
-     * @param airClicks the loader's air-click and item-use hooks
+     * @param claimedClick fires a main-hand click at a hit through the loader's whole use-block
+     *     listener chain, behind a temporary earlier listener that claims it, and returns the
+     *     outcome, consumed when the earlier listener's claim stood
+     * @param airClicks the loader's air-click and item-use hooks; the command refuses to run while
+     *     their Stack Modifier key is held
      * @return 1 when every check passed, or 0 when one failed or the client was not aimed at a
      *     stack as required; a chat message reports the outcome
      */
     public static int run(
-            boolean modifierDown,
             BiFunction<InteractionHand, BlockHitResult, Result> callback,
             ClientUpdate update,
-            Consumer<BlockHitResult> loaderChecks,
+            Function<BlockHitResult, Result> claimedClick,
             AirClicks airClicks) {
         Minecraft client = Minecraft.getInstance();
         try {
@@ -188,7 +190,7 @@ public final class ClientCallbackChecks {
                             == null) {
                 throw new IllegalStateException("Aim at a Some Stacks block in a loaded world");
             }
-            if (modifierDown || client.player.isShiftKeyDown()) {
+            if (airClicks.modifierKey().isDown() || client.player.isShiftKeyDown()) {
                 throw new IllegalStateException("Release Shift and the Stack Modifier");
             }
             var main = client.player.getMainHandItem().copy();
@@ -201,7 +203,7 @@ public final class ClientCallbackChecks {
             GameTestScaffold.check(
                     ItemStack.matches(off, client.player.getOffhandItem()),
                     "Local callback changed off-hand contents");
-            loaderChecks.accept(hit);
+            checkEarlierClaimStillSyncs(hit, claimedClick);
             checkAirClicks(client, client.player, airClicks);
             checkBarPresentationCache(client, hit);
             checkClientUpdateIngress(client, hit, update);
@@ -740,6 +742,30 @@ public final class ClientCallbackChecks {
     private static Map<?, ItemRenderConfig> readUserFile(Path file) throws IOException {
         JsonObject json = new Gson().fromJson(Files.readString(file), JsonObject.class);
         return OverrideJsonCodec.parse(json, file.toString()).entries();
+    }
+
+    /**
+     * Fires {@code claimedClick} with gesture state captured: the earlier listener's claim must
+     * stand with neither use denied, while the gesture listener, which also receives claimed
+     * clicks, still sends gesture state once for the block-use packet that follows.
+     */
+    private static void checkEarlierClaimStillSyncs(
+            BlockHitResult hit, Function<BlockHitResult, Result> claimedClick) {
+        List<CustomPacketPayload> sent = new ArrayList<>();
+        Consumer<CustomPacketPayload> previousSender = ClientGestures.setSender(sent::add);
+        ClientGestures.resetSync();
+        try {
+            Result result = claimedClick.apply(hit);
+            GameTestScaffold.check(
+                    result.consumed(), "Gesture listener replaced an earlier listener's result");
+            GameTestScaffold.check(
+                    !result.blockDenied() && !result.itemDenied(),
+                    "Gesture listener denied a click an earlier listener claimed");
+            GameTestScaffold.checkEquals(1, sent.size(), "Gesture state sent for a claimed click");
+        } finally {
+            ClientGestures.setSender(previousSender);
+            ClientGestures.resetSync();
+        }
     }
 
     /**

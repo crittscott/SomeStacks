@@ -11,10 +11,8 @@ import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -22,7 +20,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.function.Function;
 
 /**
  * Fabric-native scaffolding for the GameTests: the namespaced template name, Transfer API storage
@@ -32,7 +29,22 @@ import java.util.function.Function;
  */
 public final class FabricGameTestSupport {
     /** The namespaced id of the empty structure template the Fabric GameTests run in. */
-    public static final String TEMPLATE = "somestacks:somestacks_empty";
+    public static final String TEMPLATE = GameTestCatalog.TEMPLATE;
+
+    /** The hooks through which the {@link GameTestCatalog} tests reach Fabric. */
+    static final GameTestCatalog.LoaderHooks HOOKS =
+            new GameTestCatalog.LoaderHooks(
+                    GameTestCatalog.Loader.FABRIC,
+                    (helper, check) -> check.run(),
+                    FabricGameTestSupport::automation,
+                    FabricGameTestSupport::player,
+                    null,
+                    FabricGameTestSupport::join,
+                    FabricGameTestSupport::logout,
+                    new GameTestCatalog.ProtectionHooks(
+                            ProtectionGameTests::denyBlockUse,
+                            ProtectionGameTests::observeRemoval,
+                            ProtectionGameTests::vetoPlacement));
 
     private FabricGameTestSupport() {}
 
@@ -105,6 +117,23 @@ public final class FabricGameTestSupport {
         return (SlottedStorage<ItemVariant>)
                 Objects.requireNonNull(
                         storage, "Missing item storage at " + blockEntity.getBlockPos());
+    }
+
+    /**
+     * A connection-safe test player distinct from the automation identity: Fabric API's fake player
+     * for the fixed GameTest profile, which Fabric caches per level, so every call in one level
+     * returns the same player.
+     *
+     * @param level the level the player belongs to
+     * @return the fake player with the fixed GameTest profile
+     */
+    public static ServerPlayer player(ServerLevel level) {
+        GameProfile profile =
+                new GameProfile(
+                        UUID.nameUUIDFromBytes(
+                                "somestacks:gametest".getBytes(StandardCharsets.UTF_8)),
+                        "[SomeStacksGameTest]");
+        return FakePlayer.get(level, profile);
     }
 
     /**
@@ -213,37 +242,5 @@ public final class FabricGameTestSupport {
         ServerPlayConnectionEvents.DISCONNECT
                 .invoker()
                 .onPlayDisconnect(player.connection, player.serverLevel().getServer());
-    }
-
-    /**
-     * A fake-player factory that resets the main hand for each shared check.
-     *
-     * @param helper the GameTest helper whose level the fake player belongs to
-     * @return a factory that puts its argument in the main hand of one shared test player and
-     *     returns that player
-     */
-    public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
-        ServerPlayer player = player(helper.getLevel());
-        return mainHand -> {
-            player.setItemInHand(InteractionHand.MAIN_HAND, mainHand);
-            return player;
-        };
-    }
-
-    /**
-     * A connection-safe test player distinct from the automation identity: Fabric API's fake player
-     * for the fixed GameTest profile, which Fabric caches per level, so every call in one level
-     * returns the same player.
-     *
-     * @param level the level the player belongs to
-     * @return the fake player with the fixed GameTest profile
-     */
-    public static ServerPlayer player(ServerLevel level) {
-        GameProfile profile =
-                new GameProfile(
-                        UUID.nameUUIDFromBytes(
-                                "somestacks:gametest".getBytes(StandardCharsets.UTF_8)),
-                        "[SomeStacksGameTest]");
-        return FakePlayer.get(level, profile);
     }
 }

@@ -386,16 +386,19 @@ public final class AutomationChecks {
      * commit; for the rest of that tick the pile stops offering that growth, and on the next tick
      * it asks again.
      *
+     * <p>Forge and NeoForge only, whose placement veto answers through the place event alone.
+     * Fabric's veto answers through its Common Protection API provider, which simulation also asks,
+     * so the refusal there is seen before any commit and there is no event-only refusal to
+     * remember.
+     *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access
-     * @param installVeto starts refusing every placement event at the block above {@code ORIGIN}
-     * @param removeVeto stops that refusal
+     * @param veto refuses placement at a position through this loader's placement hook
      */
     public static void vetoedAutomationGrowthIsRememberedForTheTick(
             GameTestHelper helper,
             Function<BlockEntity, GameTestScaffold.Automation> automation,
-            Runnable installVeto,
-            Runnable removeVeto) {
+            ProtectionChecks.PlacementVeto veto) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
             storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
@@ -409,7 +412,7 @@ public final class AutomationChecks {
                         2,
                         ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK,
                         true);
-        installVeto.run();
+        Runnable liftVeto = veto.vetoAt(helper.getLevel(), above);
         try {
             withPolicy(
                     policy,
@@ -429,7 +432,7 @@ public final class AutomationChecks {
                                 "Simulated remainder later in the refused tick");
                     });
         } finally {
-            removeVeto.run();
+            liftVeto.run();
         }
         check(helper.getLevel().getBlockState(above).isAir(), "Refused growth placed a block");
         helper.runAfterDelay(

@@ -88,7 +88,7 @@ Neighbor deposits consult Forge/NeoForge right-click events or Fabric's Common P
 
 ## GameTests
 
-`somestacks_gametest` is excluded from `build`. Shared checks in `common/src/gametest` apply policy in memory, click through vanilla block use, and reach automation through `GameTestScaffold.Automation`; JSON config tests are Fabric-only. Loader wrappers are `@GameTest` methods (Fabric holders in `fabric/mod.gradle`, Forge/NeoForge `@GameTestHolder`). `/ssclienttest` (aim at a stack; release Shift/V) also checks profile layers and commands, Bar presentation caching, and native client update ingress.
+`somestacks_gametest` is excluded from `build`. Shared checks in `common/src/gametest` apply policy in memory, click through vanilla block use, and reach automation through `GameTestScaffold.Automation`. `GameTestCatalog` lists each shared test once; each loader's `SomeStacksGameTests` generates them with its `*GameTestSupport.HOOKS`. Other tests are loader `@GameTest`s; `UseFirstGameTests` is Forge/NeoForge only. `/ssclienttest` (aim at a stack; release Shift/V) also checks profile layers and commands, Bar presentation caching, and native client update ingress.
 
 Fabric GameTests install a Common Protection API provider and reject gameplay callbacks during destination queries.
 
