@@ -9,27 +9,36 @@ import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.Objects;
-import java.util.function.Function;
 
 /**
- * Fabric-native scaffolding for the GameTests: the namespaced template name, Transfer API storage
- * access and the shared scenarios' automation view of it, the small transaction helpers used by
- * adapter-specific tests, and the real join and disconnect events. Everything loader-neutral lives
- * in {@link GameTestScaffold}.
+ * Fabric-native scaffolding for the GameTests: the {@link GameTestCatalog.LoaderHooks} the catalog
+ * tests run with on Fabric, Transfer API storage access and the shared scenarios' automation view
+ * of it, the small transaction helpers used by adapter-specific tests, and the real join and
+ * disconnect events. Everything loader-neutral lives in {@link GameTestScaffold}.
  */
 public final class FabricGameTestSupport {
-    /** The namespaced structure template every Fabric GameTest in this mod runs in. */
-    public static final String TEMPLATE = "somestacks:somestacks_empty";
+    /**
+     * What the catalog tests reach on Fabric. A check that saves the config runs at once: Fabric
+     * reads its TOML policy file only at server start and on {@code /ss reload}, so no later reread
+     * of one save can replace values another check has set.
+     */
+    static final GameTestCatalog.LoaderHooks HOOKS =
+            new GameTestCatalog.LoaderHooks(
+                    GameTestCatalog.Loader.FABRIC,
+                    (helper, check) -> check.run(),
+                    FabricGameTestSupport::automation,
+                    ProtectionGameTests::denyBlockUse,
+                    FakePlayer::get,
+                    FabricGameTestSupport::logout,
+                    ProtectionGameTests::observeRemoval,
+                    ProtectionGameTests::vetoPlacement);
 
     private FabricGameTestSupport() {}
 
@@ -212,25 +221,5 @@ public final class FabricGameTestSupport {
         ServerPlayConnectionEvents.DISCONNECT
                 .invoker()
                 .onPlayDisconnect(player.connection, player.level().getServer());
-    }
-
-    /**
-     * A fake-player factory that puts the player in Survival and resets the main hand for each
-     * shared check.
-     *
-     * @param helper the GameTest helper whose level the fake player belongs to
-     * @return a function that takes the main-hand stack and returns the level's shared fake player
-     *     prepared with it
-     */
-    public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        return mainHand -> {
-            ServerPlayer player = FakePlayer.get(level);
-            // Checks expect Survival spending; the shared fake player keeps whatever mode it last
-            // had.
-            player.setGameMode(GameType.SURVIVAL);
-            player.setItemInHand(InteractionHand.MAIN_HAND, mainHand);
-            return player;
-        };
     }
 }

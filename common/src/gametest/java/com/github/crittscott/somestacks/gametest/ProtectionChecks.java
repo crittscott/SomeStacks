@@ -569,25 +569,9 @@ public final class ProtectionChecks {
         BarStackBE bars = GameTestScaffold.placeBar(helper, ORIGIN);
         bars.getItems().insertItem(0, new ItemStack(GameTestScaffold.firstBarItem()));
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
-        AtomicReference<Player> actor = new AtomicReference<>();
-        Runnable unregister =
-                observer.install(
-                        helper.getLevel(),
-                        bars.getBlockPos(),
-                        actor::set,
-                        ProtectionChecks::notAutomation);
-        ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
-        try {
-            InteractionChecks.use(
-                    player,
-                    InteractionChecks.aimAt(
-                            player,
-                            bars.getBlockPos(),
-                            GameTestScaffold.cellBox(BlockType.BAR_STACK, 0)));
-        } finally {
-            unregister.run();
-            ServerGestureState.clear(player.getUUID());
-        }
+        AtomicReference<Player> actor =
+                extractWatchingCleanup(
+                        helper, observer, player, bars, BlockType.BAR_STACK, () -> {});
         check(!player.getMainHandItem().isEmpty(), "Player extraction returned nothing");
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         // The observer must receive the acting player object itself.
@@ -619,33 +603,30 @@ public final class ProtectionChecks {
         StorageStackBE storage = GameTestScaffold.placeStorage(helper, ORIGIN);
         storage.getItems().insertItem(0, new ItemStack(Items.STONE, 2));
         ServerPlayer player = playerFactory.apply(new ItemStack(Items.STONE, 63));
-        AtomicReference<Player> actor = new AtomicReference<>();
-        Runnable unregister =
-                observer.install(
-                        helper.getLevel(),
-                        storage.getBlockPos(),
-                        actor::set,
-                        ProtectionChecks::notAutomation);
-        ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
+        AtomicReference<Player> actor;
         try {
-            InteractionChecks.use(
-                    player,
-                    InteractionChecks.aimAt(
+            actor =
+                    extractWatchingCleanup(
+                            helper,
+                            observer,
                             player,
-                            storage.getBlockPos(),
-                            GameTestScaffold.cellBox(BlockType.STORAGE_STACK, 0)));
-            checkEquals(64, player.getMainHandItem().getCount(), "Player extraction count");
-            checkEquals(
-                    1,
-                    automation.apply(storage).extract(0, 1, false).getCount(),
-                    "Automation extraction count");
-            // Settle now, as the tick the two extractions scheduled would, so the observer is still
-            // listening when the cleanup runs.
-            StoragePile pile = Objects.requireNonNull(storage.pile(), "Pile did not resolve");
-            pile.settle();
+                            storage,
+                            BlockType.STORAGE_STACK,
+                            () -> {
+                                checkEquals(
+                                        64,
+                                        player.getMainHandItem().getCount(),
+                                        "Player extraction count");
+                                checkEquals(
+                                        1,
+                                        automation.apply(storage).extract(0, 1, false).getCount(),
+                                        "Automation extraction count");
+                                // Settle now, as the tick the two extractions scheduled would, so
+                                // the observer is still listening when the cleanup runs.
+                                Objects.requireNonNull(storage.pile(), "Pile did not resolve")
+                                        .settle();
+                            });
         } finally {
-            unregister.run();
-            ServerGestureState.clear(player.getUUID());
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         }
         Player cleanupActor =
@@ -1022,25 +1003,9 @@ public final class ProtectionChecks {
         SinglesStackBE singles = GameTestScaffold.placeSingles(helper, ORIGIN);
         singles.getItems().insertItem(0, new ItemStack(Items.STONE));
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
-        AtomicReference<Player> actor = new AtomicReference<>();
-        Runnable unregister =
-                observer.install(
-                        helper.getLevel(),
-                        singles.getBlockPos(),
-                        actor::set,
-                        ProtectionChecks::notAutomation);
-        ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
-        try {
-            InteractionChecks.use(
-                    player,
-                    InteractionChecks.aimAt(
-                            player,
-                            singles.getBlockPos(),
-                            GameTestScaffold.cellBox(BlockType.SINGLES_STACK, 0)));
-        } finally {
-            unregister.run();
-            ServerGestureState.clear(player.getUUID());
-        }
+        AtomicReference<Player> actor =
+                extractWatchingCleanup(
+                        helper, observer, player, singles, BlockType.SINGLES_STACK, () -> {});
         checkEquals(Items.STONE, player.getMainHandItem().getItem(), "Extracted item");
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         // The observer must receive the acting player object itself.
@@ -1364,6 +1329,41 @@ public final class ProtectionChecks {
                 GameTestScaffold.place(helper, ORIGIN, type.getBlock(), StackBlockEntity.class);
         GameTestScaffold.fill(block, GameTestScaffold.sampleItem(type));
         return block;
+    }
+
+    /**
+     * Plain-clicks the bottom cell of {@code stack} as {@code player}, then runs {@code
+     * whileWatching}, all while {@code observer} records who removes the stack's block and refuses
+     * [SomeStacks].
+     *
+     * @return the actor of the last removal attempt at the stack's position, empty if none was made
+     */
+    private static AtomicReference<Player> extractWatchingCleanup(
+            GameTestHelper helper,
+            RemovalObserver observer,
+            ServerPlayer player,
+            StackBlockEntity stack,
+            BlockType type,
+            Runnable whileWatching) {
+        AtomicReference<Player> actor = new AtomicReference<>();
+        Runnable unregister =
+                observer.install(
+                        helper.getLevel(),
+                        stack.getBlockPos(),
+                        actor::set,
+                        ProtectionChecks::notAutomation);
+        ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
+        try {
+            InteractionChecks.use(
+                    player,
+                    InteractionChecks.aimAt(
+                            player, stack.getBlockPos(), GameTestScaffold.cellBox(type, 0)));
+            whileWatching.run();
+        } finally {
+            unregister.run();
+            ServerGestureState.clear(player.getUUID());
+        }
+        return actor;
     }
 
     /** Lets every actor but [SomeStacks] remove a block, as a claim trusting only players does. */

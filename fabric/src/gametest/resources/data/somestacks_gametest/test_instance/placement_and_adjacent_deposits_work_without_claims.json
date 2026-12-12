@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "somestacks_gametest:placement_and_adjacent_deposits_work_without_claims",
+  "environment": "minecraft:default",
+  "structure": "somestacks:somestacks_empty",
+  "max_ticks": 100
+}

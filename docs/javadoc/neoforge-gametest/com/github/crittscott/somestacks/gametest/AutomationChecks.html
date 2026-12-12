@@ -67,7 +67,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#storageFromEveryBlockAddressesTheSamePile(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">storageFromEveryBlockAddressesTheSamePile(GameTestHelper, Function)</a></li>
 <li><a href="#storageInsertionAnswersForTheSlotItIsGiven(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">storageInsertionAnswersForTheSlotItIsGiven(GameTestHelper, Function)</a></li>
 <li><a href="#storageObstructionPreventsGrowthAndSimulationReportsNoRoom(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">storageObstructionPreventsGrowthAndSimulationReportsNoRoom(GameTestHelper, Function)</a></li>
-<li><a href="#vetoedAutomationGrowthIsRememberedForTheTick(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,boolean,java.lang.Runnable,java.lang.Runnable,java.util.function.IntSupplier)" tabindex="0">vetoedAutomationGrowthIsRememberedForTheTick(GameTestHelper, Function, boolean, Runnable, Runnable, IntSupplier)</a></li>
+<li><a href="#vetoedAutomationGrowthIsRememberedForTheTick(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,java.lang.Runnable,java.lang.Runnable,java.util.function.IntSupplier)" tabindex="0">vetoedAutomationGrowthIsRememberedForTheTick(GameTestHelper, Function, Runnable, Runnable, IntSupplier)</a></li>
 </ol>
 </li>
 </ol>
@@ -177,9 +177,8 @@ refusing an incompatible one, and the next settle packs the stack toward the bas
 there is no room.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#vetoedAutomationGrowthIsRememberedForTheTick(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,boolean,java.lang.Runnable,java.lang.Runnable,java.util.function.IntSupplier)" class="member-name-link">vetoedAutomationGrowthIsRememberedForTheTick</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#vetoedAutomationGrowthIsRememberedForTheTick(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,java.lang.Runnable,java.lang.Runnable,java.util.function.IntSupplier)" class="member-name-link">vetoedAutomationGrowthIsRememberedForTheTick</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation,
- boolean&nbsp;simulationSeesRefusal,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;installVeto,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;removeVeto,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntSupplier.html" title="class or interface in java.util.function" class="external-link">IntSupplier</a>&nbsp;refusedPlacements)</code></div>
@@ -419,12 +418,11 @@ simulated insertion, which reports the same refusal.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="vetoedAutomationGrowthIsRememberedForTheTick(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,boolean,java.lang.Runnable,java.lang.Runnable,java.util.function.IntSupplier)">
+<section class="detail" id="vetoedAutomationGrowthIsRememberedForTheTick(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,java.lang.Runnable,java.lang.Runnable,java.util.function.IntSupplier)">
 <h3>vetoedAutomationGrowthIsRememberedForTheTick</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">vetoedAutomationGrowthIsRememberedForTheTick</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity, <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation,
- boolean&nbsp;simulationSeesRefusal,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;installVeto,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;removeVeto,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntSupplier.html" title="class or interface in java.util.function" class="external-link">IntSupplier</a>&nbsp;refusedPlacements)</span></div>
@@ -436,17 +434,14 @@ a protection mod that refuses only through the placement event, then feed it fro
 The pile does not grow, the hopper keeps its items, and the claim sees one refused placement
 a tick rather than one per offered slot.
 
-<p>Where the loader's simulation places nothing, it cannot see an event-only refusal, so the
-first offer is accepted and refused at commit; where the loader's transaction places
-tentatively, the first simulated offer already finds the refusal. Either way that one event
-is the tick's only one: for the rest of that tick the pile stops offering that growth, and on
-the next tick it asks again.</div>
+<p>The loader's transaction places the growth block tentatively, so the tick's first
+simulated offer already fires the event and finds the refusal. That event is the tick's only
+one: for the rest of that tick the pile stops offering that growth, and on the next tick it
+asks again.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
 <dd><code>automation</code> - gives the loader's hopper and pipe view of a stack block entity's inventory</dd>
-<dd><code>simulationSeesRefusal</code> - whether a simulated offer fires the placement event, as a
-    transaction that places tentatively does, rather than leaving it to the commit</dd>
 <dd><code>installVeto</code> - starts refusing, and counting, every placement event at the block above
     <code>ORIGIN</code></dd>
 <dd><code>removeVeto</code> - stops that refusal</dd>

@@ -16,90 +16,20 @@ import net.neoforged.fml.loading.FMLPaths;
 import java.io.IOException;
 import java.nio.file.Files;
 
-/** NeoForge delegates for loader-neutral configuration checks, plus native TOML persistence. */
+/**
+ * NeoForge's own configuration GameTests, native TOML persistence and the config file reload, and
+ * the wait every check that saves the native config makes on NeoForge.
+ *
+ * <p>Each check that saves the native config, and the config file reload check, runs alone, after
+ * the file watcher settles, rather than beside other tests. NeoForge reloads the mod's config
+ * values as soon as they are saved, and its file watcher rereads the file on its own thread after a
+ * save; a report of one check's save arriving while another check saves in the same tick can put
+ * stale file values in place of those just set. GameTests run in batches by test environment, so
+ * each of these names its own environment ({@code data/somestacks_gametest/test_environment}) in
+ * its test instance file.
+ */
 public final class ConfigurationGameTests {
-    /*
-     * Each check that saves the native config, and the config-file reload check, runs alone, after
-     * the file watcher settles, rather than beside other tests. NeoForge reloads the mod's config
-     * values as soon as they are saved, and its file watcher rereads the file on its own thread
-     * after a save; a report of one check's save arriving while another check saves in the same
-     * tick can put stale file values in place of those just set. GameTests run in batches by test
-     * environment, so each of these names its own environment
-     * (data/somestacks_gametest/test_environment) in its test_instance file.
-     */
-
     private ConfigurationGameTests() {}
-
-    /**
-     * See {@link PolicyParityChecks#commandHelpAndNamespaceLimits}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void commandHelpAndNamespaceLimits(GameTestHelper helper) {
-        PolicyParityChecks.commandHelpAndNamespaceLimits(helper);
-    }
-
-    /**
-     * See {@link PolicyParityChecks#unreadablePolicyReloadKeepsActivePolicy}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void unreadablePolicyReloadKeepsActivePolicy(GameTestHelper helper) {
-        PolicyParityChecks.unreadablePolicyReloadKeepsActivePolicy(helper);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(
-            GameTestHelper helper) {
-        ConfigurationChecks.overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(helper);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#overrideJsonUsesInclusiveBounds}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void overrideJsonUsesInclusiveBounds(GameTestHelper helper) {
-        ConfigurationChecks.overrideJsonUsesInclusiveBounds(helper);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#serverCommandsEnforcePermissionsAndPersistEdits}. Runs alone,
-     * once the file watcher settles, because it saves the native config.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper helper) {
-        afterFileWatcherSettles(
-                helper,
-                () ->
-                        ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(
-                                helper, NeoForgeGameTestSupport.playerFactory(helper)));
-    }
-
-    /**
-     * See {@link ConfigurationChecks#listCommandRepliesExistInLanguageFile}. Runs alone, once the
-     * file watcher settles, because it saves the native config.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void listCommandRepliesExistInLanguageFile(GameTestHelper helper) {
-        afterFileWatcherSettles(
-                helper, () -> ConfigurationChecks.listCommandRepliesExistInLanguageFile(helper));
-    }
-
-    /**
-     * See {@link RenderGalleryChecks#galleryMessagesExistInLanguageFile}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void galleryMessagesExistInLanguageFile(GameTestHelper helper) {
-        RenderGalleryChecks.galleryMessagesExistInLanguageFile(helper);
-    }
 
     /**
      * See {@link ConfigurationChecks#configFileReloadReachesTheRunningServer}.
@@ -119,8 +49,11 @@ public final class ConfigurationGameTests {
 
     /**
      * Runs {@code check} once a save an earlier batch made has been reported by the file watcher.
+     *
+     * @param helper the GameTest helper running the check
+     * @param check the check to run
      */
-    private static void afterFileWatcherSettles(GameTestHelper helper, Runnable check) {
+    static void afterFileWatcherSettles(GameTestHelper helper, Runnable check) {
         helper.runAfterDelay(ConfigurationChecks.FILE_WATCHER_SETTLE_TICKS, check);
     }
 
@@ -142,24 +75,6 @@ public final class ConfigurationGameTests {
                         "NeoForge tracks no config "
                                 + (own ? "with" : "without")
                                 + " the mod's server spec"));
-    }
-
-    /**
-     * See {@link ConfigurationChecks#ingotTagControlsBarAndSinglesAdmission}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void ingotTagControlsBarAndSinglesAdmission(GameTestHelper helper) {
-        ConfigurationChecks.ingotTagControlsBarAndSinglesAdmission(helper);
-    }
-
-    /**
-     * See {@link TomlPolicyChecks#tomlPolicyParsesRoundTripsAndMigrates}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper helper) {
-        TomlPolicyChecks.tomlPolicyParsesRoundTripsAndMigrates(helper);
     }
 
     /**

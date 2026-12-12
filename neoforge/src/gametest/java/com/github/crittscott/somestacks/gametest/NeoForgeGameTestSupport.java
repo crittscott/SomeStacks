@@ -1,13 +1,10 @@
 package com.github.crittscott.somestacks.gametest;
 
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
@@ -18,16 +15,28 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.Objects;
-import java.util.function.Function;
 
 import javax.annotation.Nullable;
 
 /**
- * NeoForge-native scaffolding for the GameTests: {@code ResourceHandler} capability access through
- * {@code Capabilities.Item.BLOCK} and the shared scenarios' automation view of it, the level's fake
+ * NeoForge-native scaffolding for the GameTests: the {@link GameTestCatalog.LoaderHooks} the
+ * catalog tests run with on NeoForge, {@code ResourceHandler} capability access through {@code
+ * Capabilities.Item.BLOCK} and the shared scenarios' automation view of it, the level's fake
  * player, and the real logout event. Everything loader-neutral lives in {@link GameTestScaffold}.
  */
 public final class NeoForgeGameTestSupport {
+    /** What the catalog tests reach on NeoForge. */
+    static final GameTestCatalog.LoaderHooks HOOKS =
+            new GameTestCatalog.LoaderHooks(
+                    GameTestCatalog.Loader.NEOFORGE,
+                    ConfigurationGameTests::afterFileWatcherSettles,
+                    NeoForgeGameTestSupport::automation,
+                    ProtectionGameTests::denyBlockUse,
+                    NeoForgeGameTestSupport::fakePlayer,
+                    NeoForgeGameTestSupport::logout,
+                    ProtectionGameTests::observeRemoval,
+                    ProtectionGameTests::vetoPlacement);
+
     private NeoForgeGameTestSupport() {}
 
     /**
@@ -177,24 +186,5 @@ public final class NeoForgeGameTestSupport {
      */
     public static void logout(ServerPlayer player) {
         NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(player));
-    }
-
-    /**
-     * A fake-player factory that puts the player in Survival and resets the main hand for each
-     * shared check.
-     *
-     * @param helper the GameTest helper whose level supplies the fake player
-     * @return a function that sets the fake player's main hand to its argument and returns it
-     */
-    public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        return mainHand -> {
-            ServerPlayer player = fakePlayer(level);
-            // Checks expect Survival spending; the shared fake player keeps whatever mode it last
-            // had.
-            player.setGameMode(GameType.SURVIVAL);
-            player.setItemInHand(InteractionHand.MAIN_HAND, mainHand);
-            return player;
-        };
     }
 }

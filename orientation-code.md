@@ -95,5 +95,5 @@ BERs extract presentation before queued submission using frame light. Storage/Si
 
 ## GameTests
 
-`somestacks_gametest` is excluded from `build`. Fabric entrypoints and NeoForge functions/JSON wrap `common/src/gametest` checks (`UseFirstGameTests`: NeoForge only), clicking through vanilla block use and reaching automation through `GameTestScaffold.Automation`. Fabric installs a test Common Protection provider; NeoForge covers vetoes and native TOML persistence. `/ssclienttest` checks callbacks, capture/geometry, GUI extents, caches, queued rendering, and atomic update rejection. Gallery-budget tests run alone.
+`somestacks_gametest` is excluded from `build`. `GameTestCatalog` lists each shared test once, calling its check through per-loader `LoaderHooks`; each loader's `SomeStacksGameTests` registers it and its native tests in `TEST_FUNCTION`. Timeouts and environments are `test_instance` JSON. Checks click via vanilla block use; automation uses `GameTestScaffold.Automation`. Fabric adds a Common Protection provider; NeoForge tests its place and click events. `/ssclienttest` checks callbacks, capture/geometry, GUI extents, caches, queued rendering, atomic update rejection.
 

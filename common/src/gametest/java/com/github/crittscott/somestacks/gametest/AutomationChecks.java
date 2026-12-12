@@ -383,16 +383,13 @@ public final class AutomationChecks {
      * The pile does not grow, the hopper keeps its items, and the claim sees one refused placement
      * a tick rather than one per offered slot.
      *
-     * <p>Where the loader's simulation places nothing, it cannot see an event-only refusal, so the
-     * first offer is accepted and refused at commit; where the loader's transaction places
-     * tentatively, the first simulated offer already finds the refusal. Either way that one event
-     * is the tick's only one: for the rest of that tick the pile stops offering that growth, and on
-     * the next tick it asks again.
+     * <p>The loader's transaction places the growth block tentatively, so the tick's first
+     * simulated offer already fires the event and finds the refusal. That event is the tick's only
+     * one: for the rest of that tick the pile stops offering that growth, and on the next tick it
+     * asks again.
      *
      * @param helper the GameTest helper running this check
      * @param automation gives the loader's hopper and pipe view of a stack block entity's inventory
-     * @param simulationSeesRefusal whether a simulated offer fires the placement event, as a
-     *     transaction that places tentatively does, rather than leaving it to the commit
      * @param installVeto starts refusing, and counting, every placement event at the block above
      *     {@code ORIGIN}
      * @param removeVeto stops that refusal
@@ -401,7 +398,6 @@ public final class AutomationChecks {
     public static void vetoedAutomationGrowthIsRememberedForTheTick(
             GameTestHelper helper,
             Function<BlockEntity, GameTestScaffold.Automation> automation,
-            boolean simulationSeesRefusal,
             Runnable installVeto,
             Runnable removeVeto,
             IntSupplier refusedPlacements) {
@@ -425,7 +421,7 @@ public final class AutomationChecks {
                     () -> {
                         GameTestScaffold.Automation access = automation.apply(storage);
                         checkEquals(
-                                simulationSeesRefusal ? 4 : 0,
+                                4,
                                 access.insert(headroom, offered, true).getCount(),
                                 "Simulated remainder of the tick's first offer");
                         checkEquals(
