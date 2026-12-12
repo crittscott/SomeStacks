@@ -35,4 +35,4 @@ Status and subsequent validation check the reviewed packet, frozen report and li
 
 ## Checks
 
-`python tests/review-packet.tests.py` covers bytes, add/remove/binary changes, exact imports, unknown legacy evidence, prior report preservation, correction deltas, reference ranges, stale scopes/plans/packets and corrupt objects. `tests/validation-runner.tests.ps1` exercises packet-backed Ready, last-verdict selection, rejection before Gradle, and legacy recovery without resetting change history.
+`python tools/tests/review-packet.tests.py` covers bytes, add/remove/binary changes, exact imports, unknown legacy evidence, prior report preservation, correction deltas, reference ranges, stale scopes/plans/packets and corrupt objects. `tests/validation-runner.tests.ps1` exercises packet-backed Ready, last-verdict selection, rejection before Gradle, and legacy recovery without resetting change history.

@@ -5,7 +5,7 @@ description: Fix all source Javadoc defects in this checkout using a complete in
 
 # Fix all Javadocs
 
-Follow the checkout's `/change` skill and `change-workflow.md`. Read `model-profiles.md`. This is an implementation request authorizing the documented runner actions, not permission for Git/GitHub actions. Work on this checkout only. Do not change Javadoc visibility, disable doclint, suppress warnings, drop source sets or alter runtime behavior to make the count fall.
+Follow the checkout's `/change` skill and `dev/change-workflow.md`. Read `dev/model-profiles.md`. This is an implementation request authorizing the documented runner actions, not permission for Git/GitHub actions. Work on this checkout only. Do not change Javadoc visibility, disable doclint, suppress warnings, drop source sets or alter runtime behavior to make the count fall.
 
 ## Discover once
 

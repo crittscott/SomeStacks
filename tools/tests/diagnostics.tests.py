@@ -11,7 +11,7 @@ import time
 import unittest
 
 
-PROJECT = Path(__file__).resolve().parents[1]
+PROJECT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT / 'tools'))
 SPEC = importlib.util.spec_from_file_location("diagnostics", PROJECT / "tools/diagnostics.py")
 DIAGNOSTICS = importlib.util.module_from_spec(SPEC)
