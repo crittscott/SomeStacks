@@ -1,0 +1,5 @@
+Update modkit-managed files to v33
+
+Instruction documents move into dev/ and the mod's companions and orientation notes into dev/mod/. The runner's tests move to tools/tests/, and periodic review reports go in reviews/. The owner's "Not a problem" flags on review findings are recorded in the mod's review decisions by tools/review_flags.py. Format and ./check call the comment reflow from ../scripts/, so this checkout needs the v33 workspace root. No mod source changes.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

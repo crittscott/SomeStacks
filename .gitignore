@@ -25,6 +25,7 @@
 # other
 /.validation/
 /review-*.md
+/reviews/
 /othersource/
 /othersourcecode/
 /tmp/
