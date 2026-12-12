@@ -19,8 +19,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Fabric TOML server-config and protocol-refusal checks plus delegates for loader-neutral
- * configuration checks.
+ * The Fabric-only configuration tests: command edits saved through the Fabric TOML server-config
+ * backend, and the refusal a Fabric peer builds from the network channels the other side declared.
  */
 public final class ConfigurationGameTests {
     private static final String TEMPLATE = FabricGameTestSupport.TEMPLATE;
@@ -30,46 +30,6 @@ public final class ConfigurationGameTests {
      * entrypoint.
      */
     public ConfigurationGameTests() {}
-
-    /**
-     * See {@link PolicyParityChecks#commandHelpAndNamespaceLimits}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void commandHelpAndNamespaceLimits(GameTestHelper helper) {
-        PolicyParityChecks.commandHelpAndNamespaceLimits(helper);
-    }
-
-    /**
-     * See {@link PolicyParityChecks#unreadablePolicyReloadKeepsActivePolicy}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void unreadablePolicyReloadKeepsActivePolicy(GameTestHelper helper) {
-        PolicyParityChecks.unreadablePolicyReloadKeepsActivePolicy(helper);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(GameTestHelper helper) {
-        ConfigurationChecks.overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(helper);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#overrideJsonUsesInclusiveBounds}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void overrideJsonUsesInclusiveBounds(GameTestHelper helper) {
-        ConfigurationChecks.overrideJsonUsesInclusiveBounds(helper);
-    }
 
     /**
      * A deny or gen list edit by command is saved to the Fabric TOML policy file at once.
@@ -104,68 +64,6 @@ public final class ConfigurationGameTests {
             ServerConfig.save();
         }
         helper.succeed();
-    }
-
-    /**
-     * See {@link ConfigurationChecks#serverCommandsEnforcePermissionsAndPersistEdits}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper helper) {
-        ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(
-                helper, FabricGameTestSupport.playerFactory(helper));
-    }
-
-    /**
-     * See {@link ConfigurationChecks#policyReachesConnectedPlayersOnlyWhenItChanges}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void policyReachesConnectedPlayersOnlyWhenItChanges(GameTestHelper helper) {
-        ConfigurationChecks.policyReachesConnectedPlayersOnlyWhenItChanges(
-                helper, FabricGameTestSupport::join);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#listCommandRepliesExistInLanguageFile}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void listCommandRepliesExistInLanguageFile(GameTestHelper helper) {
-        ConfigurationChecks.listCommandRepliesExistInLanguageFile(helper);
-    }
-
-    /**
-     * See {@link RenderGalleryChecks#galleryMessagesExistInLanguageFile}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void galleryMessagesExistInLanguageFile(GameTestHelper helper) {
-        RenderGalleryChecks.galleryMessagesExistInLanguageFile(helper);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#ingotTagControlsBarAndSinglesAdmission}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
-    public void ingotTagControlsBarAndSinglesAdmission(GameTestHelper helper) {
-        ConfigurationChecks.ingotTagControlsBarAndSinglesAdmission(helper);
-    }
-
-    /**
-     * See {@link TomlPolicyChecks#tomlPolicyParsesRoundTripsAndMigrates}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper helper) {
-        TomlPolicyChecks.tomlPolicyParsesRoundTripsAndMigrates(helper);
     }
 
     /**

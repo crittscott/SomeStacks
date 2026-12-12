@@ -8,6 +8,7 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeBa
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeSingles;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeStorage;
 
+import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.client.ClientGestures;
 import com.github.crittscott.somestacks.client.ClientServerSettings;
 import com.github.crittscott.somestacks.network.ConfigSyncPkt;
@@ -70,9 +71,7 @@ public final class ClientGestureChecks {
         List<Click> cases = new ArrayList<>();
         for (int target = 0; target < 4; target++) {
             for (Item held : new Item[] {Items.AIR, Items.APPLE}) {
-                // Items.AIR is the registered singleton an empty hand holds.
-                @SuppressWarnings("ReferenceEquality")
-                boolean emptyHand = held == Items.AIR;
+                boolean emptyHand = new ItemStack(held).isEmpty();
                 cases.add(
                         new Click(target, held, false, false, StackMode.STORAGE_STACK, target < 3));
                 cases.add(new Click(target, held, true, false, StackMode.STORAGE_STACK, false));
@@ -172,10 +171,7 @@ public final class ClientGestureChecks {
             player.setShiftKeyDown(false);
             selectMode(StackMode.STORAGE_STACK);
             for (var be : List.of(storage, singles, bars)) {
-                // Identity picks the bars fixture entity out of the three being walked.
-                @SuppressWarnings("ReferenceEquality")
-                boolean isBars = be == bars;
-                Item item = isBars ? firstBarItem() : Items.APPLE;
+                Item item = be instanceof BarStackBE ? firstBarItem() : Items.APPLE;
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
                 assertConsumed(player, be.getBlockPos());
                 be.getItems().setStackInSlot(0, new ItemStack(item));

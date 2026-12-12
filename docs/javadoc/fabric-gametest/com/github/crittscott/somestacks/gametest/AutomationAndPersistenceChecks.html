@@ -91,10 +91,8 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">AutomationAndPersistenceChecks</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Disk persistence, client render tags, saved-world migration/recovery, and block shape contracts.
- The automation-surface half (whole-run automation-view presence and headroom) stays in each
- loader's own <code>AutomationAndPersistenceGameTests</code>, since it addresses the loader-native
- storage view directly. Native client ingress is exercised by /ssclienttest on client-attached
- entities.</div>
+ Whether the automation view is present on every side is <a href="AutomationChecks.html#itemAccessIsAvailableFromEverySide(net.minecraft.gametest.framework.GameTestHelper,com.github.crittscott.somestacks.gametest.AutomationChecks.ItemAccessQuery)"><code>AutomationChecks.itemAccessIsAvailableFromEverySide(net.minecraft.gametest.framework.GameTestHelper, com.github.crittscott.somestacks.gametest.AutomationChecks.ItemAccessQuery)</code></a>. Native client ingress is exercised by
+ /ssclienttest on client-attached entities.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">

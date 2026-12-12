@@ -16,8 +16,9 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 
 /**
- * Forge delegates for {@link UseFirstChecks}, and the probe item whose {@code onItemUseFirst} the
- * check counts, registered in the test mod's namespace.
+ * The Forge use-first test and the probe item whose {@code onItemUseFirst} {@link UseFirstChecks}
+ * counts, registered in the test mod's namespace. It stays out of the {@link GameTestCatalog}
+ * because the probe overrides Forge's own {@code Item.onItemUseFirst}.
  */
 public final class UseFirstGameTests {
     /** The probe item, set when the item registry is built. */
@@ -33,7 +34,7 @@ public final class UseFirstGameTests {
     public static void claimedStackClicksSkipTheHeldItemsUseFirstHook(GameTestHelper helper) {
         UseFirstChecks.claimedStackClicksSkipTheHeldItemsUseFirstHook(
                 helper,
-                ForgeGameTestSupport.playerFactory(helper),
+                ForgeGameTestSupport.HOOKS.playerFactory(helper),
                 Objects.requireNonNull(probe, "Use-first probe item was not registered"));
     }
 

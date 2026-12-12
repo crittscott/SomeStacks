@@ -15,6 +15,8 @@ import com.google.gson.JsonParser;
 
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -159,14 +161,12 @@ public final class RenderDataChecks {
 
     /**
      * Installs a resource-pack layer through the override listener's own reload step, which reads
-     * neither the resource manager nor the profiler.
+     * neither the resource manager nor the profiler, so the empty ones stand in for a client's.
      */
     private static final class PackLayer extends ItemRenderOverrides {
-        // apply reads neither the resource manager nor the profiler, which a server has no
-        // client form of.
-        @SuppressWarnings("NullAway")
         static void install(Map<ResourceLocation, ItemRenderConfig> entries) {
-            new PackLayer().apply(entries, null, null);
+            new PackLayer()
+                    .apply(entries, ResourceManager.Empty.INSTANCE, InactiveProfiler.INSTANCE);
         }
     }
 }

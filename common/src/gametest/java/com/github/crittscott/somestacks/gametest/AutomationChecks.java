@@ -23,6 +23,7 @@ import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.SinglesCubeIdx;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -34,6 +35,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import java.util.Map;
 import java.util.function.Function;
 
+import javax.annotation.Nullable;
+
 /**
  * Automation scenarios shared by every loader, each driven through that loader's own automation
  * surface: the {@link GameTestScaffold.Automation} its support class builds over Forge's or
@@ -41,6 +44,19 @@ import java.util.function.Function;
  */
 public final class AutomationChecks {
     private AutomationChecks() {}
+
+    /** Whether a block entity exposes the loader's item access, as automation finds it. */
+    @FunctionalInterface
+    public interface ItemAccessQuery {
+        /**
+         * Asks the loader whether {@code blockEntity} exposes item access on {@code side}.
+         *
+         * @param blockEntity the block entity to query
+         * @param side the face automation queries from, or null for the sideless query
+         * @return true if item access is exposed there
+         */
+        boolean exposes(BlockEntity blockEntity, @Nullable Direction side);
+    }
 
     /**
      * No in-game form: a simulation has no visible effect. This guards that a simulated automation
@@ -374,6 +390,31 @@ public final class AutomationChecks {
     }
 
     /**
+     * Every stack type exposes the loader's item access on every face and to the sideless query.
+     *
+     * <p>To reproduce in-game: point a hopper or item pipe into each face of a Storage, Singles,
+     * and Bar Stack; each one moves items in.
+     *
+     * @param helper the GameTest helper running this test
+     * @param query asks this loader whether a block entity exposes item access on a side
+     */
+    public static void itemAccessIsAvailableFromEverySide(
+            GameTestHelper helper, ItemAccessQuery query) {
+        StorageStackBE storage = placeStorage(helper, ORIGIN);
+        SinglesStackBE singles = placeSingles(helper, ORIGIN.east(3));
+        BarStackBE bar = placeBar(helper, ORIGIN.east(6));
+        for (Direction side : Direction.values()) {
+            check(query.exposes(storage, side), "Storage item access missing on " + side);
+            check(query.exposes(singles, side), "Singles item access missing on " + side);
+            check(query.exposes(bar, side), "Bar item access missing on " + side);
+        }
+        check(query.exposes(storage, null), "Storage item access missing on null side");
+        check(query.exposes(singles, null), "Singles item access missing on null side");
+        check(query.exposes(bar, null), "Bar item access missing on null side");
+        helper.succeed();
+    }
+
+    /**
      * Automation growth refused only by a loader placement event is remembered for the rest of the
      * tick, so the claim is asked once per tick, not once per offered position.
      *
@@ -388,14 +429,12 @@ public final class AutomationChecks {
      *
      * @param helper the GameTest helper running this test
      * @param automation wraps a stack block entity in this loader's automation access
-     * @param installVeto starts refusing every placement event at the block above {@code ORIGIN}
-     * @param removeVeto stops that refusal
+     * @param veto refuses placement at a position through this loader's place event
      */
     public static void vetoedAutomationGrowthIsRememberedForTheTick(
             GameTestHelper helper,
             Function<BlockEntity, GameTestScaffold.Automation> automation,
-            Runnable installVeto,
-            Runnable removeVeto) {
+            ProtectionChecks.PlacementVeto veto) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
             storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
@@ -409,7 +448,7 @@ public final class AutomationChecks {
                         2,
                         ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK,
                         true);
-        installVeto.run();
+        Runnable removeVeto = veto.vetoAt(helper.getLevel(), above);
         try {
             withPolicy(
                     policy,

@@ -9,25 +9,46 @@ import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
-import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.Objects;
-import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 /**
  * Fabric-native scaffolding for the GameTests: the namespaced template name, Transfer API storage
  * access and the shared scenarios' automation view of it, the small transaction helpers used by
- * adapter-specific tests, and the real join and disconnect events. Everything loader-neutral lives
- * in {@link GameTestScaffold}.
+ * adapter-specific tests, the real join and disconnect events, and the hooks through which the
+ * {@link GameTestCatalog} tests reach Fabric. Everything loader-neutral lives in {@link
+ * GameTestScaffold}.
  */
 public final class FabricGameTestSupport {
-    /** The namespaced id of the empty structure template the Fabric GameTests run in. */
+    /** The hooks through which the {@link GameTestCatalog} tests reach Fabric. */
+    static final GameTestCatalog.LoaderHooks HOOKS =
+            new GameTestCatalog.LoaderHooks(
+                    GameTestCatalog.Loader.FABRIC,
+                    // Runs at once: the Fabric config backend has no file watcher.
+                    (helper, check) -> check.run(),
+                    FabricGameTestSupport::automation,
+                    FabricGameTestSupport::exposesItemAccess,
+                    FakePlayer::get,
+                    null,
+                    FabricGameTestSupport::join,
+                    FabricGameTestSupport::logout,
+                    new GameTestCatalog.ProtectionHooks(
+                            ProtectionGameTests::denyBlockUse,
+                            ProtectionGameTests::observeRemoval,
+                            ProtectionGameTests::vetoPlacement));
+
+    /**
+     * The namespaced id of the empty structure template the Fabric-only GameTests name in their
+     * {@code @GameTest} annotations.
+     */
     public static final String TEMPLATE = "somestacks:somestacks_empty";
 
     private FabricGameTestSupport() {}
@@ -41,7 +62,7 @@ public final class FabricGameTestSupport {
      * @param blockEntity a stack block entity in a server level
      * @return a view that reads and edits that block entity's storage
      */
-    public static GameTestScaffold.Automation automation(BlockEntity blockEntity) {
+    private static GameTestScaffold.Automation automation(BlockEntity blockEntity) {
         SlottedStorage<ItemVariant> storage = storage(blockEntity);
         return new GameTestScaffold.Automation() {
             @Override
@@ -79,28 +100,65 @@ public final class FabricGameTestSupport {
     }
 
     /**
-     * The registered whole-run storage for {@code blockEntity}, queried the way an external
-     * automation caller would: through {@link ItemStorage#SIDED}, not the block entity directly.
+     * Counts one item across every slot of a storage.
+     *
+     * @param storage the storage to read
+     * @param item the item to count
+     * @return the total number of {@code item} held, 0 when there is none
+     */
+    public static int count(SlottedStorage<ItemVariant> storage, Item item) {
+        int total = 0;
+        for (int slot = 0; slot < storage.getSlotCount(); slot++) {
+            ItemStack stack = stackAt(storage, slot);
+            if (stack.is(item)) {
+                total += stack.getCount();
+            }
+        }
+        return total;
+    }
+
+    /**
+     * Whether {@code blockEntity} has Transfer API item storage registered for {@code side}, as
+     * sided automation finds it.
      *
      * @param blockEntity a block entity in a server level
-     * @return the storage registered for it with no side given; the test fails when there is none
-     *     or it is not slotted
+     * @param side the face to query, or null for the sideless query
+     * @return true if item storage is registered there
      */
-    @SuppressWarnings("unchecked")
-    public static SlottedStorage<ItemVariant> storage(BlockEntity blockEntity) {
-        Storage<ItemVariant> storage =
-                ItemStorage.SIDED.find(
-                        (ServerLevel) blockEntity.getLevel(),
+    static boolean exposesItemAccess(BlockEntity blockEntity, @Nullable Direction side) {
+        return ItemStorage.SIDED.find(
+                        (ServerLevel)
+                                Objects.requireNonNull(
+                                        blockEntity.getLevel(), "Stack block entity has no level"),
                         blockEntity.getBlockPos(),
                         blockEntity.getBlockState(),
                         blockEntity,
-                        null);
-        GameTestScaffold.check(
-                storage instanceof SlottedStorage,
-                "Missing item storage at " + blockEntity.getBlockPos());
-        return (SlottedStorage<ItemVariant>)
-                Objects.requireNonNull(
-                        storage, "Missing item storage at " + blockEntity.getBlockPos());
+                        side)
+                != null;
+    }
+
+    /**
+     * Extracts up to {@code amount} from {@code slot}, mirroring Forge's {@code
+     * IItemHandler.extractItem(slot, amount, simulate)}.
+     *
+     * @param storage the storage to extract from
+     * @param slot the slot index to extract from
+     * @param amount the most items to extract
+     * @param simulate true to roll the extraction back instead of committing it
+     * @return the extracted items, empty when nothing was extracted
+     */
+    private static ItemStack extractAt(
+            SlottedStorage<ItemVariant> storage, int slot, int amount, boolean simulate) {
+        SingleSlotStorage<ItemVariant> slotStorage = storage.getSlot(slot);
+        ItemVariant resource = slotStorage.getResource();
+        long extracted;
+        try (Transaction transaction = Transaction.openOuter()) {
+            extracted = slotStorage.extract(resource, amount, transaction);
+            if (!simulate) {
+                transaction.commit();
+            }
+        }
+        return resource.toStack((int) extracted);
     }
 
     /**
@@ -131,27 +189,30 @@ public final class FabricGameTestSupport {
     }
 
     /**
-     * Extracts up to {@code amount} from {@code slot}, mirroring Forge's {@code
-     * IItemHandler.extractItem(slot, amount, simulate)}.
+     * Invokes Fabric's play-join event for {@code player}'s connection, as the server does once a
+     * joining player is ready to play, so the mod's own join listener runs.
      *
-     * @param storage the storage to extract from
-     * @param slot the slot index to extract from
-     * @param amount the most items to extract
-     * @param simulate true to roll the extraction back instead of committing it
-     * @return the extracted items, empty when nothing was extracted
+     * @param player the player who joins
      */
-    public static ItemStack extractAt(
-            SlottedStorage<ItemVariant> storage, int slot, int amount, boolean simulate) {
-        SingleSlotStorage<ItemVariant> slotStorage = storage.getSlot(slot);
-        ItemVariant resource = slotStorage.getResource();
-        long extracted;
-        try (Transaction transaction = Transaction.openOuter()) {
-            extracted = slotStorage.extract(resource, amount, transaction);
-            if (!simulate) {
-                transaction.commit();
-            }
-        }
-        return resource.toStack((int) extracted);
+    private static void join(ServerPlayer player) {
+        ServerPlayConnectionEvents.JOIN
+                .invoker()
+                .onPlayReady(
+                        player.connection,
+                        ServerPlayNetworking.getSender(player),
+                        player.level().getServer());
+    }
+
+    /**
+     * Invokes Fabric's play-disconnect event for {@code player}'s connection, as the server does
+     * when a player leaves, so the mod's own disconnect listener runs.
+     *
+     * @param player the player who leaves
+     */
+    private static void logout(ServerPlayer player) {
+        ServerPlayConnectionEvents.DISCONNECT
+                .invoker()
+                .onPlayDisconnect(player.connection, player.level().getServer());
     }
 
     /**
@@ -167,63 +228,27 @@ public final class FabricGameTestSupport {
     }
 
     /**
-     * Counts one item across every slot of a storage.
+     * The registered whole-run storage for {@code blockEntity}, queried the way an external
+     * automation caller would: through {@link ItemStorage#SIDED}, not the block entity directly.
      *
-     * @param storage the storage to read
-     * @param item the item to count
-     * @return the total number of {@code item} held, 0 when there is none
+     * @param blockEntity a block entity in a server level
+     * @return the storage registered for it with no side given; the test fails when there is none
+     *     or it is not slotted
      */
-    public static int count(SlottedStorage<ItemVariant> storage, Item item) {
-        int total = 0;
-        for (int slot = 0; slot < storage.getSlotCount(); slot++) {
-            ItemStack stack = stackAt(storage, slot);
-            if (stack.is(item)) {
-                total += stack.getCount();
-            }
-        }
-        return total;
-    }
-
-    /**
-     * Invokes Fabric's play-join event for {@code player}'s connection, as the server does once a
-     * joining player is ready to play, so the mod's own join listener runs.
-     *
-     * @param player the player who joins
-     */
-    public static void join(ServerPlayer player) {
-        ServerPlayConnectionEvents.JOIN
-                .invoker()
-                .onPlayReady(
-                        player.connection,
-                        ServerPlayNetworking.getSender(player),
-                        player.level().getServer());
-    }
-
-    /**
-     * Invokes Fabric's play-disconnect event for {@code player}'s connection, as the server does
-     * when a player leaves, so the mod's own disconnect listener runs.
-     *
-     * @param player the player who leaves
-     */
-    public static void logout(ServerPlayer player) {
-        ServerPlayConnectionEvents.DISCONNECT
-                .invoker()
-                .onPlayDisconnect(player.connection, player.level().getServer());
-    }
-
-    /**
-     * A fake-player factory that resets the main hand for each shared check.
-     *
-     * @param helper the GameTest helper whose level the fake player belongs to
-     * @return a function that sets the given stack in the main hand of the level's Fabric fake
-     *     player and returns that player
-     */
-    public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        return mainHand -> {
-            ServerPlayer player = FakePlayer.get(level);
-            player.setItemInHand(InteractionHand.MAIN_HAND, mainHand);
-            return player;
-        };
+    @SuppressWarnings("unchecked")
+    public static SlottedStorage<ItemVariant> storage(BlockEntity blockEntity) {
+        Storage<ItemVariant> storage =
+                ItemStorage.SIDED.find(
+                        (ServerLevel) blockEntity.getLevel(),
+                        blockEntity.getBlockPos(),
+                        blockEntity.getBlockState(),
+                        blockEntity,
+                        null);
+        GameTestScaffold.check(
+                storage instanceof SlottedStorage,
+                "Missing item storage at " + blockEntity.getBlockPos());
+        return (SlottedStorage<ItemVariant>)
+                Objects.requireNonNull(
+                        storage, "Missing item storage at " + blockEntity.getBlockPos());
     }
 }

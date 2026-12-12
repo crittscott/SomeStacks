@@ -6,16 +6,13 @@
   "description": "Development-only Fabric GameTests for Some Stacks.",
   "environment": "*",
   "entrypoints": {
+    "main": [
+      "com.github.crittscott.somestacks.gametest.SomeStacksGameTests"
+    ],
     "fabric-gametest": [
       "com.github.crittscott.somestacks.gametest.ConfigurationGameTests",
-      "com.github.crittscott.somestacks.gametest.RenderGalleryGameTests",
-      "com.github.crittscott.somestacks.gametest.RenderDataGameTests",
       "com.github.crittscott.somestacks.gametest.InteractionGameTests",
-      "com.github.crittscott.somestacks.gametest.AutomationAndPersistenceGameTests",
       "com.github.crittscott.somestacks.gametest.FabricTransferGameTests",
-      "com.github.crittscott.somestacks.gametest.StoragePileGameTests",
-      "com.github.crittscott.somestacks.gametest.SinglesColumnGameTests",
-      "com.github.crittscott.somestacks.gametest.BarColumnGameTests",
       "com.github.crittscott.somestacks.gametest.ProtectionGameTests"
     ],
     "client": [

@@ -17,8 +17,9 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 
 /**
- * NeoForge delegates for {@link UseFirstChecks}, and the probe item whose {@code onItemUseFirst}
- * the check counts, registered in the test mod's namespace.
+ * The NeoForge use-first test and the probe item whose {@code onItemUseFirst} {@link
+ * UseFirstChecks} counts, registered in the test mod's namespace. It stays out of the {@link
+ * GameTestCatalog} because the probe overrides NeoForge's own {@code Item.onItemUseFirst}.
  */
 @EventBusSubscriber(modid = SomeStacksGameTests.MOD_ID)
 public final class UseFirstGameTests {
@@ -35,7 +36,7 @@ public final class UseFirstGameTests {
     public static void claimedStackClicksSkipTheHeldItemsUseFirstHook(GameTestHelper helper) {
         UseFirstChecks.claimedStackClicksSkipTheHeldItemsUseFirstHook(
                 helper,
-                NeoForgeGameTestSupport.playerFactory(helper),
+                NeoForgeGameTestSupport.HOOKS.playerFactory(helper),
                 Objects.requireNonNull(probe, "Use-first probe item was not registered"));
     }
 

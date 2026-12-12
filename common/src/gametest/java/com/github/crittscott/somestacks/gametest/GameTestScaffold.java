@@ -6,6 +6,7 @@ import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.SinglesStackBE;
 import com.github.crittscott.somestacks.block.StackBlock;
 import com.github.crittscott.somestacks.block.StackBlockEntity;
+import com.github.crittscott.somestacks.block.StoragePile;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.util.BarCubeIdx;
 import com.github.crittscott.somestacks.util.BlockType;
@@ -255,11 +256,36 @@ public final class GameTestScaffold {
         check(
                 level.setBlock(absolute, block.defaultBlockState(), Block.UPDATE_ALL),
                 "Could not place " + block + " at " + relative);
+        return blockEntityAt(
+                level, absolute, type, "Expected " + type.getSimpleName() + " at " + relative);
+    }
+
+    /**
+     * The block entity at {@code absolute}, failing the test unless it is a {@code type}.
+     *
+     * @param <T> the expected block entity class
+     * @param level the level to read
+     * @param absolute the position in world coordinates
+     * @param type the block entity class the position must hold
+     * @param message the failure message, to which the block entity found is appended
+     * @return the block entity there
+     */
+    public static <T extends BlockEntity> T blockEntityAt(
+            Level level, BlockPos absolute, Class<T> type, String message) {
         BlockEntity blockEntity = level.getBlockEntity(absolute);
-        check(
-                type.isInstance(blockEntity),
-                "Expected " + type.getSimpleName() + " at " + relative + ", found " + blockEntity);
-        return Objects.requireNonNull(type.cast(blockEntity), "No block entity at " + relative);
+        check(type.isInstance(blockEntity), message + ", found " + blockEntity);
+        return Objects.requireNonNull(type.cast(blockEntity), message);
+    }
+
+    /**
+     * The pile {@code storage} belongs to, failing the test when it does not resolve.
+     *
+     * @param storage a placed Storage Stack block entity
+     * @return its pile
+     */
+    public static StoragePile pileOf(StorageStackBE storage) {
+        return Objects.requireNonNull(
+                storage.pile(), "Storage pile did not resolve at " + storage.getBlockPos());
     }
 
     /**
@@ -447,6 +473,8 @@ public final class GameTestScaffold {
      * @param playerList the server's player list
      * @return the list {@code playerList} broadcasts to, which the caller must restore
      */
+    // Reflection yields the field's erased List; the cast is sound because the list returned holds
+    // exactly the server's players, every one of which the containsAll test matched.
     @SuppressWarnings("unchecked")
     public static List<ServerPlayer> playerListBacking(PlayerList playerList) {
         List<ServerPlayer> view = playerList.getPlayers();

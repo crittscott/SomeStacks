@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 
 import javax.annotation.Nullable;
@@ -222,22 +221,18 @@ public final class RenderGalleryChecks {
                     checkEquals(9, completed[0].totalItems(), "Completed Bar item count");
 
                     BlockPos base = playerPos.east();
-                    check(
-                            helper.getLevel().getBlockEntity(base) instanceof BarStackBE,
-                            "First Bar gallery row missing");
-                    check(
-                            helper.getLevel().getBlockEntity(base.north()) instanceof BarStackBE,
-                            "Second Bar gallery row missing");
                     BarStackBE first =
-                            (BarStackBE)
-                                    Objects.requireNonNull(
-                                            helper.getLevel().getBlockEntity(base),
-                                            "First Bar gallery row missing");
+                            GameTestScaffold.blockEntityAt(
+                                    helper.getLevel(),
+                                    base,
+                                    BarStackBE.class,
+                                    "First Bar gallery row missing");
                     BarStackBE second =
-                            (BarStackBE)
-                                    Objects.requireNonNull(
-                                            helper.getLevel().getBlockEntity(base.north()),
-                                            "Second Bar gallery row missing");
+                            GameTestScaffold.blockEntityAt(
+                                    helper.getLevel(),
+                                    base.north(),
+                                    BarStackBE.class,
+                                    "Second Bar gallery row missing");
                     checkEquals(
                             8,
                             GameTestScaffold.count(first.getItems(), barItem),

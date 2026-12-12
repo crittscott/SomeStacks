@@ -485,13 +485,14 @@ public final class InteractionChecks {
         try {
             click(player, storage.getBlockPos(), 0.5, 0.5, 0.5);
             check(
-                    !Objects.requireNonNull(storage.pile(), "Storage pile did not resolve")
-                            .isPermanent(),
+                    !GameTestScaffold.pileOf(storage).isPermanent(),
                     "Occupied hand toggled permanence");
 
             player.setItemInHand(HAND, ItemStack.EMPTY);
             click(player, storage.getBlockPos(), 0.5, 0.5, 0.5);
-            check(storage.pile().isPermanent(), "Empty hand did not toggle permanence");
+            check(
+                    GameTestScaffold.pileOf(storage).isPermanent(),
+                    "Empty hand did not toggle permanence");
         } finally {
             player.setItemInHand(HAND, ItemStack.EMPTY);
             ServerGestureState.clear(player.getUUID());
@@ -1084,20 +1085,18 @@ public final class InteractionChecks {
             helper.getLevel()
                     .setBlock(destination, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             use(player, hit);
-            check(
-                    helper.getLevel().getBlockEntity(destination) instanceof StorageStackBE,
-                    "Player placement failed");
+            StorageStackBE storage =
+                    GameTestScaffold.blockEntityAt(
+                            helper.getLevel(),
+                            destination,
+                            StorageStackBE.class,
+                            "Player placement failed");
             check(player.getMainHandItem().isEmpty(), "First deposit did not empty the hand");
             check(
                     progress.getOrStartProgress(advancement).isDone(),
                     "Player placement did not award the original-offer criterion");
 
             progress.revoke(advancement, "placed");
-            StorageStackBE storage =
-                    (StorageStackBE)
-                            Objects.requireNonNull(
-                                    helper.getLevel().getBlockEntity(destination),
-                                    "Player placement left no Storage block");
             for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
                 storage.getItems().setStackInSlot(slot, new ItemStack(Items.DIRT, 64));
             }
@@ -1147,10 +1146,9 @@ public final class InteractionChecks {
         List<Component> messages = new ArrayList<>();
         ServerPlayer player = messageRecorder(helper, messages);
         try {
+            int typeIndex = 0;
             for (BlockType type : BlockType.values()) {
-                // The ordinal only spaces each type's fixture column apart in the test structure.
-                @SuppressWarnings("EnumOrdinal")
-                BlockPos column = TARGET.east(3 * type.ordinal());
+                BlockPos column = TARGET.east(3 * typeIndex++);
                 Item item = GameTestScaffold.sampleItem(type);
                 Vec3 cell = GameTestScaffold.cellBox(type, 0).getCenter();
                 StackMode mode = StackMode.valueOf(type.name());
@@ -1271,14 +1269,13 @@ public final class InteractionChecks {
         List<Component> messages = new ArrayList<>();
         ServerPlayer player = messageRecorder(helper, messages);
         try {
+            int typeIndex = 0;
             for (BlockType type : BlockType.values()) {
+                BlockPos typeColumn = TARGET.east(3 * typeIndex++);
                 Item item = GameTestScaffold.sampleItem(type);
                 Vec3 cell = GameTestScaffold.cellBox(type, 0).getCenter();
                 // A Storage block has 3 x 3 x 3 cells; Singles has 4 x 4 x 4 and Bar 8 layers of 8.
                 int perBlock = type == BlockType.STORAGE_STACK ? 27 : 64;
-                // The ordinal only spaces each type's fixture columns apart in the test structure.
-                @SuppressWarnings("EnumOrdinal")
-                BlockPos typeColumn = TARGET.east(3 * type.ordinal());
                 ServerGestureState.set(player, StackMode.valueOf(type.name()), true);
                 for (int height = 1; height <= 2; height++) {
                     BlockPos base = typeColumn.south(3 * (height - 1));
@@ -1545,10 +1542,7 @@ public final class InteractionChecks {
             ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
             player.setItemInHand(HAND, ItemStack.EMPTY);
             click(player, pos, 0.5, 0.5, 0.5);
-            check(
-                    Objects.requireNonNull(storage.pile(), "Storage pile did not resolve")
-                            .isPermanent(),
-                    "Allowed permanence toggle");
+            check(GameTestScaffold.pileOf(storage).isPermanent(), "Allowed permanence toggle");
 
             ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
             player.setShiftKeyDown(true);
@@ -1595,10 +1589,7 @@ public final class InteractionChecks {
 
         ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
         click(player, pos, 0.5, 0.5, 0.5);
-        check(
-                !Objects.requireNonNull(storage.pile(), "Storage pile did not resolve")
-                        .isPermanent(),
-                label + ": permanence changed");
+        check(!GameTestScaffold.pileOf(storage).isPermanent(), label + ": permanence changed");
 
         ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
         player.setShiftKeyDown(true);
@@ -1644,16 +1635,14 @@ public final class InteractionChecks {
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH));
             check(click(player, pos, 0.5, 0.5, 0.5), "Off-hand torch toggle was not consumed");
             check(
-                    Objects.requireNonNull(storage.pile(), "Storage pile did not resolve")
-                            .isPermanent(),
+                    GameTestScaffold.pileOf(storage).isPermanent(),
                     "Toggle with an off-hand torch did not make the pile permanent");
             checkEquals(1, player.getOffhandItem().getCount(), "Off-hand torch was used");
 
             player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
             check(click(player, pos, 0.5, 0.5, 0.5), "Empty-handed toggle was not consumed");
             check(
-                    !Objects.requireNonNull(storage.pile(), "Storage pile did not resolve")
-                            .isPermanent(),
+                    !GameTestScaffold.pileOf(storage).isPermanent(),
                     "Empty-handed toggle did not toggle exactly once");
         } finally {
             player.setShiftKeyDown(false);
@@ -1714,15 +1703,13 @@ public final class InteractionChecks {
 
                         player.setItemInHand(HAND, placeableDirt(2));
                         use(player, top);
-                        check(
-                                level.getBlockEntity(base) instanceof StorageStackBE,
-                                "can_place_on placement was refused");
-
                         StorageStackBE storage =
-                                (StorageStackBE)
-                                        Objects.requireNonNull(
-                                                level.getBlockEntity(base),
-                                                "can_place_on placement left no Storage block");
+                                GameTestScaffold.blockEntityAt(
+                                        level,
+                                        base,
+                                        StorageStackBE.class,
+                                        "can_place_on placement was refused");
+
                         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
                             storage.getItems().setStackInSlot(slot, new ItemStack(Items.STONE, 64));
                         }

@@ -1,30 +1,76 @@
 package com.github.crittscott.somestacks.gametest;
 
+import com.github.crittscott.somestacks.NeoForgeServerConfig;
+
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
+import net.minecraft.util.TriState;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.Event;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.config.ModConfigs;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.items.IItemHandler;
 
 import java.util.Objects;
-import java.util.function.Function;
+import java.util.function.BiPredicate;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
 /**
  * NeoForge-native scaffolding for the GameTests: {@code IItemHandler} capability access through
  * {@code Capabilities.ItemHandler.BLOCK} and the shared scenarios' automation view of it, the
- * level's fake player, and the real login and logout events. Everything loader-neutral lives in
- * {@link GameTestScaffold}.
+ * level's fake player, the real login and logout events, the listeners on NeoForge's block events
+ * through which the shared scenarios act as a claim mod, and the reload events of NeoForge's config
+ * tracking. Everything loader-neutral lives in {@link GameTestScaffold}.
  */
 public final class NeoForgeGameTestSupport {
+    /** The hooks through which the {@link GameTestCatalog} tests reach NeoForge. */
+    static final GameTestCatalog.LoaderHooks HOOKS =
+            new GameTestCatalog.LoaderHooks(
+                    GameTestCatalog.Loader.NEOFORGE,
+                    (helper, check) ->
+                            helper.runAfterDelay(
+                                    ConfigurationChecks.FILE_WATCHER_SETTLE_TICKS, check),
+                    NeoForgeGameTestSupport::automation,
+                    NeoForgeGameTestSupport::exposesItemAccess,
+                    NeoForgeGameTestSupport::fakePlayer,
+                    new GameTestCatalog.ForgeFamilyHooks(
+                            NeoForgeServerConfig.INSTANCE,
+                            server -> FMLPaths.CONFIGDIR.get().resolve("somestacks-server.toml"),
+                            NeoForgeGameTestSupport::observeNeighbors,
+                            NeoForgeGameTestSupport::observePlacement,
+                            NeoForgeGameTestSupport::probeBlockUse,
+                            helper -> reportConfigReload(helper, false),
+                            helper -> reportConfigReload(helper, true),
+                            level ->
+                                    !level.captureBlockSnapshots
+                                            && !level.restoringBlockSnapshots
+                                            && level.capturedBlockSnapshots.isEmpty()),
+                    NeoForgeGameTestSupport::join,
+                    NeoForgeGameTestSupport::logout,
+                    new GameTestCatalog.ProtectionHooks(
+                            NeoForgeGameTestSupport::denyBlockUse,
+                            NeoForgeGameTestSupport::observeRemoval,
+                            NeoForgeGameTestSupport::vetoPlacement));
+
     private NeoForgeGameTestSupport() {}
 
     /**
@@ -35,7 +81,7 @@ public final class NeoForgeGameTestSupport {
      * @return an automation view delegating to that item handler; the test fails if the block
      *     entity exposes none
      */
-    public static GameTestScaffold.Automation automation(BlockEntity blockEntity) {
+    private static GameTestScaffold.Automation automation(BlockEntity blockEntity) {
         IItemHandler handler = capability(blockEntity);
         return new GameTestScaffold.Automation() {
             @Override
@@ -64,26 +110,46 @@ public final class NeoForgeGameTestSupport {
      * The sideless item handler of {@code blockEntity}, failing the test when it exposes none.
      *
      * @param blockEntity the block entity to query
-     * @return the item handler, never {@code null}
+     * @return the item handler
      */
-    public static IItemHandler capability(BlockEntity blockEntity) {
-        IItemHandler handler = handlerOn(blockEntity, null);
-        GameTestScaffold.check(
-                handler != null, "Missing item-handler capability at " + blockEntity.getBlockPos());
+    private static IItemHandler capability(BlockEntity blockEntity) {
         return Objects.requireNonNull(
-                handler, "Missing item-handler capability at " + blockEntity.getBlockPos());
+                handlerOn(blockEntity, null),
+                "Missing item-handler capability at " + blockEntity.getBlockPos());
     }
 
     /**
-     * Whether the whole-run item handler is exposed on {@code side}; {@code null} is the sideless
-     * query.
+     * Denies block use at {@code pos} from a default-priority listener, as a claim mod does.
+     *
+     * @param level the test's level; events from any other level are ignored
+     * @param pos the protected position
+     * @return the action that removes the listener
+     */
+    static Runnable denyBlockUse(ServerLevel level, BlockPos pos) {
+        return probeBlockUse(level, pos, () -> ProtectionChecks.BlockUseRefusal.DENY_BLOCK_USE);
+    }
+
+    /**
+     * Whether {@code blockEntity} exposes its item-handler capability on {@code side}.
      *
      * @param blockEntity the block entity to query
-     * @param side the face to query, or {@code null} for the sideless query
-     * @return {@code true} if an item handler is exposed for that query
+     * @param side the face to query, or null for the sideless query
+     * @return true if an item handler is exposed there
      */
-    public static boolean capabilityPresent(BlockEntity blockEntity, @Nullable Direction side) {
+    static boolean exposesItemAccess(BlockEntity blockEntity, @Nullable Direction side) {
         return handlerOn(blockEntity, side) != null;
+    }
+
+    /**
+     * The level's shared fake player, standing in for automation. This is the same actor {@link
+     * com.github.crittscott.somestacks.server.NeoForgeEditAuthority} uses, and NeoForge still ships
+     * {@code FakePlayerFactory}, so there is nothing to reconstruct by hand.
+     *
+     * @param level the level whose fake player is returned
+     * @return NeoForge's shared Minecraft fake player for {@code level}
+     */
+    private static ServerPlayer fakePlayer(ServerLevel level) {
+        return FakePlayerFactory.getMinecraft(level);
     }
 
     @Nullable
@@ -99,16 +165,11 @@ public final class NeoForgeGameTestSupport {
                         side);
     }
 
-    /**
-     * The level's shared fake player, standing in for automation. This is the same actor {@link
-     * com.github.crittscott.somestacks.server.NeoForgeEditAuthority} uses, and NeoForge still ships
-     * {@code FakePlayerFactory}, so there is nothing to reconstruct by hand.
-     *
-     * @param level the level whose fake player is returned
-     * @return NeoForge's shared Minecraft fake player for {@code level}
-     */
-    public static ServerPlayer fakePlayer(ServerLevel level) {
-        return FakePlayerFactory.getMinecraft(level);
+    /** Whether an event's level is the test's live level, which only identity tells apart. */
+    @SuppressWarnings("ReferenceEquality")
+    private static boolean isTestLevel(Object eventLevel, ServerLevel testLevel) {
+        // Events from the test's live level object are told apart by identity.
+        return eventLevel == testLevel;
     }
 
     /**
@@ -117,8 +178,14 @@ public final class NeoForgeGameTestSupport {
      *
      * @param player the player who joins
      */
-    public static void join(ServerPlayer player) {
+    private static void join(ServerPlayer player) {
         NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(player));
+    }
+
+    /** Registers {@code listener} on NeoForge's game bus and returns the action that removes it. */
+    private static <T extends Event> Runnable listen(Consumer<T> listener) {
+        NeoForge.EVENT_BUS.addListener(listener);
+        return () -> NeoForge.EVENT_BUS.unregister(listener);
     }
 
     /**
@@ -127,23 +194,125 @@ public final class NeoForgeGameTestSupport {
      *
      * @param player the player who leaves
      */
-    public static void logout(ServerPlayer player) {
+    private static void logout(ServerPlayer player) {
         NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(player));
     }
 
     /**
-     * A fake-player factory that resets the main hand for each shared check.
+     * Runs {@code notified} for each NeoForge neighbor-notify event a change at {@code pos} posts.
      *
-     * @param helper the GameTest helper whose level the player belongs to
-     * @return a function that puts its argument in the fake player's main hand and returns that
-     *     player
+     * @param level the test's level; events from any other level are ignored
+     * @param pos the position whose neighbor notifications are watched
+     * @param notified run once for each notification
+     * @return the action that removes the listener
      */
-    public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        return mainHand -> {
-            ServerPlayer player = fakePlayer(level);
-            player.setItemInHand(InteractionHand.MAIN_HAND, mainHand);
-            return player;
-        };
+    static Runnable observeNeighbors(ServerLevel level, BlockPos pos, Runnable notified) {
+        return listen((BlockEvent.NeighborNotifyEvent event) -> {
+            if (isTestLevel(event.getLevel(), level) && event.getPos().equals(pos)) {
+                notified.run();
+            }
+        });
+    }
+
+    /**
+     * Hands each NeoForge place event in {@code level} to {@code listener} with the block placed
+     * against, and cancels the event when the listener refuses it.
+     *
+     * @param level the test's level; events from any other level are ignored
+     * @param listener given each placed position and the state it was placed against; {@code false}
+     *     cancels the placement
+     * @return the action that removes the listener
+     */
+    static Runnable observePlacement(
+            ServerLevel level, BiPredicate<BlockPos, BlockState> listener) {
+        return listen((BlockEvent.EntityPlaceEvent event) -> {
+            if (isTestLevel(event.getLevel(), level)
+                    && !listener.test(event.getPos().immutable(), event.getPlacedAgainst())) {
+                event.setCanceled(true);
+            }
+        });
+    }
+
+    /**
+     * Observes NeoForge's break event at {@code pos}: it reports each acting player to {@code
+     * observed} and cancels the break unless {@code allowed} accepts that player, as a claim mod
+     * does.
+     *
+     * @param level the test's level; events from any other level are ignored
+     * @param pos the protected position
+     * @param observed receives the player acting in each break at {@code pos}
+     * @param allowed accepts the players whose breaks go ahead
+     * @return the action that removes the listener
+     */
+    static Runnable observeRemoval(
+            ServerLevel level, BlockPos pos, Consumer<Player> observed, Predicate<Player> allowed) {
+        return listen((BlockEvent.BreakEvent event) -> {
+            if (isTestLevel(event.getLevel(), level) && event.getPos().equals(pos)) {
+                observed.accept(event.getPlayer());
+                if (!allowed.test(event.getPlayer())) {
+                    event.setCanceled(true);
+                }
+            }
+        });
+    }
+
+    /**
+     * Answers each NeoForge block-use event at {@code pos} as {@code onClick} says, from a
+     * default-priority listener, as a claim mod does.
+     *
+     * @param level the test's level; events from any other level are ignored
+     * @param pos the protected position
+     * @param onClick asked at each click for the refusal to apply
+     * @return the action that removes the listener
+     */
+    static Runnable probeBlockUse(
+            ServerLevel level, BlockPos pos, Supplier<ProtectionChecks.BlockUseRefusal> onClick) {
+        return listen((PlayerInteractEvent.RightClickBlock event) -> {
+            if (!isTestLevel(event.getLevel(), level) || !event.getPos().equals(pos)) {
+                return;
+            }
+            switch (onClick.get()) {
+                case CANCEL -> event.setCanceled(true);
+                case DENY_BLOCK_USE -> event.setUseBlock(TriState.FALSE);
+                case DENY_ITEM_USE -> event.setUseItem(TriState.FALSE);
+                case NONE -> {}
+            }
+        });
+    }
+
+    /**
+     * Hands the native backend's reload listener NeoForge's reload event for a config NeoForge
+     * tracks: the mod's server config when {@code own}, otherwise one of the configs NeoForge
+     * registers beside it.
+     */
+    private static void reportConfigReload(GameTestHelper helper, boolean own) {
+        for (ModConfig.Type type : ModConfig.Type.values()) {
+            for (ModConfig candidate : ModConfigs.getConfigSet(type)) {
+                // Identity is what the backend's own filter compares.
+                @SuppressWarnings("ReferenceEquality")
+                boolean ownSpec = candidate.getSpec() == NeoForgeServerConfig.INSTANCE.spec;
+                if (ownSpec == own) {
+                    NeoForgeServerConfig.INSTANCE.onReloading(
+                            new ModConfigEvent.Reloading(candidate));
+                    return;
+                }
+            }
+        }
+        throw helper.assertionException(
+                Component.literal(
+                        "NeoForge tracks no config "
+                                + (own ? "with" : "without")
+                                + " the mod's server spec"));
+    }
+
+    /**
+     * Cancels NeoForge's place event at {@code pos}, as a claim mod refusing placement there does.
+     *
+     * @param level the test's level; events from any other level are ignored
+     * @param pos the protected position
+     * @return the action that removes the listener
+     */
+    static Runnable vetoPlacement(ServerLevel level, BlockPos pos) {
+        return observePlacement(level, (placed, against) -> !placed.equals(pos));
     }
 }
