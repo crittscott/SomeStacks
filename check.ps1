@@ -8,7 +8,7 @@ param([switch]$UpdateBaseline)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $gradle = Join-Path $root 'gradlew.bat'
-$reflow = Join-Path (Split-Path $root) 'reflow-comments.py'
+$reflow = Join-Path (Split-Path $root) 'scripts/reflow-comments.py'
 $directory = Join-Path $root '.validation/check'
 New-Item -ItemType Directory -Force -Path $directory | Out-Null
 $log = Join-Path $directory 'check.log'

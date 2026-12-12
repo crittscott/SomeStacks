@@ -1,6 +1,6 @@
 # Staged change runner: owner's guide
 
-This guide explains how a change moves through the 26.1.1 workflow: how to start one, what each runner action does, what the states mean, and where every output goes. It describes; it does not decide. `change-workflow.md` is the procedure agents follow, and `tools/validation.ps1` is the behavior. Where this guide disagrees with either, the guide is wrong.
+This guide explains how a change moves through the 26.1.1 workflow: how to start one, what each runner action does, what the states mean, and where every output goes. It describes; it does not decide. `dev/change-workflow.md` is the procedure agents follow, and `tools/validation.ps1` is the behavior. Where this guide disagrees with either, the guide is wrong.
 
 ## Who does what
 
@@ -13,7 +13,7 @@ This guide explains how a change moves through the 26.1.1 workflow: how to start
 
 Git and GitHub stay with the owner. The runner never commits. Run the runner and its PowerShell test suites in PowerShell 7 (`pwsh.exe`). The runner and test entry points require PowerShell 7; fake-wrapper child processes reuse the running PowerShell 7 executable, including 7.7 when that is the host.
 
-`gradlews.ps1` is a separate tool: the owner's plain build, the same script every release checkout has. It runs `clean build`, `runGameTestServer`, `generateDocs` and `collectJars` and prints a PASS/FAIL summary, which the project root's batch build reads. It records nothing and enforces nothing, so it never stands in for the workflow; agents use `change.ps1`.
+`gradlews.ps1` is a separate tool: the owner's plain build, the same script every release checkout has. It runs `clean build`, `runGameTestServer`, `generateDocs` and `collectJars` and prints a PASS/FAIL summary, which the project root's batch build (`scripts/build-all.ps1`) reads. It records nothing and enforces nothing, so it never stands in for the workflow; agents use `change.ps1`.
 
 ## Starting a change
 
@@ -25,9 +25,9 @@ In a Claude Code session opened in `26.1.1/`, type:
 /change <what you want done>
 ```
 
-For example, `/change fix the findings in review-Organization.md`. The `/change` skill (`.claude/skills/change/SKILL.md`) makes the agent check Status, then run Begin before its first edit, then follow the rest of the flow below.
+For example, `/change fix the findings in reviews/Organization.md`. The `/change` skill (`.claude/skills/change/SKILL.md`) makes the agent check Status, then run Begin before its first edit, then follow the rest of the flow below.
 
-A session opened in the mod's root folder may not list `/change`, or may list it with a folder prefix such as `/26.1.1:change`, depending on how the Claude Code version discovers skills in subfolders. If it is not listed, say instead: "In 26.1.1, implement X following change-workflow.md, starting with the runner's Begin."
+A session opened in the mod's root folder may not list `/change`, or may list it with a folder prefix such as `/26.1.1:change`, depending on how the Claude Code version discovers skills in subfolders. If it is not listed, say instead: "In 26.1.1, implement X following dev/change-workflow.md, starting with the runner's Begin."
 
 Discussion and read-only reviews do not use the runner.
 
@@ -76,7 +76,7 @@ Run each as `./change.ps1 <Action> [parameters]` from `26.1.1/`. Every action ex
 | --- | --- | --- | --- |
 | `Status` (default) | nothing | Prints the change, its state, the current fingerprint, whether Format is current, the diagnostic baseline, and every input changed since Begin. Changes nothing. | unchanged |
 | `Begin -Scope '...' -Ownership '...'` | No active change, or one at `ready-for-manual-testing`; otherwise also `-Reason` to replace it | Starts a new change record: scope, ownership, a hash of every input file, and a copy of the diagnostic baseline. | `draft` |
-| `Format` | An active change | Runs `spotlessApply`, then `python ../reflow-comments.py .`, then `spotlessApply` again only if the reflow changed a file. Records the resulting fingerprint. Compiles nothing; may be repeated. | unchanged |
+| `Format` | An active change | Runs `spotlessApply`, then `python ../scripts/reflow-comments.py .`, then `spotlessApply` again only if the reflow changed a file. Records the resulting fingerprint. Compiles nothing; may be repeated. | unchanged |
 | `Ready -Reviewer '...' -Report review-Change.md` | Format current for the present files; the report has a line reading exactly `Verdict: Ready` | Binds the review report (by hash) and the reviewed fingerprint. | `ready-for-analysis` |
 | `Analyze [-Reason '...'] [-Clean]` | Ready current | Stage `compile` (`modkitCompile`), then stage `analysis` (`analysisReview`: PMD and CPD). Compares diagnostics with the baseline. | `analysis-assessment-required`, or `corrections-required` |
 | `Assess [-Decisions <json>] [-Report review-Analysis.md] -Reason '...'` | Ready current; passing Analyze; complete nonblocking decisions for every new/changed finding | Validates exact evidence/decision binding, generates the report/receipt and merges the accepted findings into the next baseline. | `ready-for-gametests` |
@@ -111,7 +111,7 @@ When a derived state appears, Status also prints the recorded state and the reas
 
 The fingerprint covers what a change could alter:
 - root files ending `.md`, `.gradle`, `.properties`, `.ps1`, `.py`, `.json`, `.yml` or `.bat`, plus `gradlew`, `.gitignore` and `.gitattributes` (`.yml` covers `.copier-answers.yml`, so moving to another modkit version counts as a change);
-- everything under `gradle/`, `config/`, `tools/`, `tests/`, `.claude/skills/`, `docs/` (except `docs/javadoc/`), and each module's `src/`;
+- everything under `gradle/`, `config/`, `tools/`, `dev/`, `.claude/skills/`, `docs/` (except `docs/javadoc/`), and each module's `src/`;
 - each module's `build.gradle` and `gradle.properties`.
 
 It excludes:
@@ -180,7 +180,7 @@ To see where things stand at any time, run `./change.ps1 Status`.
 
 ## Changing the runner
 
-The runner's own fixture suite is `./tests/validation-runner.tests.ps1`. It copies the runner into isolated folders with a fake Gradle and a fake reflow script, and checks gating, sequencing, logs, retries, Format and the baseline. A change to `change.ps1`, `tools/` or `tests/` runs that suite before Format, since Format itself uses the changed runner. The same change updates this guide.
+The runner's own fixture suite is `./tools/tests/validation-runner.tests.ps1`. It copies the runner into isolated folders with a fake Gradle and a fake reflow script, and checks gating, sequencing, logs, retries, Format and the baseline. A change to `change.ps1`, `tools/` or `tests/` runs that suite before Format, since Format itself uses the changed runner. The same change updates this guide.
 
 ## Structured diagnostic evidence
 
@@ -196,7 +196,7 @@ Analyze prepares `.validation/runs/<attempt>/assessment-decisions.json`. Fill ea
 
 Assess generates `review-Analysis.md` and `.validation/runs/<attempt>/assessment-receipt.json` only after every decision validates against the current full evidence. `-Report` is an output, not an approval input. Missing decisions can be regenerated without a build; existing decisions are never overwritten by preparation. A text-only Accepted verdict is insufficient. Editing decisions or their bound artifacts invalidates the receipt; source edits still require Format, review and a fresh Analyze.
 
-Old accepted finding baselines remain usable, but old text-only assessment receipts cannot authorize a new Finish under this gate. Adoption changes the input fingerprint and requires the normal fresh validation. See `tools/assessment-schema.md` and `python tests/assessment.tests.py` for the contract and isolated checks.
+Old accepted finding baselines remain usable, but old text-only assessment receipts cannot authorize a new Finish under this gate. Adoption changes the input fingerprint and requires the normal fresh validation. See `tools/assessment-schema.md` and `python tools/tests/assessment.tests.py` for the contract and isolated checks.
 
 ## Review packets and correction deltas
 
@@ -206,7 +206,7 @@ Begin captures actual input bytes under `.validation/review-objects`, indexed by
 
 Ready requires a complete current packet and the report's last standalone Ready verdict. It preserves the report in the object store and binds both packet and live report. Status/Analyze/Finish reject stale packet evidence. Packet generation and hashes do not judge correctness or authorize a build.
 
-For old active changes, missing original bytes appear explicitly and block Ready. Import exact originals via `-BeforeDirectory`; only files matching Begin's recorded hashes are accepted. Unchanged current files and already-captured objects may supply matching bytes. Imports do not reset Begin or attempts, and a missing before state cannot be waived with a fabricated patch. `tools/review-packet-schema.md` documents the protocol; `python tests/review-packet.tests.py` checks it without Git or Gradle.
+For old active changes, missing original bytes appear explicitly and block Ready. Import exact originals via `-BeforeDirectory`; only files matching Begin's recorded hashes are accepted. Unchanged current files and already-captured objects may supply matching bytes. Imports do not reset Begin or attempts, and a missing before state cannot be waived with a fabricated patch. `tools/review-packet-schema.md` documents the protocol; `python tools/tests/review-packet.tests.py` checks it without Git or Gradle.
 
 ## Separate build stages and known prerequisites
 
@@ -216,10 +216,10 @@ Finish requests `modkitChecks` (module `check` tasks), `modkitData` (configured 
 
 Before Gradle, each attempt writes `preflight.json` and `preflight.log`. The standard-library checker recognizes the known task-based Forge widener conversion forms and detects a supplied-transformer collision with exact configuration/file evidence. Under the managed guard, `forge-access-conversion` reports `supplied-transformer-preserved` when the Forge module supplies its own `accesstransformer.cfg`, and `widener-converted` when it does not and the common widener is converted as before. A packaging-only blocker is reported during Analyze, allowing compiler/static-analysis results; it blocks Finish before Gradle. Missing required configuration or a checker failure blocks either phase. Unrecognized/custom Groovy and remapping Loom's different conversion API are explicitly unknown, never certified compatible by this narrow check.
 
-At the workspace root, `python build-report.py --workspace --root . --output .validation/build-report.json` checks the configured release list without running builds or modifying checkout records. Repeat `--release <version>` to select specific releases. The report groups matching known blockers and leaves every release's verification pending. It does not transfer a successful result between releases.
+At the workspace root, `python scripts/build-report.py --workspace --root . --output .validation/build-report.json` checks the configured release list without running builds or modifying checkout records. Repeat `--release <version>` to select specific releases. The report groups matching known blockers and leaves every release's verification pending. It does not transfer a successful result between releases.
 
 Native no-remap Forge and NeoForge `runData` tasks retain the common development JAR prerequisite, just like the client/server/GameTest launches. The mod still owns its `loom.mods` source-set membership: compiling a common resource does not establish that the loader sees it as a resource of the declaring mod.
 
 ## Worker profiles
 
-`model-profiles.md` defines the two explicit local worker profiles and `tools/model_dispatch.py` prepares/records bounded work. Dispatch receipts are separate from source-review and assessment receipts and cannot satisfy validation gates. Model selection does not change Gradle stages. The implementing agent applies proposals and follows the normal workflow; independent source review uses `default`.
+`dev/model-profiles.md` defines the two explicit local worker profiles and `tools/model_dispatch.py` prepares/records bounded work. Dispatch receipts are separate from source-review and assessment receipts and cannot satisfy validation gates. Model selection does not change Gradle stages. The implementing agent applies proposals and follows the normal workflow; independent source review uses `default`.

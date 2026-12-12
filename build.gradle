@@ -282,7 +282,7 @@ tasks.register('collectJars', Copy) {
     }
 }
 
-// Dropbox ignores a directory through a mark on the directory itself (set by ../dropbox-ignore.ps1), so
+// Dropbox ignores a directory through a mark on the directory itself (set by ../scripts/dropbox-ignore.ps1), so
 // removing build/ would drop the mark and let the next build sync again. Every clean therefore empties
 // build/ instead of removing it.
 allprojects {
