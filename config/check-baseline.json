@@ -212,6 +212,15 @@
    "key": [
     "pmd",
     "GodClass",
+    "common/src/main/java/com/github/crittscott/somestacks/ServerConfig.java",
+    "public final class ServerConfig {"
+   ],
+   "count": 1
+  },
+  {
+   "key": [
+    "pmd",
+    "GodClass",
     "common/src/main/java/com/github/crittscott/somestacks/block/StackBlock.java",
     "public abstract class StackBlock extends Block implements EntityBlock, SimpleWaterloggedBlock {"
    ],
