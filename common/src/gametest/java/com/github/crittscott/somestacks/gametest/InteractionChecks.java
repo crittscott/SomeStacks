@@ -1152,10 +1152,11 @@ public final class InteractionChecks {
         List<Component> messages = new ArrayList<>();
         ServerPlayer player = messageRecorder(helper, messages);
         try {
+            // Each type gets its own test column, three blocks east of the previous one.
+            int eastOffset = 0;
             for (BlockType type : BlockType.values()) {
-                // The ordinal only spaces each type's test column inside this structure.
-                @SuppressWarnings("EnumOrdinal")
-                BlockPos column = TARGET.east(3 * type.ordinal());
+                BlockPos column = TARGET.east(eastOffset);
+                eastOffset += 3;
                 Item item = GameTestScaffold.sampleItem(type);
                 Vec3 cell = GameTestScaffold.cellBox(type, 0).getCenter();
                 StackMode mode = StackMode.valueOf(type.name());
@@ -1277,16 +1278,18 @@ public final class InteractionChecks {
         List<Component> messages = new ArrayList<>();
         ServerPlayer player = messageRecorder(helper, messages);
         try {
+            // Each type gets its own test columns, three blocks east of the previous type's.
+            int eastOffset = 0;
             for (BlockType type : BlockType.values()) {
+                BlockPos column = TARGET.east(eastOffset);
+                eastOffset += 3;
                 Item item = GameTestScaffold.sampleItem(type);
                 Vec3 cell = GameTestScaffold.cellBox(type, 0).getCenter();
                 // A Storage block has 3 x 3 x 3 cells; Singles has 4 x 4 x 4 and Bar 8 layers of 8.
                 int perBlock = type == BlockType.STORAGE_STACK ? 27 : 64;
                 ServerGestureState.set(player, StackMode.valueOf(type.name()), true);
                 for (int height = 1; height <= 2; height++) {
-                    // The ordinal only spaces each type's test column inside this structure.
-                    @SuppressWarnings("EnumOrdinal")
-                    BlockPos base = TARGET.east(3 * type.ordinal()).south(3 * (height - 1));
+                    BlockPos base = column.south(3 * (height - 1));
                     StackBlockEntity bottom = placeType(helper, type, base);
                     GameTestScaffold.fill(bottom, item);
                     StackBlockEntity top = bottom;

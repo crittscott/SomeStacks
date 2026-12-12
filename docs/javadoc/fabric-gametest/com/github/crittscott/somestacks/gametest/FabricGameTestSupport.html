@@ -57,7 +57,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#field-detail" tabindex="0">Field Details</a>
 <ol class="toc-list">
-<li><a href="#TEMPLATE" tabindex="0">TEMPLATE</a></li>
+<li><a href="#HOOKS" tabindex="0">HOOKS</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -68,9 +68,9 @@ loadScripts(document, 'script');</script>
 <li><a href="#extractAt(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int,int,boolean)" tabindex="0">extractAt(SlottedStorage, int, int, boolean)</a></li>
 <li><a href="#stackAt(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int)" tabindex="0">stackAt(SlottedStorage, int)</a></li>
 <li><a href="#count(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,net.minecraft.world.item.Item)" tabindex="0">count(SlottedStorage, Item)</a></li>
+<li><a href="#itemAccess(net.minecraft.world.level.block.entity.BlockEntity,net.minecraft.core.Direction)" tabindex="0">itemAccess(BlockEntity, Direction)</a></li>
 <li><a href="#join(net.minecraft.server.level.ServerPlayer)" tabindex="0">join(ServerPlayer)</a></li>
 <li><a href="#logout(net.minecraft.server.level.ServerPlayer)" tabindex="0">logout(ServerPlayer)</a></li>
-<li><a href="#playerFactory(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">playerFactory(GameTestHelper)</a></li>
 </ol>
 </li>
 </ol>
@@ -88,10 +88,10 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">FabricGameTestSupport</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Fabric-native scaffolding for the GameTests: the namespaced template name, Transfer API storage
-access and the shared scenarios' automation view of it, the small transaction helpers used by
-adapter-specific tests, and the real join and disconnect events. Everything loader-neutral lives
-in <a href="GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold</code></a>.</div>
+<div class="block">Fabric-native scaffolding for the GameTests: the hooks the shared catalog runs through, Transfer
+API storage access and the shared scenarios' automation view of it, the small transaction helpers
+used by adapter-specific tests, and the real join and disconnect events. Everything
+loader-neutral lives in <a href="GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold</code></a>.</div>
 </div>
 </section>
 <section class="summary">
@@ -105,10 +105,10 @@ in <a href="GameTestScaffold.html" title="class in com.github.crittscott.somesta
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#TEMPLATE" class="member-name-link">TEMPLATE</a></code></div>
+<div class="col-first even-row-color"><code>static final <a href="GameTestCatalog.LoaderHooks.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.LoaderHooks</a></code></div>
+<div class="col-second even-row-color"><code><a href="#HOOKS" class="member-name-link">HOOKS</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The namespaced name of the empty structure template every Fabric GameTest runs in.</div>
+<div class="block">The Fabric implementations the shared GameTest catalog runs its checks through.</div>
 </div>
 </div>
 </section>
@@ -154,23 +154,24 @@ storage, as a hopper or pipe reaches it; each call runs in its own outer transac
 <div class="block">Inserts <code>stack</code> into <code>slot</code> in one outer transaction: returns the remainder left
 over, and a <code>simulate</code> transaction is opened and never committed.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#join(net.minecraft.server.level.ServerPlayer)" class="member-name-link">join</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#itemAccess(net.minecraft.world.level.block.entity.BlockEntity,net.minecraft.core.Direction)" class="member-name-link">itemAccess</a><wbr>(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity,
+ net.minecraft.core.Direction&nbsp;side)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Whether Fabric's sided item lookup finds a storage for <code>blockEntity</code> from <code>side</code>,
+queried the way an external automation caller would.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#join(net.minecraft.server.level.ServerPlayer)" class="member-name-link">join</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Invokes Fabric's play-join event for <code>player</code>'s connection, as the server does once a
 joining player is ready to play, so the mod's own join listener runs.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#logout(net.minecraft.server.level.ServerPlayer)" class="member-name-link">logout</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#logout(net.minecraft.server.level.ServerPlayer)" class="member-name-link">logout</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Invokes Fabric's play-disconnect event for <code>player</code>'s connection, as the server does
 when a player leaves, so the mod's own disconnect listener runs.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a><wbr>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#playerFactory(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">playerFactory</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">A fake-player factory that puts the player in Survival and resets the main hand for each
-shared check.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.item.ItemStack</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#stackAt(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int)" class="member-name-link">stackAt</a><wbr>(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
@@ -202,19 +203,11 @@ automation caller would: through <code>ItemStorage.SIDED</code>, not the block e
 <h2>Field Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="TEMPLATE">
-<h3>TEMPLATE</h3>
+<section class="detail" id="HOOKS">
+<h3>HOOKS</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">TEMPLATE</span></div>
-<div class="block">The namespaced name of the empty structure template every Fabric GameTest runs in.</div>
-<dl class="notes">
-<dt>See Also:</dt>
-<dd>
-<ul class="tag-list">
-<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.gametest.FabricGameTestSupport.TEMPLATE">Constant Field Values</a></li>
-</ul>
-</dd>
-</dl>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="GameTestCatalog.LoaderHooks.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.LoaderHooks</a></span>&nbsp;<span class="element-name">HOOKS</span></div>
+<div class="block">The Fabric implementations the shared GameTest catalog runs its checks through.</div>
 </div>
 </section>
 </li>
@@ -340,6 +333,25 @@ over, and a <code>simulate</code> transaction is opened and never committed.</di
 </section>
 </li>
 <li>
+<section class="detail" id="itemAccess(net.minecraft.world.level.block.entity.BlockEntity,net.minecraft.core.Direction)">
+<h3>itemAccess</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">itemAccess</span><wbr><span class="parameters">(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity,
+ @Nullable
+ net.minecraft.core.Direction&nbsp;side)</span></div>
+<div class="block">Whether Fabric's sided item lookup finds a storage for <code>blockEntity</code> from <code>side</code>,
+queried the way an external automation caller would.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>blockEntity</code> - the placed stack block entity to query, which must be in a server level</dd>
+<dd><code>side</code> - the side to query from, or <code>null</code> for the sideless query</dd>
+<dt>Returns:</dt>
+<dd>whether <code>ItemStorage.SIDED</code> finds a storage</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="join(net.minecraft.server.level.ServerPlayer)">
 <h3>join</h3>
 <div class="horizontal-scroll">
@@ -363,23 +375,6 @@ when a player leaves, so the mod's own disconnect listener runs.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>player</code> - the player who leaves</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="playerFactory(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>playerFactory</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;</span>&nbsp;<span class="element-name">playerFactory</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">A fake-player factory that puts the player in Survival and resets the main hand for each
-shared check.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper whose level the fake player belongs to</dd>
-<dt>Returns:</dt>
-<dd>a function that takes the main-hand stack and returns the level's shared fake player
-    set up with it</dd>
 </dl>
 </div>
 </section>

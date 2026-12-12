@@ -23,6 +23,7 @@ import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.SinglesCubeIdx;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -35,6 +36,8 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.function.IntSupplier;
 
+import javax.annotation.Nullable;
+
 /**
  * Automation scenarios shared by every loader, each driven through that loader's own automation
  * surface: the {@link GameTestScaffold.Automation} its support class builds over NeoForge's
@@ -42,6 +45,19 @@ import java.util.function.IntSupplier;
  */
 public final class AutomationChecks {
     private AutomationChecks() {}
+
+    /** Whether a loader's automation API reaches a block entity's items from one side. */
+    @FunctionalInterface
+    public interface ItemAccessProbe {
+        /**
+         * Asks the loader's automation API for item access to {@code blockEntity} on {@code side}.
+         *
+         * @param blockEntity the placed block entity to query
+         * @param side the side automation reaches from, or null for the sideless query
+         * @return whether the API exposes item access there
+         */
+        boolean exposes(BlockEntity blockEntity, @Nullable Direction side);
+    }
 
     /**
      * No in-game form: a simulation has no visible effect. This guards that a simulated automation
@@ -151,6 +167,33 @@ public final class AutomationChecks {
         checkEquals(3, access.insert(0, offered, false).getCount(), "Committed grounded");
         checkEquals(4, offered.getCount(), "Automation mutated caller input");
         checkEquals(1, occupied(bars.getItems()), "Occupied position count");
+        helper.succeed();
+    }
+
+    private static void checkItemAccessOnEverySide(
+            ItemAccessProbe probe, BlockEntity blockEntity, String name) {
+        for (Direction side : Direction.values()) {
+            check(probe.exposes(blockEntity, side), name + " item access missing on " + side);
+        }
+        check(
+                probe.exposes(blockEntity, null),
+                name + " item access missing on the sideless query");
+    }
+
+    /**
+     * Every stack type exposes its items to automation on every side and to the sideless query.
+     *
+     * <p>To reproduce in-game: connect sided item automation such as a hopper to each face of every
+     * stack type; every face accepts and gives items.
+     *
+     * @param helper the GameTest helper running this check
+     * @param probe whether the loader's automation API exposes item access on a block entity's side
+     */
+    public static void itemAccessIsAvailableFromEverySide(
+            GameTestHelper helper, ItemAccessProbe probe) {
+        checkItemAccessOnEverySide(probe, placeStorage(helper, ORIGIN), "Storage");
+        checkItemAccessOnEverySide(probe, placeSingles(helper, ORIGIN.east(3)), "Singles");
+        checkItemAccessOnEverySide(probe, placeBar(helper, ORIGIN.east(6)), "Bar");
         helper.succeed();
     }
 
@@ -386,24 +429,22 @@ public final class AutomationChecks {
     }
 
     /**
-     * Automation growth refused only by a loader placement event is remembered for the rest of the
-     * tick, so the claim is asked once per tick, not once per offered position.
+     * Automation growth refused only by a NeoForge placement event is remembered for the rest of
+     * the tick, so the claim is asked once per tick, not once per offered position.
      *
      * <p>To reproduce in-game: on NeoForge, fill a Storage Stack and claim the space above it with
      * a protection mod that refuses only through the placement event, then feed it from a hopper.
      * The pile does not grow, the hopper keeps its items, and the claim sees one refused placement
      * a tick rather than one per offered slot.
      *
-     * <p>Where the loader's simulation places nothing, it cannot see an event-only refusal, so the
-     * first offer is accepted and refused at commit; where the loader's transaction places
-     * tentatively, the first simulated offer already finds the refusal. Either way that one event
-     * is the tick's only one: for the rest of that tick the pile stops offering that growth, and on
-     * the next tick it asks again.
+     * <p>This check runs only on NeoForge: Fabric has no placement event, and its automation growth
+     * asks the Common Protection API instead. NeoForge's item transaction places tentatively, so
+     * the tick's first simulated offer already fires the placement event and finds the refusal.
+     * That one event is the tick's only one: for the rest of that tick the pile stops offering that
+     * growth, and on the next tick it asks again.
      *
      * @param helper the GameTest helper running this check
      * @param automation gives the loader's hopper and pipe view of a stack block entity's inventory
-     * @param simulationSeesRefusal whether a simulated offer fires the placement event, as a
-     *     transaction that places tentatively does, rather than leaving it to the commit
      * @param installVeto starts refusing, and counting, every placement event at the block above
      *     {@code ORIGIN}
      * @param removeVeto stops that refusal
@@ -412,7 +453,6 @@ public final class AutomationChecks {
     public static void vetoedAutomationGrowthIsRememberedForTheTick(
             GameTestHelper helper,
             Function<BlockEntity, GameTestScaffold.Automation> automation,
-            boolean simulationSeesRefusal,
             Runnable installVeto,
             Runnable removeVeto,
             IntSupplier refusedPlacements) {
@@ -436,7 +476,7 @@ public final class AutomationChecks {
                     () -> {
                         GameTestScaffold.Automation access = automation.apply(storage);
                         checkEquals(
-                                simulationSeesRefusal ? 4 : 0,
+                                4,
                                 access.insert(headroom, offered, true).getCount(),
                                 "Simulated remainder of the tick's first offer");
                         checkEquals(

@@ -53,17 +53,25 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
+<li><a href="#field-summary" tabindex="0">Field Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
+<li><a href="#field-detail" tabindex="0">Field Details</a>
+<ol class="toc-list">
+<li><a href="#HOOKS" tabindex="0">HOOKS</a></li>
+</ol>
+</li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#automation(net.minecraft.world.level.block.entity.BlockEntity)" tabindex="0">automation(BlockEntity)</a></li>
 <li><a href="#capability(net.minecraft.world.level.block.entity.BlockEntity)" tabindex="0">capability(BlockEntity)</a></li>
 <li><a href="#capabilityPresent(net.minecraft.world.level.block.entity.BlockEntity,net.minecraft.core.Direction)" tabindex="0">capabilityPresent(BlockEntity, Direction)</a></li>
 <li><a href="#count(net.neoforged.neoforge.transfer.ResourceHandler,net.minecraft.world.item.Item)" tabindex="0">count(ResourceHandler, Item)</a></li>
-<li><a href="#offer(net.neoforged.neoforge.transfer.ResourceHandler,int,net.minecraft.world.item.ItemStack,boolean)" tabindex="0">offer(ResourceHandler, int, ItemStack, boolean)</a></li>
+<li><a href="#denyBlockUse(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)" tabindex="0">denyBlockUse(ServerLevel, BlockPos)</a></li>
 <li><a href="#fakePlayer(net.minecraft.server.level.ServerLevel)" tabindex="0">fakePlayer(ServerLevel)</a></li>
 <li><a href="#logout(net.minecraft.server.level.ServerPlayer)" tabindex="0">logout(ServerPlayer)</a></li>
-<li><a href="#playerFactory(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">playerFactory(GameTestHelper)</a></li>
+<li><a href="#observeRemoval(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,java.util.function.Consumer,java.util.function.Predicate)" tabindex="0">observeRemoval(ServerLevel, BlockPos, Consumer, Predicate)</a></li>
+<li><a href="#offer(net.neoforged.neoforge.transfer.ResourceHandler,int,net.minecraft.world.item.ItemStack,boolean)" tabindex="0">offer(ResourceHandler, int, ItemStack, boolean)</a></li>
+<li><a href="#vetoPlacement(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)" tabindex="0">vetoPlacement(ServerLevel, BlockPos)</a></li>
 </ol>
 </li>
 </ol>
@@ -83,11 +91,30 @@ loadScripts(document, 'script');</script>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">NeoForge-native scaffolding for the GameTests: <code>ResourceHandler</code> capability access through
 <code>Capabilities.Item.BLOCK</code> and the shared scenarios' automation view of it, the level's fake
-player, and the real logout event. Everything loader-neutral lives in <a href="GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold</code></a>.</div>
+player, the real logout event, and listeners on NeoForge's click, place and break events that act
+as a claim mod does. <a href="#HOOKS"><code>HOOKS</code></a> hands these to the <a href="GameTestCatalog.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestCatalog</code></a> tests. Everything
+loader-neutral lives in <a href="GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold</code></a>.</div>
 </div>
 </section>
 <section class="summary">
 <ul class="summary-list">
+<!-- =========== FIELD SUMMARY =========== -->
+<li>
+<section class="field-summary" id="field-summary">
+<h2>Field Summary</h2>
+<div class="caption"><span>Fields</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Field</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static final <a href="GameTestCatalog.LoaderHooks.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.LoaderHooks</a></code></div>
+<div class="col-second even-row-color"><code><a href="#HOOKS" class="member-name-link">HOOKS</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">NeoForge's hooks for the catalog tests and for this loader's own tests.</div>
+</div>
+</div>
+</section>
+</li>
 <!-- ========== METHOD SUMMARY =========== -->
 <li>
 <section class="method-summary" id="method-summary">
@@ -126,16 +153,32 @@ query.</div>
 <div class="block"><a href="GameTestScaffold.html#count(com.github.crittscott.somestacks.util.SlotAccess,net.minecraft.world.item.Item)"><code>GameTestScaffold.count(SlotAccess, Item)</code></a> for a real NeoForge capability, as <a href="#capability(net.minecraft.world.level.block.entity.BlockEntity)"><code>capability(BlockEntity)</code></a>
 returns.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.server.level.ServerPlayer</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fakePlayer(net.minecraft.server.level.ServerLevel)" class="member-name-link">fakePlayer</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#denyBlockUse(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)" class="member-name-link">denyBlockUse</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Denies block use at <code>pos</code> from a default-priority right-click listener, as a claim mod
+does.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.server.level.ServerPlayer</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fakePlayer(net.minecraft.server.level.ServerLevel)" class="member-name-link">fakePlayer</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The level's shared fake player, standing in for automation.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#logout(net.minecraft.server.level.ServerPlayer)" class="member-name-link">logout</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#logout(net.minecraft.server.level.ServerPlayer)" class="member-name-link">logout</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Posts NeoForge's player-logout event for <code>player</code> on the game bus, as the server does
 when a player leaves, so the mod's own logout listener runs.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#observeRemoval(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,java.util.function.Consumer,java.util.function.Predicate)" class="member-name-link">observeRemoval</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.world.entity.player.Player&gt;&nbsp;observed,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Predicate.html" title="class or interface in java.util.function" class="external-link">Predicate</a>&lt;net.minecraft.world.entity.player.Player&gt;&nbsp;allowed)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Observes NeoForge's break event at <code>pos</code>, as a claim or logging mod does, and cancels
+it for an actor <code>allowed</code> refuses.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#offer(net.neoforged.neoforge.transfer.ResourceHandler,int,net.minecraft.world.item.ItemStack,boolean)" class="member-name-link">offer</a><wbr>(net.neoforged.neoforge.transfer.ResourceHandler&lt;net.neoforged.neoforge.transfer.item.ItemResource&gt;&nbsp;handler,
@@ -145,11 +188,11 @@ when a player leaves, so the mod's own logout listener runs.</div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Offers through the native transaction API; an uncommitted offer is rolled back on close.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a><wbr>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#playerFactory(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">playerFactory</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#vetoPlacement(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)" class="member-name-link">vetoPlacement</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">A fake-player factory that puts the player in Survival and resets the main hand for each
-shared check.</div>
+<div class="block">Cancels NeoForge's place event at <code>pos</code>, as a claim mod refusing placement does.</div>
 </div>
 </div>
 </div>
@@ -163,6 +206,23 @@ shared check.</div>
 </section>
 <section class="details">
 <ul class="details-list">
+<!-- ============ FIELD DETAIL =========== -->
+<li>
+<section class="field-details" id="field-detail">
+<h2>Field Details</h2>
+<ul class="member-list">
+<li>
+<section class="detail" id="HOOKS">
+<h3>HOOKS</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="GameTestCatalog.LoaderHooks.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.LoaderHooks</a></span>&nbsp;<span class="element-name">HOOKS</span></div>
+<div class="block">NeoForge's hooks for the catalog tests and for this loader's own tests.</div>
+</div>
+</section>
+</li>
+</ul>
+</section>
+</li>
 <!-- ============ METHOD DETAIL ========== -->
 <li>
 <section class="method-details" id="method-detail">
@@ -239,22 +299,19 @@ returns.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="offer(net.neoforged.neoforge.transfer.ResourceHandler,int,net.minecraft.world.item.ItemStack,boolean)">
-<h3>offer</h3>
+<section class="detail" id="denyBlockUse(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)">
+<h3>denyBlockUse</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">offer</span><wbr><span class="parameters">(net.neoforged.neoforge.transfer.ResourceHandler&lt;net.neoforged.neoforge.transfer.item.ItemResource&gt;&nbsp;handler,
- int&nbsp;slot,
- net.minecraft.world.item.ItemStack&nbsp;stack,
- boolean&nbsp;commit)</span></div>
-<div class="block">Offers through the native transaction API; an uncommitted offer is rolled back on close.</div>
+<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a></span>&nbsp;<span class="element-name">denyBlockUse</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos)</span></div>
+<div class="block">Denies block use at <code>pos</code> from a default-priority right-click listener, as a claim mod
+does.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>handler</code> - the item-resource handler to insert into</dd>
-<dd><code>slot</code> - the slot index to insert at</dd>
-<dd><code>stack</code> - the stack offered; its full count is offered and the stack is not changed</dd>
-<dd><code>commit</code> - whether to commit the transaction rather than roll it back</dd>
+<dd><code>level</code> - the level the denial covers</dd>
+<dd><code>pos</code> - the position whose block use is denied</dd>
 <dt>Returns:</dt>
-<dd>how many items the handler accepted</dd>
+<dd>an action that unregisters the listener</dd>
 </dl>
 </div>
 </section>
@@ -290,17 +347,61 @@ when a player leaves, so the mod's own logout listener runs.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="playerFactory(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>playerFactory</h3>
+<section class="detail" id="observeRemoval(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,java.util.function.Consumer,java.util.function.Predicate)">
+<h3>observeRemoval</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;</span>&nbsp;<span class="element-name">playerFactory</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">A fake-player factory that puts the player in Survival and resets the main hand for each
-shared check.</div>
+<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a></span>&nbsp;<span class="element-name">observeRemoval</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.world.entity.player.Player&gt;&nbsp;observed,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Predicate.html" title="class or interface in java.util.function" class="external-link">Predicate</a>&lt;net.minecraft.world.entity.player.Player&gt;&nbsp;allowed)</span></div>
+<div class="block">Observes NeoForge's break event at <code>pos</code>, as a claim or logging mod does, and cancels
+it for an actor <code>allowed</code> refuses.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper whose level supplies the fake player</dd>
+<dd><code>level</code> - the level to listen in</dd>
+<dd><code>pos</code> - the position whose removal is observed</dd>
+<dd><code>observed</code> - receives the player each break event names</dd>
+<dd><code>allowed</code> - whether that player may remove the block</dd>
 <dt>Returns:</dt>
-<dd>a function that takes the main-hand stack and returns the prepared fake player</dd>
+<dd>an action that unregisters the listener</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="offer(net.neoforged.neoforge.transfer.ResourceHandler,int,net.minecraft.world.item.ItemStack,boolean)">
+<h3>offer</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">offer</span><wbr><span class="parameters">(net.neoforged.neoforge.transfer.ResourceHandler&lt;net.neoforged.neoforge.transfer.item.ItemResource&gt;&nbsp;handler,
+ int&nbsp;slot,
+ net.minecraft.world.item.ItemStack&nbsp;stack,
+ boolean&nbsp;commit)</span></div>
+<div class="block">Offers through the native transaction API; an uncommitted offer is rolled back on close.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>handler</code> - the item-resource handler to insert into</dd>
+<dd><code>slot</code> - the slot index to insert at</dd>
+<dd><code>stack</code> - the stack offered; its full count is offered and the stack is not changed</dd>
+<dd><code>commit</code> - whether to commit the transaction rather than roll it back</dd>
+<dt>Returns:</dt>
+<dd>how many items the handler accepted</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="vetoPlacement(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)">
+<h3>vetoPlacement</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a></span>&nbsp;<span class="element-name">vetoPlacement</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos)</span></div>
+<div class="block">Cancels NeoForge's place event at <code>pos</code>, as a claim mod refusing placement does.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the veto covers</dd>
+<dd><code>pos</code> - the position whose placement is refused</dd>
+<dt>Returns:</dt>
+<dd>an action that unregisters the listener</dd>
 </dl>
 </div>
 </section>

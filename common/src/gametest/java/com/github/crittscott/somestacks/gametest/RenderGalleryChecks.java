@@ -124,16 +124,7 @@ public final class RenderGalleryChecks {
                             original, Map.of(ServerConfig.Setting.PLACEMENTS_PER_TICK, 4)));
             for (int job = 0; job < bases.length; job++) {
                 BlockPos base = bases[job];
-                for (int x = -1; x <= 1; x++) {
-                    for (int z = -1; z <= 1; z++) {
-                        helper.getLevel()
-                                .setBlock(
-                                        base.offset(x, -1, z),
-                                        Blocks.AIR.defaultBlockState(),
-                                        Block.UPDATE_ALL);
-                    }
-                }
-                helper.getLevel().setBlock(base, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                clearGallerySite(helper, base);
                 player.setPos(base.getX() - 0.5, base.getY(), base.getZ() + 0.5);
                 int index = job;
                 RenderGalleryGenerator.Plan plan =
@@ -152,15 +143,10 @@ public final class RenderGalleryChecks {
                 int work = tick * 4;
                 for (int job = 0; job < bases.length; job++) {
                     int jobWork = Math.max(0, Math.min(10, work - job * 10));
-                    int floorCount = 0;
-                    for (int x = -1; x <= 1; x++) {
-                        for (int z = -1; z <= 1; z++) {
-                            if (helper.getLevel()
-                                    .getBlockState(bases[job].offset(x, -1, z))
-                                    .is(Blocks.SMOOTH_SANDSTONE)) floorCount++;
-                        }
-                    }
-                    checkEquals(Math.min(9, jobWork), floorCount, "Floor count after tick " + tick);
+                    checkEquals(
+                            Math.min(9, jobWork),
+                            floorCount(helper, bases[job]),
+                            "Floor count after tick " + tick);
                     checkEquals(
                             jobWork == 10,
                             helper.getLevel().getBlockEntity(bases[job]) instanceof StorageStackBE,
@@ -359,6 +345,33 @@ public final class RenderGalleryChecks {
                 keys.stream().filter(key -> !language.contains(key)).toList(),
                 "Gallery message keys missing from en_us.json");
         helper.succeed();
+    }
+
+    /** Clears the gallery position {@code base} and the three-by-three floor below it to air. */
+    private static void clearGallerySite(GameTestHelper helper, BlockPos base) {
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                helper.getLevel()
+                        .setBlock(
+                                base.offset(x, -1, z),
+                                Blocks.AIR.defaultBlockState(),
+                                Block.UPDATE_ALL);
+            }
+        }
+        helper.getLevel().setBlock(base, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+    }
+
+    /** How many of the nine floor positions below {@code base} the gallery has laid. */
+    private static int floorCount(GameTestHelper helper, BlockPos base) {
+        int count = 0;
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                if (helper.getLevel()
+                        .getBlockState(base.offset(x, -1, z))
+                        .is(Blocks.SMOOTH_SANDSTONE)) count++;
+            }
+        }
+        return count;
     }
 
     @Nullable

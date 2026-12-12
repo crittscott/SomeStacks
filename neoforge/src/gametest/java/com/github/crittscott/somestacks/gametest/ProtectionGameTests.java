@@ -18,7 +18,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -28,146 +27,21 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 
 /**
- * The rules that keep a gesture from writing where it should not: build height, entity obstruction,
- * loader-native interaction denial, and world protection.
- *
- * <p>These fire the NeoForge events themselves, so they cover the order a consult and the commit
- * that follows must agree on.
+ * NeoForge-only protection tests, whose scenarios listen to NeoForge's own events as a claim or
+ * logging mod does: a neighbor deposit consulting the right-click event at its destination, the
+ * place event refusing a placement before any neighbor hears of it and naming the block placed
+ * against, and automation growth the place event refuses being remembered for the tick. Fabric has
+ * no place event; its protection counterparts ask the Common Protection API.
  */
 public final class ProtectionGameTests {
     private ProtectionGameTests() {}
-
-    /**
-     * See {@link
-     * ProtectionChecks#adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
-            GameTestHelper helper) {
-        ProtectionChecks.adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
-                helper, NeoForgeGameTestSupport.playerFactory(helper));
-    }
-
-    /**
-     * See {@link ProtectionChecks#adventureExtractionKeepsEmptyBlock}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void adventureExtractionKeepsEmptyBlock(GameTestHelper helper) {
-        ProtectionChecks.adventureExtractionKeepsEmptyBlock(
-                helper, NeoForgeGameTestSupport.playerFactory(helper));
-    }
-
-    /**
-     * See {@link ProtectionChecks#placementReplacesClickedVegetation}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void placementReplacesClickedVegetation(GameTestHelper helper) {
-        ProtectionChecks.placementReplacesClickedVegetation(
-                helper, NeoForgeGameTestSupport.playerFactory(helper));
-    }
-
-    /**
-     * See {@link ProtectionChecks#automationUsesSharedIdentity}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void automationUsesSharedIdentity(GameTestHelper helper) {
-        ProtectionChecks.automationUsesSharedIdentity(helper);
-    }
-
-    /**
-     * See {@link ProtectionChecks#checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight(
-            GameTestHelper helper) {
-        ProtectionChecks.checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight(
-                helper, NeoForgeGameTestSupport.playerFactory(helper));
-    }
-
-    /**
-     * See {@link ProtectionChecks#checkedPlacementRejectsAnObstructingEntity}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void checkedPlacementRejectsAnObstructingEntity(GameTestHelper helper) {
-        ProtectionChecks.checkedPlacementRejectsAnObstructingEntity(
-                helper, NeoForgeGameTestSupport.playerFactory(helper));
-    }
-
-    /**
-     * See {@link ProtectionChecks#creativeDepositFillsTheStackWithoutSpendingTheHand}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void creativeDepositFillsTheStackWithoutSpendingTheHand(GameTestHelper helper) {
-        ProtectionChecks.creativeDepositFillsTheStackWithoutSpendingTheHand(
-                helper, NeoForgeGameTestSupport.playerFactory(helper));
-    }
-
-    // Mod-driven removal under protection
-    //
-    // An unattended settle has no player actor, so it uses the level's automation player exactly
-    // as growth does. A refusal must leave the block and the run model in step.
-
-    /**
-     * See {@link ProtectionChecks#settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(GameTestHelper helper) {
-        ProtectionChecks.settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(
-                helper, ProtectionGameTests::observeRemoval);
-    }
-
-    /**
-     * See {@link ProtectionChecks#playerExtractionUsesPlayerForCleanup}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void playerExtractionUsesPlayerForCleanup(GameTestHelper helper) {
-        ProtectionChecks.playerExtractionUsesPlayerForCleanup(
-                helper,
-                NeoForgeGameTestSupport.playerFactory(helper),
-                ProtectionGameTests::observeRemoval);
-    }
-
-    /**
-     * See {@link ProtectionChecks#playerStorageSettlementUsesPlayerForCleanup}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void playerStorageSettlementUsesPlayerForCleanup(GameTestHelper helper) {
-        ProtectionChecks.playerStorageSettlementUsesPlayerForCleanup(
-                helper,
-                NeoForgeGameTestSupport.playerFactory(helper),
-                ProtectionGameTests::observeRemoval);
-    }
-
-    // Waterlogging
-
-    /**
-     * See {@link ProtectionChecks#placementIntoWaterKeepsTheWater}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void placementIntoWaterKeepsTheWater(GameTestHelper helper) {
-        ProtectionChecks.placementIntoWaterKeepsTheWater(
-                helper, NeoForgeGameTestSupport.playerFactory(helper));
-    }
 
     /**
      * Neighbor deposits consult protection at the destination and honor cancellation or either use
@@ -204,13 +78,13 @@ public final class ProtectionGameTests {
             checkEquals(1, clicks.get(), "Destination consultation count");
             helper.getLevel().removeBlock(target, false);
             ProtectionChecks.checkAdjacentAndDirectDeposits(
-                    helper, NeoForgeGameTestSupport.playerFactory(helper), true);
+                    helper, NeoForgeGameTestSupport.HOOKS.playerFactory(helper), true);
             for (int reason = 1; reason <= 3; reason++) {
                 denial.set(reason);
                 check(!WorldEdits.mayUseAdjacent(player, target), "Destination denial was ignored");
                 helper.getLevel().removeBlock(target, false);
                 ProtectionChecks.checkAdjacentAndDirectDeposits(
-                        helper, NeoForgeGameTestSupport.playerFactory(helper), false);
+                        helper, NeoForgeGameTestSupport.HOOKS.playerFactory(helper), false);
             }
             check(!WorldEdits.isConsultingAdjacent(), "Destination consultation guard leaked");
         } finally {
@@ -220,122 +94,76 @@ public final class ProtectionGameTests {
     }
 
     /**
-     * See {@link ProtectionChecks#adjacentDepositsFillGroundedCells}.
+     * The NeoForge place event names the block a stack is placed against, so a protection or
+     * logging mod judging the support sees the clicked block.
      *
-     * @param helper the GameTest helper running this check
-     */
-    public static void adjacentDepositsFillGroundedCells(GameTestHelper helper) {
-        ProtectionChecks.adjacentDepositsFillGroundedCells(
-                helper, NeoForgeGameTestSupport.playerFactory(helper));
-        helper.succeed();
-    }
-
-    /**
-     * See {@link ProtectionChecks#placementPublicationAnswersToVeto}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void placementPublicationAnswersToVeto(GameTestHelper helper) {
-        ProtectionChecks.placementPublicationAnswersToVeto(
-                helper,
-                NeoForgeGameTestSupport.playerFactory(helper),
-                ProtectionGameTests::vetoPlacement);
-    }
-
-    /**
-     * See {@link ProtectionChecks#playerPlacementAndGrowthAnswerToLoaderVeto}.
+     * <p>To reproduce in-game with a mod that logs the block each placement is against: select
+     * Storage and modifier-click the top of a stone block holding dirt; the new stack's entry names
+     * the stone. Then modifier-click a Storage Stack filled with full stacks of stone, holding
+     * dirt; the pile grows a block and that entry names the Storage Stack below it.
      *
      * @param helper the GameTest helper running this test
      */
-    public static void playerPlacementAndGrowthAnswerToLoaderVeto(GameTestHelper helper) {
-        ProtectionChecks.playerPlacementAndGrowthAnswerToLoaderVeto(
-                helper,
-                NeoForgeGameTestSupport.playerFactory(helper),
-                ProtectionGameTests::vetoPlacement);
-    }
-
-    /**
-     * See {@link ProtectionChecks#playerBarExtractionUsesPlayerForCleanup}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void playerBarExtractionUsesPlayerForCleanup(GameTestHelper helper) {
-        ProtectionChecks.playerBarExtractionUsesPlayerForCleanup(
-                helper,
-                NeoForgeGameTestSupport.playerFactory(helper),
-                ProtectionGameTests::observeRemoval);
-    }
-
-    /**
-     * See {@link ProtectionChecks#mixedStorageSettlementUsesAutomationForCleanup}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void mixedStorageSettlementUsesAutomationForCleanup(GameTestHelper helper) {
-        ProtectionChecks.mixedStorageSettlementUsesAutomationForCleanup(
-                helper,
-                NeoForgeGameTestSupport.playerFactory(helper),
-                NeoForgeGameTestSupport::automation,
-                ProtectionGameTests::observeRemoval);
-    }
-
-    /**
-     * See {@link ProtectionChecks#breakingAStackChargesItsCleanupToTheBreaker}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void breakingAStackChargesItsCleanupToTheBreaker(GameTestHelper helper) {
-        ProtectionChecks.breakingAStackChargesItsCleanupToTheBreaker(
-                helper,
-                NeoForgeGameTestSupport.playerFactory(helper),
-                ProtectionGameTests::observeRemoval);
-    }
-
-    /** Denies block use at {@code pos} from a default-priority listener, as a claim mod does. */
-    private static Runnable denyBlockUse(ServerLevel level, BlockPos pos) {
-        Consumer<PlayerInteractEvent.RightClickBlock> listener =
-                event -> {
-                    // The denial covers the one live level it was installed for, not an equal one.
-                    @SuppressWarnings("ReferenceEquality")
-                    boolean deniedLevel = event.getLevel() == level;
-                    if (deniedLevel && event.getPos().equals(pos)) {
-                        event.setUseBlock(TriState.FALSE);
-                    }
-                };
-        NeoForge.EVENT_BUS.addListener(listener);
-        return () -> NeoForge.EVENT_BUS.unregister(listener);
-    }
-
-    /** Cancels NeoForge's place event at {@code pos}, as a claim mod refusing placement does. */
-    private static Runnable vetoPlacement(ServerLevel level, BlockPos pos) {
+    public static void placeEventNamesTheBlockPlacedAgainst(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos support = helper.absolutePos(ORIGIN);
+        BlockPos placed = support.above();
+        level.setBlock(support, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+        StorageStackBE pile = GameTestScaffold.placeStorage(helper, ORIGIN.east(3));
+        GameTestScaffold.fill(pile, Items.STONE);
+        BlockPos grown = pile.getBlockPos().above();
+        Map<BlockPos, BlockState> against = new HashMap<>();
         // The listener matches the fixture's own live level object, so identity is the meaning.
         @SuppressWarnings("ReferenceEquality")
         Consumer<BlockEvent.EntityPlaceEvent> listener =
                 event -> {
-                    if (event.getLevel() == level && event.getPos().equals(pos)) {
-                        event.setCanceled(true);
+                    if (event.getLevel() == level) {
+                        against.put(event.getPos().immutable(), event.getPlacedAgainst());
                     }
                 };
+        ServerPlayer player =
+                NeoForgeGameTestSupport.HOOKS
+                        .playerFactory(helper)
+                        .apply(new ItemStack(Items.DIRT, 2));
+        ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
         NeoForge.EVENT_BUS.addListener(listener);
-        return () -> NeoForge.EVENT_BUS.unregister(listener);
-    }
-
-    private static Runnable observeRemoval(
-            ServerLevel level, BlockPos pos, Consumer<Player> observed, Predicate<Player> allowed) {
-        Consumer<BreakBlockEvent> listener =
-                event -> {
-                    // The listener matches the fixture's own live level, not an equal one.
-                    @SuppressWarnings("ReferenceEquality")
-                    boolean observedLevel = event.getLevel() == level;
-                    if (observedLevel && event.getPos().equals(pos)) {
-                        observed.accept(event.getPlayer());
-                        if (!allowed.test(event.getPlayer())) {
-                            event.setCanceled(true);
-                        }
-                    }
-                };
-        NeoForge.EVENT_BUS.addListener(listener);
-        return () -> NeoForge.EVENT_BUS.unregister(listener);
+        try {
+            GameTestScaffold.withPolicy(
+                    Map.of(
+                            ServerConfig.Setting.MAX_PILE_HEIGHT,
+                            2,
+                            ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK,
+                            true),
+                    () -> {
+                        InteractionChecks.use(
+                                player, InteractionChecks.aimDown(player, support, 0.5, 0.5));
+                        check(
+                                level.getBlockState(placed).is(CommonRegistry.storageStackBlock()),
+                                "Gesture placement was refused");
+                        BlockState placedAgainst = against.get(placed);
+                        check(
+                                placedAgainst != null && placedAgainst.is(Blocks.STONE),
+                                "Gesture placement was against " + placedAgainst);
+                        player.setItemInHand(
+                                InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT, 2));
+                        InteractionChecks.use(
+                                player,
+                                InteractionChecks.aimDown(player, pile.getBlockPos(), 0.5, 0.5));
+                        check(
+                                level.getBlockState(grown).is(CommonRegistry.storageStackBlock()),
+                                "Deposit growth was refused");
+                        BlockState grownAgainst = against.get(grown);
+                        check(
+                                grownAgainst != null
+                                        && grownAgainst.is(CommonRegistry.storageStackBlock()),
+                                "Deposit growth was against " + grownAgainst);
+                    });
+        } finally {
+            NeoForge.EVENT_BUS.unregister(listener);
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            ServerGestureState.clear(player.getUUID());
+        }
+        helper.succeed();
     }
 
     /**
@@ -410,185 +238,26 @@ public final class ProtectionGameTests {
     }
 
     /**
-     * The NeoForge place event names the block a stack is placed against, so a protection or
-     * logging mod judging the support sees the clicked block.
+     * See {@link AutomationChecks#vetoedAutomationGrowthIsRememberedForTheTick}.
      *
-     * <p>To reproduce in-game with a mod that logs the block each placement is against: select
-     * Storage and modifier-click the top of a stone block holding dirt; the new stack's entry names
-     * the stone. Then modifier-click a Storage Stack filled with full stacks of stone, holding
-     * dirt; the pile grows a block and that entry names the Storage Stack below it.
-     *
-     * @param helper the GameTest helper running this test
+     * @param helper the GameTest helper running this check
      */
-    public static void placeEventNamesTheBlockPlacedAgainst(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        BlockPos support = helper.absolutePos(ORIGIN);
-        BlockPos placed = support.above();
-        level.setBlock(support, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
-        StorageStackBE pile = GameTestScaffold.placeStorage(helper, ORIGIN.east(3));
-        GameTestScaffold.fill(pile, Items.STONE);
-        BlockPos grown = pile.getBlockPos().above();
-        Map<BlockPos, BlockState> against = new HashMap<>();
-        // The listener matches the fixture's own live level object, so identity is the meaning.
-        @SuppressWarnings("ReferenceEquality")
-        Consumer<BlockEvent.EntityPlaceEvent> listener =
+    public static void vetoedAutomationGrowthIsRememberedForTheTick(GameTestHelper helper) {
+        BlockPos above = helper.absolutePos(GameTestScaffold.ORIGIN.above());
+        AtomicInteger refused = new AtomicInteger();
+        Consumer<BlockEvent.EntityPlaceEvent> deny =
                 event -> {
-                    if (event.getLevel() == level) {
-                        against.put(event.getPos().immutable(), event.getPlacedAgainst());
+                    if (event.getPos().equals(above)) {
+                        refused.incrementAndGet();
+                        event.setCanceled(true);
                     }
                 };
-        ServerPlayer player =
-                NeoForgeGameTestSupport.playerFactory(helper).apply(new ItemStack(Items.DIRT, 2));
-        ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
-        NeoForge.EVENT_BUS.addListener(listener);
-        try {
-            GameTestScaffold.withPolicy(
-                    Map.of(
-                            ServerConfig.Setting.MAX_PILE_HEIGHT,
-                            2,
-                            ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK,
-                            true),
-                    () -> {
-                        InteractionChecks.use(
-                                player, InteractionChecks.aimDown(player, support, 0.5, 0.5));
-                        check(
-                                level.getBlockState(placed).is(CommonRegistry.storageStackBlock()),
-                                "Gesture placement was refused");
-                        BlockState placedAgainst = against.get(placed);
-                        check(
-                                placedAgainst != null && placedAgainst.is(Blocks.STONE),
-                                "Gesture placement was against " + placedAgainst);
-                        player.setItemInHand(
-                                InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT, 2));
-                        InteractionChecks.use(
-                                player,
-                                InteractionChecks.aimDown(player, pile.getBlockPos(), 0.5, 0.5));
-                        check(
-                                level.getBlockState(grown).is(CommonRegistry.storageStackBlock()),
-                                "Deposit growth was refused");
-                        BlockState grownAgainst = against.get(grown);
-                        check(
-                                grownAgainst != null
-                                        && grownAgainst.is(CommonRegistry.storageStackBlock()),
-                                "Deposit growth was against " + grownAgainst);
-                    });
-        } finally {
-            NeoForge.EVENT_BUS.unregister(listener);
-            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            ServerGestureState.clear(player.getUUID());
-        }
-        helper.succeed();
-    }
-
-    // Growth under protection
-    //
-    // A capability insertion aimed at a slot past what the run holds is the one that grows it, and
-    // it checks the position above the run before promising the caller anything, so a simulation
-    // and the commit that follows agree about a position growth cannot have. The three tests below
-    // stage that with the world border. Spawn protection, the other half of the same predicate,
-    // cannot be staged here: it is implemented on DedicatedServer, and the server running these
-    // tests is not one.
-
-    /**
-     * See {@link ProtectionChecks#storageGrowthAnswersToProtectionInSimulationAndCommit}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void storageGrowthAnswersToProtectionInSimulationAndCommit(
-            GameTestHelper helper) {
-        ProtectionChecks.storageGrowthAnswersToProtectionInSimulationAndCommit(
-                helper, NeoForgeGameTestSupport::automation);
-    }
-
-    /**
-     * See {@link ProtectionChecks#singlesGrowthAnswersToProtectionInSimulationAndCommit}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void singlesGrowthAnswersToProtectionInSimulationAndCommit(
-            GameTestHelper helper) {
-        ProtectionChecks.singlesGrowthAnswersToProtectionInSimulationAndCommit(
-                helper, NeoForgeGameTestSupport::automation);
-    }
-
-    /**
-     * See {@link ProtectionChecks#barGrowthAnswersToProtectionInSimulationAndCommit}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void barGrowthAnswersToProtectionInSimulationAndCommit(GameTestHelper helper) {
-        ProtectionChecks.barGrowthAnswersToProtectionInSimulationAndCommit(
-                helper, NeoForgeGameTestSupport::automation);
-    }
-
-    // Growth through entities
-
-    /**
-     * See {@link ProtectionChecks#storageGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void storageGrowthRejectsAnObstructingEntityInSimulationAndCommit(
-            GameTestHelper helper) {
-        ProtectionChecks.storageGrowthRejectsAnObstructingEntityInSimulationAndCommit(
-                helper, NeoForgeGameTestSupport::automation);
-    }
-
-    /**
-     * See {@link ProtectionChecks#singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit(
-            GameTestHelper helper) {
-        ProtectionChecks.singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit(
-                helper, NeoForgeGameTestSupport::automation);
-    }
-
-    /**
-     * See {@link ProtectionChecks#barGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void barGrowthRejectsAnObstructingEntityInSimulationAndCommit(
-            GameTestHelper helper) {
-        ProtectionChecks.barGrowthRejectsAnObstructingEntityInSimulationAndCommit(
-                helper, NeoForgeGameTestSupport::automation);
-    }
-
-    /**
-     * See {@link InteractionChecks#deniedCleanupEmitsOnlyBlockChange}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void deniedCleanupEmitsOnlyBlockChange(GameTestHelper helper) {
-        InteractionChecks.deniedCleanupEmitsOnlyBlockChange(
+        // The transfer's tentative placement fires the event inside the uncommitted transaction.
+        AutomationChecks.vetoedAutomationGrowthIsRememberedForTheTick(
                 helper,
-                NeoForgeGameTestSupport.playerFactory(helper),
-                ProtectionGameTests::observeRemoval);
-    }
-
-    /**
-     * See {@link ProtectionChecks#refusedRemovalStillLetsTheBarsAboveComeDown}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void refusedRemovalStillLetsTheBarsAboveComeDown(GameTestHelper helper) {
-        ProtectionChecks.refusedRemovalStillLetsTheBarsAboveComeDown(
-                helper,
-                NeoForgeGameTestSupport.playerFactory(helper),
-                ProtectionGameTests::observeRemoval);
-    }
-
-    /**
-     * See {@link InteractionChecks#blockUseDenialFreezesStackGestures}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void blockUseDenialFreezesStackGestures(GameTestHelper helper) {
-        InteractionChecks.blockUseDenialFreezesStackGestures(
-                helper,
-                NeoForgeGameTestSupport.playerFactory(helper),
-                ProtectionGameTests::denyBlockUse);
+                NeoForgeGameTestSupport::automation,
+                () -> NeoForge.EVENT_BUS.addListener(deny),
+                () -> NeoForge.EVENT_BUS.unregister(deny),
+                refused::get);
     }
 }

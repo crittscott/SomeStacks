@@ -69,10 +69,8 @@ import java.util.function.Function;
 
 /**
  * Disk persistence, client render tags, saved-world migration/recovery, and block shape contracts.
- * The automation-surface half (whole-run automation-view presence and headroom) stays in each
- * loader's own {@code AutomationAndPersistenceGameTests}, since it addresses the loader-native
- * storage view directly. Native client ingress is exercised by /ssclienttest on client-attached
- * entities.
+ * Automation-surface checks live in {@link AutomationChecks}. Native client ingress is exercised by
+ * /ssclienttest on client-attached entities.
  */
 public final class AutomationAndPersistenceChecks {
     /** Data version written by Minecraft 26.1, the target of the preceding Some Stacks release. */
@@ -279,27 +277,18 @@ public final class AutomationAndPersistenceChecks {
 
         CompoundTag saved = source.saveWithoutMetadata(registries);
         copyFacing(helper, source, loaded);
-        for (int version :
-                new int[] {
-                    SharedConstants.getCurrentVersion().dataVersion().version(), DATA_VERSION_26_1
-                }) {
-            CompoundTag input = saved.copy();
-            input.putInt("DataVersion", version);
-            loaded.loadWithComponents(
-                    TagValueInput.create(ProblemReporter.DISCARDING, registries, input));
-
-            checkEquals(
-                    Items.APPLE,
-                    loaded.getItems().getStackInSlot(21).getItem(),
-                    "Restored Singles item");
-            checkEquals(2, loaded.getRotation(), "Restored Singles block rotation");
-            checkEquals(3, loaded.getCubeRotation(21), "Restored Singles item rotation");
-            CompoundTag persisted = loaded.saveWithoutMetadata(registries);
-            checkEquals(
-                    SharedConstants.getCurrentVersion().dataVersion().version(),
-                    persisted.getInt("DataVersion").orElseThrow(),
-                    "Saved data version");
-        }
+        checkLoadsAtEachSavedVersion(
+                registries,
+                saved,
+                loaded,
+                () -> {
+                    checkEquals(
+                            Items.APPLE,
+                            loaded.getItems().getStackInSlot(21).getItem(),
+                            "Restored Singles item");
+                    checkEquals(2, loaded.getRotation(), "Restored Singles block rotation");
+                    checkEquals(3, loaded.getCubeRotation(21), "Restored Singles item rotation");
+                });
         helper.succeed();
     }
 
@@ -318,25 +307,45 @@ public final class AutomationAndPersistenceChecks {
         source.getItems().insertItem(37, new ItemStack(barItem));
 
         CompoundTag saved = source.saveWithoutMetadata(registries);
-        for (int version :
-                new int[] {
-                    SharedConstants.getCurrentVersion().dataVersion().version(), DATA_VERSION_26_1
-                }) {
+        checkLoadsAtEachSavedVersion(
+                registries,
+                saved,
+                loaded,
+                () -> {
+                    checkEquals(
+                            barItem,
+                            loaded.getItems().getStackInSlot(37).getItem(),
+                            "Restored Bar item");
+                    checkEquals(
+                            1,
+                            loaded.getItems().getStackInSlot(37).getCount(),
+                            "Restored Bar count");
+                });
+        helper.succeed();
+    }
+
+    /**
+     * Loads {@code saved} into {@code loaded} once stamped with the current data version and once
+     * with the 26.1 release's, runs {@code checks} after each load, and checks that the block then
+     * saves at the current data version.
+     */
+    private static void checkLoadsAtEachSavedVersion(
+            HolderLookup.Provider registries,
+            CompoundTag saved,
+            StackBlockEntity loaded,
+            Runnable checks) {
+        int current = SharedConstants.getCurrentVersion().dataVersion().version();
+        for (int version : new int[] {current, DATA_VERSION_26_1}) {
             CompoundTag input = saved.copy();
             input.putInt("DataVersion", version);
             loaded.loadWithComponents(
                     TagValueInput.create(ProblemReporter.DISCARDING, registries, input));
-
+            checks.run();
             checkEquals(
-                    barItem, loaded.getItems().getStackInSlot(37).getItem(), "Restored Bar item");
-            checkEquals(1, loaded.getItems().getStackInSlot(37).getCount(), "Restored Bar count");
-            CompoundTag persisted = loaded.saveWithoutMetadata(registries);
-            checkEquals(
-                    SharedConstants.getCurrentVersion().dataVersion().version(),
-                    persisted.getInt("DataVersion").orElseThrow(),
+                    current,
+                    loaded.saveWithoutMetadata(registries).getInt("DataVersion").orElseThrow(),
                     "Saved data version");
         }
-        helper.succeed();
     }
 
     /**

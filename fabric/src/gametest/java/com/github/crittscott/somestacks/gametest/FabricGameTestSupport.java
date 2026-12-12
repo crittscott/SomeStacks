@@ -9,27 +9,34 @@ import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
-import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.Objects;
-import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 /**
- * Fabric-native scaffolding for the GameTests: the namespaced template name, Transfer API storage
- * access and the shared scenarios' automation view of it, the small transaction helpers used by
- * adapter-specific tests, and the real join and disconnect events. Everything loader-neutral lives
- * in {@link GameTestScaffold}.
+ * Fabric-native scaffolding for the GameTests: the hooks the shared catalog runs through, Transfer
+ * API storage access and the shared scenarios' automation view of it, the small transaction helpers
+ * used by adapter-specific tests, and the real join and disconnect events. Everything
+ * loader-neutral lives in {@link GameTestScaffold}.
  */
 public final class FabricGameTestSupport {
-    /** The namespaced name of the empty structure template every Fabric GameTest runs in. */
-    public static final String TEMPLATE = "somestacks:somestacks_empty";
+    /** The Fabric implementations the shared GameTest catalog runs its checks through. */
+    public static final GameTestCatalog.LoaderHooks HOOKS =
+            new GameTestCatalog.LoaderHooks(
+                    FabricGameTestSupport::automation,
+                    ProtectionGameTests::denyBlockUse,
+                    FakePlayer::get,
+                    FabricGameTestSupport::itemAccess,
+                    FabricGameTestSupport::logout,
+                    ProtectionGameTests::observeRemoval,
+                    ProtectionGameTests::vetoPlacement);
 
     private FabricGameTestSupport() {}
 
@@ -188,6 +195,31 @@ public final class FabricGameTestSupport {
     }
 
     /**
+     * Whether Fabric's sided item lookup finds a storage for {@code blockEntity} from {@code side},
+     * queried the way an external automation caller would.
+     *
+     * @param blockEntity the placed stack block entity to query, which must be in a server level
+     * @param side the side to query from, or {@code null} for the sideless query
+     * @return whether {@link ItemStorage#SIDED} finds a storage
+     */
+    static boolean itemAccess(BlockEntity blockEntity, @Nullable Direction side) {
+        ServerLevel level =
+                (ServerLevel)
+                        Objects.requireNonNull(
+                                blockEntity.getLevel(), "Placed block entity has no level");
+        // ItemStorage.SIDED declares its Direction context nullable; null is the sideless query.
+        @SuppressWarnings("NullAway")
+        Storage<ItemVariant> found =
+                ItemStorage.SIDED.find(
+                        level,
+                        blockEntity.getBlockPos(),
+                        blockEntity.getBlockState(),
+                        blockEntity,
+                        side);
+        return found != null;
+    }
+
+    /**
      * Invokes Fabric's play-join event for {@code player}'s connection, as the server does once a
      * joining player is ready to play, so the mod's own join listener runs.
      *
@@ -212,25 +244,5 @@ public final class FabricGameTestSupport {
         ServerPlayConnectionEvents.DISCONNECT
                 .invoker()
                 .onPlayDisconnect(player.connection, player.level().getServer());
-    }
-
-    /**
-     * A fake-player factory that puts the player in Survival and resets the main hand for each
-     * shared check.
-     *
-     * @param helper the GameTest helper whose level the fake player belongs to
-     * @return a function that takes the main-hand stack and returns the level's shared fake player
-     *     set up with it
-     */
-    public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        return mainHand -> {
-            ServerPlayer player = FakePlayer.get(level);
-            // Checks expect Survival spending; the shared fake player keeps whatever mode it last
-            // had.
-            player.setGameMode(GameType.SURVIVAL);
-            player.setItemInHand(InteractionHand.MAIN_HAND, mainHand);
-            return player;
-        };
     }
 }

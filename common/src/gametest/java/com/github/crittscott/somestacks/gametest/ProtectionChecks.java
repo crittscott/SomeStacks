@@ -128,18 +128,17 @@ public final class ProtectionChecks {
                 .setStackInSlot(InteractionChecks.STORAGE_CENTER, new ItemStack(Items.STONE, 3));
         singles.getItems().setStackInSlot(0, new ItemStack(Items.STONE));
         BlockPos pile = storage.getBlockPos();
-        BlockPos cell = singles.getBlockPos();
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         GameType previous = player.gameMode.getGameModeForPlayer();
         try {
             player.setGameMode(GameType.ADVENTURE);
-            player.setShiftKeyDown(true);
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.REDSTONE_TORCH));
-            InteractionChecks.use(player, InteractionChecks.aim(player, pile, 0.5, 0.5, 0.5));
-            checkEquals(0, storage.getRotation(), "Adventure redstone torch rotated the block");
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SOUL_TORCH));
-            InteractionChecks.use(player, InteractionChecks.aim(player, cell, 0.125, 0.125, 0.125));
-            checkEquals(0, singles.getCubeRotation(0), "Adventure soul torch rotated the item");
+            checkTorchRotations(
+                    player,
+                    storage,
+                    singles,
+                    0,
+                    "Adventure redstone torch rotated the block",
+                    "Adventure soul torch rotated the item");
 
             player.setShiftKeyDown(false);
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -169,13 +168,13 @@ public final class ProtectionChecks {
             InteractionChecks.use(player, InteractionChecks.aim(player, pile, 0.5, 0.5, 0.5));
             check(storage.isPermanent(), "Survival toggle refused");
             ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
-            player.setShiftKeyDown(true);
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.REDSTONE_TORCH));
-            InteractionChecks.use(player, InteractionChecks.aim(player, pile, 0.5, 0.5, 0.5));
-            checkEquals(1, storage.getRotation(), "Survival block rotation refused");
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SOUL_TORCH));
-            InteractionChecks.use(player, InteractionChecks.aim(player, cell, 0.125, 0.125, 0.125));
-            checkEquals(1, singles.getCubeRotation(0), "Survival item rotation refused");
+            checkTorchRotations(
+                    player,
+                    storage,
+                    singles,
+                    1,
+                    "Survival block rotation refused",
+                    "Survival item rotation refused");
         } finally {
             player.setGameMode(previous);
             player.setShiftKeyDown(false);
@@ -184,6 +183,29 @@ public final class ProtectionChecks {
             StackInteractions.clearRotationSoundPacing(player.getUUID());
         }
         helper.succeed();
+    }
+
+    /**
+     * Has the sneaking {@code player} turn {@code storage} with a redstone torch and the first item
+     * of {@code singles} with a soul torch, and checks that each then has {@code expected} quarter
+     * turns.
+     */
+    private static void checkTorchRotations(
+            ServerPlayer player,
+            StorageStackBE storage,
+            SinglesStackBE singles,
+            int expected,
+            String blockMessage,
+            String itemMessage) {
+        player.setShiftKeyDown(true);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.REDSTONE_TORCH));
+        InteractionChecks.use(
+                player, InteractionChecks.aim(player, storage.getBlockPos(), 0.5, 0.5, 0.5));
+        checkEquals(expected, storage.getRotation(), blockMessage);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SOUL_TORCH));
+        InteractionChecks.use(
+                player, InteractionChecks.aim(player, singles.getBlockPos(), 0.125, 0.125, 0.125));
+        checkEquals(expected, singles.getCubeRotation(0), itemMessage);
     }
 
     /**
@@ -524,6 +546,7 @@ public final class ProtectionChecks {
                 player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             }
         }
+        helper.succeed();
     }
 
     /** A loader placement refusal whose returned action lifts it. */
@@ -579,10 +602,34 @@ public final class ProtectionChecks {
         bars.getItems().insertItem(0, new ItemStack(GameTestScaffold.firstBarItem()));
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         AtomicReference<Player> actor = new AtomicReference<>();
+        extractFirstCellWatchingCleanup(helper, player, bars, BlockType.BAR_STACK, observer, actor)
+                .run();
+        check(!player.getMainHandItem().isEmpty(), "Player extraction returned nothing");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        checkCarried(actor, player, "Bar cleanup did not carry the player");
+        helper.assertBlockNotPresent(CommonRegistry.barStackBlock(), ORIGIN);
+        helper.succeed();
+    }
+
+    /**
+     * Has the empty-handed {@code player} plain-click the first cell of {@code stack}, a {@code
+     * type} block, while {@code observer} records in {@code actor} who removes that block and
+     * refuses [SomeStacks]. The click's gesture state is cleared afterward.
+     *
+     * @return the action that unregisters the observer, which is left installed so a deferred
+     *     cleanup is still observed; the observer is unregistered here only when the click fails
+     */
+    private static Runnable extractFirstCellWatchingCleanup(
+            GameTestHelper helper,
+            ServerPlayer player,
+            StackBlockEntity stack,
+            BlockType type,
+            RemovalObserver observer,
+            AtomicReference<Player> actor) {
         Runnable unregister =
                 observer.install(
                         helper.getLevel(),
-                        bars.getBlockPos(),
+                        stack.getBlockPos(),
                         actor::set,
                         ProtectionChecks::notAutomation);
         ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
@@ -590,21 +637,23 @@ public final class ProtectionChecks {
             InteractionChecks.use(
                     player,
                     InteractionChecks.aimAt(
-                            player,
-                            bars.getBlockPos(),
-                            GameTestScaffold.cellBox(BlockType.BAR_STACK, 0)));
-        } finally {
+                            player, stack.getBlockPos(), GameTestScaffold.cellBox(type, 0)));
+        } catch (RuntimeException failure) {
             unregister.run();
+            throw failure;
+        } finally {
             ServerGestureState.clear(player.getUUID());
         }
-        check(!player.getMainHandItem().isEmpty(), "Player extraction returned nothing");
-        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        // The cleanup must carry the same live player who extracted.
+        return unregister;
+    }
+
+    /** Checks that the removal {@code actor} recorded is the very live {@code player}. */
+    private static void checkCarried(
+            AtomicReference<Player> actor, ServerPlayer player, String message) {
+        // The cleanup must carry the same live player who extracted, not an equal stand-in.
         @SuppressWarnings("ReferenceEquality")
         boolean carriedPlayer = actor.get() == player;
-        check(carriedPlayer, "Bar cleanup did not carry the player");
-        helper.assertBlockNotPresent(CommonRegistry.barStackBlock(), ORIGIN);
-        helper.succeed();
+        check(carriedPlayer, message);
     }
 
     /**
@@ -1040,30 +1089,12 @@ public final class ProtectionChecks {
         singles.getItems().insertItem(0, new ItemStack(Items.STONE));
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         AtomicReference<Player> actor = new AtomicReference<>();
-        Runnable unregister =
-                observer.install(
-                        helper.getLevel(),
-                        singles.getBlockPos(),
-                        actor::set,
-                        ProtectionChecks::notAutomation);
-        ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
-        try {
-            InteractionChecks.use(
-                    player,
-                    InteractionChecks.aimAt(
-                            player,
-                            singles.getBlockPos(),
-                            GameTestScaffold.cellBox(BlockType.SINGLES_STACK, 0)));
-        } finally {
-            unregister.run();
-            ServerGestureState.clear(player.getUUID());
-        }
+        extractFirstCellWatchingCleanup(
+                        helper, player, singles, BlockType.SINGLES_STACK, observer, actor)
+                .run();
         checkEquals(Items.STONE, player.getMainHandItem().getItem(), "Extracted item");
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        // The cleanup must carry the same live player who extracted.
-        @SuppressWarnings("ReferenceEquality")
-        boolean carriedPlayer = actor.get() == player;
-        check(carriedPlayer, "Cleanup break event did not carry the player");
+        checkCarried(actor, player, "Cleanup break event did not carry the player");
         helper.assertBlockNotPresent(CommonRegistry.singlesStackBlock(), ORIGIN);
         helper.succeed();
     }
@@ -1091,35 +1122,21 @@ public final class ProtectionChecks {
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         AtomicReference<Player> actor = new AtomicReference<>();
         Runnable unregister =
-                observer.install(
-                        helper.getLevel(),
-                        storage.getBlockPos(),
-                        actor::set,
-                        ProtectionChecks::notAutomation);
-        ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
+                extractFirstCellWatchingCleanup(
+                        helper, player, storage, BlockType.STORAGE_STACK, observer, actor);
         try {
-            InteractionChecks.use(
-                    player,
-                    InteractionChecks.aimAt(
-                            player,
-                            storage.getBlockPos(),
-                            GameTestScaffold.cellBox(BlockType.STORAGE_STACK, 0)));
             checkEquals(Items.STONE, player.getMainHandItem().getItem(), "Extracted item");
         } catch (RuntimeException failure) {
             unregister.run();
             throw failure;
         } finally {
-            ServerGestureState.clear(player.getUUID());
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         }
         helper.runAfterDelay(
                 2,
                 () -> {
                     unregister.run();
-                    // The deferred cleanup must carry the same live player who extracted.
-                    @SuppressWarnings("ReferenceEquality")
-                    boolean retainedPlayer = actor.get() == player;
-                    check(retainedPlayer, "Deferred cleanup did not retain the player");
+                    checkCarried(actor, player, "Deferred cleanup did not retain the player");
                     helper.assertBlockNotPresent(CommonRegistry.storageStackBlock(), ORIGIN);
                     helper.succeed();
                 });

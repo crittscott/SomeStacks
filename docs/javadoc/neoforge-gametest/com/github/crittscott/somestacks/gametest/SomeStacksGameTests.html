@@ -81,7 +81,10 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">SomeStacksGameTests</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Development-only test functions; datapack test instances supply their structure and timing.</div>
+<div class="block">The development-only GameTest mod, which registers every GameTest that runs on NeoForge as a test
+function in the <code>somestacks</code> namespace: the <a href="GameTestCatalog.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestCatalog</code></a> tests, bound to <a href="NeoForgeGameTestSupport.html#HOOKS"><code>NeoForgeGameTestSupport.HOOKS</code></a>, and NeoForge's own tests. The test instance of each of NeoForge's
+own tests, which gives its structure, timeout, and environment, is <code>
+data/somestacks/test_instance/&lt;name&gt;.json</code> in this source set's resources.</div>
 </div>
 </section>
 <section class="summary">
@@ -113,8 +116,7 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.neoforged.bus.api.IEventBus)" class="member-name-link">SomeStacksGameTests</a><wbr>(net.neoforged.bus.api.IEventBus&nbsp;modBus)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Registers every Some Stacks test function, under the <code>somestacks</code> namespace, in the
-test-function registry.</div>
+<div class="block">Registers every test function that runs on NeoForge.</div>
 </div>
 </div>
 </section>
@@ -167,8 +169,7 @@ test-function registry.</div>
 <h3>SomeStacksGameTests</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">SomeStacksGameTests</span><wbr><span class="parameters">(net.neoforged.bus.api.IEventBus&nbsp;modBus)</span></div>
-<div class="block">Registers every Some Stacks test function, under the <code>somestacks</code> namespace, in the
-test-function registry.</div>
+<div class="block">Registers every test function that runs on NeoForge.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>modBus</code> - the test mod's event bus, which NeoForge passes when it constructs the mod</dd>

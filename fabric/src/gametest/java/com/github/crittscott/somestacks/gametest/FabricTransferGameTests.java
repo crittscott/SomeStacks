@@ -15,7 +15,6 @@ import com.github.crittscott.somestacks.block.StackBlockEntity;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.util.SinglesCubeIdx;
 
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
@@ -37,8 +36,7 @@ import java.util.Objects;
 
 /** Fabric-native transaction behavior exercised through the complete Transfer API storage. */
 public final class FabricTransferGameTests {
-    /** Creates the test holder, which Fabric instantiates from its fabric-gametest entrypoint. */
-    public FabricTransferGameTests() {}
+    private FabricTransferGameTests() {}
 
     /**
      * No in-game reproduction applies: Fabric automation stages an insertion without publishing it
@@ -46,8 +44,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
-    public void stagedInsertionIsInvisibleUntilCommit(GameTestHelper helper) {
+    public static void stagedInsertionIsInvisibleUntilCommit(GameTestHelper helper) {
         StorageStackBE blockEntity = placeStorage(helper, ORIGIN);
         SlottedStorage<ItemVariant> storage = FabricGameTestSupport.storage(blockEntity);
         try (Transaction transaction = Transaction.openOuter()) {
@@ -74,8 +71,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
-    public void wholeStorageInsertExtractAndNestedRollbackAreAtomic(GameTestHelper helper) {
+    public static void wholeStorageInsertExtractAndNestedRollbackAreAtomic(GameTestHelper helper) {
         StorageStackBE blockEntity = placeStorage(helper, ORIGIN);
         SlottedStorage<ItemVariant> storage = FabricGameTestSupport.storage(blockEntity);
         ItemVariant stone = ItemVariant.of(Items.STONE);
@@ -128,8 +124,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
-    public void storageUtilMovesItemsFromChestIntoRun(GameTestHelper helper) {
+    public static void storageUtilMovesItemsFromChestIntoRun(GameTestHelper helper) {
         StorageStackBE blockEntity = placeStorage(helper, ORIGIN);
         SlottedStorage<ItemVariant> destination = FabricGameTestSupport.storage(blockEntity);
         BlockPos chestPos = helper.absolutePos(ORIGIN.east(3));
@@ -169,8 +164,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
-    public void transactionAllowsOnlyOneStructuralExtractionPosition(GameTestHelper helper) {
+    public static void transactionAllowsOnlyOneStructuralExtractionPosition(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         int firstSlot = SinglesCubeIdx.indexFromColumn(0, 0);
         int secondSlot = SinglesCubeIdx.indexFromColumn(1, 0);
@@ -205,8 +199,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
-    public void repeatedLookupsShareOneRunLedger(GameTestHelper helper) {
+    public static void repeatedLookupsShareOneRunLedger(GameTestHelper helper) {
         StorageStackBE base = placeStorage(helper, ORIGIN);
         StorageStackBE top = placeStorage(helper, ORIGIN.above());
         base.getItems().insertItem(0, new ItemStack(Items.STONE, 4));
@@ -259,8 +252,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
-    public void headroomRollbackRestoresWaterAndCommitGrowsEachType(GameTestHelper helper) {
+    public static void headroomRollbackRestoresWaterAndCommitGrowsEachType(GameTestHelper helper) {
         StackBlockEntity[] bases = {
             placeStorage(helper, ORIGIN),
             placeSingles(helper, ORIGIN.east(3)),
@@ -332,8 +324,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
-    public void stagedSupportFillsCellsAndHeadroomBottomUp(GameTestHelper helper) {
+    public static void stagedSupportFillsCellsAndHeadroomBottomUp(GameTestHelper helper) {
         StackBlockEntity[] bases = {placeSingles(helper, ORIGIN), placeBar(helper, ORIGIN.east(3))};
         for (StackBlockEntity base : bases) {
             ItemVariant resource =
@@ -361,8 +352,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
-    public void positionalExtractionRollsBackAndCommitsMovement(GameTestHelper helper) {
+    public static void positionalExtractionRollsBackAndCommitsMovement(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         int aboveSlot = SinglesCubeIdx.indexFromColumn(0, 1);
         singles.getItems().insertItem(0, new ItemStack(Items.STICK));
@@ -418,8 +408,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
-    public void storageSlotReplacementUsesStagedCapacity(GameTestHelper helper) {
+    public static void storageSlotReplacementUsesStagedCapacity(GameTestHelper helper) {
         StorageStackBE base = placeStorage(helper, ORIGIN);
         base.getItems().insertItem(0, new ItemStack(Items.STONE, 64));
         SlottedStorage<ItemVariant> storage = FabricGameTestSupport.storage(base);
@@ -449,8 +438,7 @@ public final class FabricTransferGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = FabricGameTestSupport.TEMPLATE, maxTicks = 100)
-    public void refusedResourceIsTurnedAwayBeforeAnyPosition(GameTestHelper helper) {
+    public static void refusedResourceIsTurnedAwayBeforeAnyPosition(GameTestHelper helper) {
         BarStackBE bars = placeBar(helper, ORIGIN);
         SlottedStorage<ItemVariant> storage = FabricGameTestSupport.storage(bars);
         ItemVariant stick = ItemVariant.of(Items.STICK);

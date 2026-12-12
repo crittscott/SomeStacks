@@ -16,7 +16,11 @@ import net.neoforged.fml.loading.FMLPaths;
 import java.io.IOException;
 import java.nio.file.Files;
 
-/** NeoForge native server-config check and delegates for loader-neutral configuration checks. */
+/**
+ * NeoForge's own configuration tests: its native SERVER config persisting command edits and
+ * reporting file reloads, and the two shared command checks that save that config, which here run
+ * alone once the file watcher settles.
+ */
 public final class ConfigurationGameTests {
     /*
      * Each check that saves the native config, and the config-file reload check, runs alone, after
@@ -31,151 +35,10 @@ public final class ConfigurationGameTests {
     private ConfigurationGameTests() {}
 
     /**
-     * See {@link PolicyParityChecks#commandHelpAndNamespaceLimits}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void commandHelpAndNamespaceLimits(GameTestHelper helper) {
-        PolicyParityChecks.commandHelpAndNamespaceLimits(helper);
-    }
-
-    /**
-     * See {@link PolicyParityChecks#unreadablePolicyReloadKeepsActivePolicy}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void unreadablePolicyReloadKeepsActivePolicy(GameTestHelper helper) {
-        PolicyParityChecks.unreadablePolicyReloadKeepsActivePolicy(helper);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(
-            GameTestHelper helper) {
-        ConfigurationChecks.overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(helper);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#overrideJsonUsesInclusiveBounds}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void overrideJsonUsesInclusiveBounds(GameTestHelper helper) {
-        ConfigurationChecks.overrideJsonUsesInclusiveBounds(helper);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#serverCommandsEnforcePermissionsAndPersistEdits}. Runs alone,
-     * once the file watcher settles, because it saves the native config.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper helper) {
-        afterFileWatcherSettles(
-                helper,
-                () ->
-                        ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(
-                                helper, NeoForgeGameTestSupport.playerFactory(helper)));
-    }
-
-    /**
-     * See {@link ConfigurationChecks#listCommandRepliesExistInLanguageFile}. Runs alone, once the
-     * file watcher settles, because it saves the native config.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void listCommandRepliesExistInLanguageFile(GameTestHelper helper) {
-        afterFileWatcherSettles(
-                helper, () -> ConfigurationChecks.listCommandRepliesExistInLanguageFile(helper));
-    }
-
-    /**
-     * See {@link RenderGalleryChecks#galleryMessagesExistInLanguageFile}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void galleryMessagesExistInLanguageFile(GameTestHelper helper) {
-        RenderGalleryChecks.galleryMessagesExistInLanguageFile(helper);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#configFileReloadReachesTheRunningServer}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void configFileReloadReachesTheRunningServer(GameTestHelper helper) {
-        NeoForgeServerConfig config = NeoForgeServerConfig.INSTANCE;
-        ConfigurationChecks.configFileReloadReachesTheRunningServer(
-                helper,
-                config,
-                () -> config.onReloading(new ModConfigEvent.Reloading(trackedConfig(helper, true))),
-                () ->
-                        config.onReloading(
-                                new ModConfigEvent.Reloading(trackedConfig(helper, false))));
-    }
-
-    /**
      * Runs {@code check} once a save an earlier batch made has been reported by the file watcher.
      */
     private static void afterFileWatcherSettles(GameTestHelper helper, Runnable check) {
         helper.runAfterDelay(ConfigurationChecks.FILE_WATCHER_SETTLE_TICKS, check);
-    }
-
-    /**
-     * A config NeoForge tracks whose spec is the mod's server spec, or with {@code own} false, one
-     * whose spec is not: NeoForge registers its own configs beside the mod's.
-     */
-    private static ModConfig trackedConfig(GameTestHelper helper, boolean own) {
-        for (ModConfig.Type type : ModConfig.Type.values()) {
-            for (ModConfig candidate : ModConfigs.getConfigSet(type)) {
-                // Identity is what the backend's own filter compares.
-                @SuppressWarnings("ReferenceEquality")
-                boolean ownSpec = candidate.getSpec() == NeoForgeServerConfig.INSTANCE.spec;
-                if (ownSpec == own) return candidate;
-            }
-        }
-        throw helper.assertionException(
-                Component.literal(
-                        "NeoForge tracks no config "
-                                + (own ? "with" : "without")
-                                + " the mod's server spec"));
-    }
-
-    /**
-     * See {@link ConfigurationChecks#ingotTagControlsBarAndSinglesAdmission}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void ingotTagControlsBarAndSinglesAdmission(GameTestHelper helper) {
-        ConfigurationChecks.ingotTagControlsBarAndSinglesAdmission(helper);
-    }
-
-    /**
-     * See {@link TomlPolicyChecks#tomlPolicyParsesRoundTripsAndMigrates}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper helper) {
-        TomlPolicyChecks.tomlPolicyParsesRoundTripsAndMigrates(helper);
-    }
-
-    /**
-     * A deny or gen list edit by command is saved through NeoForge's native SERVER config and read
-     * back as common policy.
-     *
-     * <p>To reproduce in-game: use /ss deny item add minecraft:diamond as an operator, inspect the
-     * loader-managed TOML {@code config/somestacks-server.toml}, and reopen the world. The saved
-     * denial is exposed through common policy.
-     *
-     * <p>Runs alone, once the file watcher settles, because it saves the native config.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    public static void nativeServerPolicyPersistsCommandLists(GameTestHelper helper) {
-        afterFileWatcherSettles(helper, () -> checkNativeServerPolicyPersistsCommandLists(helper));
     }
 
     private static void checkNativeServerPolicyPersistsCommandLists(GameTestHelper helper) {
@@ -212,5 +75,82 @@ public final class ConfigurationGameTests {
             ServerConfig.reload();
         }
         helper.succeed();
+    }
+
+    /**
+     * See {@link ConfigurationChecks#configFileReloadReachesTheRunningServer}.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    public static void configFileReloadReachesTheRunningServer(GameTestHelper helper) {
+        NeoForgeServerConfig config = NeoForgeServerConfig.INSTANCE;
+        ConfigurationChecks.configFileReloadReachesTheRunningServer(
+                helper,
+                config,
+                () -> config.onReloading(new ModConfigEvent.Reloading(trackedConfig(helper, true))),
+                () ->
+                        config.onReloading(
+                                new ModConfigEvent.Reloading(trackedConfig(helper, false))));
+    }
+
+    /**
+     * See {@link ConfigurationChecks#listCommandRepliesExistInLanguageFile}. Runs alone, once the
+     * file watcher settles, because it saves the native config.
+     *
+     * @param helper the GameTest helper running this check
+     */
+    public static void listCommandRepliesExistInLanguageFile(GameTestHelper helper) {
+        afterFileWatcherSettles(
+                helper, () -> ConfigurationChecks.listCommandRepliesExistInLanguageFile(helper));
+    }
+
+    /**
+     * A deny or gen list edit by command is saved through NeoForge's native SERVER config and read
+     * back as common policy.
+     *
+     * <p>To reproduce in-game: use /ss deny item add minecraft:diamond as an operator, inspect the
+     * loader-managed TOML {@code config/somestacks-server.toml}, and reopen the world. The saved
+     * denial is exposed through common policy.
+     *
+     * <p>Runs alone, once the file watcher settles, because it saves the native config.
+     *
+     * @param helper the GameTest helper running this check
+     */
+    public static void nativeServerPolicyPersistsCommandLists(GameTestHelper helper) {
+        afterFileWatcherSettles(helper, () -> checkNativeServerPolicyPersistsCommandLists(helper));
+    }
+
+    /**
+     * See {@link ConfigurationChecks#serverCommandsEnforcePermissionsAndPersistEdits}. Runs alone,
+     * once the file watcher settles, because it saves the native config.
+     *
+     * @param helper the GameTest helper running this check
+     */
+    public static void serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper helper) {
+        afterFileWatcherSettles(
+                helper,
+                () ->
+                        ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(
+                                helper, NeoForgeGameTestSupport.HOOKS.playerFactory(helper)));
+    }
+
+    /**
+     * A config NeoForge tracks whose spec is the mod's server spec, or with {@code own} false, one
+     * whose spec is not: NeoForge registers its own configs beside the mod's.
+     */
+    private static ModConfig trackedConfig(GameTestHelper helper, boolean own) {
+        for (ModConfig.Type type : ModConfig.Type.values()) {
+            for (ModConfig candidate : ModConfigs.getConfigSet(type)) {
+                // Identity is what the backend's own filter compares.
+                @SuppressWarnings("ReferenceEquality")
+                boolean ownSpec = candidate.getSpec() == NeoForgeServerConfig.INSTANCE.spec;
+                if (ownSpec == own) return candidate;
+            }
+        }
+        throw helper.assertionException(
+                Component.literal(
+                        "NeoForge tracks no config "
+                                + (own ? "with" : "without")
+                                + " the mod's server spec"));
     }
 }

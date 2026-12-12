@@ -15,6 +15,7 @@ import com.google.gson.JsonParser;
 
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -124,6 +125,7 @@ public final class RenderDataChecks {
                 RenderProfile user = new RenderProfile(RenderMode.THREE_D, 0.5f, RenderOffset.ZERO);
 
                 PackLayer.install(
+                        helper,
                         Map.of(
                                 APPLE,
                                 new ItemRenderConfig(RenderMode.GUI, 1.5f, RenderOffset.ZERO)));
@@ -157,15 +159,17 @@ public final class RenderDataChecks {
     }
 
     /**
-     * Installs a resource-pack layer through the override listener's own reload step, which reads
-     * neither the resource manager nor the profiler.
+     * Installs a resource-pack layer through the override listener's own reload step. That step
+     * reads neither the resource manager nor the profiler, so the server's resource manager and an
+     * inactive profiler stand in for the client's.
      */
     private static final class PackLayer extends ItemRenderOverrides {
-        // apply reads neither the resource manager nor the profiler, which a server has no
-        // client form of.
-        @SuppressWarnings("NullAway")
-        static void install(Map<Identifier, ItemRenderConfig> entries) {
-            new PackLayer().apply(entries, null, null);
+        static void install(GameTestHelper helper, Map<Identifier, ItemRenderConfig> entries) {
+            new PackLayer()
+                    .apply(
+                            entries,
+                            helper.getLevel().getServer().getResourceManager(),
+                            InactiveProfiler.INSTANCE);
         }
     }
 }
