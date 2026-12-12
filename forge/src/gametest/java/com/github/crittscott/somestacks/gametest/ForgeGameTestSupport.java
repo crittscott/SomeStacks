@@ -1,29 +1,48 @@
 package com.github.crittscott.somestacks.gametest;
 
+import com.github.crittscott.somestacks.ForgeServerConfig;
 import com.github.crittscott.somestacks.server.SyntheticPlayer;
 import com.mojang.authlib.GameProfile;
 
-import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestAssertException;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.Result;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.eventbus.api.listener.EventListener;
+import net.minecraftforge.fml.config.ConfigTracker;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.items.IItemHandler;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
-import java.util.function.Function;
+import java.util.function.BiPredicate;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
- * Forge-native scaffolding for the GameTests: {@code IItemHandler} capability access and the shared
- * scenarios' automation view of it, a synthetic {@link ServerPlayer}, and the real login and logout
- * events. Everything loader-neutral lives in {@link GameTestScaffold}.
+ * Forge's {@link GameTestCatalog.LoaderHooks}: its {@code IItemHandler} capability and the shared
+ * checks' automation view of it, a synthetic {@link ServerPlayer}, the real login and logout
+ * events, the block-use, break, place and neighbor-notification events a protection mod listens to,
+ * and the native server config's reload event. Everything loader-neutral lives in {@link
+ * GameTestScaffold}.
  */
 public final class ForgeGameTestSupport {
     private static final GameProfile FAKE_PLAYER_PROFILE =
@@ -36,15 +55,69 @@ public final class ForgeGameTestSupport {
     private ForgeGameTestSupport() {}
 
     /**
-     * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s item-handler
-     * capability, as a hopper or pipe reaches it.
+     * The hooks through which the catalog's tests reach Forge.
      *
-     * @param blockEntity the stack block entity whose capability the view wraps; the check fails if
-     *     it has none
-     * @return an automation view that forwards each call to the item handler
+     * @param useFirstProbe the registered item whose use-first hook calls {@link
+     *     UseFirstChecks#recordUseFirst}
+     * @return Forge's loader hooks
      */
-    public static GameTestScaffold.Automation automation(BlockEntity blockEntity) {
-        IItemHandler handler = capability(blockEntity);
+    static GameTestCatalog.LoaderHooks hooks(Item useFirstProbe) {
+        ForgeServerConfig config = ForgeServerConfig.INSTANCE;
+        return new GameTestCatalog.LoaderHooks(
+                GameTestCatalog.Loader.FORGE,
+                // On Forge only the config-file reload check needs its own environment
+                // (mod-platform-notes, NeoForge config note, recalled), so this runs at once.
+                (helper, check) -> check.run(),
+                ForgeGameTestSupport::automation,
+                (blockEntity, side) ->
+                        blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, side).isPresent(),
+                new GameTestCatalog.ForgeFamilyHooks(
+                        config,
+                        server ->
+                                server.getWorldPath(LevelResource.ROOT)
+                                        .resolve("serverconfig")
+                                        .resolve("somestacks-server.toml"),
+                        ForgeGameTestSupport::observeNeighbors,
+                        ForgeGameTestSupport::observePlacement,
+                        () ->
+                                config.onReloading(
+                                        new ModConfigEvent.Reloading(trackedConfig(false))),
+                        () -> config.onReloading(new ModConfigEvent.Reloading(trackedConfig(true))),
+                        ForgeGameTestSupport::probeBlockUse,
+                        // A simulated insertion places nothing, so only the commit fires the event.
+                        false,
+                        level ->
+                                !level.captureBlockSnapshots
+                                        && !level.restoringBlockSnapshots
+                                        && level.capturedBlockSnapshots.isEmpty(),
+                        useFirstProbe),
+                player ->
+                        PlayerEvent.PlayerLoggedInEvent.BUS.post(
+                                new PlayerEvent.PlayerLoggedInEvent(player)),
+                player ->
+                        PlayerEvent.PlayerLoggedOutEvent.BUS.post(
+                                new PlayerEvent.PlayerLoggedOutEvent(player)),
+                new GameTestCatalog.ProtectionHooks(
+                        ForgeGameTestSupport::denyBlockUse,
+                        ForgeGameTestSupport::observeRemoval,
+                        ForgeGameTestSupport::vetoPlacement),
+                ForgeGameTestSupport::survivalPlayer);
+    }
+
+    /**
+     * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s item-handler
+     * capability, as a hopper or pipe reaches it from no particular side.
+     */
+    private static GameTestScaffold.Automation automation(BlockEntity blockEntity) {
+        IItemHandler handler =
+                blockEntity
+                        .getCapability(ForgeCapabilities.ITEM_HANDLER)
+                        .orElseThrow(() ->
+                                new GameTestAssertException(
+                                        Component.literal(
+                                                "Missing item-handler capability at "
+                                                        + blockEntity.getBlockPos()),
+                                        0));
         return new GameTestScaffold.Automation() {
             @Override
             public ItemStack extract(int slot, int amount, boolean simulate) {
@@ -69,73 +142,124 @@ public final class ForgeGameTestSupport {
     }
 
     /**
-     * Fetches {@code blockEntity}'s item-handler capability, failing the check when it is absent.
-     *
-     * @param blockEntity the block entity to query, from no particular side
-     * @return the attached item handler, never null
+     * The level's synthetic {@link ServerPlayer}, one per level for the run, standing in for the
+     * {@code FakePlayerFactory} Forge does not ship, given the Survival abilities that decide item
+     * spending: the checks expect Survival spending, but the player starts in the server's default
+     * mode. Real clicks and breaks reach vanilla code that writes to {@code player.connection}, so
+     * it has a connection that never sends a packet.
      */
-    public static IItemHandler capability(BlockEntity blockEntity) {
-        // LazyOptional.orElse takes null as the fallback for an absent capability, which the check
-        // rejects before the handler is returned.
-        @SuppressWarnings("NullAway")
-        IItemHandler handler =
-                blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
-        GameTestScaffold.check(
-                handler != null, "Missing item-handler capability at " + blockEntity.getBlockPos());
-        return handler;
+    private static ServerPlayer survivalPlayer(ServerLevel level) {
+        ServerPlayer player =
+                FAKE_PLAYERS.computeIfAbsent(
+                        level, key -> new SyntheticPlayer(key, FAKE_PLAYER_PROFILE));
+        GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
+        return player;
     }
 
     /**
-     * A synthetic {@link ServerPlayer} for {@code level}, one per level for the run, standing in
-     * for the {@code FakePlayerFactory} Forge does not ship. Real clicks and breaks reach vanilla
-     * code that writes to {@code player.connection}, so it has a connection that never sends a
-     * packet.
-     *
-     * @param level the level the player belongs to
-     * @return the level's cached synthetic player, created on first use
+     * Answers Forge's block-use event at {@code pos} as {@code onClick} says, as a claim mod does.
      */
-    public static ServerPlayer fakePlayer(ServerLevel level) {
-        return FAKE_PLAYERS.computeIfAbsent(
-                level, key -> new SyntheticPlayer(key, FAKE_PLAYER_PROFILE));
+    private static Runnable probeBlockUse(
+            ServerLevel level, BlockPos pos, Supplier<ProtectionChecks.BlockUseRefusal> onClick) {
+        Predicate<PlayerInteractEvent.RightClickBlock> listener =
+                event -> {
+                    if (!level.equals(event.getLevel()) || !event.getPos().equals(pos)) {
+                        return false;
+                    }
+                    return switch (onClick.get()) {
+                        case NONE -> false;
+                        case CANCEL -> true;
+                        case DENY_BLOCK_USE -> {
+                            event.setUseBlock(Result.DENY);
+                            yield false;
+                        }
+                        case DENY_ITEM_USE -> {
+                            event.setUseItem(Result.DENY);
+                            yield false;
+                        }
+                    };
+                };
+        EventListener registration = PlayerInteractEvent.RightClickBlock.BUS.addListener(listener);
+        return () -> PlayerInteractEvent.RightClickBlock.BUS.removeListener(registration);
+    }
+
+    /** Denies block use at {@code pos} from a default-priority listener, as a claim mod does. */
+    private static Runnable denyBlockUse(ServerLevel level, BlockPos pos) {
+        return probeBlockUse(level, pos, () -> ProtectionChecks.BlockUseRefusal.DENY_BLOCK_USE);
     }
 
     /**
-     * Posts Forge's player-login event for {@code player} on the game bus, as the server does once
-     * a joining player is on the player list, so the mod's own login listener runs.
-     *
-     * @param player the player who joins
+     * Runs {@code notified} for each Forge neighbor-notification event a change at {@code pos}
+     * posts.
      */
-    public static void join(ServerPlayer player) {
-        PlayerEvent.PlayerLoggedInEvent.BUS.post(new PlayerEvent.PlayerLoggedInEvent(player));
+    private static Runnable observeNeighbors(ServerLevel level, BlockPos pos, Runnable notified) {
+        Consumer<BlockEvent.NeighborNotifyEvent> listener =
+                event -> {
+                    if (level.equals(event.getLevel()) && event.getPos().equals(pos)) {
+                        notified.run();
+                    }
+                };
+        EventListener registration = BlockEvent.NeighborNotifyEvent.BUS.addListener(listener);
+        return () -> BlockEvent.NeighborNotifyEvent.BUS.removeListener(registration);
     }
 
     /**
-     * Posts Forge's player-logout event for {@code player} on the game bus, as the server does when
-     * a player leaves, so the mod's own logout listener runs.
-     *
-     * @param player the player who leaves
+     * Hands each Forge place event in {@code level} to {@code listener}, canceling the event where
+     * it answers false.
      */
-    public static void logout(ServerPlayer player) {
-        PlayerEvent.PlayerLoggedOutEvent.BUS.post(new PlayerEvent.PlayerLoggedOutEvent(player));
+    private static Runnable observePlacement(
+            ServerLevel level, BiPredicate<BlockPos, BlockState> listener) {
+        Predicate<BlockEvent.EntityPlaceEvent> cancel =
+                event ->
+                        level.equals(event.getLevel())
+                                && !listener.test(
+                                        event.getPos().immutable(), event.getPlacedAgainst());
+        EventListener registration = BlockEvent.EntityPlaceEvent.BUS.addListener(cancel);
+        return () -> BlockEvent.EntityPlaceEvent.BUS.removeListener(registration);
+    }
+
+    /** Cancels Forge's place event at {@code pos}, as a claim mod refusing placement there does. */
+    private static Runnable vetoPlacement(ServerLevel level, BlockPos pos) {
+        return observePlacement(level, (placed, against) -> !placed.equals(pos));
     }
 
     /**
-     * A fake-player factory that gives the player Survival abilities and resets the main hand for
-     * each shared check.
-     *
-     * @param helper the GameTest helper whose level the player belongs to
-     * @return a factory that takes the main-hand stack and returns the level's synthetic player in
-     *     Survival with that stack in hand
+     * Reports each Forge break event at {@code pos} to {@code observed}, and denies it where {@code
+     * allowed} refuses the player it is charged to.
      */
-    public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        return mainHand -> {
-            ServerPlayer player = fakePlayer(level);
-            // Checks expect Survival spending, but the player starts in the server's default mode.
-            // Only the abilities that decide spending are set.
-            GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
-            player.setItemInHand(InteractionHand.MAIN_HAND, mainHand);
-            return player;
-        };
+    private static Runnable observeRemoval(
+            ServerLevel level, BlockPos pos, Consumer<Player> observed, Predicate<Player> allowed) {
+        Consumer<BlockEvent.BreakEvent> listener =
+                event -> {
+                    if (level.equals(event.getLevel()) && event.getPos().equals(pos)) {
+                        observed.accept(event.getPlayer());
+                        if (!allowed.test(event.getPlayer())) {
+                            event.setResult(Result.DENY);
+                        }
+                    }
+                };
+        EventListener registration = BlockEvent.BreakEvent.BUS.addListener(listener);
+        return () -> BlockEvent.BreakEvent.BUS.removeListener(registration);
+    }
+
+    /**
+     * A config Forge tracks whose spec is the mod's server spec, or with {@code own} false, one
+     * whose spec is not: Forge registers its own configs beside the mod's.
+     */
+    private static ModConfig trackedConfig(boolean own) {
+        for (Set<ModConfig> configs : ConfigTracker.INSTANCE.configSets().values()) {
+            for (ModConfig candidate : configs) {
+                // Identity is what the backend's own filter compares.
+                @SuppressWarnings("ReferenceEquality")
+                boolean ownSpec = candidate.getSpec() == ForgeServerConfig.INSTANCE.spec;
+                if (ownSpec == own) return candidate;
+            }
+        }
+        throw new GameTestAssertException(
+                Component.literal(
+                        "Forge tracks no config "
+                                + (own ? "with" : "without")
+                                + " the mod's server spec"),
+                0);
     }
 }

@@ -91,8 +91,8 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">AutomationChecks</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Automation scenarios shared by every loader, each driven through that loader's own automation
- surface: the <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold.Automation</code></a> its support class builds over Forge's or
- NeoForge's item-handler capability or Fabric's Transfer API storage.</div>
+ surface: the <a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold.Automation</code></a> its <code>GameTestCatalog.LoaderHooks.automation</code> builds over Forge's or NeoForge's item capability or
+ Fabric's Transfer API storage.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -181,12 +181,10 @@ loadScripts(document, 'script');</script>
  there is no room.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#vetoedAutomationGrowthIsRememberedForTheTick(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,boolean,java.lang.Runnable,java.lang.Runnable,java.util.function.IntSupplier)" class="member-name-link">vetoedAutomationGrowthIsRememberedForTheTick</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#vetoedAutomationGrowthIsRememberedForTheTick(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,com.github.crittscott.somestacks.gametest.ProtectionChecks.PlacementObserver,boolean)" class="member-name-link">vetoedAutomationGrowthIsRememberedForTheTick</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity,<wbr><a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation,
- boolean&nbsp;simulationSeesRefusal,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;installVeto,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;removeVeto,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntSupplier.html" title="class or interface in java.util.function" class="external-link">IntSupplier</a>&nbsp;refusedPlacements)</code></div>
+ <a href="ProtectionChecks.PlacementObserver.html" title="interface in com.github.crittscott.somestacks.gametest">ProtectionChecks.PlacementObserver</a>&nbsp;placements,
+ boolean&nbsp;simulationSeesRefusal)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Automation growth refused only by a loader placement event is remembered for the rest of the
  tick, so the claim is asked once per tick, not once per offered position.</div>
@@ -401,14 +399,12 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="vetoedAutomationGrowthIsRememberedForTheTick(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,boolean,java.lang.Runnable,java.lang.Runnable,java.util.function.IntSupplier)">
+<section class="detail" id="vetoedAutomationGrowthIsRememberedForTheTick(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function,com.github.crittscott.somestacks.gametest.ProtectionChecks.PlacementObserver,boolean)">
 <h3>vetoedAutomationGrowthIsRememberedForTheTick</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">vetoedAutomationGrowthIsRememberedForTheTick</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.level.block.entity.BlockEntity,<wbr><a href="GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a>&gt;&nbsp;automation,
- boolean&nbsp;simulationSeesRefusal,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;installVeto,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;removeVeto,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntSupplier.html" title="class or interface in java.util.function" class="external-link">IntSupplier</a>&nbsp;refusedPlacements)</span></div>
+ <a href="ProtectionChecks.PlacementObserver.html" title="interface in com.github.crittscott.somestacks.gametest">ProtectionChecks.PlacementObserver</a>&nbsp;placements,
+ boolean&nbsp;simulationSeesRefusal)</span></div>
 <div class="block">Automation growth refused only by a loader placement event is remembered for the rest of the
  tick, so the claim is asked once per tick, not once per offered position.
 
@@ -426,12 +422,9 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
 <dd><code>automation</code> - gives the loader's hopper and pipe view of a stack block entity's inventory</dd>
-<dd><code>simulationSeesRefusal</code> - whether a simulated offer fires the placement event, as a
+<dd><code>placements</code> - listens to the loader's place event, through which the refusal is made</dd>
+<dd><code>simulationSeesRefusal</code> - whether a simulated offer fires the place event, as a
      transaction that places tentatively does, rather than leaving it to the commit</dd>
-<dd><code>installVeto</code> - starts refusing, and counting, every placement event at the block above
-     <code>ORIGIN</code></dd>
-<dd><code>removeVeto</code> - stops that refusal</dd>
-<dd><code>refusedPlacements</code> - how many placement events the installed veto has refused</dd>
 </dl>
 </section>
 </li>

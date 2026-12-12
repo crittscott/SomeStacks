@@ -616,13 +616,13 @@ public final class StoragePileChecks {
                         source.saveWithoutMetadata(helper.getLevel().registryAccess())));
         checkEquals(
                 Objects.requireNonNull(source.pile(), "Source pile").comparatorSignal(),
-                Objects.requireNonNull(loaded.pile(), "Loaded pile").comparatorSignal(),
+                pileSignal(loaded),
                 "Signal after loading saved contents");
-        checkEquals(2, loaded.pile().comparatorSignal(), "Mixed stack-limit fill");
+        checkEquals(2, pileSignal(loaded), "Mixed stack-limit fill");
         loaded.getItems().extractItem(1, 1);
-        checkEquals(1, loaded.pile().comparatorSignal(), "Signal after extraction");
+        checkEquals(1, pileSignal(loaded), "Signal after extraction");
         loaded.getItems().setStackInSlot(0, ItemStack.EMPTY);
-        checkEquals(0, loaded.pile().comparatorSignal(), "Signal after clearing the last slot");
+        checkEquals(0, pileSignal(loaded), "Signal after clearing the last slot");
         helper.succeed();
     }
 
@@ -744,5 +744,11 @@ public final class StoragePileChecks {
     /** The light level the stack block at {@code relative} currently emits. */
     private static int lightAt(GameTestHelper helper, BlockPos relative) {
         return helper.getBlockState(relative).getValue(StackBlock.LIGHT_LEVEL);
+    }
+
+    /** The comparator signal of the pile {@code storage} currently belongs to. */
+    private static int pileSignal(StorageStackBE storage) {
+        return Objects.requireNonNull(storage.pile(), "Storage pile did not resolve")
+                .comparatorSignal();
     }
 }

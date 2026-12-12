@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "somestacks_gametest:automation_growth_consults_protection_without_synthetic_click",
+  "environment": "minecraft:default",
+  "structure": "somestacks:somestacks_empty",
+  "max_ticks": 100
+}

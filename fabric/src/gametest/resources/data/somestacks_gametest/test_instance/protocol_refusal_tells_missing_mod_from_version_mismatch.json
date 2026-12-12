@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "somestacks_gametest:protocol_refusal_tells_missing_mod_from_version_mismatch",
+  "environment": "minecraft:default",
+  "structure": "somestacks:somestacks_empty",
+  "max_ticks": 100
+}

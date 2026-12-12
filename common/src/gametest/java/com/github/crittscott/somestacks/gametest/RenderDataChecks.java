@@ -161,8 +161,8 @@ public final class RenderDataChecks {
      * neither the resource manager nor the profiler.
      */
     private static final class PackLayer extends ItemRenderOverrides {
-        // apply reads neither the resource manager nor the profiler, which a server has no
-        // client form of.
+        // ItemRenderOverrides.apply reads neither the resource manager nor the profiler, so the
+        // check passes null for both rather than running a resource reload to supply them.
         @SuppressWarnings("NullAway")
         static void install(Map<Identifier, ItemRenderConfig> entries) {
             new PackLayer().apply(entries, null, null);

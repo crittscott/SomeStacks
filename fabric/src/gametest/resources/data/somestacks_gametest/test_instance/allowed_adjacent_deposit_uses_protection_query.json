@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "somestacks_gametest:allowed_adjacent_deposit_uses_protection_query",
+  "environment": "minecraft:default",
+  "structure": "somestacks:somestacks_empty",
+  "max_ticks": 100
+}

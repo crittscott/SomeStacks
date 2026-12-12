@@ -32,13 +32,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
-import java.util.function.IntSupplier;
 
 /**
  * Automation scenarios shared by every loader, each driven through that loader's own automation
- * surface: the {@link GameTestScaffold.Automation} its support class builds over Forge's or
- * NeoForge's item-handler capability or Fabric's Transfer API storage.
+ * surface: the {@link GameTestScaffold.Automation} its {@link
+ * GameTestCatalog.LoaderHooks#automation} builds over Forge's or NeoForge's item capability or
+ * Fabric's Transfer API storage.
  */
 public final class AutomationChecks {
     private AutomationChecks() {}
@@ -391,25 +392,21 @@ public final class AutomationChecks {
      *
      * @param helper the GameTest helper running this check
      * @param automation gives the loader's hopper and pipe view of a stack block entity's inventory
-     * @param simulationSeesRefusal whether a simulated offer fires the placement event, as a
+     * @param placements listens to the loader's place event, through which the refusal is made
+     * @param simulationSeesRefusal whether a simulated offer fires the place event, as a
      *     transaction that places tentatively does, rather than leaving it to the commit
-     * @param installVeto starts refusing, and counting, every placement event at the block above
-     *     {@code ORIGIN}
-     * @param removeVeto stops that refusal
-     * @param refusedPlacements how many placement events the installed veto has refused
      */
     public static void vetoedAutomationGrowthIsRememberedForTheTick(
             GameTestHelper helper,
             Function<BlockEntity, GameTestScaffold.Automation> automation,
-            boolean simulationSeesRefusal,
-            Runnable installVeto,
-            Runnable removeVeto,
-            IntSupplier refusedPlacements) {
+            ProtectionChecks.PlacementObserver placements,
+            boolean simulationSeesRefusal) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
             storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
         }
         BlockPos above = helper.absolutePos(ORIGIN.above());
+        AtomicInteger refusedPlacements = new AtomicInteger();
         ItemStack offered = new ItemStack(Items.STONE, 4);
         int headroom = StorageStackBE.SLOTS;
         Map<ServerConfig.Setting, ?> policy =
@@ -418,7 +415,14 @@ public final class AutomationChecks {
                         2,
                         ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK,
                         true);
-        installVeto.run();
+        Runnable removeVeto =
+                placements.observe(
+                        helper.getLevel(),
+                        (pos, against) -> {
+                            if (!pos.equals(above)) return true;
+                            refusedPlacements.incrementAndGet();
+                            return false;
+                        });
         try {
             withPolicy(
                     policy,
@@ -437,9 +441,7 @@ public final class AutomationChecks {
                                 access.insert(headroom, offered, true).getCount(),
                                 "Simulated remainder later in the refused tick");
                         checkEquals(
-                                1,
-                                refusedPlacements.getAsInt(),
-                                "Placement events refused in one tick");
+                                1, refusedPlacements.get(), "Placement events refused in one tick");
                     });
         } finally {
             removeVeto.run();

@@ -52,6 +52,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.WritableBookContent;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -67,12 +68,12 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 
+import javax.annotation.Nullable;
+
 /**
- * Disk persistence, client render tags, saved-world migration/recovery, and block shape contracts.
- * The automation-surface half (whole-run automation-view presence and headroom) stays in each
- * loader's own {@code AutomationAndPersistenceGameTests}, since it addresses the loader-native
- * storage view directly. Native client ingress is exercised by /ssclienttest on client-attached
- * entities.
+ * The loader's item access on every side of every stack type, disk persistence, client render tags,
+ * saved-world migration/recovery, and block shape contracts. Native client ingress is exercised by
+ * /ssclienttest on client-attached entities.
  */
 public final class AutomationAndPersistenceChecks {
     /**
@@ -81,6 +82,48 @@ public final class AutomationAndPersistenceChecks {
     private static final int DATA_VERSION_1_21_8 = 4440;
 
     private AutomationAndPersistenceChecks() {}
+
+    /** Whether the loader exposes a block entity's item access to automation from one side. */
+    @FunctionalInterface
+    public interface AutomationPresence {
+        /**
+         * Queries the loader's item access for {@code blockEntity} the way a hopper or pipe does:
+         * Forge's and NeoForge's item capability, or Fabric's sided Transfer API storage lookup.
+         *
+         * @param blockEntity the placed block entity to query
+         * @param side the side the query comes from, or null for a query from no particular side
+         * @return true when the loader finds item access for that query
+         */
+        boolean isPresent(BlockEntity blockEntity, @Nullable Direction side);
+    }
+
+    /**
+     * Every face of every stack type, and a query from no particular side, finds the loader's item
+     * access. To reproduce in-game: for each of a Storage, Singles, and Bar Stack, point a hopper
+     * holding items the stack accepts into each side face and down into the top, and place an empty
+     * hopper below it; every pointed hopper pushes its items in and the one below pulls them out.
+     * The query from no particular side has no in-game form; it guards the lookup mods use without
+     * a face.
+     *
+     * @param helper the GameTest helper running this test
+     * @param presence queries the loader's item access from one side
+     */
+    public static void automationIsAvailableFromEverySide(
+            GameTestHelper helper, AutomationPresence presence) {
+        List<StackBlockEntity> stacks =
+                List.of(
+                        placeStorage(helper, ORIGIN),
+                        placeSingles(helper, ORIGIN.east(3)),
+                        placeBar(helper, ORIGIN.east(6)));
+        for (StackBlockEntity stack : stacks) {
+            String type = stack.getClass().getSimpleName();
+            for (Direction side : Direction.values()) {
+                check(presence.isPresent(stack, side), type + " item access missing on " + side);
+            }
+            check(presence.isPresent(stack, null), type + " item access missing with no side");
+        }
+        helper.succeed();
+    }
 
     /**
      * Storage disk data from the current format and the 1.21.8 release preserves items, data

@@ -49,26 +49,25 @@ loadScripts(document, 'script');</script>
 <h1 title="All Classes and Interfaces" class="title">All Classes and Interfaces</h1>
 </div>
 <div id="all-classes-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="all-classes-table-tab0" role="tab" aria-selected="true" aria-controls="all-classes-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table', 2)" class="active-table-tab">All Classes and Interfaces</button><button id="all-classes-table-tab1" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab1', 2)" class="table-tab">Interfaces</button><button id="all-classes-table-tab2" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab2', 2)" class="table-tab">Classes</button><button id="all-classes-table-tab4" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab4', 2)" class="table-tab">Record Classes</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="all-classes-table-tab0" role="tab" aria-selected="true" aria-controls="all-classes-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table', 2)" class="active-table-tab">All Classes and Interfaces</button><button id="all-classes-table-tab1" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab1', 2)" class="table-tab">Interfaces</button><button id="all-classes-table-tab2" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab2', 2)" class="table-tab">Classes</button><button id="all-classes-table-tab3" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab3', 2)" class="table-tab">Enum Classes</button><button id="all-classes-table-tab4" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab4', 2)" class="table-tab">Record Classes</button></div>
 <div id="all-classes-table.tabpanel" role="tabpanel">
 <div class="summary-table two-column-summary" aria-labelledby="all-classes-table-tab0">
 <div class="table-header col-first">Class</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceChecks.html" title="class in com.github.crittscott.somestacks.gametest">AutomationAndPersistenceChecks</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Disk persistence, client render tags, saved-world migration/recovery, and block shape contracts.</div>
+<div class="block">The loader's item access on every side of every stack type, disk persistence, client render tags,
+ saved-world migration/recovery, and block shape contracts.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceGameTests.html" title="class in com.github.crittscott.somestacks.gametest">AutomationAndPersistenceGameTests</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">The automation surface and the saved state behind it: the item handler exposed on every side, a
- run advertising its reachable headroom, and each type's update tag round-tripping the contents
- and presentation state it is responsible for.</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/github/crittscott/somestacks/gametest/AutomationAndPersistenceChecks.AutomationPresence.html" title="interface in com.github.crittscott.somestacks.gametest">AutomationAndPersistenceChecks.AutomationPresence</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="block">Whether the loader exposes a block entity's item access to automation from one side.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/AutomationChecks.html" title="class in com.github.crittscott.somestacks.gametest">AutomationChecks</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Automation scenarios shared by every loader, each driven through that loader's own automation
- surface: the <a href="com/github/crittscott/somestacks/gametest/GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold.Automation</code></a> its support class builds over Forge's or
- NeoForge's item-handler capability or Fabric's Transfer API storage.</div>
+ surface: the <a href="com/github/crittscott/somestacks/gametest/GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold.Automation</code></a> its <code>GameTestCatalog.LoaderHooks.automation</code> builds over Forge's or NeoForge's item capability or
+ Fabric's Transfer API storage.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/BarColumnChecks.html" title="class in com.github.crittscott.somestacks.gametest">BarColumnChecks</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
@@ -76,67 +75,84 @@ loadScripts(document, 'script');</script>
  footprint overlap deciding support across the alternating layer orientations, and player
  extraction dropping what it unsupports.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/BarColumnGameTests.html" title="class in com.github.crittscott.somestacks.gametest">BarColumnGameTests</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ClientCallbackChecks.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Bar support and collapse in a live level: item validity, grounding at the bottom of a column,
- footprint overlap deciding support across the alternating layer orientations, and the difference
- between player extraction, which drops what it unsupports, and automated extraction, which
- backfills from the top instead.</div>
-</div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ClientCallbackChecks.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Development-client assertions behind <code>/ssclienttest</code>: the loader use-block callback's
  results, air clicks, item capture and prepared rendering, Bar presentation caching, native
  client-update ingress, render-profile layers, and the client-side <code>/ss item</code> and <code>/ss
  write</code> commands.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/github/crittscott/somestacks/gametest/ClientCallbackChecks.AirClicks.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.AirClicks</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/github/crittscott/somestacks/gametest/ClientCallbackChecks.AirClicks.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.AirClicks</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
 <div class="block">The loader's hooks for a right-click that is not a block click, driven with constructed
  events or the callback's own invoker rather than through vanilla's private <code>
  startUseItem</code>.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/github/crittscott/somestacks/gametest/ClientCallbackChecks.ClientUpdate.html" title="interface in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.ClientUpdate</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/github/crittscott/somestacks/gametest/ClientCallbackChecks.ClientUpdate.html" title="interface in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.ClientUpdate</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
 <div class="block">Loader-native chunk or block update on an actual client-attached registered entity.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/github/crittscott/somestacks/gametest/ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/github/crittscott/somestacks/gametest/ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
 <div class="block">Observable local callback outputs; none of these performs the server's world action.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ClientCallbackGameTests.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackGameTests</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ClientCallbackGameTests.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackGameTests</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Forge development-client registration for <a href="com/github/crittscott/somestacks/gametest/ClientCallbackChecks.html#run(boolean,java.util.function.BiFunction,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate,java.util.function.Consumer,com.github.crittscott.somestacks.gametest.ClientCallbackChecks.AirClicks)"><code>ClientCallbackChecks.run(boolean, java.util.function.BiFunction&lt;net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, com.github.crittscott.somestacks.gametest.ClientCallbackChecks.Result&gt;, com.github.crittscott.somestacks.gametest.ClientCallbackChecks.ClientUpdate, java.util.function.Consumer&lt;net.minecraft.world.phys.BlockHitResult&gt;, com.github.crittscott.somestacks.gametest.ClientCallbackChecks.AirClicks)</code></a>.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ClientGestureChecks.html" title="class in com.github.crittscott.somestacks.gametest">ClientGestureChecks</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ClientGestureChecks.html" title="class in com.github.crittscott.somestacks.gametest">ClientGestureChecks</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Checks of the click decisions and state sync in <code>ClientGestures</code>, runnable without a client
  singleton: air clicks state whether the crosshair is on a block instead of reading it.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ConfigurationChecks.html" title="class in com.github.crittscott.somestacks.gametest">ConfigurationChecks</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Loader-neutral render-override parsing and server-policy checks.</div>
-</div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ConfigurationGameTests.html" title="class in com.github.crittscott.somestacks.gametest">ConfigurationGameTests</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ConfigurationChecks.html" title="class in com.github.crittscott.somestacks.gametest">ConfigurationChecks</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Forge delegates for loader-neutral render-override and server-policy checks.</div>
+<div class="block">Loader-neutral render-override parsing and server-policy checks.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ForgeGameTestSupport.html" title="class in com.github.crittscott.somestacks.gametest">ForgeGameTestSupport</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Forge-native scaffolding for the GameTests: <code>IItemHandler</code> capability access and the shared
- scenarios' automation view of it, a synthetic <code>ServerPlayer</code>, and the real login and logout
- events.</div>
+<div class="block">Forge's <a href="com/github/crittscott/somestacks/gametest/GameTestCatalog.LoaderHooks.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestCatalog.LoaderHooks</code></a>: its <code>IItemHandler</code> capability and the shared
+ checks' automation view of it, a synthetic <code>ServerPlayer</code>, the real login and logout
+ events, the block-use, break, place and neighbor-notification events a protection mod listens to,
+ and the native server config's reload event.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ForgeNativeGameTests.html" title="class in com.github.crittscott.somestacks.gametest">ForgeNativeGameTests</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The Forge GameTests outside <a href="com/github/crittscott/somestacks/gametest/GameTestCatalog.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestCatalog</code></a>.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/GameTestCatalog.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Every GameTest whose scenario is the same on each loader it runs on, listed once with its name,
+ the loaders it runs on, and its call into the shared check.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/github/crittscott/somestacks/gametest/GameTestCatalog.ForgeFamilyHooks.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.ForgeFamilyHooks</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="block">What a catalog test reaches only on Forge and NeoForge, which Fabric has no counterpart for:
+ their block-use, place, and neighbor-notification events, the block snapshot capture they add
+ to the level, their native server config and its reload event, and their item use-first hook.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/github/crittscott/somestacks/gametest/GameTestCatalog.Loader.html" title="enum class in com.github.crittscott.somestacks.gametest">GameTestCatalog.Loader</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
+<div class="block">The loaders a catalog test can run on.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/github/crittscott/somestacks/gametest/GameTestCatalog.LoaderHooks.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.LoaderHooks</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="block">What a catalog test reaches through the loader it runs on.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/github/crittscott/somestacks/gametest/GameTestCatalog.ProtectionHooks.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.ProtectionHooks</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="block">The loader hooks through which a check acts as a claim or protection mod does.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest">GameTestScaffold</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Scaffolding shared by each loader's GameTests: placing each stack type on the empty template
- through <code>CommonRegistry</code>, seeding handlers directly, and the assertion helpers every test
- reads through.</div>
+<div class="block">Scaffolding shared by every loader's GameTests: placing each stack type on the empty template
+ through <code>CommonRegistry</code>, seeding handlers directly, test players, and the assertion
+ helpers every test reads through.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/github/crittscott/somestacks/gametest/GameTestScaffold.Automation.html" title="interface in com.github.crittscott.somestacks.gametest">GameTestScaffold.Automation</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
 <div class="block">A stack block's inventory as a hopper or pipe reaches it through the loader: Forge's and
- NeoForge's <code>IItemHandler</code> capability or Fabric's Transfer API storage.</div>
+ NeoForge's item capability or Fabric's Transfer API storage.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/InteractionChecks.html" title="class in com.github.crittscott.somestacks.gametest">InteractionChecks</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
@@ -147,47 +163,44 @@ loadScripts(document, 'script');</script>
 <div class="block">Makes the loader deny block use at a position, the way a claim or protection mod does; the
  returned action lifts the denial.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/InteractionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">InteractionGameTests</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/PolicyParityChecks.html" title="class in com.github.crittscott.somestacks.gametest">PolicyParityChecks</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Forge delegates for loader-neutral interaction and validation checks.</div>
-</div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/PolicyParityChecks.html" title="class in com.github.crittscott.somestacks.gametest">PolicyParityChecks</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Shared command help and atomic namespace-policy validation.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.html" title="class in com.github.crittscott.somestacks.gametest">ProtectionChecks</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.html" title="class in com.github.crittscott.somestacks.gametest">ProtectionChecks</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Loader-neutral placement and player-deposit protection scenarios.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.PlacementVeto.html" title="interface in com.github.crittscott.somestacks.gametest">ProtectionChecks.PlacementVeto</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.BlockUseProbe.html" title="interface in com.github.crittscott.somestacks.gametest">ProtectionChecks.BlockUseProbe</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="block">A listener on the loader's block-use event at one position.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.BlockUseRefusal.html" title="enum class in com.github.crittscott.somestacks.gametest">ProtectionChecks.BlockUseRefusal</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
+<div class="block">How a block-use probe answers a click: let it through, or refuse it one of three ways.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.NeighborObserver.html" title="interface in com.github.crittscott.somestacks.gametest">ProtectionChecks.NeighborObserver</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="block">A listener on the loader's neighbor-notification event at one position.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.PlacementObserver.html" title="interface in com.github.crittscott.somestacks.gametest">ProtectionChecks.PlacementObserver</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="block">A listener on the loader's place event, which names the block placed against.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.PlacementVeto.html" title="interface in com.github.crittscott.somestacks.gametest">ProtectionChecks.PlacementVeto</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
 <div class="block">A loader placement refusal whose returned action lifts it.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.RemovalObserver.html" title="interface in com.github.crittscott.somestacks.gametest">ProtectionChecks.RemovalObserver</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/github/crittscott/somestacks/gametest/ProtectionChecks.RemovalObserver.html" title="interface in com.github.crittscott.somestacks.gametest">ProtectionChecks.RemovalObserver</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
 <div class="block">Native removal observation whose returned action unregisters the hook.</div>
-</div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/ProtectionGameTests.html" title="class in com.github.crittscott.somestacks.gametest">ProtectionGameTests</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">The rules that keep a gesture from writing where it should not: build height, entity obstruction,
- loader-native interaction denial, and world protection.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/RenderDataChecks.html" title="class in com.github.crittscott.somestacks.gametest">RenderDataChecks</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Client resource-pack data rules that need no client: how Bar texture mapping files are parsed,
  and how the resource-pack render-override layer ranks against the player's own overrides.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/RenderDataGameTests.html" title="class in com.github.crittscott.somestacks.gametest">RenderDataGameTests</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Client resource-pack data rules that need no client: Bar texture mapping parsing and the
- resource-pack render-override layer's rank against the player's own overrides.</div>
-</div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/RenderGalleryChecks.html" title="class in com.github.crittscott.somestacks.gametest">RenderGalleryChecks</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">The render-gallery world builder: that a queued gallery lays out its floor and rows as described
- and reports the totals it finished with, spread across ticks by the configured placement limit.</div>
-</div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/RenderGalleryGameTests.html" title="class in com.github.crittscott.somestacks.gametest">RenderGalleryGameTests</a></div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/RenderGalleryChecks.html" title="class in com.github.crittscott.somestacks.gametest">RenderGalleryChecks</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The render-gallery world builder: that a queued gallery lays out its floor and rows as described
  and reports the totals it finished with, spread across ticks by the configured placement limit.</div>
@@ -198,26 +211,16 @@ loadScripts(document, 'script');</script>
  on the one below it, visual columns lining up across differently rotated blocks, and extraction
  shifting a column down while carrying each item's rotation with it.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/SinglesColumnGameTests.html" title="class in com.github.crittscott.somestacks.gametest">SinglesColumnGameTests</a></div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/SomeStacksGameTests.html" title="class in com.github.crittscott.somestacks.gametest">SomeStacksGameTests</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Singles support and gravity in a live level: grounding at the bottom of a column, a cell resting
- on the one below it, visual columns lining up across differently rotated blocks, and extraction
- shifting a column down while carrying each item's rotation with it.</div>
+<div class="block">The development-only GameTest mod on Forge: registers the use-first probe item and every test
+ function, the <a href="com/github/crittscott/somestacks/gametest/GameTestCatalog.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestCatalog</code></a> entries bound to <a href="com/github/crittscott/somestacks/gametest/ForgeGameTestSupport.html#hooks(net.minecraft.world.item.Item)"><code>ForgeGameTestSupport.hooks(net.minecraft.world.item.Item)</code></a> and the
+ tests of <a href="com/github/crittscott/somestacks/gametest/ForgeNativeGameTests.html" title="class in com.github.crittscott.somestacks.gametest"><code>ForgeNativeGameTests</code></a>.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/SomeStacksGameTests.html" title="class in com.github.crittscott.somestacks.gametest">SomeStacksGameTests</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/StoragePileChecks.html" title="class in com.github.crittscott.somestacks.gametest">StoragePileChecks</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Development-only test functions; datapack test instances supply their structure and timing.</div>
-</div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/StoragePileChecks.html" title="class in com.github.crittscott.somestacks.gametest">StoragePileChecks</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Storage pile behavior in a live level: deposits filling partial stacks before empty ones, growth
  when a pile fills, and settling consolidating, packing, and sorting.</div>
-</div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/StoragePileGameTests.html" title="class in com.github.crittscott.somestacks.gametest">StoragePileGameTests</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Storage pile behavior in a live level: deposits filling partial stacks before empty ones, growth
- when a pile fills, capability insertion addressing the specified slot, obstruction refusing
- growth, and settling consolidating, packing, and sorting.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/SynchronizationChecks.html" title="class in com.github.crittscott.somestacks.gametest">SynchronizationChecks</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
@@ -230,11 +233,6 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/UseFirstChecks.html" title="class in com.github.crittscott.somestacks.gametest">UseFirstChecks</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">A held item's <code>onItemUseFirst</code> hook against stack gestures.</div>
-</div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/github/crittscott/somestacks/gametest/UseFirstGameTests.html" title="class in com.github.crittscott.somestacks.gametest">UseFirstGameTests</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Forge delegates for <a href="com/github/crittscott/somestacks/gametest/UseFirstChecks.html" title="class in com.github.crittscott.somestacks.gametest"><code>UseFirstChecks</code></a>, and the probe item whose <code>onItemUseFirst</code> the
- check counts, registered in the test mod's namespace.</div>
 </div>
 </div>
 </div>

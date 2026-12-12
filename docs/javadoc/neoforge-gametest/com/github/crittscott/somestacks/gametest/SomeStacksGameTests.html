@@ -90,7 +90,10 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">SomeStacksGameTests</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Development-only test functions; datapack test instances supply their structure and timing.</div>
+<div class="block">The development-only GameTest mod: registers every <a href="GameTestCatalog.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestCatalog</code></a> test that runs on
+ NeoForge and the NeoForge-only tests as vanilla test functions named <code>
+ somestacks_gametest:&lt;name&gt;</code>, and the probe item <a href="UseFirstChecks.html" title="class in com.github.crittscott.somestacks.gametest"><code>UseFirstChecks</code></a> counts. Datapack test
+ instances with the same ids supply each test's structure and timing.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -121,7 +124,7 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.neoforged.bus.api.IEventBus)" class="member-name-link">SomeStacksGameTests</a><wbr>(net.neoforged.bus.api.IEventBus&nbsp;modBus)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Registers the test functions when the loader constructs the GameTest mod.</div>
+<div class="block">Registers the probe item and the test functions when the loader constructs the GameTest mod.</div>
 </div>
 </div>
 </section>
@@ -171,7 +174,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(net.neoforged.bus.api.IEventBus)">
 <h3>SomeStacksGameTests</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">SomeStacksGameTests</span><wbr><span class="parameters">(net.neoforged.bus.api.IEventBus&nbsp;modBus)</span></div>
-<div class="block">Registers the test functions when the loader constructs the GameTest mod.</div>
+<div class="block">Registers the probe item and the test functions when the loader constructs the GameTest mod.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>modBus</code> - the GameTest mod's event bus</dd>

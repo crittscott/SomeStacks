@@ -7,7 +7,6 @@ import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.github.crittscott.somestacks.network.ProtocolPkt;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -20,57 +19,12 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Fabric delegates for loader-neutral checks, plus checks of Fabric's TOML server config and of the
- * protocol refusal message.
+ * Fabric's own configuration and connection tests. They stay in the Fabric module because they
+ * drive what only Fabric has: the TOML server-policy file Fabric uses in place of a loader config
+ * system, and the refusal message Fabric's configuration-phase channel check sends a peer.
  */
 public final class ConfigurationGameTests {
-    private static final String TEMPLATE = FabricGameTestSupport.TEMPLATE;
-
-    /**
-     * Creates the GameTest holder that Fabric's GameTest API instantiates from the {@code
-     * fabric-gametest} entrypoint.
-     */
-    public ConfigurationGameTests() {}
-
-    /**
-     * See {@link PolicyParityChecks#commandHelpAndNamespaceLimits}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void commandHelpAndNamespaceLimits(GameTestHelper helper) {
-        PolicyParityChecks.commandHelpAndNamespaceLimits(helper);
-    }
-
-    /**
-     * See {@link PolicyParityChecks#unreadablePolicyReloadKeepsActivePolicy}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void unreadablePolicyReloadKeepsActivePolicy(GameTestHelper helper) {
-        PolicyParityChecks.unreadablePolicyReloadKeepsActivePolicy(helper);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(GameTestHelper helper) {
-        ConfigurationChecks.overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(helper);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#overrideJsonUsesInclusiveBounds}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void overrideJsonUsesInclusiveBounds(GameTestHelper helper) {
-        ConfigurationChecks.overrideJsonUsesInclusiveBounds(helper);
-    }
+    private ConfigurationGameTests() {}
 
     /**
      * A deny or gen list edit by command is saved to the Fabric TOML policy file at once.
@@ -80,8 +34,7 @@ public final class ConfigurationGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void tomlServerPolicyPersistsCommandLists(GameTestHelper helper) {
+    public static void serverPolicyPersistsCommandLists(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         ServerConfig.Backend backend = ServerConfig.backend();
         ServerConfig.Settings original = ServerConfig.settings();
@@ -109,68 +62,6 @@ public final class ConfigurationGameTests {
     }
 
     /**
-     * See {@link ConfigurationChecks#serverCommandsEnforcePermissionsAndPersistEdits}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper helper) {
-        ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(
-                helper, FabricGameTestSupport.playerFactory(helper));
-    }
-
-    /**
-     * See {@link ConfigurationChecks#policyReachesConnectedPlayersOnlyWhenItChanges}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void policyReachesConnectedPlayersOnlyWhenItChanges(GameTestHelper helper) {
-        ConfigurationChecks.policyReachesConnectedPlayersOnlyWhenItChanges(
-                helper, FabricGameTestSupport::join);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#listCommandRepliesExistInLanguageFile}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void listCommandRepliesExistInLanguageFile(GameTestHelper helper) {
-        ConfigurationChecks.listCommandRepliesExistInLanguageFile(helper);
-    }
-
-    /**
-     * See {@link RenderGalleryChecks#galleryMessagesExistInLanguageFile}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void galleryMessagesExistInLanguageFile(GameTestHelper helper) {
-        RenderGalleryChecks.galleryMessagesExistInLanguageFile(helper);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#ingotTagControlsBarAndSinglesAdmission}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void ingotTagControlsBarAndSinglesAdmission(GameTestHelper helper) {
-        ConfigurationChecks.ingotTagControlsBarAndSinglesAdmission(helper);
-    }
-
-    /**
-     * See {@link TomlPolicyChecks#tomlPolicyParsesRoundTripsAndMigrates}.
-     *
-     * @param helper the GameTest helper running this check
-     */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper helper) {
-        TomlPolicyChecks.tomlPolicyParsesRoundTripsAndMigrates(helper);
-    }
-
-    /**
      * A Fabric peer missing Some Stacks or speaking another network protocol is turned away with a
      * message naming the problem. No in-game form for the configuration-phase exchange itself in
      * this fixture.
@@ -185,8 +76,7 @@ public final class ConfigurationGameTests {
      *
      * @param helper the GameTest helper running this check
      */
-    @GameTest(structure = TEMPLATE, maxTicks = 100)
-    public void protocolRefusalTellsMissingModFromVersionMismatch(GameTestHelper helper) {
+    public static void protocolRefusalTellsMissingModFromVersionMismatch(GameTestHelper helper) {
         Identifier unrelated = Identifier.fromNamespaceAndPath("examplemod", "protocol_1");
         Identifier otherMarker =
                 Identifier.fromNamespaceAndPath(SomeStacksCommon.MODID, "protocol_999");

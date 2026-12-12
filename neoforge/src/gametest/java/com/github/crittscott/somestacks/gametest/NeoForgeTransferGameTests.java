@@ -36,9 +36,25 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-/** NeoForge-native whole-run transactions, rollback, and protected growth. */
+/**
+ * NeoForge-native whole-run transactions, rollback, and protected growth. These stay in the loader
+ * because they drive NeoForge's own transfer API directly: its {@code ResourceHandler} capability,
+ * nested {@code Transaction}s, and the place event a staged growth posts.
+ */
 public final class NeoForgeTransferGameTests {
     private NeoForgeTransferGameTests() {}
+
+    /**
+     * Whether two lookups returned the very same handler object.
+     *
+     * <p>The block entity's one attached journal must answer every sided lookup, so identity, not
+     * equal contents, is what is checked.
+     */
+    @SuppressWarnings("ReferenceEquality")
+    private static boolean isSameAdapter(
+            ResourceHandler<ItemResource> first, ResourceHandler<ItemResource> second) {
+        return first == second;
+    }
 
     /**
      * No in-game reproduction applies: NeoForge automation stages an insertion without publishing
@@ -199,10 +215,7 @@ public final class NeoForgeTransferGameTests {
                                         Direction.DOWN),
                         "Sided lookup found no handler");
         ResourceHandler<ItemResource> above = NeoForgeGameTestSupport.capability(top);
-        // The block entity's one attached journal must answer every sided lookup.
-        @SuppressWarnings("ReferenceEquality")
-        boolean sameAdapter = first == second;
-        check(sameAdapter, "Sided lookup did not retain the adapter");
+        check(isSameAdapter(first, second), "Sided lookup did not retain the adapter");
         ItemResource stone = ItemResource.of(Items.STONE);
         try (Transaction outer = Transaction.open(null)) {
             checkEquals(3, first.extract(0, stone, 3, outer), "First staged extraction");

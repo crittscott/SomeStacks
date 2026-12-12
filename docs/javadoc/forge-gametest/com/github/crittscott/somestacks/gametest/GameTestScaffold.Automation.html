@@ -91,9 +91,9 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public static interface </span><span class="element-name type-name-label">GameTestScaffold.Automation</span></div>
 <div class="block">A stack block's inventory as a hopper or pipe reaches it through the loader: Forge's and
- NeoForge's <code>IItemHandler</code> capability or Fabric's Transfer API storage. Each loader's
- support class supplies one, so a shared scenario drives the same automation surface on every
- loader. Insertion returns what was left over, and neither call changes the stack it is given.</div>
+ NeoForge's item capability or Fabric's Transfer API storage. Each loader's <code>GameTestCatalog.LoaderHooks.automation</code> supplies one, so a shared scenario drives the same
+ automation surface on every loader. Insertion returns what was left over, and neither call
+ changes the stack it is given.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">

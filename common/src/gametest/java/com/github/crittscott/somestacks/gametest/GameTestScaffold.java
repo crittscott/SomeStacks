@@ -35,6 +35,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.players.PlayerList;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.cow.Cow;
@@ -42,6 +43,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -51,34 +53,84 @@ import net.minecraft.world.phys.AABB;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.WeakHashMap;
+import java.util.function.Function;
 
 import javax.annotation.Nullable;
 
 /**
- * Scaffolding shared by each loader's GameTests: placing each stack type on the empty template
- * through {@link CommonRegistry}, seeding handlers directly, and the assertion helpers every test
- * reads through. Loader-native automation access stays in {@code ForgeGameTestSupport}, {@code
- * NeoForgeGameTestSupport}, and {@code FabricGameTestSupport}.
+ * Scaffolding shared by every loader's GameTests: placing each stack type on the empty template
+ * through {@link CommonRegistry}, seeding handlers directly, test players, and the assertion
+ * helpers every test reads through. Loader-native automation access reaches the shared checks
+ * through {@link GameTestCatalog.LoaderHooks#automation}.
  *
  * <p>Seeding writes to a handler rather than going through a deposit, so a test can build a state
  * the ordinary rules would not produce and check what happens next.
  */
 public final class GameTestScaffold {
+    /** The profile of every level's {@link #advancementPlayerFactory} player. */
+    private static final GameProfile ADVANCEMENT_PLAYER_PROFILE =
+            new GameProfile(
+                    UUID.nameUUIDFromBytes(
+                            "somestacks:gametest_advancements".getBytes(StandardCharsets.UTF_8)),
+                    "[SSAdvancements]");
+
+    /** Each level's {@link #advancementPlayerFactory} player, created on first use. */
+    private static final Map<ServerLevel, ServerPlayer> ADVANCEMENT_PLAYERS = new WeakHashMap<>();
+
     /** The default position, relative to the test structure, where a check places its stack. */
     public static final BlockPos ORIGIN = new BlockPos(2, 1, 2);
 
     private GameTestScaffold() {}
 
     /**
+     * A player factory for checks that observe advancement progress, the same on every loader.
+     * Fabric's and NeoForge's fake players do not record advancement progress, so the player is an
+     * ordinary unconnected {@link ServerPlayer}, one per level for the run. It is given Survival
+     * abilities directly, because changing its game mode would broadcast through the connection it
+     * lacks.
+     *
+     * @param helper the GameTest helper whose level the player belongs to
+     * @return a factory that takes the main-hand stack and returns the level's advancement player,
+     *     with Survival abilities and holding that stack
+     */
+    public static Function<ItemStack, ServerPlayer> advancementPlayerFactory(
+            GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        return mainHand -> {
+            ServerPlayer player =
+                    ADVANCEMENT_PLAYERS.computeIfAbsent(
+                            level,
+                            key ->
+                                    new ServerPlayer(
+                                            key.getServer(),
+                                            key,
+                                            ADVANCEMENT_PLAYER_PROFILE,
+                                            ClientInformation.createDefault()) {
+                                        @Override
+                                        public void displayClientMessage(
+                                                Component message, boolean actionBar) {
+                                            // The player has no connection to send a message on.
+                                        }
+                                    });
+            GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
+            player.setItemInHand(InteractionHand.MAIN_HAND, mainHand);
+            return player;
+        };
+    }
+
+    /**
      * A stack block's inventory as a hopper or pipe reaches it through the loader: Forge's and
-     * NeoForge's {@code IItemHandler} capability or Fabric's Transfer API storage. Each loader's
-     * support class supplies one, so a shared scenario drives the same automation surface on every
-     * loader. Insertion returns what was left over, and neither call changes the stack it is given.
+     * NeoForge's item capability or Fabric's Transfer API storage. Each loader's {@link
+     * GameTestCatalog.LoaderHooks#automation} supplies one, so a shared scenario drives the same
+     * automation surface on every loader. Insertion returns what was left over, and neither call
+     * changes the stack it is given.
      */
     public interface Automation {
         /**
@@ -454,6 +506,8 @@ public final class GameTestScaffold {
      * @param playerList the server's player list
      * @return the list {@code playerList} broadcasts to, which the caller must restore
      */
+    // Reflection yields a raw list; the one that holds exactly the server's players is that
+    // list of players.
     @SuppressWarnings("unchecked")
     public static List<ServerPlayer> playerListBacking(PlayerList playerList) {
         List<ServerPlayer> view = playerList.getPlayers();

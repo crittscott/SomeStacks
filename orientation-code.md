@@ -94,4 +94,4 @@ BERs prepare presentation before queued submission. Storage/Singles share `GridS
 
 ## GameTests
 
-`somestacks_gametest` is excluded from build. Fabric entrypoints and Forge/NeoForge deferred functions/JSON wrap common scenarios (`UseFirstGameTests`: Forge/NeoForge only), clicking through vanilla block use and reaching automation through `GameTestScaffold.Automation`. Fabric installs a test Common Protection provider. `/ssclienttest` checks callbacks, capture/geometry, GUI extents, caches, queued rendering, and atomic update rejection.
+`somestacks_gametest` is excluded from build. Common `GameTestCatalog` lists each shared test once, with its loaders and its call into a `*Checks` scenario through per-loader `LoaderHooks`; each loader's `SomeStacksGameTests` registers those entries plus its own loader-API tests as `somestacks_gametest:<name>` functions, and vanilla `test_instance` JSON supplies structure, timeout, and environment. `/ssclienttest` checks callbacks, capture/geometry, GUI extents, caches, queued rendering, and atomic update rejection.

@@ -48,13 +48,18 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
@@ -606,6 +611,117 @@ public final class ProtectionChecks {
                 player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             }
         }
+        helper.succeed();
+    }
+
+    /**
+     * Neighbor deposits consult protection at the destination through the loader's block-use event
+     * and honor its cancellation or either use denial. To reproduce in-game: hold the modifier and
+     * click the support beneath an empty Singles cell; it fills when allowed and preserves the held
+     * item when a claim denies use.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's test player, holding the given stack in its main hand
+     * @param probe listens to the loader's block-use event
+     */
+    public static void adjacentStackConsultsDestinationProtection(
+            GameTestHelper helper,
+            Function<ItemStack, ServerPlayer> playerFactory,
+            BlockUseProbe probe) {
+        ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
+        BlockPos target = helper.absolutePos(ORIGIN);
+        AtomicInteger clicks = new AtomicInteger();
+        AtomicReference<BlockUseRefusal> refusal = new AtomicReference<>(BlockUseRefusal.NONE);
+        Runnable unregister =
+                probe.probe(
+                        helper.getLevel(),
+                        target,
+                        () -> {
+                            clicks.incrementAndGet();
+                            check(
+                                    WorldEdits.isConsultingAdjacent(),
+                                    "Destination consultation lacks its gesture guard");
+                            return refusal.get();
+                        });
+        try {
+            check(WorldEdits.mayUseAdjacent(player, target), "Allowed destination was refused");
+            checkEquals(1, clicks.get(), "Destination consultation count");
+            helper.getLevel().removeBlock(target, false);
+            checkAdjacentAndDirectDeposits(helper, playerFactory, true);
+            for (BlockUseRefusal reason :
+                    List.of(
+                            BlockUseRefusal.CANCEL,
+                            BlockUseRefusal.DENY_BLOCK_USE,
+                            BlockUseRefusal.DENY_ITEM_USE)) {
+                refusal.set(reason);
+                check(
+                        !WorldEdits.mayUseAdjacent(player, target),
+                        "Destination denial was ignored: " + reason);
+                helper.getLevel().removeBlock(target, false);
+                checkAdjacentAndDirectDeposits(helper, playerFactory, false);
+            }
+            check(!WorldEdits.isConsultingAdjacent(), "Destination consultation guard leaked");
+        } finally {
+            unregister.run();
+        }
+        helper.succeed();
+    }
+
+    /** How a block-use probe answers a click: let it through, or refuse it one of three ways. */
+    public enum BlockUseRefusal {
+        /** Lets the click through. */
+        NONE,
+        /** Cancels the whole block-use event. */
+        CANCEL,
+        /** Denies block use only. */
+        DENY_BLOCK_USE,
+        /** Denies item use only. */
+        DENY_ITEM_USE
+    }
+
+    /** A listener on the loader's block-use event at one position. */
+    @FunctionalInterface
+    public interface BlockUseProbe {
+        /**
+         * Listens to the loader's block-use event at {@code pos}, as a claim mod does.
+         *
+         * @param level the level to listen in
+         * @param pos the clicked position, in world coordinates
+         * @param onClick runs for each click there and returns how the listener answers it
+         * @return an action that unregisters the listener
+         */
+        Runnable probe(ServerLevel level, BlockPos pos, Supplier<BlockUseRefusal> onClick);
+    }
+
+    /** A listener on the loader's neighbor-notification event at one position. */
+    @FunctionalInterface
+    public interface NeighborObserver {
+        /**
+         * Listens to the loader's event for the neighbor notifications a change at {@code pos}
+         * posts.
+         *
+         * @param level the level to listen in
+         * @param pos the changed position, in world coordinates
+         * @param notified runs for each such notification
+         * @return an action that unregisters the listener
+         */
+        Runnable observe(ServerLevel level, BlockPos pos, Runnable notified);
+    }
+
+    /** A listener on the loader's place event, which names the block placed against. */
+    @FunctionalInterface
+    public interface PlacementObserver {
+        /**
+         * Listens to every placement the loader's place event reports in {@code level}, as a
+         * protection or logging mod does.
+         *
+         * @param level the level to listen in
+         * @param listener receives each placement's position, in world coordinates, and the block
+         *     it was placed against, and answers whether it may stand; a false answer cancels the
+         *     event
+         * @return an action that unregisters the listener
+         */
+        Runnable observe(ServerLevel level, BiPredicate<BlockPos, BlockState> listener);
     }
 
     /** A loader placement refusal whose returned action lifts it. */
@@ -661,10 +777,35 @@ public final class ProtectionChecks {
         bars.getItems().insertItem(0, new ItemStack(GameTestScaffold.firstBarItem()));
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         AtomicReference<Player> actor = new AtomicReference<>();
+        extractFirstCellWatchingCleanup(helper, player, bars, BlockType.BAR_STACK, observer, actor)
+                .run();
+        check(!player.getMainHandItem().isEmpty(), "Player extraction returned nothing");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        checkCarried(actor, player, "Bar cleanup did not carry the player");
+        helper.assertBlockNotPresent(CommonRegistry.barStackBlock(), ORIGIN);
+        helper.succeed();
+    }
+
+    /**
+     * Has {@code player} plain-click the first cell of {@code stack}, a {@code type} block, while
+     * {@code observer} records in {@code actor} who removes that block and refuses [SomeStacks].
+     * The click's gesture state is cleared afterward; the player's hand is left as the click left
+     * it.
+     *
+     * @return the action that unregisters the observer, which is left installed so a deferred
+     *     cleanup is still observed; the observer is unregistered here only when the click fails
+     */
+    private static Runnable extractFirstCellWatchingCleanup(
+            GameTestHelper helper,
+            ServerPlayer player,
+            StackBlockEntity stack,
+            BlockType type,
+            RemovalObserver observer,
+            AtomicReference<Player> actor) {
         Runnable unregister =
                 observer.install(
                         helper.getLevel(),
-                        bars.getBlockPos(),
+                        stack.getBlockPos(),
                         actor::set,
                         ProtectionChecks::notAutomation);
         ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
@@ -672,21 +813,23 @@ public final class ProtectionChecks {
             InteractionChecks.use(
                     player,
                     InteractionChecks.aimAt(
-                            player,
-                            bars.getBlockPos(),
-                            GameTestScaffold.cellBox(BlockType.BAR_STACK, 0)));
-        } finally {
+                            player, stack.getBlockPos(), GameTestScaffold.cellBox(type, 0)));
+        } catch (RuntimeException failure) {
             unregister.run();
+            throw failure;
+        } finally {
             ServerGestureState.clear(player.getUUID());
         }
-        check(!player.getMainHandItem().isEmpty(), "Player extraction returned nothing");
-        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        // The removal event carries the very live player who extracted.
+        return unregister;
+    }
+
+    /** Checks that the removal {@code actor} recorded is the very live {@code player}. */
+    private static void checkCarried(
+            AtomicReference<Player> actor, ServerPlayer player, String message) {
+        // The removal event must carry the very player object that acted.
         @SuppressWarnings("ReferenceEquality")
         boolean carriedPlayer = actor.get() == player;
-        check(carriedPlayer, "Bar cleanup did not carry the player");
-        helper.assertBlockNotPresent(CommonRegistry.barStackBlock(), ORIGIN);
-        helper.succeed();
+        check(carriedPlayer, message);
     }
 
     /**
@@ -713,19 +856,9 @@ public final class ProtectionChecks {
         ServerPlayer player = playerFactory.apply(new ItemStack(Items.STONE, 63));
         AtomicReference<Player> actor = new AtomicReference<>();
         Runnable unregister =
-                observer.install(
-                        helper.getLevel(),
-                        storage.getBlockPos(),
-                        actor::set,
-                        ProtectionChecks::notAutomation);
-        ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
+                extractFirstCellWatchingCleanup(
+                        helper, player, storage, BlockType.STORAGE_STACK, observer, actor);
         try {
-            InteractionChecks.use(
-                    player,
-                    InteractionChecks.aimAt(
-                            player,
-                            storage.getBlockPos(),
-                            GameTestScaffold.cellBox(BlockType.STORAGE_STACK, 0)));
             checkEquals(64, player.getMainHandItem().getCount(), "Player extraction count");
             checkEquals(
                     1,
@@ -737,7 +870,6 @@ public final class ProtectionChecks {
             pile.settle();
         } finally {
             unregister.run();
-            ServerGestureState.clear(player.getUUID());
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         }
         Player cleanupActor =
@@ -875,6 +1007,147 @@ public final class ProtectionChecks {
                     level.getBlockEntity(scene.cleaned()) != null,
                     label + ": refused cleanup removed the block");
         }
+    }
+
+    /**
+     * The loader's place event names the block a stack is placed against, so a protection or
+     * logging mod judging the support sees the clicked block.
+     *
+     * <p>To reproduce in-game with a mod that logs the block each placement is against: select
+     * Storage and modifier-click the top of a stone block holding dirt; the new stack's entry names
+     * the stone. Then modifier-click a Storage Stack filled with full stacks of stone, holding
+     * dirt; the pile grows a block and that entry names the Storage Stack below it.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's test player, holding the given stack in its main hand
+     * @param placements listens to the loader's place event
+     */
+    public static void placeEventNamesTheBlockPlacedAgainst(
+            GameTestHelper helper,
+            Function<ItemStack, ServerPlayer> playerFactory,
+            PlacementObserver placements) {
+        ServerLevel level = helper.getLevel();
+        BlockPos support = helper.absolutePos(ORIGIN);
+        BlockPos placed = support.above();
+        level.setBlock(support, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+        StorageStackBE pile = GameTestScaffold.placeStorage(helper, ORIGIN.east(3));
+        GameTestScaffold.fill(pile, Items.STONE);
+        BlockPos grown = pile.getBlockPos().above();
+        Map<BlockPos, BlockState> against = new HashMap<>();
+        ServerPlayer player = playerFactory.apply(new ItemStack(Items.DIRT, 2));
+        ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
+        Runnable unregister =
+                placements.observe(
+                        level,
+                        (pos, placedAgainst) -> {
+                            against.put(pos.immutable(), placedAgainst);
+                            return true;
+                        });
+        try {
+            GameTestScaffold.withPolicy(
+                    Map.of(
+                            ServerConfig.Setting.MAX_PILE_HEIGHT,
+                            2,
+                            ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK,
+                            true),
+                    () -> {
+                        InteractionChecks.use(
+                                player, InteractionChecks.aimDown(player, support, 0.5, 0.5));
+                        check(
+                                level.getBlockState(placed).is(CommonRegistry.storageStackBlock()),
+                                "Gesture placement was refused");
+                        BlockState placedAgainst = against.get(placed);
+                        check(
+                                placedAgainst != null && placedAgainst.is(Blocks.STONE),
+                                "Gesture placement was against " + placedAgainst);
+                        player.setItemInHand(
+                                InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT, 2));
+                        InteractionChecks.use(
+                                player,
+                                InteractionChecks.aimDown(player, pile.getBlockPos(), 0.5, 0.5));
+                        check(
+                                level.getBlockState(grown).is(CommonRegistry.storageStackBlock()),
+                                "Deposit growth was refused");
+                        BlockState grownAgainst = against.get(grown);
+                        check(
+                                grownAgainst != null
+                                        && grownAgainst.is(CommonRegistry.storageStackBlock()),
+                                "Deposit growth was against " + grownAgainst);
+                    });
+        } finally {
+            unregister.run();
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            ServerGestureState.clear(player.getUUID());
+        }
+        helper.succeed();
+    }
+
+    /**
+     * A placement the loader's place event refuses leaves the world as it was and notifies no
+     * neighbor; an allowed one notifies neighbors only after the event accepted it.
+     *
+     * <p>To reproduce in-game: put an observer facing the spot above a stone block. Where a
+     * protection mod refuses placement there, select Storage and modifier-click the top of the
+     * stone holding dirt: no stack appears and the observer does not pulse. Where placement is
+     * allowed, the same click places the stack.
+     *
+     * <p>Internally it places an empty Storage Stack into air through {@code
+     * WorldEdits.placeChecked} under a place-event listener that cancels it, and asserts that no
+     * neighbor notification is posted before or after the refusal, the air is restored, and no
+     * block snapshot capture state is left behind; with the listener allowing it, the placement
+     * notifies neighbors only after the event accepted it.
+     *
+     * @param helper the GameTest helper running this check
+     * @param playerFactory makes the loader's test player, holding the given stack in its main hand
+     * @param placements listens to the loader's place event
+     * @param neighbors listens to the loader's neighbor-notification event
+     * @param snapshotsIdle whether a level has no block snapshot capture under way or left over
+     */
+    public static void stackPlacementNotifiesNeighborsOnlyOnceAccepted(
+            GameTestHelper helper,
+            Function<ItemStack, ServerPlayer> playerFactory,
+            PlacementObserver placements,
+            NeighborObserver neighbors,
+            Predicate<ServerLevel> snapshotsIdle) {
+        ServerLevel level = helper.getLevel();
+        BlockPos target = helper.absolutePos(ORIGIN);
+        BlockState stack = CommonRegistry.storageStackBlock().defaultBlockState();
+        AtomicInteger notifications = new AtomicInteger();
+        AtomicBoolean deny = new AtomicBoolean(true);
+        Runnable stopNeighbors = neighbors.observe(level, target, notifications::incrementAndGet);
+        Runnable stopPlacements =
+                placements.observe(
+                        level,
+                        (pos, against) -> {
+                            if (!pos.equals(target)) return true;
+                            checkEquals(
+                                    0,
+                                    notifications.get(),
+                                    "Placement published before acceptance");
+                            return !deny.get();
+                        });
+        try {
+            ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
+            check(level.getBlockState(target).isAir(), "Fixture target is not air");
+            check(
+                    !WorldEdits.placeChecked(
+                            player, level, target, stack, Direction.DOWN, Shapes.block()),
+                    "Denied placement accepted");
+            check(level.getBlockState(target).isAir(), "Denied placement left a block");
+            checkEquals(0, notifications.get(), "Denied placement notified neighbors");
+            check(snapshotsIdle.test(level), "Snapshot state leaked");
+            deny.set(false);
+            check(
+                    WorldEdits.placeChecked(
+                            player, level, target, stack, Direction.DOWN, Shapes.block()),
+                    "Accepted placement rejected");
+            check(notifications.get() > 0, "Accepted placement never notified neighbors");
+            helper.assertBlockPresent(CommonRegistry.storageStackBlock(), ORIGIN);
+        } finally {
+            stopNeighbors.run();
+            stopPlacements.run();
+        }
+        helper.succeed();
     }
 
     /**
@@ -1118,30 +1391,12 @@ public final class ProtectionChecks {
         singles.getItems().insertItem(0, new ItemStack(Items.STONE));
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         AtomicReference<Player> actor = new AtomicReference<>();
-        Runnable unregister =
-                observer.install(
-                        helper.getLevel(),
-                        singles.getBlockPos(),
-                        actor::set,
-                        ProtectionChecks::notAutomation);
-        ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
-        try {
-            InteractionChecks.use(
-                    player,
-                    InteractionChecks.aimAt(
-                            player,
-                            singles.getBlockPos(),
-                            GameTestScaffold.cellBox(BlockType.SINGLES_STACK, 0)));
-        } finally {
-            unregister.run();
-            ServerGestureState.clear(player.getUUID());
-        }
+        extractFirstCellWatchingCleanup(
+                        helper, player, singles, BlockType.SINGLES_STACK, observer, actor)
+                .run();
         checkEquals(Items.STONE, player.getMainHandItem().getItem(), "Extracted item");
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        // The removal event carries the very live player who extracted.
-        @SuppressWarnings("ReferenceEquality")
-        boolean carriedPlayer = actor.get() == player;
-        check(carriedPlayer, "Cleanup break event did not carry the player");
+        checkCarried(actor, player, "Cleanup break event did not carry the player");
         helper.assertBlockNotPresent(CommonRegistry.singlesStackBlock(), ORIGIN);
         helper.succeed();
     }
@@ -1168,35 +1423,16 @@ public final class ProtectionChecks {
         ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
         AtomicReference<Player> actor = new AtomicReference<>();
         Runnable unregister =
-                observer.install(
-                        helper.getLevel(),
-                        storage.getBlockPos(),
-                        actor::set,
-                        ProtectionChecks::notAutomation);
-        ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
-        try {
-            InteractionChecks.use(
-                    player,
-                    InteractionChecks.aimAt(
-                            player,
-                            storage.getBlockPos(),
-                            GameTestScaffold.cellBox(BlockType.STORAGE_STACK, 0)));
-            checkEquals(Items.STONE, player.getMainHandItem().getItem(), "Extracted item");
-        } catch (RuntimeException failure) {
-            unregister.run();
-            throw failure;
-        } finally {
-            ServerGestureState.clear(player.getUUID());
-            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        }
+                extractFirstCellWatchingCleanup(
+                        helper, player, storage, BlockType.STORAGE_STACK, observer, actor);
+        Item extracted = player.getMainHandItem().getItem();
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         helper.runAfterDelay(
                 2,
                 () -> {
                     unregister.run();
-                    // The deferred removal event carries the very live player who extracted.
-                    @SuppressWarnings("ReferenceEquality")
-                    boolean retainedPlayer = actor.get() == player;
-                    check(retainedPlayer, "Deferred cleanup did not retain the player");
+                    checkEquals(Items.STONE, extracted, "Extracted item");
+                    checkCarried(actor, player, "Deferred cleanup did not retain the player");
                     helper.assertBlockNotPresent(CommonRegistry.storageStackBlock(), ORIGIN);
                     helper.succeed();
                 });

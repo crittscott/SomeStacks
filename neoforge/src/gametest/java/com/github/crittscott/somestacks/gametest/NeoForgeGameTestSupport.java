@@ -1,43 +1,105 @@
 package com.github.crittscott.somestacks.gametest;
 
-import com.mojang.authlib.GameProfile;
+import com.github.crittscott.somestacks.NeoForgeServerConfig;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
+import net.minecraft.util.TriState;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.config.ModConfigs;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Map;
 import java.util.Objects;
-import java.util.UUID;
-import java.util.WeakHashMap;
-import java.util.function.Function;
+import java.util.function.BiPredicate;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
 /**
- * NeoForge-native scaffolding for the GameTests: {@code ResourceHandler} capability access through
- * {@code Capabilities.Item.BLOCK} and the shared scenarios' automation view of it, the level's fake
- * player, and the real login and logout events. Everything loader-neutral lives in {@link
- * GameTestScaffold}.
+ * NeoForge-native scaffolding for the GameTests: the {@link GameTestCatalog.LoaderHooks} the shared
+ * catalog runs with, built from {@code ResourceHandler} capability access through {@code
+ * Capabilities.Item.BLOCK}, the level's fake player, the real login and logout events, the
+ * block-use, break, place and neighbor-notification events a protection mod listens to, and the
+ * native server config's reload event. Everything loader-neutral lives in {@link GameTestScaffold}.
  */
 public final class NeoForgeGameTestSupport {
     private NeoForgeGameTestSupport() {}
+
+    /**
+     * The hooks through which the catalog's tests reach NeoForge.
+     *
+     * @param useFirstProbe the registered item whose use-first hook calls {@link
+     *     UseFirstChecks#recordUseFirst}
+     * @return the NeoForge loader hooks
+     */
+    public static GameTestCatalog.LoaderHooks hooks(Item useFirstProbe) {
+        NeoForgeServerConfig config = NeoForgeServerConfig.INSTANCE;
+        return new GameTestCatalog.LoaderHooks(
+                GameTestCatalog.Loader.NEOFORGE,
+                NeoForgeGameTestSupport::afterConfigSettles,
+                NeoForgeGameTestSupport::automation,
+                NeoForgeGameTestSupport::capabilityPresent,
+                new GameTestCatalog.ForgeFamilyHooks(
+                        config,
+                        server -> FMLPaths.CONFIGDIR.get().resolve("somestacks-server.toml"),
+                        NeoForgeGameTestSupport::observeNeighbors,
+                        NeoForgeGameTestSupport::observePlacement,
+                        () ->
+                                config.onReloading(
+                                        new ModConfigEvent.Reloading(trackedConfig(false))),
+                        () -> config.onReloading(new ModConfigEvent.Reloading(trackedConfig(true))),
+                        NeoForgeGameTestSupport::probeBlockUse,
+                        // The transfer's tentative placement fires the place event inside the
+                        // uncommitted transaction, so a simulation reaches it too.
+                        true,
+                        NeoForgeGameTestSupport::snapshotsIdle,
+                        useFirstProbe),
+                NeoForgeGameTestSupport::join,
+                NeoForgeGameTestSupport::logout,
+                new GameTestCatalog.ProtectionHooks(
+                        NeoForgeGameTestSupport::denyBlockUse,
+                        NeoForgeGameTestSupport::observeRemoval,
+                        NeoForgeGameTestSupport::vetoPlacement),
+                NeoForgeGameTestSupport::survivalPlayer);
+    }
+
+    /**
+     * Runs {@code check}, which saves the native config, once a save an earlier batch made has been
+     * reported by the file watcher.
+     *
+     * <p>NeoForge reloads the mod's config values as soon as they are saved, and its file watcher
+     * rereads the file on its own thread after a save; a report of one check's save arriving while
+     * another check saves in the same tick can put stale file values in place of those just set.
+     * GameTests run in batches by test environment, so each such check also names its own
+     * environment (data/somestacks_gametest/test_environment) in its test_instance file.
+     *
+     * @param helper the GameTest helper running the check
+     * @param check the check to run
+     */
+    private static void afterConfigSettles(GameTestHelper helper, Runnable check) {
+        helper.runAfterDelay(ConfigurationChecks.FILE_WATCHER_SETTLE_TICKS, check);
+    }
 
     /**
      * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s item-resource
@@ -149,112 +211,137 @@ public final class NeoForgeGameTestSupport {
     }
 
     /**
-     * Offers through the native transaction API; an uncommitted offer is rolled back on close.
-     *
-     * @param handler the capability to insert into
-     * @param slot the slot index to insert at
-     * @param stack the items offered; not modified
-     * @param commit true to commit the insertion, false to roll it back
-     * @return how many items the handler accepted, whether or not they were committed
-     */
-    public static int offer(
-            ResourceHandler<ItemResource> handler, int slot, ItemStack stack, boolean commit) {
-        try (Transaction transaction = Transaction.open(null)) {
-            int accepted =
-                    handler.insert(slot, ItemResource.of(stack), stack.getCount(), transaction);
-            if (commit) transaction.commit();
-            return accepted;
-        }
-    }
-
-    /**
-     * The level's shared fake player, standing in for automation. This is the same actor {@link
+     * The level's shared fake player, standing in for automation, set to spend items as in
+     * Survival. This is the same actor {@link
      * com.github.crittscott.somestacks.server.NeoForgeEditAuthority} uses, and NeoForge still ships
      * {@code FakePlayerFactory}, so there is nothing to reconstruct by hand.
-     *
-     * @param level the level whose fake player is wanted
-     * @return that level's shared fake player
      */
-    public static ServerPlayer fakePlayer(ServerLevel level) {
-        return FakePlayerFactory.getMinecraft(level);
+    private static ServerPlayer survivalPlayer(ServerLevel level) {
+        ServerPlayer player = FakePlayerFactory.getMinecraft(level);
+        // Checks expect Survival spending; the shared fake player keeps whatever mode it last had.
+        player.setGameMode(GameType.SURVIVAL);
+        return player;
     }
 
     /**
      * Posts NeoForge's player-login event for {@code player} on the game bus, as the server does
      * once a joining player is on the player list, so the mod's own login listener runs.
-     *
-     * @param player the player who joins
      */
-    public static void join(ServerPlayer player) {
+    private static void join(ServerPlayer player) {
         NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(player));
     }
 
     /**
      * Posts NeoForge's player-logout event for {@code player} on the game bus, as the server does
      * when a player leaves, so the mod's own logout listener runs.
-     *
-     * @param player the player who leaves
      */
-    public static void logout(ServerPlayer player) {
+    private static void logout(ServerPlayer player) {
         NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(player));
     }
 
     /**
-     * A fake-player factory that puts the player in Survival and resets the main hand for each
-     * shared check.
-     *
-     * @param helper the GameTest helper whose level supplies the fake player
-     * @return a factory that returns the level's fake player holding the given main-hand stack
+     * Answers NeoForge's block-use event at {@code pos} as {@code onClick} says, as a claim does.
      */
-    public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        return mainHand -> {
-            ServerPlayer player = fakePlayer(level);
-            // Checks expect Survival spending; the shared fake player keeps whatever mode it last
-            // had.
-            player.setGameMode(GameType.SURVIVAL);
-            player.setItemInHand(InteractionHand.MAIN_HAND, mainHand);
-            return player;
-        };
+    private static Runnable probeBlockUse(
+            ServerLevel level, BlockPos pos, Supplier<ProtectionChecks.BlockUseRefusal> onClick) {
+        Consumer<PlayerInteractEvent.RightClickBlock> listener =
+                event -> {
+                    if (!level.equals(event.getLevel()) || !event.getPos().equals(pos)) {
+                        return;
+                    }
+                    switch (onClick.get()) {
+                        case CANCEL -> event.setCanceled(true);
+                        case DENY_BLOCK_USE -> event.setUseBlock(TriState.FALSE);
+                        case DENY_ITEM_USE -> event.setUseItem(TriState.FALSE);
+                        case NONE -> {}
+                    }
+                };
+        NeoForge.EVENT_BUS.addListener(listener);
+        return () -> NeoForge.EVENT_BUS.unregister(listener);
+    }
+
+    /** Denies block use at {@code pos} from a default-priority listener, as a claim mod does. */
+    private static Runnable denyBlockUse(ServerLevel level, BlockPos pos) {
+        return probeBlockUse(level, pos, () -> ProtectionChecks.BlockUseRefusal.DENY_BLOCK_USE);
+    }
+
+    /** Counts NeoForge's neighbor-notification events for a change at {@code pos}. */
+    private static Runnable observeNeighbors(ServerLevel level, BlockPos pos, Runnable notified) {
+        Consumer<BlockEvent.NeighborNotifyEvent> listener =
+                event -> {
+                    if (level.equals(event.getLevel()) && event.getPos().equals(pos)) {
+                        notified.run();
+                    }
+                };
+        NeoForge.EVENT_BUS.addListener(listener);
+        return () -> NeoForge.EVENT_BUS.unregister(listener);
     }
 
     /**
-     * A factory for checks that observe advancement progress, which NeoForge's fake player does not
-     * record. The player is an ordinary unconnected {@link ServerPlayer} with Survival abilities;
-     * changing its mode would broadcast through the connection it lacks.
-     *
-     * @param helper the GameTest helper whose level owns the player
-     * @return a factory that returns the level's advancement-recording player, created once per
-     *     level, holding the given main-hand stack
+     * Hands each NeoForge place event in {@code level} to {@code listener}, canceling it where the
+     * listener answers false.
      */
-    public static Function<ItemStack, ServerPlayer> advancementPlayerFactory(
-            GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        return mainHand -> {
-            ServerPlayer player =
-                    ADVANCEMENT_PLAYERS.computeIfAbsent(
-                            level,
-                            key ->
-                                    new ServerPlayer(
-                                            key.getServer(),
-                                            key,
-                                            ADVANCEMENT_PLAYER_PROFILE,
-                                            ClientInformation.createDefault()) {
-                                        @Override
-                                        public void displayClientMessage(
-                                                Component message, boolean actionBar) {
-                                            // GameTest players have no network connection.
-                                        }
-                                    });
-            GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
-            player.setItemInHand(InteractionHand.MAIN_HAND, mainHand);
-            return player;
-        };
+    private static Runnable observePlacement(
+            ServerLevel level, BiPredicate<BlockPos, BlockState> listener) {
+        Consumer<BlockEvent.EntityPlaceEvent> observer =
+                event -> {
+                    if (level.equals(event.getLevel())
+                            && !listener.test(
+                                    event.getPos().immutable(), event.getPlacedAgainst())) {
+                        event.setCanceled(true);
+                    }
+                };
+        NeoForge.EVENT_BUS.addListener(observer);
+        return () -> NeoForge.EVENT_BUS.unregister(observer);
     }
 
-    private static final GameProfile ADVANCEMENT_PLAYER_PROFILE =
-            new GameProfile(
-                    UUID.nameUUIDFromBytes("somestacks:gametest".getBytes(StandardCharsets.UTF_8)),
-                    "[SomeStacksGameTest]");
-    private static final Map<ServerLevel, ServerPlayer> ADVANCEMENT_PLAYERS = new WeakHashMap<>();
+    /** Cancels NeoForge's place event at {@code pos}, as a claim mod refusing placement does. */
+    private static Runnable vetoPlacement(ServerLevel level, BlockPos pos) {
+        return observePlacement(level, (placed, against) -> !placed.equals(pos));
+    }
+
+    /**
+     * Reports each NeoForge break event at {@code pos} to {@code observed}, canceling it where
+     * {@code allowed} refuses the player it is charged to.
+     */
+    private static Runnable observeRemoval(
+            ServerLevel level, BlockPos pos, Consumer<Player> observed, Predicate<Player> allowed) {
+        Consumer<BlockEvent.BreakEvent> listener =
+                event -> {
+                    if (level.equals(event.getLevel()) && event.getPos().equals(pos)) {
+                        observed.accept(event.getPlayer());
+                        if (!allowed.test(event.getPlayer())) {
+                            event.setCanceled(true);
+                        }
+                    }
+                };
+        NeoForge.EVENT_BUS.addListener(listener);
+        return () -> NeoForge.EVENT_BUS.unregister(listener);
+    }
+
+    /** Whether {@code level} has no block snapshot capture under way or left over. */
+    private static boolean snapshotsIdle(ServerLevel level) {
+        return !level.captureBlockSnapshots
+                && !level.restoringBlockSnapshots
+                && level.capturedBlockSnapshots.isEmpty();
+    }
+
+    /**
+     * A config NeoForge tracks whose spec is the mod's server spec, or with {@code own} false, one
+     * whose spec is not: NeoForge registers its own configs beside the mod's.
+     */
+    private static ModConfig trackedConfig(boolean own) {
+        for (ModConfig.Type type : ModConfig.Type.values()) {
+            for (ModConfig candidate : ModConfigs.getConfigSet(type)) {
+                // Identity is what the backend's own filter compares.
+                @SuppressWarnings("ReferenceEquality")
+                boolean ownSpec = candidate.getSpec() == NeoForgeServerConfig.INSTANCE.spec;
+                if (ownSpec == own) return candidate;
+            }
+        }
+        throw new IllegalStateException(
+                "NeoForge tracks no config "
+                        + (own ? "with" : "without")
+                        + " the mod's server spec");
+    }
 }

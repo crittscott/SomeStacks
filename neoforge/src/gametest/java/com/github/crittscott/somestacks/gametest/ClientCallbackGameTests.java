@@ -49,9 +49,8 @@ public final class ClientCallbackGameTests {
                             clientPlayer(),
                             hand, hit.getBlockPos(), hit);
                     NeoForgeClientEvents.onRightClick(click);
-                    // The gesture listener cancels with the InteractionResult.SUCCESS singleton.
-                    @SuppressWarnings("ReferenceEquality")
-                    boolean consumed = click.isCanceled() && click.getCancellationResult() == InteractionResult.SUCCESS;
+                    // The gesture listener cancels with InteractionResult.SUCCESS.
+                    boolean consumed = click.isCanceled() && InteractionResult.SUCCESS.equals(click.getCancellationResult());
                     return ClientCallbackChecks.Result.withDenials(consumed,
                             click.getUseBlock() == TriState.FALSE, click.getUseItem() == TriState.FALSE);
                 }, ClientCallbackGameTests::loadClientUpdate, ClientCallbackGameTests::earlierCancellationSurvives,
@@ -87,10 +86,10 @@ public final class ClientCallbackGameTests {
                     new PlayerInteractEvent.RightClickBlock(
                             clientPlayer(), InteractionHand.MAIN_HAND, hit.getBlockPos(), hit);
             NeoForge.EVENT_BUS.post(click);
-            // The earlier listener's InteractionResult.FAIL singleton must survive unchanged.
-            @SuppressWarnings("ReferenceEquality")
+            // The earlier listener's InteractionResult.FAIL must survive unchanged.
             boolean earlierResultKept =
-                    click.isCanceled() && click.getCancellationResult() == InteractionResult.FAIL;
+                    click.isCanceled()
+                            && InteractionResult.FAIL.equals(click.getCancellationResult());
             GameTestScaffold.check(
                     earlierResultKept, "Gesture listener replaced an earlier listener's result");
             GameTestScaffold.check(

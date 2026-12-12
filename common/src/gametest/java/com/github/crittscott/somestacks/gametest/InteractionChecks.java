@@ -130,7 +130,7 @@ public final class InteractionChecks {
                         var packet = new GestureStatePkt(mode, modifier, airUse);
                         GestureStatePkt.STREAM_CODEC.encode(buffer, packet);
                         checkEquals(
-                                wireIds.get(mode),
+                                Objects.requireNonNull(wireIds.get(mode), "Wire id of " + mode),
                                 (int) buffer.getUnsignedByte(0),
                                 "Wire id of " + mode);
                         checkEquals(
@@ -486,7 +486,9 @@ public final class InteractionChecks {
 
             player.setItemInHand(HAND, ItemStack.EMPTY);
             click(player, storage.getBlockPos(), 0.5, 0.5, 0.5);
-            check(storage.pile().isPermanent(), "Empty hand did not toggle permanence");
+            check(
+                    Objects.requireNonNull(storage.pile(), "Storage pile at target").isPermanent(),
+                    "Empty hand did not toggle permanence");
         } finally {
             player.setItemInHand(HAND, ItemStack.EMPTY);
             ServerGestureState.clear(player.getUUID());

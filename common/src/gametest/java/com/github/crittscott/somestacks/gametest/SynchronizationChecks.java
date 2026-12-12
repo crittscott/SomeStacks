@@ -11,6 +11,7 @@ import com.github.crittscott.somestacks.network.ConfigSyncPkt;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.StackItemStorage;
 
+import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -68,11 +69,7 @@ public final class SynchronizationChecks {
                 var packet = new ConfigSyncPkt(size == 0, size == 1, size > 1, gallery, denied);
                 var raw = Unpooled.buffer();
                 try {
-                    // The RegistryFriendlyByteBuf(ByteBuf, RegistryAccess) constructor, which
-                    // 1.21.11 still offers, wraps the raw buffer with the level's registries for
-                    // the packet codec.
-                    @SuppressWarnings("deprecation")
-                    var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
+                    var buf = registryBuffer(helper, raw);
                     ConfigSyncPkt.STREAM_CODEC.encode(buf, packet);
                     check(
                             raw.readableBytes() < 132 * 1024,
@@ -136,11 +133,7 @@ public final class SynchronizationChecks {
             for (int count : new int[] {-1, ServerConfig.MAX_NAMESPACE_ENTRIES + 1}) {
                 var raw = Unpooled.buffer();
                 try {
-                    // The RegistryFriendlyByteBuf(ByteBuf, RegistryAccess) constructor, which
-                    // 1.21.11 still offers, wraps the raw buffer with the level's registries for
-                    // the packet codec.
-                    @SuppressWarnings("deprecation")
-                    var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
+                    var buf = registryBuffer(helper, raw);
                     writeFlags(buf);
                     if (!gallery) buf.writeVarInt(0);
                     buf.writeVarInt(count);
@@ -161,11 +154,7 @@ public final class SynchronizationChecks {
                         List.of("duplicate", "duplicate"))) {
             var raw = Unpooled.buffer();
             try {
-                // The RegistryFriendlyByteBuf(ByteBuf, RegistryAccess) constructor, which 1.21.11
-                // still offers, wraps the raw buffer with the level's registries for the packet
-                // codec.
-                @SuppressWarnings("deprecation")
-                var buf = new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
+                var buf = registryBuffer(helper, raw);
                 writeFlags(buf);
                 buf.writeVarInt(namespaces.size());
                 namespaces.forEach(buf::writeUtf);
@@ -176,6 +165,15 @@ public final class SynchronizationChecks {
             }
         }
         helper.succeed();
+    }
+
+    /** {@code raw} wrapped with the level's registries, as the packet codec reads and writes it. */
+    // The two-argument RegistryFriendlyByteBuf constructor is deprecated on common's 1.21.11
+    // compile classpath but still compiles on every loader of this checkout, and it gives the
+    // codec the level's registries without a network connection.
+    @SuppressWarnings("deprecation")
+    private static RegistryFriendlyByteBuf registryBuffer(GameTestHelper helper, ByteBuf raw) {
+        return new RegistryFriendlyByteBuf(raw, helper.getLevel().registryAccess());
     }
 
     private static void writeFlags(RegistryFriendlyByteBuf buf) {

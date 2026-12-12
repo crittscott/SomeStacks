@@ -1,7 +1,5 @@
 package com.github.crittscott.somestacks.gametest;
 
-import com.mojang.authlib.GameProfile;
-
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -13,37 +11,65 @@ import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestAssertException;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Map;
 import java.util.Objects;
-import java.util.UUID;
-import java.util.WeakHashMap;
-import java.util.function.Function;
 
 import javax.annotation.Nullable;
 
 /**
- * Fabric-native scaffolding for the GameTests: the namespaced template name, Transfer API storage
- * access and the shared scenarios' automation view of it, the small transaction helpers used by
- * adapter-specific tests, and the real join and disconnect events. Everything loader-neutral lives
- * in {@link GameTestScaffold}.
+ * Fabric-native scaffolding for the GameTests: the {@link GameTestCatalog.LoaderHooks} the catalog
+ * tests run with on Fabric, Transfer API storage access and the shared scenarios' automation view
+ * of it, the small transaction helpers used by adapter-specific tests, and the real join and
+ * disconnect events. Everything loader-neutral lives in {@link GameTestScaffold}.
  */
 public final class FabricGameTestSupport {
-    /** The namespaced name of the empty structure template every Fabric GameTest runs in. */
-    public static final String TEMPLATE = "somestacks:somestacks_empty";
+    private static final GameTestCatalog.LoaderHooks HOOKS =
+            new GameTestCatalog.LoaderHooks(
+                    GameTestCatalog.Loader.FABRIC,
+                    // Fabric has no config file watcher, so a check that saves the policy runs at
+                    // once.
+                    (helper, check) -> check.run(),
+                    FabricGameTestSupport::automation,
+                    (blockEntity, side) -> sidedStorage(blockEntity, side) != null,
+                    null,
+                    FabricGameTestSupport::join,
+                    FabricGameTestSupport::logout,
+                    new GameTestCatalog.ProtectionHooks(
+                            ProtectionGameTests::denyBlockUse,
+                            ProtectionGameTests::observeRemoval,
+                            ProtectionGameTests::vetoPlacement),
+                    FabricGameTestSupport::survivalPlayer);
 
     private FabricGameTestSupport() {}
+
+    /**
+     * The hooks through which the catalog tests reach Fabric: Transfer API storage, Fabric's
+     * connection events, the Common Protection API and Fabric API callbacks {@link
+     * ProtectionGameTests} answers through, and Fabric API's fake player. Fabric has none of the
+     * Forge-family hooks.
+     *
+     * @return Fabric's catalog hooks
+     */
+    public static GameTestCatalog.LoaderHooks hooks() {
+        return HOOKS;
+    }
+
+    /**
+     * Fabric API's shared fake player for {@code level}, set to spend items as in Survival; the
+     * shared fake player keeps whatever mode it last had.
+     */
+    private static ServerPlayer survivalPlayer(ServerLevel level) {
+        ServerPlayer player = FakePlayer.get(level);
+        player.setGameMode(GameType.SURVIVAL);
+        return player;
+    }
 
     /**
      * The {@link GameTestScaffold.Automation} view of {@code blockEntity}'s registered Transfer API
@@ -238,64 +264,4 @@ public final class FabricGameTestSupport {
                 .invoker()
                 .onPlayDisconnect(player.connection, player.level().getServer());
     }
-
-    /**
-     * A fake-player factory that puts the player in Survival and resets the main hand for each
-     * shared check.
-     *
-     * @param helper the GameTest helper whose level the players belong to
-     * @return a factory that takes the main-hand stack and returns Fabric's shared fake player for
-     *     the level, in Survival and holding that stack
-     */
-    public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        return mainHand -> {
-            ServerPlayer player = FakePlayer.get(level);
-            // Checks expect Survival spending; the shared fake player keeps whatever mode it last
-            // had.
-            player.setGameMode(GameType.SURVIVAL);
-            player.setItemInHand(InteractionHand.MAIN_HAND, mainHand);
-            return player;
-        };
-    }
-
-    /**
-     * A factory for checks that observe advancement progress, which Fabric's {@link FakePlayer}
-     * does not record. The player is an ordinary unconnected {@link ServerPlayer} with Survival
-     * abilities; changing its mode would broadcast through the connection it lacks.
-     *
-     * @param helper the GameTest helper whose level the players belong to
-     * @return a factory that takes the main-hand stack and returns the level's one reused
-     *     advancement player, with Survival abilities and holding that stack
-     */
-    public static Function<ItemStack, ServerPlayer> advancementPlayerFactory(
-            GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        return mainHand -> {
-            ServerPlayer player =
-                    ADVANCEMENT_PLAYERS.computeIfAbsent(
-                            level,
-                            key ->
-                                    new ServerPlayer(
-                                            key.getServer(),
-                                            key,
-                                            ADVANCEMENT_PLAYER_PROFILE,
-                                            ClientInformation.createDefault()) {
-                                        @Override
-                                        public void displayClientMessage(
-                                                Component message, boolean actionBar) {
-                                            // GameTest players have no network connection.
-                                        }
-                                    });
-            GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
-            player.setItemInHand(InteractionHand.MAIN_HAND, mainHand);
-            return player;
-        };
-    }
-
-    private static final GameProfile ADVANCEMENT_PLAYER_PROFILE =
-            new GameProfile(
-                    UUID.nameUUIDFromBytes("somestacks:gametest".getBytes(StandardCharsets.UTF_8)),
-                    "[SomeStacksGameTest]");
-    private static final Map<ServerLevel, ServerPlayer> ADVANCEMENT_PLAYERS = new WeakHashMap<>();
 }
