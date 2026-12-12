@@ -504,6 +504,9 @@ public final class ConfigurationChecks {
      * in-game form: this guards that an item denial, which clients never use, and an unchanged
      * {@code /ss reload} resend nothing.
      *
+     * <p>Fabric only: there the mod sends the policy in its own {@code ConfigSyncPkt}, while on
+     * NeoForge it reaches clients through NeoForge's own SERVER-config sync.
+     *
      * @param helper the GameTest helper running this test
      * @param join fires this loader's own player-join event for a player already on the server's
      *     player list

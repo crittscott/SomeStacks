@@ -315,7 +315,10 @@ sends nothing. To reproduce in-game: with a second player connected, run <code>/
 add minecraft</code> as an operator; without reconnecting, that player's <code>/ss write</code> and
 stack hints treat minecraft items as disabled at once. The packet counts themselves have no
 in-game form: this guards that an item denial, which clients never use, and an unchanged
-<code>/ss reload</code> resend nothing.</div>
+<code>/ss reload</code> resend nothing.
+
+<p>Fabric only: there the mod sends the policy in its own <code>ConfigSyncPkt</code>, while on
+NeoForge it reaches clients through NeoForge's own SERVER-config sync.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>

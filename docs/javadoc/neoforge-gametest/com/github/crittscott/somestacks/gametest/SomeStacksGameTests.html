@@ -81,7 +81,8 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">SomeStacksGameTests</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Development-only test functions; datapack test instances supply their structure and timing.</div>
+<div class="block">The development-only GameTest mod: registers the catalog's NeoForge tests and NeoForge's own as
+test functions, and, when the server loads its registries, their environments and test instances.</div>
 </div>
 </section>
 <section class="summary">
@@ -113,7 +114,8 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.neoforged.bus.api.IEventBus)" class="member-name-link">SomeStacksGameTests</a><wbr>(net.neoforged.bus.api.IEventBus&nbsp;modBus)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Mod constructor: registers the test functions on the mod bus.</div>
+<div class="block">Mod constructor: registers the test functions, and the listener that registers their
+environments and test instances, on the mod bus.</div>
 </div>
 </div>
 </section>
@@ -166,7 +168,8 @@ loadScripts(document, 'script');</script>
 <h3>SomeStacksGameTests</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">SomeStacksGameTests</span><wbr><span class="parameters">(net.neoforged.bus.api.IEventBus&nbsp;modBus)</span></div>
-<div class="block">Mod constructor: registers the test functions on the mod bus.</div>
+<div class="block">Mod constructor: registers the test functions, and the listener that registers their
+environments and test instances, on the mod bus.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>modBus</code> - this mod's event bus</dd>

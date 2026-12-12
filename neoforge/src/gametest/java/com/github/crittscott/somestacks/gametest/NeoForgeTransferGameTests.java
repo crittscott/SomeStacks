@@ -8,7 +8,9 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.occupie
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeBar;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeSingles;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.placeStorage;
+import static com.github.crittscott.somestacks.gametest.GameTestScaffold.withPolicy;
 
+import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.SinglesStackBE;
 import com.github.crittscott.somestacks.block.StackBlockEntity;
@@ -33,12 +35,62 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 /** NeoForge-native whole-run transactions, rollback, and protected growth. */
 public final class NeoForgeTransferGameTests {
     private NeoForgeTransferGameTests() {}
+
+    /**
+     * The tests here, which drive NeoForge's own {@code ResourceHandler} transactions and the place
+     * events NeoForge fires for automation growth.
+     *
+     * @return the tests
+     */
+    static List<GameTestCatalog.Test> tests() {
+        return List.of(
+                GameTestCatalog.Test.of(
+                        "stagedInsertionIsInvisibleUntilCommit",
+                        NeoForgeTransferGameTests::stagedInsertionIsInvisibleUntilCommit),
+                GameTestCatalog.Test.of(
+                        "wholeStorageInsertExtractAndNestedRollbackAreAtomic",
+                        NeoForgeTransferGameTests
+                                ::wholeStorageInsertExtractAndNestedRollbackAreAtomic),
+                GameTestCatalog.Test.of(
+                        "transactionAllowsOnlyOneStructuralExtractionPosition",
+                        NeoForgeTransferGameTests
+                                ::transactionAllowsOnlyOneStructuralExtractionPosition),
+                GameTestCatalog.Test.of(
+                        "repeatedLookupsShareOneRunLedger",
+                        NeoForgeTransferGameTests::repeatedLookupsShareOneRunLedger),
+                GameTestCatalog.Test.of(
+                        "headroomRollbackRestoresWaterAndCommitGrowsEachType",
+                        NeoForgeTransferGameTests
+                                ::headroomRollbackRestoresWaterAndCommitGrowsEachType),
+                GameTestCatalog.Test.of(
+                        "stagedSupportFillsCellsAndHeadroomBottomUp",
+                        NeoForgeTransferGameTests::stagedSupportFillsCellsAndHeadroomBottomUp),
+                GameTestCatalog.Test.of(
+                        "positionalExtractionRollsBackAndCommitsMovement",
+                        NeoForgeTransferGameTests::positionalExtractionRollsBackAndCommitsMovement),
+                GameTestCatalog.Test.of(
+                        "automationGrowthNamesTheBlockPlacedAgainst",
+                        NeoForgeTransferGameTests::automationGrowthNamesTheBlockPlacedAgainst),
+                GameTestCatalog.Test.of(
+                        "placementVetoRefusesOfferBeforeCommit",
+                        NeoForgeTransferGameTests::placementVetoRefusesOfferBeforeCommit),
+                GameTestCatalog.Test.of(
+                        "storageSlotReplacementUsesStagedCapacity",
+                        NeoForgeTransferGameTests::storageSlotReplacementUsesStagedCapacity),
+                GameTestCatalog.Test.of(
+                                "vetoedAutomationGrowthIsRememberedForTheTick",
+                                NeoForgeTransferGameTests
+                                        ::vetoedAutomationGrowthIsRememberedForTheTick)
+                        .timeout(20));
+    }
 
     /**
      * No in-game reproduction applies: NeoForge automation stages an insertion without publishing
@@ -510,5 +562,83 @@ public final class NeoForgeTransferGameTests {
                 Items.DIRT, base.getItems().getStackInSlot(0).getItem(), "Replacement identity");
         checkEquals(8, base.getItems().getStackInSlot(0).getCount(), "Replacement amount");
         helper.succeed();
+    }
+
+    /**
+     * Automation growth refused only by NeoForge's place event is remembered for the rest of the
+     * tick, so the claim is asked once per tick, not once per offered position.
+     *
+     * <p>To reproduce in-game: fill a Storage Stack and claim the space above it with a protection
+     * mod that refuses only through the place event, then feed it from a hopper. The pile does not
+     * grow, the hopper keeps its items, and the claim sees one refused placement a tick rather than
+     * one per offered slot.
+     *
+     * <p>NeoForge's transaction places the growth tentatively, so the tick's first simulated offer
+     * already fires the refused event. For the rest of that tick the pile stops offering that
+     * growth without firing another, and on the next tick it asks again.
+     *
+     * @param helper the GameTest helper running this check
+     */
+    public static void vetoedAutomationGrowthIsRememberedForTheTick(GameTestHelper helper) {
+        StorageStackBE storage = placeStorage(helper, ORIGIN);
+        for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
+            storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
+        }
+        BlockPos above = helper.absolutePos(ORIGIN.above());
+        ItemStack offered = new ItemStack(Items.STONE, 4);
+        int headroom = StorageStackBE.SLOTS;
+        Map<ServerConfig.Setting, ?> policy =
+                Map.of(
+                        ServerConfig.Setting.MAX_PILE_HEIGHT,
+                        2,
+                        ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK,
+                        true);
+        AtomicInteger refused = new AtomicInteger();
+        Consumer<BlockEvent.EntityPlaceEvent> deny =
+                event -> {
+                    if (event.getPos().equals(above)) {
+                        refused.incrementAndGet();
+                        event.setCanceled(true);
+                    }
+                };
+        NeoForge.EVENT_BUS.addListener(deny);
+        try {
+            withPolicy(
+                    policy,
+                    () -> {
+                        GameTestScaffold.Automation access =
+                                NeoForgeGameTestSupport.automation(storage);
+                        checkEquals(
+                                4,
+                                access.insert(headroom, offered, true).getCount(),
+                                "Simulated remainder of the tick's first offer");
+                        checkEquals(
+                                4,
+                                access.insert(headroom, offered, false).getCount(),
+                                "Committed remainder under the refusal");
+                        checkEquals(
+                                4,
+                                access.insert(headroom, offered, true).getCount(),
+                                "Simulated remainder later in the refused tick");
+                        checkEquals(1, refused.get(), "Place events refused in one tick");
+                    });
+        } finally {
+            NeoForge.EVENT_BUS.unregister(deny);
+        }
+        check(helper.getLevel().getBlockState(above).isAir(), "Refused growth placed a block");
+        helper.runAfterDelay(
+                1,
+                () ->
+                        withPolicy(
+                                policy,
+                                () -> {
+                                    checkEquals(
+                                            0,
+                                            NeoForgeGameTestSupport.automation(storage)
+                                                    .insert(headroom, offered, true)
+                                                    .getCount(),
+                                            "Simulated remainder on the next tick");
+                                    helper.succeed();
+                                }));
     }
 }

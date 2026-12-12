@@ -19,7 +19,7 @@ Fabric bundles Common Protection API as a nested library through `include`; user
 
 ## GameTests and resources
 
-The root `configureSomeStacksLoader` hook registers `generateGameTestStructures`, which decodes `common/src/gametest/fixtures/somestacks_empty.nbt.b64` into each loader's generated GameTest resources, and adds `runClientGameTests` for the `/ssclienttest` smoke command. Each loader invokes that hook once from its `mod.gradle`. Fabric retains its existing test holders and uses `modGameTestProperties` for dynamic protection-holder selection where present.
+The root `configureSomeStacksLoader` hook registers `generateGameTestStructures`, which decodes `common/src/gametest/fixtures/somestacks_empty.nbt.b64` into each loader's generated GameTest resources, and adds `runClientGameTests` for the `/ssclienttest` smoke command. Each loader invokes that hook once from its `mod.gradle`. Each loader's `SomeStacksGameTests` registers the GameTests, their environments and their instances in code, so no `test_instance` or `test_environment` data files exist.
 
 SomeStacks shares Java packages between common and its loader adapters. NeoForge development runs load both source sets through `loom.mods.main`; the hook removes common from `developmentNeoForge` to avoid loading its packages again in a separate Java module. Production artifacts retain the managed common transformation and bundling.
 

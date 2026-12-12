@@ -12,13 +12,15 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
+import java.util.List;
 import java.util.Objects;
 
 import javax.annotation.Nullable;
 
 /**
- * NeoForge delegates for {@link UseFirstChecks}, and the probe item whose {@code onItemUseFirst}
- * the check counts, registered in the test mod's namespace.
+ * The {@link UseFirstChecks} test, and the probe item whose {@code onItemUseFirst} the check
+ * counts, registered in the test mod's namespace. NeoForge only: {@code onItemUseFirst} is
+ * NeoForge's item hook, and Fabric has none.
  */
 @EventBusSubscriber(modid = SomeStacksGameTests.MOD_ID)
 public final class UseFirstGameTests {
@@ -28,6 +30,18 @@ public final class UseFirstGameTests {
     private UseFirstGameTests() {}
 
     /**
+     * The test here, which needs the probe item NeoForge registers.
+     *
+     * @return the test
+     */
+    static List<GameTestCatalog.Test> tests() {
+        return List.of(
+                GameTestCatalog.Test.of(
+                        "claimedStackClicksSkipTheHeldItemsUseFirstHook",
+                        UseFirstGameTests::claimedStackClicksSkipTheHeldItemsUseFirstHook));
+    }
+
+    /**
      * See {@link UseFirstChecks#claimedStackClicksSkipTheHeldItemsUseFirstHook}.
      *
      * @param helper the GameTest helper running this check
@@ -35,7 +49,7 @@ public final class UseFirstGameTests {
     public static void claimedStackClicksSkipTheHeldItemsUseFirstHook(GameTestHelper helper) {
         UseFirstChecks.claimedStackClicksSkipTheHeldItemsUseFirstHook(
                 helper,
-                NeoForgeGameTestSupport.playerFactory(helper),
+                NeoForgeGameTestSupport.HOOKS.playerFactory(helper),
                 Objects.requireNonNull(probe, "Use-first probe item was not registered"));
     }
 

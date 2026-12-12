@@ -56,6 +56,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
+<li><a href="#tests()" tabindex="0">tests()</a></li>
 <li><a href="#claimedStackClicksSkipTheHeldItemsUseFirstHook(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">claimedStackClicksSkipTheHeldItemsUseFirstHook(GameTestHelper)</a></li>
 <li><a href="#registerProbe(net.neoforged.neoforge.registries.RegisterEvent)" tabindex="0">registerProbe(RegisterEvent)</a></li>
 </ol>
@@ -75,8 +76,9 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">UseFirstGameTests</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">NeoForge delegates for <a href="UseFirstChecks.html" title="class in com.github.crittscott.somestacks.gametest"><code>UseFirstChecks</code></a>, and the probe item whose <code>onItemUseFirst</code>
-the check counts, registered in the test mod's namespace.</div>
+<div class="block">The <a href="UseFirstChecks.html" title="class in com.github.crittscott.somestacks.gametest"><code>UseFirstChecks</code></a> test, and the probe item whose <code>onItemUseFirst</code> the check
+counts, registered in the test mod's namespace. NeoForge only: <code>onItemUseFirst</code> is
+NeoForge's item hook, and Fabric has none.</div>
 </div>
 </section>
 <section class="summary">
@@ -102,6 +104,11 @@ the check counts, registered in the test mod's namespace.</div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Registers the probe item, whose use-first hook records each call and takes the click.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="GameTestCatalog.Test.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.Test</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#tests()" class="member-name-link">tests</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The test here, which needs the probe item NeoForge registers.</div>
+</div>
 </div>
 </div>
 </div>
@@ -119,6 +126,19 @@ the check counts, registered in the test mod's namespace.</div>
 <section class="method-details" id="method-detail">
 <h2>Method Details</h2>
 <ul class="member-list">
+<li>
+<section class="detail" id="tests()">
+<h3>tests</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="GameTestCatalog.Test.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.Test</a>&gt;</span>&nbsp;<span class="element-name">tests</span>()</div>
+<div class="block">The test here, which needs the probe item NeoForge registers.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the test</dd>
+</dl>
+</div>
+</section>
+</li>
 <li>
 <section class="detail" id="claimedStackClicksSkipTheHeldItemsUseFirstHook(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>claimedStackClicksSkipTheHeldItemsUseFirstHook</h3>

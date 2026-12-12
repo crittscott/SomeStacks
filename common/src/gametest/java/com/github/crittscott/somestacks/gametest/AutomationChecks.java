@@ -23,6 +23,7 @@ import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.SinglesCubeIdx;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -33,7 +34,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.Map;
 import java.util.function.Function;
-import java.util.function.IntSupplier;
+
+import javax.annotation.Nullable;
 
 /**
  * Automation scenarios shared by every loader, each driven through that loader's own automation
@@ -42,6 +44,47 @@ import java.util.function.IntSupplier;
  */
 public final class AutomationChecks {
     private AutomationChecks() {}
+
+    /** Whether a loader's item automation reaches a block entity. */
+    @FunctionalInterface
+    public interface AutomationProbe {
+        /**
+         * Queries the loader's item automation lookup for {@code blockEntity}, as a hopper or pipe
+         * on {@code side} would.
+         *
+         * @param blockEntity the stack block entity to look up
+         * @param side the side the query comes from, or null for the unsided query
+         * @return whether the lookup found item automation there
+         */
+        boolean present(BlockEntity blockEntity, @Nullable Direction side);
+    }
+
+    /**
+     * Every stack type answers the loader's item automation lookup from every side and from the
+     * unsided query. To reproduce in-game: put a hopper against each face of a Storage, Singles and
+     * Bar Stack with items in it; each hopper below a stack pulls items out, and each hopper
+     * pointing into a stack from another face pushes items in.
+     *
+     * @param helper the GameTest helper running this check
+     * @param present queries the loader's item automation lookup
+     */
+    public static void automationIsAvailableFromEverySide(
+            GameTestHelper helper, AutomationProbe present) {
+        Map<String, BlockEntity> stacks =
+                Map.of(
+                        "Storage", placeStorage(helper, ORIGIN),
+                        "Singles", placeSingles(helper, ORIGIN.east(3)),
+                        "Bar", placeBar(helper, ORIGIN.east(6)));
+        stacks.forEach((type, stack) -> {
+            for (Direction side : Direction.values()) {
+                check(present.present(stack, side), type + " item automation missing on " + side);
+            }
+            check(
+                    present.present(stack, null),
+                    type + " item automation missing on the unsided query");
+        });
+        helper.succeed();
+    }
 
     /**
      * No in-game form: a simulation has no visible effect. This guards that a simulated automation
@@ -372,93 +415,5 @@ public final class AutomationChecks {
         checkEquals(4, offered.getCount(), "Automation mutated caller input");
         check(helper.getLevel().getBlockState(above).is(Blocks.STONE), "Obstruction changed");
         helper.succeed();
-    }
-
-    /**
-     * Automation growth refused only by a loader placement event is remembered for the rest of the
-     * tick, so the claim is asked once per tick, not once per offered position.
-     *
-     * <p>To reproduce in-game: on NeoForge, fill a Storage Stack and claim the space above it with
-     * a protection mod that refuses only through the placement event, then feed it from a hopper.
-     * The pile does not grow, the hopper keeps its items, and the claim sees one refused placement
-     * a tick rather than one per offered slot.
-     *
-     * <p>Where the loader's simulation places nothing, it cannot see an event-only refusal, so the
-     * first offer is accepted and refused at commit; where the loader's transaction places
-     * tentatively, the first simulated offer already finds the refusal. Either way that one event
-     * is the tick's only one: for the rest of that tick the pile stops offering that growth, and on
-     * the next tick it asks again.
-     *
-     * @param helper the GameTest helper running this check
-     * @param automation gives the loader's hopper and pipe view of a stack block entity's inventory
-     * @param simulationSeesRefusal whether a simulated offer fires the placement event, as a
-     *     transaction that places tentatively does, rather than leaving it to the commit
-     * @param installVeto starts refusing, and counting, every placement event at the block above
-     *     {@code ORIGIN}
-     * @param removeVeto stops that refusal
-     * @param refusedPlacements how many placement events the installed veto has refused
-     */
-    public static void vetoedAutomationGrowthIsRememberedForTheTick(
-            GameTestHelper helper,
-            Function<BlockEntity, GameTestScaffold.Automation> automation,
-            boolean simulationSeesRefusal,
-            Runnable installVeto,
-            Runnable removeVeto,
-            IntSupplier refusedPlacements) {
-        StorageStackBE storage = placeStorage(helper, ORIGIN);
-        for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
-            storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
-        }
-        BlockPos above = helper.absolutePos(ORIGIN.above());
-        ItemStack offered = new ItemStack(Items.STONE, 4);
-        int headroom = StorageStackBE.SLOTS;
-        Map<ServerConfig.Setting, ?> policy =
-                Map.of(
-                        ServerConfig.Setting.MAX_PILE_HEIGHT,
-                        2,
-                        ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK,
-                        true);
-        installVeto.run();
-        try {
-            withPolicy(
-                    policy,
-                    () -> {
-                        GameTestScaffold.Automation access = automation.apply(storage);
-                        checkEquals(
-                                simulationSeesRefusal ? 4 : 0,
-                                access.insert(headroom, offered, true).getCount(),
-                                "Simulated remainder of the tick's first offer");
-                        checkEquals(
-                                4,
-                                access.insert(headroom, offered, false).getCount(),
-                                "Committed remainder under the refusal");
-                        checkEquals(
-                                4,
-                                access.insert(headroom, offered, true).getCount(),
-                                "Simulated remainder later in the refused tick");
-                        checkEquals(
-                                1,
-                                refusedPlacements.getAsInt(),
-                                "Placement events refused in one tick");
-                    });
-        } finally {
-            removeVeto.run();
-        }
-        check(helper.getLevel().getBlockState(above).isAir(), "Refused growth placed a block");
-        helper.runAfterDelay(
-                1,
-                () ->
-                        withPolicy(
-                                policy,
-                                () -> {
-                                    checkEquals(
-                                            0,
-                                            automation
-                                                    .apply(storage)
-                                                    .insert(headroom, offered, true)
-                                                    .getCount(),
-                                            "Simulated remainder on the next tick");
-                                    helper.succeed();
-                                }));
     }
 }

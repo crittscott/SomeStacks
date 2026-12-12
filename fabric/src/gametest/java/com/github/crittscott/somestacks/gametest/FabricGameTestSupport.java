@@ -9,27 +9,42 @@ import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
-import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestAssertException;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.Objects;
-import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 /**
- * Fabric-native scaffolding for the GameTests: the namespaced template name, Transfer API storage
- * access and the shared scenarios' automation view of it, the small transaction helpers used by
- * adapter-specific tests, and the real join and disconnect events. Everything loader-neutral lives
- * in {@link GameTestScaffold}.
+ * Fabric-native scaffolding for the GameTests: the {@link GameTestCatalog.LoaderHooks} the
+ * catalog's tests run with, Transfer API storage access and the shared scenarios' automation view
+ * of it, the small transaction helpers used by adapter-specific tests, and the real join and
+ * disconnect events. Everything loader-neutral lives in {@link GameTestScaffold}.
  */
 public final class FabricGameTestSupport {
-    /** The namespaced name of the empty structure template every test runs on. */
-    public static final String TEMPLATE = "somestacks:somestacks_empty";
+    /** What the catalog's tests, and Fabric's own, reach through Fabric. */
+    static final GameTestCatalog.LoaderHooks HOOKS =
+            new GameTestCatalog.LoaderHooks(
+                    GameTestCatalog.Loader.FABRIC,
+                    // Fabric's TOML policy file is reread only when the mod reloads it, so a save
+                    // has nothing to wait for.
+                    (helper, check) -> check.run(),
+                    FabricGameTestSupport::automation,
+                    (blockEntity, side) -> find(blockEntity, side) != null,
+                    FakePlayer::get,
+                    FabricGameTestSupport::join,
+                    FabricGameTestSupport::logout,
+                    new GameTestCatalog.ProtectionHooks(
+                            ProtectionGameTests::denyBlockUse,
+                            ProtectionGameTests::observeRemoval,
+                            ProtectionGameTests::vetoPlacement));
 
     private FabricGameTestSupport() {}
 
@@ -87,24 +102,27 @@ public final class FabricGameTestSupport {
      * @param blockEntity the stack block entity to look up
      * @return the slotted storage registered for it
      */
-    // Fabric's sided item lookup takes a null side as the unsided query, and the check rejects a
-    // missing storage before the cast.
-    @SuppressWarnings({"unchecked", "NullAway"})
     public static SlottedStorage<ItemVariant> storage(BlockEntity blockEntity) {
-        Storage<ItemVariant> storage =
-                ItemStorage.SIDED.find(
-                        (ServerLevel)
-                                Objects.requireNonNull(
-                                        blockEntity.getLevel(),
-                                        "Fixture block entity is in the test level"),
-                        blockEntity.getBlockPos(),
-                        blockEntity.getBlockState(),
-                        blockEntity,
-                        null);
-        GameTestScaffold.check(
-                storage instanceof SlottedStorage,
-                "Missing item storage at " + blockEntity.getBlockPos());
-        return (SlottedStorage<ItemVariant>) storage;
+        if (find(blockEntity, null) instanceof SlottedStorage<ItemVariant> slotted) {
+            return slotted;
+        }
+        throw new GameTestAssertException(
+                Component.literal("Missing item storage at " + blockEntity.getBlockPos()), 0);
+    }
+
+    // Fabric's sided item lookup takes a null side as the unsided query.
+    @Nullable
+    @SuppressWarnings("NullAway")
+    private static Storage<ItemVariant> find(BlockEntity blockEntity, @Nullable Direction side) {
+        return ItemStorage.SIDED.find(
+                (ServerLevel)
+                        Objects.requireNonNull(
+                                blockEntity.getLevel(),
+                                "Fixture block entity is in the test level"),
+                blockEntity.getBlockPos(),
+                blockEntity.getBlockState(),
+                blockEntity,
+                side);
     }
 
     /**
@@ -212,24 +230,5 @@ public final class FabricGameTestSupport {
         ServerPlayConnectionEvents.DISCONNECT
                 .invoker()
                 .onPlayDisconnect(player.connection, player.level().getServer());
-    }
-
-    /**
-     * A fake-player factory that puts the player in Survival and resets the main hand for each
-     * shared check.
-     *
-     * @param helper the GameTest helper whose level supplies the fake player
-     * @return a function from the main-hand stack to the prepared fake player
-     */
-    public static Function<ItemStack, ServerPlayer> playerFactory(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        return mainHand -> {
-            ServerPlayer player = FakePlayer.get(level);
-            // Checks expect Survival spending; the shared fake player keeps whatever mode it last
-            // had.
-            player.setGameMode(GameType.SURVIVAL);
-            player.setItemInHand(InteractionHand.MAIN_HAND, mainHand);
-            return player;
-        };
     }
 }

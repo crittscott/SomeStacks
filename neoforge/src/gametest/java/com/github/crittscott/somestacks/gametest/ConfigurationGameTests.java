@@ -15,90 +15,34 @@ import net.neoforged.fml.loading.FMLPaths;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.List;
 
-/** NeoForge native server-config check and delegates for loader-neutral configuration checks. */
+/**
+ * The configuration tests that reach NeoForge's own SERVER config: a config file reload reaching
+ * the running server, and a command list edit persisting to the config file.
+ */
 public final class ConfigurationGameTests {
-    /*
-     * Each check that saves the native config, and the config-file reload check, runs alone, after
-     * the file watcher settles, rather than beside other tests. NeoForge reloads the mod's config
-     * values as soon as they are saved, and its file watcher rereads the file on its own thread
-     * after a save; a report of one check's save arriving while another check saves in the same
-     * tick can put stale file values in place of those just set. GameTests run in batches by test
-     * environment, so each of these names its own environment
-     * (data/somestacks_gametest/test_environment) in its test_instance file.
-     */
-
     private ConfigurationGameTests() {}
 
     /**
-     * See {@link PolicyParityChecks#commandHelpAndNamespaceLimits}.
+     * The tests here, which reach NeoForge's own config. Each runs alone in its own environment:
+     * NeoForge reloads the mod's config values as soon as they are saved, and its file watcher
+     * rereads the file on its own thread after a save, so a report of one check's save arriving
+     * while another check saves in the same tick can put stale file values in place of those just
+     * set.
      *
-     * @param helper the GameTest helper running this test
+     * @return the tests
      */
-    public static void commandHelpAndNamespaceLimits(GameTestHelper helper) {
-        PolicyParityChecks.commandHelpAndNamespaceLimits(helper);
-    }
-
-    /**
-     * See {@link PolicyParityChecks#unreadablePolicyReloadKeepsActivePolicy}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void unreadablePolicyReloadKeepsActivePolicy(GameTestHelper helper) {
-        PolicyParityChecks.unreadablePolicyReloadKeepsActivePolicy(helper);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(
-            GameTestHelper helper) {
-        ConfigurationChecks.overrideJsonRoundTripsValidFieldsAndSkipsMalformedOnes(helper);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#overrideJsonUsesInclusiveBounds}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void overrideJsonUsesInclusiveBounds(GameTestHelper helper) {
-        ConfigurationChecks.overrideJsonUsesInclusiveBounds(helper);
-    }
-
-    /**
-     * See {@link ConfigurationChecks#serverCommandsEnforcePermissionsAndPersistEdits}. Runs alone,
-     * once the file watcher settles, because it saves the native config.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper helper) {
-        afterFileWatcherSettles(
-                helper,
-                () ->
-                        ConfigurationChecks.serverCommandsEnforcePermissionsAndPersistEdits(
-                                helper, NeoForgeGameTestSupport.playerFactory(helper)));
-    }
-
-    /**
-     * See {@link ConfigurationChecks#listCommandRepliesExistInLanguageFile}. Runs alone, once the
-     * file watcher settles, because it saves the native config.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void listCommandRepliesExistInLanguageFile(GameTestHelper helper) {
-        afterFileWatcherSettles(
-                helper, () -> ConfigurationChecks.listCommandRepliesExistInLanguageFile(helper));
-    }
-
-    /**
-     * See {@link RenderGalleryChecks#galleryMessagesExistInLanguageFile}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void galleryMessagesExistInLanguageFile(GameTestHelper helper) {
-        RenderGalleryChecks.galleryMessagesExistInLanguageFile(helper);
+    static List<GameTestCatalog.Test> tests() {
+        return List.of(
+                GameTestCatalog.Test.of(
+                                "configFileReloadReachesTheRunningServer",
+                                ConfigurationGameTests::configFileReloadReachesTheRunningServer)
+                        .inEnvironment(GameTestCatalog.Environment.CONFIG_FILE_RELOAD),
+                GameTestCatalog.Test.of(
+                                "serverPolicyFilePersistsCommandLists",
+                                ConfigurationGameTests::serverPolicyFilePersistsCommandLists)
+                        .inEnvironment(GameTestCatalog.Environment.CONFIG_NATIVE_SAVE));
     }
 
     /**
@@ -119,8 +63,11 @@ public final class ConfigurationGameTests {
 
     /**
      * Runs {@code check} once a save an earlier batch made has been reported by the file watcher.
+     *
+     * @param helper the GameTest helper running the check
+     * @param check the check, which saves the native config
      */
-    private static void afterFileWatcherSettles(GameTestHelper helper, Runnable check) {
+    static void afterFileWatcherSettles(GameTestHelper helper, Runnable check) {
         helper.runAfterDelay(ConfigurationChecks.FILE_WATCHER_SETTLE_TICKS, check);
     }
 
@@ -145,24 +92,6 @@ public final class ConfigurationGameTests {
     }
 
     /**
-     * See {@link ConfigurationChecks#ingotTagControlsBarAndSinglesAdmission}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void ingotTagControlsBarAndSinglesAdmission(GameTestHelper helper) {
-        ConfigurationChecks.ingotTagControlsBarAndSinglesAdmission(helper);
-    }
-
-    /**
-     * See {@link TomlPolicyChecks#tomlPolicyParsesRoundTripsAndMigrates}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    public static void tomlPolicyParsesRoundTripsAndMigrates(GameTestHelper helper) {
-        TomlPolicyChecks.tomlPolicyParsesRoundTripsAndMigrates(helper);
-    }
-
-    /**
      * A deny or gen list edit by command is saved through NeoForge's native SERVER config and read
      * back as common policy.
      *
@@ -170,15 +99,15 @@ public final class ConfigurationGameTests {
      * loader-managed TOML {@code config/somestacks-server.toml}, and reopen the world. The saved
      * denial is exposed through common policy.
      *
-     * <p>Runs alone, once the file watcher settles, because it saves the native config.
+     * <p>Runs once the file watcher settles, because it saves the native config.
      *
      * @param helper the GameTest helper running this test
      */
-    public static void nativeServerPolicyPersistsCommandLists(GameTestHelper helper) {
-        afterFileWatcherSettles(helper, () -> checkNativeServerPolicyPersistsCommandLists(helper));
+    public static void serverPolicyFilePersistsCommandLists(GameTestHelper helper) {
+        afterFileWatcherSettles(helper, () -> checkServerPolicyFilePersistsCommandLists(helper));
     }
 
-    private static void checkNativeServerPolicyPersistsCommandLists(GameTestHelper helper) {
+    private static void checkServerPolicyFilePersistsCommandLists(GameTestHelper helper) {
         NeoForgeServerConfig config = NeoForgeServerConfig.INSTANCE;
         ServerConfig.Settings original = config.reload().orElseThrow();
         ServerConfig.Backend previous = ServerConfig.backend();

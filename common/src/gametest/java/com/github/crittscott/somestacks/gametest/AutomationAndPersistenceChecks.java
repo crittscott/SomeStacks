@@ -69,10 +69,8 @@ import java.util.function.Function;
 
 /**
  * Disk persistence, client render tags, saved-world migration/recovery, and block shape contracts.
- * The automation-surface half (whole-run automation-view presence and headroom) stays in each
- * loader's own {@code AutomationAndPersistenceGameTests}, since it addresses the loader-native
- * storage view directly. Native client ingress is exercised by /ssclienttest on client-attached
- * entities.
+ * The automation surface is {@link AutomationChecks}'. Native client ingress is exercised by
+ * /ssclienttest on client-attached entities.
  */
 public final class AutomationAndPersistenceChecks {
     /**
