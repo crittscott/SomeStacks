@@ -69,10 +69,8 @@ import java.util.function.Function;
 
 /**
  * Disk persistence, client render tags, saved-world migration/recovery, and block shape contracts.
- * The automation-surface half (whole-run automation-view presence and headroom) stays in each
- * loader's own {@code AutomationAndPersistenceGameTests}, since it addresses the loader-native
- * storage view directly. Native client ingress is exercised by /ssclienttest on client-attached
- * entities.
+ * Automation-surface checks live in {@link AutomationChecks}. Native client ingress is exercised by
+ * /ssclienttest on client-attached entities.
  */
 public final class AutomationAndPersistenceChecks {
     /** Data version written by Minecraft 26.1, the target of the preceding Some Stacks release. */
@@ -107,30 +105,21 @@ public final class AutomationAndPersistenceChecks {
 
         CompoundTag saved = source.saveWithoutMetadata(registries);
         copyFacing(helper, source, loaded);
-        for (int version :
-                new int[] {
-                    SharedConstants.getCurrentVersion().dataVersion().version(), DATA_VERSION_26_1
-                }) {
-            CompoundTag input = saved.copy();
-            input.putInt("DataVersion", version);
-            loaded.loadWithComponents(
-                    TagValueInput.create(ProblemReporter.DISCARDING, registries, input));
-
-            ItemStack restored = loaded.getItems().getStackInSlot(7);
-            checkEquals(Items.STONE, restored.getItem(), "Restored Storage item");
-            checkEquals(23, restored.getCount(), "Restored Storage count");
-            checkEquals(
-                    CustomData.of(identity),
-                    restored.get(DataComponents.CUSTOM_DATA),
-                    "Restored Storage custom data");
-            checkEquals(3, loaded.getRotation(), "Restored Storage rotation");
-            check(loaded.isPermanent(), "Restored Storage permanence");
-            CompoundTag persisted = loaded.saveWithoutMetadata(registries);
-            checkEquals(
-                    SharedConstants.getCurrentVersion().dataVersion().version(),
-                    persisted.getInt("DataVersion").orElseThrow(),
-                    "Saved data version");
-        }
+        loadFromEachSupportedVersion(
+                registries,
+                saved,
+                loaded,
+                () -> {
+                    ItemStack restored = loaded.getItems().getStackInSlot(7);
+                    checkEquals(Items.STONE, restored.getItem(), "Restored Storage item");
+                    checkEquals(23, restored.getCount(), "Restored Storage count");
+                    checkEquals(
+                            CustomData.of(identity),
+                            restored.get(DataComponents.CUSTOM_DATA),
+                            "Restored Storage custom data");
+                    checkEquals(3, loaded.getRotation(), "Restored Storage rotation");
+                    check(loaded.isPermanent(), "Restored Storage permanence");
+                });
         checkPreviousReleaseBaseline(helper, loaded);
         checkFailedItemEncoding(helper, loaded);
         helper.succeed();
@@ -279,27 +268,18 @@ public final class AutomationAndPersistenceChecks {
 
         CompoundTag saved = source.saveWithoutMetadata(registries);
         copyFacing(helper, source, loaded);
-        for (int version :
-                new int[] {
-                    SharedConstants.getCurrentVersion().dataVersion().version(), DATA_VERSION_26_1
-                }) {
-            CompoundTag input = saved.copy();
-            input.putInt("DataVersion", version);
-            loaded.loadWithComponents(
-                    TagValueInput.create(ProblemReporter.DISCARDING, registries, input));
-
-            checkEquals(
-                    Items.APPLE,
-                    loaded.getItems().getStackInSlot(21).getItem(),
-                    "Restored Singles item");
-            checkEquals(2, loaded.getRotation(), "Restored Singles block rotation");
-            checkEquals(3, loaded.getCubeRotation(21), "Restored Singles item rotation");
-            CompoundTag persisted = loaded.saveWithoutMetadata(registries);
-            checkEquals(
-                    SharedConstants.getCurrentVersion().dataVersion().version(),
-                    persisted.getInt("DataVersion").orElseThrow(),
-                    "Saved data version");
-        }
+        loadFromEachSupportedVersion(
+                registries,
+                saved,
+                loaded,
+                () -> {
+                    checkEquals(
+                            Items.APPLE,
+                            loaded.getItems().getStackInSlot(21).getItem(),
+                            "Restored Singles item");
+                    checkEquals(2, loaded.getRotation(), "Restored Singles block rotation");
+                    checkEquals(3, loaded.getCubeRotation(21), "Restored Singles item rotation");
+                });
         helper.succeed();
     }
 
@@ -318,24 +298,20 @@ public final class AutomationAndPersistenceChecks {
         source.getItems().insertItem(37, new ItemStack(barItem));
 
         CompoundTag saved = source.saveWithoutMetadata(registries);
-        for (int version :
-                new int[] {
-                    SharedConstants.getCurrentVersion().dataVersion().version(), DATA_VERSION_26_1
-                }) {
-            CompoundTag input = saved.copy();
-            input.putInt("DataVersion", version);
-            loaded.loadWithComponents(
-                    TagValueInput.create(ProblemReporter.DISCARDING, registries, input));
-
-            checkEquals(
-                    barItem, loaded.getItems().getStackInSlot(37).getItem(), "Restored Bar item");
-            checkEquals(1, loaded.getItems().getStackInSlot(37).getCount(), "Restored Bar count");
-            CompoundTag persisted = loaded.saveWithoutMetadata(registries);
-            checkEquals(
-                    SharedConstants.getCurrentVersion().dataVersion().version(),
-                    persisted.getInt("DataVersion").orElseThrow(),
-                    "Saved data version");
-        }
+        loadFromEachSupportedVersion(
+                registries,
+                saved,
+                loaded,
+                () -> {
+                    checkEquals(
+                            barItem,
+                            loaded.getItems().getStackInSlot(37).getItem(),
+                            "Restored Bar item");
+                    checkEquals(
+                            1,
+                            loaded.getItems().getStackInSlot(37).getCount(),
+                            "Restored Bar count");
+                });
         helper.succeed();
     }
 
@@ -475,6 +451,30 @@ public final class AutomationAndPersistenceChecks {
                 client.getItems().getStackInSlot(2).has(DataComponents.BUNDLE_CONTENTS),
                 "Client bundle lost its contents");
         helper.succeed();
+    }
+
+    /**
+     * Loads {@code saved} into {@code loaded} as written by this version and by the 26.1 release,
+     * running {@code checkRestored} after each load, and checks that the block entity then saves
+     * the current data version.
+     */
+    private static void loadFromEachSupportedVersion(
+            HolderLookup.Provider registries,
+            CompoundTag saved,
+            StackBlockEntity loaded,
+            Runnable checkRestored) {
+        int current = SharedConstants.getCurrentVersion().dataVersion().version();
+        for (int version : new int[] {current, DATA_VERSION_26_1}) {
+            CompoundTag input = saved.copy();
+            input.putInt("DataVersion", version);
+            loaded.loadWithComponents(
+                    TagValueInput.create(ProblemReporter.DISCARDING, registries, input));
+            checkRestored.run();
+            checkEquals(
+                    current,
+                    loaded.saveWithoutMetadata(registries).getInt("DataVersion").orElseThrow(),
+                    "Saved data version");
+        }
     }
 
     /** The {@code components} of the saved item entry for {@code slot} in a block tag. */

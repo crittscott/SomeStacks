@@ -23,7 +23,9 @@ import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.SinglesCubeIdx;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -31,9 +33,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
-import java.util.function.IntSupplier;
+
+import javax.annotation.Nullable;
 
 /**
  * Automation scenarios shared by every loader, each driven through that loader's own automation
@@ -42,6 +47,64 @@ import java.util.function.IntSupplier;
  */
 public final class AutomationChecks {
     private AutomationChecks() {}
+
+    /** A loader placement-event refusal that reports each event it refuses. */
+    @FunctionalInterface
+    public interface CountingPlacementVeto {
+        /**
+         * Refuses every placement event at {@code pos} through the loader's own placement event, as
+         * a protection mod that refuses only there does.
+         *
+         * @param level the level the refusal applies in
+         * @param pos the refused position, in world coordinates
+         * @param onRefusal runs once for each placement event refused
+         * @return an action that lifts the refusal
+         */
+        Runnable vetoAt(ServerLevel level, BlockPos pos, Runnable onRefusal);
+    }
+
+    /** The loader's automation lookup for a block entity, as a hopper or pipe on a face asks it. */
+    @FunctionalInterface
+    public interface SidedLookup {
+        /**
+         * Whether the loader's automation lookup finds the block entity's item access on {@code
+         * side}.
+         *
+         * @param blockEntity the block entity to query, which must be in a server level
+         * @param side the face to query, or null for the sideless query
+         * @return whether item access is exposed there
+         */
+        boolean exposes(BlockEntity blockEntity, @Nullable Direction side);
+    }
+
+    /**
+     * Every face of every stack type, and the sideless query, exposes the whole-run item access.
+     *
+     * <p>To reproduce in-game: connect sided item automation to each face of every stack type and
+     * verify every face exposes the same inventory.
+     *
+     * @param helper the GameTest helper running this test
+     * @param lookup asks the loader's automation lookup for a block entity's item access on a side
+     */
+    public static void automationIsAvailableFromEverySide(
+            GameTestHelper helper, SidedLookup lookup) {
+        List<BlockEntity> stacks =
+                List.of(
+                        placeStorage(helper, ORIGIN),
+                        placeSingles(helper, ORIGIN.east(3)),
+                        placeBar(helper, ORIGIN.east(6)));
+        for (BlockEntity stack : stacks) {
+            for (Direction side : Direction.values()) {
+                check(
+                        lookup.exposes(stack, side),
+                        stack.getBlockState().getBlock() + " item access missing on " + side);
+            }
+            check(
+                    lookup.exposes(stack, null),
+                    stack.getBlockState().getBlock() + " item access missing on null side");
+        }
+        helper.succeed();
+    }
 
     /**
      * No in-game form: a simulation has no visible effect. This guards that a simulated automation
@@ -383,28 +446,20 @@ public final class AutomationChecks {
      * The pile does not grow, the hopper keeps its items, and the claim sees one refused placement
      * a tick rather than one per offered slot.
      *
-     * <p>Where the loader's simulation places nothing, it cannot see an event-only refusal, so the
-     * first offer is accepted and refused at commit; where the loader's transaction places
-     * tentatively, the first simulated offer already finds the refusal. Either way that one event
-     * is the tick's only one: for the rest of that tick the pile stops offering that growth, and on
-     * the next tick it asks again.
+     * <p>The loader's transaction places the grown block tentatively, so the tick's first simulated
+     * offer already fires the placement event and finds the refusal. That one event is the tick's
+     * only one: for the rest of that tick the pile stops offering that growth, and on the next tick
+     * it asks again.
      *
      * @param helper the GameTest helper running this check
      * @param automation gives the loader's hopper and pipe view of a stack block entity's inventory
-     * @param simulationSeesRefusal whether a simulated offer fires the placement event, as a
-     *     transaction that places tentatively does, rather than leaving it to the commit
-     * @param installVeto starts refusing, and counting, every placement event at the block above
-     *     {@code ORIGIN}
-     * @param removeVeto stops that refusal
-     * @param refusedPlacements how many placement events the installed veto has refused
+     * @param veto refuses, and reports, every placement event at a position through the loader's
+     *     own placement event
      */
     public static void vetoedAutomationGrowthIsRememberedForTheTick(
             GameTestHelper helper,
             Function<BlockEntity, GameTestScaffold.Automation> automation,
-            boolean simulationSeesRefusal,
-            Runnable installVeto,
-            Runnable removeVeto,
-            IntSupplier refusedPlacements) {
+            CountingPlacementVeto veto) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
             storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
@@ -418,14 +473,16 @@ public final class AutomationChecks {
                         2,
                         ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK,
                         true);
-        installVeto.run();
+        AtomicInteger refusedPlacements = new AtomicInteger();
+        Runnable removeVeto =
+                veto.vetoAt(helper.getLevel(), above, refusedPlacements::incrementAndGet);
         try {
             withPolicy(
                     policy,
                     () -> {
                         GameTestScaffold.Automation access = automation.apply(storage);
                         checkEquals(
-                                simulationSeesRefusal ? 4 : 0,
+                                4,
                                 access.insert(headroom, offered, true).getCount(),
                                 "Simulated remainder of the tick's first offer");
                         checkEquals(
@@ -437,9 +494,7 @@ public final class AutomationChecks {
                                 access.insert(headroom, offered, true).getCount(),
                                 "Simulated remainder later in the refused tick");
                         checkEquals(
-                                1,
-                                refusedPlacements.getAsInt(),
-                                "Placement events refused in one tick");
+                                1, refusedPlacements.get(), "Placement events refused in one tick");
                     });
         } finally {
             removeVeto.run();

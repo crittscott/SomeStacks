@@ -44,8 +44,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.AABB;
 
@@ -289,6 +291,74 @@ public final class GameTestScaffold {
         for (int slot = 0; slot < block.getItems().getSlots(); slot++) {
             seedSlot(block.getItems(), slot, new ItemStack(item, block.slotLimit()));
         }
+    }
+
+    /**
+     * Places a Storage, a Singles and a Bar Stack three blocks apart east of {@code ORIGIN}, each
+     * full of {@link #transferItem} and with water above it, for a headroom transfer to grow into.
+     *
+     * @param helper the GameTest helper running this test
+     * @return the three placed block entities
+     */
+    public static StackBlockEntity[] placeFullUnderWater(GameTestHelper helper) {
+        StackBlockEntity[] bases = {
+            placeStorage(helper, ORIGIN),
+            placeSingles(helper, ORIGIN.east(3)),
+            placeBar(helper, ORIGIN.east(6))
+        };
+        for (StackBlockEntity base : bases) {
+            fill(base, transferItem(base));
+            helper.getLevel()
+                    .setBlock(
+                            base.getBlockPos().above(),
+                            Blocks.WATER.defaultBlockState(),
+                            Block.UPDATE_ALL);
+        }
+        return bases;
+    }
+
+    /**
+     * The stack block entity directly above {@code base}, failing the test with {@code message}
+     * when there is none.
+     *
+     * @param helper the GameTest helper running this test
+     * @param base the stack block entity whose run should have grown
+     * @param message the failure message when nothing grew
+     * @return the block entity above {@code base}
+     */
+    public static StackBlockEntity grownAbove(
+            GameTestHelper helper, StackBlockEntity base, String message) {
+        return Objects.requireNonNull(
+                (StackBlockEntity) helper.getLevel().getBlockEntity(base.getBlockPos().above()),
+                message);
+    }
+
+    /**
+     * Checks that a committed headroom transfer grew {@code base}'s run by one waterlogged block of
+     * its own type holding the one item transferred.
+     *
+     * @param helper the GameTest helper running this test
+     * @param base the full stack block entity that was under water
+     */
+    public static void checkGrewWaterlogged(GameTestHelper helper, StackBlockEntity base) {
+        StackBlockEntity grown = grownAbove(helper, base, "Commit did not grow the run");
+        checkEquals(
+                base.getBlockState().getBlock(), grown.getBlockState().getBlock(), "Grown type");
+        check(
+                grown.getBlockState().getValue(BlockStateProperties.WATERLOGGED),
+                "Growth did not retain water");
+        checkEquals(1, grown.getItems().getStackInSlot(0).getCount(), "Grown inventory");
+    }
+
+    /**
+     * The item the transfer tests move through {@code base}: a Bar item for a Bar Stack, stone
+     * otherwise.
+     *
+     * @param base the stack block entity the transfer addresses
+     * @return the item to transfer
+     */
+    public static Item transferItem(StackBlockEntity base) {
+        return base instanceof BarStackBE ? firstBarItem() : Items.STONE;
     }
 
     /**

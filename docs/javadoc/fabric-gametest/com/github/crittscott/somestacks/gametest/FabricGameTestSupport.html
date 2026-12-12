@@ -53,24 +53,15 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
-<li><a href="#field-summary" tabindex="0">Field Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
-<li><a href="#field-detail" tabindex="0">Field Details</a>
-<ol class="toc-list">
-<li><a href="#TEMPLATE" tabindex="0">TEMPLATE</a></li>
-</ol>
-</li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#automation(net.minecraft.world.level.block.entity.BlockEntity)" tabindex="0">automation(BlockEntity)</a></li>
-<li><a href="#storage(net.minecraft.world.level.block.entity.BlockEntity)" tabindex="0">storage(BlockEntity)</a></li>
-<li><a href="#insertAt(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int,net.minecraft.world.item.ItemStack,boolean)" tabindex="0">insertAt(SlottedStorage, int, ItemStack, boolean)</a></li>
-<li><a href="#extractAt(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int,int,boolean)" tabindex="0">extractAt(SlottedStorage, int, int, boolean)</a></li>
-<li><a href="#stackAt(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int)" tabindex="0">stackAt(SlottedStorage, int)</a></li>
 <li><a href="#count(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,net.minecraft.world.item.Item)" tabindex="0">count(SlottedStorage, Item)</a></li>
-<li><a href="#join(net.minecraft.server.level.ServerPlayer)" tabindex="0">join(ServerPlayer)</a></li>
-<li><a href="#logout(net.minecraft.server.level.ServerPlayer)" tabindex="0">logout(ServerPlayer)</a></li>
-<li><a href="#playerFactory(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">playerFactory(GameTestHelper)</a></li>
+<li><a href="#hooks()" tabindex="0">hooks()</a></li>
+<li><a href="#insertAt(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int,net.minecraft.world.item.ItemStack,boolean)" tabindex="0">insertAt(SlottedStorage, int, ItemStack, boolean)</a></li>
+<li><a href="#refuseAutomationGrowth(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)" tabindex="0">refuseAutomationGrowth(ServerLevel, BlockPos)</a></li>
+<li><a href="#storage(net.minecraft.world.level.block.entity.BlockEntity)" tabindex="0">storage(BlockEntity)</a></li>
 </ol>
 </li>
 </ol>
@@ -88,31 +79,15 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">FabricGameTestSupport</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Fabric-native scaffolding for the GameTests: the namespaced template name, Transfer API storage
-access and the shared scenarios' automation view of it, the small transaction helpers used by
-adapter-specific tests, and the real join and disconnect events. Everything loader-neutral lives
-in <a href="GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold</code></a>.</div>
+<div class="block">Fabric-native scaffolding for the GameTests: the <a href="GameTestCatalog.LoaderHooks.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestCatalog.LoaderHooks</code></a> the
+catalog's tests reach Fabric through, Transfer API storage access and the shared scenarios'
+automation view of it, and the test mod's Common Protection API provider and event callbacks,
+which refuse placement, use, or removal at the positions a test arms and allow everything else.
+Everything loader-neutral lives in <a href="GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold</code></a>.</div>
 </div>
 </section>
 <section class="summary">
 <ul class="summary-list">
-<!-- =========== FIELD SUMMARY =========== -->
-<li>
-<section class="field-summary" id="field-summary">
-<h2>Field Summary</h2>
-<div class="caption"><span>Fields</span></div>
-<div class="summary-table three-column-summary">
-<div class="table-header col-first">Modifier and Type</div>
-<div class="table-header col-second">Field</div>
-<div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#TEMPLATE" class="member-name-link">TEMPLATE</a></code></div>
-<div class="col-last even-row-color">
-<div class="block">The namespaced name of the empty structure template every Fabric GameTest runs in.</div>
-</div>
-</div>
-</section>
-</li>
 <!-- ========== METHOD SUMMARY =========== -->
 <li>
 <section class="method-summary" id="method-summary">
@@ -137,14 +112,10 @@ storage, as a hopper or pipe reaches it; each call runs in its own outer transac
 <div class="block">Totals how many of <code>item</code> the storage holds across all its slots, whatever their
 components.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.item.ItemStack</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#extractAt(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int,int,boolean)" class="member-name-link">extractAt</a><wbr>(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
- int&nbsp;slot,
- int&nbsp;amount,
- boolean&nbsp;simulate)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="GameTestCatalog.LoaderHooks.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.LoaderHooks</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#hooks()" class="member-name-link">hooks</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Extracts up to <code>amount</code> from <code>slot</code> in one outer transaction, committed unless
-<code>simulate</code>.</div>
+<div class="block">The hooks through which the catalog's tests reach Fabric.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.item.ItemStack</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#insertAt(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int,net.minecraft.world.item.ItemStack,boolean)" class="member-name-link">insertAt</a><wbr>(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
@@ -155,33 +126,17 @@ components.</div>
 <div class="block">Inserts <code>stack</code> into <code>slot</code> in one outer transaction: returns the remainder left
 over, and a <code>simulate</code> transaction is opened and never committed.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#join(net.minecraft.server.level.ServerPlayer)" class="member-name-link">join</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#refuseAutomationGrowth(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)" class="member-name-link">refuseAutomationGrowth</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Invokes Fabric's play-join event for <code>player</code>'s connection, as the server does once a
-joining player is ready to play, so the mod's own join listener runs.</div>
+<div class="block">Refuses Common Protection API placement queries at <code>pos</code> through this class's provider,
+as a claim mod denying the automation actor does; the provider also checks that the
+automation actor is the one asking.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#logout(net.minecraft.server.level.ServerPlayer)" class="member-name-link">logout</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage<wbr>&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storage(net.minecraft.world.level.block.entity.BlockEntity)" class="member-name-link">storage</a><wbr>(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Invokes Fabric's play-disconnect event for <code>player</code>'s connection, as the server does
-when a player leaves, so the mod's own disconnect listener runs.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a><wbr>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#playerFactory(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">playerFactory</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">A fake-player factory that puts the player in Survival and resets the main hand for each
-shared check.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.item.ItemStack</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#stackAt(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int)" class="member-name-link">stackAt</a><wbr>(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
- int&nbsp;slot)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Reads one slot's contents without a transaction.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage<wbr>&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storage(net.minecraft.world.level.block.entity.BlockEntity)" class="member-name-link">storage</a><wbr>(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The registered whole-run storage for <code>blockEntity</code>, queried the way an external
 automation caller would: through <code>ItemStorage.SIDED</code>, not the block entity directly.</div>
 </div>
@@ -197,31 +152,6 @@ automation caller would: through <code>ItemStorage.SIDED</code>, not the block e
 </section>
 <section class="details">
 <ul class="details-list">
-<!-- ============ FIELD DETAIL =========== -->
-<li>
-<section class="field-details" id="field-detail">
-<h2>Field Details</h2>
-<ul class="member-list">
-<li>
-<section class="detail" id="TEMPLATE">
-<h3>TEMPLATE</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">TEMPLATE</span></div>
-<div class="block">The namespaced name of the empty structure template every Fabric GameTest runs in.</div>
-<dl class="notes">
-<dt>See Also:</dt>
-<dd>
-<ul class="tag-list">
-<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.gametest.FabricGameTestSupport.TEMPLATE">Constant Field Values</a></li>
-</ul>
-</dd>
-</dl>
-</div>
-</section>
-</li>
-</ul>
-</section>
-</li>
 <!-- ============ METHOD DETAIL ========== -->
 <li>
 <section class="method-details" id="method-detail">
@@ -246,18 +176,33 @@ storage.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="storage(net.minecraft.world.level.block.entity.BlockEntity)">
-<h3>storage</h3>
+<section class="detail" id="count(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,net.minecraft.world.item.Item)">
+<h3>count</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;</span>&nbsp;<span class="element-name">storage</span><wbr><span class="parameters">(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</span></div>
-<div class="block">The registered whole-run storage for <code>blockEntity</code>, queried the way an external
-automation caller would: through <code>ItemStorage.SIDED</code>, not the block entity directly.</div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">count</span><wbr><span class="parameters">(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
+ net.minecraft.world.item.Item&nbsp;item)</span></div>
+<div class="block">Totals how many of <code>item</code> the storage holds across all its slots, whatever their
+components.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>blockEntity</code> - the stack block entity to look up; it must be placed in a server level</dd>
+<dd><code>storage</code> - the storage to count</dd>
+<dd><code>item</code> - the item to count</dd>
 <dt>Returns:</dt>
-<dd>the slotted storage found by the sideless lookup; the check fails the test when the
-    lookup finds no storage or a storage without slots</dd>
+<dd>the total count of <code>item</code>; zero when none is stored</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="hooks()">
+<h3>hooks</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="GameTestCatalog.LoaderHooks.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.LoaderHooks</a></span>&nbsp;<span class="element-name">hooks</span>()</div>
+<div class="block">The hooks through which the catalog's tests reach Fabric. The fake player is Fabric API's,
+and the protection hooks arm this class's provider and callbacks.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>Fabric's hooks, including the ones only Fabric has</dd>
 </dl>
 </div>
 </section>
@@ -285,103 +230,37 @@ over, and a <code>simulate</code> transaction is opened and never committed.</di
 </section>
 </li>
 <li>
-<section class="detail" id="extractAt(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int,int,boolean)">
-<h3>extractAt</h3>
+<section class="detail" id="refuseAutomationGrowth(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos)">
+<h3>refuseAutomationGrowth</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">extractAt</span><wbr><span class="parameters">(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
- int&nbsp;slot,
- int&nbsp;amount,
- boolean&nbsp;simulate)</span></div>
-<div class="block">Extracts up to <code>amount</code> from <code>slot</code> in one outer transaction, committed unless
-<code>simulate</code>.</div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a></span>&nbsp;<span class="element-name">refuseAutomationGrowth</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos)</span></div>
+<div class="block">Refuses Common Protection API placement queries at <code>pos</code> through this class's provider,
+as a claim mod denying the automation actor does; the provider also checks that the
+automation actor is the one asking.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>storage</code> - the storage to extract from</dd>
-<dd><code>slot</code> - the slot index within <code>storage</code></dd>
-<dd><code>amount</code> - the most items to extract</dd>
-<dd><code>simulate</code> - whether to roll the extraction back instead of committing it</dd>
+<dd><code>level</code> - the level the refusal applies in</dd>
+<dd><code>pos</code> - the refused position, in world coordinates</dd>
 <dt>Returns:</dt>
-<dd>the items extracted, of the slot's resource; empty when nothing was extracted</dd>
+<dd>an action that lifts the refusal</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="stackAt(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int)">
-<h3>stackAt</h3>
+<section class="detail" id="storage(net.minecraft.world.level.block.entity.BlockEntity)">
+<h3>storage</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.world.item.ItemStack</span>&nbsp;<span class="element-name">stackAt</span><wbr><span class="parameters">(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
- int&nbsp;slot)</span></div>
-<div class="block">Reads one slot's contents without a transaction.</div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;</span>&nbsp;<span class="element-name">storage</span><wbr><span class="parameters">(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity)</span></div>
+<div class="block">The registered whole-run storage for <code>blockEntity</code>, queried the way an external
+automation caller would: through <code>ItemStorage.SIDED</code>, not the block entity directly.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>storage</code> - the storage to read</dd>
-<dd><code>slot</code> - the slot index within <code>storage</code></dd>
+<dd><code>blockEntity</code> - the stack block entity to look up; it must be placed in a server level</dd>
 <dt>Returns:</dt>
-<dd>a new stack of the slot's resource and amount; empty when the slot is empty</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="count(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,net.minecraft.world.item.Item)">
-<h3>count</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">count</span><wbr><span class="parameters">(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
- net.minecraft.world.item.Item&nbsp;item)</span></div>
-<div class="block">Totals how many of <code>item</code> the storage holds across all its slots, whatever their
-components.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>storage</code> - the storage to count</dd>
-<dd><code>item</code> - the item to count</dd>
-<dt>Returns:</dt>
-<dd>the total count of <code>item</code>; zero when none is stored</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="join(net.minecraft.server.level.ServerPlayer)">
-<h3>join</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">join</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
-<div class="block">Invokes Fabric's play-join event for <code>player</code>'s connection, as the server does once a
-joining player is ready to play, so the mod's own join listener runs.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>player</code> - the player who joins</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="logout(net.minecraft.server.level.ServerPlayer)">
-<h3>logout</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">logout</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
-<div class="block">Invokes Fabric's play-disconnect event for <code>player</code>'s connection, as the server does
-when a player leaves, so the mod's own disconnect listener runs.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>player</code> - the player who leaves</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="playerFactory(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>playerFactory</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;</span>&nbsp;<span class="element-name">playerFactory</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">A fake-player factory that puts the player in Survival and resets the main hand for each
-shared check.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper whose level supplies the fake player</dd>
-<dt>Returns:</dt>
-<dd>a function that takes the main-hand stack and returns the level's Fabric fake player
-    holding it, in Survival</dd>
+<dd>the slotted storage found by the sideless lookup; the check fails the test when the
+    lookup finds no storage or a storage without slots</dd>
 </dl>
 </div>
 </section>

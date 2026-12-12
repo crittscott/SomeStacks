@@ -59,6 +59,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#blockRulesRespectPrecedenceAndHands(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">blockRulesRespectPrecedenceAndHands(GameTestHelper, Function)</a></li>
 <li><a href="#topFaceModifiedClicksAreConsumed(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">topFaceModifiedClicksAreConsumed(GameTestHelper, Function)</a></li>
 <li><a href="#airRulesAndDisabledModeCycling(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">airRulesAndDisabledModeCycling(GameTestHelper, Function)</a></li>
+<li><a href="#emptyMainHandAirClickIgnoresOccupiedOffhand(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" tabindex="0">emptyMainHandAirClickIgnoresOccupiedOffhand(GameTestHelper, ServerPlayer)</a></li>
 <li><a href="#gestureSyncSendsChangesAndResets(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">gestureSyncSendsChangesAndResets(GameTestHelper)</a></li>
 </ol>
 </li>
@@ -109,14 +110,20 @@ permanence; a published server policy moves the selection off a type it disables
 mode and modifier state.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#gestureSyncSendsChangesAndResets(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">gestureSyncSendsChangesAndResets</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#emptyMainHandAirClickIgnoresOccupiedOffhand(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" class="member-name-link">emptyMainHandAirClickIgnoresOccupiedOffhand</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Only changed mode/modifier state is sent, and a reconnect makes the next click send it again.</div>
+<div class="block">The empty-main-hand air gesture changes the interaction mode whatever the offhand holds.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#topFaceModifiedClicksAreConsumed(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">topFaceModifiedClicksAreConsumed</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#gestureSyncSendsChangesAndResets(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">gestureSyncSendsChangesAndResets</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Only changed mode/modifier state is sent, and a reconnect makes the next click send it again.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#topFaceModifiedClicksAreConsumed(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" class="member-name-link">topFaceModifiedClicksAreConsumed</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;&nbsp;playerFactory)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">A modified top-face click on any stack is consumed whether its cells are empty, partly
 occupied, or full; the server deposits or places the selected type above.</div>
 </div>
@@ -190,6 +197,27 @@ disable Storage and run /ss reload: the hotbar shows Singles mode.</div>
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
 <dd><code>playerFactory</code> - gives a Survival fake player holding the given main-hand stack</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="emptyMainHandAirClickIgnoresOccupiedOffhand(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)">
+<h3>emptyMainHandAirClickIgnoresOccupiedOffhand</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">emptyMainHandAirClickIgnoresOccupiedOffhand</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
+<div class="block">The empty-main-hand air gesture changes the interaction mode whatever the offhand holds. This
+checks the predicate Fabric's <code>MinecraftMixin</code> consults; the mixin itself injects into
+vanilla's private <code>startUseItem</code>, which no Fabric callback can drive, so its firing
+stays a manual check. <code>/ssclienttest</code> drives Fabric's item-use callback.
+
+<p>To reproduce in-game: leave the main hand empty, hold an item in the offhand, and use the
+empty-hand air gesture; the SomeStacks interaction mode still changes.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>player</code> - the level's fake player; its hands are left empty afterwards</dd>
 </dl>
 </div>
 </section>

@@ -20,10 +20,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -41,12 +39,55 @@ public final class NeoForgeTransferGameTests {
     private NeoForgeTransferGameTests() {}
 
     /**
+     * This class's tests, each with the catalog's default timeout and environment, for {@link
+     * SomeStacksGameTests} to register beside the catalog's.
+     *
+     * @return the tests of NeoForge's whole-run transactions, rollback and protected growth
+     */
+    public static List<GameTestCatalog.Test> tests() {
+        return List.of(
+                GameTestCatalog.Test.withDefaults(
+                        "automationGrowthNamesTheBlockPlacedAgainst",
+                        NeoForgeTransferGameTests::automationGrowthNamesTheBlockPlacedAgainst),
+                GameTestCatalog.Test.withDefaults(
+                        "headroomRollbackRestoresWaterAndCommitGrowsEachType",
+                        NeoForgeTransferGameTests
+                                ::headroomRollbackRestoresWaterAndCommitGrowsEachType),
+                GameTestCatalog.Test.withDefaults(
+                        "placementVetoRefusesOfferBeforeCommit",
+                        NeoForgeTransferGameTests::placementVetoRefusesOfferBeforeCommit),
+                GameTestCatalog.Test.withDefaults(
+                        "positionalExtractionRollsBackAndCommitsMovement",
+                        NeoForgeTransferGameTests::positionalExtractionRollsBackAndCommitsMovement),
+                GameTestCatalog.Test.withDefaults(
+                        "repeatedLookupsShareOneRunLedger",
+                        NeoForgeTransferGameTests::repeatedLookupsShareOneRunLedger),
+                GameTestCatalog.Test.withDefaults(
+                        "stagedInsertionIsInvisibleUntilCommit",
+                        NeoForgeTransferGameTests::stagedInsertionIsInvisibleUntilCommit),
+                GameTestCatalog.Test.withDefaults(
+                        "stagedSupportFillsCellsAndHeadroomBottomUp",
+                        NeoForgeTransferGameTests::stagedSupportFillsCellsAndHeadroomBottomUp),
+                GameTestCatalog.Test.withDefaults(
+                        "storageSlotReplacementUsesStagedCapacity",
+                        NeoForgeTransferGameTests::storageSlotReplacementUsesStagedCapacity),
+                GameTestCatalog.Test.withDefaults(
+                        "transactionAllowsOnlyOneStructuralExtractionPosition",
+                        NeoForgeTransferGameTests
+                                ::transactionAllowsOnlyOneStructuralExtractionPosition),
+                GameTestCatalog.Test.withDefaults(
+                        "wholeStorageInsertExtractAndNestedRollbackAreAtomic",
+                        NeoForgeTransferGameTests
+                                ::wholeStorageInsertExtractAndNestedRollbackAreAtomic));
+    }
+
+    /**
      * No in-game reproduction applies: NeoForge automation stages an insertion without publishing
      * it to the block entity, then publishes the complete edit when the transaction commits.
      *
      * @param helper the GameTest helper running this test
      */
-    public static void stagedInsertionIsInvisibleUntilCommit(GameTestHelper helper) {
+    private static void stagedInsertionIsInvisibleUntilCommit(GameTestHelper helper) {
         StorageStackBE blockEntity = placeStorage(helper, ORIGIN);
         ResourceHandler<ItemResource> storage = NeoForgeGameTestSupport.capability(blockEntity);
         try (Transaction transaction = Transaction.open(null)) {
@@ -73,7 +114,7 @@ public final class NeoForgeTransferGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    public static void wholeStorageInsertExtractAndNestedRollbackAreAtomic(GameTestHelper helper) {
+    private static void wholeStorageInsertExtractAndNestedRollbackAreAtomic(GameTestHelper helper) {
         StorageStackBE blockEntity = placeStorage(helper, ORIGIN);
         ResourceHandler<ItemResource> storage = NeoForgeGameTestSupport.capability(blockEntity);
         ItemResource stone = ItemResource.of(Items.STONE);
@@ -125,7 +166,8 @@ public final class NeoForgeTransferGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    public static void transactionAllowsOnlyOneStructuralExtractionPosition(GameTestHelper helper) {
+    private static void transactionAllowsOnlyOneStructuralExtractionPosition(
+            GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         int firstSlot = SinglesCubeIdx.indexFromColumn(0, 0);
         int secondSlot = SinglesCubeIdx.indexFromColumn(1, 0);
@@ -185,7 +227,7 @@ public final class NeoForgeTransferGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    public static void repeatedLookupsShareOneRunLedger(GameTestHelper helper) {
+    private static void repeatedLookupsShareOneRunLedger(GameTestHelper helper) {
         StorageStackBE base = placeStorage(helper, ORIGIN);
         StorageStackBE top = placeStorage(helper, ORIGIN.above());
         base.getItems().insertItem(0, new ItemStack(Items.STONE, 4));
@@ -234,20 +276,10 @@ public final class NeoForgeTransferGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    public static void headroomRollbackRestoresWaterAndCommitGrowsEachType(GameTestHelper helper) {
-        StackBlockEntity[] bases = {
-            placeStorage(helper, ORIGIN),
-            placeSingles(helper, ORIGIN.east(3)),
-            placeBar(helper, ORIGIN.east(6))
-        };
-        for (StackBlockEntity base : bases) {
-            ItemResource resource =
-                    ItemResource.of(base instanceof BarStackBE ? firstBarItem() : Items.STONE);
-            for (int slot = 0; slot < base.getItems().getSlots(); slot++) {
-                base.getItems().insertItem(slot, resource.toStack(base.slotLimit()));
-            }
+    private static void headroomRollbackRestoresWaterAndCommitGrowsEachType(GameTestHelper helper) {
+        for (StackBlockEntity base : GameTestScaffold.placeFullUnderWater(helper)) {
+            ItemResource resource = ItemResource.of(GameTestScaffold.transferItem(base));
             BlockPos above = base.getBlockPos().above();
-            helper.getLevel().setBlock(above, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
             ResourceHandler<ItemResource> handler = NeoForgeGameTestSupport.capability(base);
             int headroom = base.getItems().getSlots();
             var saved = base.saveWithoutMetadata(helper.getLevel().registryAccess());
@@ -279,18 +311,7 @@ public final class NeoForgeTransferGameTests {
                         "Committed headroom offer");
                 outer.commit();
             }
-            StackBlockEntity grown =
-                    Objects.requireNonNull(
-                            (StackBlockEntity) helper.getLevel().getBlockEntity(above),
-                            "Commit did not grow the run");
-            checkEquals(
-                    base.getBlockState().getBlock(),
-                    grown.getBlockState().getBlock(),
-                    "Grown type");
-            check(
-                    grown.getBlockState().getValue(BlockStateProperties.WATERLOGGED),
-                    "Growth did not retain water");
-            checkEquals(1, grown.getItems().getStackInSlot(0).getCount(), "Grown inventory");
+            GameTestScaffold.checkGrewWaterlogged(helper, base);
         }
         helper.succeed();
     }
@@ -301,11 +322,10 @@ public final class NeoForgeTransferGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    public static void stagedSupportFillsCellsAndHeadroomBottomUp(GameTestHelper helper) {
+    private static void stagedSupportFillsCellsAndHeadroomBottomUp(GameTestHelper helper) {
         StackBlockEntity[] bases = {placeSingles(helper, ORIGIN), placeBar(helper, ORIGIN.east(3))};
         for (StackBlockEntity base : bases) {
-            ItemResource resource =
-                    ItemResource.of(base instanceof BarStackBE ? firstBarItem() : Items.STONE);
+            ItemResource resource = ItemResource.of(GameTestScaffold.transferItem(base));
             ResourceHandler<ItemResource> handler = NeoForgeGameTestSupport.capability(base);
             try (Transaction transaction = Transaction.open(null)) {
                 checkEquals(66, handler.insert(resource, 66, transaction), "Bottom-up insertion");
@@ -314,10 +334,7 @@ public final class NeoForgeTransferGameTests {
             }
             checkEquals(64, occupied(base.getItems()), "Committed base occupancy");
             StackBlockEntity grown =
-                    Objects.requireNonNull(
-                            (StackBlockEntity)
-                                    helper.getLevel().getBlockEntity(base.getBlockPos().above()),
-                            "Bottom-up insertion did not grow");
+                    GameTestScaffold.grownAbove(helper, base, "Bottom-up insertion did not grow");
             checkEquals(2, occupied(grown.getItems()), "Committed headroom occupancy");
         }
         helper.succeed();
@@ -329,7 +346,7 @@ public final class NeoForgeTransferGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    public static void positionalExtractionRollsBackAndCommitsMovement(GameTestHelper helper) {
+    private static void positionalExtractionRollsBackAndCommitsMovement(GameTestHelper helper) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         int aboveSlot = SinglesCubeIdx.indexFromColumn(0, 1);
         singles.getItems().insertItem(0, new ItemStack(Items.STICK));
@@ -386,7 +403,7 @@ public final class NeoForgeTransferGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    public static void automationGrowthNamesTheBlockPlacedAgainst(GameTestHelper helper) {
+    private static void automationGrowthNamesTheBlockPlacedAgainst(GameTestHelper helper) {
         StorageStackBE base = placeStorage(helper, ORIGIN);
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
             base.getItems().setStackInSlot(slot, new ItemStack(Items.DIRT, 64));
@@ -426,7 +443,7 @@ public final class NeoForgeTransferGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    public static void placementVetoRefusesOfferBeforeCommit(GameTestHelper helper) {
+    private static void placementVetoRefusesOfferBeforeCommit(GameTestHelper helper) {
         StorageStackBE base = placeStorage(helper, ORIGIN);
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
             base.getItems().setStackInSlot(slot, new ItemStack(Items.DIRT, 64));
@@ -491,7 +508,7 @@ public final class NeoForgeTransferGameTests {
      *
      * @param helper the GameTest helper running this test
      */
-    public static void storageSlotReplacementUsesStagedCapacity(GameTestHelper helper) {
+    private static void storageSlotReplacementUsesStagedCapacity(GameTestHelper helper) {
         StorageStackBE base = placeStorage(helper, ORIGIN);
         base.getItems().insertItem(0, new ItemStack(Items.STONE, 64));
         ResourceHandler<ItemResource> handler = NeoForgeGameTestSupport.capability(base);

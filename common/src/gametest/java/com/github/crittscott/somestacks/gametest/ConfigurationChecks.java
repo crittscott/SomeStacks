@@ -37,12 +37,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -64,6 +67,29 @@ public final class ConfigurationChecks {
      * values back in place of those the check just set.
      */
     static final int FILE_WATCHER_SETTLE_TICKS = 20;
+
+    /** The {@code /ss} lists {@link #listCommandRepliesExistInLanguageFile} edits, in order. */
+    private static final List<String> EDITED_LISTS =
+            List.of("deny mod", "deny item", "gen mod", "gen item");
+
+    /**
+     * Spaced steps of {@link #listCommandRepliesExistInLanguageFile}: two for each list, then the
+     * distinct-replies check.
+     */
+    private static final int LIST_REPLY_STEPS = 2 * EDITED_LISTS.size() + 1;
+
+    /** Spaced steps of {@link #serverCommandsEnforcePermissionsAndPersistEdits}. */
+    private static final int SERVER_COMMAND_STEPS = 7;
+
+    // Declared after the step counts it reads.
+    /** Ticks {@link #listCommandRepliesExistInLanguageFile} may run; see {@link #spacedTimeout}. */
+    static final int LIST_REPLIES_TIMEOUT_TICKS = spacedTimeout(LIST_REPLY_STEPS);
+
+    /**
+     * Ticks {@link #serverCommandsEnforcePermissionsAndPersistEdits} may run; see {@link
+     * #spacedTimeout}.
+     */
+    static final int SERVER_COMMANDS_TIMEOUT_TICKS = spacedTimeout(SERVER_COMMAND_STEPS);
 
     private ConfigurationChecks() {}
 
@@ -233,6 +259,9 @@ public final class ConfigurationChecks {
      * again. Enable galleries and change their required permission while connected: command
      * availability updates without reconnecting.
      *
+     * <p>Each step that saves the config runs {@link #FILE_WATCHER_SETTLE_TICKS} after the one
+     * before, so a file-watcher reread of one save cannot put its values back over a later one.
+     *
      * @param helper the GameTest helper running this test
      * @param playerFactory gives a Survival fake player holding the given main-hand stack
      */
@@ -248,115 +277,142 @@ public final class ConfigurationChecks {
                                 ServerConfig.Setting.DISABLE_ITEMS,
                                 List.of()));
         MinecraftServer server = helper.getLevel().getServer();
-        try {
-            ServerConfig.apply(blank);
-            var commands = server.getCommands();
-            // Minecraft 26.1.2 deprecates LevelBasedPermissionSet.ALL, which is still the
-            // permission-zero set this check needs a command source to hold.
-            @SuppressWarnings("deprecation")
-            var lowPermission =
-                    server.createCommandSourceStack().withPermission(LevelBasedPermissionSet.ALL);
-            checkEquals(
-                    0,
-                    execute(
-                            commands.getDispatcher(),
-                            lowPermission,
-                            "ss deny item add minecraft:stone"),
-                    "Permission-zero source ran an admin command");
-            check(
-                    !ServerConfig.settings().disableItems().contains("minecraft:stone"),
-                    "Rejected command changed policy");
-
-            var operator =
-                    server.createCommandSourceStack().withPermission(LevelBasedPermissionSet.OWNER);
-            check(
-                    execute(commands.getDispatcher(), operator, "ss deny item add minecraft:stone")
-                            > 0,
-                    "Operator deny command failed");
-            check(
-                    execute(commands.getDispatcher(), operator, "ss gen mod add examplemod") > 0,
-                    "Operator gallery-list command failed");
-            checkEquals(
-                    1,
-                    execute(commands.getDispatcher(), operator, "ss deny mod add ExampleMod"),
-                    "Operator deny mod command failed");
-            check(
-                    ServerConfig.isModDisabled("examplemod"),
-                    "Deny mod command did not bar the namespace in any case");
-            checkEquals(
-                    1,
-                    execute(commands.getDispatcher(), operator, "ss deny mod remove examplemod"),
-                    "Operator deny mod removal failed");
-            check(
-                    !ServerConfig.isModDisabled("examplemod"),
-                    "Deny mod removal left the namespace barred");
-            check(
-                    ServerConfig.settings().genMods().contains("examplemod"),
-                    "Gen command did not update policy");
-
-            // Forget the edits in memory; reload must bring them back from the saved config.
-            ServerConfig.apply(blank);
-            checkEquals(
-                    1,
-                    execute(commands.getDispatcher(), operator, "ss reload"),
-                    "Successful reload did not return command success");
-            check(
-                    ServerConfig.settings().disableItems().contains("minecraft:stone"),
-                    "Deny command was not saved immediately");
-            check(
-                    ServerConfig.settings().genMods().contains("examplemod"),
-                    "Gen command was not saved immediately");
-
-            ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
-            checkEquals(
-                    0,
-                    execute(
-                            commands.getDispatcher(),
-                            player.createCommandSourceStack()
-                                    .withPermission(LevelBasedPermissionSet.OWNER),
-                            "ss gallery all"),
-                    "Disabled gallery command ran");
-            var baseline = ServerConfig.settings();
-            var gallery = commands.getDispatcher().getRoot().getChild("ss").getChild("gallery");
-            // Minecraft 26.1.2 deprecates LevelBasedPermissionSet.ALL, which is still the
-            // permission-zero set an ordinary player's command source holds.
-            @SuppressWarnings("deprecation")
-            var ordinaryPlayer =
-                    player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.ALL);
-            ServerConfig.apply(galleryPolicy(baseline, true, 0));
-            check(ServerConfig.save(), "Could not save enabled gallery policy");
-            ServerConfig.apply(baseline);
-            checkEquals(
-                    1,
-                    execute(commands.getDispatcher(), operator, "ss reload"),
-                    "Successful reload did not return command success");
-            check(gallery.canUse(ordinaryPlayer), "Command reload did not enable gallery access");
-            ServerConfig.apply(galleryPolicy(baseline, true, 4));
-            check(ServerConfig.save(), "Could not save restricted gallery policy");
-            ServerConfig.apply(galleryPolicy(baseline, true, 0));
-            SomeStacksServer.reloadPolicy(server);
-            check(
-                    !gallery.canUse(ordinaryPlayer),
-                    "Policy reload retained the previous gallery permission");
-            check(
-                    gallery.canUse(
-                            player.createCommandSourceStack()
-                                    .withPermission(LevelBasedPermissionSet.OWNER)),
-                    "Policy reload refused the required owner permission");
-            ServerConfig.apply(galleryPolicy(baseline, false, 4));
-            check(ServerConfig.save(), "Could not save disabled gallery policy");
-            ServerConfig.apply(galleryPolicy(baseline, true, 4));
-            SomeStacksServer.reloadPolicy(server);
-            check(
-                    !gallery.canUse(
-                            player.createCommandSourceStack()
-                                    .withPermission(LevelBasedPermissionSet.OWNER)),
-                    "Policy reload left disabled galleries available");
-        } finally {
-            ServerConfig.apply(original);
-            ServerConfig.save();
-        }
-        helper.succeed();
+        var dispatcher = server.getCommands().getDispatcher();
+        var operator =
+                server.createCommandSourceStack().withPermission(LevelBasedPermissionSet.OWNER);
+        ServerPlayer player = playerFactory.apply(ItemStack.EMPTY);
+        var gallery = dispatcher.getRoot().getChild("ss").getChild("gallery");
+        // Minecraft 26.1.2 deprecates LevelBasedPermissionSet.ALL, which is still the
+        // permission-zero set an ordinary player's command source holds.
+        @SuppressWarnings("deprecation")
+        var ordinaryPlayer =
+                player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.ALL);
+        // Set by the step that reloads the saved edits; later steps vary its gallery settings.
+        ServerConfig.Settings[] baseline = {original};
+        runSpacedBySaves(
+                helper,
+                SERVER_COMMAND_STEPS,
+                List.of(
+                        () -> {
+                            ServerConfig.apply(blank);
+                            // Minecraft 26.1.2 deprecates LevelBasedPermissionSet.ALL, which is
+                            // still the permission-zero set this check needs a command source to
+                            // hold.
+                            @SuppressWarnings("deprecation")
+                            var lowPermission =
+                                    server.createCommandSourceStack()
+                                            .withPermission(LevelBasedPermissionSet.ALL);
+                            checkEquals(
+                                    0,
+                                    execute(
+                                            dispatcher,
+                                            lowPermission,
+                                            "ss deny item add minecraft:stone"),
+                                    "Permission-zero source ran an admin command");
+                            check(
+                                    !ServerConfig.settings()
+                                            .disableItems()
+                                            .contains("minecraft:stone"),
+                                    "Rejected command changed policy");
+                            check(
+                                    execute(
+                                                    dispatcher,
+                                                    operator,
+                                                    "ss deny item add minecraft:stone")
+                                            > 0,
+                                    "Operator deny command failed");
+                        },
+                        () ->
+                                check(
+                                        execute(dispatcher, operator, "ss gen mod add examplemod")
+                                                > 0,
+                                        "Operator gallery-list command failed"),
+                        () -> {
+                            checkEquals(
+                                    1,
+                                    execute(dispatcher, operator, "ss deny mod add ExampleMod"),
+                                    "Operator deny mod command failed");
+                            check(
+                                    ServerConfig.isModDisabled("examplemod"),
+                                    "Deny mod command did not bar the namespace in any case");
+                        },
+                        () -> {
+                            checkEquals(
+                                    1,
+                                    execute(dispatcher, operator, "ss deny mod remove examplemod"),
+                                    "Operator deny mod removal failed");
+                            check(
+                                    !ServerConfig.isModDisabled("examplemod"),
+                                    "Deny mod removal left the namespace barred");
+                            check(
+                                    ServerConfig.settings().genMods().contains("examplemod"),
+                                    "Gen command did not update policy");
+                        },
+                        () -> {
+                            // Forget the edits in memory; reload must bring them back from the
+                            // saved config.
+                            ServerConfig.apply(blank);
+                            checkEquals(
+                                    1,
+                                    execute(dispatcher, operator, "ss reload"),
+                                    "Successful reload did not return command success");
+                            check(
+                                    ServerConfig.settings()
+                                            .disableItems()
+                                            .contains("minecraft:stone"),
+                                    "Deny command was not saved immediately");
+                            check(
+                                    ServerConfig.settings().genMods().contains("examplemod"),
+                                    "Gen command was not saved immediately");
+                            checkEquals(
+                                    0,
+                                    execute(
+                                            dispatcher,
+                                            player.createCommandSourceStack()
+                                                    .withPermission(LevelBasedPermissionSet.OWNER),
+                                            "ss gallery all"),
+                                    "Disabled gallery command ran");
+                            baseline[0] = ServerConfig.settings();
+                            ServerConfig.apply(galleryPolicy(baseline[0], true, 0));
+                            check(ServerConfig.save(), "Could not save enabled gallery policy");
+                            ServerConfig.apply(baseline[0]);
+                            checkEquals(
+                                    1,
+                                    execute(dispatcher, operator, "ss reload"),
+                                    "Successful reload did not return command success");
+                            check(
+                                    gallery.canUse(ordinaryPlayer),
+                                    "Command reload did not enable gallery access");
+                        },
+                        () -> {
+                            ServerConfig.apply(galleryPolicy(baseline[0], true, 4));
+                            check(ServerConfig.save(), "Could not save restricted gallery policy");
+                            ServerConfig.apply(galleryPolicy(baseline[0], true, 0));
+                            SomeStacksServer.reloadPolicy(server);
+                            check(
+                                    !gallery.canUse(ordinaryPlayer),
+                                    "Policy reload retained the previous gallery permission");
+                            check(
+                                    gallery.canUse(
+                                            player.createCommandSourceStack()
+                                                    .withPermission(LevelBasedPermissionSet.OWNER)),
+                                    "Policy reload refused the required owner permission");
+                        },
+                        () -> {
+                            ServerConfig.apply(galleryPolicy(baseline[0], false, 4));
+                            check(ServerConfig.save(), "Could not save disabled gallery policy");
+                            ServerConfig.apply(galleryPolicy(baseline[0], true, 4));
+                            SomeStacksServer.reloadPolicy(server);
+                            check(
+                                    !gallery.canUse(
+                                            player.createCommandSourceStack()
+                                                    .withPermission(LevelBasedPermissionSet.OWNER)),
+                                    "Policy reload left disabled galleries available");
+                        }),
+                () -> {
+                    ServerConfig.apply(original);
+                    ServerConfig.save();
+                });
     }
 
     /**
@@ -367,6 +423,9 @@ public final class ConfigurationChecks {
      * same for {@code /ss gen mod}, and for {@code /ss deny item} and {@code /ss gen item} with
      * {@code minecraft:diamond}. Every reply is a sentence naming its list, never a raw key such as
      * {@code somestacks.command.list.disable_mods.added}.
+     *
+     * <p>Each step that saves the config runs {@link #FILE_WATCHER_SETTLE_TICKS} after the one
+     * before, so a file-watcher reread of one save cannot put its values back over a later one.
      *
      * @param helper the GameTest helper running this test
      */
@@ -381,29 +440,9 @@ public final class ConfigurationChecks {
                         .withPermission(LevelBasedPermissionSet.OWNER);
         Set<String> language = languageKeys();
         Set<String> replies = new HashSet<>();
-        int commands = 0;
-        try {
-            ServerConfig.apply(
-                    GameTestScaffold.policy(
-                            original,
-                            Map.of(
-                                    ServerConfig.Setting.DISABLE_MODS, List.of(),
-                                    ServerConfig.Setting.DISABLE_ITEMS, List.of(),
-                                    ServerConfig.Setting.GEN_MODS, List.of(),
-                                    ServerConfig.Setting.GEN_ITEMS, List.of())));
-            for (String list : List.of("deny mod", "deny item", "gen mod", "gen item")) {
-                String entry = list.endsWith("mod") ? EDITED_NAMESPACE : "minecraft:diamond";
-                // Each form in turn meets the list empty, adds, re-adds, lists, removes and
-                // re-removes, so the six forms produce the six outcomes.
-                for (String form :
-                        List.of(
-                                "list",
-                                "add " + entry,
-                                "add " + entry,
-                                "list",
-                                "remove " + entry,
-                                "remove " + entry)) {
-                    String command = "ss " + list + " " + form;
+        AtomicInteger commands = new AtomicInteger();
+        Consumer<String> reply =
+                command -> {
                     messages.clear();
                     execute(dispatcher, operator, command);
                     checkEquals(1, messages.size(), "Replies to " + command);
@@ -412,19 +451,105 @@ public final class ConfigurationChecks {
                             language.contains(key),
                             command + " replied with " + key + ", which en_us.json lacks");
                     replies.add(key);
-                    commands++;
-                }
-            }
-            checkEquals(commands, replies.size(), "Distinct replies to the list commands");
-        } finally {
-            ServerConfig.apply(original);
-            ServerConfig.save();
-            execute(
-                    dispatcher,
-                    server.createCommandSourceStack().withPermission(LevelBasedPermissionSet.OWNER),
-                    "ss reload");
+                    commands.incrementAndGet();
+                };
+        ServerConfig.apply(
+                GameTestScaffold.policy(
+                        original,
+                        Map.of(
+                                ServerConfig.Setting.DISABLE_MODS, List.of(),
+                                ServerConfig.Setting.DISABLE_ITEMS, List.of(),
+                                ServerConfig.Setting.GEN_MODS, List.of(),
+                                ServerConfig.Setting.GEN_ITEMS, List.of())));
+        List<Runnable> steps = new ArrayList<>();
+        for (String list : EDITED_LISTS) {
+            String entry = list.endsWith("mod") ? EDITED_NAMESPACE : "minecraft:diamond";
+            String prefix = "ss " + list + " ";
+            // Each list in turn meets the list empty, adds, re-adds, lists, removes and re-removes,
+            // so the six forms produce the six outcomes; the first add and the first remove save.
+            steps.add(() -> {
+                reply.accept(prefix + "list");
+                reply.accept(prefix + "add " + entry);
+            });
+            steps.add(() -> {
+                reply.accept(prefix + "add " + entry);
+                reply.accept(prefix + "list");
+                reply.accept(prefix + "remove " + entry);
+                reply.accept(prefix + "remove " + entry);
+            });
         }
-        helper.succeed();
+        steps.add(() ->
+                checkEquals(
+                        commands.get(), replies.size(), "Distinct replies to the list commands"));
+        runSpacedBySaves(
+                helper,
+                LIST_REPLY_STEPS,
+                steps,
+                () -> {
+                    ServerConfig.apply(original);
+                    ServerConfig.save();
+                    execute(
+                            dispatcher,
+                            server.createCommandSourceStack()
+                                    .withPermission(LevelBasedPermissionSet.OWNER),
+                            "ss reload");
+                });
+    }
+
+    /**
+     * Runs {@code steps} in order, each {@link #FILE_WATCHER_SETTLE_TICKS} after the one before, so
+     * the loader's file watcher has reported one step's save before the next step saves again; one
+     * settle after the last step it runs {@code restore} and succeeds. A failing step runs {@code
+     * restore} at once, and the test fails with that step's failure.
+     *
+     * @param helper the GameTest helper running the check
+     * @param plannedSteps the step count the check's timeout allows for
+     * @param steps the check's steps
+     * @param restore puts back and saves the policy the check started from
+     */
+    private static void runSpacedBySaves(
+            GameTestHelper helper, int plannedSteps, List<Runnable> steps, Runnable restore) {
+        if (steps.size() != plannedSteps) {
+            restore.run();
+            throw new IllegalStateException(
+                    "The check has "
+                            + steps.size()
+                            + " steps; its timeout allows for "
+                            + plannedSteps);
+        }
+        runStep(helper, steps, 0, restore);
+    }
+
+    /** Runs step {@code index} of {@link #runSpacedBySaves} and schedules what follows it. */
+    private static void runStep(
+            GameTestHelper helper, List<Runnable> steps, int index, Runnable restore) {
+        boolean passed = false;
+        try {
+            steps.get(index).run();
+            passed = true;
+        } finally {
+            if (!passed) restore.run();
+        }
+        if (index + 1 < steps.size()) {
+            helper.runAfterDelay(
+                    FILE_WATCHER_SETTLE_TICKS, () -> runStep(helper, steps, index + 1, restore));
+        } else {
+            helper.runAfterDelay(
+                    FILE_WATCHER_SETTLE_TICKS,
+                    () -> {
+                        restore.run();
+                        helper.succeed();
+                    });
+        }
+    }
+
+    /**
+     * Ticks a check of {@code steps} spaced steps may run: the settle before it, the settle before
+     * each later step and before its restore, and the default timeout as margin for the steps
+     * themselves.
+     */
+    private static int spacedTimeout(int steps) {
+        return FILE_WATCHER_SETTLE_TICKS * (steps + 1) + GameTestCatalog.DEFAULT_TIMEOUT_TICKS;
     }
 
     /**
@@ -494,6 +619,55 @@ public final class ConfigurationChecks {
                 return false;
             }
         };
+    }
+
+    /**
+     * A deny or gen list edit by command is saved through the loader's server config at once and
+     * read back as server policy.
+     *
+     * <p>To reproduce in-game: use /ss deny item add minecraft:diamond as an operator and inspect
+     * {@code somestacks-server.toml} (on NeoForge the loader-managed {@code
+     * config/somestacks-server.toml}), then reopen the world. The denial is already saved there and
+     * is in force after the reopen.
+     *
+     * @param helper the GameTest helper running this test
+     * @param savedFile the file the loader writes the server config to, read here as text, where
+     *     the backend's reload returns the loader's in-memory values rather than rereading the
+     *     file; null where that reload rereads the file itself
+     */
+    public static void serverPolicyPersistsCommandLists(
+            GameTestHelper helper, @Nullable Path savedFile) {
+        ServerConfig.Backend backend = ServerConfig.backend();
+        ServerConfig.Settings original = backend.reload().orElseThrow();
+        MinecraftServer server = helper.getLevel().getServer();
+        try {
+            ServerConfig.apply(original);
+            checkEquals(
+                    1,
+                    server.getCommands()
+                            .getDispatcher()
+                            .execute(
+                                    "ss deny item add minecraft:diamond",
+                                    server.createCommandSourceStack()
+                                            .withPermission(LevelBasedPermissionSet.OWNER)
+                                            .withSuppressedOutput()),
+                    "Operator deny command failed");
+            check(
+                    backend.reload().orElseThrow().disableItems().contains("minecraft:diamond"),
+                    "Command edit did not reach the server config");
+            if (savedFile != null) {
+                check(
+                        Files.readString(savedFile).contains("minecraft:diamond"),
+                        "Command edit did not reach " + savedFile);
+            }
+        } catch (IOException | CommandSyntaxException e) {
+            throw helper.assertionException(
+                    Component.literal("Could not run the command or read the config: " + e));
+        } finally {
+            backend.save(original);
+            ServerConfig.reload();
+        }
+        helper.succeed();
     }
 
     /**

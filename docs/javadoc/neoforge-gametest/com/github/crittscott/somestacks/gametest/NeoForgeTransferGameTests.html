@@ -56,16 +56,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#stagedInsertionIsInvisibleUntilCommit(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">stagedInsertionIsInvisibleUntilCommit(GameTestHelper)</a></li>
-<li><a href="#wholeStorageInsertExtractAndNestedRollbackAreAtomic(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">wholeStorageInsertExtractAndNestedRollbackAreAtomic(GameTestHelper)</a></li>
-<li><a href="#transactionAllowsOnlyOneStructuralExtractionPosition(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">transactionAllowsOnlyOneStructuralExtractionPosition(GameTestHelper)</a></li>
-<li><a href="#repeatedLookupsShareOneRunLedger(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">repeatedLookupsShareOneRunLedger(GameTestHelper)</a></li>
-<li><a href="#headroomRollbackRestoresWaterAndCommitGrowsEachType(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">headroomRollbackRestoresWaterAndCommitGrowsEachType(GameTestHelper)</a></li>
-<li><a href="#stagedSupportFillsCellsAndHeadroomBottomUp(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">stagedSupportFillsCellsAndHeadroomBottomUp(GameTestHelper)</a></li>
-<li><a href="#positionalExtractionRollsBackAndCommitsMovement(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">positionalExtractionRollsBackAndCommitsMovement(GameTestHelper)</a></li>
-<li><a href="#automationGrowthNamesTheBlockPlacedAgainst(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">automationGrowthNamesTheBlockPlacedAgainst(GameTestHelper)</a></li>
-<li><a href="#placementVetoRefusesOfferBeforeCommit(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">placementVetoRefusesOfferBeforeCommit(GameTestHelper)</a></li>
-<li><a href="#storageSlotReplacementUsesStagedCapacity(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">storageSlotReplacementUsesStagedCapacity(GameTestHelper)</a></li>
+<li><a href="#tests()" tabindex="0">tests()</a></li>
 </ol>
 </li>
 </ol>
@@ -99,62 +90,10 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#automationGrowthNamesTheBlockPlacedAgainst(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">automationGrowthNamesTheBlockPlacedAgainst</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="GameTestCatalog.Test.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.Test</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#tests()" class="member-name-link">tests</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Automation growth names the Storage Stack below as the block it is placed against, so a
-protection or logging mod judging the support sees the run it grows from.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#headroomRollbackRestoresWaterAndCommitGrowsEachType(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">headroomRollbackRestoresWaterAndCommitGrowsEachType</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: pump into the headroom of each stack type in water.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#placementVetoRefusesOfferBeforeCommit(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">placementVetoRefusesOfferBeforeCommit</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: deny [SomeStacks] placement in a claim and pump items into headroom.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#positionalExtractionRollsBackAndCommitsMovement(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">positionalExtractionRollsBackAndCommitsMovement</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">No in-game reproduction applies: aborting extraction preserves Singles rotations and Bar
-positions; committing invokes the common gravity or backfill path exactly once.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#repeatedLookupsShareOneRunLedger(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">repeatedLookupsShareOneRunLedger</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">No in-game reproduction applies: repeated sided lookups and different blocks in a run must
-observe the same staged contents, including nested rollback and outer abort.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#stagedInsertionIsInvisibleUntilCommit(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">stagedInsertionIsInvisibleUntilCommit</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">No in-game reproduction applies: NeoForge automation stages an insertion without publishing
-it to the block entity, then publishes the complete edit when the transaction commits.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#stagedSupportFillsCellsAndHeadroomBottomUp(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">stagedSupportFillsCellsAndHeadroomBottomUp</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: fill Singles and Bar columns through automation.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storageSlotReplacementUsesStagedCapacity(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">storageSlotReplacementUsesStagedCapacity</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">No in-game reproduction applies: one transaction can replace a Storage slot's identity.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#transactionAllowsOnlyOneStructuralExtractionPosition(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">transactionAllowsOnlyOneStructuralExtractionPosition</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">No in-game reproduction applies: this verifies one NeoForge transaction cannot stage
-structural extraction from two run positions whose simultaneous gravity updates would
-conflict.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#wholeStorageInsertExtractAndNestedRollbackAreAtomic(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">wholeStorageInsertExtractAndNestedRollbackAreAtomic</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">No in-game reproduction applies: this verifies whole-storage NeoForge transactions, including
-nested rollback, commit all mutations together or leave the run unchanged.</div>
+<div class="block">This class's tests, each with the catalog's default timeout and environment, for <a href="SomeStacksGameTests.html" title="class in com.github.crittscott.somestacks.gametest"><code>SomeStacksGameTests</code></a> to register beside the catalog's.</div>
 </div>
 </div>
 </div>
@@ -174,146 +113,14 @@ nested rollback, commit all mutations together or leave the run unchanged.</div>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="stagedInsertionIsInvisibleUntilCommit(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>stagedInsertionIsInvisibleUntilCommit</h3>
+<section class="detail" id="tests()">
+<h3>tests</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">stagedInsertionIsInvisibleUntilCommit</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">No in-game reproduction applies: NeoForge automation stages an insertion without publishing
-it to the block entity, then publishes the complete edit when the transaction commits.</div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="GameTestCatalog.Test.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.Test</a>&gt;</span>&nbsp;<span class="element-name">tests</span>()</div>
+<div class="block">This class's tests, each with the catalog's default timeout and environment, for <a href="SomeStacksGameTests.html" title="class in com.github.crittscott.somestacks.gametest"><code>SomeStacksGameTests</code></a> to register beside the catalog's.</div>
 <dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="wholeStorageInsertExtractAndNestedRollbackAreAtomic(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>wholeStorageInsertExtractAndNestedRollbackAreAtomic</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">wholeStorageInsertExtractAndNestedRollbackAreAtomic</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">No in-game reproduction applies: this verifies whole-storage NeoForge transactions, including
-nested rollback, commit all mutations together or leave the run unchanged.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="transactionAllowsOnlyOneStructuralExtractionPosition(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>transactionAllowsOnlyOneStructuralExtractionPosition</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">transactionAllowsOnlyOneStructuralExtractionPosition</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">No in-game reproduction applies: this verifies one NeoForge transaction cannot stage
-structural extraction from two run positions whose simultaneous gravity updates would
-conflict.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="repeatedLookupsShareOneRunLedger(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>repeatedLookupsShareOneRunLedger</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">repeatedLookupsShareOneRunLedger</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">No in-game reproduction applies: repeated sided lookups and different blocks in a run must
-observe the same staged contents, including nested rollback and outer abort.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="headroomRollbackRestoresWaterAndCommitGrowsEachType(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>headroomRollbackRestoresWaterAndCommitGrowsEachType</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">headroomRollbackRestoresWaterAndCommitGrowsEachType</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: pump into the headroom of each stack type in water. A successful
-transfer grows a waterlogged block; an aborted machine transfer leaves the water intact.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="stagedSupportFillsCellsAndHeadroomBottomUp(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>stagedSupportFillsCellsAndHeadroomBottomUp</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">stagedSupportFillsCellsAndHeadroomBottomUp</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: fill Singles and Bar columns through automation. One transfer can fill
-supporting cells and then insert above them, including across the new block's seam.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="positionalExtractionRollsBackAndCommitsMovement(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>positionalExtractionRollsBackAndCommitsMovement</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">positionalExtractionRollsBackAndCommitsMovement</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">No in-game reproduction applies: aborting extraction preserves Singles rotations and Bar
-positions; committing invokes the common gravity or backfill path exactly once.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="automationGrowthNamesTheBlockPlacedAgainst(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>automationGrowthNamesTheBlockPlacedAgainst</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">automationGrowthNamesTheBlockPlacedAgainst</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">Automation growth names the Storage Stack below as the block it is placed against, so a
-protection or logging mod judging the support sees the run it grows from.
-
-<p>To reproduce in-game with a mod that logs the block each placement is against: point a
-hopper fed with stone into a Storage Stack filled with full stacks of dirt. The pile grows a
-block, and that entry names the Storage Stack below it.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="placementVetoRefusesOfferBeforeCommit(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>placementVetoRefusesOfferBeforeCommit</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">placementVetoRefusesOfferBeforeCommit</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce in-game: deny [SomeStacks] placement in a claim and pump items into headroom.
-The transfer accepts nothing, neither a committed nor an aborted offer grows the run, the
-claim sees one refused placement that tick, and on a later tick the run asks again.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="storageSlotReplacementUsesStagedCapacity(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>storageSlotReplacementUsesStagedCapacity</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">storageSlotReplacementUsesStagedCapacity</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">No in-game reproduction applies: one transaction can replace a Storage slot's identity.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dt>Returns:</dt>
+<dd>the tests of NeoForge's whole-run transactions, rollback and protected growth</dd>
 </dl>
 </div>
 </section>

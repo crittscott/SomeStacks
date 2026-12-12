@@ -172,14 +172,12 @@ public final class SinglesColumnChecks {
      */
     public static void extractionShiftsOneColumnAndCarriesItemRotation(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
-        SinglesStackBE singles = placeSingles(helper, ORIGIN);
         int column = 3;
+        SinglesStackBE singles =
+                placeColumnOfItems(helper, column, Items.STICK, Items.PAPER, Items.APPLE);
         int bottom = SinglesCubeIdx.indexFromColumn(column, 0);
         int middle = SinglesCubeIdx.indexFromColumn(column, 1);
         int top = SinglesCubeIdx.indexFromColumn(column, 2);
-        singles.getItems().insertItem(bottom, new ItemStack(Items.STICK));
-        singles.getItems().insertItem(middle, new ItemStack(Items.PAPER));
-        singles.getItems().insertItem(top, new ItemStack(Items.APPLE));
         singles.setCubeRotation(middle, 1);
         singles.setCubeRotation(top, 3);
 
@@ -220,10 +218,7 @@ public final class SinglesColumnChecks {
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         BlockPos pos = singles.getBlockPos();
-        Item legacy = firstBarItem();
-        check(
-                !BlockType.SINGLES_STACK.admits(new ItemStack(legacy)),
-                "Test needs an item a Singles Stack refuses");
+        Item legacy = itemSinglesRefuses();
         int bottom = SinglesCubeIdx.indexFromColumn(0, 0);
         int second = SinglesCubeIdx.indexFromColumn(0, 1);
         singles.getItems().insertItem(bottom, new ItemStack(Items.APPLE));
@@ -254,10 +249,7 @@ public final class SinglesColumnChecks {
         SinglesStackBE upper = placeSingles(helper, ORIGIN.above());
         BlockPos lowerPos = lower.getBlockPos();
         BlockPos upperPos = upper.getBlockPos();
-        Item legacy = firstBarItem();
-        check(
-                !BlockType.SINGLES_STACK.admits(new ItemStack(legacy)),
-                "Test needs an item a Singles Stack refuses");
+        Item legacy = itemSinglesRefuses();
         int bottom = SinglesCubeIdx.indexFromColumn(0, 0);
         lower.getItems().insertItem(bottom, new ItemStack(Items.APPLE));
         seedSlot(upper.getItems(), bottom, new ItemStack(legacy));
@@ -283,13 +275,11 @@ public final class SinglesColumnChecks {
      */
     public static void extractionPreservesAnExistingGap(
             GameTestHelper helper, Function<ItemStack, ServerPlayer> playerFactory) {
-        SinglesStackBE singles = placeSingles(helper, ORIGIN);
         int column = 2;
+        SinglesStackBE singles =
+                placeColumnOfItems(helper, column, Items.STICK, Items.AIR, Items.PAPER);
         int bottom = SinglesCubeIdx.indexFromColumn(column, 0);
         int second = SinglesCubeIdx.indexFromColumn(column, 1);
-        int third = SinglesCubeIdx.indexFromColumn(column, 2);
-        singles.getItems().insertItem(bottom, new ItemStack(Items.STICK));
-        singles.getItems().insertItem(third, new ItemStack(Items.PAPER));
 
         extractCell(playerFactory, singles, bottom);
 
@@ -527,12 +517,7 @@ public final class SinglesColumnChecks {
      */
     public static void comparatorReadsTheWholeColumnFromEveryBlock(GameTestHelper helper) {
         for (OneItemType type : OneItemType.values()) {
-            BlockPos base = ORIGIN.east(type.offset);
-            StackBlockEntity lower = type.place(helper, base);
-            type.place(helper, base.above());
-            for (int slot = 0; slot < type.slots; slot++) {
-                lower.getItems().insertItem(slot, type.item());
-            }
+            BlockPos base = placeHalfFullColumn(helper, type);
 
             // Half the column is occupied, and both blocks report that rather than their own.
             checkEquals(type.half, signalAt(helper, base), type + " lower block signal");
@@ -553,12 +538,7 @@ public final class SinglesColumnChecks {
      */
     public static void comparatorFollowsAColumnLosingABlock(GameTestHelper helper) {
         for (OneItemType type : OneItemType.values()) {
-            BlockPos base = ORIGIN.east(type.offset);
-            StackBlockEntity lower = type.place(helper, base);
-            type.place(helper, base.above());
-            for (int slot = 0; slot < type.slots; slot++) {
-                lower.getItems().insertItem(slot, type.item());
-            }
+            BlockPos base = placeHalfFullColumn(helper, type);
             checkEquals(type.half, signalAt(helper, base), type + " signal before the loss");
 
             helper.setBlock(base.above(), Blocks.AIR);
@@ -619,6 +599,45 @@ public final class SinglesColumnChecks {
                                 helper.succeed();
                             });
                 });
+    }
+
+    /** An item a Singles Stack refuses from a deposit, standing in for one stored before a rule. */
+    private static Item itemSinglesRefuses() {
+        Item legacy = firstBarItem();
+        check(
+                !BlockType.SINGLES_STACK.admits(new ItemStack(legacy)),
+                "Test needs an item a Singles Stack refuses");
+        return legacy;
+    }
+
+    /**
+     * Places a two-block column of {@code type} at its own offset east of {@code ORIGIN}, the lower
+     * block full and the upper one empty, and returns the lower block's relative position.
+     */
+    private static BlockPos placeHalfFullColumn(GameTestHelper helper, OneItemType type) {
+        BlockPos base = ORIGIN.east(type.offset);
+        StackBlockEntity lower = type.place(helper, base);
+        type.place(helper, base.above());
+        for (int slot = 0; slot < type.slots; slot++) {
+            lower.getItems().insertItem(slot, type.item());
+        }
+        return base;
+    }
+
+    /**
+     * Places a Singles Stack at {@code ORIGIN} holding {@code layers} up one column from the bottom
+     * layer, where {@code Items.AIR} leaves that layer empty.
+     */
+    private static SinglesStackBE placeColumnOfItems(
+            GameTestHelper helper, int column, Item... layers) {
+        SinglesStackBE singles = placeSingles(helper, ORIGIN);
+        for (int layer = 0; layer < layers.length; layer++) {
+            ItemStack stack = new ItemStack(layers[layer]);
+            if (!stack.isEmpty()) {
+                singles.getItems().insertItem(SinglesCubeIdx.indexFromColumn(column, layer), stack);
+            }
+        }
+        return singles;
     }
 
     private static int comparatorOutput(Level level, BlockPos comparatorPos) {

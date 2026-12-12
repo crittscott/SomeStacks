@@ -15,6 +15,7 @@ import com.github.crittscott.somestacks.network.GestureStatePkt;
 import com.github.crittscott.somestacks.util.StackMode;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,6 +25,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -285,6 +288,33 @@ public final class ClientGestureChecks {
         } finally {
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             player.setItemInHand(InteractionHand.OFF_HAND, originalOffhand);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The empty-main-hand air gesture changes the interaction mode whatever the offhand holds. This
+     * checks the predicate Fabric's {@code MinecraftMixin} consults; the mixin itself injects into
+     * vanilla's private {@code startUseItem}, which no Fabric callback can drive, so its firing
+     * stays a manual check. {@code /ssclienttest} drives Fabric's item-use callback.
+     *
+     * <p>To reproduce in-game: leave the main hand empty, hold an item in the offhand, and use the
+     * empty-hand air gesture; the SomeStacks interaction mode still changes.
+     *
+     * @param helper the GameTest helper running this test
+     * @param player the level's fake player; its hands are left empty afterwards
+     */
+    public static void emptyMainHandAirClickIgnoresOccupiedOffhand(
+            GameTestHelper helper, ServerPlayer player) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        try {
+            check(
+                    ClientGestures.isEmptyMainHandAirClick(
+                            player, BlockHitResult.miss(Vec3.ZERO, Direction.NORTH, BlockPos.ZERO)),
+                    "Occupied offhand blocked empty-main-hand mode cycling");
+        } finally {
+            player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
         }
         helper.succeed();
     }

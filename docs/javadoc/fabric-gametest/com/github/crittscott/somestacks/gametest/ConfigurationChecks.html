@@ -58,6 +58,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#field-detail" tabindex="0">Field Details</a>
 <ol class="toc-list">
 <li><a href="#FILE_WATCHER_SETTLE_TICKS" tabindex="0">FILE_WATCHER_SETTLE_TICKS</a></li>
+<li><a href="#LIST_REPLIES_TIMEOUT_TICKS" tabindex="0">LIST_REPLIES_TIMEOUT_TICKS</a></li>
+<li><a href="#SERVER_COMMANDS_TIMEOUT_TICKS" tabindex="0">SERVER_COMMANDS_TIMEOUT_TICKS</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -67,6 +69,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)" tabindex="0">serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper, Function)</a></li>
 <li><a href="#listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">listCommandRepliesExistInLanguageFile(GameTestHelper)</a></li>
 <li><a href="#languageKeys()" tabindex="0">languageKeys()</a></li>
+<li><a href="#serverPolicyPersistsCommandLists(net.minecraft.gametest.framework.GameTestHelper,java.nio.file.Path)" tabindex="0">serverPolicyPersistsCommandLists(GameTestHelper, Path)</a></li>
 <li><a href="#policyReachesConnectedPlayersOnlyWhenItChanges(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Consumer)" tabindex="0">policyReachesConnectedPlayersOnlyWhenItChanges(GameTestHelper, Consumer)</a></li>
 <li><a href="#configFileReloadReachesTheRunningServer(net.minecraft.gametest.framework.GameTestHelper,com.github.crittscott.somestacks.ServerConfig.Backend,java.lang.Runnable,java.lang.Runnable)" tabindex="0">configFileReloadReachesTheRunningServer(GameTestHelper, ServerConfig.Backend, Runnable, Runnable)</a></li>
 <li><a href="#ingotTagControlsBarAndSinglesAdmission(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">ingotTagControlsBarAndSinglesAdmission(GameTestHelper)</a></li>
@@ -106,6 +109,16 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color">
 <div class="block">Ticks a check that saves or reads the loader-managed config file waits before starting, for
 the loader's file watcher to report any save an earlier test made.</div>
+</div>
+<div class="col-first odd-row-color"><code>(package private) static final int</code></div>
+<div class="col-second odd-row-color"><code><a href="#LIST_REPLIES_TIMEOUT_TICKS" class="member-name-link">LIST_REPLIES_TIMEOUT_TICKS</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Ticks <a href="#listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)"><code>listCommandRepliesExistInLanguageFile(GameTestHelper)</code></a> may run; see <code>spacedTimeout(int)</code>.</div>
+</div>
+<div class="col-first even-row-color"><code>(package private) static final int</code></div>
+<div class="col-second even-row-color"><code><a href="#SERVER_COMMANDS_TIMEOUT_TICKS" class="member-name-link">SERVER_COMMANDS_TIMEOUT_TICKS</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Ticks <a href="#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper, Function)</code></a> may run; see <code>spacedTimeout(int)</code>.</div>
 </div>
 </div>
 </section>
@@ -173,6 +186,13 @@ sends nothing.</div>
 <div class="block">Server commands enforce permissions and save list edits immediately through the loader's
 installed configuration.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#serverPolicyPersistsCommandLists(net.minecraft.gametest.framework.GameTestHelper,java.nio.file.Path)" class="member-name-link">serverPolicyPersistsCommandLists</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;savedFile)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A deny or gen list edit by command is saved through the loader's server config at once and
+read back as server policy.</div>
+</div>
 </div>
 </div>
 </div>
@@ -207,6 +227,24 @@ values back in place of those the check just set.</div>
 </ul>
 </dd>
 </dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="LIST_REPLIES_TIMEOUT_TICKS">
+<h3>LIST_REPLIES_TIMEOUT_TICKS</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">LIST_REPLIES_TIMEOUT_TICKS</span></div>
+<div class="block">Ticks <a href="#listCommandRepliesExistInLanguageFile(net.minecraft.gametest.framework.GameTestHelper)"><code>listCommandRepliesExistInLanguageFile(GameTestHelper)</code></a> may run; see <code>spacedTimeout(int)</code>.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="SERVER_COMMANDS_TIMEOUT_TICKS">
+<h3>SERVER_COMMANDS_TIMEOUT_TICKS</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">SERVER_COMMANDS_TIMEOUT_TICKS</span></div>
+<div class="block">Ticks <a href="#serverCommandsEnforcePermissionsAndPersistEdits(net.minecraft.gametest.framework.GameTestHelper,java.util.function.Function)"><code>serverCommandsEnforcePermissionsAndPersistEdits(GameTestHelper, Function)</code></a> may run; see <code>spacedTimeout(int)</code>.</div>
 </div>
 </section>
 </li>
@@ -262,7 +300,10 @@ succeed, and they are already in the server config file, so the reload keeps the
 operator, <code>/ss deny mod add Minecraft</code> reports the mod added and Storage Stacks refuse
 stone deposits; <code>/ss deny mod remove minecraft</code> reports it removed and stone deposits
 again. Enable galleries and change their required permission while connected: command
-availability updates without reconnecting.</div>
+availability updates without reconnecting.
+
+<p>Each step that saves the config runs <a href="#FILE_WATCHER_SETTLE_TICKS"><code>FILE_WATCHER_SETTLE_TICKS</code></a> after the one
+before, so a file-watcher reread of one save cannot put its values back over a later one.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
@@ -282,7 +323,10 @@ with the list empty, run <code>/ss deny mod list</code>, <code>/ss deny mod add 
 twice, <code>/ss deny mod list</code>, and <code>/ss deny mod remove examplemod</code> twice; do the
 same for <code>/ss gen mod</code>, and for <code>/ss deny item</code> and <code>/ss gen item</code> with
 <code>minecraft:diamond</code>. Every reply is a sentence naming its list, never a raw key such as
-<code>somestacks.command.list.disable_mods.added</code>.</div>
+<code>somestacks.command.list.disable_mods.added</code>.
+
+<p>Each step that saves the config runs <a href="#FILE_WATCHER_SETTLE_TICKS"><code>FILE_WATCHER_SETTLE_TICKS</code></a> after the one
+before, so a file-watcher reread of one save cannot put its values back over a later one.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>
@@ -301,6 +345,30 @@ directly.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>every key the file defines</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="serverPolicyPersistsCommandLists(net.minecraft.gametest.framework.GameTestHelper,java.nio.file.Path)">
+<h3>serverPolicyPersistsCommandLists</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">serverPolicyPersistsCommandLists</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ @Nullable
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;savedFile)</span></div>
+<div class="block">A deny or gen list edit by command is saved through the loader's server config at once and
+read back as server policy.
+
+<p>To reproduce in-game: use /ss deny item add minecraft:diamond as an operator and inspect
+<code>somestacks-server.toml</code> (on NeoForge the loader-managed <code>
+config/somestacks-server.toml</code>), then reopen the world. The denial is already saved there and
+is in force after the reopen.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this test</dd>
+<dd><code>savedFile</code> - the file the loader writes the server config to, read here as text, where
+    the backend's reload returns the loader's in-memory values rather than rereading the
+    file; null where that reload rereads the file itself</dd>
 </dl>
 </div>
 </section>

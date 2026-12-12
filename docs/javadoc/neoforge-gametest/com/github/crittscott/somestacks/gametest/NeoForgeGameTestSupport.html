@@ -58,12 +58,9 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#automation(net.minecraft.world.level.block.entity.BlockEntity)" tabindex="0">automation(BlockEntity)</a></li>
 <li><a href="#capability(net.minecraft.world.level.block.entity.BlockEntity)" tabindex="0">capability(BlockEntity)</a></li>
-<li><a href="#capabilityPresent(net.minecraft.world.level.block.entity.BlockEntity,net.minecraft.core.Direction)" tabindex="0">capabilityPresent(BlockEntity, Direction)</a></li>
 <li><a href="#count(net.neoforged.neoforge.transfer.ResourceHandler,net.minecraft.world.item.Item)" tabindex="0">count(ResourceHandler, Item)</a></li>
+<li><a href="#hooks()" tabindex="0">hooks()</a></li>
 <li><a href="#offer(net.neoforged.neoforge.transfer.ResourceHandler,int,net.minecraft.world.item.ItemStack,boolean)" tabindex="0">offer(ResourceHandler, int, ItemStack, boolean)</a></li>
-<li><a href="#fakePlayer(net.minecraft.server.level.ServerLevel)" tabindex="0">fakePlayer(ServerLevel)</a></li>
-<li><a href="#logout(net.minecraft.server.level.ServerPlayer)" tabindex="0">logout(ServerPlayer)</a></li>
-<li><a href="#playerFactory(net.minecraft.gametest.framework.GameTestHelper)" tabindex="0">playerFactory(GameTestHelper)</a></li>
 </ol>
 </li>
 </ol>
@@ -81,9 +78,10 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">NeoForgeGameTestSupport</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">NeoForge-native scaffolding for the GameTests: <code>ResourceHandler</code> capability access through
-<code>Capabilities.Item.BLOCK</code> and the shared scenarios' automation view of it, the level's fake
-player, and the real logout event. Everything loader-neutral lives in <a href="GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold</code></a>.</div>
+<div class="block">NeoForge-native scaffolding for the GameTests: the <a href="GameTestCatalog.LoaderHooks.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestCatalog.LoaderHooks</code></a> the
+catalog's tests reach NeoForge through, <code>ResourceHandler</code> capability access through <code>
+Capabilities.Item.BLOCK</code> and the shared scenarios' automation view of it, and the event listeners
+through which a check acts as a protection mod does. Everything loader-neutral lives in <a href="GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold</code></a>.</div>
 </div>
 </section>
 <section class="summary">
@@ -112,30 +110,17 @@ committed unless it simulates.</div>
 <div class="block">The unsided item-resource capability of <code>blockEntity</code>, as NeoForge's block capability
 lookup returns it; a missing capability fails the running test.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#capabilityPresent(net.minecraft.world.level.block.entity.BlockEntity,net.minecraft.core.Direction)" class="member-name-link">capabilityPresent</a><wbr>(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity,
- net.minecraft.core.Direction&nbsp;side)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Whether the whole-run item handler is exposed on <code>side</code>; <code>null</code> is the sideless
-query.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#count(net.neoforged.neoforge.transfer.ResourceHandler,net.minecraft.world.item.Item)" class="member-name-link">count</a><wbr>(net.neoforged.neoforge.transfer.ResourceHandler&lt;net.neoforged.neoforge.transfer.item.ItemResource&gt;&nbsp;handler,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#count(net.neoforged.neoforge.transfer.ResourceHandler,net.minecraft.world.item.Item)" class="member-name-link">count</a><wbr>(net.neoforged.neoforge.transfer.ResourceHandler&lt;net.neoforged.neoforge.transfer.item.ItemResource&gt;&nbsp;handler,
  net.minecraft.world.item.Item&nbsp;item)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block"><a href="GameTestScaffold.html#count(com.github.crittscott.somestacks.util.SlotAccess,net.minecraft.world.item.Item)"><code>GameTestScaffold.count(SlotAccess, Item)</code></a> for a real NeoForge capability, as <a href="#capability(net.minecraft.world.level.block.entity.BlockEntity)"><code>capability(BlockEntity)</code></a>
 returns.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.server.level.ServerPlayer</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fakePlayer(net.minecraft.server.level.ServerLevel)" class="member-name-link">fakePlayer</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The level's shared fake player, standing in for automation.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#logout(net.minecraft.server.level.ServerPlayer)" class="member-name-link">logout</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="GameTestCatalog.LoaderHooks.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.LoaderHooks</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#hooks()" class="member-name-link">hooks</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Posts NeoForge's player-logout event for <code>player</code> on the game bus, as the server does
-when a player leaves, so the mod's own logout listener runs.</div>
+<div class="block">The hooks through which the catalog's tests reach NeoForge.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#offer(net.neoforged.neoforge.transfer.ResourceHandler,int,net.minecraft.world.item.ItemStack,boolean)" class="member-name-link">offer</a><wbr>(net.neoforged.neoforge.transfer.ResourceHandler&lt;net.neoforged.neoforge.transfer.item.ItemResource&gt;&nbsp;handler,
@@ -144,12 +129,6 @@ when a player leaves, so the mod's own logout listener runs.</div>
  boolean&nbsp;commit)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Offers through the native transaction API; an uncommitted offer is rolled back on close.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a><wbr>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#playerFactory(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">playerFactory</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">A fake-player factory that puts the player in Survival and resets the main hand for each
-shared check.</div>
 </div>
 </div>
 </div>
@@ -202,25 +181,6 @@ lookup returns it; a missing capability fails the running test.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="capabilityPresent(net.minecraft.world.level.block.entity.BlockEntity,net.minecraft.core.Direction)">
-<h3>capabilityPresent</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">capabilityPresent</span><wbr><span class="parameters">(net.minecraft.world.level.block.entity.BlockEntity&nbsp;blockEntity,
- @Nullable
- net.minecraft.core.Direction&nbsp;side)</span></div>
-<div class="block">Whether the whole-run item handler is exposed on <code>side</code>; <code>null</code> is the sideless
-query.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>blockEntity</code> - the block entity to query, which must be in a server level</dd>
-<dd><code>side</code> - the face to query, or <code>null</code> for the sideless query</dd>
-<dt>Returns:</dt>
-<dd>whether a handler is exposed for that block entity and side</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
 <section class="detail" id="count(net.neoforged.neoforge.transfer.ResourceHandler,net.minecraft.world.item.Item)">
 <h3>count</h3>
 <div class="horizontal-scroll">
@@ -234,6 +194,20 @@ returns.</div>
 <dd><code>item</code> - the item to count</dd>
 <dt>Returns:</dt>
 <dd>the total count of <code>item</code> across all of the handler's slots</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="hooks()">
+<h3>hooks</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="GameTestCatalog.LoaderHooks.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.LoaderHooks</a></span>&nbsp;<span class="element-name">hooks</span>()</div>
+<div class="block">The hooks through which the catalog's tests reach NeoForge. The fake player is <code>
+FakePlayerFactory</code>'s, the same actor <code>NeoForgeEditAuthority</code> uses.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>NeoForge's hooks, including the ones only NeoForge has</dd>
 </dl>
 </div>
 </section>
@@ -255,52 +229,6 @@ returns.</div>
 <dd><code>commit</code> - whether to commit the transaction rather than roll it back</dd>
 <dt>Returns:</dt>
 <dd>the number of items the handler accepted</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="fakePlayer(net.minecraft.server.level.ServerLevel)">
-<h3>fakePlayer</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">net.minecraft.server.level.ServerPlayer</span>&nbsp;<span class="element-name">fakePlayer</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level)</span></div>
-<div class="block">The level's shared fake player, standing in for automation. This is the same actor <code>NeoForgeEditAuthority</code> uses, and NeoForge still ships
-<code>FakePlayerFactory</code>, so there is nothing to reconstruct by hand.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>level</code> - the level whose fake player to return</dd>
-<dt>Returns:</dt>
-<dd>the level's shared fake player</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="logout(net.minecraft.server.level.ServerPlayer)">
-<h3>logout</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">logout</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
-<div class="block">Posts NeoForge's player-logout event for <code>player</code> on the game bus, as the server does
-when a player leaves, so the mod's own logout listener runs.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>player</code> - the player who leaves</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="playerFactory(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>playerFactory</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerPlayer&gt;</span>&nbsp;<span class="element-name">playerFactory</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">A fake-player factory that puts the player in Survival and resets the main hand for each
-shared check.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper whose level supplies the fake player</dd>
-<dt>Returns:</dt>
-<dd>a factory that takes the main-hand stack and returns the prepared fake player</dd>
 </dl>
 </div>
 </section>
