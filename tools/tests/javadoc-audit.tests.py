@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-spec=importlib.util.spec_from_file_location('audit',Path(__file__).resolve().parents[1]/'tools/javadoc_audit.py')
+spec=importlib.util.spec_from_file_location('audit',Path(__file__).resolve().parents[2]/'tools/javadoc_audit.py')
 A=importlib.util.module_from_spec(spec);spec.loader.exec_module(A)
 
 
@@ -103,8 +103,8 @@ class AuditTests(unittest.TestCase):
             with self.subTest(name=name),self.assertRaises(ValueError):self.prepare()
 
     def test_collected_early_warning_counts_toward_its_own_javadoc_task(self):
-        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-        spec=importlib.util.spec_from_file_location('diagnostics',Path(__file__).resolve().parents[1]/'tools/diagnostics.py')
+        sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'tools'))
+        spec=importlib.util.spec_from_file_location('diagnostics',Path(__file__).resolve().parents[2]/'tools/diagnostics.py')
         D=importlib.util.module_from_spec(spec);spec.loader.exec_module(D)
         source=self.root/'common/src/main/java/Api.java';source.parent.mkdir(parents=True);source.write_text('class Api {}\n')
         lines=['> Task :common:classes',f'{source}:1: warning: no comment']

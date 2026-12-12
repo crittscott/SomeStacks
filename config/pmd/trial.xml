@@ -5,7 +5,7 @@
          xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
     <description>
         Suggestions for agent review, not requirements to rewrite code or reduce metric scores.
-        Review code-conventions.md and code-review-decisions.md before assessing findings.
+        Review dev/code-conventions.md and dev/code-review-decisions.md before assessing findings.
         Each finding needs a disposition and a reason; retain rejected and overlapping findings.
         Framework invocation, coherent deep classes, and repeated wiring can be intentional.
         Metric properties use the pinned PMD version's defaults.

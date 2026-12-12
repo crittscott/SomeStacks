@@ -4,7 +4,7 @@
 param()
 
 $ErrorActionPreference = 'Stop'
-$projectRoot = Split-Path $PSScriptRoot
+$projectRoot = Split-Path (Split-Path $PSScriptRoot)
 . (Join-Path $projectRoot 'tools/validation.ps1')
 $fixtureRoot = Join-Path $projectRoot ('tmp/validation-tests/' + [guid]::NewGuid().ToString('N'))
 [void](New-Item -ItemType Directory -Path $fixtureRoot -Force)
@@ -23,7 +23,7 @@ if plan.get('reflowChange'):
     print('rewrapped 1 paragraph(s)')
 else:
     print('rewrapped 0 paragraph(s)')
-'@ | Set-Content -LiteralPath (Join-Path $fixtureRoot 'reflow-comments.py') -Encoding Ascii
+'@ | Set-Content -LiteralPath (New-Item -ItemType File -Force -Path (Join-Path $fixtureRoot 'scripts/reflow-comments.py')).FullName -Encoding Ascii
 $script:assertions = 0
 
 function Assert-True {
