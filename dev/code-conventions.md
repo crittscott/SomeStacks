@@ -1,14 +1,14 @@
 # Code conventions
 
-Rules for writing code, organized by what you are doing. Apply them while writing; they are not a final audit. Facts about particular Minecraft versions and loaders are in `platform-notes.md`, and API names used here as examples may differ on your version.
+Rules for writing code, organized by what you are doing. Apply them while writing; they are not a final audit. Facts about particular Minecraft versions and loaders are in `dev/platform-notes.md`, and API names used here as examples may differ on your version.
 
-This mod's own conventions are in `mod-conventions.md`; read both, and the mod's rules take precedence where they are more specific.
+This mod's own conventions are in `dev/mod/mod-conventions.md`; read both, and the mod's rules take precedence where they are more specific.
 
-Read code-review-decisions.md and mod-review-decisions.md before applying a general rule to accepted behavior. Do not turn a deliberate exception into cleanup work.
+Read dev/code-review-decisions.md and dev/mod/mod-review-decisions.md before applying a general rule to accepted behavior. Do not turn a deliberate exception into cleanup work.
 
 ## Adding a variant of something that exists
 
-- Before writing a new method, search for one that already does the job. Search by what it would do, not by what you would name it: the vanilla and loader calls it would make, the types it takes, the config value or tag it reads. Copies have different names but the same calls inside. If a match exists, call it or extend it. The table in `orientation-code.md` that maps where decisions live names the owners of the recurring ones.
+- Before writing a new method, search for one that already does the job. Search by what it would do, not by what you would name it: the vanilla and loader calls it would make, the types it takes, the config value or tag it reads. Copies have different names but the same calls inside. If a match exists, call it or extend it. The table in `dev/mod/orientation-code.md` that maps where decisions live names the owners of the recurring ones.
 - Before writing the new one, read its siblings. The usual way a mod rots is that each new variant, loader adapter, or setting copies the last one. When changing a rule, find its existing owner and consumers, including predictions, previews, inverse operations, loader adapters, and diagnostics.
 - Decisions go in one place; mechanics may repeat. A gate, a formula, a timing constant, or a choice of which case wins lives in one function that every copy calls. Repeated wiring that holds no decision may stay.
 - Add the shared code to an existing class. If sharing needs a new small class to save a few lines, keep the duplication.
@@ -47,7 +47,7 @@ Read code-review-decisions.md and mod-review-decisions.md before applying a gene
 
 ## Compiler warnings and framework annotations
 
-Use Java's `@SuppressWarnings("CheckName")` on the smallest practical declaration, with the positive reason beside it. Combine names in one annotation when necessary, preserving existing names. Keep the checks enabled in the build; framework involvement alone does not establish that a finding is benign. Error Prone's advisory review policy is recorded in `code-review-decisions.md`.
+Use Java's `@SuppressWarnings("CheckName")` on the smallest practical declaration, with the positive reason beside it. Combine names in one annotation when necessary, preserving existing names. Keep the checks enabled in the build; framework involvement alone does not establish that a finding is benign. Error Prone's advisory review policy is recorded in `dev/code-review-decisions.md`.
 
 These recurring Minecraft framework cases have established reasons for local suppression when the described conditions hold:
 
@@ -63,7 +63,7 @@ Other accepted suppressions require evidence specific to the declaration:
 - `ArrayRecordComponent`: a rendering bundle owns arrays whose consumers only read them, whose direct array use serves the draw path, and whose generated value equality is unused. Explain those ownership and usage facts; do not suppress this for every record containing an array.
 - `ImmutableEnumChecker`: a retained external value is established to be immutable despite missing the checker's annotation, or the enum deliberately references central live configuration rather than owning changing behavior state. Explain the particular field; never mark a mutable config class `@Immutable` to silence the check.
 - `ReferenceEquality`: review each comparison for the exact meaning of equality. Live owners, installed snapshots, and model bones can require object identity; a registry comparison requires its own registered-object rationale. Do not replace identity with `equals` mechanically or suppress the check across a class or package merely because this is a mod.
-- Mixin processor `target`: only for a verified loader-added target absent from common's compile classpath, with its exact descriptor and supporting platform evidence recorded. It must not hide an unverified or broken injection. Consult the checkout's `platform-notes.md`.
+- Mixin processor `target`: only for a verified loader-added target absent from common's compile classpath, with its exact descriptor and supporting platform evidence recorded. It must not hide an unverified or broken injection. Consult the checkout's `dev/platform-notes.md`.
 
 ## Nullability contracts
 
@@ -86,7 +86,7 @@ Positive GameTest fixtures should assert required lookup results before use. A r
 
 - Carry the intent, not the text. Re-derive the fix from the target's own code. "Does not apply" is a valid result when the target already gets it right by other means, such as data-driven content, render states, or a loader API that now exists; do not port code to fix a problem the target does not have.
 - Take only the hunks that belong to the change. Copy a whole file only when its entire diff against the source is that change; otherwise you overwrite the target's own API forms, integrations, and pending work.
-- Re-establish every fact the change rests on for the target version. Vanilla and loader APIs are added, removed, renamed, and retimed between versions (Forge has no `FakePlayer` after 1.20.1), so a name, signature, or event order remembered from another version is a hypothesis. Read the target's `platform-notes.md` first and record there what you establish.
+- Re-establish every fact the change rests on for the target version. Vanilla and loader APIs are added, removed, renamed, and retimed between versions (Forge has no `FakePlayer` after 1.20.1), so a name, signature, or event order remembered from another version is a hypothesis. Read the target's `dev/platform-notes.md` first and record there what you establish.
 - A workaround for one version's quirk goes away where the quirk is gone. Delete runtime hooks and abstractions the target cannot use. Shared cross-version build machinery is an exception; do not remove it solely to make the checkout look version-pure.
 - Count the target's loaders. A fix written for Forge needs its NeoForge counterpart where NeoForge exists, traced from that loader's own event, which may not be the one Forge uses.
 - Data files are code. Tags, advancement criteria, recipes, and enchantments change shape between versions, and one bad key can stop the whole registry from loading. Port data with the same care as Java.
@@ -164,7 +164,7 @@ Positive GameTest fixtures should assert required lookup results before use. A r
 ## Tests
 
 - Drive the real hook, not the service behind it. A test that calls the service cannot catch a hook that never fires.
-- Cover the trigger on each loader, including the targets and cases a hook is likely to miss, such as players, babies, sneaking players, adjacent blocks, and automation. Exceptions the mod has accepted are recorded in mod-review-decisions.md; leave them as they are.
+- Cover the trigger on each loader, including the targets and cases a hook is likely to miss, such as players, babies, sneaking players, adjacent blocks, and automation. Exceptions the mod has accepted are recorded in dev/mod/mod-review-decisions.md; leave them as they are.
 - Build the expected value independently. A test built on the same model as the code passes on the same mistake.
 - Do not test a path production cannot reach.
 - A permission or gate needs a test in both directions, with a second player where relevant. Assert unchanged state and costs on refusal. Include an allowed control so a disconnected hook or an always-refusing implementation cannot pass.
@@ -187,7 +187,7 @@ Positive GameTest fixtures should assert required lookup results before use. A r
 
 ## Formatting
 
-- Java layout belongs to google-java-format: run `spotlessApply` before committing Java changes, then `python ../reflow-comments.py .` to rewrap line comments the formatter split, and `spotlessApply` again if that changed anything. Where the staged runner exists, `./change.ps1 Format` runs these steps. Write new code close to the formatter's output (4-space indent, 100 columns) and never hand-format against it.
+- Java layout belongs to google-java-format: run `spotlessApply` before committing Java changes, then `python ../scripts/reflow-comments.py .` to rewrap line comments the formatter split, and `spotlessApply` again if that changed anything. Where the staged runner exists, `./change.ps1 Format` runs these steps. Write new code close to the formatter's output (4-space indent, 100 columns) and never hand-format against it.
 - Use `// spotless:off` / `// spotless:on` only for hand-laid structure the formatter would obscure, such as a Brigadier command tree.
 
 ## Member ordering

@@ -36,7 +36,7 @@ The old text `.validation/analysis-baseline.json`, indexes and `*-new.json` rema
 
 ## Isolated checks
 
-- `python tests/diagnostics.tests.py`: parser/CLI/report failure and brief checks.
-- `python tests/finding-baseline.tests.py`: identity, counts, context/configuration changes, report ordering, coverage, compiler retention, corrupt data and acceptance checks.
-- `./tests/validation-runner.tests.ps1`: fake Gradle workflow and baseline integration.
-- `./tests/analysis-manifest.tests.ps1`: actual report-plan task in an offline Java-only fixture; no Minecraft compilation or analyzer execution.
+- `python tools/tests/diagnostics.tests.py`: parser/CLI/report failure and brief checks.
+- `python tools/tests/finding-baseline.tests.py`: identity, counts, context/configuration changes, report ordering, coverage, compiler retention, corrupt data and acceptance checks.
+- `./tools/tests/validation-runner.tests.ps1`: fake Gradle workflow and baseline integration.
+- `./tools/tests/analysis-manifest.tests.ps1`: actual report-plan task in an offline Java-only fixture; no Minecraft compilation or analyzer execution.
