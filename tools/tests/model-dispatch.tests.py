@@ -7,14 +7,14 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-spec = importlib.util.spec_from_file_location('dispatch', Path(__file__).resolve().parents[1]/'tools/model_dispatch.py')
+spec = importlib.util.spec_from_file_location('dispatch', Path(__file__).resolve().parents[2]/'tools/model_dispatch.py')
 D = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(D)
 
 
 class DispatchTests(unittest.TestCase):
     def setUp(self):
-        directory = Path(__file__).resolve().parents[1]/'tmp/model-dispatch-tests'
+        directory = Path(__file__).resolve().parents[2]/'tmp/model-dispatch-tests'
         directory.mkdir(parents=True, exist_ok=True)
         self.tmp = tempfile.TemporaryDirectory(dir=directory)
         self.addCleanup(self.tmp.cleanup)

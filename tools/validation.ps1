@@ -21,7 +21,7 @@ function Get-ValidationSnapshot {
             [void]$files.Add($file.FullName)
         }
     }
-    $directories = @('gradle', 'config', 'tools', 'tests', '.claude/skills')
+    $directories = @('gradle', 'config', 'tools', 'tests', 'dev', '.claude/skills')
     foreach ($module in Get-ValidationModules $Root) {
         $directories += "$module/src"
         foreach ($name in @('build.gradle', 'mod.gradle', 'gradle.properties')) {
@@ -371,7 +371,7 @@ function Invoke-ValidationTool {
 function Invoke-ValidationFormat {
     # spotlessApply, the comment reflow, then spotlessApply again when the reflow changed inputs.
     param([string]$Root, $Record)
-    $reflow = Join-Path (Split-Path $Root) 'reflow-comments.py'
+    $reflow = Join-Path (Split-Path $Root) 'scripts/reflow-comments.py'
     if (!(Test-Path -LiteralPath $reflow -PathType Leaf)) { throw "Missing comment reflow script: $reflow" }
     $id = [datetime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ') + '-' + [guid]::NewGuid().ToString('N').Substring(0, 6)
     $directory = Join-Path $Root ('.validation/runs/' + $id)
