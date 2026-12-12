@@ -4,7 +4,7 @@
 param()
 
 $ErrorActionPreference = 'Stop'
-$projectRoot = Split-Path $PSScriptRoot
+$projectRoot = Split-Path (Split-Path $PSScriptRoot)
 $root = Join-Path $projectRoot ('tmp/analysis-manifest-tests/' + [guid]::NewGuid().ToString('N'))
 [void](New-Item -ItemType Directory -Path $root -Force)
 foreach ($directory in @('common/src/main/java', 'common/src/gametest/java', 'fabric', 'config/pmd')) {
