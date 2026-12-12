@@ -4,14 +4,14 @@ from pathlib import Path
 import tempfile
 import unittest
 
-spec = importlib.util.spec_from_file_location('preflight', Path(__file__).resolve().parents[1] / 'tools/build_preflight.py')
+spec = importlib.util.spec_from_file_location('preflight', Path(__file__).resolve().parents[2] / 'tools/build_preflight.py')
 P = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(P)
 
 
 class PreflightTests(unittest.TestCase):
     def setUp(self):
-        directory = Path(__file__).resolve().parents[1] / 'tmp/preflight-tests'
+        directory = Path(__file__).resolve().parents[2] / 'tmp/preflight-tests'
         directory.mkdir(parents=True, exist_ok=True)
         self.tmp = tempfile.TemporaryDirectory(dir=directory)
         self.addCleanup(self.tmp.cleanup)

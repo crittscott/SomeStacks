@@ -7,10 +7,10 @@ import json
 from pathlib import Path
 import sys
 
-POLICIES = ['CLAUDE.md','AGENTS.md','mod-notes.md','code-conventions.md','mod-conventions.md',
-            'code-review-decisions.md','mod-review-decisions.md','change-workflow.md',
-            '.claude/skills/change/SKILL.md','orientation-code.md','orientation-build.md',
-            'orientation-player.md','platform-notes.md','mod-platform-notes.md']
+POLICIES = ['CLAUDE.md','AGENTS.md','dev/mod/mod-notes.md','dev/code-conventions.md','dev/mod/mod-conventions.md',
+            'dev/code-review-decisions.md','dev/mod/mod-review-decisions.md','dev/change-workflow.md',
+            '.claude/skills/change/SKILL.md','dev/mod/orientation-code.md','dev/mod/orientation-build.md',
+            'dev/mod/orientation-player.md','dev/platform-notes.md','dev/mod/mod-platform-notes.md']
 
 
 def sha(data):return hashlib.sha256(data).hexdigest().upper()

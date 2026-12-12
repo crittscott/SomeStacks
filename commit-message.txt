@@ -1,9 +1,5 @@
-Port 1.21.1 review fixes for gestures, comparators, config, and automation
+Update modkit-managed files to v33
 
-Snowball-style items no longer fire on NeoForge when the stack-mode cycle
-claims a right-click in air (protocol 8). Unreadable saved items are set
-aside and reported once, automation growth asks protection for each new
-position, and NeoForge config-file edits reapply through the shared server
-reload. Fabric and NeoForge only; worlds saved by 0.8.3 load as before.
+Instruction documents move into dev/ and the mod's companions and orientation notes into dev/mod/. The runner's tests move to tools/tests/, and periodic review reports go in reviews/. The owner's "Not a problem" flags on review findings are recorded in the mod's review decisions by tools/review_flags.py. Format and ./check call the comment reflow from ../scripts/, so this checkout needs the v33 workspace root. No mod source changes.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

@@ -35,4 +35,4 @@ Old finding baselines remain usable and known findings stay out of the decision 
 
 ## Checks
 
-`python tests/assessment.tests.py` exercises omissions, duplicates, unknown IDs, stale contexts, blocking decisions, missing reasons/references, failed evidence, editable sidecars, empty known queues, output protection and post-approval edits. `tests/validation-runner.tests.ps1` tests the same gate through fake Gradle, including baseline non-mutation and Finish/Status invalidation. Neither launches Minecraft.
+`python tools/tests/assessment.tests.py` exercises omissions, duplicates, unknown IDs, stale contexts, blocking decisions, missing reasons/references, failed evidence, editable sidecars, empty known queues, output protection and post-approval edits. `tests/validation-runner.tests.ps1` tests the same gate through fake Gradle, including baseline non-mutation and Finish/Status invalidation. Neither launches Minecraft.
