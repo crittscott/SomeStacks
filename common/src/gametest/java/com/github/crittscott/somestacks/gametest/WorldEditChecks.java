@@ -289,13 +289,11 @@ public final class WorldEditChecks {
      *
      * @param helper the GameTest helper running this check
      * @param player a loader fake player that places, grows, and empties the stack
-     * @param click the loader's server block-use click
      */
     // The player scope only restores the fake player and session state on close; the body never
     // reads it.
     @SuppressWarnings("try")
-    public static void placementGrowthAndCleanupNotify(
-            GameTestHelper helper, ServerPlayer player, InteractionChecks.LoaderClick click) {
+    public static void placementGrowthAndCleanupNotify(GameTestHelper helper, ServerPlayer player) {
         ServerLevel level = helper.getLevel();
         BlockPos base = helper.absolutePos(ORIGIN);
         BlockPos above = base.above();
@@ -305,7 +303,7 @@ public final class WorldEditChecks {
                 InteractionChecks.PlayerScope scope = new InteractionChecks.PlayerScope(player)) {
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT));
             ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
-            click.click(
+            InteractionChecks.use(
                     player,
                     InteractionChecks.HAND,
                     InteractionChecks.aimDown(player, base.below(), 0.5, 0.5));
@@ -417,19 +415,16 @@ public final class WorldEditChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param click the loader's server block-use click
      */
     public static void creativeDepositFillsTheStackWithoutSpendingTheHand(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            InteractionChecks.LoaderClick click) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         BlockPos target = placeStorage(helper, ORIGIN).getBlockPos();
         try (InteractionChecks.PlayerScope scope =
                 new InteractionChecks.PlayerScope(factory.apply(new ItemStack(Items.DIRT, 64)))) {
             var player = scope.player;
             player.getAbilities().instabuild = true;
             ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
-            click.click(
+            InteractionChecks.use(
                     player,
                     InteractionChecks.HAND,
                     InteractionChecks.aim(player, target, 0.5, 0.5));
@@ -449,12 +444,9 @@ public final class WorldEditChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param click the loader's server block-use click
      */
     public static void placementIntoWaterKeepsTheWater(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            InteractionChecks.LoaderClick click) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         ServerLevel level = helper.getLevel();
         BlockPos target = helper.absolutePos(ORIGIN);
         // The template is all air, and a click on replaceable air would place into the clicked
@@ -465,7 +457,7 @@ public final class WorldEditChecks {
                 new InteractionChecks.PlayerScope(factory.apply(new ItemStack(Items.DIRT, 64)))) {
             var player = scope.player;
             ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
-            click.click(
+            InteractionChecks.use(
                     player,
                     InteractionChecks.HAND,
                     InteractionChecks.aimDown(player, target.below(), 0.5, 0.5));

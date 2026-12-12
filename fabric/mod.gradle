@@ -43,14 +43,9 @@ dependencies {
 }
 
 def gameTestHolders = [
-        'RenderGalleryGameTests',
-        'InteractionGameTests',
-        'CapabilityAndPersistenceGameTests',
+        'SomeStacksGameTests',
+        'ConfigurationGameTests',
         'FabricTransferGameTests',
-        'StoragePileGameTests',
-        'SinglesColumnGameTests',
-        'BarColumnGameTests',
-        'ClientUpdateGameTests',
         'ProtectionGameTests',
         'ProtectionApiGameTests',
 ].collect { "com.github.crittscott.somestacks.gametest.${it}".toString() }

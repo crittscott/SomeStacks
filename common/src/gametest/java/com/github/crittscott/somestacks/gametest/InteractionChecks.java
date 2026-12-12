@@ -134,20 +134,19 @@ public final class InteractionChecks {
     }
 
     /**
-     * One loader's server block-use click: the path a real player's right-click on a block takes on
-     * the server, including the loader's own block-use event.
+     * Runs vanilla's server block use, the path a player's right-click on a block takes on the
+     * server, including Forge's {@code RightClickBlock} event and Fabric's {@code
+     * UseBlockCallback}.
+     *
+     * @param player the player clicking, using the stack currently in {@code hand}
+     * @param hand the hand that clicks
+     * @param hit the block, face, and point clicked
+     * @return {@code true} when the click consumed the action
      */
-    @FunctionalInterface
-    public interface LoaderClick {
-        /**
-         * Uses {@code player}'s item in {@code hand} on the block {@code hit} names.
-         *
-         * @param player the player clicking
-         * @param hand the hand that clicks
-         * @param hit the block, face, and point clicked
-         * @return {@code true} when the click consumed the action
-         */
-        boolean click(ServerPlayer player, InteractionHand hand, BlockHitResult hit);
+    public static boolean use(ServerPlayer player, InteractionHand hand, BlockHitResult hit) {
+        return player.gameMode
+                .useItemOn(player, player.serverLevel(), player.getItemInHand(hand), hand, hit)
+                .consumesAction();
     }
 
     /**
@@ -159,26 +158,23 @@ public final class InteractionChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param callback the loader's server block-use click
      */
     public static void depositExtractAndPlacement(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         var storage = placeStorage(helper, TARGET);
         try (PlayerScope scope = new PlayerScope(factory.apply(new ItemStack(Items.DIRT, 4)))) {
             var player = scope.player;
             ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
-            callback.click(player, HAND, aim(player, storage.getBlockPos(), 0.2, 0.2));
+            use(player, HAND, aim(player, storage.getBlockPos(), 0.2, 0.2));
             checkEquals(4, count(storage.getItems(), Items.DIRT), "Deposit contents");
             player.setItemInHand(HAND, ItemStack.EMPTY);
             ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
-            callback.click(player, HAND, aim(player, storage.getBlockPos(), 0.2, 0.2));
+            use(player, HAND, aim(player, storage.getBlockPos(), 0.2, 0.2));
             checkEquals(4, player.getMainHandItem().getCount(), "Extraction count");
             // A partial matching hand takes only what fits; the rest stays stored, not dropped.
             storage.getItems().setStackInSlot(0, new ItemStack(Items.STONE, 10));
             player.setItemInHand(HAND, new ItemStack(Items.STONE, 60));
-            callback.click(player, HAND, aim(player, storage.getBlockPos(), 0.2, 0.2));
+            use(player, HAND, aim(player, storage.getBlockPos(), 0.2, 0.2));
             checkEquals(64, player.getMainHandItem().getCount(), "Partial hand fill");
             checkEquals(6, count(storage.getItems(), Items.STONE), "Stone left after hand filled");
             checkEquals(
@@ -189,7 +185,7 @@ public final class InteractionChecks {
             ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
             aim(player, support, 0.5, 0.5);
             check(
-                    callback.click(
+                    use(
                             player,
                             HAND,
                             new BlockHitResult(
@@ -217,12 +213,9 @@ public final class InteractionChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param callback the loader's server block-use click
      */
     public static void extractionFollowsHitPoint(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         var storage = placeStorage(helper, TARGET);
         storage.getItems().setStackInSlot(0, new ItemStack(Items.STONE, 8));
         storage.getItems().setStackInSlot(3, new ItemStack(Items.DIRT, 3));
@@ -231,7 +224,7 @@ public final class InteractionChecks {
             BlockPos pos = storage.getBlockPos();
             // The server view still faces slot 0; the client's hit point lies on slot 3.
             aim(player, pos, 0.2, 0.2);
-            callback.click(
+            use(
                     player,
                     HAND,
                     new BlockHitResult(
@@ -254,12 +247,9 @@ public final class InteractionChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param callback the loader's server block-use click
      */
     public static void rotationTargetsAimedItemAndConsumesMiss(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         var singles = placeSingles(helper, TARGET);
         singles.getItems().setStackInSlot(0, new ItemStack(Items.STICK));
         singles.getItems().setStackInSlot(1, new ItemStack(Items.STONE));
@@ -267,12 +257,12 @@ public final class InteractionChecks {
             var player = scope.player;
             player.setShiftKeyDown(true);
             check(
-                    callback.click(player, HAND, aim(player, singles.getBlockPos(), 0.125, 0.125)),
+                    use(player, HAND, aim(player, singles.getBlockPos(), 0.125, 0.125)),
                     "Rotation consumed");
             checkEquals(1, singles.getCubeRotation(0), "Aimed rotation");
             checkEquals(0, singles.getCubeRotation(1), "Other item rotation");
             check(
-                    callback.click(player, HAND, aim(player, singles.getBlockPos(), 0.625, 0.625)),
+                    use(player, HAND, aim(player, singles.getBlockPos(), 0.625, 0.625)),
                     "Miss consumed");
             checkEquals(1, singles.getCubeRotation(0), "Miss rotated occupied cell");
             checkEquals(1, player.getMainHandItem().getCount(), "Torch spent");
@@ -287,12 +277,9 @@ public final class InteractionChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param callback the loader's server block-use click
      */
     public static void incompatibleAndFullHandsLeaveAllTypesUntouched(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         StackBlockEntity[] blocks = {
             placeStorage(helper, TARGET),
             placeSingles(helper, TARGET.east(3)),
@@ -305,7 +292,7 @@ public final class InteractionChecks {
             blocks[i].getItems().setStackInSlot(0, new ItemStack(item, count));
             try (PlayerScope scope = new PlayerScope(factory.apply(new ItemStack(Items.DIRT)))) {
                 var player = scope.player;
-                callback.click(
+                use(
                         player,
                         HAND,
                         aim(player, blocks[i].getBlockPos(), i == 2 ? 0.0625 : 0.2, 0.125));
@@ -313,7 +300,7 @@ public final class InteractionChecks {
                 ItemStack variant = new ItemStack(item);
                 variant.getOrCreateTag().putInt("somestacks_test_variant", 1);
                 player.setItemInHand(HAND, variant.copy());
-                callback.click(
+                use(
                         player,
                         HAND,
                         aim(player, blocks[i].getBlockPos(), i == 2 ? 0.0625 : 0.2, 0.125));
@@ -326,7 +313,7 @@ public final class InteractionChecks {
                         "Different-NBT hand took stored items");
                 player.setItemInHand(
                         HAND, new ItemStack(item, new ItemStack(item).getMaxStackSize()));
-                callback.click(
+                use(
                         player,
                         HAND,
                         aim(player, blocks[i].getBlockPos(), i == 2 ? 0.0625 : 0.2, 0.125));
@@ -363,12 +350,9 @@ public final class InteractionChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param callback the loader's server block-use click
      */
     public static void extractionMissConsumesWithoutMutation(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         StackBlockEntity[] blocks = {
             placeStorage(helper, TARGET),
             placeSingles(helper, TARGET.east(3)),
@@ -378,10 +362,7 @@ public final class InteractionChecks {
             block.getItems().setStackInSlot(0, new ItemStack(Items.STONE));
             try (PlayerScope scope = new PlayerScope(factory.apply(ItemStack.EMPTY))) {
                 check(
-                        callback.click(
-                                scope.player,
-                                HAND,
-                                aim(scope.player, block.getBlockPos(), 0.9, 0.9)),
+                        use(scope.player, HAND, aim(scope.player, block.getBlockPos(), 0.9, 0.9)),
                         "Miss not consumed");
                 check(scope.player.getMainHandItem().isEmpty(), "Miss extracted item");
                 checkEquals(
@@ -392,8 +373,7 @@ public final class InteractionChecks {
         emptied.getItems().setStackInSlot(0, ItemStack.EMPTY);
         try (PlayerScope scope = new PlayerScope(factory.apply(ItemStack.EMPTY))) {
             check(
-                    callback.click(
-                            scope.player, HAND, aim(scope.player, emptied.getBlockPos(), 0.5, 0.5)),
+                    use(scope.player, HAND, aim(scope.player, emptied.getBlockPos(), 0.5, 0.5)),
                     "Empty extraction attempt not consumed");
             check(scope.player.getMainHandItem().isEmpty(), "Empty extraction filled the hand");
         }
@@ -414,34 +394,25 @@ public final class InteractionChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param callback the loader's server block-use click
      */
     public static void handsSneakingAndRotationPrecedence(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         var storage = placeStorage(helper, TARGET);
         try (PlayerScope scope = new PlayerScope(factory.apply(ItemStack.EMPTY))) {
             var player = scope.player;
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.DIRT));
             ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
             var hit = aim(player, storage.getBlockPos(), 0.5, 0.5);
-            check(
-                    !callback.click(player, HAND, hit),
-                    "Unhandled modified empty-hand click was consumed");
+            check(!use(player, HAND, hit), "Unhandled modified empty-hand click was consumed");
             checkEquals(0, count(storage.getItems(), Items.DIRT), "Off-hand item deposited");
             checkEquals(1, player.getOffhandItem().getCount(), "Off-hand item spent");
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.APPLE));
-            check(
-                    !callback.click(player, InteractionHand.OFF_HAND, hit),
-                    "Off-hand click was consumed");
+            check(!use(player, InteractionHand.OFF_HAND, hit), "Off-hand click was consumed");
             checkEquals(0, count(storage.getItems(), Items.APPLE), "Off-hand click deposited");
             player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
             ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
             player.setItemInHand(HAND, new ItemStack(Items.APPLE));
-            check(
-                    !callback.click(player, HAND, hit),
-                    "Occupied-hand permanence click was consumed");
+            check(!use(player, HAND, hit), "Occupied-hand permanence click was consumed");
             check(
                     !Objects.requireNonNull(storage.pile(), "Storage fixture has no pile")
                             .isPermanent(),
@@ -450,12 +421,12 @@ public final class InteractionChecks {
             ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
             player.setShiftKeyDown(true);
             player.setItemInHand(HAND, new ItemStack(Items.REDSTONE_TORCH));
-            check(callback.click(player, HAND, hit), "Torch gesture not handled");
+            check(use(player, HAND, hit), "Torch gesture not handled");
             checkEquals(1, storage.getRotation(), "Block rotation");
             checkEquals(0, count(storage.getItems(), Items.REDSTONE_TORCH), "Torch deposited");
             checkEquals(1, player.getMainHandItem().getCount(), "Torch spent");
             player.setItemInHand(HAND, new ItemStack(Items.DIRT));
-            callback.click(player, HAND, hit);
+            use(player, HAND, hit);
             checkEquals(0, count(storage.getItems(), Items.DIRT), "Sneaking deposited");
             checkEquals(1, storage.getRotation(), "Sneaking rotated");
         }
@@ -468,24 +439,21 @@ public final class InteractionChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param callback the loader's server block-use click
      */
     public static void permanenceTogglesWhileSneaking(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         var storage = placeStorage(helper, TARGET);
         try (PlayerScope scope = new PlayerScope(factory.apply(ItemStack.EMPTY))) {
             var player = scope.player;
             player.setShiftKeyDown(true);
             ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
             var hit = aim(player, storage.getBlockPos(), 0.5, 0.5);
-            check(callback.click(player, HAND, hit), "Toggle not consumed");
+            check(use(player, HAND, hit), "Toggle not consumed");
             check(
                     Objects.requireNonNull(storage.pile(), "Storage fixture has no pile")
                             .isPermanent(),
                     "First click did not toggle");
-            callback.click(player, HAND, hit);
+            use(player, HAND, hit);
             check(
                     !Objects.requireNonNull(storage.pile(), "Storage fixture has no pile")
                             .isPermanent(),
@@ -500,12 +468,9 @@ public final class InteractionChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param callback the loader's server block-use click
      */
     public static void fullTopFaceUsesSelectedType(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         var singles = placeSingles(helper, TARGET);
         for (int slot = 0; slot < singles.getItems().getSlots(); slot++)
             singles.getItems().setStackInSlot(slot, new ItemStack(Items.STONE));
@@ -513,7 +478,7 @@ public final class InteractionChecks {
             var player = scope.player;
             ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
             BlockPos pos = singles.getBlockPos();
-            callback.click(player, HAND, aimDown(player, pos, 0.125, 0.125));
+            use(player, HAND, aimDown(player, pos, 0.125, 0.125));
             check(
                     helper.getLevel()
                             .getBlockState(pos.above())
@@ -532,12 +497,9 @@ public final class InteractionChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param callback the loader's server block-use click
      */
     public static void placementReplacesClickedVegetation(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         ServerLevel level = helper.getLevel();
         BlockPos grass = helper.absolutePos(TARGET);
         level.setBlock(grass.below(), Blocks.DIRT.defaultBlockState(), Block.UPDATE_ALL);
@@ -545,7 +507,7 @@ public final class InteractionChecks {
         try (PlayerScope scope = new PlayerScope(factory.apply(new ItemStack(Items.DIRT)))) {
             var player = scope.player;
             ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
-            callback.click(
+            use(
                     player,
                     HAND,
                     new BlockHitResult(Vec3.atCenterOf(grass), Direction.UP, grass, false));
@@ -561,7 +523,7 @@ public final class InteractionChecks {
                         Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, layers);
                 level.setBlock(snow, snowState, Block.UPDATE_ALL);
                 player.setItemInHand(HAND, new ItemStack(Items.DIRT));
-                callback.click(
+                use(
                         player,
                         HAND,
                         new BlockHitResult(Vec3.atCenterOf(snow), Direction.UP, snow, false));
@@ -587,10 +549,8 @@ public final class InteractionChecks {
      * awards nothing.
      *
      * @param helper the GameTest helper running this check
-     * @param callback the loader's server block-use click
      */
-    public static void playerPlacementAwardsCriterionAfterDeposit(
-            GameTestHelper helper, LoaderClick callback) {
+    public static void playerPlacementAwardsCriterionAfterDeposit(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         // Automation fake players may not track advancements as players do. This check needs a
         // regular player's tracker, with no connection because the fixture has no display or
@@ -633,7 +593,7 @@ public final class InteractionChecks {
 
             level.setBlock(destination, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
             BlockHitResult hit = aim(player, support, 0.5, 0.5);
-            callback.click(player, HAND, hit);
+            use(player, HAND, hit);
             check(
                     !progress.getOrStartProgress(advancement).isDone(),
                     "Blocked placement awarded the criterion");
@@ -641,7 +601,7 @@ public final class InteractionChecks {
                     2, player.getMainHandItem().getCount(), "Blocked placement spent the offer");
 
             level.setBlock(destination, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-            callback.click(player, HAND, hit);
+            use(player, HAND, hit);
             check(
                     level.getBlockEntity(destination) instanceof StorageStackBE,
                     "Player placement failed");
@@ -666,7 +626,7 @@ public final class InteractionChecks {
                             2,
                             ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK,
                             true),
-                    () -> callback.click(player, HAND, aim(player, destination, 0.5, 0.5)));
+                    () -> use(player, HAND, aim(player, destination, 0.5, 0.5)));
             check(player.getMainHandItem().isEmpty(), "Growth deposit did not take the hand");
             check(
                     level.getBlockState(destination.above())
@@ -691,12 +651,9 @@ public final class InteractionChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param callback the loader's server block-use click
      */
     public static void firstDepositFailureLeavesNoBlock(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         BlockPos support = helper.absolutePos(TARGET);
         helper.getLevel().setBlock(support, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         BlockPos destination = support.east();
@@ -704,13 +661,13 @@ public final class InteractionChecks {
             var player = scope.player;
             ServerGestureState.set(player, StackMode.SINGLES_STACK, true);
             var hit = aim(player, support, 0.625, 0.125);
-            callback.click(
+            use(
                     player,
                     HAND,
                     new BlockHitResult(hit.getLocation(), Direction.EAST, support, false));
             check(helper.getLevel().getBlockState(destination).isAir(), "Invalid item left block");
             player.setItemInHand(HAND, new ItemStack(Items.STONE));
-            callback.click(
+            use(
                     player,
                     HAND,
                     new BlockHitResult(hit.getLocation(), Direction.EAST, support, false));
@@ -775,7 +732,6 @@ public final class InteractionChecks {
      * @param messagePlayer a loader fake player that adds every message it is shown to {@code
      *     messages}
      * @param messages the list {@code messagePlayer} records its shown messages in
-     * @param callback the loader's server block-use click
      * @param automation gives the loader's automation view of a stack block entity, as a hopper
      *     reaches it
      */
@@ -783,7 +739,6 @@ public final class InteractionChecks {
             GameTestHelper helper,
             ServerPlayer messagePlayer,
             List<Component> messages,
-            LoaderClick callback,
             Function<BlockEntity, Automation> automation) {
         List<TypeCase> cases = TypeCase.all();
         try (PlayerScope scope = new PlayerScope(messagePlayer)) {
@@ -807,7 +762,7 @@ public final class InteractionChecks {
                             player.setItemInHand(HAND, new ItemStack(type.item(), 2));
                             ServerGestureState.set(player, type.mode(), true);
                             messages.clear();
-                            callback.click(player, HAND, aimDown(player, support, 0.125, 0.125));
+                            use(player, HAND, aimDown(player, support, 0.125, 0.125));
                             check(
                                     helper.getLevel().getBlockState(support.above()).isAir(),
                                     name + "disabled type placed");
@@ -822,10 +777,7 @@ public final class InteractionChecks {
                             // An existing block still takes and gives back items. One item in
                             // hand, since a Storage deposit moves the whole hand stack.
                             player.setItemInHand(HAND, new ItemStack(type.item(), 1));
-                            callback.click(
-                                    player,
-                                    HAND,
-                                    aim(player, existingPos, type.sideY(), type.sideZ()));
+                            use(player, HAND, aim(player, existingPos, type.sideY(), type.sideZ()));
                             checkEquals(
                                     1,
                                     heldAt(helper, existingPos, type.item()),
@@ -835,10 +787,7 @@ public final class InteractionChecks {
                                     name + "deposit into existing block kept the item");
                             player.setItemInHand(HAND, ItemStack.EMPTY);
                             ServerGestureState.set(player, type.mode(), false);
-                            callback.click(
-                                    player,
-                                    HAND,
-                                    aim(player, existingPos, type.sideY(), type.sideZ()));
+                            use(player, HAND, aim(player, existingPos, type.sideY(), type.sideZ()));
                             checkEquals(
                                     1,
                                     player.getMainHandItem().getCount(),
@@ -851,12 +800,9 @@ public final class InteractionChecks {
                             // A full block does not grow, by gesture or by automation.
                             player.setItemInHand(HAND, new ItemStack(type.item(), 2));
                             ServerGestureState.set(player, type.mode(), true);
-                            callback.click(player, HAND, aimDown(player, full, 0.125, 0.125));
+                            use(player, HAND, aimDown(player, full, 0.125, 0.125));
                             if (type.type() == BlockType.STORAGE_STACK) {
-                                callback.click(
-                                        player,
-                                        HAND,
-                                        aim(player, full, type.sideY(), type.sideZ()));
+                                use(player, HAND, aim(player, full, type.sideY(), type.sideZ()));
                             }
                             check(
                                     helper.getLevel().getBlockState(full.above()).isAir(),
@@ -886,7 +832,7 @@ public final class InteractionChecks {
                             player.setItemInHand(HAND, new ItemStack(type.item(), 2));
                             ServerGestureState.set(player, type.mode(), true);
                             messages.clear();
-                            callback.click(player, HAND, aimDown(player, support, 0.125, 0.125));
+                            use(player, HAND, aimDown(player, support, 0.125, 0.125));
                             check(
                                     type.isAt(helper, support.above()),
                                     name + "enabled type not placed");
@@ -894,7 +840,7 @@ public final class InteractionChecks {
                                     !hasMessage(messages, "somestacks.message.type_disabled"),
                                     name + "enabled type reported disabled");
                             player.setItemInHand(HAND, new ItemStack(type.item(), 2));
-                            callback.click(player, HAND, aimDown(player, full, 0.125, 0.125));
+                            use(player, HAND, aimDown(player, full, 0.125, 0.125));
                             check(
                                     type.isAt(helper, full.above()),
                                     name + "enabled full block did not grow by gesture");
@@ -926,14 +872,12 @@ public final class InteractionChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param callback the loader's server block-use click
      * @param automation gives the loader's automation view of a stack block entity, as a hopper
      *     reaches it
      */
     public static void maximumHeightRefusesGrowthAndHidesHeadroom(
             GameTestHelper helper,
             Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback,
             Function<BlockEntity, Automation> automation) {
         List<TypeCase> cases = TypeCase.all();
         try (PlayerScope scope = new PlayerScope(factory.apply(ItemStack.EMPTY))) {
@@ -974,8 +918,7 @@ public final class InteractionChecks {
                                         name + "automation grew past the cap");
                                 player.setItemInHand(HAND, new ItemStack(type.item(), 2));
                                 ServerGestureState.set(player, type.mode(), true);
-                                callback.click(
-                                        player, HAND, aimDown(player, columnTop, 0.125, 0.125));
+                                use(player, HAND, aimDown(player, columnTop, 0.125, 0.125));
                                 check(
                                         helper.getLevel().getBlockState(columnTop.above()).isAir(),
                                         name + "column grew past the cap");
@@ -1023,7 +966,6 @@ public final class InteractionChecks {
      * @param messagePlayer a loader fake player that adds every message it is shown to {@code
      *     messages}
      * @param messages the list {@code messagePlayer} records its shown messages in
-     * @param callback the loader's server block-use click
      * @param automation gives the loader's automation view of a stack block entity, as a hopper
      *     reaches it
      */
@@ -1031,7 +973,6 @@ public final class InteractionChecks {
             GameTestHelper helper,
             ServerPlayer messagePlayer,
             List<Component> messages,
-            LoaderClick callback,
             Function<BlockEntity, Automation> automation) {
         StorageStackBE storage = placeStorage(helper, TARGET);
         BlockPos pos = storage.getBlockPos();
@@ -1045,7 +986,7 @@ public final class InteractionChecks {
                         player.setItemInHand(HAND, new ItemStack(Items.DIRT, 2));
                         ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
                         messages.clear();
-                        callback.click(player, HAND, aim(player, pos, 0.2, 0.2));
+                        use(player, HAND, aim(player, pos, 0.2, 0.2));
                         checkEquals(0, heldAt(helper, pos, Items.DIRT), "Denied item deposited");
                         checkEquals(
                                 2,
@@ -1054,7 +995,7 @@ public final class InteractionChecks {
                         check(
                                 hasMessage(messages, "somestacks.message.disabled_item"),
                                 "Denied item refused silently: " + messages);
-                        callback.click(player, HAND, aimDown(player, support, 0.5, 0.5));
+                        use(player, HAND, aimDown(player, support, 0.5, 0.5));
                         check(
                                 helper.getLevel().getBlockState(support.above()).isAir(),
                                 "Denied item placed a stack");
@@ -1064,7 +1005,7 @@ public final class InteractionChecks {
                                 "Denied placement spent hand");
 
                         player.setItemInHand(HAND, new ItemStack(Items.STONE, 2));
-                        callback.click(player, HAND, aim(player, pos, 0.2, 0.2));
+                        use(player, HAND, aim(player, pos, 0.2, 0.2));
                         checkEquals(2, heldAt(helper, pos, Items.STONE), "Allowed item refused");
                         check(
                                 automation
@@ -1080,7 +1021,7 @@ public final class InteractionChecks {
                         player.setItemInHand(HAND, new ItemStack(Items.DIRT, 2));
                         ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
                         messages.clear();
-                        callback.click(player, HAND, aim(player, pos, 0.2, 0.2));
+                        use(player, HAND, aim(player, pos, 0.2, 0.2));
                         checkEquals(3, heldAt(helper, pos, Items.DIRT), "Denied mod deposited");
                         checkEquals(
                                 2,
@@ -1099,7 +1040,7 @@ public final class InteractionChecks {
 
                         player.setItemInHand(HAND, ItemStack.EMPTY);
                         ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
-                        callback.click(player, HAND, aim(player, pos, 0.2, 0.2));
+                        use(player, HAND, aim(player, pos, 0.2, 0.2));
                         check(
                                 !player.getMainHandItem().isEmpty(),
                                 "Denied mod's stored items could not be taken out");
@@ -1107,7 +1048,7 @@ public final class InteractionChecks {
             player.setItemInHand(HAND, new ItemStack(Items.DIRT, 2));
             ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
             int before = heldAt(helper, pos, Items.DIRT);
-            callback.click(player, HAND, aim(player, pos, 0.2, 0.2));
+            use(player, HAND, aim(player, pos, 0.2, 0.2));
             checkEquals(before + 2, heldAt(helper, pos, Items.DIRT), "Undenied deposit refused");
         }
         helper.succeed();
@@ -1122,13 +1063,9 @@ public final class InteractionChecks {
      * @param messagePlayer a loader fake player that adds every message it is shown to {@code
      *     messages}
      * @param messages the list {@code messagePlayer} records its shown messages in
-     * @param callback the loader's server block-use click
      */
     public static void fullMaxHeightDepositExplainsRefusal(
-            GameTestHelper helper,
-            ServerPlayer messagePlayer,
-            List<Component> messages,
-            LoaderClick callback) {
+            GameTestHelper helper, ServerPlayer messagePlayer, List<Component> messages) {
         ServerConfig.Settings before = ServerConfig.settings();
         var storage = placeStorage(helper, TARGET);
         try (PlayerScope scope = new PlayerScope(messagePlayer)) {
@@ -1151,7 +1088,7 @@ public final class InteractionChecks {
             player.setItemInHand(HAND, new ItemStack(Items.DIRT, 2));
             ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
             messages.clear();
-            callback.click(player, HAND, aim(player, storage.getBlockPos(), 0.2, 0.2));
+            use(player, HAND, aim(player, storage.getBlockPos(), 0.2, 0.2));
             checkEquals(0, count(storage.getItems(), Items.DIRT), "Full pile accepted dirt");
             checkEquals(2, player.getMainHandItem().getCount(), "Refused deposit spent hand");
             check(
@@ -1163,7 +1100,7 @@ public final class InteractionChecks {
 
             storage.getItems().setStackInSlot(0, ItemStack.EMPTY);
             messages.clear();
-            callback.click(player, HAND, aim(player, storage.getBlockPos(), 0.2, 0.2));
+            use(player, HAND, aim(player, storage.getBlockPos(), 0.2, 0.2));
             checkEquals(2, count(storage.getItems(), Items.DIRT), "Deposit with room refused");
             check(
                     !hasMessage(messages, "somestacks.message.maximum_height"),
@@ -1183,12 +1120,9 @@ public final class InteractionChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param callback the loader's server block-use click
      */
     public static void adventurePlacementAndGrowthShareTheBuildCheck(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         var level = helper.getLevel();
         BlockPos support = helper.absolutePos(TARGET);
         level.setBlock(support, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
@@ -1212,13 +1146,13 @@ public final class InteractionChecks {
                         try {
                             ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
                             aim(player, support, 0.5, 0.5);
-                            callback.click(player, HAND, top);
+                            use(player, HAND, top);
                             check(level.getBlockState(base).isAir(), "Placed without CanPlaceOn");
                             checkEquals(
                                     2, player.getMainHandItem().getCount(), "Refusal spent hand");
 
                             player.setItemInHand(HAND, placeableDirt(2));
-                            callback.click(player, HAND, top);
+                            use(player, HAND, top);
                             check(
                                     level.getBlockState(base)
                                             .is(CommonRegistry.STORAGE_STACK_BLOCK.get()),
@@ -1234,13 +1168,13 @@ public final class InteractionChecks {
                                 items.setStackInSlot(slot, new ItemStack(Items.STONE, 64));
                             }
                             player.setItemInHand(HAND, new ItemStack(Items.DIRT, 2));
-                            callback.click(player, HAND, aim(player, base, 0.2, 0.2));
+                            use(player, HAND, aim(player, base, 0.2, 0.2));
                             check(level.getBlockState(grown).isAir(), "Grew without CanPlaceOn");
                             checkEquals(
                                     2, player.getMainHandItem().getCount(), "Refusal spent hand");
 
                             player.setItemInHand(HAND, placeableDirt(2));
-                            callback.click(player, HAND, aim(player, base, 0.2, 0.2));
+                            use(player, HAND, aim(player, base, 0.2, 0.2));
                             check(
                                     level.getBlockState(grown)
                                             .is(CommonRegistry.STORAGE_STACK_BLOCK.get()),
@@ -1275,22 +1209,19 @@ public final class InteractionChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param callback the loader's server block-use click
      */
     public static void barGestureDepositRefusesNonIngots(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         var bars = placeBar(helper, TARGET);
         try (PlayerScope scope = new PlayerScope(factory.apply(new ItemStack(Items.DIRT, 2)))) {
             var player = scope.player;
             ServerGestureState.set(player, StackMode.BAR_STACK, true);
-            callback.click(player, HAND, aim(player, bars.getBlockPos(), 0.0625, 0.125));
+            use(player, HAND, aim(player, bars.getBlockPos(), 0.0625, 0.125));
             checkEquals(0, occupied(bars.getItems()), "Bar took a non-ingot");
             checkEquals(2, player.getMainHandItem().getCount(), "Refused deposit spent hand");
 
             player.setItemInHand(HAND, new ItemStack(firstBarItem(), 2));
-            callback.click(player, HAND, aim(player, bars.getBlockPos(), 0.0625, 0.125));
+            use(player, HAND, aim(player, bars.getBlockPos(), 0.0625, 0.125));
             checkEquals(1, occupied(bars.getItems()), "Bar refused an ingot");
             checkEquals(1, player.getMainHandItem().getCount(), "Deposit did not spend one ingot");
         }
@@ -1312,7 +1243,6 @@ public final class InteractionChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param callback the loader's server block-use click
      * @param denyBlockUse makes the loader's block-use event refuse the given player's block use at
      *     a position
      * @param allowBlockUse lifts the refusal {@code denyBlockUse} set
@@ -1320,7 +1250,6 @@ public final class InteractionChecks {
     public static void blockUseDenialFreezesStackGestures(
             GameTestHelper helper,
             Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback,
             BiConsumer<ServerPlayer, BlockPos> denyBlockUse,
             Runnable allowBlockUse) {
         var storage = placeStorage(helper, TARGET);
@@ -1332,7 +1261,6 @@ public final class InteractionChecks {
             expectGesturesRefused(
                     "Denied",
                     player,
-                    callback,
                     storage,
                     singles,
                     pos -> denyBlockUse.accept(player, pos),
@@ -1340,8 +1268,7 @@ public final class InteractionChecks {
             GameType previous = player.gameMode.getGameModeForPlayer();
             player.setGameMode(GameType.SPECTATOR);
             try {
-                expectGesturesRefused(
-                        "Spectator", player, callback, storage, singles, pos -> {}, () -> {});
+                expectGesturesRefused("Spectator", player, storage, singles, pos -> {}, () -> {});
             } finally {
                 player.setGameMode(previous);
             }
@@ -1349,27 +1276,27 @@ public final class InteractionChecks {
             BlockPos pile = storage.getBlockPos();
             player.setItemInHand(HAND, new ItemStack(Items.STICK));
             ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
-            callback.click(player, HAND, aim(player, pile, 0.2, 0.2));
+            use(player, HAND, aim(player, pile, 0.2, 0.2));
             checkEquals(1, count(storage.getItems(), Items.STICK), "Allowed deposit");
             check(player.getMainHandItem().isEmpty(), "Allowed deposit kept the stick");
             ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
-            callback.click(player, HAND, aim(player, pile, 0.2, 0.2));
+            use(player, HAND, aim(player, pile, 0.2, 0.2));
             checkEquals(Items.STONE, player.getMainHandItem().getItem(), "Allowed extraction");
             checkEquals(3, player.getMainHandItem().getCount(), "Allowed extraction count");
             player.setItemInHand(HAND, ItemStack.EMPTY);
             player.setShiftKeyDown(true);
             ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
-            callback.click(player, HAND, aim(player, pile, 0.5, 0.5));
+            use(player, HAND, aim(player, pile, 0.5, 0.5));
             check(
                     Objects.requireNonNull(storage.pile(), "Storage fixture has no pile")
                             .isPermanent(),
                     "Allowed toggle");
             ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
             player.setItemInHand(HAND, new ItemStack(Items.REDSTONE_TORCH));
-            callback.click(player, HAND, aim(player, pile, 0.5, 0.5));
+            use(player, HAND, aim(player, pile, 0.5, 0.5));
             checkEquals(1, storage.getRotation(), "Allowed block rotation");
             player.setItemInHand(HAND, new ItemStack(Items.SOUL_TORCH));
-            callback.click(player, HAND, aim(player, singles.getBlockPos(), 0.125, 0.125));
+            use(player, HAND, aim(player, singles.getBlockPos(), 0.125, 0.125));
             checkEquals(1, singles.getCubeRotation(0), "Allowed item rotation");
         }
         helper.succeed();
@@ -1383,7 +1310,6 @@ public final class InteractionChecks {
     private static void expectGesturesRefused(
             String label,
             ServerPlayer player,
-            LoaderClick callback,
             StorageStackBE storage,
             SinglesStackBE singles,
             Consumer<BlockPos> deny,
@@ -1392,22 +1318,19 @@ public final class InteractionChecks {
         player.setShiftKeyDown(false);
         player.setItemInHand(HAND, new ItemStack(Items.STICK));
         ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
-        clickWhile(
-                deny, allow, pile, () -> callback.click(player, HAND, aim(player, pile, 0.2, 0.2)));
+        clickWhile(deny, allow, pile, () -> use(player, HAND, aim(player, pile, 0.2, 0.2)));
         checkEquals(0, count(storage.getItems(), Items.STICK), label + " deposit stored the stick");
         checkEquals(1, player.getMainHandItem().getCount(), label + " deposit spent the stick");
 
         player.setItemInHand(HAND, ItemStack.EMPTY);
         ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
-        clickWhile(
-                deny, allow, pile, () -> callback.click(player, HAND, aim(player, pile, 0.2, 0.2)));
+        clickWhile(deny, allow, pile, () -> use(player, HAND, aim(player, pile, 0.2, 0.2)));
         check(player.getMainHandItem().isEmpty(), label + " extraction filled the hand");
         checkEquals(3, count(storage.getItems(), Items.STONE), label + " extraction took stone");
 
         player.setShiftKeyDown(true);
         ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
-        clickWhile(
-                deny, allow, pile, () -> callback.click(player, HAND, aim(player, pile, 0.5, 0.5)));
+        clickWhile(deny, allow, pile, () -> use(player, HAND, aim(player, pile, 0.5, 0.5)));
         check(
                 !Objects.requireNonNull(storage.pile(), "Storage fixture has no pile")
                         .isPermanent(),
@@ -1415,17 +1338,12 @@ public final class InteractionChecks {
 
         ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
         player.setItemInHand(HAND, new ItemStack(Items.REDSTONE_TORCH));
-        clickWhile(
-                deny, allow, pile, () -> callback.click(player, HAND, aim(player, pile, 0.5, 0.5)));
+        clickWhile(deny, allow, pile, () -> use(player, HAND, aim(player, pile, 0.5, 0.5)));
         checkEquals(0, storage.getRotation(), label + " redstone torch rotated the block");
 
         BlockPos cell = singles.getBlockPos();
         player.setItemInHand(HAND, new ItemStack(Items.SOUL_TORCH));
-        clickWhile(
-                deny,
-                allow,
-                cell,
-                () -> callback.click(player, HAND, aim(player, cell, 0.125, 0.125)));
+        clickWhile(deny, allow, cell, () -> use(player, HAND, aim(player, cell, 0.125, 0.125)));
         checkEquals(0, singles.getCubeRotation(0), label + " soul torch rotated the item");
         checkEquals(
                 1, count(singles.getItems(), Items.STONE), label + " soul torch moved the item");
@@ -1454,12 +1372,9 @@ public final class InteractionChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param callback the loader's server block-use click
      */
     public static void adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         var storage = placeStorage(helper, TARGET);
         var singles = placeSingles(helper, TARGET.east(3));
         storage.getItems().setStackInSlot(0, new ItemStack(Items.STONE, 3));
@@ -1473,14 +1388,14 @@ public final class InteractionChecks {
             try {
                 player.setShiftKeyDown(true);
                 player.setItemInHand(HAND, new ItemStack(Items.REDSTONE_TORCH));
-                callback.click(player, HAND, aim(player, pile, 0.5, 0.5));
+                use(player, HAND, aim(player, pile, 0.5, 0.5));
                 checkEquals(0, storage.getRotation(), "Adventure redstone torch rotated the block");
                 player.setItemInHand(HAND, new ItemStack(Items.SOUL_TORCH));
-                callback.click(player, HAND, aim(player, cell, 0.125, 0.125));
+                use(player, HAND, aim(player, cell, 0.125, 0.125));
                 checkEquals(0, singles.getCubeRotation(0), "Adventure soul torch rotated the item");
                 player.setItemInHand(HAND, ItemStack.EMPTY);
                 ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
-                callback.click(player, HAND, aim(player, pile, 0.5, 0.5));
+                use(player, HAND, aim(player, pile, 0.5, 0.5));
                 check(
                         !Objects.requireNonNull(storage.pile(), "Storage fixture has no pile")
                                 .isPermanent(),
@@ -1489,10 +1404,10 @@ public final class InteractionChecks {
                 player.setShiftKeyDown(false);
                 player.setItemInHand(HAND, new ItemStack(Items.STICK));
                 ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
-                callback.click(player, HAND, aim(player, pile, 0.2, 0.2));
+                use(player, HAND, aim(player, pile, 0.2, 0.2));
                 checkEquals(1, count(storage.getItems(), Items.STICK), "Adventure deposit refused");
                 ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
-                callback.click(player, HAND, aim(player, pile, 0.2, 0.2));
+                use(player, HAND, aim(player, pile, 0.2, 0.2));
                 checkEquals(
                         Items.STONE, player.getMainHandItem().getItem(), "Adventure extraction");
                 checkEquals(3, player.getMainHandItem().getCount(), "Adventure extraction count");
@@ -1503,14 +1418,14 @@ public final class InteractionChecks {
             player.setShiftKeyDown(true);
             player.setItemInHand(HAND, ItemStack.EMPTY);
             ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
-            callback.click(player, HAND, aim(player, pile, 0.5, 0.5));
+            use(player, HAND, aim(player, pile, 0.5, 0.5));
             check(storage.pile().isPermanent(), "Survival toggle refused");
             ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
             player.setItemInHand(HAND, new ItemStack(Items.REDSTONE_TORCH));
-            callback.click(player, HAND, aim(player, pile, 0.5, 0.5));
+            use(player, HAND, aim(player, pile, 0.5, 0.5));
             checkEquals(1, storage.getRotation(), "Survival block rotation refused");
             player.setItemInHand(HAND, new ItemStack(Items.SOUL_TORCH));
-            callback.click(player, HAND, aim(player, cell, 0.125, 0.125));
+            use(player, HAND, aim(player, cell, 0.125, 0.125));
             checkEquals(1, singles.getCubeRotation(0), "Survival item rotation refused");
         }
         helper.succeed();
@@ -1524,12 +1439,9 @@ public final class InteractionChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param callback the loader's server block-use click
      */
     public static void adventureExtractionLeavesTheEmptiedBlockStanding(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         var kept = placeSingles(helper, TARGET);
         var removed = placeSingles(helper, TARGET.east(3));
         kept.getItems().setStackInSlot(0, new ItemStack(Items.STONE));
@@ -1541,7 +1453,7 @@ public final class InteractionChecks {
             GameType previous = player.gameMode.getGameModeForPlayer();
             player.setGameMode(GameType.ADVENTURE);
             try {
-                callback.click(player, HAND, aim(player, keptPos, 0.125, 0.125));
+                use(player, HAND, aim(player, keptPos, 0.125, 0.125));
             } finally {
                 player.setGameMode(previous);
             }
@@ -1553,7 +1465,7 @@ public final class InteractionChecks {
             check(kept.isEmpty(), "Adventure extraction left the item stored");
 
             player.setItemInHand(HAND, ItemStack.EMPTY);
-            callback.click(player, HAND, aim(player, removedPos, 0.125, 0.125));
+            use(player, HAND, aim(player, removedPos, 0.125, 0.125));
             checkEquals(Items.STONE, player.getMainHandItem().getItem(), "Survival extraction");
             check(
                     helper.getLevel().getBlockState(removedPos).isAir(),
@@ -1621,7 +1533,6 @@ public final class InteractionChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param callback the loader's server block-use click
      * @param denyRemoval makes the loader's protection hook refuse breaking at a position in a
      *     level
      * @param allowRemoval lifts the refusal {@code denyRemoval} set
@@ -1629,7 +1540,6 @@ public final class InteractionChecks {
     public static void refusedRemovalStillLetsTheBarsAboveComeDown(
             GameTestHelper helper,
             Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback,
             BiConsumer<ServerLevel, BlockPos> denyRemoval,
             Runnable allowRemoval) {
         BarStackBE lower = placeBar(helper, TARGET);
@@ -1654,7 +1564,7 @@ public final class InteractionChecks {
         denyRemoval.accept(helper.getLevel(), lowerPos);
         try (PlayerScope scope = new PlayerScope(factory.apply(ItemStack.EMPTY))) {
             var player = scope.player;
-            callback.click(player, HAND, aim(player, lowerPos, 0.0625, 0.125));
+            use(player, HAND, aim(player, lowerPos, 0.0625, 0.125));
             checkEquals(1, player.getMainHandItem().getCount(), "Bottom bar extraction");
         } finally {
             allowRemoval.run();
@@ -1718,12 +1628,9 @@ public final class InteractionChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param callback the loader's server block-use click
      */
     public static void successfulUseEmitsBlockChange(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            LoaderClick callback) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         var storage = placeStorage(helper, TARGET);
         var singles = placeSingles(helper, TARGET.east(3));
         var bars = placeBar(helper, TARGET.east(6));
@@ -1741,7 +1648,7 @@ public final class InteractionChecks {
                     player,
                     pile,
                     GameEvent.BLOCK_CHANGE,
-                    () -> callback.click(player, HAND, aim(player, pile, 0.2, 0.2)));
+                    () -> use(player, HAND, aim(player, pile, 0.2, 0.2)));
             checkEquals(1, count(storage.getItems(), Items.DIRT), "Deposit contents");
             ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
             expectUseEvent(
@@ -1749,7 +1656,7 @@ public final class InteractionChecks {
                     player,
                     pile,
                     GameEvent.BLOCK_CHANGE,
-                    () -> callback.click(player, HAND, aim(player, pile, 0.2, 0.2)));
+                    () -> use(player, HAND, aim(player, pile, 0.2, 0.2)));
             checkEquals(0, count(storage.getItems(), Items.DIRT), "Extraction contents");
             player.setItemInHand(HAND, ItemStack.EMPTY);
             ServerGestureState.set(player, StackMode.TOGGLE_PERMANENT, true);
@@ -1758,7 +1665,7 @@ public final class InteractionChecks {
                     player,
                     pile,
                     GameEvent.BLOCK_CHANGE,
-                    () -> callback.click(player, HAND, aim(player, pile, 0.5, 0.5)));
+                    () -> use(player, HAND, aim(player, pile, 0.5, 0.5)));
             check(
                     Objects.requireNonNull(storage.pile(), "Pile did not resolve").isPermanent(),
                     "Toggle did not apply");
@@ -1770,7 +1677,7 @@ public final class InteractionChecks {
                     player,
                     pile,
                     GameEvent.BLOCK_CHANGE,
-                    () -> callback.click(player, HAND, aim(player, pile, 0.5, 0.5)));
+                    () -> use(player, HAND, aim(player, pile, 0.5, 0.5)));
             checkEquals(1, storage.getRotation(), "Block rotation");
             player.setItemInHand(HAND, new ItemStack(Items.SOUL_TORCH));
             expectUseEvent(
@@ -1778,11 +1685,7 @@ public final class InteractionChecks {
                     player,
                     singles.getBlockPos(),
                     GameEvent.BLOCK_CHANGE,
-                    () ->
-                            callback.click(
-                                    player,
-                                    HAND,
-                                    aim(player, singles.getBlockPos(), 0.125, 0.125)));
+                    () -> use(player, HAND, aim(player, singles.getBlockPos(), 0.125, 0.125)));
             checkEquals(1, singles.getCubeRotation(0), "Item rotation");
             player.setShiftKeyDown(false);
             for (var be : new StackBlockEntity[] {singles, bars}) {
@@ -1796,14 +1699,14 @@ public final class InteractionChecks {
                         player,
                         pos,
                         GameEvent.BLOCK_CHANGE,
-                        () -> callback.click(player, HAND, aim(player, pos, y, 0.125)));
+                        () -> use(player, HAND, aim(player, pos, y, 0.125)));
                 checkEquals(1, player.getMainHandItem().getCount(), "First extraction");
                 expectUseEvent(
                         helper,
                         player,
                         pos,
                         GameEvent.BLOCK_DESTROY,
-                        () -> callback.click(player, HAND, aim(player, pos, y, 0.125)));
+                        () -> use(player, HAND, aim(player, pos, y, 0.125)));
                 checkEquals(2, player.getMainHandItem().getCount(), "Last extraction");
             }
         }

@@ -46,65 +46,67 @@ public final class NetworkPolicyChecks {
      * counts here distinguish an absent update from an update whose contents look unchanged.
      *
      * @param helper the GameTest helper running this check
-     * @throws ReflectiveOperationException if the check cannot read or replace {@code
-     *     ServerConfig}'s private client-sync callback
      */
-    public static void publicationSyncsOnlyChangedClientPolicy(GameTestHelper helper)
-            throws ReflectiveOperationException {
-        ServerConfig.Settings before = ServerConfig.settings();
-        Field field = ServerConfig.class.getDeclaredField("syncClients");
-        field.setAccessible(true);
-        Object previousCallback = field.get(null);
-        List<ConfigSyncPkt> sent = new ArrayList<>();
-        field.set(
-                null,
-                (Runnable)
-                        () -> {
-                            ConfigSyncPkt snapshot =
-                                    ConfigSyncPkt.snapshot(ServerConfig.settings());
-                            checkEquals(
-                                    snapshot.disabledMods().contains("policy_marker"),
-                                    ServerConfig.isModDisabled("policy_marker"),
-                                    "Synchronization preceded admission publication");
-                            sent.add(snapshot);
-                        });
+    public static void publicationSyncsOnlyChangedClientPolicy(GameTestHelper helper) {
         try {
-            ServerConfig.publish(before);
-            checkEquals(0, sent.size(), "Unchanged policy synchronized");
-            ServerConfig.Settings serverOnly =
-                    policy(
-                            before,
-                            Map.of(
-                                    ServerConfig.Setting.MAX_PILE_HEIGHT,
-                                    before.maxPileHeight() == 1 ? 2 : 1,
-                                    ServerConfig.Setting.DISABLE_ITEMS,
-                                    List.of("minecraft:stone")));
-            ServerConfig.publish(serverOnly);
-            checkEquals(0, sent.size(), "Server-only policy synchronized");
-            ServerConfig.Settings flags =
-                    policy(
-                            serverOnly,
-                            Map.of(
-                                    ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK,
-                                    !before.enableStorageStackBlock()));
-            ServerConfig.publish(flags);
-            checkEquals(1, sent.size(), "Flag change did not synchronize once");
-            ServerConfig.publish(flags);
-            checkEquals(1, sent.size(), "Repeated publication synchronized");
-            ServerConfig.publish(
-                    withNamespaces(flags, List.of("policy_marker"), List.of("gallery_marker")));
-            checkEquals(2, sent.size(), "Namespace changes did not synchronize once");
-            List<String> oversized =
-                    IntStream.rangeClosed(0, ServerConfig.MAX_NAMESPACE_ENTRIES)
-                            .mapToObj(i -> "namespace_" + i)
-                            .toList();
-            check(
-                    !ServerConfig.publish(withNamespaces(flags, oversized, List.of())),
-                    "Oversize policy accepted");
-            checkEquals(2, sent.size(), "Rejected policy synchronized");
-        } finally {
-            field.set(null, previousCallback);
-            ServerConfig.publish(before);
+            ServerConfig.Settings before = ServerConfig.settings();
+            Field field = ServerConfig.class.getDeclaredField("syncClients");
+            field.setAccessible(true);
+            Object previousCallback = field.get(null);
+            List<ConfigSyncPkt> sent = new ArrayList<>();
+            field.set(
+                    null,
+                    (Runnable)
+                            () -> {
+                                ConfigSyncPkt snapshot =
+                                        ConfigSyncPkt.snapshot(ServerConfig.settings());
+                                checkEquals(
+                                        snapshot.disabledMods().contains("policy_marker"),
+                                        ServerConfig.isModDisabled("policy_marker"),
+                                        "Synchronization preceded admission publication");
+                                sent.add(snapshot);
+                            });
+            try {
+                ServerConfig.publish(before);
+                checkEquals(0, sent.size(), "Unchanged policy synchronized");
+                ServerConfig.Settings serverOnly =
+                        policy(
+                                before,
+                                Map.of(
+                                        ServerConfig.Setting.MAX_PILE_HEIGHT,
+                                        before.maxPileHeight() == 1 ? 2 : 1,
+                                        ServerConfig.Setting.DISABLE_ITEMS,
+                                        List.of("minecraft:stone")));
+                ServerConfig.publish(serverOnly);
+                checkEquals(0, sent.size(), "Server-only policy synchronized");
+                ServerConfig.Settings flags =
+                        policy(
+                                serverOnly,
+                                Map.of(
+                                        ServerConfig.Setting.ENABLE_STORAGE_STACK_BLOCK,
+                                        !before.enableStorageStackBlock()));
+                ServerConfig.publish(flags);
+                checkEquals(1, sent.size(), "Flag change did not synchronize once");
+                ServerConfig.publish(flags);
+                checkEquals(1, sent.size(), "Repeated publication synchronized");
+                ServerConfig.publish(
+                        withNamespaces(flags, List.of("policy_marker"), List.of("gallery_marker")));
+                checkEquals(2, sent.size(), "Namespace changes did not synchronize once");
+                List<String> oversized =
+                        IntStream.rangeClosed(0, ServerConfig.MAX_NAMESPACE_ENTRIES)
+                                .mapToObj(i -> "namespace_" + i)
+                                .toList();
+                check(
+                        !ServerConfig.publish(withNamespaces(flags, oversized, List.of())),
+                        "Oversize policy accepted");
+                checkEquals(2, sent.size(), "Rejected policy synchronized");
+            } finally {
+                field.set(null, previousCallback);
+                ServerConfig.publish(before);
+            }
+        } catch (ReflectiveOperationException exception) {
+            throw new LinkageError(
+                    "Cannot reach ServerConfig's private client-sync callback", exception);
         }
         helper.succeed();
     }

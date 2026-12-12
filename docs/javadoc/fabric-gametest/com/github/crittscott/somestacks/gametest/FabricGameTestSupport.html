@@ -77,10 +77,11 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">FabricGameTestSupport</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Fabric-native scaffolding for the GameTests: the namespaced template name, the shared fake
- player, the real block-use click, the real disconnect event, and Transfer API storage access:
- per-slot insert/extract shims with Forge's <code>IItemHandler</code> call surface, and the
- whole-storage insertion a Fabric hopper or pipe makes. Everything loader-neutral lives in <a href="GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold</code></a>.</div>
+<div class="block">Fabric-native scaffolding for the GameTests: the hooks through which the <a href="GameTestCatalog.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestCatalog</code></a>
+ tests reach Fabric (its fake players, disconnect event, and Transfer API lookup), and Transfer
+ API storage access: per-slot insert/extract shims with Forge's <code>IItemHandler</code> call surface,
+ and the whole-storage insertion a Fabric hopper or pipe makes. Everything loader-neutral lives in
+ <a href="GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold</code></a>.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -93,11 +94,15 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#TEMPLATE" class="member-name-link">TEMPLATE</a></code></div>
+<div class="col-first even-row-color"><code>(package private) static final <a href="GameTestCatalog.LoaderHooks.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.LoaderHooks</a></code></div>
+<div class="col-second even-row-color"><code><a href="#HOOKS" class="member-name-link">HOOKS</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Namespaced structure template every Fabric GameTest in this source set runs in, the mod's
- empty test structure.</div>
+<div class="block">The hooks through which the <a href="GameTestCatalog.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestCatalog</code></a> tests reach Fabric.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#TEMPLATE" class="member-name-link">TEMPLATE</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">The structure every Fabric GameTest in this source set runs in, the catalog's.</div>
 </div>
 </div>
 </section>
@@ -125,61 +130,51 @@ loadScripts(document, 'script');</script>
 <div class="block">The registered whole-run storage for <code>blockEntity</code>, queried the way an external
  automation caller would: through <code>ItemStorage.SIDED</code>, not the block entity directly.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#click(net.minecraft.server.level.ServerPlayer,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult)" class="member-name-link">click</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
- net.minecraft.world.InteractionHand&nbsp;hand,
- net.minecraft.world.phys.BlockHitResult&nbsp;hit)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Runs vanilla's server block use, which invokes Fabric's callback and then calls the block.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#count(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,net.minecraft.world.item.Item)" class="member-name-link">count</a><wbr>(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#count(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,net.minecraft.world.item.Item)" class="member-name-link">count</a><wbr>(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
  net.minecraft.world.item.Item&nbsp;item)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Totals the items of one kind across every slot of a storage.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.item.ItemStack</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#extractAt(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int,int,boolean)" class="member-name-link">extractAt</a><wbr>(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.item.ItemStack</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#extractAt(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int,int,boolean)" class="member-name-link">extractAt</a><wbr>(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
  int&nbsp;slot,
  int&nbsp;amount,
  boolean&nbsp;simulate)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Extracts up to <code>amount</code> from <code>slot</code>, mirroring Forge's <code>
  IItemHandler.extractItem(slot, amount, simulate)</code>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.item.ItemStack</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#insertAt(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int,net.minecraft.world.item.ItemStack,boolean)" class="member-name-link">insertAt</a><wbr>(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.item.ItemStack</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#insertAt(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int,net.minecraft.world.item.ItemStack,boolean)" class="member-name-link">insertAt</a><wbr>(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
  int&nbsp;slot,
  net.minecraft.world.item.ItemStack&nbsp;stack,
  boolean&nbsp;simulate)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Inserts <code>stack</code> into <code>slot</code>, mirroring Forge's <code>
  IItemHandler.insertItem(slot, stack, simulate)</code>: returns the remainder left over, and a
  <code>simulate</code> transaction is opened and never committed.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.item.ItemStack</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#insertWhole(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,net.minecraft.world.item.ItemStack,boolean)" class="member-name-link">insertWhole</a><wbr>(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static net.minecraft.world.item.ItemStack</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#insertWhole(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,net.minecraft.world.item.ItemStack,boolean)" class="member-name-link">insertWhole</a><wbr>(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
  net.minecraft.world.item.ItemStack&nbsp;stack,
  boolean&nbsp;simulate)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Inserts <code>stack</code> into the whole storage in one outer transaction, as a Fabric hopper or
  pipe does through <code>StorageUtil.move</code>, committing unless <code>simulate</code>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#logout(net.minecraft.server.level.ServerPlayer)" class="member-name-link">logout</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#logout(net.minecraft.server.level.ServerPlayer)" class="member-name-link">logout</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Invokes Fabric's play-disconnect event for <code>player</code>'s connection, as the server does
  when a player leaves, so the mod's own disconnect listener runs.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#occupied(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage)" class="member-name-link">occupied</a><wbr>(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Counts the slots of a storage that hold any resource.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#players(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">players</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static net.minecraft.server.level.ServerPlayer</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#messagePlayer(net.minecraft.server.level.ServerLevel,java.util.List)" class="member-name-link">messagePlayer</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;net.minecraft.network.chat.Component&gt;&nbsp;messages)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Hands out Fabric's shared fake player for the level, holding the given main-hand stack.</div>
+<div class="block">A Fabric fake player in <code>level</code> that adds each hotbar and chat message the mod shows it
+ to <code>messages</code>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#slotLimit(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage,int)" class="member-name-link">slotLimit</a><wbr>(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage,
@@ -214,8 +209,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="TEMPLATE">
 <h3>TEMPLATE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">TEMPLATE</span></div>
-<div class="block">Namespaced structure template every Fabric GameTest in this source set runs in, the mod's
- empty test structure.</div>
+<div class="block">The structure every Fabric GameTest in this source set runs in, the catalog's.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -224,6 +218,13 @@ loadScripts(document, 'script');</script>
 </ul>
 </dd>
 </dl>
+</section>
+</li>
+<li>
+<section class="detail" id="HOOKS">
+<h3>HOOKS</h3>
+<div class="member-signature"><span class="modifiers">static final</span>&nbsp;<span class="return-type"><a href="GameTestCatalog.LoaderHooks.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.LoaderHooks</a></span>&nbsp;<span class="element-name">HOOKS</span></div>
+<div class="block">The hooks through which the <a href="GameTestCatalog.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestCatalog</code></a> tests reach Fabric.</div>
 </section>
 </li>
 </ul>
@@ -249,23 +250,6 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="click(net.minecraft.server.level.ServerPlayer,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult)">
-<h3>click</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">click</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
- net.minecraft.world.InteractionHand&nbsp;hand,
- net.minecraft.world.phys.BlockHitResult&nbsp;hit)</span></div>
-<div class="block">Runs vanilla's server block use, which invokes Fabric's callback and then calls the block.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>player</code> - the server player performing the use, holding the item in <code>hand</code></dd>
-<dd><code>hand</code> - the hand whose item is used</dd>
-<dd><code>hit</code> - the targeted block, face, and hit location</dd>
-<dt>Returns:</dt>
-<dd>whether the use consumed the action</dd>
-</dl>
-</section>
-</li>
-<li>
 <section class="detail" id="logout(net.minecraft.server.level.ServerPlayer)">
 <h3>logout</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">logout</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
@@ -278,16 +262,18 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="players(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>players</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;</span>&nbsp;<span class="element-name">players</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">Hands out Fabric's shared fake player for the level, holding the given main-hand stack.</div>
+<section class="detail" id="messagePlayer(net.minecraft.server.level.ServerLevel,java.util.List)">
+<h3>messagePlayer</h3>
+<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="return-type">net.minecraft.server.level.ServerPlayer</span>&nbsp;<span class="element-name">messagePlayer</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;net.minecraft.network.chat.Component&gt;&nbsp;messages)</span></div>
+<div class="block">A Fabric fake player in <code>level</code> that adds each hotbar and chat message the mod shows it
+ to <code>messages</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper whose level supplies the fake player</dd>
+<dd><code>level</code> - the level the player belongs to</dd>
+<dd><code>messages</code> - the list each message is added to</dd>
 <dt>Returns:</dt>
-<dd>a function that puts its argument in the fake player's main hand and returns that
-     player</dd>
+<dd>a new fake player with <a href="GameTestCatalog.html#MESSAGE_PROFILE"><code>GameTestCatalog.MESSAGE_PROFILE</code></a></dd>
 </dl>
 </section>
 </li>
@@ -408,19 +394,6 @@ loadScripts(document, 'script');</script>
 <dd><code>item</code> - the item to count</dd>
 <dt>Returns:</dt>
 <dd>the summed count of <code>item</code> in all slots, 0 if there is none</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="occupied(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage)">
-<h3>occupied</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">occupied</span><wbr><span class="parameters">(net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage&lt;net.fabricmc.fabric.api.transfer.v1.item.ItemVariant&gt;&nbsp;storage)</span></div>
-<div class="block">Counts the slots of a storage that hold any resource.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>storage</code> - the slotted storage to read</dd>
-<dt>Returns:</dt>
-<dd>the number of non-blank slots</dd>
 </dl>
 </section>
 </li>

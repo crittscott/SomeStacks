@@ -37,8 +37,7 @@ import java.util.function.Function;
  * Singles support and gravity in a live level: grounding at the bottom of a column, a cell resting
  * on the one below it, visual columns lining up across differently rotated blocks, extraction
  * shifting a column down while carrying each item's rotation with it, and automation addressing the
- * cell it names. Player scenarios take the loader's click; automation scenarios take the loader's
- * {@link Automation} view.
+ * cell it names. Automation scenarios take the running loader's {@link Automation} view.
  */
 public final class SinglesColumnChecks {
     private SinglesColumnChecks() {}
@@ -263,12 +262,9 @@ public final class SinglesColumnChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param click the loader's server block-use click
      */
     public static void extractionShiftsOneColumnAndCarriesItemRotation(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            InteractionChecks.LoaderClick click) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         int column = 3;
         int bottom = SinglesCubeIdx.indexFromColumn(column, 0);
@@ -280,7 +276,7 @@ public final class SinglesColumnChecks {
         singles.setCubeRotation(middle, 1);
         singles.setCubeRotation(top, 3);
 
-        ItemStack extracted = extractByHand(factory, click, singles.getBlockPos(), column, 0);
+        ItemStack extracted = extractByHand(factory, singles.getBlockPos(), column, 0);
 
         checkEquals(Items.STICK, extracted.getItem(), "Extracted item");
         checkEquals(
@@ -312,12 +308,9 @@ public final class SinglesColumnChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param click the loader's server block-use click
      */
     public static void shiftKeepsAnItemItWouldNoLongerAccept(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            InteractionChecks.LoaderClick click) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         BlockPos pos = singles.getBlockPos();
         Item legacy = firstBarItem();
@@ -329,7 +322,7 @@ public final class SinglesColumnChecks {
         singles.getItems().insertItem(bottom, new ItemStack(Items.APPLE));
         seedSlot(singles.getItems(), second, new ItemStack(legacy));
 
-        ItemStack extracted = extractByHand(factory, click, pos, 0, 0);
+        ItemStack extracted = extractByHand(factory, pos, 0, 0);
 
         checkEquals(Items.APPLE, extracted.getItem(), "Extracted item");
         int accounted = heldAt(helper, pos, legacy) + droppedNear(helper, pos, legacy);
@@ -350,12 +343,9 @@ public final class SinglesColumnChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param click the loader's server block-use click
      */
     public static void drawDownKeepsAnItemItWouldNoLongerAccept(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            InteractionChecks.LoaderClick click) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         SinglesStackBE lower = placeSingles(helper, ORIGIN);
         SinglesStackBE upper = placeSingles(helper, ORIGIN.above());
         BlockPos lowerPos = lower.getBlockPos();
@@ -368,7 +358,7 @@ public final class SinglesColumnChecks {
         lower.getItems().insertItem(bottom, new ItemStack(Items.APPLE));
         seedSlot(upper.getItems(), bottom, new ItemStack(legacy));
 
-        ItemStack extracted = extractByHand(factory, click, lowerPos, 0, 0);
+        ItemStack extracted = extractByHand(factory, lowerPos, 0, 0);
 
         checkEquals(Items.APPLE, extracted.getItem(), "Extracted item");
         int accounted =
@@ -392,12 +382,9 @@ public final class SinglesColumnChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param click the loader's server block-use click
      */
     public static void extractionPreservesAnExistingGap(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            InteractionChecks.LoaderClick click) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         int column = 2;
         int bottom = SinglesCubeIdx.indexFromColumn(column, 0);
@@ -406,7 +393,7 @@ public final class SinglesColumnChecks {
         singles.getItems().insertItem(bottom, new ItemStack(Items.STICK));
         singles.getItems().insertItem(third, new ItemStack(Items.PAPER));
 
-        ItemStack extracted = extractByHand(factory, click, singles.getBlockPos(), column, 0);
+        ItemStack extracted = extractByHand(factory, singles.getBlockPos(), column, 0);
 
         checkEquals(Items.STICK, extracted.getItem(), "Extracted item");
         check(
@@ -430,12 +417,9 @@ public final class SinglesColumnChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param click the loader's server block-use click
      */
     public static void extractionDrawsAcrossDifferentlyRotatedBlockBoundary(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            InteractionChecks.LoaderClick click) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         SinglesStackBE lower = placeSingles(helper, ORIGIN);
         SinglesStackBE upper = placeSingles(helper, ORIGIN.above());
         lower.setRotation(1);
@@ -449,7 +433,7 @@ public final class SinglesColumnChecks {
         upper.getItems().insertItem(upperBottom, new ItemStack(Items.PAPER));
         upper.setCubeRotation(upperBottom, 3);
 
-        ItemStack extracted = extractByHand(factory, click, lower.getBlockPos(), visualColumn, 3);
+        ItemStack extracted = extractByHand(factory, lower.getBlockPos(), visualColumn, 3);
 
         checkEquals(Items.STICK, extracted.getItem(), "Extracted item");
         checkEquals(
@@ -470,16 +454,12 @@ public final class SinglesColumnChecks {
      * meets the target cell after the cells west of it in that row, which must be empty.
      */
     private static ItemStack extractByHand(
-            Function<ItemStack, ServerPlayer> factory,
-            InteractionChecks.LoaderClick click,
-            BlockPos pos,
-            int visualColumn,
-            int layer) {
+            Function<ItemStack, ServerPlayer> factory, BlockPos pos, int visualColumn, int layer) {
         try (InteractionChecks.PlayerScope scope =
                 new InteractionChecks.PlayerScope(factory.apply(ItemStack.EMPTY))) {
             var player = scope.player;
             int row = visualColumn / 4;
-            click.click(
+            InteractionChecks.use(
                     player,
                     InteractionChecks.HAND,
                     InteractionChecks.aim(player, pos, (layer + 0.5) / 4, (row + 0.5) / 4));
@@ -599,7 +579,7 @@ public final class SinglesColumnChecks {
      * @param automation gives the loader's automation view of a stack block entity, as a hopper
      *     reaches it
      */
-    public static void capabilityInsertionAnswersForTheCellItIsGiven(
+    public static void singlesInsertionAnswersForTheCellItIsGiven(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         Automation capability = automation.apply(singles);
@@ -648,7 +628,7 @@ public final class SinglesColumnChecks {
      * @param automation gives the loader's automation view of a stack block entity, as a hopper
      *     reaches it
      */
-    public static void capabilityWalkFillsTheColumnFromTheBottom(
+    public static void singlesWalkFillsTheColumnFromTheBottom(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         ItemStack offered = new ItemStack(Items.STICK, 3);
@@ -677,7 +657,7 @@ public final class SinglesColumnChecks {
      * @param automation gives the loader's automation view of a stack block entity, as a hopper
      *     reaches it
      */
-    public static void capabilityExtractionUsesThePlayerGravityPath(
+    public static void singlesExtractionUsesThePlayerGravityPath(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
         SinglesStackBE singles = placeSingles(helper, ORIGIN);
         int column = 0;

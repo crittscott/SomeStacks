@@ -76,9 +76,10 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ForgeGameTestSupport</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Forge-native scaffolding for the GameTests: the unprefixed template name, the shared fake player,
- the real block-use click, the real logout event, and <code>IItemHandler</code> capability access.
- Everything loader-neutral lives in <a href="GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold</code></a>.</div>
+<div class="block">Forge-native scaffolding for the GameTests: the unprefixed template name, <code>IItemHandler</code>
+ capability access, and the hooks through which the <a href="GameTestCatalog.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestCatalog</code></a> tests reach Forge: its
+ fake players, logout event, and the block-use, break, and place events a claim or logging mod
+ listens to. Everything loader-neutral lives in <a href="GameTestScaffold.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestScaffold</code></a>.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -91,10 +92,15 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#TEMPLATE" class="member-name-link">TEMPLATE</a></code></div>
+<div class="col-first even-row-color"><code>(package private) static final <a href="GameTestCatalog.LoaderHooks.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.LoaderHooks</a></code></div>
+<div class="col-second even-row-color"><code><a href="#HOOKS" class="member-name-link">HOOKS</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Name of the empty structure every Forge GameTest here starts in.</div>
+<div class="block">The hooks through which the <a href="GameTestCatalog.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestCatalog</code></a> tests reach Forge.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#TEMPLATE" class="member-name-link">TEMPLATE</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Name of the empty structure every annotated Forge GameTest here starts in.</div>
 </div>
 </div>
 </section>
@@ -121,29 +127,38 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Looks up <code>blockEntity</code>'s item-handler capability, failing the test when it is absent.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#click(net.minecraft.server.level.ServerPlayer,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult)" class="member-name-link">click</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
- net.minecraft.world.InteractionHand&nbsp;hand,
- net.minecraft.world.phys.BlockHitResult&nbsp;hit)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Runs vanilla's server block use, which posts Forge's event and then calls the block.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#count(net.minecraftforge.items.IItemHandler,net.minecraft.world.item.Item)" class="member-name-link">count</a><wbr>(net.minecraftforge.items.IItemHandler&nbsp;handler,
- net.minecraft.world.item.Item&nbsp;item)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block"><a href="GameTestScaffold.html#count(com.github.crittscott.somestacks.util.StackItemStorage,net.minecraft.world.item.Item)"><code>GameTestScaffold.count(com.github.crittscott.somestacks.util.StackItemStorage, net.minecraft.world.item.Item)</code></a> for a real Forge capability, as <a href="#capability(net.minecraft.world.level.block.entity.BlockEntity)"><code>capability(net.minecraft.world.level.block.entity.BlockEntity)</code></a> returns.</div>
-</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#logout(net.minecraft.server.level.ServerPlayer)" class="member-name-link">logout</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Posts Forge's player-logout event for <code>player</code> on the game bus, as the server does when
  a player leaves, so the mod's own logout listener runs.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#players(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">players</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static net.minecraft.server.level.ServerPlayer</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#messagePlayer(net.minecraft.server.level.ServerLevel,java.util.List)" class="member-name-link">messagePlayer</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;net.minecraft.network.chat.Component&gt;&nbsp;messages)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Hands out Forge's shared fake player for the level, holding the given main-hand stack.</div>
+<div class="block">A Forge fake player in <code>level</code> that adds each hotbar and chat message the mod shows it
+ to <code>messages</code>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#observePlacement(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,java.lang.Runnable)" class="member-name-link">observePlacement</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;placed)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Runs <code>placed</code> for each Forge place event at <code>pos</code> in <code>level</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#withBlockUseVeto(java.util.function.BiConsumer)" class="member-name-link">withBlockUseVeto</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/BiConsumer.html" title="class or interface in java.util.function" class="external-link">BiConsumer</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/BiConsumer.html" title="class or interface in java.util.function" class="external-link">BiConsumer</a>&lt;net.minecraft.server.level.ServerPlayer,<wbr>net.minecraft.core.BlockPos&gt;,<wbr><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&gt;&nbsp;scenario)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Runs <code>scenario</code> with a default-priority <code>RightClickBlock</code> listener that sets
+ <code>setUseBlock(DENY)</code> for the player at the position its deny adapter names, until its
+ allow adapter clears it.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#withRemovalVeto(java.util.function.BiConsumer)" class="member-name-link">withRemovalVeto</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/BiConsumer.html" title="class or interface in java.util.function" class="external-link">BiConsumer</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/BiConsumer.html" title="class or interface in java.util.function" class="external-link">BiConsumer</a>&lt;net.minecraft.server.level.ServerLevel,<wbr>net.minecraft.core.BlockPos&gt;,<wbr><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&gt;&nbsp;scenario)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Runs <code>scenario</code> with a <code>BlockEvent.BreakEvent</code> listener that cancels every break
+ at the position its deny adapter names, until its allow adapter clears it.</div>
 </div>
 </div>
 </div>
@@ -166,8 +181,9 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="TEMPLATE">
 <h3>TEMPLATE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">TEMPLATE</span></div>
-<div class="block">Name of the empty structure every Forge GameTest here starts in. It carries no class prefix
- because the test holders are annotated <code>@PrefixGameTestTemplate(false)</code>.</div>
+<div class="block">Name of the empty structure every annotated Forge GameTest here starts in. It carries no
+ class prefix because the test holders are annotated <code>@PrefixGameTestTemplate(false)</code>,
+ and Forge adds the <code>@GameTestHolder</code> namespace.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -176,6 +192,13 @@ loadScripts(document, 'script');</script>
 </ul>
 </dd>
 </dl>
+</section>
+</li>
+<li>
+<section class="detail" id="HOOKS">
+<h3>HOOKS</h3>
+<div class="member-signature"><span class="modifiers">static final</span>&nbsp;<span class="return-type"><a href="GameTestCatalog.LoaderHooks.html" title="class in com.github.crittscott.somestacks.gametest">GameTestCatalog.LoaderHooks</a></span>&nbsp;<span class="element-name">HOOKS</span></div>
+<div class="block">The hooks through which the <a href="GameTestCatalog.html" title="class in com.github.crittscott.somestacks.gametest"><code>GameTestCatalog</code></a> tests reach Forge.</div>
 </section>
 </li>
 </ul>
@@ -214,38 +237,6 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="click(net.minecraft.server.level.ServerPlayer,net.minecraft.world.InteractionHand,net.minecraft.world.phys.BlockHitResult)">
-<h3>click</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">click</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
- net.minecraft.world.InteractionHand&nbsp;hand,
- net.minecraft.world.phys.BlockHitResult&nbsp;hit)</span></div>
-<div class="block">Runs vanilla's server block use, which posts Forge's event and then calls the block.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>player</code> - the server player clicking, using the stack currently in <code>hand</code></dd>
-<dd><code>hand</code> - the hand that clicks</dd>
-<dd><code>hit</code> - the aimed block face and point</dd>
-<dt>Returns:</dt>
-<dd>whether the use consumed the action</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="count(net.minecraftforge.items.IItemHandler,net.minecraft.world.item.Item)">
-<h3>count</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">count</span><wbr><span class="parameters">(net.minecraftforge.items.IItemHandler&nbsp;handler,
- net.minecraft.world.item.Item&nbsp;item)</span></div>
-<div class="block"><a href="GameTestScaffold.html#count(com.github.crittscott.somestacks.util.StackItemStorage,net.minecraft.world.item.Item)"><code>GameTestScaffold.count(com.github.crittscott.somestacks.util.StackItemStorage, net.minecraft.world.item.Item)</code></a> for a real Forge capability, as <a href="#capability(net.minecraft.world.level.block.entity.BlockEntity)"><code>capability(net.minecraft.world.level.block.entity.BlockEntity)</code></a> returns.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>handler</code> - the item handler whose slots are summed</dd>
-<dd><code>item</code> - the item to count, regardless of the stacks' NBT</dd>
-<dt>Returns:</dt>
-<dd>the total count of <code>item</code> across all slots; zero when none is held</dd>
-</dl>
-</section>
-</li>
-<li>
 <section class="detail" id="logout(net.minecraft.server.level.ServerPlayer)">
 <h3>logout</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">logout</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
@@ -258,16 +249,61 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="players(net.minecraft.gametest.framework.GameTestHelper)">
-<h3>players</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;net.minecraft.world.item.ItemStack,<wbr>net.minecraft.server.level.ServerPlayer&gt;</span>&nbsp;<span class="element-name">players</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">Hands out Forge's shared fake player for the level, holding the given main-hand stack.</div>
+<section class="detail" id="messagePlayer(net.minecraft.server.level.ServerLevel,java.util.List)">
+<h3>messagePlayer</h3>
+<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="return-type">net.minecraft.server.level.ServerPlayer</span>&nbsp;<span class="element-name">messagePlayer</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;net.minecraft.network.chat.Component&gt;&nbsp;messages)</span></div>
+<div class="block">A Forge fake player in <code>level</code> that adds each hotbar and chat message the mod shows it
+ to <code>messages</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>helper</code> - the GameTest helper whose level supplies the fake player</dd>
+<dd><code>level</code> - the level the player belongs to</dd>
+<dd><code>messages</code> - the list each message is added to</dd>
 <dt>Returns:</dt>
-<dd>a function that sets the fake player's main-hand stack and returns that player; every
-     call returns the same shared player</dd>
+<dd>a new fake player with <a href="GameTestCatalog.html#MESSAGE_PROFILE"><code>GameTestCatalog.MESSAGE_PROFILE</code></a></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="observePlacement(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,java.lang.Runnable)">
+<h3>observePlacement</h3>
+<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a></span>&nbsp;<span class="element-name">observePlacement</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;placed)</span></div>
+<div class="block">Runs <code>placed</code> for each Forge place event at <code>pos</code> in <code>level</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the test's level; events from any other level are ignored</dd>
+<dd><code>pos</code> - the position whose placements are observed</dd>
+<dd><code>placed</code> - run once for each place event, while the event is posted</dd>
+<dt>Returns:</dt>
+<dd>the action that removes the listener</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="withBlockUseVeto(java.util.function.BiConsumer)">
+<h3>withBlockUseVeto</h3>
+<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">withBlockUseVeto</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/BiConsumer.html" title="class or interface in java.util.function" class="external-link">BiConsumer</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/BiConsumer.html" title="class or interface in java.util.function" class="external-link">BiConsumer</a>&lt;net.minecraft.server.level.ServerPlayer,<wbr>net.minecraft.core.BlockPos&gt;,<wbr><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&gt;&nbsp;scenario)</span></div>
+<div class="block">Runs <code>scenario</code> with a default-priority <code>RightClickBlock</code> listener that sets
+ <code>setUseBlock(DENY)</code> for the player at the position its deny adapter names, until its
+ allow adapter clears it. The listener runs before the mod's own <code>LOWEST</code> one, as a
+ protection mod's would.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>scenario</code> - the check, given the deny and allow adapters</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="withRemovalVeto(java.util.function.BiConsumer)">
+<h3>withRemovalVeto</h3>
+<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">withRemovalVeto</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/BiConsumer.html" title="class or interface in java.util.function" class="external-link">BiConsumer</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/BiConsumer.html" title="class or interface in java.util.function" class="external-link">BiConsumer</a>&lt;net.minecraft.server.level.ServerLevel,<wbr>net.minecraft.core.BlockPos&gt;,<wbr><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&gt;&nbsp;scenario)</span></div>
+<div class="block">Runs <code>scenario</code> with a <code>BlockEvent.BreakEvent</code> listener that cancels every break
+ at the position its deny adapter names, until its allow adapter clears it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>scenario</code> - the check, given the deny and allow adapters</dd>
 </dl>
 </section>
 </li>

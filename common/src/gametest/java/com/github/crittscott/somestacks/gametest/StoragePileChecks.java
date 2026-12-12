@@ -24,6 +24,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -34,19 +35,40 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import net.minecraft.world.phys.shapes.Shapes;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 
+import javax.annotation.Nullable;
+
 /**
  * Storage pile behavior in a live level: deposits filling partial stacks before empty ones, growth
  * when a pile fills, automation insertion addressing the slot it names, obstruction refusing
- * growth, and settling consolidating, packing, and sorting. Player scenarios take the loader's
- * click; automation scenarios take the loader's {@link Automation} view.
+ * growth, and settling consolidating, packing, and sorting. Automation scenarios take the running
+ * loader's {@link Automation} view.
  */
 public final class StoragePileChecks {
     private StoragePileChecks() {}
+
+    /**
+     * A loader's block place event, observed at one position as a protection or logging mod does.
+     */
+    @FunctionalInterface
+    public interface PlacementObserver {
+        /**
+         * Runs {@code placed} for each place event the loader posts at {@code pos} in {@code
+         * level}.
+         *
+         * @param level the test's level; events from any other level are ignored
+         * @param pos the position whose placements are observed
+         * @param placed run once for each place event, while the event is posted
+         * @return the action that stops observing
+         */
+        Runnable observe(ServerLevel level, BlockPos pos, Runnable placed);
+    }
 
     /**
      * To reproduce: stack three Storage Stacks into one pile and make it permanent (Toggle
@@ -248,12 +270,9 @@ public final class StoragePileChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param click the loader's server block-use click
      */
     public static void fullPileGrowsByOneBlock(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            InteractionChecks.LoaderClick click) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
         for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
             storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
@@ -266,7 +285,7 @@ public final class StoragePileChecks {
                                     factory.apply(new ItemStack(Items.STONE)))) {
                         var player = scope.player;
                         ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
-                        click.click(
+                        InteractionChecks.use(
                                 player,
                                 InteractionChecks.HAND,
                                 InteractionChecks.aim(player, storage.getBlockPos(), 0.2, 0.2));
@@ -284,30 +303,48 @@ public final class StoragePileChecks {
      * top block three, fill both blocks with full dirt stacks, then select Storage and V-deposit
      * one stone into the base. The new third block shows the base's layout, not the top block's.
      *
+     * <p>On a loader with a place event (Forge's {@code BlockEvent.EntityPlaceEvent}), the growth
+     * also posts that event exactly once at the new block, and a listener reading the world during
+     * it already sees the base's facing, so a protection or logging mod records the block as it
+     * ends up.
+     *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param click the loader's server block-use click
+     * @param placements the loader's place event; {@code null} on a loader without one (Fabric)
      */
     public static void grownBlockTakesTheBaseFacing(
             GameTestHelper helper,
             Function<ItemStack, ServerPlayer> factory,
-            InteractionChecks.LoaderClick click) {
-        growThreeBlockPileFromRotatedBase(helper, factory, click);
+            @Nullable PlacementObserver placements) {
+        BlockPos target = helper.absolutePos(ORIGIN.above(2));
+        List<Direction> seen = new ArrayList<>();
+        Runnable stopObserving =
+                placements == null
+                        ? () -> {}
+                        : placements.observe(
+                                helper.getLevel(),
+                                target,
+                                () ->
+                                        seen.add(
+                                                helper.getLevel()
+                                                        .getBlockState(target)
+                                                        .getValue(
+                                                                StorageStackBlock
+                                                                        .HORIZONTAL_FACING)));
+        try {
+            growThreeBlockPileFromRotatedBase(helper, factory);
+        } finally {
+            stopObserving.run();
+        }
+        if (placements != null) {
+            checkEquals(List.of(Direction.WEST), seen, "Facing each growth placement event saw");
+        }
         helper.succeed();
     }
 
-    /**
-     * The scenario of {@link #grownBlockTakesTheBaseFacing} without its success call, for a loader
-     * wrapper that asserts more about the same growth afterward.
-     *
-     * @param helper the GameTest helper running this check
-     * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param click the loader's server block-use click
-     */
-    public static void growThreeBlockPileFromRotatedBase(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            InteractionChecks.LoaderClick click) {
+    /** Grows a rotated two-block pile to three blocks by hand and checks the new block's facing. */
+    private static void growThreeBlockPileFromRotatedBase(
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         StorageStackBE lower = placeStorage(helper, ORIGIN);
         StorageStackBE upper = placeStorage(helper, ORIGIN.above());
         lower.setRotation(1);
@@ -325,7 +362,7 @@ public final class StoragePileChecks {
                                     factory.apply(new ItemStack(Items.STONE)))) {
                         var player = scope.player;
                         ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
-                        click.click(
+                        InteractionChecks.use(
                                 player,
                                 InteractionChecks.HAND,
                                 InteractionChecks.aim(player, lower.getBlockPos(), 0.2, 0.2));
@@ -595,12 +632,9 @@ public final class StoragePileChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param click the loader's server block-use click
      */
     public static void extractionSettlesOnScheduledBlockTick(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            InteractionChecks.LoaderClick click) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
         storage.getItems().insertItem(0, new ItemStack(Items.STONE, 64));
         storage.getItems().insertItem(1, new ItemStack(Items.DIRT, 1));
@@ -608,7 +642,7 @@ public final class StoragePileChecks {
         try (InteractionChecks.PlayerScope scope =
                 new InteractionChecks.PlayerScope(factory.apply(ItemStack.EMPTY))) {
             var player = scope.player;
-            click.click(
+            InteractionChecks.use(
                     player,
                     InteractionChecks.HAND,
                     InteractionChecks.aim(player, storage.getBlockPos(), 0.2, 0.2));
@@ -805,7 +839,7 @@ public final class StoragePileChecks {
      * @param automation gives the loader's automation view of a stack block entity, as a hopper
      *     reaches it
      */
-    public static void capabilityInsertionAnswersForTheSlotItIsGiven(
+    public static void storageInsertionAnswersForTheSlotItIsGiven(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
         StorageStackBE storage = placeStorage(helper, ORIGIN);
         Automation capability = automation.apply(storage);
@@ -905,7 +939,7 @@ public final class StoragePileChecks {
      * @param automation gives the loader's automation view of a stack block entity, as a hopper
      *     reaches it
      */
-    public static void capabilityFromEveryBlockAddressesTheSamePile(
+    public static void storageFromEveryBlockAddressesTheSamePile(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
         StorageStackBE lower = placeStorage(helper, ORIGIN);
         StorageStackBE upper = placeStorage(helper, ORIGIN.above());

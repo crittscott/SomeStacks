@@ -142,8 +142,7 @@ loadScripts(document, 'script');</script>
 <li>
 <section class="detail" id="publicationSyncsOnlyChangedClientPolicy(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>publicationSyncsOnlyChangedClientPolicy</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">publicationSyncsOnlyChangedClientPolicy</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span>
-                                                    throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/ReflectiveOperationException.html" title="class or interface in java.lang" class="external-link">ReflectiveOperationException</a></span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">publicationSyncsOnlyChangedClientPolicy</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
 <div class="block">To reproduce in-game: change pile height or the exact-item deny list, then change a stack
  enable flag or a gallery/mod-deny namespace. Only the latter changes synchronize client
  policy. Repeating /ss reload with unchanged values sends no policy packet. The callback
@@ -151,9 +150,6 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>
-<dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/ReflectiveOperationException.html" title="class or interface in java.lang" class="external-link">ReflectiveOperationException</a></code> - if the check cannot read or replace <code>
-     ServerConfig</code>'s private client-sync callback</dd>
 </dl>
 </section>
 </li>

@@ -129,7 +129,7 @@ public final class UseFirstGameTests {
 
     /** Right-clicks the west face of {@code pos} with the main hand through the real block use. */
     private static boolean click(ServerPlayer player, BlockPos pos) {
-        return ForgeGameTestSupport.click(
+        return InteractionChecks.use(
                 player, InteractionHand.MAIN_HAND, InteractionChecks.aim(player, pos, 0.2, 0.2));
     }
 }

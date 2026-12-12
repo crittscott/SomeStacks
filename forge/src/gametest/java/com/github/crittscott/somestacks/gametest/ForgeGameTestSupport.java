@@ -1,32 +1,54 @@
 package com.github.crittscott.somestacks.gametest;
 
-import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 
-import java.util.function.Function;
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 /**
- * Forge-native scaffolding for the GameTests: the unprefixed template name, the shared fake player,
- * the real block-use click, the real logout event, and {@code IItemHandler} capability access.
- * Everything loader-neutral lives in {@link GameTestScaffold}.
+ * Forge-native scaffolding for the GameTests: the unprefixed template name, {@code IItemHandler}
+ * capability access, and the hooks through which the {@link GameTestCatalog} tests reach Forge: its
+ * fake players, logout event, and the block-use, break, and place events a claim or logging mod
+ * listens to. Everything loader-neutral lives in {@link GameTestScaffold}.
  */
 public final class ForgeGameTestSupport {
     /**
-     * Name of the empty structure every Forge GameTest here starts in. It carries no class prefix
-     * because the test holders are annotated {@code @PrefixGameTestTemplate(false)}.
+     * Name of the empty structure every annotated Forge GameTest here starts in. It carries no
+     * class prefix because the test holders are annotated {@code @PrefixGameTestTemplate(false)},
+     * and Forge adds the {@code @GameTestHolder} namespace.
      */
     public static final String TEMPLATE = "somestacks_empty";
+
+    /** The hooks through which the {@link GameTestCatalog} tests reach Forge. */
+    static final GameTestCatalog.LoaderHooks HOOKS =
+            new GameTestCatalog.LoaderHooks(
+                    ForgeGameTestSupport::automation,
+                    (blockEntity, side) ->
+                            blockEntity
+                                    .getCapability(ForgeCapabilities.ITEM_HANDLER, side)
+                                    .isPresent(),
+                    FakePlayerFactory::getMinecraft,
+                    ForgeGameTestSupport::messagePlayer,
+                    ForgeGameTestSupport::logout,
+                    ForgeGameTestSupport::withBlockUseVeto,
+                    ForgeGameTestSupport::withRemovalVeto,
+                    ForgeGameTestSupport::observePlacement);
 
     private ForgeGameTestSupport() {}
 
@@ -87,38 +109,6 @@ public final class ForgeGameTestSupport {
     }
 
     /**
-     * Runs vanilla's server block use, which posts Forge's event and then calls the block.
-     *
-     * @param player the server player clicking, using the stack currently in {@code hand}
-     * @param hand the hand that clicks
-     * @param hit the aimed block face and point
-     * @return whether the use consumed the action
-     */
-    public static boolean click(ServerPlayer player, InteractionHand hand, BlockHitResult hit) {
-        return player.gameMode
-                .useItemOn(player, player.serverLevel(), player.getItemInHand(hand), hand, hit)
-                .consumesAction();
-    }
-
-    /**
-     * {@link GameTestScaffold#count} for a real Forge capability, as {@link #capability} returns.
-     *
-     * @param handler the item handler whose slots are summed
-     * @param item the item to count, regardless of the stacks' NBT
-     * @return the total count of {@code item} across all slots; zero when none is held
-     */
-    public static int count(IItemHandler handler, Item item) {
-        int total = 0;
-        for (int slot = 0; slot < handler.getSlots(); slot++) {
-            ItemStack stack = handler.getStackInSlot(slot);
-            if (stack.is(item)) {
-                total += stack.getCount();
-            }
-        }
-        return total;
-    }
-
-    /**
      * Posts Forge's player-logout event for {@code player} on the game bus, as the server does when
      * a player leaves, so the mod's own logout listener runs.
      *
@@ -129,17 +119,109 @@ public final class ForgeGameTestSupport {
     }
 
     /**
-     * Hands out Forge's shared fake player for the level, holding the given main-hand stack.
+     * A Forge fake player in {@code level} that adds each hotbar and chat message the mod shows it
+     * to {@code messages}.
      *
-     * @param helper the GameTest helper whose level supplies the fake player
-     * @return a function that sets the fake player's main-hand stack and returns that player; every
-     *     call returns the same shared player
+     * @param level the level the player belongs to
+     * @param messages the list each message is added to
+     * @return a new fake player with {@link GameTestCatalog#MESSAGE_PROFILE}
      */
-    public static Function<ItemStack, ServerPlayer> players(GameTestHelper helper) {
-        return held -> {
-            ServerPlayer player = FakePlayerFactory.getMinecraft(helper.getLevel());
-            player.setItemInHand(InteractionHand.MAIN_HAND, held);
-            return player;
+    static ServerPlayer messagePlayer(ServerLevel level, List<Component> messages) {
+        return new FakePlayer(level, GameTestCatalog.MESSAGE_PROFILE) {
+            @Override
+            public void displayClientMessage(Component message, boolean overlay) {
+                messages.add(message);
+            }
         };
+    }
+
+    /**
+     * Runs {@code placed} for each Forge place event at {@code pos} in {@code level}.
+     *
+     * @param level the test's level; events from any other level are ignored
+     * @param pos the position whose placements are observed
+     * @param placed run once for each place event, while the event is posted
+     * @return the action that removes the listener
+     */
+    static Runnable observePlacement(ServerLevel level, BlockPos pos, Runnable placed) {
+        // Events from the live test level are told apart by identity.
+        @SuppressWarnings("ReferenceEquality")
+        Consumer<BlockEvent.EntityPlaceEvent> listener =
+                event -> {
+                    if (event.getLevel() == level && event.getPos().equals(pos)) placed.run();
+                };
+        MinecraftForge.EVENT_BUS.addListener(listener);
+        return () -> MinecraftForge.EVENT_BUS.unregister(listener);
+    }
+
+    /**
+     * Runs {@code scenario} with a default-priority {@code RightClickBlock} listener that sets
+     * {@code setUseBlock(DENY)} for the player at the position its deny adapter names, until its
+     * allow adapter clears it. The listener runs before the mod's own {@code LOWEST} one, as a
+     * protection mod's would.
+     *
+     * @param scenario the check, given the deny and allow adapters
+     */
+    static void withBlockUseVeto(
+            BiConsumer<BiConsumer<ServerPlayer, BlockPos>, Runnable> scenario) {
+        ServerPlayer[] deniedPlayer = {null};
+        BlockPos[] deniedPosition = {null};
+        // The listener matches the fixture's own live player object, so identity is the meaning.
+        @SuppressWarnings("ReferenceEquality")
+        Consumer<PlayerInteractEvent.RightClickBlock> veto =
+                event -> {
+                    if (event.getEntity() == deniedPlayer[0]
+                            && event.getPos().equals(deniedPosition[0])) {
+                        event.setUseBlock(Event.Result.DENY);
+                    }
+                };
+        MinecraftForge.EVENT_BUS.addListener(veto);
+        try {
+            scenario.accept(
+                    (player, pos) -> {
+                        deniedPlayer[0] = player;
+                        deniedPosition[0] = pos;
+                    },
+                    () -> {
+                        deniedPlayer[0] = null;
+                        deniedPosition[0] = null;
+                    });
+        } finally {
+            MinecraftForge.EVENT_BUS.unregister(veto);
+        }
+    }
+
+    /**
+     * Runs {@code scenario} with a {@code BlockEvent.BreakEvent} listener that cancels every break
+     * at the position its deny adapter names, until its allow adapter clears it.
+     *
+     * @param scenario the check, given the deny and allow adapters
+     */
+    static void withRemovalVeto(BiConsumer<BiConsumer<ServerLevel, BlockPos>, Runnable> scenario) {
+        ServerLevel[] deniedLevel = {null};
+        BlockPos[] deniedPosition = {null};
+        // The veto applies to the one live level the deny adapter names, not to an equal one.
+        @SuppressWarnings("ReferenceEquality")
+        Consumer<BlockEvent.BreakEvent> veto =
+                event -> {
+                    if (event.getLevel() == deniedLevel[0]
+                            && event.getPos().equals(deniedPosition[0])) {
+                        event.setCanceled(true);
+                    }
+                };
+        MinecraftForge.EVENT_BUS.addListener(veto);
+        try {
+            scenario.accept(
+                    (level, pos) -> {
+                        deniedLevel[0] = level;
+                        deniedPosition[0] = pos;
+                    },
+                    () -> {
+                        deniedLevel[0] = null;
+                        deniedPosition[0] = null;
+                    });
+        } finally {
+            MinecraftForge.EVENT_BUS.unregister(veto);
+        }
     }
 }

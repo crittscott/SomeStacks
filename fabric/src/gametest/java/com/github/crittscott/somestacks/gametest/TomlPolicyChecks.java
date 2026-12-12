@@ -21,8 +21,7 @@ import java.util.Map;
 /**
  * Fabric policy file checks on scratch files beside the world's serverconfig folder; they do not
  * install a backend or change the running world's policy. Run from {@link
- * CapabilityAndPersistenceGameTests#tomlPolicyParsesRoundTripsAndMigrates}, which describes the
- * in-game check.
+ * ConfigurationGameTests#tomlPolicyParsesRoundTripsAndMigrates}, which describes the in-game check.
  */
 public final class TomlPolicyChecks {
     private TomlPolicyChecks() {}

@@ -29,19 +29,61 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import java.util.Objects;
 
+import javax.annotation.Nullable;
+
 /**
- * Disk persistence, client update tags and their validation, set-aside recovery, structure
- * rotation, and cached-shape invalidation. The automation-surface half (whole-run
- * capability/Transfer-API presence and headroom) stays in each loader's own {@code
- * CapabilityAndPersistenceGameTests}, since it addresses the loader-native storage view directly.
+ * Automation access from every side, disk persistence, client update tags and their validation,
+ * set-aside recovery, structure rotation, and cached-shape invalidation.
  */
 public final class CapabilityAndPersistenceChecks {
     private CapabilityAndPersistenceChecks() {}
+
+    /** Whether a loader's automation lookup finds item access at a block from one side. */
+    @FunctionalInterface
+    public interface SidedItemAccess {
+        /**
+         * Looks up {@code blockEntity}'s item access as a hopper or pipe on {@code side} would.
+         *
+         * @param blockEntity the block entity queried
+         * @param side the side asked from; {@code null} asks without a side
+         * @return whether the lookup found item access
+         */
+        boolean exposes(BlockEntity blockEntity, @Nullable Direction side);
+    }
+
+    /**
+     * To reproduce: place a Storage, a Singles, and a Bar Stack, each holding one item it accepts.
+     * Hoppers pointing into each from above and from each horizontal side feed it items it accepts,
+     * and a hopper under each pulls items out, so every face reaches the stack's items.
+     *
+     * <p>The check also asks the loader's automation lookup without a side, as mods that do not
+     * name a face do.
+     *
+     * @param helper the GameTest helper running this check
+     * @param access the running loader's automation lookup
+     */
+    public static void itemAccessIsAvailableFromEverySide(
+            GameTestHelper helper, SidedItemAccess access) {
+        StackBlockEntity[] blocks = {
+            placeStorage(helper, ORIGIN),
+            placeSingles(helper, ORIGIN.east(3)),
+            placeBar(helper, ORIGIN.east(6))
+        };
+        for (StackBlockEntity block : blocks) {
+            String type = block.getBlockState().getBlock().getName().getString();
+            for (Direction side : Direction.values()) {
+                check(access.exposes(block, side), type + " item access missing on " + side);
+            }
+            check(access.exposes(block, null), type + " item access missing without a side");
+        }
+        helper.succeed();
+    }
 
     /**
      * Storage disk data preserves items, tags, block-state rotation, and permanence. To reproduce

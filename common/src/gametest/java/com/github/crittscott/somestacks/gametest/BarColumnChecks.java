@@ -39,9 +39,8 @@ import java.util.function.Function;
 /**
  * Bar support and collapse in a live level: item validity, grounding at the bottom of a column,
  * footprint overlap deciding support across the alternating layer orientations, player extraction
- * dropping what it unsupports, and automated extraction backfilling from the top instead. Player
- * scenarios take the loader's click; automation scenarios take the loader's {@link Automation}
- * view. Forge's event-bus-driven protection test stays in Forge's {@code BarColumnGameTests}.
+ * dropping what it unsupports, and automated extraction backfilling from the top instead.
+ * Automation scenarios take the running loader's {@link Automation} view.
  */
 public final class BarColumnChecks {
     private BarColumnChecks() {}
@@ -128,19 +127,16 @@ public final class BarColumnChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param click the loader's server block-use click
      */
     public static void playerExtractionDropsUnsupportedBars(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            InteractionChecks.LoaderClick click) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         BarStackBE bars = placeBar(helper, ORIGIN);
         Item barItem = firstBarItem();
         int upper = firstSupportedBy(0, 8, 16);
         bars.depositAt(0, new ItemStack(barItem));
         bars.depositAt(upper, new ItemStack(barItem));
 
-        ItemStack extracted = extractFirstBarByHand(factory, click, bars.getBlockPos());
+        ItemStack extracted = extractFirstBarByHand(factory, bars.getBlockPos());
 
         checkEquals(barItem, extracted.getItem(), "Extracted item");
         checkEquals(1, extracted.getCount(), "Extracted count");
@@ -159,12 +155,9 @@ public final class BarColumnChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param click the loader's server block-use click
      */
     public static void supportedNeighborSurvivesPlayerExtraction(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            InteractionChecks.LoaderClick click) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         BarStackBE bars = placeBar(helper, ORIGIN);
         Item barItem = firstBarItem();
         int removedSupport = 0;
@@ -174,7 +167,7 @@ public final class BarColumnChecks {
         bars.depositAt(survivingSupport, new ItemStack(barItem));
         bars.depositAt(upper, new ItemStack(barItem));
 
-        ItemStack extracted = extractFirstBarByHand(factory, click, bars.getBlockPos());
+        ItemStack extracted = extractFirstBarByHand(factory, bars.getBlockPos());
 
         checkEquals(1, extracted.getCount(), "Extracted count");
         check(
@@ -315,14 +308,11 @@ public final class BarColumnChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param click the loader's server block-use click
      */
     public static void playerCascadeDropsWithBlockDropsDisabled(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            InteractionChecks.LoaderClick click) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         withBlockDropsDisabled(
-                helper, () -> playerCascadeConsolidatesAcrossBlocks(helper, factory, click));
+                helper, () -> playerCascadeConsolidatesAcrossBlocks(helper, factory));
     }
 
     private static void withBlockDropsDisabled(GameTestHelper helper, Runnable scenario) {
@@ -345,12 +335,9 @@ public final class BarColumnChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param click the loader's server block-use click
      */
     public static void playerCascadeConsolidatesAcrossBlocks(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            InteractionChecks.LoaderClick click) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         BarStackBE lower = placeBar(helper, ORIGIN);
         BarStackBE upper = placeBar(helper, ORIGIN.above());
         Item barItem = firstBarItem();
@@ -371,7 +358,7 @@ public final class BarColumnChecks {
             seedSlot(upper.getItems(), slot, new ItemStack(barItem));
         }
 
-        ItemStack extracted = extractFirstBarByHand(factory, click, lowerPos);
+        ItemStack extracted = extractFirstBarByHand(factory, lowerPos);
 
         checkEquals(barItem, extracted.getItem(), "Extracted support item");
         checkEquals(1, extracted.getCount(), "Extracted support count");
@@ -422,12 +409,9 @@ public final class BarColumnChecks {
      *
      * @param helper the GameTest helper running this check
      * @param factory supplies the loader's test player, holding the given stack in its main hand
-     * @param click the loader's server block-use click
      */
     public static void collapseDoesNotMergeDifferentTags(
-            GameTestHelper helper,
-            Function<ItemStack, ServerPlayer> factory,
-            InteractionChecks.LoaderClick click) {
+            GameTestHelper helper, Function<ItemStack, ServerPlayer> factory) {
         BarStackBE bars = placeBar(helper, ORIGIN);
         Item barItem = firstBarItem();
         BlockPos pos = bars.getBlockPos();
@@ -442,8 +426,7 @@ public final class BarColumnChecks {
         seedSlot(bars.getItems(), upper[0], first);
         seedSlot(bars.getItems(), upper[1], second);
 
-        checkEquals(
-                barItem, extractFirstBarByHand(factory, click, pos).getItem(), "Extracted support");
+        checkEquals(barItem, extractFirstBarByHand(factory, pos).getItem(), "Extracted support");
 
         List<ItemEntity> drops =
                 droppedInColumn(helper, pos, pos).stream()
@@ -564,7 +547,7 @@ public final class BarColumnChecks {
      * @param automation gives the loader's automation view of a stack block entity, as a hopper
      *     reaches it
      */
-    public static void capabilityInsertionAnswersForThePositionItIsGiven(
+    public static void barInsertionAnswersForThePositionItIsGiven(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
         BarStackBE bars = placeBar(helper, ORIGIN);
         Item barItem = firstBarItem();
@@ -661,7 +644,7 @@ public final class BarColumnChecks {
      * @param automation gives the loader's automation view of a stack block entity, as a hopper
      *     reaches it
      */
-    public static void capabilitySimulationDoesNotMutateExtraction(
+    public static void barSimulationDoesNotMutateExtraction(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
         BarStackBE bars = placeBar(helper, ORIGIN);
         Item barItem = firstBarItem();
@@ -684,13 +667,11 @@ public final class BarColumnChecks {
      * received.
      */
     private static ItemStack extractFirstBarByHand(
-            Function<ItemStack, ServerPlayer> factory,
-            InteractionChecks.LoaderClick click,
-            BlockPos pos) {
+            Function<ItemStack, ServerPlayer> factory, BlockPos pos) {
         try (InteractionChecks.PlayerScope scope =
                 new InteractionChecks.PlayerScope(factory.apply(ItemStack.EMPTY))) {
             var player = scope.player;
-            click.click(
+            InteractionChecks.use(
                     player,
                     InteractionChecks.HAND,
                     InteractionChecks.aim(player, pos, 0.0625, 0.125));

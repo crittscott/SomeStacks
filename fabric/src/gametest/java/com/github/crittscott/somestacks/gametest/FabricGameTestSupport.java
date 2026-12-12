@@ -8,31 +8,45 @@ import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
-import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.phys.BlockHitResult;
 
+import java.util.List;
 import java.util.Objects;
-import java.util.function.Function;
 
 /**
- * Fabric-native scaffolding for the GameTests: the namespaced template name, the shared fake
- * player, the real block-use click, the real disconnect event, and Transfer API storage access:
- * per-slot insert/extract shims with Forge's {@code IItemHandler} call surface, and the
- * whole-storage insertion a Fabric hopper or pipe makes. Everything loader-neutral lives in {@link
- * GameTestScaffold}.
+ * Fabric-native scaffolding for the GameTests: the hooks through which the {@link GameTestCatalog}
+ * tests reach Fabric (its fake players, disconnect event, and Transfer API lookup), and Transfer
+ * API storage access: per-slot insert/extract shims with Forge's {@code IItemHandler} call surface,
+ * and the whole-storage insertion a Fabric hopper or pipe makes. Everything loader-neutral lives in
+ * {@link GameTestScaffold}.
  */
 public final class FabricGameTestSupport {
-    /**
-     * Namespaced structure template every Fabric GameTest in this source set runs in, the mod's
-     * empty test structure.
-     */
-    public static final String TEMPLATE = "somestacks:somestacks_empty";
+    /** The structure every Fabric GameTest in this source set runs in, the catalog's. */
+    public static final String TEMPLATE = GameTestCatalog.TEMPLATE;
+
+    /** The hooks through which the {@link GameTestCatalog} tests reach Fabric. */
+    static final GameTestCatalog.LoaderHooks HOOKS =
+            new GameTestCatalog.LoaderHooks(
+                    FabricGameTestSupport::automation,
+                    (blockEntity, side) ->
+                            ItemStorage.SIDED.find(
+                                            (ServerLevel) blockEntity.getLevel(),
+                                            blockEntity.getBlockPos(),
+                                            blockEntity.getBlockState(),
+                                            blockEntity,
+                                            side)
+                                    != null,
+                    FakePlayer::get,
+                    FabricGameTestSupport::messagePlayer,
+                    FabricGameTestSupport::logout,
+                    ProtectionGameTests::withBlockUseVeto,
+                    ProtectionGameTests::withRemovalVeto,
+                    null);
 
     private FabricGameTestSupport() {}
 
@@ -80,20 +94,6 @@ public final class FabricGameTestSupport {
     }
 
     /**
-     * Runs vanilla's server block use, which invokes Fabric's callback and then calls the block.
-     *
-     * @param player the server player performing the use, holding the item in {@code hand}
-     * @param hand the hand whose item is used
-     * @param hit the targeted block, face, and hit location
-     * @return whether the use consumed the action
-     */
-    public static boolean click(ServerPlayer player, InteractionHand hand, BlockHitResult hit) {
-        return player.gameMode
-                .useItemOn(player, player.serverLevel(), player.getItemInHand(hand), hand, hit)
-                .consumesAction();
-    }
-
-    /**
      * Invokes Fabric's play-disconnect event for {@code player}'s connection, as the server does
      * when a player leaves, so the mod's own disconnect listener runs.
      *
@@ -106,17 +106,19 @@ public final class FabricGameTestSupport {
     }
 
     /**
-     * Hands out Fabric's shared fake player for the level, holding the given main-hand stack.
+     * A Fabric fake player in {@code level} that adds each hotbar and chat message the mod shows it
+     * to {@code messages}.
      *
-     * @param helper the GameTest helper whose level supplies the fake player
-     * @return a function that puts its argument in the fake player's main hand and returns that
-     *     player
+     * @param level the level the player belongs to
+     * @param messages the list each message is added to
+     * @return a new fake player with {@link GameTestCatalog#MESSAGE_PROFILE}
      */
-    public static Function<ItemStack, ServerPlayer> players(GameTestHelper helper) {
-        return held -> {
-            ServerPlayer player = FakePlayer.get(helper.getLevel());
-            player.setItemInHand(InteractionHand.MAIN_HAND, held);
-            return player;
+    static ServerPlayer messagePlayer(ServerLevel level, List<Component> messages) {
+        return new FakePlayer(level, GameTestCatalog.MESSAGE_PROFILE) {
+            @Override
+            public void displayClientMessage(Component message, boolean overlay) {
+                messages.add(message);
+            }
         };
     }
 
@@ -256,22 +258,6 @@ public final class FabricGameTestSupport {
             ItemStack stack = stackAt(storage, slot);
             if (stack.is(item)) {
                 total += stack.getCount();
-            }
-        }
-        return total;
-    }
-
-    /**
-     * Counts the slots of a storage that hold any resource.
-     *
-     * @param storage the slotted storage to read
-     * @return the number of non-blank slots
-     */
-    public static int occupied(SlottedStorage<ItemVariant> storage) {
-        int total = 0;
-        for (int slot = 0; slot < storage.getSlotCount(); slot++) {
-            if (!storage.getSlot(slot).isResourceBlank()) {
-                total++;
             }
         }
         return total;

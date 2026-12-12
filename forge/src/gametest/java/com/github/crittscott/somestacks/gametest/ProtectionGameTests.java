@@ -17,7 +17,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -37,14 +36,14 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.util.Map;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
- * The rules that keep a gesture from writing where it should not: build height, entity obstruction,
- * and native placement and interaction protection.
+ * How the mod meets Forge's own protection events: a click's item-use and block-use answers, both
+ * positions of an adjacent deposit, a placement veto that only Forge's place event reports, and the
+ * neighbor updates, reentrancy, and block snapshot capture around a checked placement.
  *
- * <p>These fire the Forge events themselves, so they cover the order a consult and the commit that
+ * <p>These post the Forge events themselves, so they cover the order a consult and the commit that
  * follows must agree on.
  */
 @GameTestHolder(SomeStacksCommon.MODID)
@@ -53,302 +52,10 @@ public final class ProtectionGameTests {
     private ProtectionGameTests() {}
 
     /**
-     * Loader entry point for {@link WorldEditChecks#placementGrowthAndCleanupNotify}; see that
-     * method for the scenario and manual check.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void placementGrowthAndCleanupNotify(GameTestHelper helper) {
-        WorldEditChecks.placementGrowthAndCleanupNotify(
-                helper,
-                FakePlayerFactory.getMinecraft(helper.getLevel()),
-                ForgeGameTestSupport::click);
-    }
-
-    /**
-     * Loader entry point for {@link WorldEditChecks#automationUsesSharedIdentity}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void automationUsesSharedIdentity(GameTestHelper helper) {
-        WorldEditChecks.automationUsesSharedIdentity(helper);
-    }
-
-    /**
-     * Loader entry point for {@link WorldEditChecks#cleanupOfWaterloggedStackKeepsTheWater}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void cleanupOfWaterloggedStackKeepsTheWater(GameTestHelper helper) {
-        WorldEditChecks.cleanupOfWaterloggedStackKeepsTheWater(helper);
-    }
-
-    /**
-     * Loader entry point for {@link WorldEditChecks#playerCausedCleanupCarriesThePlayer}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void playerCausedCleanupCarriesThePlayer(GameTestHelper helper) {
-        WorldEditChecks.playerCausedCleanupCarriesThePlayer(
-                helper, FakePlayerFactory.getMinecraft(helper.getLevel()));
-    }
-
-    /**
-     * Loader entry point for {@link WorldEditChecks#breakingAStackChargesItsCleanupToTheBreaker}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void breakingAStackChargesItsCleanupToTheBreaker(GameTestHelper helper) {
-        WorldEditChecks.breakingAStackChargesItsCleanupToTheBreaker(
-                helper, FakePlayerFactory.getMinecraft(helper.getLevel()));
-    }
-
-    /**
-     * Loader entry point for {@link
-     * WorldEditChecks#checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight(
-            GameTestHelper helper) {
-        WorldEditChecks.checkedPlacementPlacesInBoundsAndRejectsOutsideBuildHeight(
-                helper, ForgeGameTestSupport.players(helper).apply(ItemStack.EMPTY));
-    }
-
-    /**
-     * Loader entry point for {@link WorldEditChecks#checkedPlacementRejectsAnObstructingEntity}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void checkedPlacementRejectsAnObstructingEntity(GameTestHelper helper) {
-        WorldEditChecks.checkedPlacementRejectsAnObstructingEntity(
-                helper, ForgeGameTestSupport.players(helper).apply(ItemStack.EMPTY));
-    }
-
-    /**
-     * Loader entry point for {@link
-     * WorldEditChecks#creativeDepositFillsTheStackWithoutSpendingTheHand}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void creativeDepositFillsTheStackWithoutSpendingTheHand(GameTestHelper helper) {
-        WorldEditChecks.creativeDepositFillsTheStackWithoutSpendingTheHand(
-                helper, ForgeGameTestSupport.players(helper), ForgeGameTestSupport::click);
-    }
-
-    /**
-     * Loader entry point for {@link
-     * InteractionChecks#settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused}; see that method for the
-     * scenario and manual check. The refusal is a {@code BlockEvent.BreakEvent} listener that
-     * cancels the break at the refused position.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(GameTestHelper helper) {
-        withRemovalVeto((deny, allow) ->
-                InteractionChecks.settleKeepsAnEmptyTopBlockWhoseRemovalIsRefused(
-                        helper, deny, allow));
-    }
-
-    /**
-     * Loader entry point for {@link InteractionChecks#refusedRemovalStillLetsTheBarsAboveComeDown};
-     * see that method for the scenario and manual check. The refusal is a {@code
-     * BlockEvent.BreakEvent} listener that cancels the break at the refused position.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void refusedRemovalStillLetsTheBarsAboveComeDown(GameTestHelper helper) {
-        withRemovalVeto((deny, allow) ->
-                InteractionChecks.refusedRemovalStillLetsTheBarsAboveComeDown(
-                        helper,
-                        ForgeGameTestSupport.players(helper),
-                        ForgeGameTestSupport::click,
-                        deny,
-                        allow));
-    }
-
-    /**
-     * Loader entry point for {@link
-     * InteractionChecks#adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction}; see
-     * that method for the scenario and manual check.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
-            GameTestHelper helper) {
-        InteractionChecks.adventureModeRefusesRotationAndPermanenceButNotDepositOrExtraction(
-                helper, ForgeGameTestSupport.players(helper), ForgeGameTestSupport::click);
-    }
-
-    /**
-     * Loader entry point for {@link
-     * InteractionChecks#adventureExtractionLeavesTheEmptiedBlockStanding}; see that method for the
-     * scenario and manual check.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void adventureExtractionLeavesTheEmptiedBlockStanding(GameTestHelper helper) {
-        InteractionChecks.adventureExtractionLeavesTheEmptiedBlockStanding(
-                helper, ForgeGameTestSupport.players(helper), ForgeGameTestSupport::click);
-    }
-
-    /**
-     * Loader entry point for {@link WorldEditChecks#placementIntoWaterKeepsTheWater}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void placementIntoWaterKeepsTheWater(GameTestHelper helper) {
-        WorldEditChecks.placementIntoWaterKeepsTheWater(
-                helper, ForgeGameTestSupport.players(helper), ForgeGameTestSupport::click);
-    }
-
-    /**
-     * Loader entry point for {@link
-     * WorldEditChecks#storageGrowthAnswersToProtectionInSimulationAndCommit}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void storageGrowthAnswersToProtectionInSimulationAndCommit(
-            GameTestHelper helper) {
-        WorldEditChecks.storageGrowthAnswersToProtectionInSimulationAndCommit(
-                helper, ForgeGameTestSupport::automation);
-    }
-
-    /**
-     * Loader entry point for {@link
-     * WorldEditChecks#singlesGrowthAnswersToProtectionInSimulationAndCommit}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void singlesGrowthAnswersToProtectionInSimulationAndCommit(
-            GameTestHelper helper) {
-        WorldEditChecks.singlesGrowthAnswersToProtectionInSimulationAndCommit(
-                helper, ForgeGameTestSupport::automation);
-    }
-
-    /**
-     * Loader entry point for {@link
-     * WorldEditChecks#barGrowthAnswersToProtectionInSimulationAndCommit}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void barGrowthAnswersToProtectionInSimulationAndCommit(GameTestHelper helper) {
-        WorldEditChecks.barGrowthAnswersToProtectionInSimulationAndCommit(
-                helper, ForgeGameTestSupport::automation);
-    }
-
-    /**
-     * Loader entry point for {@link
-     * WorldEditChecks#storageGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void storageGrowthRejectsAnObstructingEntityInSimulationAndCommit(
-            GameTestHelper helper) {
-        WorldEditChecks.storageGrowthRejectsAnObstructingEntityInSimulationAndCommit(
-                helper, ForgeGameTestSupport::automation);
-    }
-
-    /**
-     * Loader entry point for {@link
-     * WorldEditChecks#singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit(
-            GameTestHelper helper) {
-        WorldEditChecks.singlesGrowthRejectsAnObstructingEntityInSimulationAndCommit(
-                helper, ForgeGameTestSupport::automation);
-    }
-
-    /**
-     * Loader entry point for {@link
-     * WorldEditChecks#barGrowthRejectsAnObstructingEntityInSimulationAndCommit}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void barGrowthRejectsAnObstructingEntityInSimulationAndCommit(
-            GameTestHelper helper) {
-        WorldEditChecks.barGrowthRejectsAnObstructingEntityInSimulationAndCommit(
-                helper, ForgeGameTestSupport::automation);
-    }
-
-    /**
-     * Loader entry point for {@link
-     * WorldEditChecks#completedShapesDistinguishOccupiedCellsFromEmptySpace}.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void completedShapesDistinguishOccupiedCellsFromEmptySpace(
-            GameTestHelper helper) {
-        WorldEditChecks.completedShapesDistinguishOccupiedCellsFromEmptySpace(helper);
-    }
-
-    /**
-     * Loader entry point for {@link InteractionChecks#blockUseDenialFreezesStackGestures}; see that
-     * method for the scenario and manual check. The denial is a {@code RightClickBlock} listener at
-     * the default priority that sets {@code setUseBlock(DENY)} for the fixture player at the
-     * gesture's block, so it runs before the mod's own {@code LOWEST} listener, as a protection
-     * mod's would.
-     *
-     * @param helper the GameTest helper running this test
-     */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void blockUseDenialFreezesStackGestures(GameTestHelper helper) {
-        ServerPlayer[] deniedPlayer = {null};
-        BlockPos[] deniedPosition = {null};
-        // The listener matches the fixture's own live player object, so identity is the meaning.
-        @SuppressWarnings("ReferenceEquality")
-        Consumer<PlayerInteractEvent.RightClickBlock> veto =
-                event -> {
-                    if (event.getEntity() == deniedPlayer[0]
-                            && event.getPos().equals(deniedPosition[0])) {
-                        event.setUseBlock(Event.Result.DENY);
-                    }
-                };
-        MinecraftForge.EVENT_BUS.addListener(veto);
-        try {
-            InteractionChecks.blockUseDenialFreezesStackGestures(
-                    helper,
-                    ForgeGameTestSupport.players(helper),
-                    ForgeGameTestSupport::click,
-                    (player, pos) -> {
-                        deniedPlayer[0] = player;
-                        deniedPosition[0] = pos;
-                    },
-                    () -> {
-                        deniedPlayer[0] = null;
-                        deniedPosition[0] = null;
-                    });
-        } finally {
-            MinecraftForge.EVENT_BUS.unregister(veto);
-        }
-    }
-
-    /**
      * Forge permission fixture: a RightClickBlock listener at an existing Storage block denies only
      * item use. Stack gestures are the block's own use, so a dirt deposit and an extraction both
-     * still succeed. The block-use half is {@link #blockUseDenialFreezesStackGestures}.
+     * still succeed. The block-use half is {@link
+     * InteractionChecks#blockUseDenialFreezesStackGestures}.
      *
      * <p>To check manually, use a protection rule or test listener that denies item use at the
      * stack while allowing block use: V-deposit dirt, then release V and extract it; both work.
@@ -377,13 +84,13 @@ public final class ProtectionGameTests {
             var hit = InteractionChecks.aim(player, storage.getBlockPos(), 0.2, 0.2);
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT));
             ServerGestureState.set(player, StackMode.STORAGE_STACK, true);
-            ForgeGameTestSupport.click(player, InteractionHand.MAIN_HAND, hit);
+            InteractionChecks.use(player, InteractionHand.MAIN_HAND, hit);
             checkEquals(
                     1,
                     GameTestScaffold.count(storage.getItems(), Items.DIRT),
                     "Item denial blocked deposit");
             ServerGestureState.set(player, StackMode.STORAGE_STACK, false);
-            ForgeGameTestSupport.click(player, InteractionHand.MAIN_HAND, hit);
+            InteractionChecks.use(player, InteractionHand.MAIN_HAND, hit);
             checkEquals(
                     Items.STONE,
                     player.getMainHandItem().getItem(),
@@ -686,38 +393,5 @@ public final class ProtectionGameTests {
             MinecraftForge.EVENT_BUS.unregister(listener);
         }
         helper.succeed();
-    }
-
-    /**
-     * Runs {@code scenario} with a {@code BlockEvent.BreakEvent} listener that cancels every break
-     * at the position its deny adapter names, until its allow adapter clears it.
-     */
-    private static void withRemovalVeto(
-            BiConsumer<BiConsumer<ServerLevel, BlockPos>, Runnable> scenario) {
-        ServerLevel[] deniedLevel = {null};
-        BlockPos[] deniedPosition = {null};
-        // The veto applies to the one live level the deny adapter names, not to an equal one.
-        @SuppressWarnings("ReferenceEquality")
-        Consumer<BlockEvent.BreakEvent> veto =
-                event -> {
-                    if (event.getLevel() == deniedLevel[0]
-                            && event.getPos().equals(deniedPosition[0])) {
-                        event.setCanceled(true);
-                    }
-                };
-        MinecraftForge.EVENT_BUS.addListener(veto);
-        try {
-            scenario.accept(
-                    (level, pos) -> {
-                        deniedLevel[0] = level;
-                        deniedPosition[0] = pos;
-                    },
-                    () -> {
-                        deniedLevel[0] = null;
-                        deniedPosition[0] = null;
-                    });
-        } finally {
-            MinecraftForge.EVENT_BUS.unregister(veto);
-        }
     }
 }
