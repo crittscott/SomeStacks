@@ -5,43 +5,6 @@
    "key": [
     "cpd",
     "Duplicate",
-    "common/src/main/java/com/github/crittscott/somestacks/block/BarColumn.java",
-    "common/src/main/java/com/github/crittscott/somestacks/block/SinglesColumn.java"
-   ],
-   "count": 2
-  },
-  {
-   "key": [
-    "cpd",
-    "Duplicate",
-    "common/src/main/java/com/github/crittscott/somestacks/block/SinglesStackBE.java",
-    "common/src/main/java/com/github/crittscott/somestacks/block/StorageStackBE.java"
-   ],
-   "count": 1
-  },
-  {
-   "key": [
-    "cpd",
-    "Duplicate",
-    "common/src/main/java/com/github/crittscott/somestacks/client/BarStackBER.java",
-    "common/src/main/java/com/github/crittscott/somestacks/client/BarStackBER.java",
-    "common/src/main/java/com/github/crittscott/somestacks/client/BarStackBER.java"
-   ],
-   "count": 2
-  },
-  {
-   "key": [
-    "cpd",
-    "Duplicate",
-    "common/src/main/java/com/github/crittscott/somestacks/client/BarStackBER.java",
-    "common/src/main/java/com/github/crittscott/somestacks/client/BarStackBER.java"
-   ],
-   "count": 2
-  },
-  {
-   "key": [
-    "cpd",
-    "Duplicate",
     "common/src/main/java/com/github/crittscott/somestacks/client/CubeRenderHelper.java",
     "common/src/main/java/com/github/crittscott/somestacks/client/CubeRenderHelper.java"
    ],
@@ -90,7 +53,7 @@
     "forge/src/main/java/com/github/crittscott/somestacks/ForgeServerConfig.java",
     "neoforge/src/main/java/com/github/crittscott/somestacks/NeoForgeServerConfig.java"
    ],
-   "count": 3
+   "count": 2
   },
   {
    "key": [
@@ -100,6 +63,15 @@
     "neoforge/src/main/java/com/github/crittscott/somestacks/SomeStacksNeoForge.java"
    ],
    "count": 1
+  },
+  {
+   "key": [
+    "cpd",
+    "Duplicate",
+    "forge/src/main/java/com/github/crittscott/somestacks/block/ForgeStackBlockEntities.java",
+    "forge/src/main/java/com/github/crittscott/somestacks/block/ForgeStackBlockEntities.java"
+   ],
+   "count": 2
   },
   {
    "key": [
@@ -194,24 +166,6 @@
   {
    "key": [
     "pmd",
-    "CognitiveComplexity",
-    "common/src/main/java/com/github/crittscott/somestacks/util/StackGesture.java",
-    "public static StackGesture classify("
-   ],
-   "count": 1
-  },
-  {
-   "key": [
-    "pmd",
-    "ExcessiveParameterList",
-    "common/src/main/java/com/github/crittscott/somestacks/client/BarStackBER.java",
-    "private static void quad("
-   ],
-   "count": 1
-  },
-  {
-   "key": [
-    "pmd",
     "ExcessiveParameterList",
     "common/src/main/java/com/github/crittscott/somestacks/client/CubeRenderHelper.java",
     "private static void vertex("
@@ -231,8 +185,8 @@
    "key": [
     "pmd",
     "GodClass",
-    "common/src/main/java/com/github/crittscott/somestacks/block/SinglesStackBE.java",
-    "public class SinglesStackBE extends StackBlockEntity {"
+    "common/src/main/java/com/github/crittscott/somestacks/ServerConfig.java",
+    "public final class ServerConfig {"
    ],
    "count": 1
   },
@@ -268,7 +222,7 @@
     "pmd",
     "GodClass",
     "common/src/main/java/com/github/crittscott/somestacks/block/StackRun.java",
-    "public abstract class StackRun<BE extends StackBlockEntity> implements StackRunItemAccess {"
+    "public abstract class StackRun<BE extends StackBlockEntity> {"
    ],
    "count": 1
   },
