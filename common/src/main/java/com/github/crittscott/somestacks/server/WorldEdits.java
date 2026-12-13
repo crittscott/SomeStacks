@@ -31,6 +31,10 @@ public final class WorldEdits {
     // guard protects automation's structural edits.
     private static boolean consultingAdjacent;
 
+    // Set on the server thread while a loader undoes a placement it tried or that protection
+    // vetoed; see isUndoingPlacement.
+    private static boolean undoingPlacement;
+
     /**
      * Vanilla's own gate on a block interaction: world border and spawn protection.
      *
@@ -184,6 +188,56 @@ public final class WorldEdits {
         level.gameEvent(
                 GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(editor, level.getBlockState(pos)));
         return true;
+    }
+
+    /**
+     * Whether the loader's placement event would allow automation to place {@code state} at {@code
+     * pos}, for a placement {@link #mayPlace} and the obstruction test have already allowed. See
+     * {@link EditAuthority#placementTrial}: on Forge this places the block, posts the placement
+     * event, and undoes the placement whatever the answer.
+     *
+     * @param level the level the block would be placed in
+     * @param pos the position the block would occupy, placed against the block below it
+     * @param state the block state that would be placed
+     * @return true when the loader's placement event allows the placement
+     */
+    public static boolean automationPlacementTrial(
+            ServerLevel level, BlockPos pos, BlockState state) {
+        return PlatformServices.editAuthority()
+                .placementTrial(automationActor(level), level, pos, state, Direction.DOWN);
+    }
+
+    /**
+     * Runs a loader's undoing of a placement, one it tried or one protection vetoed, marked so the
+     * removal hooks of the undone block can tell. That block never joined a run, held nothing up
+     * and stored nothing, so its removal must not settle, publish or collapse the stacks around it,
+     * as an ordinary removal does. Call only on the server thread.
+     *
+     * @param undo restores what the placement replaced
+     */
+    // PMD.UnusedAssignment: undoingPlacement is read by the removal hooks undo reaches while it
+    // runs, which PMD's flow analysis cannot see.
+    @SuppressWarnings("PMD.UnusedAssignment")
+    public static void undoPlacement(Runnable undo) {
+        boolean outer = !undoingPlacement;
+        undoingPlacement = true;
+        try {
+            undo.run();
+        } finally {
+            if (outer) {
+                undoingPlacement = false;
+            }
+        }
+    }
+
+    /**
+     * Whether a loader is undoing a placement through {@link #undoPlacement}; a stack block's
+     * removal hook skips the run work an ordinary removal causes while it is.
+     *
+     * @return true while a placement is being undone
+     */
+    public static boolean isUndoingPlacement() {
+        return undoingPlacement;
     }
 
     /**

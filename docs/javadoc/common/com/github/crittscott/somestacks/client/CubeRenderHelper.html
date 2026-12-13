@@ -77,13 +77,17 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">CubeRenderHelper</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Draws one stored item inside one cell according to its render profile. The Storage and Singles
- renderers position a cell and delegate here; everything about how the item itself is presented
- lives in this class.
+<div class="block">Prepares and draws one stored item inside one cell according to its render profile. The Storage
+ and Singles renderers keep each cell's <code>CubeRenderHelper.PreparedItem</code> until the block's contents change or
+ <code>ItemRenderOverrides.profileGeneration()</code> advances, position a cell, and delegate here;
+ everything about how the item itself is presented lives in this class.
 
- <p>The <code>3d</code>, <code>gui</code>, and <code>block</code> modes hand off to Minecraft's own renderers.
- The <code>2d</code> mode is the one implemented here: flat item art projected onto the visible faces
- of a small background cube, which is what makes a wall of stored items readable at a distance.</div>
+ <p>The <code>3d</code>, <code>gui</code>, and <code>block</code> modes hand off to Minecraft's own renderers
+ with the model resolved at preparation. The <code>2d</code> mode is the one implemented here: flat
+ item art projected onto the visible faces of a small background cube, which is what makes a wall
+ of stored items readable at a distance. Its backing and its art are drawn in separate calls, so a
+ renderer can draw every backing of a block before any art: each change between the two render
+ types ends the buffer source's batch.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -147,16 +151,6 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onResourceReload()" class="member-name-link">onResourceReload</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Clears geometry and failure state tied to baked models being replaced by a resource reload.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#renderItemInCube(net.minecraft.world.item.ItemStack,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.MultiBufferSource,int,net.minecraft.client.renderer.block.BlockRenderDispatcher,net.minecraft.world.level.Level)" class="member-name-link">renderItemInCube</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack,
- com.mojang.blaze3d.vertex.PoseStack&nbsp;pose,
- net.minecraft.client.renderer.MultiBufferSource&nbsp;buffers,
- int&nbsp;light,
- net.minecraft.client.renderer.block.BlockRenderDispatcher&nbsp;blockRenderer,
- net.minecraft.world.level.Level&nbsp;level)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Draws the nonempty <code>stack</code> inside the current cell, in whichever presentation <a href="ItemRenderOverrides.html#resolve(net.minecraft.world.item.ItemStack)"><code>ItemRenderOverrides.resolve(net.minecraft.world.item.ItemStack)</code></a> selects for it.</div>
 </div>
 </div>
 </div>
@@ -263,31 +257,6 @@ loadScripts(document, 'script');</script>
 <section class="method-details" id="method-detail">
 <h2>Method Details</h2>
 <ul class="member-list">
-<li>
-<section class="detail" id="renderItemInCube(net.minecraft.world.item.ItemStack,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.MultiBufferSource,int,net.minecraft.client.renderer.block.BlockRenderDispatcher,net.minecraft.world.level.Level)">
-<h3>renderItemInCube</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">renderItemInCube</span><wbr><span class="parameters">(net.minecraft.world.item.ItemStack&nbsp;stack,
- com.mojang.blaze3d.vertex.PoseStack&nbsp;pose,
- net.minecraft.client.renderer.MultiBufferSource&nbsp;buffers,
- int&nbsp;light,
- net.minecraft.client.renderer.block.BlockRenderDispatcher&nbsp;blockRenderer,
- @Nullable
- net.minecraft.world.level.Level&nbsp;level)</span></div>
-<div class="block">Draws the nonempty <code>stack</code> inside the current cell, in whichever presentation <a href="ItemRenderOverrides.html#resolve(net.minecraft.world.item.ItemStack)"><code>ItemRenderOverrides.resolve(net.minecraft.world.item.ItemStack)</code></a> selects for it. <code>pose</code> must already be positioned at the
- cell being drawn; this method only pushes/pops the transforms needed for the item's own
- presentation within it. <code>level</code> is the block entity's, passed on to the item renderer,
- which also draws without one.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>stack</code> - the nonempty stack to draw</dd>
-<dd><code>pose</code> - the pose stack, positioned at the cell; left as it was on return</dd>
-<dd><code>buffers</code> - the buffers to draw into</dd>
-<dd><code>light</code> - the packed light to draw with</dd>
-<dd><code>blockRenderer</code> - the block renderer the <code>block</code> mode draws with</dd>
-<dd><code>level</code> - the block entity's level, or null</dd>
-</dl>
-</section>
-</li>
 <li>
 <section class="detail" id="onResourceReload()">
 <h3>onResourceReload</h3>

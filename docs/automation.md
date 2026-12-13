@@ -22,7 +22,7 @@ Forge simulations use the structure's real current occupancy. Fabric stages chan
 
 ## Growth
 
-A run advertises the positions it holds **plus one block of headroom**, as long as the configured maximum height allows another block.
+A run advertises the positions it holds **plus one block of headroom**, as long as the configured maximum height allows another block, the stack type is enabled, and the space above is inside build height and replaceable. A hopper or solid block on top, or a disabled type, removes the headroom; permission and entity checks happen at insertion.
 
 Inserting into that headroom grows the run by a block and stores the item there. Growth happens only if:
 
@@ -31,7 +31,7 @@ Inserting into that headroom grows the run by a block and stores the item there.
 - the target is inside build height, replaceable, and not obstructed by an entity,
 - and the position passes the world border and spawn protection checks, plus, on Fabric, the installed claim mods' placement queries.
 
-Automated growth is attributed to the `[SomeStacks]` automation actor, which is never exempt from spawn protection. Forge additionally fires its block-place event, so claim mods using that hook can refuse growth. Fabric has no equivalent placement event, so growth asks the bundled Common Protection API, and FTB Chunks and Open Parties and Claims directly when they are installed, before the space is advertised; a refused insertion keeps its items (see [Server administration](server-admin.md)).
+Automated growth is attributed to the `[SomeStacks]` automation actor, which is never exempt from spawn protection. Forge additionally fires its block-place event, so claim mods using that hook can refuse growth: before automation is promised the space, the mod tries the placement and undoes it, and if a claim refuses, the machine keeps its items and the stack does not offer that growth again for about a second. Fabric has no equivalent placement event, so growth asks the bundled Common Protection API, and FTB Chunks and Open Parties and Claims directly when they are installed, when an insertion reaches the headroom, before anything is placed; a refused insertion keeps its items (see [Server administration](server-admin.md)).
 
 The advertised range is deliberately "what is there plus one block" — not the full potential height, which would leave a caller re-deriving a mostly empty range every tick, and not only what exists, which would mean a full run never gets offered the insertion that grows it.
 

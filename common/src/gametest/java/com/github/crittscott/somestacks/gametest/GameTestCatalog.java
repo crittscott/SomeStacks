@@ -162,6 +162,11 @@ public final class GameTestCatalog {
                                     BarColumnChecks.barSimulationDoesNotMutateExtraction(
                                             helper, hooks.automation())),
                     test(
+                            "blockedTopAdvertisesNoHeadroom",
+                            (helper, hooks) ->
+                                    InteractionChecks.blockedTopAdvertisesNoHeadroom(
+                                            helper, hooks.automation())),
+                    test(
                             "blockUseDenialFreezesStackGestures",
                             (helper, hooks) ->
                                     hooks.blockUseVeto()
@@ -351,11 +356,23 @@ public final class GameTestCatalog {
                                     SinglesColumnChecks.drawDownKeepsAnItemItWouldNoLongerAccept(
                                             helper, hooks.playerFactory(helper))),
                     test(
+                                    "disorderingChangesStillSettleAPile",
+                                    (helper, hooks) ->
+                                            StoragePileChecks.disorderingChangesStillSettleAPile(
+                                                    helper, hooks.automation()))
+                            .timeout(SCHEDULED_TICK_TIMEOUT_TICKS),
+                    test(
                             "emptyTemporaryPileDisappearsButPermanentPileRemains",
                             (helper, hooks) ->
                                     StoragePileChecks
                                             .emptyTemporaryPileDisappearsButPermanentPileRemains(
                                                     helper)),
+                    test(
+                            "entityAbovePreventsGrowthAndSimulationReportsNoRoom",
+                            (helper, hooks) ->
+                                    StoragePileChecks
+                                            .entityAbovePreventsGrowthAndSimulationReportsNoRoom(
+                                                    helper, hooks.automation())),
                     test(
                             "extractionDrawsAcrossDifferentlyRotatedBlockBoundary",
                             (helper, hooks) ->
@@ -412,6 +429,12 @@ public final class GameTestCatalog {
                                     InteractionChecks.fullTopFaceUsesSelectedType(
                                             helper, hooks.playerFactory(helper))),
                     test(
+                                    "galleryFloorFollowsEachColumn",
+                                    (helper, hooks) ->
+                                            RenderGalleryChecks.galleryFloorFollowsEachColumn(
+                                                    helper, hooks.fakePlayer(helper)))
+                            .inBatch(GALLERY_BUDGET_BATCH),
+                    test(
                                     "galleryItemsAreInIdOrderWithoutDeniedItems",
                                     (helper, hooks) ->
                                             RenderGalleryChecks
@@ -436,6 +459,12 @@ public final class GameTestCatalog {
                                     StoragePileChecks.growthRequiresBuildPermission(
                                             helper, hooks.fakePlayer(helper))),
                     test(
+                                    "growthRefusalHoldsForTheTick",
+                                    (helper, hooks) ->
+                                            StoragePileChecks.growthRefusalHoldsForTheTick(
+                                                    helper, hooks.automation()))
+                            .timeout(SCHEDULED_TICK_TIMEOUT_TICKS),
+                    test(
                             "handsSneakingAndRotationPrecedence",
                             (helper, hooks) ->
                                     InteractionChecks.handsSneakingAndRotationPrecedence(
@@ -457,6 +486,11 @@ public final class GameTestCatalog {
                                     CapabilityAndPersistenceChecks
                                             .itemAccessIsAvailableFromEverySide(
                                                     helper, hooks.itemAccess())),
+                    test(
+                            "lightChangeLeavesNeighborsUnnotified",
+                            (helper, hooks) ->
+                                    StackFoundationChecks.lightChangeLeavesNeighborsUnnotified(
+                                            helper)),
                     test(
                             "listEditsPublishImmutablePolicy",
                             (helper, hooks) ->
@@ -509,12 +543,6 @@ public final class GameTestCatalog {
                             "numericPolicyRangesAreShared",
                             (helper, hooks) ->
                                     ServiceAndConfigChecks.numericPolicyRangesAreShared(helper)),
-                    test(
-                            "obstructionPreventsGrowthAndSimulationReportsNoRoom",
-                            (helper, hooks) ->
-                                    StoragePileChecks
-                                            .obstructionPreventsGrowthAndSimulationReportsNoRoom(
-                                                    helper, hooks.automation())),
                     test(
                                     "ordinaryPlacementBelowPermanentPileRepairsDerivedState",
                                     (helper, hooks) ->
@@ -667,6 +695,11 @@ public final class GameTestCatalog {
                                     SinglesColumnChecks.shiftKeepsAnItemItWouldNoLongerAccept(
                                             helper, hooks.playerFactory(helper))),
                     test(
+                            "solidBlockAboveRemovesHeadroom",
+                            (helper, hooks) ->
+                                    StoragePileChecks.solidBlockAboveRemovesHeadroom(
+                                            helper, hooks.automation())),
+                    test(
                             "singlesComparatorFollowsAColumnLosingABlock",
                             (helper, hooks) ->
                                     SinglesColumnChecks.comparatorFollowsAColumnLosingABlock(
@@ -780,6 +813,18 @@ public final class GameTestCatalog {
                             (helper, hooks) ->
                                     BarColumnChecks.supportedNeighborSurvivesPlayerExtraction(
                                             helper, hooks.playerFactory(helper))),
+                    test(
+                                    "topUpDoesNotResortThePile",
+                                    (helper, hooks) ->
+                                            StoragePileChecks.topUpDoesNotResortThePile(
+                                                    helper, hooks.automation()))
+                            .timeout(SCHEDULED_TICK_TIMEOUT_TICKS),
+                    test(
+                                    "trimmingSettleSchedulesNoSecondSettle",
+                                    (helper, hooks) ->
+                                            StoragePileChecks.trimmingSettleSchedulesNoSecondSettle(
+                                                    helper, hooks.automation()))
+                            .timeout(SCHEDULED_TICK_TIMEOUT_TICKS),
                     test(
                             "unreadableSavedItemsAreKeptAsideOnDisk",
                             (helper, hooks) ->

@@ -100,23 +100,30 @@ loadScripts(document, 'script');</script>
  commands; none may execute.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#galleryItemsAreInIdOrderWithoutDeniedItems(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">galleryItemsAreInIdOrderWithoutDeniedItems</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#galleryFloorFollowsEachColumn(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" class="member-name-link">galleryFloorFollowsEachColumn</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">To reproduce in-game: enable render_gallery.enabled, then with ten ordinary items as one
+ group and one item as another, run a Storage gallery on a clear site.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#galleryItemsAreInIdOrderWithoutDeniedItems(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">galleryItemsAreInIdOrderWithoutDeniedItems</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">To reproduce: enable galleries, run /ss deny item add minecraft:stone, then /ss gallery
  minecraft on a clear site.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" class="member-name-link">queuedStorageGalleryBuildsFloorRowsAndCompletionTotals</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#queuedStorageGalleryBuildsFloorRowsAndCompletionTotals(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" class="member-name-link">queuedStorageGalleryBuildsFloorRowsAndCompletionTotals</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Internal gallery plan: enqueue ten ordinary items as one group and iron ingot as another;
  after 60 ticks assert three Storage blocks, eleven total items, and smooth-sandstone flooring
  east of the player, with rows extending north.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#queuedStorageGallerySpreadsWorkAcrossTicks(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" class="member-name-link">queuedStorageGallerySpreadsWorkAcrossTicks</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#queuedStorageGallerySpreadsWorkAcrossTicks(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)" class="member-name-link">queuedStorageGallerySpreadsWorkAcrossTicks</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
  net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Gallery construction spends exactly the configured per-tick placement budget, one budget
  shared by every queued gallery.</div>
 </div>
@@ -188,6 +195,27 @@ loadScripts(document, 'script');</script>
  gallery permission. Set gen_items with /ss gen item add, then run /ss gallery items on a
  clear site. Watch construction proceed across ticks according to placements_per_tick and
  inspect the eastward floor and northward rows.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>helper</code> - the GameTest helper running this check</dd>
+<dd><code>player</code> - a loader fake player, moved onto the test structure, that requests the gallery</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="galleryFloorFollowsEachColumn(net.minecraft.gametest.framework.GameTestHelper,net.minecraft.server.level.ServerPlayer)">
+<h3>galleryFloorFollowsEachColumn</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">galleryFloorFollowsEachColumn</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper,
+ net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
+<div class="block">To reproduce in-game: enable render_gallery.enabled, then with ten ordinary items as one
+ group and one item as another, run a Storage gallery on a clear site. The floor runs one
+ block past each column on every side, diagonals included, so the one-stack column has a 3x3
+ floor while the two-row column beside it has a 3x4 one, and nothing fills the corner north of
+ the short column.
+
+ <p>The check clears the 5x4 area the floor could cover, queues the gallery with the per-tick
+ budget pinned and drives the gallery tick itself, then counts the floor: 18 blocks, against
+ 20 for a rectangle under the deepest column.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this check</dd>

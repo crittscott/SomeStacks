@@ -1,7 +1,6 @@
 package com.github.crittscott.somestacks.block;
 
 import com.github.crittscott.somestacks.CommonRegistry;
-import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.CubeGrid;
 import com.github.crittscott.somestacks.util.ItemOps;
@@ -15,7 +14,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.annotation.Nullable;
 
@@ -87,11 +89,18 @@ public class SinglesStackBE extends StackBlockEntity {
         }
     }
 
-    /** Whether cell {@code index} is empty and resting on an item or the seam beneath it. */
+    /**
+     * Whether cell {@code index} is empty and resting on an item or the seam beneath it. Only a
+     * bottom-layer cell reads the block below; support above it lies within this block.
+     */
     @Override
     public boolean canDepositAt(int index) {
         return super.canDepositAt(index)
-                && SinglesCubeIdx.isGrounded(index, this::isOccupied, getRotation(), seamBeneath());
+                && SinglesCubeIdx.isGrounded(
+                        index,
+                        this::isOccupied,
+                        getRotation(),
+                        index < SinglesCubeIdx.LAYER_SIZE ? seamBeneath() : null);
     }
 
     /** Takes the one item only when the hand can hold it; see {@link #extractAt}. */
@@ -230,35 +239,47 @@ public class SinglesStackBE extends StackBlockEntity {
     /**
      * Publishes one block's settled contents. An emptied block removes itself, except while another
      * Singles Stack sits directly above it: severing a column there would strand the run above with
-     * nothing to fall onto. Removing a block therefore clears any empty blocks it was covering.
+     * nothing to fall onto. Removing a block therefore clears any empty blocks it was covering, and
+     * the runs around every removed block publish once all of them are gone.
      *
      * <p>A block protection refuses to remove stays, and publishes as the empty block it now is.
      */
     private void publishColumnEdit(ServerLevel columnLevel, @Nullable ServerPlayer actor) {
         clearEmptyCubeRotations();
 
-        if (isEmpty()
-                && !(columnLevel.getBlockEntity(getBlockPos().above()) instanceof SinglesStackBE)
-                && WorldEdits.removeChecked(actor, columnLevel, getBlockPos())) {
-            removeEmptyBelow(columnLevel, getBlockPos().below(), actor);
-            return;
+        if (!(columnLevel.getBlockEntity(getBlockPos().above()) instanceof SinglesStackBE)) {
+            List<BlockPos> removed = removeEmptyDownFrom(columnLevel, getBlockPos(), actor);
+            if (!removed.isEmpty()) {
+                for (BlockPos pos : removed) {
+                    ((StackBlock) BlockType.SINGLES_STACK.getBlock())
+                            .publishRemoval(columnLevel, pos);
+                }
+                return;
+            }
         }
 
         markDataChanged();
         schedulePublish();
     }
 
-    /** Stops at the first block that is not an empty Singles Stack, or that protection keeps. */
-    private static void removeEmptyBelow(
+    /**
+     * Removes empty Singles Stacks from {@code pos} downward, stopping at the first block that is
+     * not an empty Singles Stack, or that protection keeps. Publication is left to the caller.
+     *
+     * @return the positions removed, top first; empty when nothing was removed
+     */
+    private static List<BlockPos> removeEmptyDownFrom(
             ServerLevel columnLevel, BlockPos pos, @Nullable ServerPlayer actor) {
+        List<BlockPos> removed = new ArrayList<>();
         BlockPos current = pos;
 
-        while (columnLevel.getBlockEntity(current) instanceof SinglesStackBE be && be.isEmpty()) {
-            if (!WorldEdits.removeChecked(actor, columnLevel, current)) {
-                return;
-            }
+        while (columnLevel.getBlockEntity(current) instanceof SinglesStackBE be
+                && be.isEmpty()
+                && be.removeInCascade(columnLevel, actor)) {
+            removed.add(current);
             current = current.below();
         }
+        return removed;
     }
 
     /**
@@ -311,8 +332,8 @@ public class SinglesStackBE extends StackBlockEntity {
     }
 
     @Override
-    protected AABB cellBox(int index) {
-        return SinglesCubeIdx.GRID.localBox(index, getRotation());
+    protected VoxelShape cellShape(int index) {
+        return SinglesCubeIdx.GRID.localShape(index, getRotation());
     }
 
     @Override

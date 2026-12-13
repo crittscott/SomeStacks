@@ -58,24 +58,6 @@ public final class SinglesColumn extends StackRun<SinglesStackBE> {
         return run;
     }
 
-    /**
-     * Publishes the comparator output of every run a structural change at {@code pos} could have
-     * altered. Adding a block lengthens a column, which changes the fill every one of its blocks
-     * reports; removing one from the middle splits a column into two runs whose values differ from
-     * the original run. The upper run has a new bottom block that has published nothing, so it
-     * notifies on its first look.
-     *
-     * <p>Call after {@link StackRun#invalidateAround}, so the runs are walked fresh.
-     */
-    static void publishAround(Level level, BlockPos pos) {
-        publishAround(level, pos, SinglesColumn::at);
-    }
-
-    /** Schedules the publication pass for the column at {@code pos}, if one is there. */
-    static void markDirtyAt(Level level, BlockPos pos) {
-        markDirtyAt(level, pos, SinglesColumn::at);
-    }
-
     // Extraction
 
     /**

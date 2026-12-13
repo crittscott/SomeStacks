@@ -44,13 +44,13 @@ loadScripts(document, 'script');</script>
 <ul class="sub-nav-list">
 <li>Summary:&nbsp;</li>
 <li>Nested&nbsp;|&nbsp;</li>
-<li>Field&nbsp;|&nbsp;</li>
+<li><a href="#field-summary">Field</a>&nbsp;|&nbsp;</li>
 <li>Constr&nbsp;|&nbsp;</li>
 <li><a href="#method-summary">Method</a></li>
 </ul>
 <ul class="sub-nav-list">
 <li>Detail:&nbsp;</li>
-<li>Field&nbsp;|&nbsp;</li>
+<li><a href="#field-detail">Field</a>&nbsp;|&nbsp;</li>
 <li>Constr&nbsp;|&nbsp;</li>
 <li><a href="#method-detail">Method</a></li>
 </ul>
@@ -81,10 +81,29 @@ loadScripts(document, 'script');</script>
  config/somestacks/item_overrides.json</code>, is driven through the handlers <code>/ss item</code> and
  <code>/ss write changed</code> call, against the real file, which each check backs up and restores.
  Override layer precedence and Bar texture mapping files are checked through their resource-reload
- entry points. None of these needs a client singleton, so they run headlessly. <a href="#measurementDrawsThroughTheItemRenderer()"><code>measurementDrawsThroughTheItemRenderer()</code></a> is the exception: it needs a running client.</div>
+ entry points. None of these needs a client singleton, so they run headlessly. <a href="#measurementDrawsThroughTheItemRenderer()"><code>measurementDrawsThroughTheItemRenderer()</code></a> is the exception: it needs a running client. Checks that
+ implement or pass client-only render types live in <a href="ClientCallbackChecks.html" title="class in com.github.crittscott.somestacks.gametest"><code>ClientCallbackChecks</code></a> instead, because
+ loading this class on the dedicated test server must not load them.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
+<!-- =========== FIELD SUMMARY =========== -->
+<li>
+<section class="field-summary" id="field-summary">
+<h2>Field Summary</h2>
+<div class="caption"><span>Fields</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Field</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>(package private) static final net.minecraft.resources.ResourceLocation</code></div>
+<div class="col-second even-row-color"><code><a href="#BASE_INGOT" class="member-name-link">BASE_INGOT</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">The Bar texture an object mapping without a texture uses, written out independently.</div>
+</div>
+</div>
+</section>
+</li>
 <!-- ========== METHOD SUMMARY =========== -->
 <li>
 <section class="method-summary" id="method-summary">
@@ -126,9 +145,15 @@ loadScripts(document, 'script');</script>
  config/somestacks/item_overrides.json</code> (delete its last closing brace), start the game, and
  run <code>/ss item minecraft:apple gui</code> and then <code>/ss write changed</code>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#userOverrideBeatsPackOverrideUntilReset(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">userOverrideBeatsPackOverrideUntilReset</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static &lt;K,<wbr>
+V&gt;&nbsp;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;K,<wbr>V&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#userLayer(java.lang.String)" class="member-name-link">userLayer</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">One of the item render overrides' user-layer maps, reached by reflection.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#userOverrideBeatsPackOverrideUntilReset(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">userOverrideBeatsPackOverrideUntilReset</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">To reproduce in-game: in a resource pack's <code>
  assets/minecraft/item_render_overrides/minecraft.json</code>, give <code>minecraft:apple</code> <code>
  {"mode": "gui", "scale": 1.5}</code> and reload resources: a stored apple draws in gui mode at one
@@ -146,6 +171,21 @@ loadScripts(document, 'script');</script>
 </section>
 <section class="details">
 <ul class="details-list">
+<!-- ============ FIELD DETAIL =========== -->
+<li>
+<section class="field-details" id="field-detail">
+<h2>Field Details</h2>
+<ul class="member-list">
+<li>
+<section class="detail" id="BASE_INGOT">
+<h3>BASE_INGOT</h3>
+<div class="member-signature"><span class="modifiers">static final</span>&nbsp;<span class="return-type">net.minecraft.resources.ResourceLocation</span>&nbsp;<span class="element-name">BASE_INGOT</span></div>
+<div class="block">The Bar texture an object mapping without a texture uses, written out independently.</div>
+</section>
+</li>
+</ul>
+</section>
+</li>
 <!-- ============ METHOD DETAIL ========== -->
 <li>
 <section class="method-details" id="method-detail">
@@ -232,6 +272,19 @@ loadScripts(document, 'script');</script>
  model's quads under its FIXED transform, an apple measures as a flat sprite, and a shield and
  a chest, which draw through a custom renderer and expose no quads, measure real geometry
  rather than nothing or a placeholder unit cube.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="userLayer(java.lang.String)">
+<h3>userLayer</h3>
+<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;K,<wbr>
+V&gt;</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;K,<wbr>V&gt;</span>&nbsp;<span class="element-name">userLayer</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</span>
+                         throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/ReflectiveOperationException.html" title="class or interface in java.lang" class="external-link">ReflectiveOperationException</a></span></div>
+<div class="block">One of the item render overrides' user-layer maps, reached by reflection.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/ReflectiveOperationException.html" title="class or interface in java.lang" class="external-link">ReflectiveOperationException</a></code></dd>
+</dl>
 </section>
 </li>
 </ul>

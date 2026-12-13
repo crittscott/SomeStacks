@@ -19,6 +19,7 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -337,10 +338,13 @@ public final class FabricTransferGameTests implements FabricGameTest {
     }
 
     /**
-     * To reproduce: fill a Storage block, obstruct its growth, and let a machine attempt insertion.
-     * Clear the obstruction and repeat; it can grow immediately. The fixture makes both whole-run
-     * Transfer calls within one tick, with the failed attempt aborted and the successful one
-     * committed.
+     * To reproduce: fill a Storage block and let a machine insert into it; it grows. Put a block on
+     * top of a full one and the machine stops at once, without growing it into the block; clear the
+     * space and it grows again a moment later.
+     *
+     * <p>The fixture makes three whole-run Transfer calls on one run: a sweep with the space open
+     * promises growth and is aborted; the space is blocked within the same tick and the next sweep
+     * refuses; the space is cleared, and on the next tick a sweep grows the pile and commits.
      *
      * @param helper the GameTest helper running this test
      */
@@ -351,36 +355,42 @@ public final class FabricTransferGameTests implements FabricGameTest {
             base.getItems().setStackInSlot(slot, new ItemStack(Items.STONE, 64));
         }
         SlottedStorage<ItemVariant> storage = FabricGameTestSupport.capability(base);
-        helper.getLevel()
-                .setBlock(
-                        base.getBlockPos().above(),
-                        Blocks.STONE.defaultBlockState(),
-                        Block.UPDATE_ALL);
-        try (Transaction transaction = Transaction.openOuter()) {
-            checkEquals(
-                    0L,
-                    storage.insert(ItemVariant.of(Items.STONE), 1, transaction),
-                    "Blocked sweep accepted growth");
-        }
-        helper.getLevel()
-                .setBlock(
-                        base.getBlockPos().above(),
-                        Blocks.AIR.defaultBlockState(),
-                        Block.UPDATE_ALL);
+        BlockPos above = base.getBlockPos().above();
         try (Transaction transaction = Transaction.openOuter()) {
             checkEquals(
                     1L,
                     storage.insert(ItemVariant.of(Items.STONE), 1, transaction),
-                    "Fresh sweep retained obstruction");
-            transaction.commit();
+                    "Open sweep refused growth");
         }
-        checkEquals(
+        helper.getLevel().setBlock(above, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+        try (Transaction transaction = Transaction.openOuter()) {
+            checkEquals(
+                    0L,
+                    storage.insert(ItemVariant.of(Items.STONE), 1, transaction),
+                    "Sweep missed a block placed this tick");
+        }
+        check(
+                helper.getLevel().getBlockState(above).is(Blocks.STONE),
+                "Refused growth replaced the block");
+        helper.getLevel().setBlock(above, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        helper.runAfterDelay(
                 1,
-                Objects.requireNonNull(base.itemRun(), "Base lost its run")
-                        .getSlot(StorageStackBE.SLOTS)
-                        .getCount(),
-                "Growth did not commit");
-        helper.succeed();
+                () -> {
+                    try (Transaction transaction = Transaction.openOuter()) {
+                        checkEquals(
+                                1L,
+                                storage.insert(ItemVariant.of(Items.STONE), 1, transaction),
+                                "Cleared sweep refused growth");
+                        transaction.commit();
+                    }
+                    checkEquals(
+                            1,
+                            Objects.requireNonNull(base.itemRun(), "Base lost its run")
+                                    .getSlot(StorageStackBE.SLOTS)
+                                    .getCount(),
+                            "Growth did not commit");
+                    helper.succeed();
+                });
     }
 
     // Each check asserts that a lookup returns the very adapter object retained for the entity.

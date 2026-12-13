@@ -445,6 +445,90 @@ public final class RenderGalleryChecks {
     }
 
     /**
+     * To reproduce in-game: enable render_gallery.enabled, then with ten ordinary items as one
+     * group and one item as another, run a Storage gallery on a clear site. The floor runs one
+     * block past each column on every side, diagonals included, so the one-stack column has a 3x3
+     * floor while the two-row column beside it has a 3x4 one, and nothing fills the corner north of
+     * the short column.
+     *
+     * <p>The check clears the 5x4 area the floor could cover, queues the gallery with the per-tick
+     * budget pinned and drives the gallery tick itself, then counts the floor: 18 blocks, against
+     * 20 for a rectangle under the deepest column.
+     *
+     * @param helper the GameTest helper running this check
+     * @param player a loader fake player, moved onto the test structure, that requests the gallery
+     */
+    public static void galleryFloorFollowsEachColumn(GameTestHelper helper, ServerPlayer player) {
+        BlockPos playerPos = helper.absolutePos(ORIGIN);
+        BlockPos base = playerPos.east();
+        for (int x = -1; x <= 3; x++) {
+            for (int z = -2; z <= 1; z++) {
+                helper.getLevel()
+                        .setBlock(
+                                base.offset(x, -1, z),
+                                Blocks.AIR.defaultBlockState(),
+                                Block.UPDATE_ALL);
+            }
+        }
+        player.setPos(playerPos.getX() + 0.5, playerPos.getY(), playerPos.getZ() + 0.5);
+        List<Item> deepGroup =
+                List.of(
+                        Items.STONE,
+                        Items.DIRT,
+                        Items.COBBLESTONE,
+                        Items.APPLE,
+                        Items.PAPER,
+                        Items.STICK,
+                        Items.GLASS,
+                        Items.SAND,
+                        Items.GRAVEL,
+                        Items.COAL);
+        RenderGalleryGenerator.Result[] completed = new RenderGalleryGenerator.Result[1];
+        GameTestScaffold.withPolicy(
+                Map.of(ServerConfig.Setting.PLACEMENTS_PER_TICK, GALLERY_WORK),
+                () -> {
+                    RenderGalleryGenerator.Plan plan =
+                            RenderGalleryGenerator.enqueue(
+                                    player,
+                                    RenderGalleryGenerator.Kind.STORAGE,
+                                    List.of(deepGroup, List.of(Items.IRON_INGOT)),
+                                    result -> completed[0] = result);
+                    checkEquals(3, plan.expectedStacks(), "Planned stack count");
+                    // 18 floor blocks and 3 stacks take three ticks at this budget; the rest
+                    // are spare.
+                    for (int tick = 0; tick < 5 && completed[0] == null; tick++) {
+                        RenderGalleryGenerator.onServerTick();
+                    }
+                });
+        check(completed[0] != null, "Gallery did not complete");
+        int floor = 0;
+        for (int x = -1; x <= 3; x++) {
+            for (int z = -2; z <= 1; z++) {
+                if (helper.getLevel()
+                        .getBlockState(base.offset(x, -1, z))
+                        .is(Blocks.SMOOTH_SANDSTONE)) {
+                    floor++;
+                }
+            }
+        }
+        checkEquals(18, floor, "Floor blocks under two columns of different depths");
+        check(
+                helper.getLevel().getBlockState(base.offset(3, -1, -1)).is(Blocks.SMOOTH_SANDSTONE),
+                "Short column's border is missing");
+        check(
+                helper.getLevel()
+                        .getBlockState(base.offset(-1, -1, -2))
+                        .is(Blocks.SMOOTH_SANDSTONE),
+                "Deep column's border is missing");
+        check(
+                !helper.getLevel()
+                        .getBlockState(base.offset(3, -1, -2))
+                        .is(Blocks.SMOOTH_SANDSTONE),
+                "Floor reaches past the short column's border");
+        helper.succeed();
+    }
+
+    /**
      * Gallery construction spends exactly the configured per-tick placement budget, one budget
      * shared by every queued gallery. To reproduce in-game: set {@code
      * render_gallery.placements_per_tick} to 4 and run /ss reload; with one item in gen_items (/ss

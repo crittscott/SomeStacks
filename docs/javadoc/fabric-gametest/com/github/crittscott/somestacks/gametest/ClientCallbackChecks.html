@@ -77,7 +77,10 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ClientCallbackChecks</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Development-client assertions for the loader callback's cancellation result.</div>
+<div class="block">Development-client assertions: the loader callback's cancellation result, and the render checks
+ that need the client's renderers. These checks implement and pass client-only render types, so
+ they live here, in a class only the development client's command loads, rather than in a class
+ the dedicated test server also loads.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -109,12 +112,24 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#barAutoTintAveragesTheItemsTexture()" class="member-name-link">barAutoTintAveragesTheItemsTexture</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Needs a running client, so it is not a server GameTest; <a href="#run(boolean,java.util.function.BiFunction)"><code>run(boolean, java.util.function.BiFunction&lt;net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, com.github.crittscott.somestacks.gametest.ClientCallbackChecks.Result&gt;)</code></a> runs it.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#gridRenderFollowsProfileEditsWithTwoBatchSwitches(com.github.crittscott.somestacks.block.StackBlockEntity)" class="member-name-link">gridRenderFollowsProfileEditsWithTwoBatchSwitches</a><wbr>(com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;be)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Needs a running client, so it is not a server GameTest; <a href="#run(boolean,java.util.function.BiFunction)"><code>run(boolean, java.util.function.BiFunction&lt;net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, com.github.crittscott.somestacks.gametest.ClientCallbackChecks.Result&gt;)</code></a> runs it on the aimed
+ stack.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#run(boolean,java.util.function.BiFunction)" class="member-name-link">run</a><wbr>(boolean&nbsp;modifierDown,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/BiFunction.html" title="class or interface in java.util.function" class="external-link">BiFunction</a>&lt;net.minecraft.world.InteractionHand,<wbr>net.minecraft.world.phys.BlockHitResult,<wbr><a href="ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a>&gt;&nbsp;callback)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">To reproduce in-game: launch the loader's runClientGameTests client, join a world, aim at any
- stack, release Shift and the Stack Modifier, and run /ssclienttest.</div>
+<div class="block">To reproduce in-game: launch the loader's runClientGameTests client, join a world, aim at a
+ Storage or Singles Stack holding at least two items that all draw in 2d (apples, for
+ example), release Shift and the Stack Modifier, and run /ssclienttest.</div>
 </div>
 </div>
 </div>
@@ -138,13 +153,14 @@ loadScripts(document, 'script');</script>
 <h3>run</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">run</span><wbr><span class="parameters">(boolean&nbsp;modifierDown,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/BiFunction.html" title="class or interface in java.util.function" class="external-link">BiFunction</a>&lt;net.minecraft.world.InteractionHand,<wbr>net.minecraft.world.phys.BlockHitResult,<wbr><a href="ClientCallbackChecks.Result.html" title="class in com.github.crittscott.somestacks.gametest">ClientCallbackChecks.Result</a>&gt;&nbsp;callback)</span></div>
-<div class="block">To reproduce in-game: launch the loader's runClientGameTests client, join a world, aim at any
- stack, release Shift and the Stack Modifier, and run /ssclienttest. It invokes the actual
+<div class="block">To reproduce in-game: launch the loader's runClientGameTests client, join a world, aim at a
+ Storage or Singles Stack holding at least two items that all draw in 2d (apples, for
+ example), release Shift and the Stack Modifier, and run /ssclienttest. It invokes the actual
  loader callback for main/off hand and checks that it consumes the click and, where the loader
  reports them separately, that it denies both block use and item use. It does not send a
- vanilla use packet or extract contents. It also runs <a href="RenderOverrideChecks.html#measurementDrawsThroughTheItemRenderer()"><code>RenderOverrideChecks.measurementDrawsThroughTheItemRenderer()</code></a>, which needs the client's item
- renderer. A translated success/failure message reports the assertions; server GameTests
- cannot exercise this client-only boundary.</div>
+ vanilla use packet or extract contents. It also runs <a href="RenderOverrideChecks.html#measurementDrawsThroughTheItemRenderer()"><code>RenderOverrideChecks.measurementDrawsThroughTheItemRenderer()</code></a>, <a href="#barAutoTintAveragesTheItemsTexture()"><code>barAutoTintAveragesTheItemsTexture()</code></a> and, on the aimed stack, <a href="#gridRenderFollowsProfileEditsWithTwoBatchSwitches(com.github.crittscott.somestacks.block.StackBlockEntity)"><code>gridRenderFollowsProfileEditsWithTwoBatchSwitches(com.github.crittscott.somestacks.block.StackBlockEntity)</code></a>, which need the client's renderers. A
+ translated success/failure message reports the assertions; server GameTests cannot exercise
+ this client-only boundary.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>modifierDown</code> - whether the client's Stack Modifier is held; the check refuses to run
@@ -154,6 +170,39 @@ loadScripts(document, 'script');</script>
 <dt>Returns:</dt>
 <dd>1 when every assertion passed, 0 when one failed or the check could not run; the
      outcome is also shown to the player</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="barAutoTintAveragesTheItemsTexture()">
+<h3>barAutoTintAveragesTheItemsTexture</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">barAutoTintAveragesTheItemsTexture</span>()</div>
+<div class="block">Needs a running client, so it is not a server GameTest; <a href="#run(boolean,java.util.function.BiFunction)"><code>run(boolean, java.util.function.BiFunction&lt;net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, com.github.crittscott.somestacks.gametest.ClientCallbackChecks.Result&gt;)</code></a> runs it. To reproduce
+ in-game: put an apple in a Bar Stack with no resource pack that maps it; the bar takes the
+ apple texture's average color, lightened slightly. The check reads the apple's texture file
+ itself and averages its opaque pixels, and expects the tint Bar auto-tinting derives from the
+ sprite the atlas already decoded, so it fails if that image ever differs from the file.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="gridRenderFollowsProfileEditsWithTwoBatchSwitches(com.github.crittscott.somestacks.block.StackBlockEntity)">
+<h3>gridRenderFollowsProfileEditsWithTwoBatchSwitches</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">gridRenderFollowsProfileEditsWithTwoBatchSwitches</span><wbr><span class="parameters">(com.github.crittscott.somestacks.block.StackBlockEntity&nbsp;be)</span></div>
+<div class="block">Needs a running client, so it is not a server GameTest; <a href="#run(boolean,java.util.function.BiFunction)"><code>run(boolean, java.util.function.BiFunction&lt;net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, com.github.crittscott.somestacks.gametest.ClientCallbackChecks.Result&gt;)</code></a> runs it on the aimed
+ stack. It calls the block entity's renderer directly, outside a frame, with buffers that
+ record which render types are asked for and draw nothing. To reproduce in-game: fill a
+ Singles Stack with apples and look at it; every apple draws as a flat picture on a small
+ cube. Run <code>/ss item minecraft:apple 3d</code>: they draw at once as 3d apples, though the
+ stack itself did not change. Run <code>/ss item minecraft:apple reset</code>: they are flat again.
+
+ <p>The check needs a Storage or Singles Stack holding at least two items, all drawn in 2d. It
+ expects the block's flat items to ask for the solid and then the cutout render type once
+ each, rather than alternating item by item; after every item is set to 3d through the <code>
+ /ss item</code> handler, neither type; and after the reset, both again. The user layer is restored
+ afterward.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>be</code> - the aimed Storage or Singles block entity</dd>
 </dl>
 </section>
 </li>

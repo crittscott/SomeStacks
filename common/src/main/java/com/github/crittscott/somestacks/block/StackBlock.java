@@ -1,6 +1,7 @@
 package com.github.crittscott.somestacks.block;
 
 import com.github.crittscott.somestacks.server.StackInteractions;
+import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.ItemOps;
 import com.github.crittscott.somestacks.util.ViewRay;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -182,6 +184,45 @@ public abstract class StackBlock extends Block implements EntityBlock, SimpleWat
                         && level.getBlockEntity(pos) instanceof StackBlockEntity member
                 ? member.itemRun()
                 : null;
+    }
+
+    /**
+     * Publishes the comparator output of the runs a removal at {@code pos} leaves, and schedules
+     * the deferred publication on both sides: a publication an edit deferred is scheduled on the
+     * bottom of the run as it stood, and losing a block from the middle leaves an upper run with
+     * its own bottom, which that tick will never reach. Call after any collapse the removal starts,
+     * so the runs are walked as they settle.
+     *
+     * @param level the level the block was removed from
+     * @param pos the removed block's position
+     */
+    final void publishRemoval(Level level, BlockPos pos) {
+        StackRun.publishAround(level, pos, this::runAt);
+        StackRun.markDirtyAt(level, pos.below(), this::runAt);
+        StackRun.markDirtyAt(level, pos.above(), this::runAt);
+    }
+
+    /**
+     * The removal hook's {@link #publishRemoval}, unless it is not owed here: a walk removing the
+     * block ({@code cascading}) publishes around everything it removed once it ends, and an undone
+     * placement (a Forge placement trial or vetoed placement rolled back) takes away a block that
+     * never joined a run.
+     *
+     * @param level the level the block was removed from
+     * @param pos the removed block's position
+     * @param cascading whether a cascade or empty-block cleanup removed the block
+     */
+    final void publishRemovalIfOwed(Level level, BlockPos pos, boolean cascading) {
+        if (!cascading && !WorldEdits.isUndoingPlacement()) {
+            publishRemoval(level, pos);
+        }
+    }
+
+    /** A fresh block entity of this stack type, made through its registered type. */
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return type.blockEntityType().create(pos, state);
     }
 
     /** Reports the whole run's fill, so a comparator reads the same value anywhere along it. */

@@ -42,6 +42,9 @@ public class StackItemStorage {
 
     private static final String TAG_ID = "id";
 
+    /** Where {@link ItemStack#save} writes a stack's count, as a byte. */
+    private static final String TAG_COUNT = "Count";
+
     /** Where vanilla container block entities save their contents. */
     private static final String TAG_CONTAINER_ITEMS = "Items";
 
@@ -142,13 +145,14 @@ public class StackItemStorage {
         int limit = Math.min(getSlotLimit(slot), stack.getMaxStackSize());
 
         if (!existing.isEmpty()) {
-            if (!ItemStack.isSameItemSameTags(existing, stack) || !existing.isStackable()) {
+            limit -= existing.getCount();
+            // The cheap tests first: a full or unstackable slot refuses before tags are compared.
+            if (limit <= 0
+                    || !existing.isStackable()
+                    || !ItemStack.isSameItemSameTags(existing, stack)) {
                 return stack;
             }
-            limit -= existing.getCount();
-        }
-
-        if (limit <= 0) {
+        } else if (limit <= 0) {
             return stack;
         }
 
@@ -310,7 +314,12 @@ public class StackItemStorage {
                 continue;
             }
             int limit = splitOverCap ? storageSlotLimit(parsed) : parsed.getCount();
-            stacks[slot] = parsed.copyWithCount(Math.min(parsed.getCount(), limit));
+            if (parsed.getCount() <= limit) {
+                // ItemStack.of already made a fresh stack, as vanilla's ContainerHelper stores it.
+                stacks[slot] = parsed;
+                continue;
+            }
+            stacks[slot] = parsed.copyWithCount(limit);
             for (int rest = parsed.getCount() - limit; rest > 0; rest -= limit) {
                 overflow.add(new SavedPiece(slot, parsed.copyWithCount(Math.min(rest, limit))));
             }
@@ -379,30 +388,62 @@ public class StackItemStorage {
     }
 
     /**
-     * Removes the set-aside tags from serialized storage, which clients have no use for.
+     * Writes the contents for clients, in the form {@link #deserializeClientUpdate} reads: each
+     * nonempty slot's index, item id, count, and only the item data a renderer may draw. Left out
+     * are the set-aside entries, the container contents a block item carries in its {@code
+     * BlockEntityTag} (a filled shulker box), and a book's pages. Every player near a stack block
+     * receives its stored items, unlike a chest's, so this keeps a block of filled containers or
+     * books from sending all of their contents to each of them. Data that affects appearance stays,
+     * including the rest of {@code BlockEntityTag}, where banner patterns live. Only kept data is
+     * copied, and every kept value is a copy, since an integrated server hands the result to its
+     * client unserialized.
      *
-     * @param nbt the serialized storage to edit in place
+     * @return a new tag holding {@code Items}
      */
-    public static void stripSetAside(CompoundTag nbt) {
-        nbt.remove(TAG_SET_ASIDE);
+    public CompoundTag serializeClientUpdate() {
+        ListTag list = new ListTag();
+        for (int i = 0; i < stacks.length; i++) {
+            ItemStack stack = stacks[i];
+            if (stack.isEmpty()) {
+                continue;
+            }
+            CompoundTag itemTag = new CompoundTag();
+            itemTag.putInt(TAG_SLOT, i);
+            itemTag.putString(TAG_ID, BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+            itemTag.putByte(TAG_COUNT, (byte) stack.getCount());
+            CompoundTag data = stack.getTag();
+            if (data != null) {
+                itemTag.put(TAG_ITEM_DATA, copyDrawnData(data));
+            }
+            list.add(itemTag);
+        }
+        CompoundTag nbt = new CompoundTag();
+        nbt.put(TAG_ITEMS, list);
+        return nbt;
     }
 
-    /**
-     * Removes item data no renderer draws from serialized storage: the container contents a block
-     * item carries in its {@code BlockEntityTag} (a filled shulker box) and a book's pages. Every
-     * player near a stack block receives its stored items, unlike a chest's, so this keeps a block
-     * of filled containers or books from sending all of their contents to each of them. Data that
-     * affects appearance stays, including the rest of {@code BlockEntityTag}, where banner patterns
-     * live. Edits only the serialized entries, never the stored stacks.
-     *
-     * @param nbt the serialized storage to edit in place
-     */
-    public static void stripUndrawnItemData(CompoundTag nbt) {
-        ListTag list = nbt.getList(TAG_ITEMS, Tag.TAG_COMPOUND);
-        for (int i = 0; i < list.size(); i++) {
-            CompoundTag data = list.getCompound(i).getCompound(TAG_ITEM_DATA);
-            data.remove(WrittenBookItem.TAG_PAGES);
-            data.getCompound(BlockItem.BLOCK_ENTITY_TAG).remove(TAG_CONTAINER_ITEMS);
+    /** A copy of an item's data without its book pages or block-item container contents. */
+    // Every key read comes from the same compound's own key set, so each get finds a value.
+    @SuppressWarnings("NullAway")
+    private static CompoundTag copyDrawnData(CompoundTag data) {
+        CompoundTag drawn = new CompoundTag();
+        for (String key : data.getAllKeys()) {
+            if (key.equals(WrittenBookItem.TAG_PAGES)) {
+                continue;
+            }
+            Tag value = data.get(key);
+            if (key.equals(BlockItem.BLOCK_ENTITY_TAG) && value instanceof CompoundTag blockData) {
+                CompoundTag kept = new CompoundTag();
+                for (String blockKey : blockData.getAllKeys()) {
+                    if (!blockKey.equals(TAG_CONTAINER_ITEMS)) {
+                        kept.put(blockKey, blockData.get(blockKey).copy());
+                    }
+                }
+                drawn.put(key, kept);
+            } else {
+                drawn.put(key, value.copy());
+            }
         }
+        return drawn;
     }
 }

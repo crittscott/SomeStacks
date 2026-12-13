@@ -725,8 +725,9 @@ public final class InteractionChecks {
      * existing block of that type keeps working: modifier-click its side to deposit one item, then
      * release the modifier and plain-click it empty-handed to take the item back. Fill another
      * existing block and modifier-click its top (for Storage, also its side): it does not grow and
-     * the hand keeps its items. A hopper feeding a third full block does not grow it either.
-     * Re-enable the type: the same placement, top click, and hopper each add a block.
+     * the hand keeps its items. A hopper feeding a third full block does not grow it either, and a
+     * slot-addressing automation probe sees no positions above it. Re-enable the type: the same
+     * placement, top click, and hopper each add a block.
      *
      * @param helper the GameTest helper running this check
      * @param messagePlayer a loader fake player that adds every message it is shown to {@code
@@ -811,15 +812,20 @@ public final class InteractionChecks {
                                     2,
                                     player.getMainHandItem().getCount(),
                                     name + "refused growth spent hand");
+                            // A disabled type cannot grow, so it offers automation no headroom.
                             Automation hopper = automation.apply(fed);
                             ItemStack offered = new ItemStack(type.item());
                             checkEquals(
+                                    type.perBlock(),
+                                    hopper.slots(),
+                                    name + "disabled type advertised headroom");
+                            checkEquals(
                                     1,
-                                    hopper.insert(type.perBlock(), offered, true).getCount(),
+                                    hopper.insertStacked(offered, true).getCount(),
                                     name + "simulated automation growth accepted");
                             checkEquals(
                                     1,
-                                    hopper.insert(type.perBlock(), offered, false).getCount(),
+                                    hopper.insertStacked(offered, false).getCount(),
                                     name + "automation growth accepted");
                             check(
                                     helper.getLevel().getBlockState(fedPos.above()).isAir(),
@@ -949,6 +955,46 @@ public final class InteractionChecks {
                             });
                 }
             }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * To reproduce, for each stack type: fill a block of the type and point a slot-addressing
+     * automation probe at it; it lists the block's positions plus one block of headroom above. Fill
+     * a second block with a hopper on top, and a third with stone on top: the probe lists only each
+     * block's own positions, since nothing could grow there. A hopper feeding the side of such a
+     * full block then finds it full and stops trying, as it does with a full chest.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
+     */
+    public static void blockedTopAdvertisesNoHeadroom(
+            GameTestHelper helper, Function<BlockEntity, Automation> automation) {
+        List<TypeCase> cases = TypeCase.all();
+        for (int row = 0; row < cases.size(); row++) {
+            TypeCase type = cases.get(row);
+            String name = type.type() + ": ";
+            int z = 1 + 4 * row;
+            // The tops go in first, so no run is resolved before them.
+            helper.setBlock(new BlockPos(4, 2, z), Blocks.HOPPER);
+            helper.setBlock(new BlockPos(7, 2, z), Blocks.STONE);
+            StackBlockEntity open = type.placeFull(helper, new BlockPos(1, 1, z));
+            StackBlockEntity hopperTop = type.placeFull(helper, new BlockPos(4, 1, z));
+            StackBlockEntity stoneTop = type.placeFull(helper, new BlockPos(7, 1, z));
+            checkEquals(
+                    type.perBlock() * 2,
+                    automation.apply(open).slots(),
+                    name + "open top advertised no headroom");
+            checkEquals(
+                    type.perBlock(),
+                    automation.apply(hopperTop).slots(),
+                    name + "hopper on top left headroom advertised");
+            checkEquals(
+                    type.perBlock(),
+                    automation.apply(stoneTop).slots(),
+                    name + "stone on top left headroom advertised");
         }
         helper.succeed();
     }

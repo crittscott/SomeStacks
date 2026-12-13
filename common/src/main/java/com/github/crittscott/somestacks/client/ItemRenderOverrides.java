@@ -89,6 +89,14 @@ public class ItemRenderOverrides
     private static UserFileState userFileState = UserFileState.UNREAD;
 
     /**
+     * Advanced each time resolved profiles are discarded, so renderers that keep what they built
+     * from profiles and models can tell theirs are stale. Every resource reload discards them, so
+     * this also covers baked-model changes. Kept here rather than in a renderer class because this
+     * class also loads in server GameTests, where client-only render classes must not load.
+     */
+    private static int profileGeneration;
+
+    /**
      * Whether the user file has been read. An unreadable file is never overwritten: rendering does
      * not retry it, and each write retries it so a fixed file is picked up.
      */
@@ -97,6 +105,13 @@ public class ItemRenderOverrides
         UNREAD,
         UNREADABLE
     }
+
+    /**
+     * The user file as read from disk: absent (both null), unreadable (a failure), or parsed (a
+     * document).
+     */
+    record UserFileRead(
+            @Nullable OverrideJsonCodec.Document document, @Nullable Exception failure) {}
 
     /** Whether {@link #writeUserFile} wrote the file, and the message reporting it. */
     public record WriteResult(boolean written, Component message) {}
@@ -231,13 +246,34 @@ public class ItemRenderOverrides
     public static RenderProfile resolve(ItemStack stack) {
         ensureUserFileLoaded();
 
-        return RESOLVED_PROFILES.computeIfAbsent(
-                stack.getItem(), ignored -> resolveUncached(stack));
+        // get and put rather than computeIfAbsent, whose lambda would capture the stack on every
+        // call, cached or not.
+        RenderProfile profile = RESOLVED_PROFILES.get(stack.getItem());
+        if (profile == null) {
+            profile = resolveUncached(stack);
+            RESOLVED_PROFILES.put(stack.getItem(), profile);
+        }
+        return profile;
     }
 
-    /** Discards profiles after override or baked-model changes. */
+    /**
+     * Discards profiles after override or baked-model changes, and advances {@link
+     * #profileGeneration()} so the cells the Storage and Singles renderers prepared from them
+     * expire.
+     */
     public static void clearResolvedProfiles() {
         RESOLVED_PROFILES.clear();
+        profileGeneration++;
+    }
+
+    /**
+     * The number of times resolved profiles have been discarded; anything prepared under an earlier
+     * value is stale.
+     *
+     * @return the current profile generation
+     */
+    static int profileGeneration() {
+        return profileGeneration;
     }
 
     private static RenderProfile resolveUncached(ItemStack stack) {
@@ -310,7 +346,8 @@ public class ItemRenderOverrides
      *
      * <p>Every item a layer does not configure is measured here rather than at first sight of it,
      * so a dump of a large pack is the measurement pass for all of it. The results reach the
-     * measured cache, which is saved once the dump is done rather than waiting for logout.
+     * measured cache, which is saved once the dump is done rather than waiting for logout, unless a
+     * server's or world's resource pack is selected.
      *
      * @param namespaces installed item namespaces already selected by the client commands
      */
@@ -393,36 +430,65 @@ public class ItemRenderOverrides
 
     /**
      * Reads the user file once. Edits this session made while the file was unreadable take
-     * precedence over its entries for the same items.
+     * precedence over its entries for the same items. The resource reload normally installs the
+     * file first ({@link RenderCacheReloadListener}), which leaves nothing to do here; this read
+     * serves a write that retries an unreadable file.
      */
     private static void ensureUserFileLoaded() {
+        if (userFileState == UserFileState.UNREAD) {
+            installUserFile(readUserFile());
+        }
+    }
+
+    /**
+     * Reads and parses the user file without touching the user layer, so a resource reload can do
+     * it on its background thread.
+     *
+     * @return the file's parsed entries, its read or parse failure, or neither when it is absent
+     */
+    static UserFileRead readUserFile() {
+        if (!Files.exists(USER_FILE)) {
+            return new UserFileRead(null, null);
+        }
+        try {
+            JsonObject json = GSON.fromJson(Files.readString(USER_FILE), JsonObject.class);
+            return new UserFileRead(
+                    json == null
+                            ? new OverrideJsonCodec.Document(Map.of(), Map.of())
+                            : OverrideJsonCodec.parse(json, USER_FILE.toString()),
+                    null);
+        } catch (IOException | JsonParseException e) {
+            return new UserFileRead(null, e);
+        }
+    }
+
+    /**
+     * Installs a read of the user file into the user layer, if the layer has not read the file yet
+     * this session; otherwise the read is stale and ignored.
+     *
+     * @param read the user file as read
+     */
+    static void installUserFile(UserFileRead read) {
         if (userFileState != UserFileState.UNREAD) {
             return;
         }
-        if (!Files.exists(USER_FILE)) {
-            userFileState = UserFileState.LOADED;
-            return;
-        }
-
-        JsonObject json;
-        try {
-            json = GSON.fromJson(Files.readString(USER_FILE), JsonObject.class);
-        } catch (IOException | JsonParseException e) {
+        Exception failure = read.failure();
+        if (failure != null) {
             userFileState = UserFileState.UNREADABLE;
             SomeStacksCommon.LOGGER.warn(
                     "Ignoring user render overrides in {} until it is fixed. Resource-pack and"
                             + " measured profiles stay in effect, and /ss write changed will not"
                             + " overwrite the file.",
                     USER_FILE,
-                    e);
+                    failure);
             return;
         }
         userFileState = UserFileState.LOADED;
+        OverrideJsonCodec.Document document = read.document();
+        if (document == null) {
+            return;
+        }
 
-        OverrideJsonCodec.Document document =
-                json == null
-                        ? new OverrideJsonCodec.Document(Map.of(), Map.of())
-                        : OverrideJsonCodec.parse(json, USER_FILE.toString());
         Set<ResourceLocation> edited = new HashSet<>(USER_OVERRIDES.keySet());
         document.entries().forEach(USER_OVERRIDES::putIfAbsent);
         document.malformed()

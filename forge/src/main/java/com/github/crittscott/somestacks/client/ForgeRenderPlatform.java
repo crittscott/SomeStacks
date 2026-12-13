@@ -1,6 +1,9 @@
 package com.github.crittscott.somestacks.client;
 
+import com.mojang.blaze3d.platform.NativeImage;
+
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -22,6 +25,11 @@ public final class ForgeRenderPlatform implements ClientRenderPlatform.Backend {
     @Override
     public int itemColor(ItemStack stack, int tintIndex) {
         return Minecraft.getInstance().getItemColors().getColor(stack, tintIndex);
+    }
+
+    @Override
+    public NativeImage originalImage(SpriteContents contents) {
+        return contents.getOriginalImage();
     }
 
     /**

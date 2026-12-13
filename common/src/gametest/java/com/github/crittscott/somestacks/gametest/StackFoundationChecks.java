@@ -31,9 +31,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -193,6 +195,62 @@ public final class StackFoundationChecks {
     }
 
     /**
+     * To reproduce in-game: put one cobblestone in a Storage Stack. Beside it on the west, place a
+     * piston facing west, and put a redstone block diagonally above the piston on its far side, so
+     * the piston is powered only by quasi-connectivity and stays retracted until a neighbor update
+     * reaches it (a block update detector). Hopper one glowstone into the stack from above: the
+     * stack and the block beside it light up, and the piston stays retracted, because a light
+     * change updates only players' views.
+     *
+     * <p>The check builds the same layout, placing the redstone block last with a client-only
+     * update so the piston has not yet been told of it, then feeds the glowstone from a real
+     * hopper.
+     *
+     * @param helper the GameTest helper running this check
+     */
+    public static void lightChangeLeavesNeighborsUnnotified(GameTestHelper helper) {
+        StorageStackBE storage = placeStorage(helper, ORIGIN);
+        storage.getItems().setStackInSlot(0, new ItemStack(Items.COBBLESTONE));
+        ServerLevel level = helper.getLevel();
+        BlockPos stackPos = storage.getBlockPos();
+        BlockPos pistonPos = stackPos.west();
+        helper.runAfterDelay(
+                2,
+                () -> {
+                    level.setBlock(
+                            pistonPos,
+                            Blocks.PISTON
+                                    .defaultBlockState()
+                                    .setValue(PistonBaseBlock.FACING, Direction.WEST),
+                            Block.UPDATE_ALL);
+                    // A hopper's default state faces down, into the stack.
+                    HopperBlockEntity hopper =
+                            GameTestScaffold.place(
+                                    helper, ORIGIN.above(), Blocks.HOPPER, HopperBlockEntity.class);
+                    // Client-only, so the piston beside its quasi-connected spot is not updated.
+                    level.setBlock(
+                            pistonPos.above().west(),
+                            Blocks.REDSTONE_BLOCK.defaultBlockState(),
+                            Block.UPDATE_CLIENTS);
+                    hopper.setItem(0, new ItemStack(Items.GLOWSTONE));
+                    helper.succeedWhen(() -> {
+                        checkEquals(
+                                3,
+                                storage.getBlockState().getValue(StackBlock.LIGHT_LEVEL),
+                                "Stack light after the glowstone arrived");
+                        check(
+                                level.getBrightness(LightLayer.BLOCK, stackPos.east()) > 0,
+                                "Neighbor did not receive the stack's light");
+                        check(
+                                level.getBlockState(pistonPos).is(Blocks.PISTON)
+                                        && !level.getBlockState(pistonPos)
+                                                .getValue(PistonBaseBlock.EXTENDED),
+                                "The light change updated the piston beside the stack");
+                    });
+                });
+    }
+
+    /**
      * No in-game form: a player cannot tell a run's bounds refreshed within the tick of a
      * structural edit from bounds refreshed on the next tick. It guards the per-tick run cache:
      * placing, removing, and splitting stack blocks drops every affected cached run at once,
@@ -298,9 +356,10 @@ public final class StackFoundationChecks {
      * A full stack under clear space grows when automation inserts into it; with a block in that
      * space it does not.
      *
-     * <p>The fixture blocks and clears that space within one tick: simulation follows each change
-     * at once, and a commit made after a successful simulation but with the space blocked again is
-     * refused.
+     * <p>The fixture blocks the space within the tick of a successful simulation: the commit and
+     * every later simulation in that tick are refused. It clears the space again, and on the next
+     * tick a simulation and its commit grow the run; a refused growth holds for the rest of its
+     * tick, which {@link StoragePileChecks#growthRefusalHoldsForTheTick} covers.
      *
      * @param helper the GameTest helper running this check
      */
@@ -349,20 +408,27 @@ public final class StackFoundationChecks {
         checkEquals(1, run.extract(0, 64, false).getCount(), "Bar extraction");
         check(!bars.getItems().getStackInSlot(0).isEmpty(), "Bar backfill left a hole");
         check(bars.getItems().getStackInSlot(1).isEmpty(), "Topmost Bar did not move");
-        checkGrowth(helper, storage, new ItemStack(Items.STONE));
-        checkGrowth(helper, singles, new ItemStack(Items.STICK));
-        checkGrowth(helper, bars, new ItemStack(firstBarItem()));
-        helper.succeed();
+        ItemStack stone = new ItemStack(Items.STONE);
+        ItemStack stick = new ItemStack(Items.STICK);
+        ItemStack bar = new ItemStack(firstBarItem());
+        checkBlockedGrowth(helper, storage, stone);
+        checkBlockedGrowth(helper, singles, stick);
+        checkBlockedGrowth(helper, bars, bar);
+        helper.runAfterDelay(
+                1,
+                () -> {
+                    checkGrowth(helper, storage, stone);
+                    checkGrowth(helper, singles, stick);
+                    checkGrowth(helper, bars, bar);
+                    helper.succeed();
+                });
     }
 
     /**
-     * Fills {@code bottom} and, within one tick, blocks and clears the space above it: simulation
-     * follows each change, a commit with the space blocked is refused, and a commit with it clear
-     * grows the run.
+     * Fills {@code bottom} and, within one tick, blocks the space above it after a successful
+     * simulation: the commit and later simulations are refused, then the space is cleared.
      */
-    // The grown members must share one cached run object, not merely equal runs.
-    @SuppressWarnings("ReferenceEquality")
-    private static void checkGrowth(
+    private static void checkBlockedGrowth(
             GameTestHelper helper, StackBlockEntity bottom, ItemStack item) {
         int slots = bottom.getItems().getSlots();
         if (bottom.slotLimit() == 1) {
@@ -370,20 +436,33 @@ public final class StackFoundationChecks {
                 bottom.getItems().setStackInSlot(slot, item.copy());
             }
         }
-        StackRun<?> initial =
+        StackRun<?> run =
                 Objects.requireNonNull(bottom.itemRun(), "Growth fixture has no server run");
         BlockPos above = bottom.getBlockPos().above();
-        helper.getLevel().setBlock(above, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
-        checkEquals(0, initial.insertAt(slots, item, true), "Blocked growth simulation");
-        checkEquals(0, initial.insertAt(slots + 1, item, true), "Second blocked headroom position");
-        helper.getLevel().setBlock(above, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-        checkEquals(1, initial.insertAt(slots, item, true), "Simulation retained obstruction");
+        checkEquals(1, run.insertAt(slots, item, true), "Clear growth simulation");
         helper.getLevel().setBlock(above, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         checkEquals(
-                0,
-                initial.insertAt(slots, item, false),
-                "Commit reused a successful growth preview");
+                0, run.insertAt(slots, item, false), "Commit reused a successful growth preview");
+        checkEquals(
+                0, run.insertAt(slots, item, true), "Simulation missed a block placed this tick");
+        checkEquals(0, run.insertAt(slots + 1, item, true), "Second blocked headroom position");
+        check(
+                helper.getLevel().getBlockState(above).is(Blocks.STONE),
+                "Refused growth replaced the block");
         helper.getLevel().setBlock(above, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+    }
+
+    /**
+     * Grows {@code bottom}, full and with clear space above, by one block through a simulation and
+     * its commit, and checks that the grown run shares one cache.
+     */
+    // The grown members must share one cached run object, not merely equal runs.
+    @SuppressWarnings("ReferenceEquality")
+    private static void checkGrowth(
+            GameTestHelper helper, StackBlockEntity bottom, ItemStack item) {
+        int slots = bottom.getItems().getSlots();
+        StackRun<?> initial =
+                Objects.requireNonNull(bottom.itemRun(), "Growth fixture has no server run");
         checkEquals(1, initial.insertAt(slots, item, true), "Simulated growth insertion");
         checkEquals(1, initial.height(), "Simulation grew the run");
         checkEquals(1, initial.insertAt(slots, item, false), "Growth insertion");

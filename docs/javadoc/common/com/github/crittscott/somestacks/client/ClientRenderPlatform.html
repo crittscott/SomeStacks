@@ -156,24 +156,29 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The loader's tint for layer <code>tintIndex</code> of <code>stack</code>; see <a href="ClientRenderPlatform.Backend.html#itemColor(net.minecraft.world.item.ItemStack,int)"><code>ClientRenderPlatform.Backend.itemColor(net.minecraft.world.item.ItemStack, int)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;net.minecraft.client.renderer.block.model.BakedQuad&gt;&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#quadGroups(net.minecraft.client.resources.model.BakedModel,net.minecraft.util.RandomSource)" class="member-name-link">quadGroups</a><wbr>(net.minecraft.client.resources.model.BakedModel&nbsp;pass,
- net.minecraft.util.RandomSource&nbsp;random)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.mojang.blaze3d.platform.NativeImage</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#originalImage(net.minecraft.client.renderer.texture.SpriteContents)" class="member-name-link">originalImage</a><wbr>(net.minecraft.client.renderer.texture.SpriteContents&nbsp;contents)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The decoded source image of a sprite; see <a href="ClientRenderPlatform.Backend.html#originalImage(net.minecraft.client.renderer.texture.SpriteContents)"><code>ClientRenderPlatform.Backend.originalImage(net.minecraft.client.renderer.texture.SpriteContents)</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;net.minecraft.client.renderer.block.model.BakedQuad&gt;&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#quadGroups(net.minecraft.client.resources.model.BakedModel,net.minecraft.util.RandomSource)" class="member-name-link">quadGroups</a><wbr>(net.minecraft.client.resources.model.BakedModel&nbsp;pass,
+ net.minecraft.util.RandomSource&nbsp;random)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The quad groups of one render pass in the order <code>ItemRenderer</code> draws them: the six
  culled direction groups, then the unculled group, each read with <code>random</code> reseeded to
  <a href="#ITEM_MODEL_SEED"><code>ITEM_MODEL_SEED</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;net.minecraft.client.resources.model.BakedModel&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#renderPasses(net.minecraft.client.resources.model.BakedModel,net.minecraft.world.item.ItemStack,net.minecraft.world.item.ItemDisplayContext)" class="member-name-link">renderPasses</a><wbr>(net.minecraft.client.resources.model.BakedModel&nbsp;model,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;net.minecraft.client.resources.model.BakedModel&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#renderPasses(net.minecraft.client.resources.model.BakedModel,net.minecraft.world.item.ItemStack,net.minecraft.world.item.ItemDisplayContext)" class="member-name-link">renderPasses</a><wbr>(net.minecraft.client.resources.model.BakedModel&nbsp;model,
  net.minecraft.world.item.ItemStack&nbsp;stack,
  net.minecraft.world.item.ItemDisplayContext&nbsp;context)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The loader's baked models to render for <code>stack</code>; see <a href="ClientRenderPlatform.Backend.html#renderPasses(net.minecraft.client.resources.model.BakedModel,net.minecraft.world.item.ItemStack,net.minecraft.world.item.ItemDisplayContext)"><code>ClientRenderPlatform.Backend.renderPasses(net.minecraft.client.resources.model.BakedModel, net.minecraft.world.item.ItemStack, net.minecraft.world.item.ItemDisplayContext)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setBackend(com.github.crittscott.somestacks.client.ClientRenderPlatform.Backend)" class="member-name-link">setBackend</a><wbr>(<a href="ClientRenderPlatform.Backend.html" title="interface in com.github.crittscott.somestacks.client">ClientRenderPlatform.Backend</a>&nbsp;backend)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setBackend(com.github.crittscott.somestacks.client.ClientRenderPlatform.Backend)" class="member-name-link">setBackend</a><wbr>(<a href="ClientRenderPlatform.Backend.html" title="interface in com.github.crittscott.somestacks.client">ClientRenderPlatform.Backend</a>&nbsp;backend)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Installs the loader-specific implementation; called once during client setup.</div>
 </div>
 </div>
@@ -282,6 +287,22 @@ loadScripts(document, 'script');</script>
 <dd><code>tintIndex</code> - the tint index of the quad being colored</dd>
 <dt>Returns:</dt>
 <dd>the ARGB tint, opaque white when the item has no color provider</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="originalImage(net.minecraft.client.renderer.texture.SpriteContents)">
+<h3>originalImage</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.mojang.blaze3d.platform.NativeImage</span>&nbsp;<span class="element-name">originalImage</span><wbr><span class="parameters">(net.minecraft.client.renderer.texture.SpriteContents&nbsp;contents)</span></div>
+<div class="block">The decoded source image of a sprite; see <a href="ClientRenderPlatform.Backend.html#originalImage(net.minecraft.client.renderer.texture.SpriteContents)"><code>ClientRenderPlatform.Backend.originalImage(net.minecraft.client.renderer.texture.SpriteContents)</code></a>. The image belongs to
+ the atlas, which closes it when its next reload uploads a replacement and replaces the models
+ that name this sprite in the same step, so a sprite reached through a current model is always
+ readable.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>contents</code> - the sprite contents whose image is read</dd>
+<dt>Returns:</dt>
+<dd>the atlas-owned image; never close it</dd>
 </dl>
 </section>
 </li>

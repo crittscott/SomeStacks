@@ -2,6 +2,7 @@ package com.github.crittscott.somestacks.block;
 
 import com.github.crittscott.somestacks.ServerLifecycle;
 import com.github.crittscott.somestacks.SomeStacksCommon;
+import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.CubeGrid;
 import com.github.crittscott.somestacks.util.ItemOps;
 import com.github.crittscott.somestacks.util.StackItemStorage;
@@ -64,12 +65,33 @@ public abstract class StackBlockEntity extends BlockEntity {
     private long cachedRunTick = Long.MIN_VALUE;
 
     /**
-     * The game time in which a growth placement above the run this block is the base of was refused
-     * to automation; see {@link StackRun#automationMayGrow()}. A run object does not survive the
-     * rollback of a refused placement, whose removal hook invalidates cached runs, so the refusal
-     * lives on the base block entity, keyed by the tick it holds for.
+     * The game time before which automation growth above the run this block is the base of is
+     * refused. {@link StackRun#automationMayGrow()} sets it for the rest of a tick after a
+     * side-effect-free refusal, and {@code StackRun.growOnTop} sets it for {@link
+     * StackRun#AUTOMATION_GROWTH_RETRY_TICKS} after a refused placement. It lives on the base block
+     * entity because a refused placement's rollback invalidates cached runs.
      */
-    long automationGrowthRefusedTick = Long.MIN_VALUE;
+    long automationGrowthRetryTick = Long.MIN_VALUE;
+
+    /**
+     * The tick in which an automation placement trial for the current headroom position above the
+     * run this block is the base of was allowed; reset when the run grows. See {@code
+     * StackRun.automationGrowthTrial}.
+     */
+    long automationGrowthTrialTick = Long.MIN_VALUE;
+
+    /**
+     * Set while a walk removes this block: a Bar collapse or the Singles removal of empty blocks.
+     * The walk publishes and reschedules around every block it removed once it finishes, so the
+     * removal hook skips its own publication, and Bar's skips starting a second collapse.
+     */
+    private boolean removedByCascade;
+
+    /**
+     * This block's unit cube in world coordinates, which bounds everything its renderer draws; see
+     * {@link #getRenderBoundingBox()}.
+     */
+    private final AABB renderBounds;
 
     @Nullable private VoxelShape cachedShape;
     private int cachedShapeRotation = -1;
@@ -87,6 +109,7 @@ public abstract class StackBlockEntity extends BlockEntity {
      */
     protected StackBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
         super(type, pos, state);
+        renderBounds = new AABB(pos);
         slotContributions = new double[slots];
         items =
                 new StackItemStorage(slots) {
@@ -124,12 +147,24 @@ public abstract class StackBlockEntity extends BlockEntity {
     public abstract boolean admits(ItemStack stack);
 
     /**
-     * Block-local box of one cell at this block's current layout.
+     * Block-local box of one cell at this block's current layout: the bounds of its {@link
+     * #cellShape}. Only player targeting reads it, once per cell per click.
      *
      * @param index the local cell index
      * @return the cell's box in block-local coordinates
      */
-    protected abstract AABB cellBox(int index);
+    protected final AABB cellBox(int index) {
+        return cellShape(index).bounds();
+    }
+
+    /**
+     * Block-local collision shape of one cell at this block's current layout, from the type's
+     * precomputed cell table.
+     *
+     * @param index the local cell index
+     * @return the cell's shape in block-local coordinates
+     */
+    protected abstract VoxelShape cellShape(int index);
 
     /**
      * Whether a player's deposit along {@code ray} has somewhere to go in this block: the cell the
@@ -305,6 +340,36 @@ public abstract class StackBlockEntity extends BlockEntity {
         breakingPlayer = player;
     }
 
+    /**
+     * Removes this block as part of a walk that publishes around every block it removes once it
+     * finishes; see {@link #wasRemovedByCascade()}. The removal passes the same protection and
+     * events as any other, charged to {@code actor}.
+     *
+     * @param level the level this block is in
+     * @param actor the player the removal is charged to, or null for automation
+     * @return whether the block was removed; a refused block stays as it is
+     */
+    // The removal hook reads the raised flag through wasRemovedByCascade while removeChecked runs,
+    // which PMD cannot see.
+    @SuppressWarnings("PMD.UnusedAssignment")
+    final boolean removeInCascade(ServerLevel level, @Nullable ServerPlayer actor) {
+        removedByCascade = true;
+        boolean removed = WorldEdits.removeChecked(actor, level, getBlockPos());
+        if (!removed) {
+            removedByCascade = false;
+        }
+        return removed;
+    }
+
+    /**
+     * Whether a walk is removing this block; see {@link #removeInCascade}.
+     *
+     * @return true while a cascade or empty-block cleanup removes this block
+     */
+    final boolean wasRemovedByCascade() {
+        return removedByCascade;
+    }
+
     /** Takes and clears the player recorded for this block's removal, or null when none was. */
     @Nullable
     final ServerPlayer takeBreakingPlayer() {
@@ -323,7 +388,7 @@ public abstract class StackBlockEntity extends BlockEntity {
         return StackItemStorage.STORAGE_SLOT_LIMIT;
     }
 
-    /** Local numerator of the run's fill fraction, refreshed on mutation and load. */
+    /** Local numerator of the run's fill fraction, refreshed on server mutation and disk load. */
     final double comparatorContribution() {
         return comparatorContribution;
     }
@@ -423,12 +488,12 @@ public abstract class StackBlockEntity extends BlockEntity {
         return cachedShape;
     }
 
-    /** Builds the union of the occupied cells' boxes at the current layout rotation. */
+    /** Builds the union of the occupied cells' shapes at the current layout rotation. */
     private VoxelShape computeShape() {
         VoxelShape shape = Shapes.empty();
         for (int i = 0; i < items.getSlots(); i++) {
             if (isOccupied(i)) {
-                shape = Shapes.joinUnoptimized(shape, Shapes.create(cellBox(i)), BooleanOp.OR);
+                shape = Shapes.joinUnoptimized(shape, cellShape(i), BooleanOp.OR);
             }
         }
         return shape.optimize();
@@ -581,10 +646,27 @@ public abstract class StackBlockEntity extends BlockEntity {
         int light = ItemOps.calculateLightLevelFromItems(items);
         BlockState state = getBlockState();
         if (state.getValue(StackBlock.LIGHT_LEVEL) != light) {
+            // Clients only, as vanilla's redstone lamp does: neighbor and comparator updates would
+            // tell nothing new, since a comparator reads the run and hears of a change in its
+            // signal from StackRun.publishComparatorSignal. Shape updates and lighting still run.
             currentLevel.setBlock(
-                    getBlockPos(), state.setValue(StackBlock.LIGHT_LEVEL, light), Block.UPDATE_ALL);
+                    getBlockPos(),
+                    state.setValue(StackBlock.LIGHT_LEVEL, light),
+                    Block.UPDATE_CLIENTS);
         }
         return true;
+    }
+
+    /**
+     * The box Forge's renderer culls this block entity by: the block's unit cube, which holds every
+     * cell the renderers draw. This overrides Forge's {@code IForgeBlockEntity} default, which asks
+     * the block's collision shape every frame (a dynamic shape for Singles and Bar) and gives an
+     * empty block an infinite box. Fabric never calls it.
+     *
+     * @return the block's unit cube in world coordinates
+     */
+    public AABB getRenderBoundingBox() {
+        return renderBounds;
     }
 
     @Override
@@ -654,7 +736,6 @@ public abstract class StackBlockEntity extends BlockEntity {
             return rejectClientUpdate("invalid inventory");
         }
         loadStackData(tag);
-        refreshComparatorContribution();
         cachedShape = null;
         renderCache = null;
         return true;
@@ -716,13 +797,18 @@ public abstract class StackBlockEntity extends BlockEntity {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
+    /**
+     * The client's copy of this block: the data version, the items as {@link
+     * StackItemStorage#serializeClientUpdate()} writes them, and the subtype data without its
+     * server-only fields. It is built from those parts rather than from a full save, so nothing a
+     * client discards is copied first.
+     */
     @Override
     public final CompoundTag getUpdateTag() {
         CompoundTag tag = new CompoundTag();
-        saveAdditional(tag);
-        CompoundTag storage = tag.getCompound(StackItemStorage.TAG_ITEMS);
-        StackItemStorage.stripSetAside(storage);
-        StackItemStorage.stripUndrawnItemData(storage);
+        NbtUtils.addCurrentDataVersion(tag);
+        tag.put(StackItemStorage.TAG_ITEMS, items.serializeClientUpdate());
+        saveStackData(tag);
         stripServerOnlyUpdateData(tag);
         return tag;
     }

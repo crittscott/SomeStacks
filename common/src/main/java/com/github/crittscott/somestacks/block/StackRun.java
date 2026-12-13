@@ -31,12 +31,20 @@ import javax.annotation.Nullable;
  * a Storage pile also has its own insertion.
  *
  * <p>A run lives at most one tick: block entities cache it for the current tick, and every
- * structural edit replaces it. A growth placement refused to automation is remembered for the tick
- * on the run's base block entity.
+ * structural edit replaces it. Automation's growth refusals outlive it on the run's base block
+ * entity: a refused growth check for the rest of the tick, a refused growth placement for {@link
+ * #AUTOMATION_GROWTH_RETRY_TICKS}.
  *
  * @param <BE> the block entity type of this run's stack type
  */
 public abstract class StackRun<BE extends StackBlockEntity> {
+    /**
+     * How long automation is refused growth after a growth placement was refused to it, in ticks.
+     * Claims announce no change, so the refusal is asked again after this wait rather than on every
+     * tick a hopper retries.
+     */
+    public static final int AUTOMATION_GROWTH_RETRY_TICKS = 20;
+
     /** Whether an automation edit is running; see {@link #beginAutomationEdit()}. */
     private static boolean automationEditInProgress;
 
@@ -53,6 +61,9 @@ public abstract class StackRun<BE extends StackBlockEntity> {
     private final BlockType type;
     private int growthQueryDepth;
     @Nullable private Boolean queriedGrowthPermission;
+
+    /** Whether the space above the top block is inside build height and replaceable, once read. */
+    @Nullable private Boolean spaceAboveOpen;
 
     /**
      * One bulk automation capacity query, opened by {@link #growthQuery()}. While any is open, the
@@ -76,8 +87,8 @@ public abstract class StackRun<BE extends StackBlockEntity> {
      * Opens a bulk capacity query: a loader adapter that offers one resource to every advertised
      * position, headroom included, wraps the sweep in this so the side-effect-free automation
      * placement permission is asked once rather than for every headroom position. Height,
-     * enablement, build height, replaceability, and obstruction are still read at each position,
-     * and a commit's placement is still checked afresh.
+     * enablement, and obstruction are still read at each position, build height and replaceability
+     * once per run, and a commit's placement is still checked afresh.
      *
      * @return the query scope, to close when the bulk operation ends, typically through
      *     try-with-resources
@@ -164,8 +175,9 @@ public abstract class StackRun<BE extends StackBlockEntity> {
      * supported ({@link StackBlockEntity#canDepositAt}); a position in the advertised headroom must
      * also be supported in the block growth would put there ({@link StackBlock#freshCellShape}),
      * which automation must be allowed to grow ({@link #automationMayGrow()}) with that cell's
-     * shape unobstructed. Refusing rather than choosing another position is what keeps a slot index
-     * meaning one place, and no insertion can leave an item hanging in the air.
+     * shape unobstructed, and a simulation there must pass {@link #automationGrowthTrial()}.
+     * Refusing rather than choosing another position is what keeps a slot index meaning one place,
+     * and no insertion can leave an item hanging in the air.
      *
      * <p>A commit that grows the run places the block through {@link WorldEdits#placeChecked},
      * which validates the placement afresh. A Storage pile overrides this with its own insertion.
@@ -177,26 +189,29 @@ public abstract class StackRun<BE extends StackBlockEntity> {
      *     refusal
      */
     public int insertAt(int flatSlot, ItemStack stack, boolean simulate) {
-        if (stack.isEmpty()
-                || !type.admits(stack, null)
-                || flatSlot < 0
-                || flatSlot >= advertisedSlots()) {
+        if (stack.isEmpty() || flatSlot < 0 || flatSlot >= advertisedSlots()) {
             return 0;
         }
         int slot = localSlot(flatSlot);
+        // Admission does not depend on the position: it follows the cheaper occupancy and support
+        // test of a stored position, and precedes the costlier growth checks of a headroom one.
         if (flatSlot < totalSlots()) {
-            if (!blockOf(flatSlot).canDepositAt(slot)) {
+            if (!blockOf(flatSlot).canDepositAt(slot) || !type.admits(stack, null)) {
                 return 0;
             }
         } else {
-            BlockPos above = topPos().above();
-            VoxelShape shape = block().freshCellShape(level, above, slot);
-            if (shape == null
-                    || !automationMayGrow()
-                    || !WorldEdits.isUnobstructed(level, above, shape)) {
+            if (!type.admits(stack, null) || !automationMayGrow()) {
                 return 0;
             }
-            if (!simulate && growOnTop(null, block().placementState(level, above), shape) == null) {
+            BlockPos above = topPos().above();
+            VoxelShape shape = block().freshCellShape(level, above, slot);
+            if (shape == null || !WorldEdits.isUnobstructed(level, above, shape)) {
+                return 0;
+            }
+            if (simulate) {
+                return automationGrowthTrial() ? 1 : 0;
+            }
+            if (growOnTop(null, growthState(above), shape) == null) {
                 return 0;
             }
         }
@@ -390,11 +405,34 @@ public abstract class StackRun<BE extends StackBlockEntity> {
     /**
      * Positions visible to automation, including one block of headroom below the height limit.
      *
-     * @return {@link #totalSlots()}, plus one block's slots while the run is below the limit
+     * @return {@link #totalSlots()}, plus one block's slots while the run could grow into the space
+     *     above it: below the height limit, its type enabled, and that space inside build height
+     *     and replaceable
      */
     public final int advertisedSlots() {
-        int levels = isBelowMaximumHeight() ? blocks.size() + 1 : blocks.size();
+        int levels = headroomUsable() ? blocks.size() + 1 : blocks.size();
         return slotsPerBlock * levels;
+    }
+
+    /**
+     * The checks on growing one block taller that depend on neither the actor nor anything that
+     * needs an entity or permission query: the height limit, the type's enablement, build height,
+     * and replaceability of the space above. The space above is read once per run, for the slot
+     * count automation is shown: a run lives at most one tick, and its own growth and trimming
+     * forget the answer. A stale answer only misstates that count; {@link #canGrowSpace} reads the
+     * space afresh before any growth is promised.
+     */
+    private boolean headroomUsable() {
+        if (blocks.isEmpty() || !mayGrowTaller()) {
+            return false;
+        }
+        Boolean open = spaceAboveOpen;
+        if (open == null) {
+            BlockPos above = topPos().above();
+            open = !level.isOutsideBuildHeight(above) && level.getBlockState(above).canBeReplaced();
+            spaceAboveOpen = open;
+        }
+        return open;
     }
 
     /**
@@ -405,7 +443,7 @@ public abstract class StackRun<BE extends StackBlockEntity> {
      *
      * <p>This covers every growth check except a loader place-event veto. On Forge, where no
      * side-effect-free placement query exists, a claim refuses only when the placement itself fires
-     * the event, so a simulation can promise growth the commit is then refused.
+     * the event, which {@link #automationGrowthTrial()} asks.
      *
      * <p>A player's permission is always asked afresh; the automation identity's is shared within
      * one {@link #growthQuery()}.
@@ -414,12 +452,14 @@ public abstract class StackRun<BE extends StackBlockEntity> {
      * @return whether nothing checkable forbids placing a block on top of the run
      */
     protected final boolean canGrowSpace(@Nullable ServerPlayer actor) {
-        if (!mayGrowTaller()) {
+        if (blocks.isEmpty() || !mayGrowTaller()) {
             return false;
         }
         BlockPos above = topPos().above();
         // Build height and replaceability are part of mayPlace too; they are tested here, before
-        // the shared automation answer, because that answer outlives a change of top block.
+        // the shared automation answer, because that answer outlives a change of top block. They
+        // are read afresh rather than from headroomUsable's memo, because a block placed above
+        // within the tick must refuse growth the memo still advertises.
         if (level.isOutsideBuildHeight(above) || !level.getBlockState(above).canBeReplaced()) {
             return false;
         }
@@ -435,19 +475,66 @@ public abstract class StackRun<BE extends StackBlockEntity> {
     }
 
     /**
-     * Whether automation may grow this run, shared by simulation and commit: {@link
-     * #automationGrowthVerdict()} asked afresh, unless a growth placement was already refused to
-     * automation above this run in the current tick, after every side-effect-free check passed,
-     * which on Forge is how a claim's place-event veto shows itself. That refusal holds for the
-     * rest of the tick, so the headroom positions offered after it do not each place and roll back
-     * a block again; growth resumes on a later tick at most one tick late. Asking afresh otherwise
-     * keeps a policy, border, or protection change within the tick from leaving a stale answer.
+     * Whether automation may grow this run as far as the checks without side effects can tell,
+     * shared by simulation and commit and by the loader adapters' sweeps: false while a refusal
+     * recorded on the base block entity holds, otherwise {@link #automationGrowthVerdict()}. A
+     * refused verdict is recorded for the rest of the tick, so the headroom positions offered after
+     * it, which would all get the same answer, cost only this test; growth resumes at most one tick
+     * after the obstacle goes. A refused growth placement records a longer refusal; see {@link
+     * #growOnTop}.
      *
      * @return whether automation may try to grow the run now
      */
-    protected final boolean automationMayGrow() {
-        return blocks.get(0).automationGrowthRefusedTick != level.getGameTime()
-                && automationGrowthVerdict();
+    public final boolean automationMayGrow() {
+        BE base = blocks.get(0);
+        long now = level.getGameTime();
+        if (now < base.automationGrowthRetryTick) {
+            return false;
+        }
+        if (!automationGrowthVerdict()) {
+            base.automationGrowthRetryTick = now + 1;
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Whether the loader's placement event allows automation's growth, asked as the last check of a
+     * simulation that would otherwise promise growth, after {@link #automationMayGrow()} and every
+     * per-position check. A refusal is recorded on the base block entity for {@link
+     * #AUTOMATION_GROWTH_RETRY_TICKS}; an allowance, for the rest of the tick at the current
+     * headroom, so the commit that follows a simulation is not tried twice.
+     *
+     * <p>On Forge, claim mods answer only through the placement event, so this places the block,
+     * posts the event, and undoes the placement ({@link WorldEdits#automationPlacementTrial}): a
+     * simulation must learn the answer, because Forge's hopper discards what a commit into a slot
+     * that reads empty hands back, and a claim refusing only at commit would delete the item.
+     *
+     * @return whether the placement event allows the growth
+     */
+    protected final boolean automationGrowthTrial() {
+        BE base = blocks.get(0);
+        long now = level.getGameTime();
+        if (base.automationGrowthTrialTick == now) {
+            return true;
+        }
+        BlockPos above = topPos().above();
+        if (!WorldEdits.automationPlacementTrial(level, above, growthState(above))) {
+            base.automationGrowthRetryTick = now + AUTOMATION_GROWTH_RETRY_TICKS;
+            return false;
+        }
+        base.automationGrowthTrialTick = now;
+        return true;
+    }
+
+    /**
+     * The block state growth places above the run, for its trial and its commit alike.
+     *
+     * @param above the position above the run's top block
+     * @return the state to place there
+     */
+    protected BlockState growthState(BlockPos above) {
+        return block().placementState(level, above);
     }
 
     /**
@@ -467,7 +554,8 @@ public abstract class StackRun<BE extends StackBlockEntity> {
      * to the run.
      *
      * @param actor the player responsible for the new block, or null for automation, whose refused
-     *     placement {@link #automationMayGrow()} then remembers
+     *     placement {@link #automationMayGrow()} then refuses for {@link
+     *     #AUTOMATION_GROWTH_RETRY_TICKS}
      * @param state the block state to place
      * @param finalCollision the collision shape the new block will have once filled, in block-local
      *     coordinates, used for the obstruction check
@@ -482,14 +570,19 @@ public abstract class StackRun<BE extends StackBlockEntity> {
         }
         if (!WorldEdits.placeChecked(actor, level, above, state, Direction.DOWN, finalCollision)) {
             if (actor == null) {
-                blocks.get(0).automationGrowthRefusedTick = level.getGameTime();
+                blocks.get(0).automationGrowthRetryTick =
+                        level.getGameTime() + AUTOMATION_GROWTH_RETRY_TICKS;
             }
             return null;
         }
         @SuppressWarnings("unchecked") // placeChecked put this run's block type there.
         BE grown = (BE) level.getBlockEntity(above);
         blocks.add(grown);
-        blocks.get(0).automationGrowthRefusedTick = Long.MIN_VALUE;
+        spaceAboveOpen = null;
+        BE base = blocks.get(0);
+        base.automationGrowthRetryTick = Long.MIN_VALUE;
+        // A trial allowed the position just filled; the new headroom has not been asked about.
+        base.automationGrowthTrialTick = Long.MIN_VALUE;
         return grown;
     }
 
@@ -513,7 +606,10 @@ public abstract class StackRun<BE extends StackBlockEntity> {
             }
             remaining--;
         }
-        blocks.subList(remaining, blocks.size()).clear();
+        if (remaining < blocks.size()) {
+            blocks.subList(remaining, blocks.size()).clear();
+            spaceAboveOpen = null;
+        }
     }
 
     /**

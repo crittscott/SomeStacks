@@ -91,8 +91,8 @@ loadScripts(document, 'script');</script>
  a Storage pile also has its own insertion.
 
  <p>A run lives at most one tick: block entities cache it for the current tick, and every
- structural edit replaces it. A growth placement refused to automation is remembered for the tick
- on the run's base block entity.</div>
+ structural edit replaces it. Automation's growth refusals outlive it on the run's base block
+ entity: a refused growth check for the rest of the tick, a refused growth placement for <a href="#AUTOMATION_GROWTH_RETRY_TICKS"><code>AUTOMATION_GROWTH_RETRY_TICKS</code></a>.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -122,14 +122,19 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="StackRun.html" title="type parameter in StackRun">BE</a>&gt;</code></div>
-<div class="col-second even-row-color"><code><a href="#blocks" class="member-name-link">blocks</a></code></div>
+<div class="col-first even-row-color"><code>static final int</code></div>
+<div class="col-second even-row-color"><code><a href="#AUTOMATION_GROWTH_RETRY_TICKS" class="member-name-link">AUTOMATION_GROWTH_RETRY_TICKS</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">How long automation is refused growth after a growth placement was refused to it, in ticks.</div>
+</div>
+<div class="col-first odd-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="StackRun.html" title="type parameter in StackRun">BE</a>&gt;</code></div>
+<div class="col-second odd-row-color"><code><a href="#blocks" class="member-name-link">blocks</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The run's block entities from bottom to top.</div>
 </div>
-<div class="col-first odd-row-color"><code>protected final net.minecraft.server.level.ServerLevel</code></div>
-<div class="col-second odd-row-color"><code><a href="#level" class="member-name-link">level</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>protected final net.minecraft.server.level.ServerLevel</code></div>
+<div class="col-second even-row-color"><code><a href="#level" class="member-name-link">level</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The server level the run was resolved in.</div>
 </div>
 </div>
@@ -171,108 +176,120 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Positions visible to automation, including one block of headroom below the height limit.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#automationGrowthVerdict()" class="member-name-link">automationGrowthVerdict</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#automationGrowthTrial()" class="member-name-link">automationGrowthTrial</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether the loader's placement event allows automation's growth, asked as the last check of a
+ simulation that would otherwise promise growth, after <a href="#automationMayGrow()"><code>automationMayGrow()</code></a> and every
+ per-position check.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#automationGrowthVerdict()" class="member-name-link">automationGrowthVerdict</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The side-effect-free automation growth check: <a href="#canGrowSpace(net.minecraft.server.level.ServerPlayer)"><code>canGrowSpace(net.minecraft.server.level.ServerPlayer)</code></a> for the automation
  identity.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#automationMayGrow()" class="member-name-link">automationMayGrow</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Whether automation may grow this run, shared by simulation and commit: <a href="#automationGrowthVerdict()"><code>automationGrowthVerdict()</code></a> asked afresh, unless a growth placement was already refused to
- automation above this run in the current tick, after every side-effect-free check passed,
- which on Forge is how a claim's place-event veto shows itself.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="StackRun.html" title="type parameter in StackRun">BE</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#baseBlockEntity()" class="member-name-link">baseBlockEntity</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#automationMayGrow()" class="member-name-link">automationMayGrow</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether automation may grow this run as far as the checks without side effects can tell,
+ shared by simulation and commit and by the loader adapters' sweeps: false while a refusal
+ recorded on the base block entity holds, otherwise <a href="#automationGrowthVerdict()"><code>automationGrowthVerdict()</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="StackRun.html" title="type parameter in StackRun">BE</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#baseBlockEntity()" class="member-name-link">baseBlockEntity</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The run's bottom block entity, which owns the loader's shared automation state, so an adapter
  reaches it without another world lookup.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.core.BlockPos</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#basePos()" class="member-name-link">basePos</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.core.BlockPos</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#basePos()" class="member-name-link">basePos</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Bottom block position of this resolved run.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#beginAutomationEdit()" class="member-name-link">beginAutomationEdit</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#beginAutomationEdit()" class="member-name-link">beginAutomationEdit</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Claims the server-wide automation edit guard on the server thread.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final <a href="StackBlock.html" title="class in com.github.crittscott.somestacks.block">StackBlock</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#block()" class="member-name-link">block</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final <a href="StackBlock.html" title="class in com.github.crittscott.somestacks.block">StackBlock</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#block()" class="member-name-link">block</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The block this run's type places.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final <a href="StackRun.html" title="type parameter in StackRun">BE</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#blockOf(int)" class="member-name-link">blockOf</a><wbr>(int&nbsp;flatSlot)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final <a href="StackRun.html" title="type parameter in StackRun">BE</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#blockOf(int)" class="member-name-link">blockOf</a><wbr>(int&nbsp;flatSlot)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Owning block for a validated stored flat slot; headroom and invalid indices are not accepted.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#cacheOnBlocks()" class="member-name-link">cacheOnBlocks</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#cacheOnBlocks()" class="member-name-link">cacheOnBlocks</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Shares a fully resolved run among its members for the current tick.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#canGrowSpace(net.minecraft.server.level.ServerPlayer)" class="member-name-link">canGrowSpace</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;actor)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#canGrowSpace(net.minecraft.server.level.ServerPlayer)" class="member-name-link">canGrowSpace</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;actor)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Whether the run may grow one block taller as far as anything without side effects can tell:
  the height limit, the type's enablement, and <a href="../server/WorldEdits.html#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)"><code>WorldEdits.mayPlace(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.core.Direction)</code></a> for the space above,
  checked against <code>actor</code> or, when null, the automation identity.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#columnHasRoomFor(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.BlockType)" class="member-name-link">columnHasRoomFor</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#columnHasRoomFor(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,com.github.crittscott.somestacks.util.BlockType)" class="member-name-link">columnHasRoomFor</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
  net.minecraft.core.BlockPos&nbsp;pos,
  <a href="../util/BlockType.html" title="enum class in com.github.crittscott.somestacks.util">BlockType</a>&nbsp;type)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Whether a block of <code>type</code> may be created at <code>pos</code>: the contiguous column it would
  form, counting the runs both below and above it, must fit the configured maximum.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#comparatorSignal()" class="member-name-link">comparatorSignal</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#comparatorSignal()" class="member-name-link">comparatorSignal</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Vanilla-style run-wide comparator strength: zero when empty, otherwise one more than the fill
  scaled onto the remaining <code>MAX_COMPARATOR_SIGNAL - 1</code> steps, rounded down.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#endAutomationEdit()" class="member-name-link">endAutomationEdit</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#endAutomationEdit()" class="member-name-link">endAutomationEdit</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Releases the guard after this caller's successful <a href="#beginAutomationEdit()"><code>beginAutomationEdit()</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract net.minecraft.world.item.ItemStack</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#extract(int,int,boolean)" class="member-name-link">extract</a><wbr>(int&nbsp;slot,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract net.minecraft.world.item.ItemStack</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#extract(int,int,boolean)" class="member-name-link">extract</a><wbr>(int&nbsp;slot,
  int&nbsp;amount,
  boolean&nbsp;simulate)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Extracts from a position, applying structural gravity/backfill only when not simulated.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final double</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fillLevel()" class="member-name-link">fillLevel</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final double</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fillLevel()" class="member-name-link">fillLevel</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Whole-run fill computed from each block's maintained local contribution.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.world.item.ItemStack</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSlot(int)" class="member-name-link">getSlot</a><wbr>(int&nbsp;flatSlot)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.world.item.ItemStack</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSlot(int)" class="member-name-link">getSlot</a><wbr>(int&nbsp;flatSlot)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Current contents, or empty for headroom and invalid positions.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final <a href="StackRun.html" title="type parameter in StackRun">BE</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#growOnTop(net.minecraft.server.level.ServerPlayer,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.phys.shapes.VoxelShape)" class="member-name-link">growOnTop</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;actor,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final <a href="StackRun.html" title="type parameter in StackRun">BE</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#growOnTop(net.minecraft.server.level.ServerPlayer,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.phys.shapes.VoxelShape)" class="member-name-link">growOnTop</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;actor,
  net.minecraft.world.level.block.state.BlockState&nbsp;state,
  net.minecraft.world.phys.shapes.VoxelShape&nbsp;finalCollision)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Places <code>state</code> on top of the run through <a href="../server/WorldEdits.html#placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction,net.minecraft.world.phys.shapes.VoxelShape)"><code>WorldEdits.placeChecked(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.Direction, net.minecraft.world.phys.shapes.VoxelShape)</code></a>, which applies
  the placement gate and obstruction by <code>finalCollision</code>, and adds the new block entity
  to the run.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="StackRun.html" title="type parameter in StackRun">BE</a>&gt;.<a href="StackRun.GrowthQuery.html" title="class in com.github.crittscott.somestacks.block">GrowthQuery</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#growthQuery()" class="member-name-link">growthQuery</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="StackRun.html" title="class in com.github.crittscott.somestacks.block">StackRun</a>&lt;<a href="StackRun.html" title="type parameter in StackRun">BE</a>&gt;.<a href="StackRun.GrowthQuery.html" title="class in com.github.crittscott.somestacks.block">GrowthQuery</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#growthQuery()" class="member-name-link">growthQuery</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Opens a bulk capacity query: a loader adapter that offers one resource to every advertised
  position, headroom included, wraps the sweep in this so the side-effect-free automation
  placement permission is asked once rather than for every headroom position.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected net.minecraft.world.level.block.state.BlockState</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#growthState(net.minecraft.core.BlockPos)" class="member-name-link">growthState</a><wbr>(net.minecraft.core.BlockPos&nbsp;above)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The block state growth places above the run, for its trial and its commit alike.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final <a href="../util/StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#handlerOf(int)" class="member-name-link">handlerOf</a><wbr>(int&nbsp;flatSlot)</code></div>
@@ -376,6 +393,23 @@ loadScripts(document, 'script');</script>
 <h2>Field Details</h2>
 <ul class="member-list">
 <li>
+<section class="detail" id="AUTOMATION_GROWTH_RETRY_TICKS">
+<h3>AUTOMATION_GROWTH_RETRY_TICKS</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">AUTOMATION_GROWTH_RETRY_TICKS</span></div>
+<div class="block">How long automation is refused growth after a growth placement was refused to it, in ticks.
+ Claims announce no change, so the refusal is asked again after this wait rather than on every
+ tick a hopper retries.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="see-list">
+<li><a href="../../../../../constant-values.html#com.github.crittscott.somestacks.block.StackRun.AUTOMATION_GROWTH_RETRY_TICKS">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+<li>
 <section class="detail" id="level">
 <h3>level</h3>
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">net.minecraft.server.level.ServerLevel</span>&nbsp;<span class="element-name">level</span></div>
@@ -431,8 +465,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Opens a bulk capacity query: a loader adapter that offers one resource to every advertised
  position, headroom included, wraps the sweep in this so the side-effect-free automation
  placement permission is asked once rather than for every headroom position. Height,
- enablement, build height, replaceability, and obstruction are still read at each position,
- and a commit's placement is still checked afresh.</div>
+ enablement, and obstruction are still read at each position, build height and replaceability
+ once per run, and a commit's placement is still checked afresh.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the query scope, to close when the bulk operation ends, typically through
@@ -513,8 +547,9 @@ loadScripts(document, 'script');</script>
  supported (<a href="StackBlockEntity.html#canDepositAt(int)"><code>StackBlockEntity.canDepositAt(int)</code></a>); a position in the advertised headroom must
  also be supported in the block growth would put there (<a href="StackBlock.html#freshCellShape(net.minecraft.world.level.Level,net.minecraft.core.BlockPos,int)"><code>StackBlock.freshCellShape(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, int)</code></a>),
  which automation must be allowed to grow (<a href="#automationMayGrow()"><code>automationMayGrow()</code></a>) with that cell's
- shape unobstructed. Refusing rather than choosing another position is what keeps a slot index
- meaning one place, and no insertion can leave an item hanging in the air.
+ shape unobstructed, and a simulation there must pass <a href="#automationGrowthTrial()"><code>automationGrowthTrial()</code></a>.
+ Refusing rather than choosing another position is what keeps a slot index meaning one place,
+ and no insertion can leave an item hanging in the air.
 
  <p>A commit that grows the run places the block through <a href="../server/WorldEdits.html#placeChecked(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction,net.minecraft.world.phys.shapes.VoxelShape)"><code>WorldEdits.placeChecked(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.Direction, net.minecraft.world.phys.shapes.VoxelShape)</code></a>,
  which validates the placement afresh. A Storage pile overrides this with its own insertion.</div>
@@ -677,7 +712,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Positions visible to automation, including one block of headroom below the height limit.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd><a href="#totalSlots()"><code>totalSlots()</code></a>, plus one block's slots while the run is below the limit</dd>
+<dd><a href="#totalSlots()"><code>totalSlots()</code></a>, plus one block's slots while the run could grow into the space
+     above it: below the height limit, its type enabled, and that space inside build height
+     and replaceable</dd>
 </dl>
 </section>
 </li>
@@ -693,7 +730,7 @@ loadScripts(document, 'script');</script>
 
  <p>This covers every growth check except a loader place-event veto. On Forge, where no
  side-effect-free placement query exists, a claim refuses only when the placement itself fires
- the event, so a simulation can promise growth the commit is then refused.
+ the event, which <a href="#automationGrowthTrial()"><code>automationGrowthTrial()</code></a> asks.
 
  <p>A player's permission is always asked afresh; the automation identity's is shared within
  one <a href="#growthQuery()"><code>growthQuery()</code></a>.</div>
@@ -708,16 +745,48 @@ loadScripts(document, 'script');</script>
 <li>
 <section class="detail" id="automationMayGrow()">
 <h3>automationMayGrow</h3>
-<div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">automationMayGrow</span>()</div>
-<div class="block">Whether automation may grow this run, shared by simulation and commit: <a href="#automationGrowthVerdict()"><code>automationGrowthVerdict()</code></a> asked afresh, unless a growth placement was already refused to
- automation above this run in the current tick, after every side-effect-free check passed,
- which on Forge is how a claim's place-event veto shows itself. That refusal holds for the
- rest of the tick, so the headroom positions offered after it do not each place and roll back
- a block again; growth resumes on a later tick at most one tick late. Asking afresh otherwise
- keeps a policy, border, or protection change within the tick from leaving a stale answer.</div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">automationMayGrow</span>()</div>
+<div class="block">Whether automation may grow this run as far as the checks without side effects can tell,
+ shared by simulation and commit and by the loader adapters' sweeps: false while a refusal
+ recorded on the base block entity holds, otherwise <a href="#automationGrowthVerdict()"><code>automationGrowthVerdict()</code></a>. A
+ refused verdict is recorded for the rest of the tick, so the headroom positions offered after
+ it, which would all get the same answer, cost only this test; growth resumes at most one tick
+ after the obstacle goes. A refused growth placement records a longer refusal; see <a href="#growOnTop(net.minecraft.server.level.ServerPlayer,net.minecraft.world.level.block.state.BlockState,net.minecraft.world.phys.shapes.VoxelShape)"><code>growOnTop(net.minecraft.server.level.ServerPlayer, net.minecraft.world.level.block.state.BlockState, net.minecraft.world.phys.shapes.VoxelShape)</code></a>.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>whether automation may try to grow the run now</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="automationGrowthTrial()">
+<h3>automationGrowthTrial</h3>
+<div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">automationGrowthTrial</span>()</div>
+<div class="block">Whether the loader's placement event allows automation's growth, asked as the last check of a
+ simulation that would otherwise promise growth, after <a href="#automationMayGrow()"><code>automationMayGrow()</code></a> and every
+ per-position check. A refusal is recorded on the base block entity for <a href="#AUTOMATION_GROWTH_RETRY_TICKS"><code>AUTOMATION_GROWTH_RETRY_TICKS</code></a>; an allowance, for the rest of the tick at the current
+ headroom, so the commit that follows a simulation is not tried twice.
+
+ <p>On Forge, claim mods answer only through the placement event, so this places the block,
+ posts the event, and undoes the placement (<a href="../server/WorldEdits.html#automationPlacementTrial(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState)"><code>WorldEdits.automationPlacementTrial(net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState)</code></a>): a
+ simulation must learn the answer, because Forge's hopper discards what a commit into a slot
+ that reads empty hands back, and a claim refusing only at commit would delete the item.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>whether the placement event allows the growth</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="growthState(net.minecraft.core.BlockPos)">
+<h3>growthState</h3>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">net.minecraft.world.level.block.state.BlockState</span>&nbsp;<span class="element-name">growthState</span><wbr><span class="parameters">(net.minecraft.core.BlockPos&nbsp;above)</span></div>
+<div class="block">The block state growth places above the run, for its trial and its commit alike.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>above</code> - the position above the run's top block</dd>
+<dt>Returns:</dt>
+<dd>the state to place there</dd>
 </dl>
 </section>
 </li>
@@ -748,7 +817,7 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>actor</code> - the player responsible for the new block, or null for automation, whose refused
-     placement <a href="#automationMayGrow()"><code>automationMayGrow()</code></a> then remembers</dd>
+     placement <a href="#automationMayGrow()"><code>automationMayGrow()</code></a> then refuses for <a href="#AUTOMATION_GROWTH_RETRY_TICKS"><code>AUTOMATION_GROWTH_RETRY_TICKS</code></a></dd>
 <dd><code>state</code> - the block state to place</dd>
 <dd><code>finalCollision</code> - the collision shape the new block will have once filled, in block-local
      coordinates, used for the obstruction check</dd>

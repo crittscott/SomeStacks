@@ -1,5 +1,6 @@
 package com.github.crittscott.somestacks.block;
 
+import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BarCubeIdx;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.ViewRay;
@@ -55,20 +56,17 @@ public class BarStackBlock extends StackBlock {
 
     /**
      * The bar's own shape, provided it is supported: in an empty block, a bottom position over an
-     * occupied seam or the world.
+     * occupied seam or the world. Only a bottom position reads the block below.
      */
     @Nullable
     @Override
     public VoxelShape freshCellShape(Level level, BlockPos pos, int index) {
-        return BarCubeIdx.isGrounded(index, cell -> false, BarStackBE.seamBeneath(level, pos))
+        return BarCubeIdx.isGrounded(
+                        index,
+                        cell -> false,
+                        index < BarCubeIdx.LAYER_SIZE ? BarStackBE.seamBeneath(level, pos) : null)
                 ? BarCubeIdx.shapeFor(index)
                 : null;
-    }
-
-    @Nullable
-    @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new BarStackBE(pos, state);
     }
 
     /**
@@ -97,20 +95,15 @@ public class BarStackBlock extends StackBlock {
 
             // Removing a block removes the supporting seam beneath the column above. A cascade
             // already walks upward itself, so only an external removal starts another collapse,
-            // charged to the player whose break removed the block, if one did.
-            if (!isMoving && !cascading) {
+            // charged to the player whose break removed the block, if one did. An undone placement
+            // (a Forge placement trial or vetoed placement rolled back) held nothing up; Forge
+            // still runs this hook for it, since only onPlace waits for the snapshot, and a
+            // collapse would bring down a Bar Stack standing on the world just above.
+            if (!isMoving && !cascading && !WorldEdits.isUndoingPlacement()) {
                 BarStackBE.collapseAbove((ServerLevel) level, pos, drops, breaker);
             }
 
-            // Publish after collapse so surviving runs report their final contents.
-            BarColumn.publishAround(level, pos);
-
-            // Losing a block from the middle leaves two runs where there was one, and a publication
-            // an edit deferred is scheduled on the bottom of the run as it stood. The upper run has
-            // its own bottom now, which that tick will never reach, so both sides are scheduled
-            // again.
-            BarColumn.markDirtyAt(level, pos.below());
-            BarColumn.markDirtyAt(level, pos.above());
+            publishRemovalIfOwed(level, pos, cascading);
             drops.spawn(level);
         }
     }

@@ -79,6 +79,30 @@ public interface EditAuthority {
             Direction placedAgainst);
 
     /**
+     * Whether the loader's placement event would allow a placement {@link #mayPlace} has allowed,
+     * learned by trying it: on a loader whose protection mods answer only through a placement
+     * event, the block is placed, the event is posted, and the placement is undone whatever the
+     * answer, so the world is left as it was. The default allows it, for a loader whose {@link
+     * #mayPlace} already asks protection without side effects.
+     *
+     * @param placer the player, or automation actor, the placement would be attributed to
+     * @param level the level the block would be placed in
+     * @param pos the position the block would occupy
+     * @param state the block state that would be placed
+     * @param placedAgainst the direction from {@code pos} to the block the new one would be placed
+     *     against
+     * @return true when the placement event allowed the trial placement
+     */
+    default boolean placementTrial(
+            ServerPlayer placer,
+            ServerLevel level,
+            BlockPos pos,
+            BlockState state,
+            Direction placedAgainst) {
+        return true;
+    }
+
+    /**
      * Whether a neighboring click may deposit into an existing destination stack.
      *
      * @param player the player whose click would deposit

@@ -235,7 +235,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/block/ForgeRunItemStorage.html#insertItem(int,net.minecraft.world.item.ItemStack,boolean)" class="member-name-link">insertItem(int, ItemStack, boolean)</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/ForgeRunItemStorage.html" title="class in com.github.crittscott.somestacks.block">ForgeRunItemStorage</a></dt>
 <dd>
-<div class="block">Inserts positionally without changing the caller's stack; simulation makes no edits.</div>
+<div class="block">Inserts positionally without changing the caller's stack.</div>
 </dd>
 <dt><a href="com/github/crittscott/somestacks/block/ForgeRunItemStorage.html#isItemValid(int,net.minecraft.world.item.ItemStack)" class="member-name-link">isItemValid(int, ItemStack)</a> - Method in class com.github.crittscott.somestacks.block.<a href="com/github/crittscott/somestacks/block/ForgeRunItemStorage.html" title="class in com.github.crittscott.somestacks.block">ForgeRunItemStorage</a></dt>
 <dd>
@@ -300,6 +300,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Refuses the item use a Stack Modifier air click still sends.</div>
 </dd>
+<dt><a href="com/github/crittscott/somestacks/client/ForgeRenderPlatform.html#originalImage(net.minecraft.client.renderer.texture.SpriteContents)" class="member-name-link">originalImage(SpriteContents)</a> - Method in class com.github.crittscott.somestacks.client.<a href="com/github/crittscott/somestacks/client/ForgeRenderPlatform.html" title="class in com.github.crittscott.somestacks.client">ForgeRenderPlatform</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:P">P</h2>
 <dl class="index">
@@ -307,6 +309,12 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Places under Forge's snapshot capture, the way Forge's own item placement does, rather than
  with the shorter snapshot, <code>setBlock</code>, place event, restore-on-veto pattern.</div>
+</dd>
+<dt><a href="com/github/crittscott/somestacks/server/ForgeEditAuthority.html#placementTrial(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction)" class="member-name-link">placementTrial(ServerPlayer, ServerLevel, BlockPos, BlockState, Direction)</a> - Method in class com.github.crittscott.somestacks.server.<a href="com/github/crittscott/somestacks/server/ForgeEditAuthority.html" title="class in com.github.crittscott.somestacks.server">ForgeEditAuthority</a></dt>
+<dd>
+<div class="block">Forge offers claim mods no question to answer but the placement event, so the trial is a real
+ captured placement whose event is posted and which is then undone whether the event allowed
+ it or not.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:R">R</h2>

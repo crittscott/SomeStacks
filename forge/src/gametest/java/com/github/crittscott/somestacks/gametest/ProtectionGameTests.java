@@ -5,8 +5,10 @@ import static com.github.crittscott.somestacks.gametest.GameTestScaffold.check;
 import static com.github.crittscott.somestacks.gametest.GameTestScaffold.checkEquals;
 
 import com.github.crittscott.somestacks.CommonRegistry;
-import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.SomeStacksCommon;
+import com.github.crittscott.somestacks.block.BarStackBE;
+import com.github.crittscott.somestacks.block.SinglesStackBE;
+import com.github.crittscott.somestacks.block.StackRun;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.server.ServerGestureState;
 import com.github.crittscott.somestacks.server.WorldEdits;
@@ -15,13 +17,19 @@ import com.github.crittscott.somestacks.util.StackMode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -35,7 +43,9 @@ import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
@@ -50,6 +60,18 @@ import java.util.function.Consumer;
 @PrefixGameTestTemplate(false)
 public final class ProtectionGameTests {
     private ProtectionGameTests() {}
+
+    /** Ticks a test watching a hopper against a stack may run, with room to spare. */
+    private static final int BACK_OFF_TIMEOUT_TICKS = 140;
+
+    /** How long a hopper feeds a vetoed pile before its trials are counted. */
+    private static final int HOPPER_WATCH_TICKS = 80;
+
+    /** How long a hopper feeds an obstructed column before its trials are counted. */
+    private static final int OBSTRUCTED_WATCH_TICKS = 40;
+
+    /** Bars the stack above a column holds. */
+    private static final int UPPER_BARS = 8;
 
     /**
      * Forge permission fixture: a RightClickBlock listener at an existing Storage block denies only
@@ -171,88 +193,418 @@ public final class ProtectionGameTests {
 
     /**
      * To reproduce: inside a claim that refuses placement by the {@code [SomeStacks]} automation
-     * actor, fill a Storage Stack and feed it from a hopper. The stack is offered space above it,
-     * the claim refuses the growth, and no block appears; the hopper keeps its items. Remove the
-     * claim and the stack grows on a later transfer.
+     * actor, fill a Storage Stack and feed it from a hopper. The claim refuses the growth, no block
+     * appears, and the hopper keeps its items. Remove the claim and the stack grows about a second
+     * later.
      *
      * <p>Internally a Forge {@code EntityPlaceEvent} listener stands in for the claim. Within one
-     * tick, simulation promises the headroom, the commit is refused, and the run then refuses every
-     * later headroom offer in that tick, simulated or committed, without posting another placement
-     * event. On the next tick, with the listener allowing it, the pile grows.
+     * tick, the first simulated offer to the headroom tries the placement once and is refused; the
+     * commit and every later headroom offer in that tick are refused without another placement
+     * event, and nothing schedules a pass at the pile. On the next tick, with the listener
+     * allowing, the refusal still holds. Once {@link StackRun#AUTOMATION_GROWTH_RETRY_TICKS} have
+     * passed, a simulation and its commit grow the pile with one trial and one placement, and a
+     * simulation for the block above that tries the new headroom afresh.
      *
      * @param helper the GameTest helper running this test
      */
-    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
-    public static void vetoedAutomationGrowthIsRememberedForTheTick(GameTestHelper helper) {
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE, timeoutTicks = BACK_OFF_TIMEOUT_TICKS)
+    public static void vetoedAutomationGrowthBacksOff(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        StorageStackBE storage = GameTestScaffold.placeStorage(helper, ORIGIN);
-        for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
-            storage.getItems().setStackInSlot(slot, new ItemStack(Items.DIRT, 64));
-        }
-        BlockPos above = storage.getBlockPos().above();
-        int[] attempts = {0};
+        StorageStackBE storage = fullStorage(helper);
+        Block block = storage.getBlockState().getBlock();
+        BlockPos base = storage.getBlockPos();
+        BlockPos above = base.above();
+        List<BlockPos> events = new ArrayList<>();
         boolean[] deny = {true};
         // The stand-in claim covers this test's one live level, not an equal one.
         @SuppressWarnings("ReferenceEquality")
         Consumer<BlockEvent.EntityPlaceEvent> claim =
                 event -> {
-                    if (event.getLevel() == level && event.getPos().equals(above)) {
-                        attempts[0]++;
+                    BlockPos pos = event.getPos();
+                    if (event.getLevel() == level
+                            && pos.getX() == base.getX()
+                            && pos.getZ() == base.getZ()
+                            && pos.getY() > base.getY()) {
+                        events.add(pos.immutable());
                         if (deny[0]) {
                             event.setCanceled(true);
                         }
                     }
                 };
-        MinecraftForge.EVENT_BUS.addListener(claim);
         GameTestScaffold.Automation hopper = ForgeGameTestSupport.automation(storage);
         ItemStack offered = new ItemStack(Items.STONE, 4);
         int headroom = StorageStackBE.SLOTS;
-        try {
-            GameTestScaffold.withPolicy(
-                    Map.of(ServerConfig.Setting.MAX_PILE_HEIGHT, 2),
-                    () -> {
-                        checkEquals(
-                                0,
-                                hopper.insert(headroom, offered, true).getCount(),
-                                "Simulation did not promise the headroom");
-                        checkEquals(
-                                4,
-                                hopper.insert(headroom, offered, false).getCount(),
-                                "Vetoed growth accepted items");
-                        checkEquals(1, attempts[0], "Vetoed growth placement attempts");
-                        checkEquals(
-                                4,
-                                hopper.insert(headroom, offered, true).getCount(),
-                                "Simulation promised a refused growth");
-                        checkEquals(
-                                4,
-                                hopper.insert(headroom + 1, offered, false).getCount(),
-                                "Second headroom slot accepted items");
-                        checkEquals(1, attempts[0], "Refused growth was attempted again");
+        // Past the setup's own scheduled pass, so a pass found later was scheduled by the veto.
+        helper.runAfterDelay(
+                2,
+                () -> {
+                    MinecraftForge.EVENT_BUS.addListener(claim);
+                    whileListening(
+                            claim,
+                            () -> {
+                                checkEquals(
+                                        4,
+                                        hopper.insert(headroom, offered, true).getCount(),
+                                        "Simulation promised a vetoed growth");
+                                checkEquals(1, events.size(), "Vetoed growth trials");
+                                checkEquals(above, events.get(0), "Trial position");
+                                checkEquals(
+                                        4,
+                                        hopper.insert(headroom, offered, false).getCount(),
+                                        "Vetoed growth accepted items");
+                                checkEquals(
+                                        4,
+                                        hopper.insert(headroom + 1, offered, false).getCount(),
+                                        "Second headroom slot accepted items");
+                                checkEquals(1, events.size(), "Refused growth was tried again");
+                                check(level.getBlockState(above).isAir(), "Vetoed block placed");
+                                check(
+                                        !level.getBlockTicks().hasScheduledTick(base, block),
+                                        "Undoing the trial scheduled a pass at the pile");
+                            });
+                    helper.runAfterDelay(
+                            1,
+                            () ->
+                                    whileListening(
+                                            claim,
+                                            () -> {
+                                                deny[0] = false;
+                                                checkEquals(
+                                                        4,
+                                                        hopper.insert(headroom, offered, true)
+                                                                .getCount(),
+                                                        "Refused growth retried within its wait");
+                                                checkEquals(
+                                                        1,
+                                                        events.size(),
+                                                        "Refused growth was tried within its wait");
+                                            }));
+                    helper.runAfterDelay(
+                            StackRun.AUTOMATION_GROWTH_RETRY_TICKS + 1,
+                            () -> {
+                                whileListening(
+                                        claim,
+                                        () -> {
+                                            checkEquals(
+                                                    0,
+                                                    hopper.insert(headroom, offered, true)
+                                                            .getCount(),
+                                                    "Allowed growth refused after the wait");
+                                            checkEquals(
+                                                    0,
+                                                    hopper.insert(headroom, offered, false)
+                                                            .getCount(),
+                                                    "Allowed growth refused its commit");
+                                            checkEquals(
+                                                    3,
+                                                    events.size(),
+                                                    "Growth took other than one trial and one"
+                                                            + " placement");
+                                            int next = StorageStackBE.SLOTS * 2;
+                                            hopper.insert(next, offered, true);
+                                            checkEquals(
+                                                    4,
+                                                    events.size(),
+                                                    "New headroom was not tried afresh");
+                                            checkEquals(
+                                                    above.above(),
+                                                    events.get(3),
+                                                    "Fresh trial position");
+                                        });
+                                MinecraftForge.EVENT_BUS.unregister(claim);
+                                helper.assertBlockPresent(block, ORIGIN.above());
+                                helper.succeed();
+                            });
+                });
+    }
+
+    /**
+     * To reproduce: inside a claim that refuses placement by the {@code [SomeStacks]} automation
+     * actor, fill a Storage Stack and put a hopper beside it, facing into it, holding a stack of
+     * stone. Over the next several seconds the stack does not grow, the hopper keeps all its stone,
+     * and nothing drops; the claim is asked about once a second rather than on every hopper
+     * transfer.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE, timeoutTicks = BACK_OFF_TIMEOUT_TICKS)
+    public static void vetoedHopperKeepsItsItemsAndBacksOff(GameTestHelper helper) {
+        StorageStackBE storage = fullStorage(helper);
+        BlockPos above = storage.getBlockPos().above();
+        int[] attempts = {0};
+        Consumer<BlockEvent.EntityPlaceEvent> claim = placeListener(helper, above, attempts, true);
+        HopperBlockEntity hopper = hopperInto(helper, ORIGIN, new ItemStack(Items.STONE, 64));
+        MinecraftForge.EVENT_BUS.addListener(claim);
+        helper.runAfterDelay(
+                HOPPER_WATCH_TICKS,
+                () -> {
+                    MinecraftForge.EVENT_BUS.unregister(claim);
+                    checkEquals(64, hopper.getItem(0).getCount(), "Hopper lost stone");
+                    checkEquals(
+                            0,
+                            GameTestScaffold.droppedNear(helper, above, Items.STONE),
+                            "Stone dropped");
+                    check(helper.getLevel().getBlockState(above).isAir(), "Vetoed block placed");
+                    check(attempts[0] >= 1, "The hopper never offered the headroom");
+                    check(
+                            attempts[0]
+                                    <= HOPPER_WATCH_TICKS / StackRun.AUTOMATION_GROWTH_RETRY_TICKS
+                                            + 1,
+                            "Vetoed growth tried too often: " + attempts[0]);
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * To reproduce: fill a Storage Stack and put a hopper beside it, facing into it, holding stone.
+     * The stack grows by one block holding the stone the hopper gave.
+     *
+     * <p>Internally the placement event is posted exactly twice for that growth: once for the
+     * hopper's simulated offer and once for the real placement, since the commit trusts the
+     * simulation's answer from the same tick.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE, timeoutTicks = BACK_OFF_TIMEOUT_TICKS)
+    public static void allowedTrialGrowsWithOneTrial(GameTestHelper helper) {
+        StorageStackBE storage = fullStorage(helper);
+        BlockPos above = storage.getBlockPos().above();
+        int[] attempts = {0};
+        Consumer<BlockEvent.EntityPlaceEvent> claim = placeListener(helper, above, attempts, false);
+        HopperBlockEntity hopper = hopperInto(helper, ORIGIN, new ItemStack(Items.STONE, 64));
+        MinecraftForge.EVENT_BUS.addListener(claim);
+        // Ends before the test's timeout, so a pile that never grows still unregisters the claim.
+        long deadline = helper.getLevel().getGameTime() + HOPPER_WATCH_TICKS;
+        helper.succeedWhen(() -> {
+            if (!(helper.getLevel().getBlockEntity(above) instanceof StorageStackBE grown)) {
+                if (helper.getLevel().getGameTime() > deadline) {
+                    MinecraftForge.EVENT_BUS.unregister(claim);
+                }
+                throw new GameTestAssertException("Pile has not grown yet");
+            }
+            MinecraftForge.EVENT_BUS.unregister(claim);
+            int stored = GameTestScaffold.count(grown.getItems(), Items.STONE);
+            check(stored >= 1, "Grown block holds no stone");
+            checkEquals(64, stored + hopper.getItem(0).getCount(), "Stone not conserved");
+            checkEquals(2, attempts[0], "Placement events for one growth");
+        });
+    }
+
+    /**
+     * To reproduce: fill a Singles Stack, stand a mob that does not move on top of it, and put a
+     * hopper beside it, facing into it, holding stone. Nothing grows and the hopper keeps its
+     * stone; a claim mod logging placement attempts sees none. Remove the mob and the column grows
+     * with the next transfer.
+     *
+     * <p>Internally a counting {@code EntityPlaceEvent} listener sees no event while the mob stands
+     * there, because the trial placement comes after the per-cell obstruction check; once the mob
+     * is gone, growth posts exactly two events, the trial and the placement.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE, timeoutTicks = BACK_OFF_TIMEOUT_TICKS)
+    public static void obstructedSinglesColumnRunsNoTrial(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        SinglesStackBE singles = GameTestScaffold.placeSingles(helper, ORIGIN);
+        for (int slot = 0; slot < SinglesStackBE.SLOTS; slot++) {
+            singles.getItems().setStackInSlot(slot, new ItemStack(Items.STONE));
+        }
+        BlockPos above = singles.getBlockPos().above();
+        Cow cow = Objects.requireNonNull(EntityType.COW.create(level), "Could not create cow");
+        cow.setNoAi(true);
+        cow.moveTo(above.getX() + 0.5, above.getY(), above.getZ() + 0.5, 0.0F, 0.0F);
+        check(level.addFreshEntity(cow), "Could not add cow");
+        checkEquals(
+                SinglesStackBE.SLOTS * 2,
+                ForgeGameTestSupport.automation(singles).slots(),
+                "The mob removed the headroom");
+        int[] attempts = {0};
+        Consumer<BlockEvent.EntityPlaceEvent> claim = placeListener(helper, above, attempts, false);
+        HopperBlockEntity hopper = hopperInto(helper, ORIGIN, new ItemStack(Items.STONE, 64));
+        MinecraftForge.EVENT_BUS.addListener(claim);
+        helper.runAfterDelay(
+                OBSTRUCTED_WATCH_TICKS,
+                () -> {
+                    try {
+                        checkEquals(0, attempts[0], "An obstructed growth was tried");
+                        check(level.getBlockState(above).isAir(), "Obstructed column grew");
+                        checkEquals(64, hopper.getItem(0).getCount(), "Hopper lost stone");
+                    } catch (RuntimeException exception) {
+                        MinecraftForge.EVENT_BUS.unregister(claim);
+                        cow.discard();
+                        throw exception;
+                    }
+                    cow.discard();
+                    long deadline =
+                            level.getGameTime() + StackRun.AUTOMATION_GROWTH_RETRY_TICKS + 10;
+                    helper.succeedWhen(() -> {
+                        if (level.getGameTime() > deadline) {
+                            MinecraftForge.EVENT_BUS.unregister(claim);
+                            throw new GameTestAssertException(
+                                    "Column did not grow once the mob left");
+                        }
+                        check(
+                                level.getBlockState(above).is(singles.getBlockState().getBlock()),
+                                "Column has not grown yet");
+                        MinecraftForge.EVENT_BUS.unregister(claim);
+                        checkEquals(2, attempts[0], "Placement events for one growth");
                     });
-            helper.assertBlockNotPresent(storage.getBlockState().getBlock(), ORIGIN.above());
+                });
+    }
+
+    /**
+     * To reproduce: fill a Bar Stack column and put a second Bar Stack with a few bars one block
+     * above its top, leaving one empty space between them. Feed the column from a hopper, inside a
+     * claim that refuses the automation actor and then outside it. The upper stack keeps its block
+     * and all its bars both times.
+     *
+     * <p>Internally a growth simulation at each of two such columns tries the placement under the
+     * upper stack and undoes it, with the listener refusing at one and allowing at the other. The
+     * undone block does not collapse the stack above it.
+     *
+     * @param helper the GameTest helper running this test
+     */
+    @GameTest(template = ForgeGameTestSupport.TEMPLATE)
+    public static void growthTrialLeavesTheBarStackAboveStanding(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Item bar = GameTestScaffold.firstBarItem();
+        BarStackBE vetoed = fullBar(helper, new BlockPos(1, 1, 2), bar);
+        BarStackBE allowed = fullBar(helper, new BlockPos(4, 1, 2), bar);
+        BarStackBE vetoedUpper = upperBar(helper, new BlockPos(1, 3, 2), bar);
+        BarStackBE allowedUpper = upperBar(helper, new BlockPos(4, 3, 2), bar);
+        BlockPos vetoedSpot = vetoed.getBlockPos().above();
+        BlockPos allowedSpot = allowed.getBlockPos().above();
+        int[] attempts = {0};
+        // The stand-in claim covers this test's one live level, not an equal one.
+        @SuppressWarnings("ReferenceEquality")
+        Consumer<BlockEvent.EntityPlaceEvent> claim =
+                event -> {
+                    if (event.getLevel() == level
+                            && (event.getPos().equals(vetoedSpot)
+                                    || event.getPos().equals(allowedSpot))) {
+                        attempts[0]++;
+                        if (event.getPos().equals(vetoedSpot)) {
+                            event.setCanceled(true);
+                        }
+                    }
+                };
+        MinecraftForge.EVENT_BUS.addListener(claim);
+        whileListening(
+                claim,
+                () -> {
+                    checkEquals(
+                            1,
+                            ForgeGameTestSupport.automation(vetoed)
+                                    .insert(BarStackBE.SLOTS, new ItemStack(bar), true)
+                                    .getCount(),
+                            "Vetoed trial promised growth");
+                    checkEquals(
+                            0,
+                            ForgeGameTestSupport.automation(allowed)
+                                    .insert(BarStackBE.SLOTS, new ItemStack(bar), true)
+                                    .getCount(),
+                            "Allowed trial refused growth");
+                });
+        MinecraftForge.EVENT_BUS.unregister(claim);
+        checkEquals(2, attempts[0], "Growth trials");
+        checkUpperIntact(helper, vetoedUpper, bar, "Vetoed: ");
+        checkUpperIntact(helper, allowedUpper, bar, "Allowed: ");
+        helper.runAfterDelay(
+                2,
+                () -> {
+                    checkUpperIntact(helper, vetoedUpper, bar, "Vetoed, later: ");
+                    checkUpperIntact(helper, allowedUpper, bar, "Allowed, later: ");
+                    check(level.getBlockState(vetoedSpot).isAir(), "Vetoed trial left a block");
+                    check(level.getBlockState(allowedSpot).isAir(), "Allowed trial left a block");
+                    helper.succeed();
+                });
+    }
+
+    /** Runs {@code body}, unregistering {@code claim} if it throws. */
+    private static void whileListening(Object claim, Runnable body) {
+        try {
+            body.run();
         } catch (RuntimeException exception) {
             MinecraftForge.EVENT_BUS.unregister(claim);
             throw exception;
         }
-        deny[0] = false;
-        helper.runAfterDelay(
-                1,
-                () -> {
-                    try {
-                        GameTestScaffold.withPolicy(
-                                Map.of(ServerConfig.Setting.MAX_PILE_HEIGHT, 2),
-                                () ->
-                                        checkEquals(
-                                                0,
-                                                hopper.insert(headroom, offered, false).getCount(),
-                                                "Allowed growth refused on the next tick"));
-                    } finally {
-                        MinecraftForge.EVENT_BUS.unregister(claim);
-                    }
-                    helper.assertBlockPresent(storage.getBlockState().getBlock(), ORIGIN.above());
-                    helper.succeed();
-                });
+    }
+
+    /** A Storage Stack at {@link GameTestScaffold#ORIGIN} with every slot holding 64 dirt. */
+    private static StorageStackBE fullStorage(GameTestHelper helper) {
+        StorageStackBE storage = GameTestScaffold.placeStorage(helper, ORIGIN);
+        for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
+            storage.getItems().setStackInSlot(slot, new ItemStack(Items.DIRT, 64));
+        }
+        return storage;
+    }
+
+    /**
+     * A place listener for {@code pos} in this test's level that counts events and refuses them
+     * when {@code deny} is set.
+     */
+    // The stand-in claim covers this test's one live level, not an equal one.
+    @SuppressWarnings("ReferenceEquality")
+    private static Consumer<BlockEvent.EntityPlaceEvent> placeListener(
+            GameTestHelper helper, BlockPos pos, int[] attempts, boolean deny) {
+        ServerLevel level = helper.getLevel();
+        return event -> {
+            if (event.getLevel() == level && event.getPos().equals(pos)) {
+                attempts[0]++;
+                if (deny) {
+                    event.setCanceled(true);
+                }
+            }
+        };
+    }
+
+    /**
+     * A hopper west of {@code target}, facing into it and holding {@code contents}; beside the
+     * stack rather than on it, so the space above stays open for growth.
+     */
+    private static HopperBlockEntity hopperInto(
+            GameTestHelper helper, BlockPos target, ItemStack contents) {
+        BlockPos pos = target.west();
+        helper.setBlock(
+                pos,
+                Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.EAST));
+        if (!(helper.getBlockEntity(pos) instanceof HopperBlockEntity hopper)) {
+            throw new GameTestAssertException("No hopper placed at " + pos);
+        }
+        hopper.setItem(0, contents);
+        return hopper;
+    }
+
+    /** A Bar Stack at {@code relative} with every slot holding one {@code bar}. */
+    private static BarStackBE fullBar(GameTestHelper helper, BlockPos relative, Item bar) {
+        BarStackBE column = GameTestScaffold.placeBar(helper, relative);
+        for (int slot = 0; slot < BarStackBE.SLOTS; slot++) {
+            column.getItems().setStackInSlot(slot, new ItemStack(bar));
+        }
+        return column;
+    }
+
+    /** A Bar Stack at {@code relative} holding {@link #UPPER_BARS} bars from its first slot. */
+    private static BarStackBE upperBar(GameTestHelper helper, BlockPos relative, Item bar) {
+        BarStackBE upper = GameTestScaffold.placeBar(helper, relative);
+        for (int slot = 0; slot < UPPER_BARS; slot++) {
+            upper.getItems().setStackInSlot(slot, new ItemStack(bar));
+        }
+        return upper;
+    }
+
+    private static void checkUpperIntact(
+            GameTestHelper helper, BarStackBE upper, Item bar, String name) {
+        check(
+                !upper.isRemoved()
+                        && helper.getLevel()
+                                .getBlockState(upper.getBlockPos())
+                                .is(upper.getBlockState().getBlock()),
+                name + "the stack above lost its block");
+        checkEquals(
+                UPPER_BARS,
+                GameTestScaffold.count(upper.getItems(), bar),
+                name + "the stack above lost bars");
     }
 
     /**

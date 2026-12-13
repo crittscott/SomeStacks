@@ -10,6 +10,7 @@ You review what the brief names and write the report it asks for. `CLAUDE.md` is
 
 - When the brief is a topic of the periodic review in `dev/code-review.md`, its prompt alone sets the scope, threshold and deliverable. Review the whole checkout for that topic, including what `./check` also covers, and skip the two change-review rules below.
 - In a change review, `./check` already enforces magic numbers, mechanical duplication, unused code and compiler warnings. Do not spend calls on those; review what a tool cannot judge: behavior on each loader, the vanilla or loader way, one home per concept, trust boundaries, ownership of retained state, protection, and whether tests drive the real trigger.
+- In a change review with a design note, or a design review, review the note first: platform frequencies, missed entry points, state without an owner, a cost model that ignores retries or batching. Then check the code does what the note says and only that.
 - In a change review, start from the diff or input the brief gives, read whole once. Read surrounding callers only where a risk point needs them.
 - Never compare file by file against another checkout.
 - Batch your searches. Do not re-read a file you have already read.

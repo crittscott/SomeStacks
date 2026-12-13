@@ -167,54 +167,66 @@ loadScripts(document, 'script');</script>
 <div class="block">Whether cell <code>index</code> takes one deposited item now, admission aside: here, that it is
  empty.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>protected abstract net.minecraft.world.phys.AABB</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#cellBox(int)" class="member-name-link">cellBox</a><wbr>(int&nbsp;index)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Block-local box of one cell at this block's current layout.</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final net.minecraft.world.phys.AABB</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#cellBox(int)" class="member-name-link">cellBox</a><wbr>(int&nbsp;index)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Block-local box of one cell at this block's current layout: the bounds of its <a href="#cellShape(int)"><code>cellShape(int)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#depositAt(int,net.minecraft.world.item.ItemStack)" class="member-name-link">depositAt</a><wbr>(int&nbsp;index,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>protected abstract net.minecraft.world.phys.shapes.VoxelShape</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#cellShape(int)" class="member-name-link">cellShape</a><wbr>(int&nbsp;index)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Block-local collision shape of one cell at this block's current layout, from the type's
+ precomputed cell table.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#depositAt(int,net.minecraft.world.item.ItemStack)" class="member-name-link">depositAt</a><wbr>(int&nbsp;index,
  net.minecraft.world.item.ItemStack&nbsp;fromHand)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Puts one item from the given stack into the named cell, if <a href="#canDepositAt(int)"><code>canDepositAt(int)</code></a> allows it
  and the item is admitted.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#depositFromHand(com.github.crittscott.somestacks.util.ViewRay,net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)" class="member-name-link">depositFromHand</a><wbr>(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#depositFromHand(com.github.crittscott.somestacks.util.ViewRay,net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)" class="member-name-link">depositFromHand</a><wbr>(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray,
  net.minecraft.world.item.ItemStack&nbsp;fromHand,
  net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">A player's deposit from <code>fromHand</code>, aimed along <code>ray</code>: one item into the cell the
  ray targets; see <a href="#depositAt(int,net.minecraft.world.item.ItemStack)"><code>depositAt(int, net.minecraft.world.item.ItemStack)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#depositTarget(com.github.crittscott.somestacks.util.ViewRay)" class="member-name-link">depositTarget</a><wbr>(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#depositTarget(com.github.crittscott.somestacks.util.ViewRay)" class="member-name-link">depositTarget</a><wbr>(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The cell a deposit along <code>ray</code> targets; see <a href="../util/ViewRay.html#depositTarget(net.minecraft.core.BlockPos,int,java.util.function.IntFunction,java.util.function.IntPredicate)"><code>ViewRay.depositTarget(net.minecraft.core.BlockPos, int, java.util.function.IntFunction&lt;net.minecraft.world.phys.AABB&gt;, java.util.function.IntPredicate)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract net.minecraft.world.item.ItemStack</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#extractIntoHand(int,net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)" class="member-name-link">extractIntoHand</a><wbr>(int&nbsp;index,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract net.minecraft.world.item.ItemStack</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#extractIntoHand(int,net.minecraft.world.item.ItemStack,net.minecraft.server.level.ServerPlayer)" class="member-name-link">extractIntoHand</a><wbr>(int&nbsp;index,
  net.minecraft.world.item.ItemStack&nbsp;hand,
  net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">A player's extraction from cell <code>index</code> into a main hand holding <code>hand</code>, taking
  only what that hand can accept and charging any cleanup to <code>player</code>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extractionTarget(com.github.crittscott.somestacks.util.ViewRay)" class="member-name-link">extractionTarget</a><wbr>(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#extractionTarget(com.github.crittscott.somestacks.util.ViewRay)" class="member-name-link">extractionTarget</a><wbr>(<a href="../util/ViewRay.html" title="class in com.github.crittscott.somestacks.util">ViewRay</a>&nbsp;ray)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The cell a player's extraction along <code>ray</code> takes from, or -1 on a miss.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.world.phys.shapes.VoxelShape</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getCachedShape()" class="member-name-link">getCachedShape</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.world.phys.shapes.VoxelShape</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getCachedShape()" class="member-name-link">getCachedShape</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the occupied-cell shape at the current layout rotation, rebuilding it only after
  contents, a load, or rotation invalidates the cache.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="../util/StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getItems()" class="member-name-link">getItems</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="../util/StackItemStorage.html" title="class in com.github.crittscott.somestacks.util">StackItemStorage</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getItems()" class="member-name-link">getItems</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Mutable block-local storage; indices exclude all other blocks in the run.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.phys.AABB</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRenderBoundingBox()" class="member-name-link">getRenderBoundingBox</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The box Forge's renderer culls this block entity by: the block's unit cube, which holds every
+ cell the renderers draw.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRotation()" class="member-name-link">getRotation</a>()</code></div>
@@ -227,7 +239,10 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.nbt.CompoundTag</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getUpdateTag()" class="member-name-link">getUpdateTag</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The client's copy of this block: the data version, the items as <a href="../util/StackItemStorage.html#serializeClientUpdate()"><code>StackItemStorage.serializeClientUpdate()</code></a> writes them, and the subtype data without its
+ server-only fields.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isBatching()" class="member-name-link">isBatching</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -412,13 +427,27 @@ loadScripts(document, 'script');</script>
 <li>
 <section class="detail" id="cellBox(int)">
 <h3>cellBox</h3>
-<div class="member-signature"><span class="modifiers">protected abstract</span>&nbsp;<span class="return-type">net.minecraft.world.phys.AABB</span>&nbsp;<span class="element-name">cellBox</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
-<div class="block">Block-local box of one cell at this block's current layout.</div>
+<div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">net.minecraft.world.phys.AABB</span>&nbsp;<span class="element-name">cellBox</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
+<div class="block">Block-local box of one cell at this block's current layout: the bounds of its <a href="#cellShape(int)"><code>cellShape(int)</code></a>. Only player targeting reads it, once per cell per click.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>index</code> - the local cell index</dd>
 <dt>Returns:</dt>
 <dd>the cell's box in block-local coordinates</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="cellShape(int)">
+<h3>cellShape</h3>
+<div class="member-signature"><span class="modifiers">protected abstract</span>&nbsp;<span class="return-type">net.minecraft.world.phys.shapes.VoxelShape</span>&nbsp;<span class="element-name">cellShape</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
+<div class="block">Block-local collision shape of one cell at this block's current layout, from the type's
+ precomputed cell table.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the local cell index</dd>
+<dt>Returns:</dt>
+<dd>the cell's shape in block-local coordinates</dd>
 </dl>
 </section>
 </li>
@@ -750,6 +779,20 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
+<section class="detail" id="getRenderBoundingBox()">
+<h3>getRenderBoundingBox</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.phys.AABB</span>&nbsp;<span class="element-name">getRenderBoundingBox</span>()</div>
+<div class="block">The box Forge's renderer culls this block entity by: the block's unit cube, which holds every
+ cell the renderers draw. This overrides Forge's <code>IForgeBlockEntity</code> default, which asks
+ the block's collision shape every frame (a dynamic shape for Singles and Bar) and gives an
+ empty block an infinite box. Fabric never calls it.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the block's unit cube in world coordinates</dd>
+</dl>
+</section>
+</li>
+<li>
 <section class="detail" id="setLevel(net.minecraft.world.level.Level)">
 <h3>setLevel</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setLevel</span><wbr><span class="parameters">(net.minecraft.world.level.Level&nbsp;level)</span></div>
@@ -844,6 +887,9 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="getUpdateTag()">
 <h3>getUpdateTag</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">net.minecraft.nbt.CompoundTag</span>&nbsp;<span class="element-name">getUpdateTag</span>()</div>
+<div class="block">The client's copy of this block: the data version, the items as <a href="../util/StackItemStorage.html#serializeClientUpdate()"><code>StackItemStorage.serializeClientUpdate()</code></a> writes them, and the subtype data without its
+ server-only fields. It is built from those parts rather than from a full save, so nothing a
+ client discards is copied first.</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code>getUpdateTag</code>&nbsp;in class&nbsp;<code>net.minecraft.world.level.block.entity.BlockEntity</code></dd>

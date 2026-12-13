@@ -69,25 +69,6 @@ public final class BarColumn extends StackRun<BarStackBE> {
     }
 
     /**
-     * Publishes the comparator output of every run a structural change at {@code pos} could have
-     * altered. Adding a block lengthens a column, which changes the fill every one of its blocks
-     * reports; removing one splits a column into two runs whose values differ from the original
-     * run. The upper run has a new bottom block that has published nothing, so it notifies on its
-     * first look.
-     *
-     * <p>Call after {@link StackRun#invalidateAround}, and after any collapse the change starts, so
-     * the runs are walked fresh and the value published is the one they settle on.
-     */
-    static void publishAround(Level level, BlockPos pos) {
-        publishAround(level, pos, BarColumn::at);
-    }
-
-    /** Schedules the publication pass for the column at {@code pos}, if one is there. */
-    static void markDirtyAt(Level level, BlockPos pos) {
-        markDirtyAt(level, pos, BarColumn::at);
-    }
-
-    /**
      * Finds the highest occupied position in the column.
      *
      * @return the flat slot index of the highest bar, or -1 when the column holds no bars

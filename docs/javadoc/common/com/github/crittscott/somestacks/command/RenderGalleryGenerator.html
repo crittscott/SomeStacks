@@ -79,7 +79,7 @@ loadScripts(document, 'script');</script>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Generates galleries of stacks filled with given groups of items, for reviewing render settings in
  the world. One column of stacks per group — a namespace, or a row of hand-picked items — with
- rows running north, over a uniform floor.
+ rows running north, over a floor that follows each column with a one-block border.
 
  <p>A gallery spanning every loaded mod runs to tens of thousands of placements, so a request is
  queued and drained a bounded number of placements per server tick rather than built inside the
@@ -187,7 +187,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="clear()">
 <h3>clear</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clear</span>()</div>
-<div class="block">Releases jobs and world-derived indexes at server-session boundaries.</div>
+<div class="block">Releases jobs and world-derived indexes at server-session boundaries. A job's chunk ticket is
+ not released here: this runs when no level exists, and tickets go with their level.</div>
 </section>
 </li>
 <li>

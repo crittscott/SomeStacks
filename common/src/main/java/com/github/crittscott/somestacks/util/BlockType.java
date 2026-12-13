@@ -4,6 +4,7 @@ import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.ServerConfig;
 import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.StackBlock;
+import com.github.crittscott.somestacks.block.StackBlockEntity;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -12,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import javax.annotation.Nullable;
 
@@ -36,6 +38,19 @@ public enum BlockType {
     @Nullable
     public static BlockType of(Block block) {
         return block instanceof StackBlock stack ? stack.type() : null;
+    }
+
+    /**
+     * The registered block entity type of this type.
+     *
+     * @return the registered stack block entity type for this type
+     */
+    public BlockEntityType<? extends StackBlockEntity> blockEntityType() {
+        return switch (this) {
+            case STORAGE_STACK -> CommonRegistry.STORAGE_STACK_BE.get();
+            case SINGLES_STACK -> CommonRegistry.SINGLES_STACK_BE.get();
+            case BAR_STACK -> CommonRegistry.BAR_STACK_BE.get();
+        };
     }
 
     /**

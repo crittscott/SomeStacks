@@ -64,23 +64,26 @@ public class SinglesStackBlock extends StackBlock {
 
     /**
      * The cell's own shape in an unrotated block, provided it is supported: in an empty block, a
-     * bottom cell over an occupied seam or the world.
+     * bottom cell over an occupied seam or the world. Only a bottom cell reads the block below.
      */
     @Nullable
     @Override
     public VoxelShape freshCellShape(Level level, BlockPos pos, int index) {
         return SinglesCubeIdx.isGrounded(
-                        index, cell -> false, 0, SinglesStackBE.seamBeneath(level, pos))
+                        index,
+                        cell -> false,
+                        0,
+                        index < SinglesCubeIdx.LAYER_SIZE
+                                ? SinglesStackBE.seamBeneath(level, pos)
+                                : null)
                 ? SinglesCubeIdx.GRID.localShape(index, 0)
                 : null;
     }
 
-    @Nullable
-    @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new SinglesStackBE(pos, state);
-    }
-
+    /**
+     * Drops this block's contents and republishes the runs it leaves, when that is owed; see {@link
+     * #publishRemovalIfOwed}. Block removal hooks run only on the server.
+     */
     // onRemove is a Minecraft 1.20.1 BlockBehaviour override point, deprecated only for direct
     // calls.
     @SuppressWarnings("deprecation")
@@ -88,20 +91,15 @@ public class SinglesStackBlock extends StackBlock {
     public void onRemove(
             BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
+            boolean cascading = false;
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof SinglesStackBE ssbe) {
+                cascading = ssbe.wasRemovedByCascade();
                 ItemOps.dropAllItems(ssbe.getItems(), level, pos);
             }
             super.onRemove(state, level, pos, newState, isMoving);
             StackRun.invalidateAround(level, pos, this);
-            SinglesColumn.publishAround(level, pos);
-
-            // Losing a block from the middle leaves two runs where there was one, and a publication
-            // an edit deferred is scheduled on the bottom of the run as it stood. The upper run has
-            // its own bottom now, which that tick will never reach, so both sides are scheduled
-            // again.
-            SinglesColumn.markDirtyAt(level, pos.below());
-            SinglesColumn.markDirtyAt(level, pos.above());
+            publishRemovalIfOwed(level, pos, cascading);
         }
     }
 }

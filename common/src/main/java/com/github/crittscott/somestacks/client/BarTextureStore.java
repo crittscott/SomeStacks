@@ -30,7 +30,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -340,45 +339,28 @@ public class BarTextureStore extends SimpleJsonResourceReloadListener {
     }
 
     /**
-     * The average color of {@code sprite}'s source texture, or null when the sprite is missing or
-     * its source texture cannot be found.
+     * The average color of {@code sprite}'s source texture, every animation frame included, or null
+     * when the sprite is missing or has no source texture file. The pixels are read from the image
+     * the atlas already decoded; the file is only asked whether it exists, so a sprite generated
+     * without one stays untinted.
      */
     @Nullable
     private static Integer averageSpriteColor(
-            TextureAtlasSprite sprite, ResourceManager resourceManager) throws IOException {
+            TextureAtlasSprite sprite, ResourceManager resourceManager) {
         ResourceLocation spriteName = sprite.contents().name();
         if (spriteName.equals(MissingTextureAtlasSprite.getLocation())) {
             return null;
         }
 
         ResourceLocation texturePath = SpriteSource.TEXTURE_ID_CONVERTER.idToFile(spriteName);
-        NativeImage image = loadTextureImage(texturePath, resourceManager);
-        if (image == null) {
+        if (resourceManager.getResource(texturePath).isEmpty()) {
             return null;
         }
-
-        try {
-            return analyzePixelsForTint(image);
-        } finally {
-            image.close();
-        }
+        return analyzePixelsForTint(ClientRenderPlatform.originalImage(sprite.contents()));
     }
 
     private static int multiplyColors(int left, int right) {
         return FastColor.ARGB32.multiply(left, right) | 0xFF000000;
-    }
-
-    @Nullable
-    private static NativeImage loadTextureImage(
-            ResourceLocation texturePath, ResourceManager resourceManager) throws IOException {
-        var resource = resourceManager.getResource(texturePath);
-        if (resource.isEmpty()) {
-            return null;
-        }
-
-        try (var inputStream = resource.get().open()) {
-            return NativeImage.read(inputStream);
-        }
     }
 
     private static int analyzePixelsForTint(NativeImage image) {

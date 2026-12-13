@@ -43,7 +43,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Summary:&nbsp;</li>
-<li>Nested&nbsp;|&nbsp;</li>
+<li><a href="#nested-class-summary">Nested</a>&nbsp;|&nbsp;</li>
 <li>Field&nbsp;|&nbsp;</li>
 <li>Constr&nbsp;|&nbsp;</li>
 <li><a href="#method-summary">Method</a></li>
@@ -85,15 +85,42 @@ loadScripts(document, 'script');</script>
  <ul>
    <li>A measurement-format change rejects the previous algorithm's entries.
    <li>A mod-version change drops entries from that mod's namespace.
-   <li>A manual resource reload drops the entire cache.
-   <li>A different resource-pack selection between sessions rejects the persisted cache.
+   <li>A resource reload that keeps the same packs, such as F3+T, drops the entire cache, file
+       included, since a pack's files may have changed in place.
+   <li>A different resource-pack selection rejects a cache stamped with another one.
  </ul>
 
- The initial resource reload must preserve the persisted cache long enough to compare its recorded
- mod versions and resource-pack list with the current client.</div>
+ Profiles are stamped with the pack selection they were measured under, recorded when the cache is
+ installed, rather than the selection at save time: they describe the models of those packs, and a
+ reload that changes packs saves the old profiles when the selection already holds the new list.
+ Profiles measured while a server's or world's resource pack is selected are never saved, because
+ every such pack has the same id, <code>server</code>, so a stamp cannot tell one server's pack from
+ another's. Joining such a server therefore saves the cache measured without it first, and leaving
+ reloads that cache.
+
+ <p>The file is read and parsed on the resource reload's background thread (<a href="#readCacheFile()"><code>readCacheFile()</code></a>) and installed when the reload applies, so the first stack drawn does not wait
+ for it.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
+<!-- ======== NESTED CLASS SUMMARY ======== -->
+<li>
+<section class="nested-class-summary" id="nested-class-summary">
+<h2>Nested Class Summary</h2>
+<div class="caption"><span>Nested Classes</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Class</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="AutoRenderProfiles.CacheFileRead.html" class="type-name-link" title="class in com.github.crittscott.somestacks.client.measure">AutoRenderProfiles.CacheFileRead</a></code></div>
+<div class="col-last even-row-color">
+<div class="block"><code>measured_cache.json</code> as read from disk: absent (all null), unreadable (a failure), or
+ read, with its entries parsed when its format is current.</div>
+</div>
+</div>
+</section>
+</li>
 <!-- ========== METHOD SUMMARY =========== -->
 <li>
 <section class="method-summary" id="method-summary">
@@ -112,18 +139,23 @@ loadScripts(document, 'script');</script>
  request.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onResourceReload()" class="member-name-link">onResourceReload</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onResourceReload(com.github.crittscott.somestacks.client.measure.AutoRenderProfiles.CacheFileRead)" class="member-name-link">onResourceReload</a><wbr>(<a href="AutoRenderProfiles.CacheFileRead.html" title="class in com.github.crittscott.somestacks.client.measure">AutoRenderProfiles.CacheFileRead</a>&nbsp;read)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The first invocation is the initial resource load and keeps the persisted cache; any later
- invocation is a genuine reload that may have changed models, so both the in-memory cache and
- the file are discarded.</div>
+<div class="block">Brings the cache up to date with a resource reload, given the file as the reload read it.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#saveCache()" class="member-name-link">saveCache</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="AutoRenderProfiles.CacheFileRead.html" title="class in com.github.crittscott.somestacks.client.measure">AutoRenderProfiles.CacheFileRead</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#readCacheFile()" class="member-name-link">readCacheFile</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Writes the measured profiles to <code>measured_cache.json</code>, stamped with the selected packs
- and each namespace's mod version, when they changed since the last write; a write failure is
- logged and leaves the cache dirty for the next call.</div>
+<div class="block">Reads and parses <code>measured_cache.json</code> without touching the cache, so a resource reload
+ can do it on its background thread.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#saveCache()" class="member-name-link">saveCache</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Writes the measured profiles to <code>measured_cache.json</code>, stamped with the packs they were
+ measured under and each namespace's mod version, when they changed since the last write and
+ those packs hold no server or world pack; a write failure is logged and leaves the cache
+ dirty for the next call.</div>
 </div>
 </div>
 </div>
@@ -157,21 +189,47 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="onResourceReload()">
+<section class="detail" id="onResourceReload(com.github.crittscott.somestacks.client.measure.AutoRenderProfiles.CacheFileRead)">
 <h3>onResourceReload</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onResourceReload</span>()</div>
-<div class="block">The first invocation is the initial resource load and keeps the persisted cache; any later
- invocation is a genuine reload that may have changed models, so both the in-memory cache and
- the file are discarded.</div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onResourceReload</span><wbr><span class="parameters">(<a href="AutoRenderProfiles.CacheFileRead.html" title="class in com.github.crittscott.somestacks.client.measure">AutoRenderProfiles.CacheFileRead</a>&nbsp;read)</span></div>
+<div class="block">Brings the cache up to date with a resource reload, given the file as the reload read it. The
+ first reload is the initial resource load and installs the file. A later one that keeps the
+ same packs discards memory and, when those packs may be saved, the file: models may have
+ changed under them. A later one that changes the packs first saves unsaved profiles under the
+ packs they were measured under, then installs the file, whose pack check decides; when that
+ save just rewrote the file, it is stamped with the old packs, so the read taken before it is
+ not installed and the cache starts empty.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>read</code> - the measured cache file, read during the reload's preparation</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="saveCache()">
 <h3>saveCache</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">saveCache</span>()</div>
-<div class="block">Writes the measured profiles to <code>measured_cache.json</code>, stamped with the selected packs
- and each namespace's mod version, when they changed since the last write; a write failure is
- logged and leaves the cache dirty for the next call.</div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">saveCache</span>()</div>
+<div class="block">Writes the measured profiles to <code>measured_cache.json</code>, stamped with the packs they were
+ measured under and each namespace's mod version, when they changed since the last write and
+ those packs hold no server or world pack; a write failure is logged and leaves the cache
+ dirty for the next call.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>whether the file was written</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="readCacheFile()">
+<h3>readCacheFile</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="AutoRenderProfiles.CacheFileRead.html" title="class in com.github.crittscott.somestacks.client.measure">AutoRenderProfiles.CacheFileRead</a></span>&nbsp;<span class="element-name">readCacheFile</span>()</div>
+<div class="block">Reads and parses <code>measured_cache.json</code> without touching the cache, so a resource reload
+ can do it on its background thread. Never throws: a failure is returned, since a throw would
+ fail the whole reload.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the file as read</dd>
+</dl>
 </section>
 </li>
 </ul>

@@ -44,7 +44,7 @@ Water placement waterlogs the stack and preserves water. A top-face deposit onto
 
 Creative deposits spend nothing.
 
-Deposits are rejected when the server has disabled the item's mod or exact item id; existing contents stay extractable. Items the selected type does not accept simply do nothing: Bar takes only the `somestacks:ingots` item tag, Singles takes everything allowed that Bar does not.
+Deposits are rejected when the server has disabled the item's mod or exact item id; existing contents stay extractable. Bar takes only the `somestacks:ingots` item tag; Singles takes everything allowed that Bar does not.
 
 ## Extracting
 
@@ -56,15 +56,13 @@ Plain right-click targets the nearest rendered item along the eye ray through th
 
 The main hand needs room and matching item/damage/NBT, or must be empty. Stack clicks are consumed on failure too.
 
-Breaking or replacing any stack block drops that block's local contents; no stack block item drops. Storage runs above and below the gap settle independently in place. Singles leaves separated runs standing. Removing a Bar Stack removes the support seam beneath the Bars above it, so unsupported bars collapse and drop.
-
-Contents drop even with `doTileDrops` false.
+Breaking or replacing any stack block drops that block's local contents; no stack block item drops. Storage runs above and below the gap settle independently in place. Singles leaves separated runs standing. Removing a Bar Stack removes the support seam beneath the Bars above it, so unsupported bars collapse and drop. Contents drop even with `doTileDrops` false.
 
 ## Per-type behavior
 
 ### Storage
 
-27 ordinary stacks shown as a 3 x 3 x 3 grid; a slot holding one item and a full slot show the same item model. A contiguous pile is one inventory: deposits merge compatible partial stacks first, fill from the base up, and grow upward when full and allowed. Settlement merges exact item/damage/NBT identities, sorts, packs down, and removes empty top blocks. Extraction removes from the aimed cell first; the following scheduled block tick settles the pile.
+27 ordinary stacks shown as a 3 x 3 x 3 grid; a slot holding one item and a full slot show the same item model. A contiguous pile is one inventory: deposits merge compatible partial stacks first, fill from the base up, and grow upward when full and allowed. Settlement merges exact item/damage/NBT identities, sorts, packs down, and removes empty top blocks; extraction removes from the aimed cell first and a scheduled tick settles the pile.
 
 Only Storage has permanence: permanent piles retain empty blocks; temporary piles trim empty tops and disappear when emptied. This pile-wide setting shows above the hotbar when toggled. A redstone torch rotates one block's layout. Growth takes the base facing; new joins prefer the facing below, then above. Commands and structures keep explicit facing.
 
@@ -74,13 +72,11 @@ Only Storage has permanence: permanent piles retain empty blocks; temporary pile
 
 A deposit goes only into the cell selected by the view; it does not search the column when that cell is occupied or unsupported. Removing an item shifts every occupied cell above it in that visible column down one layer, across seams, preserving each item's own rotation. It does not compact other columns or erase preexisting gaps. Empty top blocks remove themselves.
 
-Redstone torches turn the block; soul torches turn the aimed item. Both use quarter-turns. Gravity preserves item rotation.
-
 ### Bar
 
 64 ingots rendered as fixed bar cuboids in eight layers of eight, each layer across the one below. The tag covers the loader's common ingot/brick tags, vanilla ingots and bricks, and listed modded ones. Packs supply textures/tints.
 
-The bottom layer rests on the world. Every bar above it must overlap a bar directly below, and support crosses seams between adjacent Bar blocks. Removing a bar, or breaking a Bar block, drops every bar that loses support, possibly cascading through layers and blocks. Supported bars stay in place. Bars have no rotation gesture.
+The bottom layer rests on the world. Every bar above it must overlap a bar directly below, and support crosses seams between adjacent Bar blocks. Removing a bar, or breaking a Bar block, drops every bar that loses support, possibly cascading through layers and blocks. Supported bars stay in place.
 
 ## Shared block behavior
 
@@ -104,7 +100,7 @@ Every block exposes the whole contiguous run on all six sides: `IItemHandler` on
 | Singles | One display cell | 1 |
 | Bar | One bar position | 1 |
 
-Advertised storage includes every current position plus one block of headroom while below maximum height. Inserting into headroom can grow the run. Growth requires the actor's build permission and is refused when the type is disabled, the space cannot be replaced, an entity obstructs the final shape, build height or run height is reached, or the loader's edit authority refuses the automation actor.
+Advertised storage includes every current position plus one block of headroom while below maximum height, the type is enabled, and the space above is open. On Forge, a claim's refusal is learned by an undone trial placement before automation is promised growth, and the items stay with the machine. Inserting into headroom can grow the run. Growth requires the actor's build permission and is refused when the type is disabled, the space cannot be replaced, an entity obstructs the final shape, build height or run height is reached, or the loader's edit authority refuses the automation actor.
 
 Storage insertion is positional at the moment of the call, then the next settlement packs and sorts. Singles and Bar accept only the exact empty supported position named; machines walking positions bottom to top build layer by layer.
 
@@ -160,19 +156,19 @@ Disabled types keep existing blocks and extraction; placing one is refused with 
 
 Galleries build east over sandstone across ticks, in id order without disabled items, replacing floor and stacks without placement protection.
 
-Command edits save immediately. Mod lists normalize case/spacing and duplicates; mods need not be installed. Each allows 256 namespaces of at most 256 characters. Malformed config names are logged and omitted. Unreadable or over-limit configs retain the previous policy (defaults at startup); rejected additions/reloads report failure. Reload reports players online and succeeds with none; help uses translated usage forms.
+Command edits save immediately. Mod lists normalize case/spacing and duplicates; mods need not be installed. Each allows 256 namespaces of at most 256 characters. Malformed config names are logged and omitted. Unreadable or over-limit configs retain the previous policy (defaults at startup); rejected additions/reloads report failure.
 
 ## Item appearance
 
 Storage/Singles modes: `2d` projects item art onto cube faces; `3d` uses the FIXED renderer; `gui` fits the inventory renderer; `block` draws a BlockItem state, falling back to `3d` when unsafe. Profiles also set scale and a three-component offset.
 
-Resolution order: local override, resource-pack data (including server packs), then automatic measurement. Unconfigured items are measured and fitted to a cell; results cache at `config/somestacks/measured_cache.json`. Pack selection changes between sessions, owning-mod version changes, and resource reload invalidate relevant measurements.
+Resolution order: local override, resource-pack data (including server packs), then automatic measurement. Unconfigured items are measured and fitted to a cell; results cache at `config/somestacks/measured_cache.json`. Pack selection changes, owning-mod version changes, and a resource reload that keeps the same packs invalidate relevant measurements; measurements made while a server's or world's resource pack is active are not saved. Compasses, clocks and other animated item models in Storage and Singles Stacks show their state as of the stack's last change.
 
 `/ss item` edits the local in-memory layer. `/ss write changed` saves explicit edits to `config/somestacks/item_overrides.json`, keeping unusable entries as written, and refuses while that file cannot be read. Namespace forms write complete files to output-only `config/somestacks/generated_overrides/`, never loaded automatically.
 
 A failing `2d` model shows a red "ERR" cube until resource reload, logged once.
 
-Bar appearance is separate: resource packs map item ids to textures and optional tints under `assets/<namespace>/textures/bars/*.json`. Missing tints derive from the sprite and tint of the first quad the item draws in inventory. Different client packs can show different bars.
+Bar appearance is separate: resource packs map item ids to textures and optional tints under `assets/<namespace>/textures/bars/*.json`. Missing tints derive from the sprite and tint of the first quad the item draws in inventory.
 
 ## Extension points
 
@@ -182,8 +178,6 @@ Bar appearance is separate: resource packs map item ids to textures and optional
 ## Protection and validation
 
 Player gestures honor build limits, obstruction, border, and spawn protection; placement and growth also apply Adventure `CanPlaceOn`; Adventure players cannot rotate or toggle permanence, and their cleanup removals need `CanDestroy`. Forge uses interaction/place/break events; Fabric, `UseBlockCallback`/`PlayerBlockBreakEvents`. Adjacent deposits check both blocks. Automatic growth/removal acts as `[SomeStacks]`; player-caused cleanup acts as that player. Fabric placement and growth also consult Common Protection API, FTB Chunks, and Open Parties and Claims when installed; adjacent deposits also ask Common Protection API.
-
-Fabric removal asks Common Protection API and reports cancellation/completion with the original actor, state, and entity.
 
 Clicks use synchronized mode/modifier state. Existing-stack gestures are block use; a Forge item-only denial does not stop them. Vanilla checks reach and loaded chunks; the server validates player status, hand, items, adjacency, support, enablement, height, and protection. Forge restores denied placement state/NBT and publishes neighbor updates after acceptance.
 

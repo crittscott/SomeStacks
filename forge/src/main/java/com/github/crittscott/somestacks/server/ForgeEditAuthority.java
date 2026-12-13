@@ -18,6 +18,7 @@ import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.Event;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import javax.annotation.Nullable;
 
@@ -60,16 +61,49 @@ public final class ForgeEditAuthority implements EditAuthority {
      * snapshots beyond the first are reported through the multi-place event, as Forge's item
      * placement reports them.
      */
-    // PMD.UnusedAssignment: placing is a reentrancy guard; a nested place call reads it while this
-    // one runs, which PMD's flow analysis cannot see.
     @Override
-    @SuppressWarnings("PMD.UnusedAssignment")
     public boolean place(
             ServerPlayer placer,
             ServerLevel level,
             BlockPos pos,
             BlockState state,
             Direction placedAgainst) {
+        return capturedPlacement(placer, level, pos, state, placedAgainst, true);
+    }
+
+    /**
+     * Forge offers claim mods no question to answer but the placement event, so the trial is a real
+     * captured placement whose event is posted and which is then undone whether the event allowed
+     * it or not. Like a vetoed {@link #place}, it never runs the new block's {@code onPlace} or
+     * notifies neighbors; listeners do see a placement event for it.
+     */
+    @Override
+    public boolean placementTrial(
+            ServerPlayer placer,
+            ServerLevel level,
+            BlockPos pos,
+            BlockState state,
+            Direction placedAgainst) {
+        return capturedPlacement(placer, level, pos, state, placedAgainst, false);
+    }
+
+    /**
+     * Places {@code state} under snapshot capture and posts the placement event. When the event
+     * allows it and {@code keep} is set, the held-back placement side effects run; otherwise every
+     * captured snapshot is restored.
+     *
+     * @return whether the placement was made and the event allowed it
+     */
+    // PMD.UnusedAssignment: placing is a reentrancy guard; a nested place call reads it while this
+    // one runs, which PMD's flow analysis cannot see.
+    @SuppressWarnings("PMD.UnusedAssignment")
+    private boolean capturedPlacement(
+            ServerPlayer placer,
+            ServerLevel level,
+            BlockPos pos,
+            BlockState state,
+            Direction placedAgainst,
+            boolean keep) {
         if (placing || level.captureBlockSnapshots || level.restoringBlockSnapshots) {
             return false;
         }
@@ -90,29 +124,17 @@ public final class ForgeEditAuthority implements EditAuthority {
                         .subList(firstSnapshot, level.capturedBlockSnapshots.size())
                         .clear();
             }
-            if (!placed
-                    || snapshots.isEmpty()
-                    || (snapshots.size() == 1
-                            ? ForgeEventFactory.onBlockPlace(
-                                    placer, snapshots.get(0), placedAgainst)
-                            : ForgeEventFactory.onMultiBlockPlace(
-                                    placer, snapshots, placedAgainst))) {
-                level.restoringBlockSnapshots = true;
-                level.captureBlockSnapshots = true;
-                int rollbackStart = level.capturedBlockSnapshots.size();
-                try {
-                    for (int i = snapshots.size() - 1; i >= 0; i--) {
-                        BlockSnapshot snapshot = snapshots.get(i);
-                        snapshot.restore(true, false);
-                    }
-                } finally {
-                    level.captureBlockSnapshots = false;
-                    level.capturedBlockSnapshots
-                            .subList(rollbackStart, level.capturedBlockSnapshots.size())
-                            .clear();
-                    level.restoringBlockSnapshots = false;
-                }
-                return false;
+            boolean allowed =
+                    placed
+                            && !snapshots.isEmpty()
+                            && !(snapshots.size() == 1
+                                    ? ForgeEventFactory.onBlockPlace(
+                                            placer, snapshots.get(0), placedAgainst)
+                                    : ForgeEventFactory.onMultiBlockPlace(
+                                            placer, snapshots, placedAgainst));
+            if (!allowed || !keep) {
+                WorldEdits.undoPlacement(() -> restore(level, snapshots));
+                return allowed;
             }
             for (BlockSnapshot snapshot : snapshots) {
                 BlockState previous = snapshot.getReplacedBlock();
@@ -129,6 +151,24 @@ public final class ForgeEditAuthority implements EditAuthority {
             return true;
         } finally {
             placing = false;
+        }
+    }
+
+    /** Restores captured snapshots newest first, capturing nothing the restoration itself does. */
+    private static void restore(ServerLevel level, List<BlockSnapshot> snapshots) {
+        level.restoringBlockSnapshots = true;
+        level.captureBlockSnapshots = true;
+        int rollbackStart = level.capturedBlockSnapshots.size();
+        try {
+            for (int i = snapshots.size() - 1; i >= 0; i--) {
+                snapshots.get(i).restore(true, false);
+            }
+        } finally {
+            level.captureBlockSnapshots = false;
+            level.capturedBlockSnapshots
+                    .subList(rollbackStart, level.capturedBlockSnapshots.size())
+                    .clear();
+            level.restoringBlockSnapshots = false;
         }
     }
 

@@ -130,7 +130,7 @@ Every field is optional, but **an entry owns the whole presentation**: an omitte
 
 ### Measurement and its cache
 
-Items that no override layer configures are measured from their model. Results are cached in `config/somestacks/measured_cache.json` and invalidated by a relevant mod-version change, a change of selected resource packs between sessions, or a manual resource reload mid-session.
+Items that no override layer configures are measured from their model. Results are cached in `config/somestacks/measured_cache.json` and invalidated by a relevant mod-version change, a change of selected resource packs, or a manual resource reload that keeps the same packs. Measurements made while a server's or world's resource pack is active are not saved, so leaving such a server keeps the cache measured without it.
 
 An item whose model throws while being drawn in `2d` mode shows a cube marked with a red "ERR" instead, until the next resource reload, and the client log names the item. Giving it a different mode in an override is usually the fix.
 

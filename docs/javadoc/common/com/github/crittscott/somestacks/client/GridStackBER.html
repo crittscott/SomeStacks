@@ -89,7 +89,18 @@ implements net.minecraft.client.renderer.blockentity.BlockEntityRenderer&lt;T&gt
 <div class="block">Loader-neutral renderer for the Storage and Singles cube grids. Each occupied cell is placed at
  its corner, rotated with the block's layout, and handed to <a href="CubeRenderHelper.html" title="class in com.github.crittscott.somestacks.client"><code>CubeRenderHelper</code></a>, which
  applies the item's own render profile. Singles items also carry a rotation of their own, applied
- on top of the block's; rotations are read from the entity being rendered each frame.
+ on top of the block's.
+
+ <p>Each block keeps its cells prepared in its render cache: positions, rotations, profiles, and
+ resolved models or flat art, rebuilt when an accepted client update replaces its contents, its
+ rotation changes, or <code>ItemRenderOverrides.profileGeneration()</code> advances (every profile
+ change and every resource reload). Resolving models every frame is the dominant cost of drawing a
+ room of stacks, so an item whose model changes with time, such as a compass or a clock, shows the
+ state it had when the block's cells were prepared.
+
+ <p>Every flat cell's background cube is drawn before any flat cell's art, and both before the
+ other cells: the two flat render types are not fixed buffers, so alternating them cell by cell
+ would end the buffer source's batch twice per cell.
 
  <p>A slot's item count does not affect what is drawn; one stack is one item's worth of art.</div>
 </section>

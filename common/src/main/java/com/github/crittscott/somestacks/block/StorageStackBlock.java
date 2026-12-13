@@ -1,5 +1,6 @@
 package com.github.crittscott.somestacks.block;
 
+import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.ItemOps;
 import com.github.crittscott.somestacks.util.ViewRay;
@@ -16,8 +17,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import javax.annotation.Nullable;
 
 /**
  * The Storage Stack block: the world-facing half of {@link StorageStackBE}, holding the block
@@ -74,12 +73,6 @@ public class StorageStackBlock extends StackBlock {
         return 1.0F;
     }
 
-    @Nullable
-    @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new StorageStackBE(pos, state);
-    }
-
     /**
      * Gives the joining block the pile's permanence and schedules the settle that publishes the
      * pile's new contents and comparator signal.
@@ -113,9 +106,12 @@ public class StorageStackBlock extends StackBlock {
 
             // Losing a block splits one pile into two, or shortens one. Settle both sides rather
             // than leaving the remains unpacked until something else touches them. A player's
-            // break is charged with any block that settlement empties away.
-            StoragePile.markDirtyAt(level, pos.below(), breaker);
-            StoragePile.markDirtyAt(level, pos.above(), breaker);
+            // break is charged with any block that settlement empties away. A placement being
+            // undone never joined a pile, so the piles beside it are as they were.
+            if (!WorldEdits.isUndoingPlacement()) {
+                StoragePile.markDirtyAt(level, pos.below(), breaker);
+                StoragePile.markDirtyAt(level, pos.above(), breaker);
+            }
         }
     }
 
@@ -143,13 +139,18 @@ public class StorageStackBlock extends StackBlock {
     }
 
     /**
-     * Settles the pile, which also publishes it. Structural changes can leave an older tick at a
-     * former base, so only the current base performs the settle.
+     * Settles the pile, which also publishes it, when a change since the last settle may have
+     * disordered it; otherwise only publishes it. Structural changes can leave an older tick at a
+     * former base, so only the current base performs the pass.
      */
     @Override
     protected void tickRun(StackRun<?> run, BlockPos tickPos) {
         if (run instanceof StoragePile pile && pile.basePos().equals(tickPos)) {
-            pile.settle();
+            if (pile.baseBlockEntity().settleNeeded) {
+                pile.settle();
+            } else {
+                pile.publishPending();
+            }
         }
     }
 }

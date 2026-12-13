@@ -128,7 +128,10 @@ implements net.minecraft.client.renderer.blockentity.BlockEntityRenderer&lt;<a h
  net.minecraft.client.renderer.MultiBufferSource&nbsp;buffers,
  int&nbsp;light,
  int&nbsp;overlay)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Draws every bar straight from its block-coordinate bounds through the block's own pose, so no
+ per-bar pose is pushed.</div>
+</div>
 </div>
 </div>
 </div>
@@ -185,6 +188,10 @@ implements net.minecraft.client.renderer.blockentity.BlockEntityRenderer&lt;<a h
  net.minecraft.client.renderer.MultiBufferSource&nbsp;buffers,
  int&nbsp;light,
  int&nbsp;overlay)</span></div>
+<div class="block">Draws every bar straight from its block-coordinate bounds through the block's own pose, so no
+ per-bar pose is pushed. All six faces are written and culling is left to the GPU: a test
+ against the camera would also run in shader packs' shadow passes, which draw with the
+ player's pose and need the faces that point at the light.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code>render</code>&nbsp;in interface&nbsp;<code>net.minecraft.client.renderer.blockentity.BlockEntityRenderer&lt;<a href="../block/BarStackBE.html" title="class in com.github.crittscott.somestacks.block">BarStackBE</a>&gt;</code></dd>

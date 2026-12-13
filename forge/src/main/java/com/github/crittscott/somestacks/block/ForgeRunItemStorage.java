@@ -31,7 +31,11 @@ public final class ForgeRunItemStorage implements IItemHandler {
         return blockEntity.advertisedStack(slot);
     }
 
-    /** Inserts positionally without changing the caller's stack; simulation makes no edits. */
+    /**
+     * Inserts positionally without changing the caller's stack. Simulation leaves the world as it
+     * was, though at a headroom position it may try the growth placement and undo it, which is how
+     * a claim's answer is learned on Forge; see {@link StackRun#automationGrowthTrial}.
+     */
     @Nonnull
     @Override
     public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {

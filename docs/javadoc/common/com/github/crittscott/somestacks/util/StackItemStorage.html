@@ -216,40 +216,35 @@ loadScripts(document, 'script');</script>
 <div class="block">Called after a slot's contents change, including a direct <a href="#setStackInSlot(int,net.minecraft.world.item.ItemStack)"><code>setStackInSlot(int, net.minecraft.world.item.ItemStack)</code></a>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.nbt.CompoundTag</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#serializeNBT()" class="member-name-link">serializeNBT</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#serializeClientUpdate()" class="member-name-link">serializeClientUpdate</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Writes the contents for clients, in the form <a href="#deserializeClientUpdate(net.minecraft.nbt.CompoundTag)"><code>deserializeClientUpdate(net.minecraft.nbt.CompoundTag)</code></a> reads: each
+ nonempty slot's index, item id, count, and only the item data a renderer may draw.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.nbt.CompoundTag</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#serializeNBT()" class="member-name-link">serializeNBT</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Creates an NBT snapshot containing nonempty <code>Items</code> entries with local slot indices and
  any set-aside tags.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setAsideIds()" class="member-name-link">setAsideIds</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setAsideIds()" class="member-name-link">setAsideIds</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The distinct item ids the retained entries name, in the order they are kept, so a report can
  say which items, and so which missing mod, they belong to.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setStackInSlot(int,net.minecraft.world.item.ItemStack)" class="member-name-link">setStackInSlot</a><wbr>(int&nbsp;slot,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setStackInSlot(int,net.minecraft.world.item.ItemStack)" class="member-name-link">setStackInSlot</a><wbr>(int&nbsp;slot,
  net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Stores the supplied stack reference without copying or checking admission or stack limits,
  then calls <a href="#onContentsChanged(int)"><code>onContentsChanged(int)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storageSlotLimit(net.minecraft.world.item.ItemStack)" class="member-name-link">storageSlotLimit</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#storageSlotLimit(net.minecraft.world.item.ItemStack)" class="member-name-link">storageSlotLimit</a><wbr>(net.minecraft.world.item.ItemStack&nbsp;stack)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The most of <code>stack</code>'s item one Storage slot holds: <a href="#STORAGE_SLOT_LIMIT"><code>STORAGE_SLOT_LIMIT</code></a>, or the
  item's own maximum stack size when that is smaller.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#stripSetAside(net.minecraft.nbt.CompoundTag)" class="member-name-link">stripSetAside</a><wbr>(net.minecraft.nbt.CompoundTag&nbsp;nbt)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Removes the set-aside tags from serialized storage, which clients have no use for.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#stripUndrawnItemData(net.minecraft.nbt.CompoundTag)" class="member-name-link">stripUndrawnItemData</a><wbr>(net.minecraft.nbt.CompoundTag&nbsp;nbt)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Removes item data no renderer draws from serialized storage: the container contents a block
- item carries in its <code>BlockEntityTag</code> (a filled shulker box) and a book's pages.</div>
 </div>
 </div>
 </div>
@@ -558,29 +553,21 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="stripSetAside(net.minecraft.nbt.CompoundTag)">
-<h3>stripSetAside</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">stripSetAside</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;nbt)</span></div>
-<div class="block">Removes the set-aside tags from serialized storage, which clients have no use for.</div>
+<section class="detail" id="serializeClientUpdate()">
+<h3>serializeClientUpdate</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.nbt.CompoundTag</span>&nbsp;<span class="element-name">serializeClientUpdate</span>()</div>
+<div class="block">Writes the contents for clients, in the form <a href="#deserializeClientUpdate(net.minecraft.nbt.CompoundTag)"><code>deserializeClientUpdate(net.minecraft.nbt.CompoundTag)</code></a> reads: each
+ nonempty slot's index, item id, count, and only the item data a renderer may draw. Left out
+ are the set-aside entries, the container contents a block item carries in its <code>
+ BlockEntityTag</code> (a filled shulker box), and a book's pages. Every player near a stack block
+ receives its stored items, unlike a chest's, so this keeps a block of filled containers or
+ books from sending all of their contents to each of them. Data that affects appearance stays,
+ including the rest of <code>BlockEntityTag</code>, where banner patterns live. Only kept data is
+ copied, and every kept value is a copy, since an integrated server hands the result to its
+ client unserialized.</div>
 <dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>nbt</code> - the serialized storage to edit in place</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="stripUndrawnItemData(net.minecraft.nbt.CompoundTag)">
-<h3>stripUndrawnItemData</h3>
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">stripUndrawnItemData</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;nbt)</span></div>
-<div class="block">Removes item data no renderer draws from serialized storage: the container contents a block
- item carries in its <code>BlockEntityTag</code> (a filled shulker box) and a book's pages. Every
- player near a stack block receives its stored items, unlike a chest's, so this keeps a block
- of filled containers or books from sending all of their contents to each of them. Data that
- affects appearance stays, including the rest of <code>BlockEntityTag</code>, where banner patterns
- live. Edits only the serialized entries, never the stored stacks.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>nbt</code> - the serialized storage to edit in place</dd>
+<dt>Returns:</dt>
+<dd>a new tag holding <code>Items</code></dd>
 </dl>
 </section>
 </li>

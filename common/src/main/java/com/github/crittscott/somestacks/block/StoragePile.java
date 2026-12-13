@@ -66,13 +66,17 @@ public final class StoragePile extends StackRun<StorageStackBE> {
     }
 
     /**
-     * Marks the pile at {@code pos} for settling, if one is there.
+     * Marks the pile at {@code pos} for settling, if one is there, leaving the actor any settled
+     * removal is charged to as it is.
      *
      * @param level the level to look in
      * @param pos any position in the pile
      */
     public static void markDirtyAt(Level level, BlockPos pos) {
-        markDirtyAt(level, pos, StoragePile::at);
+        StoragePile pile = at(level, pos);
+        if (pile != null) {
+            pile.markUnsettled();
+        }
     }
 
     /**
@@ -133,9 +137,23 @@ public final class StoragePile extends StackRun<StorageStackBE> {
 
     /** Schedules settlement while preserving the actor responsible for possible block cleanup. */
     void markDirtyBy(@Nullable ServerPlayer actor) {
-        if (!blocks.isEmpty()) {
+        if (!blocks.isEmpty() && !blocks.get(0).settling) {
             blocks.get(0).noteCleanupActor(actor);
         }
+        markUnsettled();
+    }
+
+    /**
+     * Records on the base that the pile may be out of its settled layout and schedules the pass
+     * that settles it. A settle's own trimming removes blocks, whose removal hooks would ask for
+     * another settle of the pile being settled; that request is ignored, since the pile it would
+     * settle is already settled.
+     */
+    private void markUnsettled() {
+        if (blocks.isEmpty() || blocks.get(0).settling) {
+            return;
+        }
+        blocks.get(0).settleNeeded = true;
         markDirty();
     }
 
@@ -192,12 +210,15 @@ public final class StoragePile extends StackRun<StorageStackBE> {
     }
 
     /**
-     * Inserts into only the named flat slot, leaving the caller's stack unchanged. A successful
-     * insertion schedules settlement to pack and sort the pile on the next block tick.
+     * Inserts into only the named flat slot, leaving the caller's stack unchanged. An insertion
+     * into an empty slot schedules settlement to pack and sort the pile on the next block tick; one
+     * that tops up the stack a slot already holds only schedules publication, since in a settled
+     * pile that stack is the last, partial piece of its item and stays in order however full it
+     * gets.
      *
      * <p>A slot in advertised headroom can grow the pile only when height, enablement, space,
      * obstruction, and the loader's automation edit authority permit it; see {@link
-     * #automationMayGrow()}.
+     * #automationMayGrow()}. A simulation there also asks {@link #automationGrowthTrial()}.
      *
      * @param simulate when true, evaluates current capacity and growth checks without storing or
      *     growing
@@ -206,17 +227,31 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      */
     @Override
     public int insertAt(int flatSlot, ItemStack stack, boolean simulate) {
-        if (stack.isEmpty() || !BlockType.STORAGE_STACK.admits(stack, null)) {
+        if (stack.isEmpty() || flatSlot < 0 || flatSlot >= advertisedSlots()) {
             return 0;
         }
-        if (flatSlot < 0 || flatSlot >= advertisedSlots()) {
+        boolean headroom = flatSlot >= totalSlots();
+        // Admission does not depend on the slot: it precedes the costlier growth checks of a
+        // headroom slot, and follows the cheaper room test of a stored one.
+        if (headroom && !BlockType.STORAGE_STACK.admits(stack, null)) {
             return 0;
         }
 
         if (simulate) {
-            return Math.min(stack.getCount(), roomAt(flatSlot, stack));
+            int room = roomAt(flatSlot, stack);
+            if (room == 0
+                    || (headroom
+                            ? !automationGrowthTrial()
+                            : !BlockType.STORAGE_STACK.admits(stack, null))) {
+                return 0;
+            }
+            return Math.min(stack.getCount(), room);
+        }
+        if (!headroom && !BlockType.STORAGE_STACK.admits(stack, null)) {
+            return 0;
         }
 
+        boolean topUp = !headroom && !getSlot(flatSlot).isEmpty();
         int moved;
         for (StorageStackBE sbe : blocks) {
             sbe.beginBatch();
@@ -224,7 +259,7 @@ public final class StoragePile extends StackRun<StorageStackBE> {
         try {
             // Growth hands back a block with a batch already open, which the close below pairs
             // with.
-            if (flatSlot >= totalSlots() && (!automationMayGrow() || !grow(null))) {
+            if (headroom && (!automationMayGrow() || !grow(null))) {
                 return 0;
             }
             ItemStack offer = stack.copy();
@@ -236,7 +271,7 @@ public final class StoragePile extends StackRun<StorageStackBE> {
             }
         }
 
-        if (moved > 0) {
+        if (moved > 0 && !topUp) {
             markDirtyBy(null);
         }
         return moved;
@@ -257,10 +292,9 @@ public final class StoragePile extends StackRun<StorageStackBE> {
         if (inSlot.isEmpty()) {
             return StackItemStorage.storageSlotLimit(stack);
         }
-        if (!ItemStack.isSameItemSameTags(inSlot, stack)) {
-            return 0;
-        }
-        return Math.max(0, StackItemStorage.storageSlotLimit(inSlot) - inSlot.getCount());
+        // Room first: a full slot, which every unstackable item's is, needs no item comparison.
+        int room = StackItemStorage.storageSlotLimit(inSlot) - inSlot.getCount();
+        return room > 0 && ItemStack.isSameItemSameTags(inSlot, stack) ? room : 0;
     }
 
     /** Compatible partials first, then empty slots, both walked from the base upward. */
@@ -269,11 +303,11 @@ public final class StoragePile extends StackRun<StorageStackBE> {
 
         for (int i = 0; i < totalSlots() && !from.isEmpty(); i++) {
             ItemStack slot = getSlot(i);
-            if (slot.isEmpty() || !ItemStack.isSameItemSameTags(slot, from)) {
+            if (slot.isEmpty()) {
                 continue;
             }
             int room = StackItemStorage.storageSlotLimit(slot) - slot.getCount();
-            if (room > 0) {
+            if (room > 0 && ItemStack.isSameItemSameTags(slot, from)) {
                 moved += fillSlot(i, from, Math.min(from.getCount(), room));
             }
         }
@@ -313,19 +347,19 @@ public final class StoragePile extends StackRun<StorageStackBE> {
                 && WorldEdits.isUnobstructed(level, topPos().above(), Shapes.block());
     }
 
-    /**
-     * Adds one block on top. The placement hook inherits its mode; growth uses the base rotation.
-     */
+    /** A grown Storage block takes the base's facing; its placement hook inherits its mode. */
+    @Override
+    protected BlockState growthState(BlockPos above) {
+        return block().placementState(level, above)
+                .setValue(
+                        StackBlock.HORIZONTAL_FACING,
+                        blocks.get(0).getBlockState().getValue(StackBlock.HORIZONTAL_FACING));
+    }
+
+    /** Adds one block on top, in the state {@link #growthState} gives. */
     private boolean grow(@Nullable ServerPlayer placer) {
         BlockPos above = topPos().above();
-        BlockState newStack =
-                block().placementState(level, above)
-                        .setValue(
-                                StackBlock.HORIZONTAL_FACING,
-                                blocks.get(0)
-                                        .getBlockState()
-                                        .getValue(StackBlock.HORIZONTAL_FACING));
-        StorageStackBE grown = growOnTop(placer, newStack, Shapes.block());
+        StorageStackBE grown = growOnTop(placer, growthState(above), Shapes.block());
         if (grown == null) {
             return false;
         }
@@ -345,7 +379,9 @@ public final class StoragePile extends StackRun<StorageStackBE> {
      * block that packing emptied away is never sent to clients only to be removed behind it.
      */
     public void settle() {
-        ServerPlayer cleanupActor = blocks.get(0).takeCleanupActor();
+        StorageStackBE base = blocks.get(0);
+        ServerPlayer cleanupActor = base.takeCleanupActor();
+        base.settleNeeded = false;
         List<ItemStack> contents = new ArrayList<>();
         for (int i = 0; i < totalSlots(); i++) {
             ItemStack stack = getSlot(i);
@@ -384,7 +420,12 @@ public final class StoragePile extends StackRun<StorageStackBE> {
 
         // Packing has pushed every item as far down as it goes, so the empty blocks are exactly
         // the run at the top: nothing below can be stranded by trimming them.
-        trimEmptyTop(cleanupActor, StorageStackBE::isPermanent);
+        base.settling = true;
+        try {
+            trimEmptyTop(cleanupActor, StorageStackBE::isPermanent);
+        } finally {
+            base.settling = false;
+        }
         for (StorageStackBE sbe : blocks) {
             sbe.publishIfPending(level);
         }

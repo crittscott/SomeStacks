@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 
@@ -37,6 +37,17 @@ public class StorageStackBE extends StackBlockEntity {
     private boolean permanent = false;
     @Nullable private ServerPlayer pendingCleanupActor;
     private boolean pendingCleanupUsesAutomation;
+
+    /**
+     * Whether the pile this block is the base of may be out of its settled layout, so its next
+     * scheduled pass must settle rather than only publish; see {@link StoragePile#settle()}. It
+     * starts true, so a pile settles on its first pass after it is created or loaded, whatever
+     * scheduled that pass.
+     */
+    boolean settleNeeded = true;
+
+    /** Whether {@link StoragePile#settle()} is trimming the pile this block is the base of. */
+    boolean settling;
 
     /**
      * Creates the block entity for a Storage Stack placed or loaded at {@code pos}, with {@link
@@ -218,8 +229,8 @@ public class StorageStackBE extends StackBlockEntity {
     }
 
     @Override
-    protected AABB cellBox(int index) {
-        return StorageCubeIdx.GRID.localBox(index, getRotation());
+    protected VoxelShape cellShape(int index) {
+        return StorageCubeIdx.GRID.localShape(index, getRotation());
     }
 
     @Override

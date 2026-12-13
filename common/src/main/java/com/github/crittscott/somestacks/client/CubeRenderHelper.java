@@ -1,6 +1,7 @@
 package com.github.crittscott.somestacks.client;
 
 import com.github.crittscott.somestacks.SomeStacksCommon;
+import com.github.crittscott.somestacks.client.renderconfig.RenderMode;
 import com.github.crittscott.somestacks.client.renderconfig.RenderOffset;
 import com.github.crittscott.somestacks.client.renderconfig.RenderProfile;
 import com.github.crittscott.somestacks.util.SinglesCubeIdx;
@@ -11,7 +12,6 @@ import com.mojang.math.Axis;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -41,17 +41,22 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 
 import javax.annotation.Nullable;
 
 /**
- * Draws one stored item inside one cell according to its render profile. The Storage and Singles
- * renderers position a cell and delegate here; everything about how the item itself is presented
- * lives in this class.
+ * Prepares and draws one stored item inside one cell according to its render profile. The Storage
+ * and Singles renderers keep each cell's {@link PreparedItem} until the block's contents change or
+ * {@link ItemRenderOverrides#profileGeneration()} advances, position a cell, and delegate here;
+ * everything about how the item itself is presented lives in this class.
  *
- * <p>The {@code 3d}, {@code gui}, and {@code block} modes hand off to Minecraft's own renderers.
- * The {@code 2d} mode is the one implemented here: flat item art projected onto the visible faces
- * of a small background cube, which is what makes a wall of stored items readable at a distance.
+ * <p>The {@code 3d}, {@code gui}, and {@code block} modes hand off to Minecraft's own renderers
+ * with the model resolved at preparation. The {@code 2d} mode is the one implemented here: flat
+ * item art projected onto the visible faces of a small background cube, which is what makes a wall
+ * of stored items readable at a distance. Its backing and its art are drawn in separate calls, so a
+ * renderer can draw every backing of a block before any art: each change between the two render
+ * types ends the buffer source's batch.
  */
 public final class CubeRenderHelper {
     private CubeRenderHelper() {}
@@ -171,46 +176,139 @@ public final class CubeRenderHelper {
             Collections.newSetFromMap(new IdentityHashMap<>());
 
     /**
-     * Draws the nonempty {@code stack} inside the current cell, in whichever presentation {@link
-     * ItemRenderOverrides#resolve} selects for it. {@code pose} must already be positioned at the
-     * cell being drawn; this method only pushes/pops the transforms needed for the item's own
-     * presentation within it. {@code level} is the block entity's, passed on to the item renderer,
-     * which also draws without one.
+     * One cube face worth drawing, carrying the transform that lays a quad's art on it and the
+     * face's outward normal in the frame the vertices are written in.
+     */
+    record FaceTarget(Direction face, Matrix4f art, float nx, float ny, float nz) {}
+
+    /**
+     * A {@code 2d} item: the plates of each render pass, empty when the model threw, and the
+     * background cube's sprite, the error cube's in that case.
+     */
+    // art holds plate arrays PLATE_CACHE owns; drawing only reads them, and record equality of a
+    // prepared item is never used.
+    @SuppressWarnings("ArrayRecordComponent")
+    record Flat(RenderProfile profile, BakedQuad[][] art, TextureAtlasSprite background)
+            implements PreparedItem {}
+
+    /** A {@code 3d}, {@code gui}, or {@code block} item with its model resolved for the stack. */
+    record Modeled(RenderProfile profile, BakedModel model) implements PreparedItem {}
+
+    /**
+     * One cell's item presentation, resolved once per content, profile, or resource change and
+     * drawn every frame. A prepared item holds the item's state at preparation, so a model that
+     * changes with time, such as a compass, shows the state it had then.
+     */
+    sealed interface PreparedItem permits Flat, Modeled {}
+
+    /**
+     * Resolves how the nonempty {@code stack} is drawn: its profile and, for {@code 2d}, its flat
+     * art, otherwise its model. Everything is resolved before anything is drawn, so a model that
+     * throws while its {@code 2d} art is gathered leaves no buffer mid-quad; such an item draws the
+     * error cube until the next resource reload.
      *
-     * @param stack the nonempty stack to draw
+     * @param stack the nonempty stack to prepare
+     * @param level the block entity's level, or null; the model's overrides read it
+     * @return the prepared presentation
+     */
+    static PreparedItem prepare(ItemStack stack, @Nullable Level level) {
+        RenderProfile profile = ItemRenderOverrides.resolve(stack);
+        if (profile.mode() != RenderMode.TWO_D) {
+            return new Modeled(
+                    profile,
+                    Minecraft.getInstance().getItemRenderer().getModel(stack, level, null, 0));
+        }
+        Function<ResourceLocation, TextureAtlasSprite> atlas =
+                Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
+        BakedQuad[][] art = captureFlatArt(stack, level);
+        return art == null
+                ? new Flat(profile, NO_ART, atlas.apply(STACK_CUBE_ERROR_TEXTURE))
+                : new Flat(profile, art, atlas.apply(STACK_CUBE_TEXTURE));
+    }
+
+    /**
+     * Draws a {@code 2d} item's background cube in the current cell and returns the faces the
+     * camera can see, which {@link #drawFlatArt} then covers with the item's art. {@code pose} must
+     * already be positioned at the cell and is left as it was.
+     *
+     * @param flat the prepared item
+     * @param pose the pose stack, positioned at the cell
+     * @param solid the solid-type consumer the backing is written to
+     * @param light the packed light to draw with
+     * @return the visible faces, each carrying its art transform; empty when none is visible
+     */
+    static List<FaceTarget> drawFlatBacking(
+            Flat flat, PoseStack pose, VertexConsumer solid, int light) {
+        pose.pushPose();
+        pose.scale(CELL_LOCAL_SIZE, CELL_LOCAL_SIZE, CELL_LOCAL_SIZE);
+        pose.translate(0.5f, 0.5f, 0.5f);
+        pose.scale(CUBE_INSET, CUBE_INSET, CUBE_INSET);
+        pose.translate(-0.5f, -0.5f, -0.5f);
+        RenderProfile profile = flat.profile();
+        List<FaceTarget> faces = visibleFaces(pose, profile.scale(), profile.offset());
+        Matrix4f cube = pose.last().pose();
+        for (FaceTarget target : faces) {
+            emitBackgroundFace(cube, solid, flat.background(), light, target);
+        }
+        pose.popPose();
+        return faces;
+    }
+
+    /**
+     * Lays a {@code 2d} item's art on the faces {@link #drawFlatBacking} returned for it.
+     *
+     * @param flat the prepared item
+     * @param stack the stack, whose color providers tint the art
+     * @param faces the visible faces of its background cube
+     * @param cutout the cutout-type consumer the art is written to
+     * @param light the packed light to draw with
+     */
+    static void drawFlatArt(
+            Flat flat, ItemStack stack, List<FaceTarget> faces, VertexConsumer cutout, int light) {
+        for (BakedQuad[] plates : flat.art()) {
+            emitQuads(cutout, stack, plates, light, faces);
+        }
+    }
+
+    /**
+     * Draws a {@code 3d}, {@code gui}, or {@code block} item in the current cell with its prepared
+     * model. {@code pose} must already be positioned at the cell; this method only pushes and pops
+     * the transforms the item's own presentation needs.
+     *
+     * @param modeled the prepared item
+     * @param stack the stack being drawn
      * @param pose the pose stack, positioned at the cell; left as it was on return
      * @param buffers the buffers to draw into
      * @param light the packed light to draw with
      * @param blockRenderer the block renderer the {@code block} mode draws with
-     * @param level the block entity's level, or null
      */
-    public static void renderItemInCube(
+    static void drawModeled(
+            Modeled modeled,
             ItemStack stack,
             PoseStack pose,
             MultiBufferSource buffers,
             int light,
-            BlockRenderDispatcher blockRenderer,
-            @Nullable Level level) {
-        RenderProfile profile = ItemRenderOverrides.resolve(stack);
+            BlockRenderDispatcher blockRenderer) {
+        RenderProfile profile = modeled.profile();
         float scale = profile.scale();
         RenderOffset offset = profile.offset();
-
+        BakedModel model = modeled.model();
         switch (profile.mode()) {
-            case TWO_D -> render2DItem(stack, pose, buffers, light, level, scale, offset);
-            case THREE_D -> render3DItem(stack, pose, buffers, light, level, scale, offset);
+            case GUI -> renderGuiItem(stack, model, pose, buffers, light, scale, offset);
             case BLOCK ->
                     renderBlockItem(
-                            stack, pose, buffers, light, blockRenderer, level, scale, offset);
-            case GUI -> renderGuiItem(stack, pose, buffers, light, level, scale, offset);
+                            stack, model, pose, buffers, light, blockRenderer, scale, offset);
+            // THREE_D: prepare gives every 2d item a Flat, so no Modeled is 2d.
+            default -> render3DItem(stack, model, pose, buffers, light, scale, offset);
         }
     }
 
     private static void render3DItem(
             ItemStack stack,
+            BakedModel model,
             PoseStack pose,
             MultiBufferSource buffers,
             int light,
-            @Nullable Level level,
             float finalScale,
             RenderOffset offset) {
         pose.pushPose();
@@ -218,25 +316,25 @@ public final class CubeRenderHelper {
 
         Minecraft.getInstance()
                 .getItemRenderer()
-                .renderStatic(
+                .render(
                         stack,
                         ItemDisplayContext.FIXED,
-                        light,
-                        OverlayTexture.NO_OVERLAY,
+                        false,
                         pose,
                         buffers,
-                        level,
-                        0);
+                        light,
+                        OverlayTexture.NO_OVERLAY,
+                        model);
 
         pose.popPose();
     }
 
     private static void renderGuiItem(
             ItemStack stack,
+            BakedModel model,
             PoseStack pose,
             MultiBufferSource buffers,
             int light,
-            @Nullable Level level,
             float finalScale,
             RenderOffset offset) {
         pose.pushPose();
@@ -246,39 +344,16 @@ public final class CubeRenderHelper {
 
         Minecraft.getInstance()
                 .getItemRenderer()
-                .renderStatic(
+                .render(
                         stack,
                         ItemDisplayContext.GUI,
-                        light,
-                        OverlayTexture.NO_OVERLAY,
+                        false,
                         pose,
                         buffers,
-                        level,
-                        0);
+                        light,
+                        OverlayTexture.NO_OVERLAY,
+                        model);
 
-        pose.popPose();
-    }
-
-    private static void render2DItem(
-            ItemStack stack,
-            PoseStack pose,
-            MultiBufferSource buffers,
-            int light,
-            @Nullable Level level,
-            float scale,
-            RenderOffset offset) {
-        pose.pushPose();
-        pose.scale(CELL_LOCAL_SIZE, CELL_LOCAL_SIZE, CELL_LOCAL_SIZE);
-        pose.translate(0.5f, 0.5f, 0.5f);
-        pose.scale(CUBE_INSET, CUBE_INSET, CUBE_INSET);
-        pose.translate(-0.5f, -0.5f, -0.5f);
-        BakedQuad[][] art = captureFlatArt(stack, level);
-        if (art == null) {
-            render2DItemCube(
-                    pose, buffers, stack, NO_ART, STACK_CUBE_ERROR_TEXTURE, light, scale, offset);
-        } else {
-            render2DItemCube(pose, buffers, stack, art, STACK_CUBE_TEXTURE, light, scale, offset);
-        }
         pose.popPose();
     }
 
@@ -288,8 +363,8 @@ public final class CubeRenderHelper {
      * leaves no buffer mid-quad.
      *
      * <p>Resolving the model and its passes stays per stack, so a stack's own state still chooses
-     * both: a charged crossbow draws charged, a coated weapon draws its coating. Only the step from
-     * a pass to the quads worth drawing depends on nothing but the pass, and that one is cached.
+     * both: a charged crossbow draws charged, a coated weapon draws its coating. The step from a
+     * pass to the quads worth drawing depends on nothing but the pass, and is shared across stacks.
      */
     @Nullable
     private static BakedQuad[][] captureFlatArt(ItemStack stack, @Nullable Level level) {
@@ -319,11 +394,11 @@ public final class CubeRenderHelper {
 
     private static void renderBlockItem(
             ItemStack stack,
+            BakedModel model,
             PoseStack pose,
             MultiBufferSource buffers,
             int light,
             BlockRenderDispatcher blockRenderer,
-            @Nullable Level level,
             float finalScale,
             RenderOffset offset) {
         if (!(stack.getItem() instanceof BlockItem blockItem)) {
@@ -339,7 +414,7 @@ public final class CubeRenderHelper {
         // with the real stack under FIXED, and cannot leave the pose stack unbalanced.
         if (blockState.getRenderShape() != RenderShape.MODEL
                 || BLOCK_RENDER_FAILURES.contains(stack.getItem())) {
-            render3DItem(stack, pose, buffers, light, level, finalScale, offset);
+            render3DItem(stack, model, pose, buffers, light, finalScale, offset);
             return;
         }
 
@@ -361,43 +436,11 @@ public final class CubeRenderHelper {
                         BuiltInRegistries.ITEM.getKey(stack.getItem()),
                         e);
             }
-            render3DItem(stack, pose, buffers, light, level, finalScale, offset);
+            render3DItem(stack, model, pose, buffers, light, finalScale, offset);
             return;
         }
 
         pose.popPose();
-    }
-
-    private static void render2DItemCube(
-            PoseStack pose,
-            MultiBufferSource buffers,
-            ItemStack stack,
-            BakedQuad[][] art,
-            ResourceLocation background,
-            int light,
-            float scale,
-            RenderOffset offset) {
-        List<FaceTarget> faces = visibleFaces(pose, scale, offset);
-        if (faces.isEmpty()) {
-            return;
-        }
-
-        TextureAtlasSprite backgroundSprite =
-                Minecraft.getInstance()
-                        .getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                        .apply(background);
-        VertexConsumer solidVc = buffers.getBuffer(RenderType.solid());
-        for (FaceTarget target : faces) {
-            emitBackgroundFace(pose.last().pose(), solidVc, backgroundSprite, light, target);
-        }
-
-        if (art.length == 0) {
-            return;
-        }
-        VertexConsumer vc = buffers.getBuffer(RenderType.cutout());
-        for (BakedQuad[] plates : art) {
-            emitQuads(vc, stack, plates, light, faces);
-        }
     }
 
     private static BakedQuad[] plates(BakedModel pass) {
@@ -440,12 +483,6 @@ public final class CubeRenderHelper {
         BLOCK_RENDER_FAILURES.clear();
         FLAT_CAPTURE_FAILURES.clear();
     }
-
-    /**
-     * One cube face worth drawing, carrying the transform that lays a quad's art on it and the
-     * face's outward normal in the frame the vertices are written in.
-     */
-    private record FaceTarget(Direction face, Matrix4f art, float nx, float ny, float nz) {}
 
     /**
      * The cube faces the camera can see. The level renderer has already translated by the camera

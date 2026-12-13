@@ -1,10 +1,12 @@
 package com.github.crittscott.somestacks.client;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
 import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -73,6 +75,16 @@ public final class ClientRenderPlatform {
          * @return the ARGB tint, opaque white when the item has no color provider
          */
         int itemColor(ItemStack stack, int tintIndex);
+
+        /**
+         * The decoded source image of a sprite, every animation frame included, as the atlas keeps
+         * it. A loader seam because vanilla keeps the image in a private field: Forge exposes it,
+         * Fabric reaches it through an accessor Mixin.
+         *
+         * @param contents the sprite contents whose image is read
+         * @return the atlas-owned image; callers read it and never close it
+         */
+        NativeImage originalImage(SpriteContents contents);
     }
 
     private static final float GUI_Y_COUNTER_ROTATION_DEGREES = -45.0f;
@@ -102,6 +114,19 @@ public final class ClientRenderPlatform {
      */
     public static int itemColor(ItemStack stack, int tintIndex) {
         return backend.itemColor(stack, tintIndex);
+    }
+
+    /**
+     * The decoded source image of a sprite; see {@link Backend#originalImage}. The image belongs to
+     * the atlas, which closes it when its next reload uploads a replacement and replaces the models
+     * that name this sprite in the same step, so a sprite reached through a current model is always
+     * readable.
+     *
+     * @param contents the sprite contents whose image is read
+     * @return the atlas-owned image; never close it
+     */
+    public static NativeImage originalImage(SpriteContents contents) {
+        return backend.originalImage(contents);
     }
 
     /**

@@ -51,14 +51,15 @@ import javax.annotation.Nullable;
  * {@code /ss write changed} call, against the real file, which each check backs up and restores.
  * Override layer precedence and Bar texture mapping files are checked through their resource-reload
  * entry points. None of these needs a client singleton, so they run headlessly. {@link
- * #measurementDrawsThroughTheItemRenderer} is the exception: it needs a running client.
+ * #measurementDrawsThroughTheItemRenderer} is the exception: it needs a running client. Checks that
+ * implement or pass client-only render types live in {@link ClientCallbackChecks} instead, because
+ * loading this class on the dedicated test server must not load them.
  */
 public final class RenderOverrideChecks {
     private static final ResourceLocation APPLE = id("minecraft", "apple");
 
     /** The Bar texture an object mapping without a texture uses, written out independently. */
-    private static final ResourceLocation BASE_INGOT =
-            id("somestacks", "block/minecraft/base_ingot");
+    static final ResourceLocation BASE_INGOT = id("somestacks", "block/minecraft/base_ingot");
 
     /** Tolerance for comparing measured bounds, which pass through float matrices. */
     private static final double BOUNDS_TOLERANCE = 1.0e-4;
@@ -306,6 +307,12 @@ public final class RenderOverrideChecks {
                     extent > BOUNDS_TOLERANCE && !sameBounds(placeholder, bounds),
                     name + " measured " + bounds + " instead of its drawn geometry");
         }
+    }
+
+    /** One of the item render overrides' user-layer maps, reached by reflection. */
+    @SuppressWarnings("unchecked") // The caller names the field's declared type.
+    static <K, V> Map<K, V> userLayer(String name) throws ReflectiveOperationException {
+        return (Map<K, V>) UserFileScope.field(name).get(null);
     }
 
     private static void checkBounds(AABB expected, @Nullable AABB actual, String message) {

@@ -107,16 +107,30 @@ loadScripts(document, 'script');</script>
 <div class="block">The actor automation-driven growth and removal are attributed to.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isConsultingAdjacent()" class="member-name-link">isConsultingAdjacent</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#automationPlacementTrial(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState)" class="member-name-link">automationPlacementTrial</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ net.minecraft.world.level.block.state.BlockState&nbsp;state)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Whether the loader's placement event would allow automation to place <code>state</code> at <code>
+ pos</code>, for a placement <a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)"><code>mayPlace(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.core.Direction)</code></a> and the obstruction test have already allowed.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isConsultingAdjacent()" class="member-name-link">isConsultingAdjacent</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Whether <a href="#mayUseAdjacent(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)"><code>mayUseAdjacent(net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos)</code></a> is consulting destination protection; every gesture entry
  point refuses while it is, so the probe cannot run a gesture.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isProtected(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)" class="member-name-link">isProtected</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;sp,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isProtected(net.minecraft.server.level.ServerPlayer,net.minecraft.core.BlockPos)" class="member-name-link">isProtected</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;sp,
  net.minecraft.core.BlockPos&nbsp;pos)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Vanilla's own gate on a block interaction: world border and spawn protection.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isUndoingPlacement()" class="member-name-link">isUndoingPlacement</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Whether a loader is undoing a placement through <a href="#undoPlacement(java.lang.Runnable)"><code>undoPlacement(java.lang.Runnable)</code></a>; a stack block's
+ removal hook skips the run work an ordinary removal causes while it is.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isUnobstructed(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.phys.shapes.VoxelShape)" class="member-name-link">isUnobstructed</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
@@ -160,6 +174,12 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Removes a stack block on behalf of <code>actor</code>, preserving that identity through vanilla
  protection, loader-native removal events, and the emitted game event.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#undoPlacement(java.lang.Runnable)" class="member-name-link">undoPlacement</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;undo)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Runs a loader's undoing of a placement, one it tried or one protection vetoed, marked so the
+ removal hooks of the undone block can tell.</div>
 </div>
 </div>
 </div>
@@ -325,6 +345,52 @@ loadScripts(document, 'script');</script>
 <dd><code>finalCollision</code> - the completed placement's collision shape, block-local</dd>
 <dt>Returns:</dt>
 <dd>true when the block was placed; false when a check refused it or the loader denied it</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="automationPlacementTrial(net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState)">
+<h3>automationPlacementTrial</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">automationPlacementTrial</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level,
+ net.minecraft.core.BlockPos&nbsp;pos,
+ net.minecraft.world.level.block.state.BlockState&nbsp;state)</span></div>
+<div class="block">Whether the loader's placement event would allow automation to place <code>state</code> at <code>
+ pos</code>, for a placement <a href="#mayPlace(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.core.Direction)"><code>mayPlace(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.core.Direction)</code></a> and the obstruction test have already allowed. See
+ <a href="EditAuthority.html#placementTrial(net.minecraft.server.level.ServerPlayer,net.minecraft.server.level.ServerLevel,net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState,net.minecraft.core.Direction)"><code>EditAuthority.placementTrial(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.Direction)</code></a>: on Forge this places the block, posts the placement
+ event, and undoes the placement whatever the answer.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>level</code> - the level the block would be placed in</dd>
+<dd><code>pos</code> - the position the block would occupy, placed against the block below it</dd>
+<dd><code>state</code> - the block state that would be placed</dd>
+<dt>Returns:</dt>
+<dd>true when the loader's placement event allows the placement</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="undoPlacement(java.lang.Runnable)">
+<h3>undoPlacement</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">undoPlacement</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;undo)</span></div>
+<div class="block">Runs a loader's undoing of a placement, one it tried or one protection vetoed, marked so the
+ removal hooks of the undone block can tell. That block never joined a run, held nothing up
+ and stored nothing, so its removal must not settle, publish or collapse the stacks around it,
+ as an ordinary removal does. Call only on the server thread.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>undo</code> - restores what the placement replaced</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="isUndoingPlacement()">
+<h3>isUndoingPlacement</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isUndoingPlacement</span>()</div>
+<div class="block">Whether a loader is undoing a placement through <a href="#undoPlacement(java.lang.Runnable)"><code>undoPlacement(java.lang.Runnable)</code></a>; a stack block's
+ removal hook skips the run work an ordinary removal causes while it is.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true while a placement is being undone</dd>
 </dl>
 </section>
 </li>

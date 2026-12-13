@@ -2,7 +2,6 @@ package com.github.crittscott.somestacks.block;
 
 import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.SomeStacksCommon;
-import com.github.crittscott.somestacks.server.WorldEdits;
 import com.github.crittscott.somestacks.util.BarCubeIdx;
 import com.github.crittscott.somestacks.util.BlockType;
 import com.github.crittscott.somestacks.util.ItemOps;
@@ -19,7 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -43,12 +42,6 @@ import javax.annotation.Nullable;
 public class BarStackBE extends StackBlockEntity {
     /** Positions in one block. The column's flat range is this times its height. */
     public static final int SLOTS = BarCubeIdx.CELLS;
-
-    /**
-     * Set when a cascade is removing this block, so {@link BarStackBlock#onRemove} knows the column
-     * above is already being walked and does not start a second collapse of it.
-     */
-    private boolean removedByCascade = false;
 
     /**
      * Creates the block entity for a Bar Stack placed or loaded at {@code pos}, with {@link #SLOTS}
@@ -185,6 +178,8 @@ public class BarStackBE extends StackBlockEntity {
      * Drops unsupported bars from {@code start} and dependent blocks above, collecting drops in
      * {@code drops}. Footprint support crosses seams; supported bars remain. Empty blocks are
      * removed only when edit authority permits, and a refused removal still leaves an empty seam.
+     * The runs around every removed block publish once, after the walk, rather than after each
+     * removal: the intermediate runs exist only for the moment between two removals.
      *
      * @param seamBelow occupancy immediately below start, or null when start is grounded
      * @param topBefore start's top-layer occupancy before the triggering edit
@@ -200,6 +195,7 @@ public class BarStackBE extends StackBlockEntity {
         BarStackBE be = start;
         boolean[] seam = seamBelow;
         boolean[] before = topBefore;
+        List<BlockPos> removed = new ArrayList<>();
 
         while (true) {
             be.beginBatch();
@@ -215,29 +211,23 @@ public class BarStackBE extends StackBlockEntity {
             // A refused removal leaves an empty block standing, and the walk carries on regardless:
             // an empty seam holds nothing up either way, so the bars above still come down. Only
             // the block's going is protection's to decide.
-            //
-            // The flag is raised first because the removal runs onRemove, which reads it to know
-            // the cascade is already walking its own way up, and lowered again if nothing went.
-            if (be.isEmpty()) {
-                be.removedByCascade = true;
-                boolean removed = WorldEdits.removeChecked(actor, columnLevel, be.getBlockPos());
-                if (!removed) {
-                    be.removedByCascade = false;
-                }
+            if (be.isEmpty() && be.removeInCascade(columnLevel, actor)) {
+                removed.add(be.getBlockPos());
             }
 
             // An unchanged top layer cannot alter support for the next block.
-            if (Arrays.equals(before, after)) {
-                return;
-            }
-
-            if (!(columnLevel.getBlockEntity(abovePos) instanceof BarStackBE above)) {
-                return;
+            if (Arrays.equals(before, after)
+                    || !(columnLevel.getBlockEntity(abovePos) instanceof BarStackBE above)) {
+                break;
             }
 
             be = above;
             seam = after;
             before = BarCubeIdx.topLayerOccupancy(above.items);
+        }
+
+        for (BlockPos pos : removed) {
+            ((StackBlock) BlockType.BAR_STACK.getBlock()).publishRemoval(columnLevel, pos);
         }
     }
 
@@ -261,10 +251,6 @@ public class BarStackBE extends StackBlockEntity {
                     drops,
                     actor);
         }
-    }
-
-    boolean wasRemovedByCascade() {
-        return removedByCascade;
     }
 
     /**
@@ -293,8 +279,8 @@ public class BarStackBE extends StackBlockEntity {
 
     /** Bars keep their layer's orientation however the block turns. */
     @Override
-    protected AABB cellBox(int index) {
-        return BarCubeIdx.localBox(index);
+    protected VoxelShape cellShape(int index) {
+        return BarCubeIdx.shapeFor(index);
     }
 
     @Override

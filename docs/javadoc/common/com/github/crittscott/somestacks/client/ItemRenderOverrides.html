@@ -146,7 +146,8 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#clearResolvedProfiles()" class="member-name-link">clearResolvedProfiles</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Discards profiles after override or baked-model changes.</div>
+<div class="block">Discards profiles after override or baked-model changes, and advances <code>profileGeneration()</code> so the cells the Storage and Singles renderers prepared from them
+ expire.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#handleDumpRequest(java.util.List)" class="member-name-link">handleDumpRequest</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;namespaces)</code></div>
@@ -307,7 +308,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="clearResolvedProfiles()">
 <h3>clearResolvedProfiles</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clearResolvedProfiles</span>()</div>
-<div class="block">Discards profiles after override or baked-model changes.</div>
+<div class="block">Discards profiles after override or baked-model changes, and advances <code>profileGeneration()</code> so the cells the Storage and Singles renderers prepared from them
+ expire.</div>
 </section>
 </li>
 <li>
@@ -339,7 +341,8 @@ loadScripts(document, 'script');</script>
 
  <p>Every item a layer does not configure is measured here rather than at first sight of it,
  so a dump of a large pack is the measurement pass for all of it. The results reach the
- measured cache, which is saved once the dump is done rather than waiting for logout.</div>
+ measured cache, which is saved once the dump is done rather than waiting for logout, unless a
+ server's or world's resource pack is selected.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>namespaces</code> - installed item namespaces already selected by the client commands</dd>

@@ -1,5 +1,9 @@
 package com.github.crittscott.somestacks.block;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StoragePreconditions;
@@ -9,12 +13,7 @@ import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 
 import javax.annotation.Nullable;
 
@@ -27,13 +26,16 @@ import javax.annotation.Nullable;
 public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunItemStorage.State>
         implements SlottedStorage<ItemVariant> {
     private final StackBlockEntity blockEntity;
-    private final List<RunSlot> slotViews = new ArrayList<>();
+
+    // Both maps' stacks are replaced, never changed: originals holds copies of live stacks, staged
+    // holds stacks made for it, and every reader copies before changing one. That is what lets a
+    // snapshot share them.
 
     /** First live value observed for each touched slot, in the order its final diff must replay. */
-    private LinkedHashMap<Integer, ItemStack> originals = new LinkedHashMap<>();
+    private Int2ObjectLinkedOpenHashMap<ItemStack> originals = new Int2ObjectLinkedOpenHashMap<>();
 
     /** Latest transaction-visible value for each touched slot. */
-    private Map<Integer, ItemStack> staged = new HashMap<>();
+    private Int2ObjectOpenHashMap<ItemStack> staged = new Int2ObjectOpenHashMap<>();
 
     /** The one Singles or Bar position whose structural extraction this transaction may stage. */
     private int structuralExtractionSlot = -1;
@@ -58,13 +60,7 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
         if (slot < 0 || slot >= getSlotCount()) {
             throw new IndexOutOfBoundsException("Slot " + slot + " is outside this run");
         }
-        while (slotViews.size() <= slot) slotViews.add(null);
-        RunSlot view = slotViews.get(slot);
-        if (view == null) {
-            view = new RunSlot(slot);
-            slotViews.set(slot, view);
-        }
-        return view;
+        return new RunSlot(slot);
     }
 
     @Override
@@ -98,16 +94,21 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
         // than being offered to every slot of the run.
         if (!blockEntity.admits(resource.toStack())) return 0;
         FabricRunItemStorage ledger = access.ledger;
+        StackRun<?> run = access.run;
         long inserted = 0;
-        int slotCount = access.run.advertisedSlots();
-        // Match Transfer API stacking order: occupied slots first, then all positions bottom-up.
-        try (var query = access.run.growthQuery()) {
-            for (int pass = 0; pass < 2; pass++) {
+        int slotCount = run.advertisedSlots();
+        // Match Transfer API stacking order: occupied slots first, then empty positions bottom-up.
+        // A structural position holds one item, so an occupied one never takes more, and an
+        // occupied position the first pass did not fill never will.
+        try (var query = run.growthQuery()) {
+            for (int pass = isStructural() ? 1 : 0; pass < 2; pass++) {
                 for (int slot = 0; slot < slotCount && inserted < maxAmount; slot++) {
-                    if (pass == 0 && ledger.currentStack(slot).isEmpty()) continue;
+                    if (ledger.currentStack(slot).isEmpty() != (pass == 1)) continue;
+                    // Growth refused once is refused at every headroom position.
+                    if (slot >= run.totalSlots() && !run.automationMayGrow()) break;
                     inserted +=
                             ledger.insertSlot(
-                                    slot, resource, maxAmount - inserted, transaction, access.run);
+                                    slot, resource, maxAmount - inserted, transaction, run);
                 }
             }
         }
@@ -169,7 +170,9 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
     /** Records a slot's original live value once, then replaces its transaction-visible value. */
     private void stage(int slot, ItemStack stack, TransactionContext transaction, StackRun<?> run) {
         updateSnapshots(transaction);
-        originals.computeIfAbsent(slot, ignored -> run.getSlot(slot).copy());
+        if (!originals.containsKey(slot)) {
+            originals.put(slot, run.getSlot(slot).copy());
+        }
         staged.put(slot, stack);
     }
 
@@ -189,13 +192,17 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
 
     @Override
     protected State createSnapshot() {
-        return new State(copyStacks(originals), copyStacks(staged), structuralExtractionSlot);
+        return new State(
+                new Int2ObjectLinkedOpenHashMap<>(originals),
+                new Int2ObjectOpenHashMap<>(staged),
+                structuralExtractionSlot);
     }
 
+    /** Takes the snapshot's maps over: Fabric discards a snapshot once it has been read. */
     @Override
     protected void readSnapshot(State snapshot) {
-        originals = copyStacks(snapshot.originals());
-        staged = copyStacks(snapshot.staged());
+        originals = snapshot.originals();
+        staged = snapshot.staged();
         structuralExtractionSlot = snapshot.structuralExtractionSlot();
     }
 
@@ -207,18 +214,18 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
     @SuppressWarnings("NullAway")
     @Override
     protected void onFinalCommit() {
-        LinkedHashMap<Integer, ItemStack> committedOriginals = originals;
-        Map<Integer, ItemStack> committedStacks = staged;
-        originals = new LinkedHashMap<>();
-        staged = new HashMap<>();
+        Int2ObjectLinkedOpenHashMap<ItemStack> committedOriginals = originals;
+        Int2ObjectOpenHashMap<ItemStack> committedStacks = staged;
+        originals = new Int2ObjectLinkedOpenHashMap<>();
+        staged = new Int2ObjectOpenHashMap<>();
         structuralExtractionSlot = -1;
 
         if (!StackRun.beginAutomationEdit()) {
             return;
         }
         try {
-            for (Map.Entry<Integer, ItemStack> entry : committedOriginals.entrySet()) {
-                int slot = entry.getKey();
+            for (Int2ObjectMap.Entry<ItemStack> entry : committedOriginals.int2ObjectEntrySet()) {
+                int slot = entry.getIntKey();
                 ItemStack original = entry.getValue();
                 ItemStack result = committedStacks.get(slot);
                 if (ItemStack.isSameItemSameTags(original, result)) {
@@ -243,19 +250,13 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
         }
     }
 
-    // Snapshot copies keep the insertion order onFinalCommit replays, which the concrete type
-    // states.
-    @SuppressWarnings("NonApiType")
-    private static LinkedHashMap<Integer, ItemStack> copyStacks(Map<Integer, ItemStack> source) {
-        LinkedHashMap<Integer, ItemStack> copy = new LinkedHashMap<>();
-        source.forEach((slot, stack) -> copy.put(slot, stack.copy()));
-        return copy;
-    }
-
-    /** Transaction rollback state, including the structural-position restriction. */
+    /**
+     * Transaction rollback state, including the structural-position restriction. The originals'
+     * concrete type keeps the insertion order {@link #onFinalCommit} replays.
+     */
     record State(
-            LinkedHashMap<Integer, ItemStack> originals,
-            LinkedHashMap<Integer, ItemStack> staged,
+            Int2ObjectLinkedOpenHashMap<ItemStack> originals,
+            Int2ObjectOpenHashMap<ItemStack> staged,
             int structuralExtractionSlot) {}
 
     private long insertSlot(
@@ -275,9 +276,9 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
             return 0;
         }
         ItemStack current = currentStack(slot);
-        if (!current.isEmpty() && !resource.matches(current)) return 0;
-        int amount = (int) Math.min(maxAmount, capacity(resource) - current.getCount());
-        if (amount <= 0) return 0;
+        int room = capacity(resource) - current.getCount();
+        if (room <= 0 || (!current.isEmpty() && !resource.matches(current))) return 0;
+        int amount = (int) Math.min(maxAmount, room);
         ItemStack offered = resource.toStack(amount);
         // The run decides how much this position takes; staging only that keeps the transaction
         // from reporting more than the commit will insert.
@@ -328,8 +329,8 @@ public final class FabricRunItemStorage extends SnapshotParticipant<FabricRunIte
         @Override
         public long insert(ItemVariant resource, long maxAmount, TransactionContext transaction) {
             StoragePreconditions.notBlankNotNegative(resource, maxAmount);
+            // The run admits the item itself, and only at a position that could take it.
             Access access = access();
-            if (access.run == null || !blockEntity.admits(resource.toStack())) return 0;
             return access.ledger.insertSlot(slot, resource, maxAmount, transaction, access.run);
         }
 

@@ -157,7 +157,7 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#wholeRunGrowthRefreshesBetweenCallsInTheSameTick(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">wholeRunGrowthRefreshesBetweenCallsInTheSameTick</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">To reproduce: fill a Storage block, obstruct its growth, and let a machine attempt insertion.</div>
+<div class="block">To reproduce: fill a Storage block and let a machine insert into it; it grows.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#wholeRunInsertionFillsUpperPartialsBeforeLowerEmpties(net.minecraft.gametest.framework.GameTestHelper)" class="member-name-link">wholeRunInsertionFillsUpperPartialsBeforeLowerEmpties</a><wbr>(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</code></div>
@@ -309,10 +309,13 @@ implements net.fabricmc.fabric.api.gametest.v1.FabricGameTest</span></div>
 <section class="detail" id="wholeRunGrowthRefreshesBetweenCallsInTheSameTick(net.minecraft.gametest.framework.GameTestHelper)">
 <h3>wholeRunGrowthRefreshesBetweenCallsInTheSameTick</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">wholeRunGrowthRefreshesBetweenCallsInTheSameTick</span><wbr><span class="parameters">(net.minecraft.gametest.framework.GameTestHelper&nbsp;helper)</span></div>
-<div class="block">To reproduce: fill a Storage block, obstruct its growth, and let a machine attempt insertion.
- Clear the obstruction and repeat; it can grow immediately. The fixture makes both whole-run
- Transfer calls within one tick, with the failed attempt aborted and the successful one
- committed.</div>
+<div class="block">To reproduce: fill a Storage block and let a machine insert into it; it grows. Put a block on
+ top of a full one and the machine stops at once, without growing it into the block; clear the
+ space and it grows again a moment later.
+
+ <p>The fixture makes three whole-run Transfer calls on one run: a sweep with the space open
+ promises growth and is aborted; the space is blocked within the same tick and the next sweep
+ refuses; the space is cleared, and on the next tick a sweep grows the pile and commits.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>helper</code> - the GameTest helper running this test</dd>

@@ -26,6 +26,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -887,45 +889,302 @@ public final class StoragePileChecks {
     }
 
     /**
-     * To reproduce: fill all 27 slots of a Storage block with full dirt stacks, allow height above
-     * one, and put solid stone directly above. Offer four stone through automation to first
-     * headroom slot 27. All four are refused and the obstruction remains. A simulated offer must
-     * report the same refusal without modifying input.
+     * To reproduce: fill all 27 slots of a Storage block with full dirt stacks and put solid stone
+     * directly above. A hopper feeding stone into its side moves nothing and keeps its items, as
+     * with a full chest; a slot-addressing automation probe lists only the block's own 27 slots.
      *
      * @param helper the GameTest helper running this check
      * @param automation gives the loader's automation view of a stack block entity, as a hopper
      *     reaches it
      */
-    public static void obstructionPreventsGrowthAndSimulationReportsNoRoom(
+    public static void solidBlockAboveRemovesHeadroom(
             GameTestHelper helper, Function<BlockEntity, Automation> automation) {
-        StorageStackBE storage = placeStorage(helper, ORIGIN);
-        for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
-            storage.getItems().insertItem(slot, new ItemStack(Items.DIRT, 64));
-        }
         BlockPos above = helper.absolutePos(ORIGIN.above());
         helper.getLevel().setBlock(above, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+        StorageStackBE storage = fullStorage(helper);
+        Automation capability = automation.apply(storage);
         ItemStack offered = new ItemStack(Items.STONE, 4);
 
-        withPolicy(
-                Map.of(ServerConfig.Setting.MAX_PILE_HEIGHT, 2),
-                () -> {
-                    Automation capability = automation.apply(storage);
-                    // The first advertised slot past what the pile holds: the one insertion grows
-                    // into, and so the only one an obstruction can refuse.
-                    int headroom = 27;
-                    checkEquals(
-                            4,
-                            capability.insert(headroom, offered, true).getCount(),
-                            "Simulated remainder");
-                    checkEquals(
-                            4,
-                            capability.insert(headroom, offered, false).getCount(),
-                            "Committed remainder");
-                });
-
+        checkEquals(StorageStackBE.SLOTS, capability.slots(), "Blocked top kept its headroom");
+        checkEquals(4, capability.insertStacked(offered, true).getCount(), "Simulated remainder");
+        checkEquals(4, capability.insertStacked(offered, false).getCount(), "Committed remainder");
         checkEquals(4, offered.getCount(), "Input stack must not be mutated");
         check(helper.getLevel().getBlockState(above).is(Blocks.STONE), "Obstruction changed");
         helper.succeed();
+    }
+
+    /**
+     * To reproduce: fill all 27 slots of a Storage block with full dirt stacks and stand a mob
+     * directly on top of it. A hopper feeding stone into its side does not grow it and keeps its
+     * items. The test offers four stone to the first headroom slot, 27, simulated and then
+     * committed: both refuse all four, and nothing is placed above.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
+     */
+    public static void entityAbovePreventsGrowthAndSimulationReportsNoRoom(
+            GameTestHelper helper, Function<BlockEntity, Automation> automation) {
+        StorageStackBE storage = fullStorage(helper);
+        BlockPos above = storage.getBlockPos().above();
+        Cow cow = standingCow(helper, above);
+        Automation capability = automation.apply(storage);
+        ItemStack offered = new ItemStack(Items.STONE, 4);
+        // The first advertised slot past what the pile holds: the one insertion grows into, and so
+        // the only one an obstruction can refuse.
+        int headroom = StorageStackBE.SLOTS;
+        try {
+            checkEquals(
+                    StorageStackBE.SLOTS * 2,
+                    capability.slots(),
+                    "An entity above removed the headroom");
+            checkEquals(
+                    4,
+                    capability.insert(headroom, offered, true).getCount(),
+                    "Simulated remainder");
+            checkEquals(
+                    4,
+                    capability.insert(headroom, offered, false).getCount(),
+                    "Committed remainder");
+        } finally {
+            cow.discard();
+        }
+        checkEquals(4, offered.getCount(), "Input stack must not be mutated");
+        check(helper.getLevel().getBlockState(above).isAir(), "Obstructed growth placed a block");
+        helper.succeed();
+    }
+
+    /**
+     * Internal check, which a player sees as a full Storage Stack with a mob on top that starts
+     * growing under a hopper a moment after the mob leaves. A refused growth check holds for the
+     * rest of its tick: with a mob above, a simulated offer to headroom slot 27 refuses; after the
+     * mob is removed, the same offer in the same tick still refuses, and on the next tick it is
+     * accepted.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
+     */
+    public static void growthRefusalHoldsForTheTick(
+            GameTestHelper helper, Function<BlockEntity, Automation> automation) {
+        StorageStackBE storage = fullStorage(helper);
+        Cow cow = standingCow(helper, storage.getBlockPos().above());
+        ItemStack offered = new ItemStack(Items.STONE, 4);
+        int headroom = StorageStackBE.SLOTS;
+        try {
+            checkEquals(
+                    4,
+                    automation.apply(storage).insert(headroom, offered, true).getCount(),
+                    "Obstructed growth was promised");
+        } finally {
+            cow.discard();
+        }
+        checkEquals(
+                4,
+                automation.apply(storage).insert(headroom, offered, true).getCount(),
+                "A refused growth check was asked again within its tick");
+        helper.runAfterDelay(
+                1,
+                () -> {
+                    checkEquals(
+                            0,
+                            automation.apply(storage).insert(headroom, offered, true).getCount(),
+                            "Growth stayed refused after its tick");
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * Internal check; a player sees no difference. Topping up a stack a slot already holds leaves
+     * the rest of a settled pile where it is: the pass it schedules only publishes. The test
+     * settles a pile, then writes a gap below a partial dirt stack directly, which settling would
+     * close, tops that stack up by one through automation, and finds the gap still there two ticks
+     * later.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
+     */
+    public static void topUpDoesNotResortThePile(
+            GameTestHelper helper, Function<BlockEntity, Automation> automation) {
+        StorageStackBE storage = placeStorage(helper, ORIGIN);
+        storage.getItems().setStackInSlot(0, new ItemStack(Items.DIRT, 64));
+        settledPile(helper, storage);
+        // A direct write schedules only publication, so the gap survives until something settles.
+        storage.getItems().setStackInSlot(2, new ItemStack(Items.DIRT, 10));
+        helper.runAfterDelay(
+                2,
+                () -> {
+                    check(storage.getItems().getStackInSlot(1).isEmpty(), "Fixture gap closed");
+                    check(
+                            automation
+                                    .apply(storage)
+                                    .insert(2, new ItemStack(Items.DIRT), false)
+                                    .isEmpty(),
+                            "Top-up refused");
+                    helper.runAfterDelay(
+                            2,
+                            () -> {
+                                check(
+                                        storage.getItems().getStackInSlot(1).isEmpty(),
+                                        "A top-up settled the pile");
+                                checkEquals(
+                                        11,
+                                        storage.getItems().getStackInSlot(2).getCount(),
+                                        "Topped-up stack");
+                                checkEquals(
+                                        64,
+                                        storage.getItems().getStackInSlot(0).getCount(),
+                                        "Base stack changed");
+                                helper.succeed();
+                            });
+                });
+    }
+
+    /**
+     * To reproduce, with three Storage Stacks that have settled: have a hopper put stone into the
+     * last slot of one holding dirt in its first; take the first stack out of one holding two dirt
+     * stacks; and place a second Storage block on the third and put an item into a far slot of it.
+     * After the next block tick, each pile has packed down: the stone sits beside the dirt, the
+     * remaining dirt in the first slot, and the new item in the base block, whose emptied top block
+     * is gone.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
+     */
+    public static void disorderingChangesStillSettleAPile(
+            GameTestHelper helper, Function<BlockEntity, Automation> automation) {
+        StorageStackBE inserted = placeStorage(helper, new BlockPos(1, 1, 1));
+        inserted.getItems().setStackInSlot(0, new ItemStack(Items.DIRT, 64));
+        StorageStackBE extracted = placeStorage(helper, new BlockPos(4, 1, 1));
+        extracted.getItems().setStackInSlot(0, new ItemStack(Items.DIRT, 64));
+        extracted.getItems().setStackInSlot(1, new ItemStack(Items.DIRT, 32));
+        StorageStackBE grown = placeStorage(helper, new BlockPos(7, 1, 1));
+        grown.getItems().setStackInSlot(0, new ItemStack(Items.DIRT, 64));
+        settledPile(helper, inserted);
+        settledPile(helper, extracted);
+        settledPile(helper, grown);
+        // Past the piles' first scheduled pass, so a block entity's initial state cannot stand in
+        // for the change that should mark the pile.
+        helper.runAfterDelay(
+                2,
+                () -> {
+                    check(
+                            automation
+                                    .apply(inserted)
+                                    .insert(20, new ItemStack(Items.STONE, 8), false)
+                                    .isEmpty(),
+                            "Insertion into an empty slot refused");
+                    checkEquals(
+                            64,
+                            automation.apply(extracted).extract(0, 64, false).getCount(),
+                            "Extraction");
+                    StorageStackBE top = placeStorage(helper, new BlockPos(7, 2, 1));
+                    top.getItems().setStackInSlot(5, new ItemStack(Items.STONE, 8));
+                    helper.runAfterDelay(
+                            2,
+                            () -> {
+                                check(
+                                        inserted.getItems().getStackInSlot(20).isEmpty(),
+                                        "Insertion into an empty slot left the pile unsettled");
+                                check(
+                                        inserted.getItems().getStackInSlot(2).isEmpty(),
+                                        "Inserted stone did not pack down");
+                                checkEquals(
+                                        8,
+                                        count(inserted.getItems(), Items.STONE),
+                                        "Inserted stone");
+                                check(
+                                        extracted.getItems().getStackInSlot(1).isEmpty(),
+                                        "Extraction left the pile unsettled");
+                                checkEquals(
+                                        32,
+                                        extracted.getItems().getStackInSlot(0).getCount(),
+                                        "Remaining dirt did not pack down");
+                                checkEquals(
+                                        8,
+                                        count(grown.getItems(), Items.STONE),
+                                        "A joining block left the pile unsettled");
+                                check(
+                                        helper.getLevel()
+                                                .getBlockState(
+                                                        helper.absolutePos(new BlockPos(7, 2, 1)))
+                                                .isAir(),
+                                        "The emptied joining block stayed");
+                                helper.succeed();
+                            });
+                });
+    }
+
+    /**
+     * Internal check; a player sees an emptied top block of a temporary Storage pile vanish on the
+     * next block tick, as before. The settle that trims it asks for no second settle: the block
+     * tick it runs in leaves none scheduled. The base holds an item, so it stays.
+     *
+     * @param helper the GameTest helper running this check
+     * @param automation gives the loader's automation view of a stack block entity, as a hopper
+     *     reaches it
+     */
+    public static void trimmingSettleSchedulesNoSecondSettle(
+            GameTestHelper helper, Function<BlockEntity, Automation> automation) {
+        StorageStackBE base = placeStorage(helper, ORIGIN);
+        StorageStackBE top = placeStorage(helper, ORIGIN.above());
+        base.getItems().setStackInSlot(0, new ItemStack(Items.DIRT, 1));
+        top.getItems().setStackInSlot(0, new ItemStack(Items.STONE, 1));
+        BlockPos basePos = base.getBlockPos();
+        BlockPos topPos = top.getBlockPos();
+        Block block = CommonRegistry.STORAGE_STACK_BLOCK.get();
+        checkEquals(
+                1,
+                automation.apply(base).extract(StorageStackBE.SLOTS, 1, false).getCount(),
+                "Top item extraction");
+        check(
+                helper.getLevel().getBlockTicks().hasScheduledTick(basePos, block),
+                "Extraction scheduled no settle");
+        // Read once, on the first tick the trim has happened, so a later tick cannot hide a
+        // second pass that already ran.
+        boolean[][] verdict = {null};
+        helper.succeedWhen(() -> {
+            if (verdict[0] == null) {
+                check(
+                        helper.getLevel().getBlockState(topPos).isAir(),
+                        "Emptied top block not trimmed yet");
+                verdict[0] =
+                        new boolean[] {
+                            helper.getLevel().getBlockState(basePos).is(block),
+                            helper.getLevel().getBlockTicks().hasScheduledTick(basePos, block)
+                        };
+            }
+            check(verdict[0][0], "The base holding an item was trimmed");
+            check(!verdict[0][1], "The trimming settle scheduled another");
+        });
+    }
+
+    /** A Storage block at {@link GameTestScaffold#ORIGIN} with every slot holding 64 dirt. */
+    private static StorageStackBE fullStorage(GameTestHelper helper) {
+        StorageStackBE storage = placeStorage(helper, ORIGIN);
+        for (int slot = 0; slot < StorageStackBE.SLOTS; slot++) {
+            storage.getItems().setStackInSlot(slot, new ItemStack(Items.DIRT, 64));
+        }
+        return storage;
+    }
+
+    /** Stands a cow that does not wander in the block space at absolute {@code pos}. */
+    private static Cow standingCow(GameTestHelper helper, BlockPos pos) {
+        ServerLevel level = helper.getLevel();
+        Cow cow = Objects.requireNonNull(EntityType.COW.create(level), "Could not create cow");
+        cow.setNoAi(true);
+        cow.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
+        check(level.addFreshEntity(cow), "Could not add cow");
+        return cow;
+    }
+
+    /** Settles the pile {@code storage} is in now, as its next scheduled pass would. */
+    private static void settledPile(GameTestHelper helper, StorageStackBE storage) {
+        Objects.requireNonNull(
+                        StoragePile.at(helper.getLevel(), storage.getBlockPos()), "Pile missing")
+                .settle();
     }
 
     /**

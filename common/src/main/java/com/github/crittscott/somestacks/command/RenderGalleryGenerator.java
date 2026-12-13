@@ -2,6 +2,7 @@ package com.github.crittscott.somestacks.command;
 
 import com.github.crittscott.somestacks.CommonRegistry;
 import com.github.crittscott.somestacks.ServerConfig;
+import com.github.crittscott.somestacks.SomeStacksCommon;
 import com.github.crittscott.somestacks.block.BarStackBE;
 import com.github.crittscott.somestacks.block.StorageStackBE;
 import com.github.crittscott.somestacks.util.BarCubeIdx;
@@ -10,9 +11,12 @@ import com.github.crittscott.somestacks.util.StorageCubeIdx;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -22,23 +26,46 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 import javax.annotation.Nullable;
 
 /**
  * Generates galleries of stacks filled with given groups of items, for reviewing render settings in
  * the world. One column of stacks per group — a namespace, or a row of hand-picked items — with
- * rows running north, over a uniform floor.
+ * rows running north, over a floor that follows each column with a one-block border.
  *
  * <p>A gallery spanning every loaded mod runs to tens of thousands of placements, so a request is
  * queued and drained a bounded number of placements per server tick rather than built inside the
  * command call.
  */
 public final class RenderGalleryGenerator {
+    /** How far the floor reaches past each stack, horizontally and diagonally. */
+    private static final int FLOOR_BORDER = 1;
+
+    /**
+     * Keeps the chunk a gallery is working in loaded while its work spans ticks, so far chunks are
+     * not loaded and saved again for every few placements.
+     */
+    private static final TicketType<ChunkPos> GALLERY_TICKET =
+            TicketType.create(
+                    SomeStacksCommon.MODID + "_gallery",
+                    Comparator.comparingLong(ChunkPos::toLong));
+
+    /**
+     * The gallery ticket's reach in chunks. A placement at a chunk's edge updates its neighbors,
+     * which reads the adjacent chunk; at radius 0 that chunk would be loaded and saved again for
+     * each such read.
+     */
+    private static final int GALLERY_TICKET_RADIUS = 1;
+
     /** Empty columns between adjacent item groups. */
     private static final int MOD_SPACING = 2;
 
@@ -150,11 +177,6 @@ public final class RenderGalleryGenerator {
             return !ServerConfig.isItemDisabled(BuiltInRegistries.ITEM.getKey(item));
         }
 
-        /** Rows this kind's items occupy, one stack per row running north. */
-        private int rowsFor(int itemCount) {
-            return (itemCount + itemsPerStack - 1) / itemsPerStack;
-        }
-
         private boolean fill(Level level, BlockPos pos, List<Item> batch) {
             return this == BAR
                     ? fillBarStack(level, pos, batch)
@@ -235,17 +257,14 @@ public final class RenderGalleryGenerator {
      */
     public static Plan enqueue(
             ServerPlayer player, Kind kind, List<List<Item>> groups, Consumer<Result> onComplete) {
-        Level level = player.level();
         BlockPos basePos = player.blockPosition().east();
 
-        int maxRows = 0;
         int totalItems = 0;
         for (List<Item> group : groups) {
-            maxRows = Math.max(maxRows, kind.rowsFor(group.size()));
             totalItems += group.size();
         }
 
-        Deque<PendingStack> stacks = new ArrayDeque<>();
+        List<PendingStack> stacks = new ArrayList<>();
         int groupIndex = 0;
         for (List<Item> group : groups) {
             BlockPos currentPos = basePos.offset(groupIndex * MOD_SPACING, 0, 0);
@@ -259,21 +278,14 @@ public final class RenderGalleryGenerator {
             groupIndex++;
         }
 
-        jobs.add(
-                new Job(
-                        player,
-                        level,
-                        kind,
-                        basePos,
-                        groups.size(),
-                        maxRows,
-                        stacks,
-                        totalItems,
-                        onComplete));
+        jobs.add(new Job(player, kind, basePos.getY() - 1, stacks, totalItems, onComplete));
         return new Plan(stacks.size(), totalItems);
     }
 
-    /** Releases jobs and world-derived indexes at server-session boundaries. */
+    /**
+     * Releases jobs and world-derived indexes at server-session boundaries. A job's chunk ticket is
+     * not released here: this runs when no level exists, and tickets go with their level.
+     */
     public static void clear() {
         jobs.clear();
         itemsByNamespace = null;
@@ -290,6 +302,7 @@ public final class RenderGalleryGenerator {
             Job job = jobs.peek();
 
             if (job.player.hasDisconnected()) {
+                job.releaseTicket();
                 jobs.poll();
                 continue;
             }
@@ -304,92 +317,152 @@ public final class RenderGalleryGenerator {
         }
     }
 
+    /** The work of one gallery phase that falls in one chunk, in placement order. */
+    private record ChunkBatch<T>(ChunkPos chunk, Deque<T> work) {}
+
     private record PendingStack(BlockPos pos, List<Item> batch) {}
 
     /**
-     * One queued gallery: a floor laid out by a cursor over its extent, then the stacks. Both draw
-     * from the same per-tick budget, since a floor spanning every loaded mod is itself far larger
-     * than the gallery standing on it.
+     * Groups work by the chunk each piece falls in, keeping the order in which the chunks first
+     * appear and, within a chunk, the order of the work.
+     */
+    private static <T> Deque<ChunkBatch<T>> byChunk(List<T> work, Function<T, BlockPos> posOf) {
+        Map<Long, ChunkBatch<T>> batches = new LinkedHashMap<>();
+        for (T piece : work) {
+            ChunkPos chunk = new ChunkPos(posOf.apply(piece));
+            batches.computeIfAbsent(
+                            chunk.toLong(), key -> new ChunkBatch<>(chunk, new ArrayDeque<>()))
+                    .work()
+                    .add(piece);
+        }
+        return new ArrayDeque<>(batches.values());
+    }
+
+    /**
+     * One queued gallery: its floor, then its stacks. Both phases work chunk by chunk, holding a
+     * ticket on the chunk being worked, so each chunk is worked once per phase and loaded only a
+     * few times per phase (as the worked chunk or a neighbor of it), however many columns cross it.
+     * Both draw from the same per-tick budget, since a floor spanning every loaded mod is itself
+     * larger than the gallery standing on it.
      */
     private static final class Job {
         private final ServerPlayer player;
-        private final Level level;
+        private final ServerLevel level;
         private final Kind kind;
-        private final Deque<PendingStack> stacks;
+        private final Deque<ChunkBatch<BlockPos>> floor;
+        private final Deque<ChunkBatch<PendingStack>> stacks;
         private final int expectedStacks;
         private final int totalItems;
         private final Consumer<Result> onComplete;
 
-        private final int floorMinX;
-        private final int floorMaxX;
-        private final int floorMinZ;
-        private final int floorMaxZ;
-        private final int floorY;
-        private int floorX;
-        private int floorZ;
+        /** The chunk this job holds {@link #GALLERY_TICKET} on, or null when it holds none. */
+        @Nullable private ChunkPos ticketed;
 
         private int placedStacks;
 
         private Job(
                 ServerPlayer player,
-                Level level,
                 Kind kind,
-                BlockPos basePos,
-                int groupCount,
-                int maxRows,
-                Deque<PendingStack> stacks,
+                int floorY,
+                List<PendingStack> stacks,
                 int totalItems,
                 Consumer<Result> onComplete) {
             this.player = player;
-            this.level = level;
+            this.level = player.serverLevel();
             this.kind = kind;
-            this.stacks = stacks;
             this.expectedStacks = stacks.size();
             this.totalItems = totalItems;
             this.onComplete = onComplete;
 
-            // The floor extends one block past the stacks on every side, so the whole gallery can
-            // be walked around and viewed against a uniform background. Rows advance north, which
-            // is decreasing Z.
-            this.floorMinX = basePos.getX() - 1;
-            this.floorMaxX = basePos.getX() + (groupCount - 1) * MOD_SPACING + 1;
-            this.floorMinZ = basePos.getZ() - maxRows;
-            this.floorMaxZ = basePos.getZ() + 1;
-            this.floorY = basePos.getY() - 1;
-            this.floorX = floorMinX;
-            this.floorZ = floorMinZ;
+            // The floor reaches one block past every stack, diagonals included, so each column can
+            // be walked around and viewed against a uniform background; columns of different
+            // depths leave a ragged outline. Rows advance north, which is decreasing Z.
+            Set<BlockPos> floorPositions = new LinkedHashSet<>();
+            for (PendingStack stack : stacks) {
+                for (int dx = -FLOOR_BORDER; dx <= FLOOR_BORDER; dx++) {
+                    for (int dz = -FLOOR_BORDER; dz <= FLOOR_BORDER; dz++) {
+                        floorPositions.add(
+                                new BlockPos(
+                                        stack.pos().getX() + dx, floorY, stack.pos().getZ() + dz));
+                    }
+                }
+            }
+            this.floor = byChunk(List.copyOf(floorPositions), Function.identity());
+            this.stacks = byChunk(stacks, PendingStack::pos);
         }
 
         /** Places at most {@code budget} blocks and returns the unspent remainder. */
         private int advance(int budget) {
-            BlockState floor = Blocks.SMOOTH_SANDSTONE.defaultBlockState();
+            BlockState floorState = Blocks.SMOOTH_SANDSTONE.defaultBlockState();
+            int left =
+                    drain(
+                            floor,
+                            budget,
+                            pos -> {
+                                if (!level.isOutsideBuildHeight(pos)) {
+                                    level.setBlock(pos, floorState, Block.UPDATE_ALL);
+                                }
+                            });
+            if (floor.isEmpty()) {
+                left =
+                        drain(
+                                stacks,
+                                left,
+                                next -> {
+                                    if (kind.fill(level, next.pos(), next.batch())) {
+                                        placedStacks++;
+                                    }
+                                });
+            }
+            if (isDone()) {
+                releaseTicket();
+            }
+            return left;
+        }
 
-            while (budget > 0 && floorX <= floorMaxX) {
-                BlockPos pos = new BlockPos(floorX, floorY, floorZ);
-                if (!level.isOutsideBuildHeight(pos)) {
-                    level.setBlock(pos, floor, Block.UPDATE_ALL);
+        /**
+         * Works through {@code batches} one chunk at a time, one budget unit per piece, holding the
+         * ticket on the chunk being worked.
+         */
+        private <T> int drain(Deque<ChunkBatch<T>> batches, int budget, Consumer<T> place) {
+            int left = budget;
+            while (left > 0 && !batches.isEmpty()) {
+                ChunkBatch<T> batch = batches.peek();
+                holdTicket(batch.chunk());
+                while (left > 0 && !batch.work().isEmpty()) {
+                    place.accept(batch.work().poll());
+                    left--;
                 }
-                budget--;
-
-                if (++floorZ > floorMaxZ) {
-                    floorZ = floorMinZ;
-                    floorX++;
+                if (batch.work().isEmpty()) {
+                    batches.poll();
                 }
             }
+            return left;
+        }
 
-            while (budget > 0 && !stacks.isEmpty()) {
-                PendingStack next = stacks.poll();
-                if (kind.fill(level, next.pos(), next.batch())) {
-                    placedStacks++;
-                }
-                budget--;
+        /** Moves this job's ticket to {@code chunk}, releasing the chunk it held before. */
+        private void holdTicket(ChunkPos chunk) {
+            if (chunk.equals(ticketed)) {
+                return;
             }
+            releaseTicket();
+            level.getChunkSource()
+                    .addRegionTicket(GALLERY_TICKET, chunk, GALLERY_TICKET_RADIUS, chunk);
+            ticketed = chunk;
+        }
 
-            return budget;
+        /** Releases this job's ticket, if it holds one. */
+        private void releaseTicket() {
+            ChunkPos held = ticketed;
+            if (held != null) {
+                level.getChunkSource()
+                        .removeRegionTicket(GALLERY_TICKET, held, GALLERY_TICKET_RADIUS, held);
+                ticketed = null;
+            }
         }
 
         private boolean isDone() {
-            return floorX > floorMaxX && stacks.isEmpty();
+            return floor.isEmpty() && stacks.isEmpty();
         }
     }
 

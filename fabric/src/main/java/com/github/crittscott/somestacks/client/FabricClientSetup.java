@@ -51,7 +51,10 @@ public final class FabricClientSetup implements ClientModInitializer {
         }
     }
 
-    /** Fabric identity for the listener that clears baked-model-dependent render caches. */
+    /**
+     * Fabric identity for the listener that clears baked-model-dependent render caches and loads
+     * the client render settings files.
+     */
     private static final class RenderCacheListener extends RenderCacheReloadListener
             implements IdentifiableResourceReloadListener {
         @Override
