@@ -2,6 +2,8 @@
 
 Code conventions say what good code looks like line by line; this file says how to decide what to write. Most defects that reviews find break no local rule. They come from writing before knowing how the code will be called, what state it keeps, and what the platform does around it. Settle those first, in a short design note, then write the code the note describes.
 
+This is the method of the `/fix-review-design` skill, an optional alternative to `/fix-review` that is on trial against it: it costs more tokens, and the trial is to find out whether it pays for them. Ordinary `/change` and `/fix-review` work does not follow this file.
+
 ## When a note is needed
 
 | Change | Note |
@@ -10,7 +12,7 @@ Code conventions say what good code looks like line by line; this file says how 
 | Change inside existing code | Brown-field note: a few lines per question below. |
 | New feature, new subsystem, new integration, new hook into a platform flow | Green-field note, plus the brown-field questions for every existing owner it touches. |
 
-Write the note in `.validation/design.md` before Begin, replacing any note a previous change left there, and summarize it in Begin's `-Scope` and `-Ownership`. Under `/fix-review`, each lane writes its note in the run folder (`design-<X>.md`) after the batch's Begin, as that skill says. A note answers questions with facts found in this checkout, the platform notes, or platform sources CLAUDE.md allows (Fabric API's own source, or sources the owner has made readable). Where a fact rests on memory, mark it **recalled**; a recalled fact about call frequency or call order is a risk to name in the report, not a detail.
+Each lane writes its note in the run folder (`design-<X>.md`) after the batch's Begin, at the path its brief names, and edits nothing else while designing. A note answers questions with facts found in this checkout, the platform notes, or platform sources `CLAUDE.md` allows or the owner allows for the batch. Where a fact rests on memory, mark it **recalled**; a recalled fact about call frequency or call order is a risk to name in the report, not a detail.
 
 ## Facts about the platform come first
 
@@ -21,7 +23,7 @@ For every platform callback, event, or API the change uses or is called from, es
 - **What surrounds the call**: batching that a switch of render type or buffer breaks, a transaction or snapshot opened for every call, a thread that differs between loaders, a chunk ticket the call adds or drops.
 - **Where the loaders differ**: the same goal reached through each loader's own path, traced from that loader's trigger.
 
-Record what you establish in the mod's platform notes, marked with how it is known. Compilation and GameTests settle signatures; they do not reveal call frequency, batching, or retry, which are what decide cost.
+Record what you establish in the note, marked with how it is known, and list in your report the facts that belong in the mod's platform notes; the coordinator adds them, since the platform notes are held files. Compilation and GameTests settle signatures; they do not reveal call frequency, batching, or retry, which are what decide cost.
 
 ## Brown field: changing what exists
 
@@ -39,7 +41,7 @@ Record what you establish in the mod's platform notes, marked with how it is kno
 3. **State.** For each piece of retained state: what it holds, its owner, its identity key, its lifetime, where it is saved, who it is synced to and when, and the invariants that must hold between operations. Say how each entry point keeps those invariants.
 4. **Cost model.** Pick a reference scale (how many of these a busy server or a large build has) and, for each entry point, the work per call times its frequency at that scale. Choose data structures so the common case, which includes the retried failure, is the cheap one: precompute what the hot path asks, cache what never changes until an event changes it, and invalidate on that event. Name what each cache costs to keep correct, and do not add one whose invalidation is harder than the work it saves.
 5. **Failure and refusal.** For each operation that can refuse: what is checked, in what order, and what is left unchanged. Validate the whole before changing any part.
-6. **Placement.** Name the existing class that owns each decision, and the owning methods, from the "Where decisions live" table in `dev/mod/orientation-code.md` where it has one, otherwise from its code map. A new class needs a reason an existing one cannot hold the decision. Say whether a dedicated server loads each new class, as in the brown-field side step. Add the new owners to the orientation file when the change lands.
+6. **Placement.** Name the existing class that owns each decision, and the owning methods, from the "Where decisions live" table in `dev/mod/orientation-code.md` where it has one, otherwise from its code map. A new class needs a reason an existing one cannot hold the decision. Say whether a dedicated server loads each new class, as in the brown-field side step. List the new owners in your report for the orientation file.
 7. **Verification.** List the GameTests that will show each case from step 1, each driving the real trigger, and the cases only an in-game check can show. Say which side each new test class runs on, and keep client-only types out of tests the dedicated server runs.
 
 ## Checking the note against the review topics
@@ -50,4 +52,4 @@ Before writing code, read the topic list in `dev/code-review.md` and ask each to
 
 The independent reviewer reads the note before the patch. Review the design first: wrong frequencies, a missed entry point, state without an owner, a cost model that ignores retries. A design finding found then costs a paragraph; found in the code it costs a rewrite. Then review the code against the note: does it do what the note says, and only that. Where the code departs from the note, either the note was wrong (correct it and say why) or the code is.
 
-When the change lands, what stays true goes where it belongs: platform facts in the platform notes, owners in the orientation file, surprising choices in a comment at the code. Then delete the note, so a later change is never reviewed against it.
+When the change lands, what stays true goes where it belongs: platform facts in the platform notes, owners in the orientation file, surprising choices in a comment at the code. The notes stay in the run folder as the batch's record; nothing in the checkout refers to them.

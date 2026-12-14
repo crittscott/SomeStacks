@@ -63,4 +63,8 @@ foreach ($run in @('fixture-first', 'fixture-next')) {
     Assert-True (!(Test-Path -LiteralPath (Join-Path $root 'common/build/classes'))) 'Planning does not compile Java'
     Assert-True (!(Test-Path -LiteralPath (Join-Path $root 'build/reports/pmd'))) 'Planning does not run analyzers'
 }
-Write-Output ("PASS {0} assertions; report-plan task only. Fixtures: {1}" -f $assertions, $root)
+# A failed assertion throws before this point and leaves its fixtures for inspection.
+Remove-Item -LiteralPath $root -Recurse -Force
+$parent = Split-Path $root
+if (!(Get-ChildItem -LiteralPath $parent -Force)) { Remove-Item -LiteralPath $parent }
+Write-Output ("PASS {0} assertions; report-plan task only." -f $assertions)

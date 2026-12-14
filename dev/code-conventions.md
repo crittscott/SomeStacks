@@ -1,6 +1,6 @@
 # Code conventions
 
-Rules for writing code, organized by what you are doing. Apply them while writing; they are not a final audit. Decide what to write first, under `dev/design-before-code.md`; these rules govern how it is written. Facts about particular Minecraft versions and loaders are in `dev/platform-notes.md`, and API names used here as examples may differ on your version.
+Rules for writing code, organized by what you are doing. Apply them while writing; they are not a final audit. Facts about particular Minecraft versions and loaders are in `dev/platform-notes.md`, and API names used here as examples may differ on your version.
 
 This mod's own conventions are in `dev/mod/mod-conventions.md`; read both, and the mod's rules take precedence where they are more specific.
 

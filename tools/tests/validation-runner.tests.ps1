@@ -579,5 +579,9 @@ Add-Content -LiteralPath (Join-Path $root 'common/src/main/java/Example.java') -
 [void](Invoke-Action $root Finish @{} $false)
 Assert-True ($null -eq (Read-State $root).analysis) 'Documentation completion cannot bypass ordinary Finish gates'
 
-Write-Output ("PASS {0} assertions; fake Gradle only. Fixtures: {1}" -f $script:assertions, $fixtureRoot)
+# A failed assertion throws before this point and leaves its fixtures for inspection.
+Remove-Item -LiteralPath $fixtureRoot -Recurse -Force
+$parent = Split-Path $fixtureRoot
+if (!(Get-ChildItem -LiteralPath $parent -Force)) { Remove-Item -LiteralPath $parent }
+Write-Output ("PASS {0} assertions; fake Gradle only." -f $script:assertions)
 exit 0
