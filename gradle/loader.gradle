@@ -1,0 +1,54 @@
+// What every loader module shares. The loader's own script (fabric.gradle, forge.gradle,
+// neoforge.gradle) chooses the platform first and then applies this one.
+apply plugin: 'com.gradleup.shadow'
+apply from: "$rootDir/../../gradle/resources.gradle"
+
+rootProject.useUnits(sourceSets.main, rootProject.loaderUnits(project.name))
+
+configurations {
+    common { canBeResolved = true; canBeConsumed = false }
+    compileClasspath.extendsFrom common
+    shadowBundle { canBeResolved = true; canBeConsumed = false }
+}
+
+def platformName = [fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge'][project.name]
+dependencies {
+    if (rootProject.remapped) {
+        common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
+    } else {
+        common(project(path: ':common')) { transitive = false }
+    }
+    shadowBundle project(path: ':common', configuration: "transformProduction${platformName}")
+}
+
+loom {
+    mods {
+        main {
+            sourceSet sourceSets.main
+            sourceSet project(':common').sourceSets.main
+        }
+    }
+}
+
+if (rootProject.remapped) {
+    // The common module's transformed classes are added by shadowJar; remapJar then remaps the
+    // result, adds the jars named by `include`, and makes the finished jar.
+    shadowJar {
+        configurations = [project.configurations.shadowBundle]
+        archiveClassifier = 'dev-shadow'
+    }
+    remapJar { inputFile.set shadowJar.archiveFile }
+} else {
+    // Without remapping, the jar task makes the finished jar: Loom adds the jars named by `include`
+    // to it, so the common module's transformed classes are added there too.
+    jar {
+        dependsOn configurations.shadowBundle
+        from({ configurations.shadowBundle.collect { zipTree(it) } }) { exclude "META-INF/MANIFEST.MF" }
+    }
+    tasks.named('shadowJar') { enabled = false }
+    if (project.name != 'fabric') {
+        tasks.matching { it.name in ['runClient', 'runServer'] }.configureEach {
+            dependsOn project(':common').tasks.named('jar')
+        }
+    }
+}

@@ -1,0 +1,31 @@
+# The protocol version and the fingerprint of the files that define it (ADR-5 §7).
+#
+# version      the protocol version, one whole number (ADR-5 §7: it starts at 10).
+# constant     Class.FIELD of the core constant that holds it, once it exists; the check
+#              compares the two. Stage 2 names it.
+# file         a pattern (relative to universal/; * matches any characters, / included) of files
+#              that define what both sides must have in common: messages and the look,
+#              registered blocks, sounds and block properties, the gesture table and the
+#              modes, which place in a block each slot number means, and the check itself.
+#              The list below is the stage-0 choice; stage 2 corrects it when the classes exist.
+# reason       one line for each change to those files that doesn't need a new version,
+#              saying why. Add it, then run: python scripts/check.py --update-protocol
+# fingerprint  written by --update-protocol: version, number of reasons, fingerprint.
+#              The fingerprint is of the files' text without comments and white space.
+
+version 10
+
+file core/java/*/network/*.java
+file core/java/*/gesture/GestureTable.java
+file core/java/*/gesture/StackMode.java
+file core/java/*/gesture/ClickState.java
+file core/java/*/policy/SharedPolicy.java
+file core/java/*/pile/Look.java
+file core/java/*/stacktype/*.java
+file core/java/*/block/*.java
+file shim/payload/*.java
+file loader/*/java/*/block/*.java
+file loader/*/java/*/network/*.java
+file loader/*/shim/network/*.java
+
+fingerprint none

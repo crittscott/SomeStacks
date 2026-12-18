@@ -1,0 +1,297 @@
+// The resource check of ADR-1 section 8, applied to every loader module by loader.gradle.
+//
+// Task checkResources examines the resources that go into this module's jar: the processed
+// resources of the common module (the core and its shims) and of this loader module (the loader
+// tree and its shims), after the metadata templates are filled in. It is part of `check`, so
+// `gradlew build` and `gradlew check` run it. Every problem is printed on one line that starts
+// with "resource check:", and any problem fails the task.
+//
+// What it checks:
+//   1. Every .json and .mcmeta file is valid JSON.
+//   2. No file is in both the common module's resources and the loader module's.
+//   3. Every directory under assets/<namespace>/ and data/<namespace>/ is one this Minecraft
+//      version reads (the tables below). This finds, for example, tags/blocks in a version that
+//      reads tags/block.
+//   4. References that stay inside the mod's own namespaces resolve:
+//      block state -> model; item model definition (assets/<ns>/items) -> model;
+//      model -> parent model; model -> texture (.png); a "#name" texture variable used in a model
+//      -> defined in it or a parent; sounds.json -> sound file (.ogg) or another sound event;
+//      a translation key written in the Java source -> en_us.json.
+//   References into a namespace the jar doesn't hold (such as minecraft:block/stone) can't be
+//   checked without Minecraft's own files and are skipped; the task prints how many.
+//   5. The mod's own formats: see ownFormatDirectories and ownFormatCheck below (stage 4).
+
+import groovy.json.JsonSlurper
+
+// Directories under data/<namespace>/ and the versions that read them:
+// [name, first version that reads it or null, first version that no longer reads it or null].
+// Minecraft 1.21 renamed the plural directories to singular ones. A directory not in this table
+// fails the check; if this version reads it, add it here.
+def dataDirectories = [
+        ['tags', null, null],
+        ['advancements', null, '1.21'], ['advancement', '1.21', null],
+        ['loot_tables', null, '1.21'], ['loot_table', '1.21', null],
+        ['recipes', null, '1.21'], ['recipe', '1.21', null],
+        ['structures', null, '1.21'], ['structure', '1.21', null],
+        ['predicates', null, '1.21'], ['predicate', '1.21', null],
+        ['item_modifiers', null, '1.21'], ['item_modifier', '1.21', null],
+        ['functions', null, '1.21'], ['function', '1.21', null],
+        ['damage_type', null, null], ['dimension', null, null], ['dimension_type', null, null],
+        ['worldgen', null, null], ['chat_type', null, null],
+        ['trim_material', null, null], ['trim_pattern', null, null],
+]
+
+// Tag directories (data/<namespace>/tags/<name>) renamed at 1.21. Other tag directories are not checked.
+def tagDirectories = [
+        ['blocks', null, '1.21'], ['block', '1.21', null],
+        ['items', null, '1.21'], ['item', '1.21', null],
+        ['entity_types', null, '1.21'], ['entity_type', '1.21', null],
+        ['fluids', null, '1.21'], ['fluid', '1.21', null],
+        ['game_events', null, '1.21'], ['game_event', '1.21', null],
+        ['functions', null, '1.21'], ['function', '1.21', null],
+]
+
+// Directories under assets/<namespace>/, as above.
+def assetDirectories = [
+        ['blockstates', null, null], ['models', null, null], ['textures', null, null],
+        ['sounds', null, null], ['lang', null, null], ['font', null, null], ['particles', null, null],
+        ['shaders', null, null], ['texts', null, null], ['atlases', null, null],
+        ['items', '1.21.4', null], ['equipment', '1.21.4', null],
+]
+
+// Stage 4 hook for the mod's own formats (render overrides, bar textures; ADR-1 section 8).
+// - ownFormatDirectories: the directories under assets/<namespace>/ that hold them, so check 3
+//   accepts them. Empty until stage 4 decides where the files go.
+// - ownFormatCheck: called with the jar's resource root directories (common first) and a closure
+//   problem(String) to report each error. Stage 4 makes it run the mod's own reader on every file of
+//   those formats, or, if the reader can't run outside the game, a script that checks the format.
+//   Until then it reports nothing.
+ext.ownFormatDirectories = []
+ext.ownFormatCheck = { List<File> roots, Closure problem -> }
+
+def readsDirectory = { List table, String name ->
+    def row = table.find { it[0] == name }
+    if (row == null) return null
+    def (_, String first, String last) = row
+    String version = rootProject.minecraft_version
+    (first == null || rootProject.compareVersions(version, first) >= 0) &&
+            (last == null || rootProject.compareVersions(version, last) < 0)
+}
+
+def checkResources = tasks.register('checkResources') {
+    group = 'verification'
+    description = 'Checks the resources that go into this jar (ADR-1 section 8).'
+    def common = project(':common')
+    def commonResources = common.tasks.named('processResources')
+    def ownResources = tasks.named('processResources')
+    dependsOn commonResources, ownResources
+    def roots = [commonResources.get().destinationDir, ownResources.get().destinationDir]
+    def javaRoots = (common.sourceSets.main.java.srcDirs + sourceSets.main.java.srcDirs).findAll { it.directory }
+    inputs.files(roots).withPropertyName('resources')
+    inputs.files(javaRoots).withPropertyName('java')
+    def marker = layout.buildDirectory.file('checkResources/passed')
+    outputs.file(marker)
+
+    doLast {
+        def problems = []
+        def problem = { String text -> problems << text }
+        def unchecked = 0
+
+        // path relative to its root -> file; the common module first.
+        def files = [:]
+        roots.findAll { it.directory }.each { root ->
+            root.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+                def path = root.toPath().relativize(file.toPath()).toString().replace('\\', '/')
+                if (files.containsKey(path)) problem("${path}: in both the common module's and this loader's resources")
+                else files[path] = file
+            }
+        }
+
+        // 1. JSON
+        def json = [:]
+        files.each { path, file ->
+            if (path.endsWith('.json') || path.endsWith('.mcmeta')) {
+                try {
+                    json[path] = new JsonSlurper().parse(file, 'UTF-8')
+                } catch (Exception e) {
+                    problem("${path}: not valid JSON: ${e.message?.readLines()?.first()}")
+                }
+            }
+        }
+
+        // 3. Directories this version reads
+        def namespaces = [assets: [] as Set, data: [] as Set]
+        files.keySet().each { path ->
+            def parts = path.split('/')
+            if (!(parts[0] in ['assets', 'data']) || parts.length < 3) return
+            namespaces[parts[0]] << parts[1]
+            if (parts.length < 4) {
+                if (parts[0] == 'assets' && parts[2] in ['sounds.json']) return
+                problem("${path}: a file directly in ${parts[0]}/${parts[1]}/ is not read")
+                return
+            }
+            def directory = parts[2]
+            if (parts[0] == 'data') {
+                def reads = readsDirectory(dataDirectories, directory)
+                if (reads == null) problem("${path}: data directory '${directory}' is not in gradle/resources.gradle's table")
+                else if (!reads) problem("${path}: Minecraft ${rootProject.minecraft_version} does not read data directory '${directory}'")
+                else if (directory == 'tags' && parts.length >= 5) {
+                    def tagReads = readsDirectory(tagDirectories, parts[3])
+                    if (tagReads == false) problem("${path}: Minecraft ${rootProject.minecraft_version} does not read tag directory 'tags/${parts[3]}'")
+                }
+            } else if (!(directory in ownFormatDirectories)) {
+                def reads = readsDirectory(assetDirectories, directory)
+                if (reads == null) problem("${path}: asset directory '${directory}' is not in gradle/resources.gradle's table")
+                else if (!reads) problem("${path}: Minecraft ${rootProject.minecraft_version} does not read asset directory '${directory}'")
+            }
+        }
+        def ownNamespaces = namespaces.assets + namespaces.data
+
+        // 4. References
+        def split = { String id ->
+            int colon = id.indexOf(':')
+            colon < 0 ? ['minecraft', id] : [id.substring(0, colon), id.substring(colon + 1)]
+        }
+        // Returns true if the reference can be checked (its namespace is in the jar), counting the rest.
+        def checkable = { String namespace ->
+            if (namespace in ownNamespaces) return true
+            unchecked++
+            false
+        }
+        def modelPath = { String id -> def (ns, p) = split(id); "assets/${ns}/models/${p}.json" }
+        def needModel = { String from, String id ->
+            if (!(id instanceof String)) { problem("${from}: model reference is not text: ${id}"); return }
+            def (ns, p) = split(id)
+            if (ns == 'minecraft' && p.startsWith('builtin/')) return
+            if (checkable(ns) && !files.containsKey(modelPath(id))) problem("${from}: model '${id}' not found (${modelPath(id)})")
+        }
+
+        json.each { path, data ->
+            def parts = path.split('/')
+            if (parts[0] != 'assets' || parts.length < 4) return
+            def ns = parts[1]
+            switch (parts[2]) {
+                case 'blockstates':
+                    def models = []
+                    if (data instanceof Map && data.variants instanceof Map) {
+                        data.variants.values().each { models.addAll(it instanceof List ? it : [it]) }
+                    }
+                    if (data instanceof Map && data.multipart instanceof List) {
+                        data.multipart.each { part -> def apply = part?.apply; models.addAll(apply instanceof List ? apply : [apply]) }
+                    }
+                    if (!models) problem("${path}: no variants or multipart models")
+                    models.each { needModel(path, it instanceof Map ? it.model : it) }
+                    break
+                case 'items':
+                    def found = []
+                    def walk
+                    walk = { node ->
+                        if (node instanceof Map) node.each { key, value -> if (key == 'model' && value instanceof String) found << value else walk(value) }
+                        else if (node instanceof List) node.each { walk(it) }
+                    }
+                    walk(data)
+                    found.each { needModel(path, it) }
+                    break
+                case 'models':
+                    if (!(data instanceof Map)) { problem("${path}: not a JSON object"); break }
+                    if (data.parent != null) needModel(path, data.parent)
+                    (data.textures ?: [:]).each { key, value ->
+                        if (!(value instanceof String)) return
+                        if (value.startsWith('#')) return
+                        def (tns, tp) = split(value)
+                        def texture = "assets/${tns}/textures/${tp}.png"
+                        if (checkable(tns) && !files.containsKey(texture)) problem("${path}: texture '${value}' not found (${texture})")
+                    }
+                    // "#name" variables used by the faces must be defined here or in a parent.
+                    def defined = [] as Set
+                    def complete = true
+                    def model = data
+                    def seen = [] as Set
+                    while (model != null) {
+                        defined.addAll((model.textures ?: [:]).keySet())
+                        def parent = model.parent
+                        if (parent == null) break
+                        def (pns, pp) = split(parent)
+                        def parentPath = modelPath(parent)
+                        if (!(pns in ownNamespaces) || !json.containsKey(parentPath) || !seen.add(parentPath)) { complete = false; break }
+                        model = json[parentPath]
+                    }
+                    if (complete) {
+                        def used = [] as Set
+                        (data.textures ?: [:]).values().each { if (it instanceof String && it.startsWith('#')) used << it.substring(1) }
+                        (data.elements ?: []).each { element -> (element?.faces ?: [:]).values().each { face -> if (face?.texture instanceof String && face.texture.startsWith('#')) used << face.texture.substring(1) } }
+                        (used - defined).each { problem("${path}: texture variable '#${it}' is not defined in the model or its parents") }
+                    }
+                    break
+            }
+        }
+
+        // sounds.json: every sound is a file, or another event.
+        def events = [:]
+        json.each { path, data ->
+            def parts = path.split('/')
+            if (parts.length == 3 && parts[0] == 'assets' && parts[2] == 'sounds.json' && data instanceof Map) {
+                data.keySet().each { events["${parts[1]}:${it}"] = path }
+            }
+        }
+        json.each { path, data ->
+            def parts = path.split('/')
+            if (!(parts.length == 3 && parts[0] == 'assets' && parts[2] == 'sounds.json')) return
+            if (!(data instanceof Map)) { problem("${path}: not a JSON object"); return }
+            data.each { event, definition ->
+                def sounds = definition instanceof Map ? definition.sounds : null
+                if (!(sounds instanceof List)) { problem("${path}: event '${event}' has no sounds list"); return }
+                sounds.each { sound ->
+                    def name = sound instanceof Map ? sound.name : sound
+                    def type = sound instanceof Map ? (sound.type ?: 'file') : 'file'
+                    if (!(name instanceof String)) { problem("${path}: event '${event}' has a sound without a name"); return }
+                    def (sns, sp) = split(name)
+                    if (!checkable(sns)) return
+                    if (type == 'event') {
+                        if (!events.containsKey("${sns}:${sp}")) problem("${path}: event '${event}' refers to event '${name}', which no sounds.json defines")
+                    } else if (!files.containsKey("assets/${sns}/sounds/${sp}.ogg")) {
+                        problem("${path}: event '${event}': sound file assets/${sns}/sounds/${sp}.ogg not found")
+                    }
+                }
+            }
+        }
+
+        // Translation keys written in the Java source: a string literal made of dot-separated
+        // lower-case words, one of which is a namespace of the jar, such as "block.somestacks.storage".
+        // Keys put together at run time are not found. Literals starting with the root package are skipped.
+        def keys = [:]
+        ownNamespaces.each { ns ->
+            def lang = json["assets/${ns}/lang/en_us.json"]
+            if (lang instanceof Map) keys.putAll(lang)
+        }
+        def literal = ~/"([a-z0-9_]+(?:\.[a-z0-9_]+)+)"/
+        javaRoots.each { root ->
+            root.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+                if (!file.name.endsWith('.java')) return
+                file.getText('UTF-8').eachMatch(literal) { all, key ->
+                    def words = key.split('\\.')
+                    if (key.startsWith(rootProject.mod_group + '.') || key == rootProject.mod_group) return
+                    if (!words.any { it in ownNamespaces }) return
+                    if (!keys.containsKey(key)) {
+                        def name = root.toPath().relativize(file.toPath()).toString().replace('\\', '/')
+                        problem("${name}: translation key '${key}' is not in en_us.json")
+                    }
+                }
+            }
+        }
+
+        // 5. The mod's own formats (stage 4).
+        ownFormatCheck(roots, problem)
+
+        if (unchecked) logger.lifecycle("resource check note: ${unchecked} reference(s) into namespaces outside the jar were not checked")
+        if (problems) {
+            problems.each { logger.error("resource check: ${it}") }
+            throw new GradleException("The resource check found ${problems.size()} problem(s); see the lines starting with 'resource check:'")
+        }
+        def out = marker.get().asFile
+        out.parentFile.mkdirs()
+        out.text = "passed\n"
+    }
+}
+
+tasks.named('check') { dependsOn checkResources }

@@ -1,0 +1,90 @@
+// The variant rule of ADR-1 section 6, applied by root.gradle to every version's build.
+//
+// A code directory (the core, a loader tree, a shim's shared/ directory or one variant) may hold
+// java/, client/java/ and resources/. Under a shim root (shim/ or loader/<loader>/shim/), a
+// directory is a shim when it has a shared/ directory or a directory named for a version
+// (digits and dots, such as 1.21.4 or 26.1). Its other directories are further shims found the
+// same way, so shim/client/... or loader/fabric/shim/protection/<claim mod>/ also work.
+//
+// For each shim the build takes:
+//   - the newest variant whose version is not later than the build's version, and shared/ with it;
+//   - nothing, if every variant is later than the build's version;
+//   - shared/ alone, if the shim has no variants.
+// Nothing is ever listed by hand; adding or removing a directory changes the choice.
+
+def numbers = { String version -> version.tokenize('.').collect { it as int } }
+
+// Compares two version names: negative, zero or positive, as a comes before, equals or follows b.
+ext.compareVersions = { String a, String b ->
+    def x = numbers(a), y = numbers(b)
+    for (int i = 0; i < Math.max(x.size(), y.size()); i++) {
+        int difference = (x[i] ?: 0) <=> (y[i] ?: 0)
+        if (difference != 0) return difference
+    }
+    0
+}
+
+ext.isVersionName = { String name -> name ==~ /\d+(\.\d+)+/ }
+
+ext.treeRoot = rootDir.parentFile.parentFile
+ext.buildVersion = rootDir.name
+if (buildVersion != minecraft_version) {
+    throw new GradleException("version/${buildVersion} says minecraft_version = ${minecraft_version}; they must be the same")
+}
+
+def directories = { File parent -> (parent.listFiles() ?: [] as File[]).findAll { it.directory }.sort { it.name } }
+
+// The code directories one shim root contributes to this build, in a fixed order.
+// Also returns, for showVariants, which variant each shim got.
+ext.shimChoices = { File shimRoot ->
+    def choices = []   // [shim directory, chosen variant directory or null, its code directories]
+    if (!shimRoot.directory) return choices
+    def visit
+    visit = { File directory ->
+        def children = directories(directory)
+        children.findAll { it.name in ['java', 'resources'] }.each {
+            throw new GradleException("${it}: a shim's code goes in its shared/ directory or in a variant directory")
+        }
+        def variants = children.findAll { isVersionName(it.name) }
+        def shared = children.find { it.name == 'shared' }
+        if (directory != shimRoot && (variants || shared)) {
+            def usable = variants.findAll { compareVersions(it.name, buildVersion) <= 0 }
+            def chosen = usable ? usable.max { a, b -> compareVersions(a.name, b.name) } : null
+            def units = variants && chosen == null ? [] : [shared, chosen].findAll { it != null }
+            choices << [directory, chosen, units]
+        }
+        children.findAll { !isVersionName(it.name) && it.name != 'shared' }.each { visit(it) }
+    }
+    visit(shimRoot)
+    choices
+}
+
+ext.shimUnits = { File shimRoot -> shimChoices(shimRoot).collectMany { it[2] } }
+
+// The code directories of the common module: the core and the core's shims.
+ext.commonUnits = { -> [new File(treeRoot, 'core')] + shimUnits(new File(treeRoot, 'shim')) }
+
+// The code directories of one loader module: the loader tree and the loader's shims.
+ext.loaderUnits = { String loader ->
+    def tree = new File(treeRoot, "loader/${loader}")
+    [tree] + shimUnits(new File(tree, 'shim'))
+}
+
+ext.useUnits = { sourceSet, List<File> units ->
+    sourceSet.java.srcDirs = units.collectMany { [new File(it, 'java'), new File(it, 'client/java')] }.findAll { it.directory }
+    sourceSet.resources.srcDirs = units.collect { new File(it, 'resources') }.findAll { it.directory }
+}
+
+tasks.register('showVariants') {
+    group = 'help'
+    description = 'Lists the variant of each shim that this version builds.'
+    def roots = [new File(treeRoot, 'shim')] + loaders.split(',').collect { new File(treeRoot, "loader/${it.trim()}/shim") }
+    def lines = roots.collectMany { root ->
+        shimChoices(root).collect { choice ->
+            def (File shim, File chosen, List units) = choice
+            def name = treeRoot.toPath().relativize(shim.toPath()).toString().replace('\\', '/')
+            "${name} -> ${chosen?.name ?: (units ? 'shared only' : 'nothing (first variant is later)')}"
+        }
+    }
+    doLast { println(lines ? lines.join('\n') : 'No shims.') }
+}

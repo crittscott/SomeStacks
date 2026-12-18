@@ -1,0 +1,515 @@
+from,topic,group,use,member,receiver,used by mod version,note,1.20.1,1.21.1,1.21.4,1.21.8,1.21.11,26.1,26.1.1,26.1.2,26.2,26.3
+vanilla,geometry,a,call,"AABB.<init>(double,double,double,double,double,double)",,"1.20.1,1.21.1,1.21.11,26.3",,"public <init> (double,double,double,double,double,double)",=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,AABB.getXsize(),,"1.20.1,1.21.1,1.21.11,26.3",,public double (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,AABB.getYsize(),,"1.20.1,1.21.1,1.21.11,26.3",,public double (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,AABB.getZsize(),,"1.20.1,1.21.1,1.21.11,26.3",,public double (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,AABB.maxX,,"1.20.1,1.21.1,1.21.11,26.3",,public double,=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,AABB.maxY,,"1.20.1,1.21.1,1.21.11,26.3",,public double,=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,AABB.maxZ,,"1.20.1,1.21.1,1.21.11,26.3",,public double,=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,AABB.minX,,"1.20.1,1.21.1,1.21.11,26.3",,public double,=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,AABB.minY,,"1.20.1,1.21.1,1.21.11,26.3",,public double,=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,AABB.minZ,,"1.20.1,1.21.1,1.21.11,26.3",,public double,=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,a,call,Axis.XP,,"1.20.1,1.21.1,1.21.11,26.3",,public static Axis,=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,a,call,Axis.YP,,"1.20.1,1.21.1,1.21.11,26.3",,public static Axis,=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,a,call,Axis.rotationDegrees(float),,"1.20.1,1.21.1,1.21.11,26.3",,public Quaternionf (float),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,Block.defaultBlockState(),,"1.20.1,1.21.1,1.21.11,26.3",,public BlockState (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,BlockBehaviour.BlockStateBase.getBlock(),BlockState,"1.20.1,1.21.1,1.21.11,26.3",,public Block (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,BlockBehaviour.BlockStateBase.getRenderShape(),BlockState,"1.20.1,1.21.1,1.21.11,26.3",,public RenderShape (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,BlockEntity.getBlockPos(),,"1.21.11,26.3",,public BlockPos (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,BlockEntity.getLevel(),,"1.20.1,1.21.1,1.21.11,26.3",,public Level (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,BlockHitResult.getBlockPos(),,"1.20.1,1.21.1,1.21.11,26.3",,public BlockPos (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,BlockItem.getBlock(),,"1.20.1,1.21.1,1.21.11,26.3",,public Block (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,BlockableEventLoop.execute(Runnable),Minecraft,26.3,,public void (Runnable),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,BuiltInRegistries.ITEM,,"1.20.1,1.21.1,1.21.11,26.3",,public static DefaultedRegistry<Item>,=,=,=,=,=,=,=,=,=
+vanilla,screens and messages,a,call,ClientPacketListener.getConnection(),,1.20.1,,public Connection (),=,=,=,=,=,=,=,=,=
+vanilla,client commands,a,call,CommandSourceStack.sendFailure(Component),,"1.20.1,1.21.1,1.21.11,26.3",,public void (Component),=,=,=,=,=,=,=,=,=
+vanilla,client commands,a,call,"CommandSourceStack.sendSuccess(Supplier<Component>,boolean)",,"1.20.1,1.21.1,1.21.11,26.3",,"public void (Supplier<Component>,boolean)",=,=,=,=,=,=,=,=,=
+vanilla,screens and messages,a,call,Component.translatable(String),,"1.20.1,1.21.1,1.21.11,26.3",,public static MutableComponent (String),=,=,=,=,=,=,=,=,=
+vanilla,screens and messages,a,call,"Component.translatable(String,Object[]...)",,"1.20.1,1.21.1,1.21.11,26.3",,"public static MutableComponent (String,Object[]...)",=,=,=,=,=,=,=,=,=
+vanilla,screens and messages,a,call,Connection.disconnect(Component),,1.20.1,,public void (Component),=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,a,call,DefaultVertexFormat.BLOCK,,"1.20.1,1.21.1",,public static VertexFormat,=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,DefaultedRegistry.getKey(T),,"1.20.1,1.21.1,1.21.11,26.3",,public Identifier (T),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Direction.Axis.X,,1.20.1,,public static Direction.Axis,=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Direction.Axis.Y,,1.20.1,,public static Direction.Axis,=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Direction.Axis.Z,,"1.20.1,1.21.1,1.21.11,26.3",,public static Direction.Axis,=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Direction.DOWN,,"1.20.1,1.21.1,1.21.11,26.3",,public static Direction,=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Direction.EAST,,"1.20.1,1.21.1,1.21.11,26.3",,public static Direction,=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Direction.NORTH,,"1.20.1,1.21.1,1.21.11,26.3",,public static Direction,=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Direction.SOUTH,,"1.20.1,1.21.1,1.21.11,26.3",,public static Direction,=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Direction.UP,,"1.20.1,1.21.1,1.21.11,26.3",,public static Direction,=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Direction.WEST,,"1.20.1,1.21.1,1.21.11,26.3",,public static Direction,=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Direction.get3DDataValue(),,"1.20.1,1.21.1,1.21.11",,public int (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Direction.getAxis(),,"1.20.1,1.21.1,1.21.11,26.3",,public Direction.Axis (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Direction.getStepX(),,"1.20.1,1.21.1,1.21.11,26.3",,public int (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Direction.getStepY(),,"1.20.1,1.21.1,1.21.11,26.3",,public int (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Direction.getStepZ(),,"1.20.1,1.21.1,1.21.11,26.3",,public int (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Direction.values(),,"1.20.1,1.21.1,1.21.11,26.3",,public static Direction[] (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,Entity.isShiftKeyDown(),Player,"1.20.1,1.21.1,1.21.11,26.3",,public boolean (),=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,call,ExtraCodecs.JSON,,"1.21.11,26.3",,public static Codec<JsonElement>,=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,call,FileToIdConverter.fileToId(Identifier),,"1.20.1,1.21.1,1.21.11,26.3",,public Identifier (Identifier),=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,call,FileToIdConverter.idToFile(Identifier),,"1.20.1,1.21.1,1.21.11,26.3",,public Identifier (Identifier),=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,call,FileToIdConverter.json(String),,"1.20.1,1.21.1,1.21.11,26.3",,public static FileToIdConverter (String),=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,call,FileToIdConverter.listMatchingResources(ResourceManager),,"1.20.1,1.21.1,1.21.11,26.3",,"public Map<Identifier,Resource> (ResourceManager)",=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,HitResult.Type.BLOCK,,"1.20.1,1.21.1,1.21.11,26.3",,public static HitResult.Type,=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,HitResult.Type.MISS,,"1.20.1,1.21.1,1.21.11,26.3",,public static HitResult.Type,=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,HitResult.getType(),,"1.20.1,1.21.1,1.21.11,26.3",,public HitResult.Type (),=,=,=,=,=,=,=,=,=
+vanilla,key mappings,a,call,InputConstants.KEY_V,,26.3,value 86; 25 in 26.3,public static int,=,=,=,=,=,=,=,=,=
+vanilla,key mappings,a,call,InputConstants.Type.getOrCreate(int),,1.21.11,,public InputConstants.Key (int),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,InteractionHand.MAIN_HAND,,"1.20.1,1.21.1,1.21.11,26.3",,public static InteractionHand,=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,a,call,ItemDisplayContext.FIXED,,"1.20.1,1.21.1,1.21.11,26.3",,public static ItemDisplayContext,=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,a,call,ItemDisplayContext.GUI,,"1.20.1,1.21.1,1.21.11,26.3",,public static ItemDisplayContext,=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,a,call,ItemDisplayContext.firstPerson(),,1.20.1,,public boolean (),=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,a,call,ItemDisplayContext.getSerializedName(),,"1.21.1,1.21.11,26.3",,public String (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,ItemStack.<init>(ItemLike),,"1.20.1,1.21.1,1.21.11,26.3",,public <init> (ItemLike),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,ItemStack.copy(),,"1.21.1,1.21.11,26.3",,public ItemStack (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,ItemStack.getCount(),,"1.21.1,1.21.11,26.3",,public int (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,ItemStack.getItem(),,"1.20.1,1.21.1,1.21.11,26.3",,public Item (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,ItemStack.hasFoil(),,1.21.1,,public boolean (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,ItemStack.isEmpty(),,"1.20.1,1.21.1,1.21.11,26.3",,public boolean (),=,=,=,=,=,=,=,=,=
+vanilla,key mappings,a,call,KeyMapping.isDown(),,"1.20.1,1.21.1,1.21.11,26.3",,public boolean (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,Level.getBlockState(BlockPos),,"1.20.1,1.21.1,1.21.11,26.3",,public BlockState (BlockPos),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,Level.isClientSide(),,"1.20.1,1.21.1,1.21.11,26.3",,public boolean (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,LivingEntity.getItemInHand(InteractionHand),Player,"1.20.1,1.21.1",,public ItemStack (InteractionHand),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,LivingEntity.getMainHandItem(),LocalPlayer,"1.20.1,1.21.1,1.21.11,26.3",,public ItemStack (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,LivingEntity.getMainHandItem(),Player,"1.20.1,1.21.1,1.21.11,26.3",,public ItemStack (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,LocalPlayer.isHandsBusy(),,"1.20.1,1.21.1,1.21.11,26.3",,public boolean (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix3f.m00(),,1.20.1,,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix3f.m01(),,1.20.1,,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix3f.m02(),,1.20.1,,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix3f.m10(),,1.20.1,,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix3f.m11(),,1.20.1,,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix3f.m12(),,1.20.1,,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix3f.m20(),,1.20.1,,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix3f.m21(),,1.20.1,,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix3f.m22(),,1.20.1,,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix3f.set(Matrix3fc),,"1.21.1,1.21.11,26.3",,public Matrix3f (Matrix3fc),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix3f.transform(Vector3f),,"1.20.1,1.21.1",,public Vector3f (Vector3f),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.<init>(),,"1.21.11,26.3",,public <init> (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.<init>(Matrix4fc),,"1.20.1,1.21.1",,public <init> (Matrix4fc),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.m00(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.m01(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.m02(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.m10(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.m11(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.m12(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.m20(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.m21(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.m22(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.m30(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.m31(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.m32(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.mul(Matrix4fc),,"1.21.11,26.3",,public Matrix4f (Matrix4fc),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.rotate(Quaternionfc),,"1.21.11,26.3",,public Matrix4f (Quaternionfc),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.scale(float),,"1.21.11,26.3",,public Matrix4f (float),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,"Matrix4f.scale(float,float,float)",,"1.21.11,26.3",,"public Matrix4f (float,float,float)",=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.set(Matrix4fc),,"1.21.1,1.21.11,26.3",,public Matrix4f (Matrix4fc),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Matrix4f.transformPosition(Vector3f),,"1.20.1,1.21.1,1.21.11,26.3",,public Vector3f (Vector3f),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,"Matrix4f.transformPosition(float,float,float,Vector3f)",,1.21.1,,"public Vector3f (float,float,float,Vector3f)",=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,"Matrix4f.translate(float,float,float)",,"1.21.11,26.3",,"public Matrix4f (float,float,float)",=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,Minecraft.getInstance(),,"1.20.1,1.21.1,1.21.11,26.3",,public static Minecraft (),=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,call,Minecraft.getResourceManager(),,"1.20.1,1.21.1,1.21.11,26.3",,public ResourceManager (),=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,call,Minecraft.getResourcePackRepository(),,"1.20.1,1.21.1,1.21.11,26.3",,public PackRepository (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,Minecraft.hitResult,,"1.20.1,1.21.1,1.21.11,26.3",,public HitResult,=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,Minecraft.player,,"1.20.1,1.21.1,1.21.11,26.3",,public LocalPlayer,=,=,=,=,=,=,=,=,=
+vanilla,textures,a,call,MissingTextureAtlasSprite.getLocation(),,"1.20.1,1.21.1,1.21.11,26.3",,public static Identifier (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,MultiPlayerGameMode.isDestroying(),,"1.20.1,1.21.1,1.21.11,26.3",,public boolean (),=,=,=,=,=,=,=,=,=
+vanilla,textures,a,call,NativeImage.close(),,"1.21.1,1.21.11,26.3",,public void (),=,=,=,=,=,=,=,=,=
+vanilla,textures,a,call,NativeImage.getHeight(),,"1.20.1,1.21.1,1.21.11,26.3",,public int (),=,=,=,=,=,=,=,=,=
+vanilla,textures,a,call,NativeImage.getWidth(),,"1.20.1,1.21.1,1.21.11,26.3",,public int (),=,=,=,=,=,=,=,=,=
+vanilla,textures,a,call,NativeImage.read(InputStream),,"1.21.1,1.21.11,26.3",,public static NativeImage (InputStream),=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,a,call,OverlayTexture.NO_OVERLAY,,"1.20.1,1.21.1,1.21.11,26.3",,public static int,=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,call,Pack.getPackSource(),,1.20.1,,public PackSource (),=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,call,PackRepository.getSelectedIds(),,"1.20.1,1.21.1,1.21.11,26.3",,public Collection<String> (),=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,call,PackRepository.getSelectedPacks(),,1.20.1,,public Collection<Pack> (),=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,call,PackSource.SERVER,,1.20.1,,public static PackSource,=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,call,PackSource.WORLD,,1.20.1,,public static PackSource,=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,call,PackType.CLIENT_RESOURCES,,"1.20.1,1.21.1,1.21.11,26.3",,public static PackType,=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,a,call,PoseStack.<init>(),,"1.20.1,1.21.1,1.21.11,26.3",,public <init> (),=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,a,call,PoseStack.Pose.normal(),,"1.20.1,1.21.1,1.21.11,26.3",,public Matrix3f (),=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,a,call,PoseStack.Pose.pose(),,"1.20.1,1.21.1,1.21.11,26.3",,public Matrix4f (),=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,a,call,PoseStack.last(),,"1.20.1,1.21.1,1.21.11,26.3",,public PoseStack.Pose (),=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,a,call,PoseStack.popPose(),,"1.20.1,1.21.1,1.21.11,26.3",,public void (),=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,a,call,PoseStack.pushPose(),,"1.20.1,1.21.1,1.21.11,26.3",,public void (),=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,a,call,"PoseStack.scale(float,float,float)",,"1.20.1,1.21.1,1.21.11,26.3",,"public void (float,float,float)",=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,a,call,"PoseStack.translate(double,double,double)",,"1.20.1,1.21.1,1.21.11,26.3",,"public void (double,double,double)",=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,a,call,"PoseStack.translate(float,float,float)",,"1.20.1,1.21.1,1.21.11,26.3",,"public void (float,float,float)",=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Quaternionf.transform(Vector3f),,"1.21.11,26.3",,public Vector3f (Vector3f),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,RandomSource.create(),,1.20.1,,public static RandomSource (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,RandomSource.setSeed(long),,1.20.1,,public void (long),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,Registry.containsKey(Identifier),DefaultedRegistry,"1.20.1,1.21.1,1.21.11,26.3",,public boolean (Identifier),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,Registry.entrySet(),DefaultedRegistry,"1.20.1,1.21.1,1.21.11,26.3",,"public Set<Map.Entry<ResourceKey<T>,T>> ()",=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,Registry.keySet(),DefaultedRegistry,"1.20.1,1.21.1,1.21.11,26.3",,public Set<Identifier> (),=,=,=,=,=,=,=,=,=
+vanilla,other,a,call,RenderShape.MODEL,,"1.20.1,1.21.1,1.21.11,26.3",,public static RenderShape,=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,call,Resource.open(),,"1.20.1,1.21.1,1.21.11,26.3",,public InputStream (),=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,override,ResourceManagerReloadListener.onResourceManagerReload(ResourceManager),,"1.21.1,1.21.11,26.3",,public void (ResourceManager),=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,call,ResourceProvider.getResource(Identifier),ResourceManager,"1.20.1,1.21.1,1.21.11,26.3",,public Optional<Resource> (Identifier),=,=,=,=,=,=,=,=,=
+vanilla,client commands,a,call,"SharedSuggestionProvider.suggest(Iterable<String>,SuggestionsBuilder)",,"1.20.1,1.21.1,1.21.11,26.3",,"public static CompletableFuture<Suggestions> (Iterable<String>,SuggestionsBuilder)",=,=,=,=,=,=,=,=,=
+vanilla,client commands,a,call,"SharedSuggestionProvider.suggest(Stream<String>,SuggestionsBuilder)",,"1.20.1,1.21.1,1.21.11,26.3",,"public static CompletableFuture<Suggestions> (Stream<String>,SuggestionsBuilder)",=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,call,SimplePreparableReloadListener.<init>(),,"1.20.1,1.21.1,1.21.11,26.3",,public <init> (),=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,override,"SimplePreparableReloadListener.apply(T,ResourceManager,ProfilerFiller)",SimpleJsonResourceReloadListener,"1.20.1,1.21.1,1.21.11,26.3",,"protected void (T,ResourceManager,ProfilerFiller)",=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,override,"SimplePreparableReloadListener.apply(T,ResourceManager,ProfilerFiller)",,"1.20.1,1.21.1,1.21.11,26.3",,"protected void (T,ResourceManager,ProfilerFiller)",=,=,=,=,=,=,=,=,=
+vanilla,resource reload,a,override,"SimplePreparableReloadListener.prepare(ResourceManager,ProfilerFiller)",,"1.20.1,1.21.1,1.21.11,26.3",,"protected T (ResourceManager,ProfilerFiller)",=,=,=,=,=,=,=,=,=
+vanilla,textures,a,call,SpriteContents.name(),,"1.20.1,1.21.1,1.21.11,26.3",,public Identifier (),=,=,=,=,=,=,=,=,=
+vanilla,textures,a,call,SpriteSource.TEXTURE_ID_CONVERTER,,"1.20.1,1.21.1,1.21.11,26.3",,public static FileToIdConverter,=,=,=,=,=,=,=,=,=
+vanilla,textures,a,call,TextureAtlas.LOCATION_BLOCKS,,1.21.1,,public static Identifier,=,=,=,=,=,=,=,=,=
+vanilla,textures,a,call,TextureAtlas.getSprite(Identifier),,"1.21.11,26.3",,public TextureAtlasSprite (Identifier),=,=,=,=,=,=,=,=,=
+vanilla,textures,a,call,TextureAtlasSprite.contents(),,"1.20.1,1.21.1,1.21.11,26.3",,public SpriteContents (),=,=,=,=,=,=,=,=,=
+vanilla,textures,a,call,TextureAtlasSprite.getU0(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,textures,a,call,TextureAtlasSprite.getU1(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,textures,a,call,TextureAtlasSprite.getV0(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,textures,a,call,TextureAtlasSprite.getV1(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Vec3.x,,"1.21.11,26.3",,public double,=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Vec3.y,,"1.21.11,26.3",,public double,=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Vec3.z,,"1.21.11,26.3",,public double,=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Vec3i.getX(),BlockPos,"1.21.11,26.3",,public int (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Vec3i.getY(),BlockPos,"1.21.11,26.3",,public int (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Vec3i.getZ(),BlockPos,"1.21.11,26.3",,public int (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Vector3f.<init>(),,"1.21.1,1.21.11,26.3",,public <init> (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Vector3f.<init>(float),,"1.21.11,26.3",,public <init> (float),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,"Vector3f.<init>(float,float,float)",,"1.20.1,1.21.1,1.21.11,26.3",,"public <init> (float,float,float)",=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Vector3f.dot(Vector3fc),,"1.20.1,1.21.1",,public float (Vector3fc),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Vector3f.normalize(),,"1.20.1,1.21.1",,public Vector3f (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Vector3f.set(Vector3fc),,"1.21.11,26.3",,public Vector3f (Vector3fc),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Vector3f.x(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Vector3f.y(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Vector3f.z(),,"1.20.1,1.21.1,1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Vector3fc.x(),,"1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Vector3fc.y(),,"1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,geometry,a,call,Vector3fc.z(),,"1.21.11,26.3",,public float (),=,=,=,=,=,=,=,=,=
+vanilla,block-entity renderers,a*,override,BlockEntityRendererProvider.create(BlockEntityRendererProvider.Context),,"1.20.1,1.21.1,1.21.11,26.3",renderer type has a second type parameter (render state) from 1.21.11; a constructor reference compiles everywhere,public BlockEntityRenderer<T> (BlockEntityRendererProvider.Context),=,=,=,"public BlockEntityRenderer<T,S> (BlockEntityRendererProvider.Context)",=,=,=,=,=
+vanilla,block-entity renderers,a*,call,"BlockEntityRenderers.register(BlockEntityType<? extends T>,BlockEntityRendererProvider<T,S>)",,"1.21.11,26.3",renderer type has a second type parameter (render state) from 1.21.11; a constructor reference compiles everywhere,"other: public static <T extends BlockEntity> void (BlockEntityType<? extends T>,BlockEntityRendererProvider<T>)",=,=,=,"public static <T extends BlockEntity,S extends BlockEntityRenderState> void (BlockEntityType<? extends T>,BlockEntityRendererProvider<T,S>)",=,=,=,=,=
+vanilla,block-entity renderers,a*,call,"BlockEntityRenderers.register(BlockEntityType<? extends T>,BlockEntityRendererProvider<T>)",,"1.20.1,1.21.1",renderer type has a second type parameter (render state) from 1.21.11; a constructor reference compiles everywhere,"public static <T extends BlockEntity> void (BlockEntityType<? extends T>,BlockEntityRendererProvider<T>)",=,=,=,"other: public static <T extends BlockEntity,S extends BlockEntityRenderState> void (BlockEntityType<? extends T>,BlockEntityRendererProvider<T,S>)",=,=,=,=,=
+vanilla,other,a*,call,DefaultedRegistry.get(Identifier),,"1.20.1,1.21.1",returns T up to 1.21.1; from 1.21.4 Optional<Holder.Reference<T>>,public T (Identifier),=,public Optional<Holder.Reference<T>> (Identifier),=,=,=,=,=,=,=
+vanilla,other,a*,call,InteractionResult.CONSUME,,1.20.1,"enum up to 1.21.1, sealed interface with nested subtypes from 1.21.4",public static InteractionResult,=,public static InteractionResult.Success,=,=,=,=,=,=,=
+vanilla,other,a*,call,InteractionResult.FAIL,,"1.21.11,26.3","enum up to 1.21.1, sealed interface with nested subtypes from 1.21.4",public static InteractionResult,=,public static InteractionResult.Fail,=,=,=,=,=,=,=
+vanilla,other,a*,call,InteractionResult.PASS,,"1.20.1,1.21.1,1.21.11,26.3","enum up to 1.21.1, sealed interface with nested subtypes from 1.21.4",public static InteractionResult,=,public static InteractionResult.Pass,=,=,=,=,=,=,=
+vanilla,other,a*,call,InteractionResult.SUCCESS,,"1.20.1,1.21.1,1.21.11,26.3","enum up to 1.21.1, sealed interface with nested subtypes from 1.21.4",public static InteractionResult,=,public static InteractionResult.Success,=,=,=,=,=,=,=
+vanilla,other,b,call,DataComponents.ENCHANTMENT_GLINT_OVERRIDE,,1.21.1,class absent in 1.20.1,absent,public static DataComponentType<Boolean>,=,=,=,=,=,=,=,=
+vanilla,other,b,call,ItemStack.getComponentsPatch(),,"1.21.1,1.21.11,26.3",method absent in 1.20.1,absent,public DataComponentPatch (),=,=,=,=,=,=,=,=
+vanilla,other,b,call,"ItemStack.set(DataComponentType<? super T>,T)",,1.21.1,method absent in 1.20.1,absent,"public <T> T (DataComponentType<? super T>,T)",=,"other: public <T> T (DataComponentType<T>,T)","other: public <T> T (DataComponentType<T>,T) ;; public <T> T (TypedDataComponent<T>)",=,=,=,=,=
+vanilla,models and item drawing,b,call,"VertexConsumer.addVertex(Matrix4f,float,float,float)",,1.21.1,"1.20.1 has other method names (vertex, color, uv, overlayCoords, uv2, normal) and endVertex()",absent,"public VertexConsumer (Matrix4f,float,float,float)",=,=,"other: public abstract VertexConsumer (float,float,float) ;; public VertexConsumer (PoseStack.Pose,float,float,float) ;; public VertexConsumer (PoseStack.Pose,Vector3f) ;; public VertexConsumer (Matrix4fc,float,float,float) ;; public VertexConsumer (Vector3fc) ;; public void (float,float,float,int,float,float,int,int,float,float,float)","other: public abstract VertexConsumer (float,float,float) ;; public VertexConsumer (PoseStack.Pose,float,float,float) ;; public VertexConsumer (PoseStack.Pose,Vector3fc) ;; public VertexConsumer (Matrix4fc,float,float,float) ;; public VertexConsumer (Vector3fc) ;; public void (float,float,float,int,float,float,int,int,float,float,float)",=,=,=,=
+vanilla,models and item drawing,b,call,"VertexConsumer.addVertex(Matrix4fc,float,float,float)",,"1.21.11,26.3","1.20.1 has other method names (vertex, color, uv, overlayCoords, uv2, normal) and endVertex()",absent,"other: public abstract VertexConsumer (float,float,float) ;; public VertexConsumer (PoseStack.Pose,float,float,float) ;; public VertexConsumer (PoseStack.Pose,Vector3f) ;; public VertexConsumer (Matrix4f,float,float,float) ;; public VertexConsumer (Vector3f) ;; public void (float,float,float,int,float,float,int,int,float,float,float)",=,=,"public VertexConsumer (Matrix4fc,float,float,float)",=,=,=,=,=
+vanilla,models and item drawing,b,call,"VertexConsumer.addVertex(float,float,float)",,"1.21.1,1.21.11,26.3","1.20.1 has other method names (vertex, color, uv, overlayCoords, uv2, normal) and endVertex()",absent,"public VertexConsumer (float,float,float)",=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,override,"VertexConsumer.addVertex(float,float,float)",,1.21.1,"1.20.1 has other method names (vertex, color, uv, overlayCoords, uv2, normal) and endVertex()",absent,"public VertexConsumer (float,float,float)",=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,call,"VertexConsumer.color(int,int,int,int)",,1.20.1,only in 1.20.1; see the set and add methods,"public VertexConsumer (int,int,int,int)",absent,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,override,"VertexConsumer.color(int,int,int,int)",,1.20.1,only in 1.20.1; see the set and add methods,"public VertexConsumer (int,int,int,int)",absent,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,override,"VertexConsumer.defaultColor(int,int,int,int)",,1.20.1,only in 1.20.1; see the set and add methods,"public void (int,int,int,int)",absent,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,call,VertexConsumer.endVertex(),,1.20.1,only in 1.20.1; see the set and add methods,public void (),absent,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,override,VertexConsumer.endVertex(),,1.20.1,only in 1.20.1; see the set and add methods,public void (),absent,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,call,"VertexConsumer.normal(float,float,float)",,1.20.1,only in 1.20.1; see the set and add methods,"public VertexConsumer (float,float,float)",absent,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,override,"VertexConsumer.normal(float,float,float)",,1.20.1,only in 1.20.1; see the set and add methods,"public VertexConsumer (float,float,float)",absent,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,call,VertexConsumer.overlayCoords(int),,1.20.1,only in 1.20.1; see the set and add methods,public VertexConsumer (int),absent,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,override,"VertexConsumer.overlayCoords(int,int)",,1.20.1,only in 1.20.1; see the set and add methods,"public VertexConsumer (int,int)",absent,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,call,"VertexConsumer.setColor(int,int,int,int)",,"1.21.1,1.21.11,26.3","1.20.1 has other method names (vertex, color, uv, overlayCoords, uv2, normal) and endVertex()",absent,"public VertexConsumer (int,int,int,int)",=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,override,"VertexConsumer.setColor(int,int,int,int)",,1.21.1,"1.20.1 has other method names (vertex, color, uv, overlayCoords, uv2, normal) and endVertex()",absent,"public VertexConsumer (int,int,int,int)",=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,call,VertexConsumer.setLight(int),,"1.21.1,1.21.11,26.3","1.20.1 has other method names (vertex, color, uv, overlayCoords, uv2, normal) and endVertex()",absent,public VertexConsumer (int),=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,call,"VertexConsumer.setNormal(PoseStack.Pose,float,float,float)",,"1.21.1,1.21.11,26.3","1.20.1 has other method names (vertex, color, uv, overlayCoords, uv2, normal) and endVertex()",absent,"public VertexConsumer (PoseStack.Pose,float,float,float)",=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,call,"VertexConsumer.setNormal(float,float,float)",,"1.21.1,1.21.11,26.3","1.20.1 has other method names (vertex, color, uv, overlayCoords, uv2, normal) and endVertex()",absent,"public VertexConsumer (float,float,float)",=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,override,"VertexConsumer.setNormal(float,float,float)",,1.21.1,"1.20.1 has other method names (vertex, color, uv, overlayCoords, uv2, normal) and endVertex()",absent,"public VertexConsumer (float,float,float)",=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,call,VertexConsumer.setOverlay(int),,"1.21.1,1.21.11,26.3","1.20.1 has other method names (vertex, color, uv, overlayCoords, uv2, normal) and endVertex()",absent,public VertexConsumer (int),=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,call,"VertexConsumer.setUv(float,float)",,"1.21.1,1.21.11,26.3","1.20.1 has other method names (vertex, color, uv, overlayCoords, uv2, normal) and endVertex()",absent,"public VertexConsumer (float,float)",=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,override,"VertexConsumer.setUv(float,float)",,1.21.1,"1.20.1 has other method names (vertex, color, uv, overlayCoords, uv2, normal) and endVertex()",absent,"public VertexConsumer (float,float)",=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,override,"VertexConsumer.setUv1(int,int)",,1.21.1,"1.20.1 has other method names (vertex, color, uv, overlayCoords, uv2, normal) and endVertex()",absent,"public VertexConsumer (int,int)",=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,override,"VertexConsumer.setUv2(int,int)",,1.21.1,"1.20.1 has other method names (vertex, color, uv, overlayCoords, uv2, normal) and endVertex()",absent,"public VertexConsumer (int,int)",=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,override,VertexConsumer.unsetDefaultColor(),,1.20.1,only in 1.20.1; see the set and add methods,public void (),absent,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,call,"VertexConsumer.uv(float,float)",,1.20.1,only in 1.20.1; see the set and add methods,"public VertexConsumer (float,float)",absent,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,override,"VertexConsumer.uv(float,float)",,1.20.1,only in 1.20.1; see the set and add methods,"public VertexConsumer (float,float)",absent,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,call,VertexConsumer.uv2(int),,1.20.1,only in 1.20.1; see the set and add methods,public VertexConsumer (int),absent,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,override,"VertexConsumer.uv2(int,int)",,1.20.1,only in 1.20.1; see the set and add methods,"public VertexConsumer (int,int)",absent,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,call,"VertexConsumer.vertex(double,double,double)",,1.20.1,only in 1.20.1; see the set and add methods,"public VertexConsumer (double,double,double)",absent,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,b,override,"VertexConsumer.vertex(double,double,double)",,1.20.1,only in 1.20.1; see the set and add methods,"public VertexConsumer (double,double,double)",absent,=,=,=,=,=,=,=,=
+vanilla,textures,c,call,ARGB.alpha(int),,"1.21.11,26.3","1.21.4: FastColor.ARGB32 replaced by ARGB, same methods",absent,=,public static int (int),=,=,=,=,=,=,=
+vanilla,textures,c,call,ARGB.blue(int),,"1.21.11,26.3","1.21.4: FastColor.ARGB32 replaced by ARGB, same methods",absent,=,public static int (int),=,=,=,=,=,=,=
+vanilla,textures,c,call,"ARGB.color(int,int,int,int)",,"1.21.11,26.3","1.21.4: FastColor.ARGB32 replaced by ARGB, same methods",absent,=,"public static int (int,int,int,int)",=,=,=,=,=,=,=
+vanilla,textures,c,call,ARGB.green(int),,"1.21.11,26.3","1.21.4: FastColor.ARGB32 replaced by ARGB, same methods",absent,=,public static int (int),=,=,=,=,=,=,=
+vanilla,textures,c,call,"ARGB.multiply(int,int)",,"1.21.11,26.3","1.21.4: FastColor.ARGB32 replaced by ARGB, same methods",absent,=,"public static int (int,int)",=,=,=,=,=,=,=
+vanilla,textures,c,call,ARGB.red(int),,"1.21.11,26.3","1.21.4: FastColor.ARGB32 replaced by ARGB, same methods",absent,=,public static int (int),=,=,=,=,=,=,=
+vanilla,models and item drawing,c,call,BakedQuad.direction(),,1.21.11,1.21.8: getDirection() renamed direction(); 26.1: class moved to resources.model.geometry,other: FIELD protected Direction,=,=,public Direction (),=,absent,=,=,=,=
+vanilla,models and item drawing,c,call,BakedQuad.direction(),,26.3,1.21.8: getDirection() renamed direction(); 26.1: class moved to resources.model.geometry,absent,=,=,=,=,public Direction (),=,=,=,=
+vanilla,models and item drawing,c,call,BakedQuad.getDirection(),,"1.20.1,1.21.1",1.21.8: getDirection() renamed direction(); 26.1: class moved to resources.model.geometry,public Direction (),=,=,absent,=,=,=,=,=,=
+vanilla,other,c,call,DefaultedRegistry.getValue(Identifier),,"1.21.11,26.3",1.21.4: get(id) renamed getValue(id),absent,=,public T (Identifier),=,=,=,=,=,=,=
+vanilla,textures,c,call,FastColor.ARGB32.alpha(int),,"1.20.1,1.21.1","1.21.4: FastColor.ARGB32 replaced by ARGB, same methods",public static int (int),=,absent,=,=,=,=,=,=,=
+vanilla,textures,c,call,FastColor.ARGB32.blue(int),,"1.20.1,1.21.1","1.21.4: FastColor.ARGB32 replaced by ARGB, same methods",public static int (int),=,absent,=,=,=,=,=,=,=
+vanilla,textures,c,call,"FastColor.ARGB32.color(int,int,int,int)",,"1.20.1,1.21.1","1.21.4: FastColor.ARGB32 replaced by ARGB, same methods","public static int (int,int,int,int)",=,absent,=,=,=,=,=,=,=
+vanilla,textures,c,call,"FastColor.ARGB32.colorFromFloat(float,float,float,float)",,1.21.1,1.21.4: on ARGB; absent in 1.20.1,absent,"public static int (float,float,float,float)",absent,=,=,=,=,=,=,=
+vanilla,textures,c,call,FastColor.ARGB32.green(int),,"1.20.1,1.21.1","1.21.4: FastColor.ARGB32 replaced by ARGB, same methods",public static int (int),=,absent,=,=,=,=,=,=,=
+vanilla,textures,c,call,"FastColor.ARGB32.multiply(int,int)",,"1.20.1,1.21.1","1.21.4: FastColor.ARGB32 replaced by ARGB, same methods","public static int (int,int)",=,absent,=,=,=,=,=,=,=
+vanilla,textures,c,call,FastColor.ARGB32.red(int),,"1.20.1,1.21.1","1.21.4: FastColor.ARGB32 replaced by ARGB, same methods",public static int (int),=,absent,=,=,=,=,=,=,=
+vanilla,key mappings,c,call,GLFW.GLFW_KEY_V,,"1.20.1,1.21.1,1.21.11","26.3: GLFW gone; InputConstants.KEY_V is in every version (86, in 26.3 25)",public static int,=,=,=,=,=,=,=,=,absent
+vanilla,other,c,call,Identifier.CODEC,,"1.21.11,26.3",1.21.11: class ResourceLocation renamed Identifier,absent,=,=,=,public static Codec<Identifier>,=,=,=,=,=
+vanilla,other,c,call,Identifier.equals(Object),,"1.21.11,26.3",1.21.11: class ResourceLocation renamed Identifier,absent,=,=,=,public boolean (Object),=,=,=,=,=
+vanilla,other,c,call,"Identifier.fromNamespaceAndPath(String,String)",,"1.21.11,26.3",1.21.11: class ResourceLocation renamed Identifier; absent in vanilla 1.20.1,absent,=,=,=,"public static Identifier (String,String)",=,=,=,=,=
+vanilla,other,c,call,Identifier.getNamespace(),,"1.21.11,26.3",1.21.11: class ResourceLocation renamed Identifier,absent,=,=,=,public String (),=,=,=,=,=
+vanilla,other,c,call,Identifier.getPath(),,"1.21.11,26.3",1.21.11: class ResourceLocation renamed Identifier,absent,=,=,=,public String (),=,=,=,=,=
+vanilla,other,c,call,Identifier.toString(),,"1.21.11,26.3",1.21.11: class ResourceLocation renamed Identifier,absent,=,=,=,public String (),=,=,=,=,=
+vanilla,other,c,call,Identifier.tryParse(String),,"1.21.11,26.3",1.21.11: class ResourceLocation renamed Identifier,absent,=,=,=,public static Identifier (String),=,=,=,=,=
+vanilla,client commands,c,call,IdentifierArgument.id(),,"1.21.11,26.3",1.21.11: renamed IdentifierArgument,absent,=,=,=,public static IdentifierArgument (),=,=,=,=,=
+vanilla,key mappings,c,call,InputConstants.Type.KEYBOARD,,26.3,"26.3: KEYSYM renamed KEYBOARD; its values are SDL scancodes, not GLFW key codes",absent,=,=,=,=,=,=,=,=,public static InputConstants.Type
+vanilla,key mappings,c,call,InputConstants.Type.KEYSYM,,"1.20.1,1.21.1,1.21.11","26.3: KEYSYM renamed KEYBOARD; its values are SDL scancodes, not GLFW key codes",public static InputConstants.Type,=,=,=,=,=,=,=,=,absent
+vanilla,textures,c,call,InventoryMenu.BLOCK_ATLAS,,1.20.1,1.21.4: gone; TextureAtlas.LOCATION_BLOCKS is in every version,public static Identifier,=,absent,=,=,=,=,=,=,=
+vanilla,block-entity renderers,c,call,LightCoordsUtil.FULL_BRIGHT,,26.3,26.1: moved to LightCoordsUtil,absent,=,=,=,=,public static int,=,=,=,=
+vanilla,block-entity renderers,c,call,LightTexture.FULL_BRIGHT,,"1.20.1,1.21.1,1.21.11",26.1: moved to LightCoordsUtil,public static int,=,=,=,=,absent,=,=,=,=
+vanilla,models and item drawing,c,call,RenderType.cutout(),,"1.20.1,1.21.1","1.21.11: class moved to rendertype.RenderTypes and methods renamed solidMovingBlock, cutoutMovingBlock",public static RenderType (),=,=,=,absent,=,=,=,=,=
+vanilla,models and item drawing,c,call,RenderType.solid(),,"1.20.1,1.21.1","1.21.11: class moved to rendertype.RenderTypes and methods renamed solidMovingBlock, cutoutMovingBlock",public static RenderType (),=,=,=,absent,=,=,=,=,=
+vanilla,models and item drawing,c,call,RenderTypes.solidMovingBlock(),,"1.21.11,26.3","1.21.11: class moved to rendertype.RenderTypes and methods renamed solidMovingBlock, cutoutMovingBlock",absent,=,=,=,public static RenderType (),=,=,=,=,=
+vanilla,other,c,call,ResourceKey.identifier(),,"1.21.11,26.3",1.21.11: location() renamed identifier(),absent,=,=,=,public Identifier (),=,=,=,=,=
+vanilla,other,c,call,ResourceKey.location(),,"1.20.1,1.21.1",1.21.11: location() renamed identifier(),public Identifier (),=,=,=,absent,=,=,=,=,=
+vanilla,other,c,call,"ResourceLocation.<init>(String,String)",,1.20.1,private from 1.21.1; fromNamespaceAndPath instead,"public <init> (String,String)","private <init> (String,String)",=,=,absent,=,=,=,=,=
+vanilla,other,c,call,ResourceLocation.CODEC,,"1.20.1,1.21.1",1.21.11: class ResourceLocation renamed Identifier,public static Codec<Identifier>,=,=,=,absent,=,=,=,=,=
+vanilla,other,c,call,ResourceLocation.equals(Object),,"1.20.1,1.21.1",1.21.11: class ResourceLocation renamed Identifier,public boolean (Object),=,=,=,absent,=,=,=,=,=
+vanilla,other,c,call,"ResourceLocation.fromNamespaceAndPath(String,String)",,1.21.1,1.21.11: class ResourceLocation renamed Identifier; absent in vanilla 1.20.1,absent,"public static Identifier (String,String)",=,=,absent,=,=,=,=,=
+vanilla,other,c,call,ResourceLocation.getNamespace(),,"1.20.1,1.21.1",1.21.11: class ResourceLocation renamed Identifier,public String (),=,=,=,absent,=,=,=,=,=
+vanilla,other,c,call,ResourceLocation.getPath(),,"1.20.1,1.21.1",1.21.11: class ResourceLocation renamed Identifier,public String (),=,=,=,absent,=,=,=,=,=
+vanilla,other,c,call,ResourceLocation.toString(),,"1.20.1,1.21.1",1.21.11: class ResourceLocation renamed Identifier,public String (),=,=,=,absent,=,=,=,=,=
+vanilla,other,c,call,ResourceLocation.tryParse(String),,"1.20.1,1.21.1",1.21.11: class ResourceLocation renamed Identifier,public static Identifier (String),=,=,=,absent,=,=,=,=,=
+vanilla,client commands,c,call,ResourceLocationArgument.id(),,"1.20.1,1.21.1",1.21.11: renamed IdentifierArgument,public static ResourceLocationArgument (),=,=,=,absent,=,=,=,=,=
+vanilla,models and item drawing,c,call,VertexFormat.getVertexSize(),,"1.20.1,1.21.1",26.3: class moved to com.mojang.renderpearl.api.vertex,public int (),=,=,=,=,=,=,=,=,absent
+vanilla,textures,d,call,AtlasIds.BLOCKS,,"1.21.11,26.3",1.21.11: getTextureAtlas gone; getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS); AtlasManager moved in 26.1,absent,=,=,=,public static Identifier,=,=,=,=,=
+vanilla,textures,d,call,AtlasManager.getAtlasOrThrow(Identifier),,1.21.11,1.21.11: getTextureAtlas gone; getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS); AtlasManager moved in 26.1,absent,=,=,=,public TextureAtlas (Identifier),absent,=,=,=,=
+vanilla,textures,d,call,AtlasManager.getAtlasOrThrow(Identifier),,26.3,1.21.11: getTextureAtlas gone; getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS); AtlasManager moved in 26.1,absent,=,=,=,=,public TextureAtlas (Identifier),=,=,=,=
+vanilla,models and item drawing,d,call,"BakedModel.getQuads(BlockState,Direction,RandomSource)",,1.20.1,1.21.8: class gone; ItemStackRenderState (from 1.21.4) instead,"public List<BakedQuad> (BlockState,Direction,RandomSource)",=,=,absent,=,=,=,=,=,=
+vanilla,models and item drawing,d,call,BakedModel.isGui3d(),,"1.20.1,1.21.1",1.21.8: class gone; ItemStackRenderState (from 1.21.4) instead,public boolean (),=,=,absent,=,=,=,=,=,=
+vanilla,models and item drawing,d,call,BakedQuad.MaterialInfo.itemRenderType(),,26.3,from 26.1 a quad carries its render type,absent,=,=,=,=,public RenderType (),=,=,=,=
+vanilla,models and item drawing,d,call,BakedQuad.MaterialInfo.sprite(),,26.3,1.21.8: sprite(); 26.1: materialInfo().sprite(),absent,=,=,=,=,public TextureAtlasSprite (),=,=,=,=
+vanilla,models and item drawing,d,call,BakedQuad.MaterialInfo.tintIndex(),,26.3,1.21.8: tintIndex(); 26.1: materialInfo().tintIndex(),absent,=,=,=,=,public int (),=,=,=,=
+vanilla,models and item drawing,d,call,BakedQuad.VERTEX_COUNT,,1.21.11,1.21.11: int[] vertices replaced by position(i) and packedUV(i),absent,=,=,=,public static int,absent,=,=,=,=
+vanilla,models and item drawing,d,call,BakedQuad.VERTEX_COUNT,,26.3,1.21.11: int[] vertices replaced by position(i) and packedUV(i),absent,=,=,=,=,public static int,=,=,=,=
+vanilla,models and item drawing,d,call,BakedQuad.getSprite(),,"1.20.1,1.21.1",1.21.8: sprite(); 26.1: materialInfo().sprite(),public TextureAtlasSprite (),=,=,absent,=,=,=,=,=,=
+vanilla,models and item drawing,d,call,BakedQuad.getTintIndex(),,1.20.1,1.21.8: tintIndex(); 26.1: materialInfo().tintIndex(),public int (),=,=,absent,=,=,=,=,=,=
+vanilla,models and item drawing,d,call,BakedQuad.getVertices(),,"1.20.1,1.21.1",1.21.11: int[] vertices replaced by position(i) and packedUV(i),public int[] (),=,=,absent,=,=,=,=,=,=
+vanilla,models and item drawing,d,call,BakedQuad.isTinted(),,1.20.1,1.21.8: tintIndex(); 26.1: materialInfo().tintIndex(),public boolean (),=,=,=,=,absent,=,=,=,=
+vanilla,models and item drawing,d,call,BakedQuad.materialInfo(),,26.3,1.21.8: sprite(); 26.1: materialInfo().sprite(),absent,=,=,=,=,public BakedQuad.MaterialInfo (),=,=,=,=
+vanilla,models and item drawing,d,call,BakedQuad.packedUV(int),,1.21.11,1.21.11: int[] vertices replaced by position(i) and packedUV(i),absent,=,=,=,public long (int),absent,=,=,=,=
+vanilla,models and item drawing,d,call,BakedQuad.packedUV(int),,26.3,1.21.11: int[] vertices replaced by position(i) and packedUV(i),absent,=,=,=,=,public long (int),=,=,=,=
+vanilla,models and item drawing,d,call,BakedQuad.position(int),,1.21.11,1.21.11: int[] vertices replaced by position(i) and packedUV(i),absent,=,=,=,public Vector3fc (int),absent,=,=,=,=
+vanilla,models and item drawing,d,call,BakedQuad.position(int),,26.3,1.21.11: int[] vertices replaced by position(i) and packedUV(i),absent,=,=,=,=,public Vector3fc (int),=,=,=,=
+vanilla,models and item drawing,d,call,BakedQuad.sprite(),,1.21.11,1.21.8: sprite(); 26.1: materialInfo().sprite(),other: FIELD protected TextureAtlasSprite,=,=,public TextureAtlasSprite (),=,absent,=,=,=,=
+vanilla,models and item drawing,d,call,BakedQuad.tintIndex(),,1.21.11,1.21.8: tintIndex(); 26.1: materialInfo().tintIndex(),other: FIELD protected int,=,=,public int (),=,absent,=,=,=,=
+vanilla,block-entity renderers,d,call,BlockDisplayContext.create(),,26.3,26.1: gone; blockModelResolver() with BlockModelRenderState instead,absent,=,=,=,=,public static BlockDisplayContext (),=,=,=,=
+vanilla,block-entity renderers,d,call,BlockEntityRenderState.<init>(),,"1.21.11,26.3","1.21.8: render also takes Vec3; 1.21.11: render replaced by createRenderState, extractRenderState and submit",absent,=,=,=,public <init> (),=,=,=,=,=
+vanilla,block-entity renderers,d,call,BlockEntityRenderState.lightCoords,,"1.21.11,26.3","1.21.8: render also takes Vec3; 1.21.11: render replaced by createRenderState, extractRenderState and submit",absent,=,=,=,public int,=,=,=,=,=
+vanilla,block-entity renderers,d,override,BlockEntityRenderer.createRenderState(),,"1.21.11,26.3","1.21.8: render also takes Vec3; 1.21.11: render replaced by createRenderState, extractRenderState and submit",absent,=,=,=,public S (),=,=,=,=,=
+vanilla,block-entity renderers,d,call,"BlockEntityRenderer.extractRenderState(T,S,float,Vec3,ModelFeatureRenderer.CrumblingOverlay)",,"1.21.11,26.3","1.21.8: render also takes Vec3; 1.21.11: render replaced by createRenderState, extractRenderState and submit",absent,=,=,=,"public void (T,S,float,Vec3,ModelFeatureRenderer.CrumblingOverlay)",=,=,=,=,=
+vanilla,block-entity renderers,d,override,"BlockEntityRenderer.extractRenderState(T,S,float,Vec3,ModelFeatureRenderer.CrumblingOverlay)",,"1.21.11,26.3","1.21.8: render also takes Vec3; 1.21.11: render replaced by createRenderState, extractRenderState and submit",absent,=,=,=,"public void (T,S,float,Vec3,ModelFeatureRenderer.CrumblingOverlay)",=,=,=,=,=
+vanilla,block-entity renderers,d,override,"BlockEntityRenderer.render(T,float,PoseStack,MultiBufferSource,int,int)",,"1.20.1,1.21.1","1.21.8: render also takes Vec3; 1.21.11: render replaced by createRenderState, extractRenderState and submit","public void (T,float,PoseStack,MultiBufferSource,int,int)",=,=,"other: public abstract void (T,float,PoseStack,MultiBufferSource,int,int,Vec3)",absent,=,=,=,=,=
+vanilla,block-entity renderers,d,override,"BlockEntityRenderer.submit(S,PoseStack,SubmitNodeCollector,CameraRenderState)",,"1.21.11,26.3","1.21.8: render also takes Vec3; 1.21.11: render replaced by createRenderState, extractRenderState and submit",absent,=,=,=,"public void (S,PoseStack,SubmitNodeCollector,CameraRenderState)",=,=,=,=,=
+vanilla,block-entity renderers,d,call,BlockEntityRendererProvider.Context.blockModelResolver(),,26.3,26.1: gone; blockModelResolver() with BlockModelRenderState instead,absent,=,=,=,=,public BlockModelResolver (),=,=,=,=
+vanilla,block-entity renderers,d,call,BlockEntityRendererProvider.Context.getBlockRenderDispatcher(),,"1.20.1,1.21.1",26.1: gone; blockModelResolver() with BlockModelRenderState instead,public BlockRenderDispatcher (),=,=,=,absent,=,=,=,=,=
+vanilla,block-entity renderers,d,call,BlockModelRenderState.<init>(),,26.3,26.1: gone; blockModelResolver() with BlockModelRenderState instead,absent,=,=,=,=,public <init> (),=,=,=,=
+vanilla,block-entity renderers,d,call,"BlockModelRenderState.submit(PoseStack,SubmitNodeCollector,int,int,int)",,26.3,26.1: gone; blockModelResolver() with BlockModelRenderState instead,absent,=,=,=,=,"public void (PoseStack,SubmitNodeCollector,int,int,int)",=,=,=,=
+vanilla,block-entity renderers,d,call,"BlockModelResolver.update(BlockModelRenderState,BlockState,BlockDisplayContext)",,26.3,26.1: gone; blockModelResolver() with BlockModelRenderState instead,absent,=,=,=,=,"public void (BlockModelRenderState,BlockState,BlockDisplayContext)",=,=,=,=
+vanilla,block-entity renderers,d,call,"BlockRenderDispatcher.renderSingleBlock(BlockState,PoseStack,MultiBufferSource,int,int)",,"1.20.1,1.21.1",26.1: gone; blockModelResolver() with BlockModelRenderState instead,"public void (BlockState,PoseStack,MultiBufferSource,int,int)",=,=,=,=,absent,=,=,=,=
+vanilla,textures,d,call,FastColor.ABGR32.alpha(int),,"1.20.1,1.21.1",1.21.4: gone; needed only for the ABGR value of getPixelRGBA,public static int (int),=,absent,=,=,=,=,=,=,=
+vanilla,textures,d,call,FastColor.ABGR32.blue(int),,"1.20.1,1.21.1",1.21.4: gone; needed only for the ABGR value of getPixelRGBA,public static int (int),=,absent,=,=,=,=,=,=,=
+vanilla,textures,d,call,FastColor.ABGR32.green(int),,"1.20.1,1.21.1",1.21.4: gone; needed only for the ABGR value of getPixelRGBA,public static int (int),=,absent,=,=,=,=,=,=,=
+vanilla,textures,d,call,FastColor.ABGR32.red(int),,"1.20.1,1.21.1",1.21.4: gone; needed only for the ABGR value of getPixelRGBA,public static int (int),=,absent,=,=,=,=,=,=,=
+vanilla,models and item drawing,d,call,FeatureRenderPhase.isEmpty(),,26.3,"from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,=,=,=,=,public boolean (),=
+vanilla,other,d,call,InteractionResultHolder.consume(T),,1.20.1,1.21.4: class gone; InteractionResult instead,public static <T> InteractionResultHolder<T> (T),=,absent,=,=,=,=,=,=,=
+vanilla,other,d,call,InteractionResultHolder.fail(T),,1.21.1,1.21.4: class gone; InteractionResult instead,public static <T> InteractionResultHolder<T> (T),=,absent,=,=,=,=,=,=,=
+vanilla,other,d,call,InteractionResultHolder.pass(T),,"1.20.1,1.21.1",1.21.4: class gone; InteractionResult instead,public static <T> InteractionResultHolder<T> (T),=,absent,=,=,=,=,=,=,=
+vanilla,models and item drawing,d,call,"ItemColor.getColor(ItemStack,int)",,1.20.1,added by the loader in 1.20.1; class gone from 1.21.4,"public int (ItemStack,int)",=,absent,=,=,=,=,=,=,=
+vanilla,models and item drawing,d,call,"ItemColors.getColor(ItemStack,int)",,1.20.1,added by the loader in 1.20.1; class gone from 1.21.4,"public int (ItemStack,int)",=,absent,=,=,=,=,=,=,=
+vanilla,models and item drawing,d,call,"ItemModelResolver.updateForTopItem(ItemStackRenderState,ItemStack,ItemDisplayContext,Level,ItemOwner,int)",,"1.21.11,26.3",1.21.4: new; isLeftHand dropped in 1.21.8; LivingEntity became ItemOwner in 1.21.11,absent,=,"other: public void (ItemStackRenderState,ItemStack,ItemDisplayContext,boolean,Level,LivingEntity,int)","other: public void (ItemStackRenderState,ItemStack,ItemDisplayContext,Level,LivingEntity,int)","public void (ItemStackRenderState,ItemStack,ItemDisplayContext,Level,ItemOwner,int)",=,=,=,=,=
+vanilla,models and item drawing,d,call,ItemQuads.all(),,26.3,"from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,=,=,=,=,=,public List<BakedQuad> ()
+vanilla,models and item drawing,d,call,"ItemRenderer.getModel(ItemStack,Level,LivingEntity,int)",,"1.20.1,1.21.1",1.21.4: getModel gone and render takes other parameters; 1.21.11: renderStatic gone; 26.1: class gone,"public BakedModel (ItemStack,Level,LivingEntity,int)",=,absent,=,=,=,=,=,=,=
+vanilla,models and item drawing,d,call,"ItemRenderer.render(ItemStack,ItemDisplayContext,boolean,PoseStack,MultiBufferSource,int,int,BakedModel)",,"1.20.1,1.21.1",1.21.4: getModel gone and render takes other parameters; 1.21.11: renderStatic gone; 26.1: class gone,"public void (ItemStack,ItemDisplayContext,boolean,PoseStack,MultiBufferSource,int,int,BakedModel)",=,absent,=,=,=,=,=,=,=
+vanilla,models and item drawing,d,call,"ItemRenderer.renderStatic(ItemStack,ItemDisplayContext,int,int,PoseStack,MultiBufferSource,Level,int)",,1.20.1,1.21.4: getModel gone and render takes other parameters; 1.21.11: renderStatic gone; 26.1: class gone,"public void (ItemStack,ItemDisplayContext,int,int,PoseStack,MultiBufferSource,Level,int)",=,=,=,absent,=,=,=,=,=
+vanilla,models and item drawing,d,call,ItemStackRenderState.<init>(),,"1.21.11,26.3",class from 1.21.4; submit from 1.21.11 (render before),absent,=,public <init> (),=,=,=,=,=,=,=
+vanilla,models and item drawing,d,call,ItemStackRenderState.isEmpty(),,"1.21.11,26.3",class from 1.21.4; submit from 1.21.11 (render before),absent,=,public boolean (),=,=,=,=,=,=,=
+vanilla,models and item drawing,d,call,"ItemStackRenderState.submit(PoseStack,SubmitNodeCollector,int,int,int)",,"1.21.11,26.3",class from 1.21.4; submit from 1.21.11 (render before),absent,=,=,=,"public void (PoseStack,SubmitNodeCollector,int,int,int)",=,=,=,=,=
+vanilla,models and item drawing,d,call,ItemStackRenderState.visitExtents(Consumer<Vector3fc>),,"1.21.11,26.3",class from 1.21.4; visitExtents from 1.21.8,absent,=,=,public void (Consumer<Vector3fc>),=,=,=,=,=,=
+vanilla,key mappings,d,call,"KeyMapping.<init>(String,InputConstants.Type,int,KeyMapping.Category)",,"1.21.11,26.3",1.21.11: KeyMapping.Category replaces the String category,"other: public <init> (String,InputConstants.Type,int,String) ;; public <init> (String,int,String)",=,=,=,"public <init> (String,InputConstants.Type,int,KeyMapping.Category)",=,=,=,=,=
+vanilla,key mappings,d,call,"KeyMapping.<init>(String,InputConstants.Type,int,String)",,"1.20.1,1.21.1",1.21.11: KeyMapping.Category replaces the String category,"public <init> (String,InputConstants.Type,int,String)",=,=,=,"other: public <init> (String,InputConstants.Type,int,KeyMapping.Category) ;; public <init> (String,InputConstants.Type,int,KeyMapping.Category,int) ;; public <init> (String,int,KeyMapping.Category)",=,=,=,=,=
+vanilla,key mappings,d,call,KeyMapping.Category.<init>(Identifier),,"1.21.11,26.3",1.21.11: KeyMapping.Category replaces the String category,absent,=,=,=,public <init> (Identifier),=,=,=,=,=
+vanilla,key mappings,d,call,KeyMapping.Category.register(Identifier),,"1.21.11,26.3",1.21.11: KeyMapping.Category replaces the String category,absent,=,=,=,public static KeyMapping.Category (Identifier),=,=,=,=,=
+vanilla,other,d,call,Level.isClientSide,,"1.20.1,1.21.1",field private from 1.21.11; the method isClientSide() is in every version,public boolean,=,=,=,private boolean,=,=,=,=,=
+vanilla,screens and messages,d,call,"LocalPlayer.displayClientMessage(Component,boolean)",,"1.20.1,1.21.1,1.21.11","26.1: displayClientMessage(text, true) became sendOverlayMessage(text), and with false sendSystemMessage(text)","public void (Component,boolean)",=,=,=,=,absent,=,=,=,=
+vanilla,screens and messages,d,call,LocalPlayer.sendSystemMessage(Component),,26.3,"26.1: displayClientMessage(text, true) became sendOverlayMessage(text), and with false sendSystemMessage(text)",public void (Component),=,absent,=,=,public void (Component),=,=,=,=
+vanilla,textures,d,call,Minecraft.getAtlasManager(),,"1.21.11,26.3",1.21.11: getTextureAtlas gone; getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS); AtlasManager moved in 26.1,absent,=,=,=,public AtlasManager (),=,=,=,=,=
+vanilla,models and item drawing,d,call,Minecraft.getItemColors(),,1.20.1,added by the loader in 1.20.1; class gone from 1.21.4,absent,=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,d,call,Minecraft.getItemModelResolver(),,"1.21.11,26.3",1.21.4: new; isLeftHand dropped in 1.21.8; LivingEntity became ItemOwner in 1.21.11,absent,=,public ItemModelResolver (),=,=,=,=,=,=,=
+vanilla,models and item drawing,d,call,Minecraft.getItemRenderer(),,"1.20.1,1.21.1",1.21.4: getModel gone and render takes other parameters; 1.21.11: renderStatic gone; 26.1: class gone,public ItemRenderer (),=,=,=,=,absent,=,=,=,=
+vanilla,textures,d,call,Minecraft.getTextureAtlas(Identifier),,"1.20.1,1.21.1",1.21.11: getTextureAtlas gone; getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS); AtlasManager moved in 26.1,"public Function<Identifier,TextureAtlasSprite> (Identifier)",=,=,=,absent,=,=,=,=,=
+vanilla,block-entity renderers,d,call,MultiBufferSource.getBuffer(RenderType),,"1.20.1,1.21.1",26.2: gone; from 1.21.11 a renderer is given a SubmitNodeCollector,public VertexConsumer (RenderType),=,=,=,=,=,=,=,absent,=
+vanilla,block-entity renderers,d,override,MultiBufferSource.getBuffer(RenderType),,"1.20.1,1.21.1",26.2: gone; from 1.21.11 a renderer is given a SubmitNodeCollector,public VertexConsumer (RenderType),=,=,=,=,=,=,=,absent,=
+vanilla,textures,d,call,"NativeImage.getPixel(int,int)",,"1.21.11,26.3",the returned int is ABGR up to 1.21.1 and ARGB from 1.21.4,absent,=,"public int (int,int)",=,=,=,=,=,=,=
+vanilla,textures,d,call,"NativeImage.getPixelRGBA(int,int)",,"1.20.1,1.21.1",the returned int is ABGR up to 1.21.1 and ARGB from 1.21.4,"public int (int,int)",=,absent,=,=,=,=,=,=,=
+vanilla,models and item drawing,d,call,"OrderedSubmitNodeCollector.submitBlock(PoseStack,BlockState,int,int,int)",SubmitNodeCollector,1.21.11,26.1: gone; blockModelResolver() with BlockModelRenderState instead,absent,=,=,=,"public void (PoseStack,BlockState,int,int,int)",absent,=,=,=,=
+vanilla,models and item drawing,d,call,"OrderedSubmitNodeCollector.submitCustomGeometry(PoseStack,RenderType,SubmitNodeCollector.CustomGeometryRenderer)",SubmitNodeCollector,"1.21.11,26.3","from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,"public void (PoseStack,RenderType,SubmitNodeCollector.CustomGeometryRenderer)",=,=,=,=,=
+vanilla,models and item drawing,d,override,"OrderedSubmitNodeCollector.submitItem(PoseStack,ItemDisplayContext,int,int,int,int[],ItemQuads,ItemStackRenderState.FoilType)",SubmitNodeCollection,26.3,"from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,"other: public void (PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,RenderType,ItemStackRenderState.FoilType)","other: public void (PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,ItemStackRenderState.FoilType)",=,=,=,"public void (PoseStack,ItemDisplayContext,int,int,int,int[],ItemQuads,ItemStackRenderState.FoilType)"
+vanilla,models and item drawing,d,override,"OrderedSubmitNodeCollector.submitItem(PoseStack,ItemDisplayContext,int,int,int,int[],ItemQuads,ItemStackRenderState.FoilType)",SubmitNodeStorage,26.3,"from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,"other: public void (PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,RenderType,ItemStackRenderState.FoilType)","other: public void (PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,ItemStackRenderState.FoilType)",=,=,=,"public void (PoseStack,ItemDisplayContext,int,int,int,int[],ItemQuads,ItemStackRenderState.FoilType)"
+vanilla,models and item drawing,d,override,"OrderedSubmitNodeCollector.submitItem(PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,RenderType,ItemStackRenderState.FoilType)",SubmitNodeCollection,1.21.11,"from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,"public void (PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,RenderType,ItemStackRenderState.FoilType)","other: public void (PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,ItemStackRenderState.FoilType)",=,=,=,"other: public void (PoseStack,ItemDisplayContext,int,int,int,int[],ItemQuads,ItemStackRenderState.FoilType)"
+vanilla,models and item drawing,d,override,"OrderedSubmitNodeCollector.submitItem(PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,RenderType,ItemStackRenderState.FoilType)",SubmitNodeStorage,1.21.11,"from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,"public void (PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,RenderType,ItemStackRenderState.FoilType)","other: public void (PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,ItemStackRenderState.FoilType)",=,=,=,"other: public void (PoseStack,ItemDisplayContext,int,int,int,int[],ItemQuads,ItemStackRenderState.FoilType)"
+vanilla,screens and messages,d,call,"Player.displayClientMessage(Component,boolean)",,"1.20.1,1.21.1,1.21.11","26.1: displayClientMessage(text, true) became sendOverlayMessage(text), and with false sendSystemMessage(text)","public void (Component,boolean)",=,=,=,=,absent,=,=,=,=
+vanilla,screens and messages,d,call,Player.sendOverlayMessage(Component),,26.3,"26.1: displayClientMessage(text, true) became sendOverlayMessage(text), and with false sendSystemMessage(text)",absent,=,=,=,=,public void (Component),=,=,=,=
+vanilla,models and item drawing,d,call,PoseStack.mulPose(Quaternionf),,"1.20.1,1.21.1","26.3: gone; rotate(Quaternionfc) or rotateDegrees(Axis,float)",public void (Quaternionf),=,=,other: public void (Matrix4fc) ;; public void (Quaternionfc),=,other: public void (Transformation) ;; public void (Matrix4fc) ;; public void (Quaternionfc),=,=,=,other: public void (Transformation) ;; public void (Matrix4fc)
+vanilla,models and item drawing,d,call,PoseStack.mulPose(Quaternionfc),,1.21.11,"26.3: gone; rotate(Quaternionfc) or rotateDegrees(Axis,float)",other: public void (Quaternionf),other: public void (Matrix4f) ;; public void (Quaternionf),=,public void (Quaternionfc),=,=,=,=,=,other: public void (Transformation) ;; public void (Matrix4fc)
+vanilla,models and item drawing,d,call,"PoseStack.rotateDegrees(Axis,float)",,26.3,"26.3: gone; rotate(Quaternionfc) or rotateDegrees(Axis,float)",absent,=,=,=,=,=,=,=,=,"public void (Axis,float)"
+vanilla,resource reload,d,override,"PreparableReloadListener.reload(PreparableReloadListener.PreparationBarrier,ResourceManager,ProfilerFiller,ProfilerFiller,Executor,Executor)",,1.21.1,1.21.4: profiler parameters dropped; 1.21.11: SharedState first,"public CompletableFuture<Void> (PreparableReloadListener.PreparationBarrier,ResourceManager,ProfilerFiller,ProfilerFiller,Executor,Executor)",=,"other: public abstract CompletableFuture<Void> (PreparableReloadListener.PreparationBarrier,ResourceManager,Executor,Executor)",=,"other: public abstract CompletableFuture<Void> (PreparableReloadListener.SharedState,Executor,PreparableReloadListener.PreparationBarrier,Executor)",=,=,=,=,=
+vanilla,resource reload,d,override,"PreparableReloadListener.reload(PreparableReloadListener.SharedState,Executor,PreparableReloadListener.PreparationBarrier,Executor)",,"1.21.11,26.3",1.21.4: profiler parameters dropped; 1.21.11: SharedState first,"other: public abstract CompletableFuture<Void> (PreparableReloadListener.PreparationBarrier,ResourceManager,ProfilerFiller,ProfilerFiller,Executor,Executor)",=,"other: public abstract CompletableFuture<Void> (PreparableReloadListener.PreparationBarrier,ResourceManager,Executor,Executor)",=,"public CompletableFuture<Void> (PreparableReloadListener.SharedState,Executor,PreparableReloadListener.PreparationBarrier,Executor)",=,=,=,=,=
+vanilla,resource reload,d,call,"SimpleJsonResourceReloadListener.<init>(Codec<T>,FileToIdConverter)",,"1.21.11,26.3","1.21.4: constructor takes Codec and FileToIdConverter (or registries, Codec, ResourceKey up to 26.2), not Gson and String; the class is generic","other: public <init> (Gson,String)",=,"protected <init> (Codec<T>,FileToIdConverter)",=,=,=,=,=,=,=
+vanilla,resource reload,d,call,"SimpleJsonResourceReloadListener.<init>(Gson,String)",,"1.20.1,1.21.1","1.21.4: constructor takes Codec and FileToIdConverter (or registries, Codec, ResourceKey up to 26.2), not Gson and String; the class is generic","public <init> (Gson,String)",=,"other: private <init> (DynamicOps<JsonElement>,Codec<T>,FileToIdConverter) ;; protected <init> (Codec<T>,FileToIdConverter) ;; protected <init> (HolderLookup.Provider,Codec<T>,ResourceKey<? extends Registry<T>>)",=,=,=,=,=,=,"other: private <init> (DynamicOps<JsonElement>,Codec<T>,FileToIdConverter) ;; protected <init> (Codec<T>,FileToIdConverter)"
+vanilla,textures,d,call,SpriteContents.getOriginalImage(),,1.20.1,added by Forge in 1.20.1; the vanilla field originalImage is private in every version,absent,=,=,=,=,=,=,=,=,=
+vanilla,models and item drawing,d,call,SubmitNodeCollection.<init>(SubmitNodeStorage),,1.21.11,"from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,public <init> (SubmitNodeStorage),=,=,=,other: public <init> (),"other: public <init> (boolean,TranslucentFeatureRenderPhase)"
+vanilla,models and item drawing,d,call,"SubmitNodeCollection.<init>(boolean,TranslucentFeatureRenderPhase)",,26.3,"from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,other: public <init> (SubmitNodeStorage),=,=,=,other: public <init> (),"public <init> (boolean,TranslucentFeatureRenderPhase)"
+vanilla,models and item drawing,d,call,SubmitNodeCollection.allPhases(),,26.3,"from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,=,=,=,=,public List<FeatureRenderPhase<?>> (),=
+vanilla,models and item drawing,d,override,"SubmitNodeCollection.submitItem(PoseStack,ItemDisplayContext,int,int,int,int[],ItemQuads,ItemStackRenderState.FoilType)",,26.3,"from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,"other: public void (PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,RenderType,ItemStackRenderState.FoilType)","other: public void (PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,ItemStackRenderState.FoilType)",=,=,=,"public void (PoseStack,ItemDisplayContext,int,int,int,int[],ItemQuads,ItemStackRenderState.FoilType)"
+vanilla,models and item drawing,d,override,"SubmitNodeCollection.submitItem(PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,RenderType,ItemStackRenderState.FoilType)",,1.21.11,"from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,"public void (PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,RenderType,ItemStackRenderState.FoilType)","other: public void (PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,ItemStackRenderState.FoilType)",=,=,=,"other: public void (PoseStack,ItemDisplayContext,int,int,int,int[],ItemQuads,ItemStackRenderState.FoilType)"
+vanilla,models and item drawing,d,call,SubmitNodeCollection.wasUsed(),,1.21.11,"from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,public boolean (),=,=,=,absent,=
+vanilla,models and item drawing,d,override,"SubmitNodeCollector.CustomGeometryRenderer.render(PoseStack.Pose,VertexConsumer)",,"1.21.11,26.3","from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,"public void (PoseStack.Pose,VertexConsumer)",=,=,=,=,=
+vanilla,models and item drawing,d,override,SubmitNodeCollector.order(int),SubmitNodeStorage,"1.21.11,26.3","from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,public SubmitNodeCollection (int),=,=,=,=,=
+vanilla,models and item drawing,d,call,SubmitNodeStorage.<init>(),,"1.21.11,26.3","from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,public <init> (),=,=,=,=,=
+vanilla,models and item drawing,d,override,SubmitNodeStorage.order(int),,"1.21.11,26.3","from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,public SubmitNodeCollection (int),=,=,=,=,=
+vanilla,models and item drawing,d,call,SubmitNodeStorage.seeThrough(),,26.3,"from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,=,=,=,=,=,public TranslucentFeatureRenderPhase ()
+vanilla,models and item drawing,d,override,"SubmitNodeStorage.submitItem(PoseStack,ItemDisplayContext,int,int,int,int[],ItemQuads,ItemStackRenderState.FoilType)",,26.3,"from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,"other: public void (PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,RenderType,ItemStackRenderState.FoilType)","other: public void (PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,ItemStackRenderState.FoilType)",=,=,=,"public void (PoseStack,ItemDisplayContext,int,int,int,int[],ItemQuads,ItemStackRenderState.FoilType)"
+vanilla,models and item drawing,d,override,"SubmitNodeStorage.submitItem(PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,RenderType,ItemStackRenderState.FoilType)",,1.21.11,"from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,"public void (PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,RenderType,ItemStackRenderState.FoilType)","other: public void (PoseStack,ItemDisplayContext,int,int,int,int[],List<BakedQuad>,ItemStackRenderState.FoilType)",=,=,=,"other: public void (PoseStack,ItemDisplayContext,int,int,int,int[],ItemQuads,ItemStackRenderState.FoilType)"
+vanilla,models and item drawing,d,call,TranslucentFeatureRenderPhase.isEmpty(),,26.3,"from 1.21.11; constructor and contents changed in 26.1, 26.2 and 26.3",absent,=,=,=,=,=,=,=,public boolean (),=
+vanilla,models and item drawing,d,call,TriState.FALSE,,"1.21.11,26.3",from 1.21.4,absent,=,public static TriState,=,=,=,=,=,=,=
+vanilla,models and item drawing,d,call,UVPair.unpackU(long),,"1.21.11,26.3",1.21.11: int[] vertices replaced by position(i) and packedUV(i),absent,=,=,=,public static float (long),=,=,=,=,=
+vanilla,models and item drawing,d,call,UVPair.unpackV(long),,"1.21.11,26.3",1.21.11: int[] vertices replaced by position(i) and packedUV(i),absent,=,=,=,public static float (long),=,=,=,=,=
+vanilla,models and item drawing,d,override,"VertexConsumer.putBulkData(PoseStack.Pose,BakedQuad,float[],float,float,float,float,int[],int,boolean)",,1.21.1,1.21.1: alpha parameter added; 1.21.11: last parameter dropped; 26.1: gone,"other: public void (PoseStack.Pose,BakedQuad,float,float,float,int,int) ;; public void (PoseStack.Pose,BakedQuad,float[],float,float,float,int[],int,boolean)","public void (PoseStack.Pose,BakedQuad,float[],float,float,float,float,int[],int,boolean)",=,=,"other: public void (PoseStack.Pose,BakedQuad,float,float,float,float,int,int) ;; public void (PoseStack.Pose,BakedQuad,float[],float,float,float,float,int[],int)",absent,=,=,=,=
+vanilla,models and item drawing,d,call,VertexFormat.getOffset(VertexFormatElement),,1.21.1,absent in 1.20.1 and from 26.2,absent,public int (VertexFormatElement),=,=,=,=,=,=,absent,=
+vanilla,models and item drawing,d,call,VertexFormatElement.POSITION,,1.21.1,absent in 1.20.1 and from 26.2,absent,public static VertexFormatElement,=,=,=,=,=,=,absent,=
+vanilla,models and item drawing,d,call,VertexFormatElement.UV0,,1.21.1,absent in 1.20.1 and from 26.2,absent,public static VertexFormatElement,=,=,=,=,=,=,absent,=
+fabric,loader,a,call,ClientCommandRegistrationCallback.EVENT,,"1.20.1,1.21.1,1.21.11,26.3",,public static Event<ClientCommandRegistrationCallback>,=,=,=,=,=,=,=,=,=
+fabric,loader,a,override,"ClientCommandRegistrationCallback.register(CommandDispatcher<FabricClientCommandSource>,CommandBuildContext)",,"1.20.1,1.21.1,1.21.11,26.3",,"public void (CommandDispatcher<FabricClientCommandSource>,CommandBuildContext)",=,=,=,=,=,=,=,=,=
+fabric,loader,a,call,ClientLifecycleEvents.CLIENT_STOPPING,,"1.20.1,1.21.1,1.21.11,26.3",,public static Event<ClientLifecycleEvents.ClientStopping>,=,=,=,=,=,=,=,=,=
+fabric,loader,a,override,ClientLifecycleEvents.ClientStopping.onClientStopping(Minecraft),,"1.20.1,1.21.1,1.21.11,26.3",,public void (Minecraft),=,=,=,=,=,=,=,=,=
+fabric,loader,a,call,ClientLoginConnectionEvents.DISCONNECT,,1.20.1,,public static Event<ClientLoginConnectionEvents.Disconnect>,=,=,=,=,=,=,=,=,=
+fabric,loader,a,override,"ClientLoginConnectionEvents.Disconnect.onLoginDisconnect(ClientHandshakePacketListenerImpl,Minecraft)",,1.20.1,,"public void (ClientHandshakePacketListenerImpl,Minecraft)",=,=,=,=,=,=,=,=,=
+fabric,loader,a,call,ClientLoginConnectionEvents.INIT,,1.20.1,,public static Event<ClientLoginConnectionEvents.Init>,=,=,=,=,=,=,=,=,=
+fabric,loader,a,override,"ClientLoginConnectionEvents.Init.onLoginStart(ClientHandshakePacketListenerImpl,Minecraft)",,1.20.1,,"public void (ClientHandshakePacketListenerImpl,Minecraft)",=,=,=,=,=,=,=,=,=
+fabric,loader,a,call,"ClientLoginNetworking.registerGlobalReceiver(Identifier,ClientLoginNetworking.LoginQueryRequestHandler)",,1.20.1,,"public static boolean (Identifier,ClientLoginNetworking.LoginQueryRequestHandler)",=,=,=,=,=,=,=,=,=
+fabric,loader,a,override,ClientModInitializer.onInitializeClient(),,"1.20.1,1.21.1,1.21.11,26.3",,public void (),=,=,=,=,=,=,=,=,=
+fabric,loader,a,call,ClientPlayConnectionEvents.DISCONNECT,,"1.20.1,1.21.1,1.21.11,26.3",,public static Event<ClientPlayConnectionEvents.Disconnect>,=,=,=,=,=,=,=,=,=
+fabric,loader,a,override,"ClientPlayConnectionEvents.Disconnect.onPlayDisconnect(ClientPacketListener,Minecraft)",,"1.20.1,1.21.1,1.21.11,26.3",,"public void (ClientPacketListener,Minecraft)",=,=,=,=,=,=,=,=,=
+fabric,loader,a,call,ClientPlayConnectionEvents.JOIN,,"1.20.1,1.21.1,1.21.11,26.3",,public static Event<ClientPlayConnectionEvents.Join>,=,=,=,=,=,=,=,=,=
+fabric,loader,a,override,"ClientPlayConnectionEvents.Join.onPlayReady(ClientPacketListener,PacketSender,Minecraft)",,"1.20.1,1.21.1,1.21.11,26.3",,"public void (ClientPacketListener,PacketSender,Minecraft)",=,=,=,=,=,=,=,=,=
+fabric,loader,a,call,Event.DEFAULT_PHASE,,"1.20.1,1.21.1,1.21.11,26.3",,public static Identifier,=,=,=,=,=,=,=,=,=
+fabric,loader,a,call,"Event.addPhaseOrdering(Identifier,Identifier)",,"1.20.1,1.21.1,1.21.11,26.3",,"public void (Identifier,Identifier)",=,=,=,=,=,=,=,=,=
+fabric,loader,a,call,"Event.register(Identifier,T)",,"1.20.1,1.21.1,1.21.11,26.3",,"public void (Identifier,T)",=,=,=,=,=,=,=,=,=
+fabric,loader,a,call,Event.register(T),,"1.20.1,1.21.1,1.21.11,26.3",,public void (T),=,=,=,=,=,=,=,=,=
+fabric,loader,a,call,FabricClientCommandSource.sendError(Component),,"1.20.1,1.21.1,1.21.11,26.3",,public void (Component),=,=,=,=,=,=,=,=,=
+fabric,loader,a,call,FabricClientCommandSource.sendFeedback(Component),,"1.20.1,1.21.1,1.21.11,26.3",,public void (Component),=,=,=,=,=,=,=,=,=
+fabric,loader,a,override,IdentifiableResourceReloadListener.getFabricId(),,"1.20.1,1.21.1",,public Identifier (),=,=,=,=,=,=,=,=,=
+fabric,loader,a,call,ResourceManagerHelper.get(PackType),,"1.20.1,1.21.1",,public static ResourceManagerHelper (PackType),=,=,=,=,=,=,=,=,=
+fabric,loader,a,call,ResourceManagerHelper.registerReloadListener(IdentifiableResourceReloadListener),,"1.20.1,1.21.1",,public void (IdentifiableResourceReloadListener),=,=,=,=,=,=,=,=,=
+fabric,loader,a,call,UseBlockCallback.EVENT,,"1.20.1,1.21.1,1.21.11,26.3",,public static Event<UseBlockCallback>,=,=,=,=,=,=,=,=,=
+fabric,loader,a,override,"UseBlockCallback.interact(Player,Level,InteractionHand,BlockHitResult)",,"1.20.1,1.21.1,1.21.11,26.3",,"public InteractionResult (Player,Level,InteractionHand,BlockHitResult)",=,=,=,=,=,=,=,=,=
+fabric,loader,a,call,UseItemCallback.EVENT,,"1.20.1,1.21.1,1.21.11,26.3",,public static Event<UseItemCallback>,=,=,=,=,=,=,=,=,=
+fabric,loader,a*,override,"UseItemCallback.interact(Player,Level,InteractionHand)",,"1.20.1,1.21.1,1.21.11,26.3",,"public InteractionResultHolder<ItemStack> (Player,Level,InteractionHand)",=,"public InteractionResult (Player,Level,InteractionHand)",=,=,=,=,=,=,=
+fabric,loader,b,call,ClientConfigurationConnectionEvents.START,,"1.21.1,1.21.11,26.3",,absent,public static Event<ClientConfigurationConnectionEvents.Start>,=,=,=,=,=,=,=,=
+fabric,loader,b,override,"ClientConfigurationConnectionEvents.Start.onConfigurationStart(ClientConfigurationPacketListenerImpl,Minecraft)",,"1.21.1,1.21.11,26.3",,absent,"public void (ClientConfigurationPacketListenerImpl,Minecraft)",=,=,=,=,=,=,=,=
+fabric,loader,b,override,"ClientConfigurationNetworking.ConfigurationPayloadHandler.receive(T,ClientConfigurationNetworking.Context)",,"1.21.1,1.21.11,26.3",,absent,"public void (T,ClientConfigurationNetworking.Context)",=,=,=,=,=,=,=,=
+fabric,loader,b,call,ClientConfigurationNetworking.canSend(CustomPacketPayload.Type<?>),,"1.21.1,1.21.11,26.3",,absent,public static boolean (CustomPacketPayload.Type<?>),=,=,=,=,=,=,=,=
+fabric,loader,b,call,ClientConfigurationNetworking.getSendable(),,"1.21.1,1.21.11,26.3",,absent,public static Set<Identifier> (),=,=,=,=,=,=,=,=
+fabric,loader,b,call,ClientConfigurationNetworking.getSender(),,"1.21.1,1.21.11,26.3",,absent,public static PacketSender (),=,=,=,=,=,=,=,=
+fabric,loader,b,call,"ClientConfigurationNetworking.registerGlobalReceiver(CustomPacketPayload.Type<T>,ClientConfigurationNetworking.ConfigurationPayloadHandler<T>)",,"1.21.1,1.21.11,26.3",,absent,"public static <T extends CustomPacketPayload> boolean (CustomPacketPayload.Type<T>,ClientConfigurationNetworking.ConfigurationPayloadHandler<T>)",=,=,=,=,=,=,=,=
+fabric,loader,b,call,ClientPlayNetworking.Context.player(),,"1.21.1,1.21.11,26.3",,absent,public LocalPlayer (),=,=,=,=,=,=,=,=
+fabric,loader,b,override,"ClientPlayNetworking.PlayPayloadHandler.receive(T,ClientPlayNetworking.Context)",,"1.21.1,1.21.11,26.3",,absent,"public void (T,ClientPlayNetworking.Context)",=,=,=,=,=,=,=,=
+fabric,loader,b,call,"ClientPlayNetworking.registerGlobalReceiver(CustomPacketPayload.Type<T>,ClientPlayNetworking.PlayPayloadHandler<T>)",,"1.21.1,1.21.11,26.3",,"other: public static <T extends FabricPacket> boolean (PacketType<T>,ClientPlayNetworking.PlayPacketHandler<T>) ;; public static boolean (Identifier,ClientPlayNetworking.PlayChannelHandler)","public static <T extends CustomPacketPayload> boolean (CustomPacketPayload.Type<T>,ClientPlayNetworking.PlayPayloadHandler<T>)",=,=,=,=,=,=,=,=
+fabric,loader,b,call,ClientPlayNetworking.send(CustomPacketPayload),,"1.21.1,1.21.11,26.3",,"other: public static <T extends FabricPacket> void (T) ;; public static void (Identifier,FriendlyByteBuf)",public static void (CustomPacketPayload),=,=,=,=,=,=,=,=
+fabric,loader,b,call,PacketSender.disconnect(Component),,"1.21.1,1.21.11,26.3",,absent,public void (Component),=,=,=,=,=,=,=,=
+fabric,loader,x,call,"ClientCommandManager.argument(String,ArgumentType<T>)",,"1.20.1,1.21.1,1.21.11",,"public static <T> RequiredArgumentBuilder<FabricClientCommandSource,T> (String,ArgumentType<T>)",=,=,=,=,absent,=,=,=,=
+fabric,loader,x,call,ClientCommandManager.literal(String),,"1.20.1,1.21.1,1.21.11",,public static LiteralArgumentBuilder<FabricClientCommandSource> (String),=,=,=,=,absent,=,=,=,=
+fabric,loader,x,call,"ClientCommands.argument(String,ArgumentType<T>)",,26.3,,absent,=,=,=,=,"public static <T> RequiredArgumentBuilder<FabricClientCommandSource,T> (String,ArgumentType<T>)",=,=,=,=
+fabric,loader,x,call,ClientCommands.literal(String),,26.3,,absent,=,=,=,=,public static LiteralArgumentBuilder<FabricClientCommandSource> (String),=,=,=,=
+fabric,loader,x,override,"ClientLoginNetworking.LoginQueryRequestHandler.receive(Minecraft,ClientHandshakePacketListenerImpl,FriendlyByteBuf,Consumer<GenericFutureListener<? extends Future<? super Void>>>)",,1.20.1,,"public CompletableFuture<FriendlyByteBuf> (Minecraft,ClientHandshakePacketListenerImpl,FriendlyByteBuf,Consumer<GenericFutureListener<? extends Future<? super Void>>>)","other: public abstract CompletableFuture<FriendlyByteBuf> (Minecraft,ClientHandshakePacketListenerImpl,FriendlyByteBuf,Consumer<PacketSendListener>)",=,"other: public abstract CompletableFuture<FriendlyByteBuf> (Minecraft,ClientHandshakePacketListenerImpl,FriendlyByteBuf,Consumer<ChannelFutureListener>)",=,=,=,=,=,=
+fabric,loader,x,override,"ClientPlayNetworking.PlayPacketHandler.receive(T,LocalPlayer,PacketSender)",,1.20.1,,"public void (T,LocalPlayer,PacketSender)",absent,=,=,=,=,=,=,=,=
+fabric,loader,x,call,"ClientPlayNetworking.registerGlobalReceiver(PacketType<T>,ClientPlayNetworking.PlayPacketHandler<T>)",,1.20.1,,"public static <T extends FabricPacket> boolean (PacketType<T>,ClientPlayNetworking.PlayPacketHandler<T>)","other: public static <T extends CustomPacketPayload> boolean (CustomPacketPayload.Type<T>,ClientPlayNetworking.PlayPayloadHandler<T>)",=,=,=,=,=,=,=,=
+fabric,loader,x,call,ClientPlayNetworking.send(T),,1.20.1,,public static <T extends FabricPacket> void (T),other: public static void (CustomPacketPayload),=,=,=,=,=,=,=,=
+fabric,loader,x,call,ColorProviderRegistry.ITEM,,1.20.1,,"public static ColorProviderRegistry<ItemLike,ItemColor>",=,absent,=,=,=,=,=,=,=
+fabric,loader,x,call,ColorProviderRegistry.get(T),,1.20.1,,public Provider (T),=,=,=,=,absent,=,=,=,=
+fabric,loader,x,call,KeyBindingHelper.registerKeyBinding(KeyMapping),,"1.20.1,1.21.1,1.21.11",,public static KeyMapping (KeyMapping),=,=,=,=,absent,=,=,=,=
+fabric,loader,x,call,KeyMappingHelper.registerKeyMapping(KeyMapping),,26.3,,absent,=,=,=,=,public static KeyMapping (KeyMapping),=,=,=,=
+fabric,loader,x,call,ResourceLoader.get(PackType),,"1.21.11,26.3",,absent,=,=,=,public static ResourceLoader (PackType),=,=,=,=,=
+fabric,loader,x,call,"ResourceLoader.registerReloadListener(Identifier,PreparableReloadListener)",,26.3,,absent,=,=,=,=,"public void (Identifier,PreparableReloadListener)",=,=,=,=
+fabric,loader,x,call,"ResourceLoader.registerReloader(Identifier,PreparableReloadListener)",,1.21.11,,absent,=,=,=,"public void (Identifier,PreparableReloadListener)",absent,=,=,=,=
+forge,loader,a,call,KeyConflictContext.IN_GAME,,"1.20.1,1.21.1,1.21.11",,public static KeyConflictContext,=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,Mod.EventBusSubscriber.Bus.FORGE,,"1.21.1,1.21.11",,public static Mod.EventBusSubscriber.Bus,=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,Mod.EventBusSubscriber.bus(),,"1.21.1,1.21.11",,public Mod.EventBusSubscriber.Bus (),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,Mod.EventBusSubscriber.modid(),,"1.21.1,1.21.11",,public String (),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,Mod.EventBusSubscriber.value(),,"1.20.1,1.21.1,1.21.11",,public Dist[] (),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,PacketDistributor.SERVER,,"1.21.1,1.21.11",,public static PacketDistributor<Void>,=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,PacketDistributor.noArg(),,"1.21.1,1.21.11",,public PacketDistributor.PacketTarget (),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,PlayerEvent.getEntity(),PlayerInteractEvent.RightClickBlock,"1.20.1,1.21.1",,public Player (),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,PlayerEvent.getEntity(),PlayerInteractEvent.RightClickEmpty,"1.20.1,1.21.1",,public Player (),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,PlayerEvent.getEntity(),PlayerInteractEvent.RightClickItem,"1.20.1,1.21.1",,public Player (),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,PlayerInteractEvent.getEntity(),PlayerInteractEvent.RightClickBlock,1.21.11,,public Player (),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,PlayerInteractEvent.getEntity(),PlayerInteractEvent.RightClickEmpty,1.21.11,,public Player (),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,PlayerInteractEvent.getEntity(),PlayerInteractEvent.RightClickItem,1.21.11,,public Player (),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,PlayerInteractEvent.getHand(),PlayerInteractEvent.RightClickBlock,"1.20.1,1.21.1,1.21.11",,public InteractionHand (),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,PlayerInteractEvent.getHand(),PlayerInteractEvent.RightClickEmpty,"1.20.1,1.21.1,1.21.11",,public InteractionHand (),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,PlayerInteractEvent.getHand(),PlayerInteractEvent.RightClickItem,"1.20.1,1.21.1,1.21.11",,public InteractionHand (),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,PlayerInteractEvent.getLevel(),PlayerInteractEvent.RightClickBlock,"1.20.1,1.21.1,1.21.11",,public Level (),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,PlayerInteractEvent.getLevel(),PlayerInteractEvent.RightClickItem,"1.20.1,1.21.1,1.21.11",,public Level (),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,PlayerInteractEvent.getPos(),PlayerInteractEvent.RightClickBlock,"1.20.1,1.21.1,1.21.11",,public BlockPos (),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,PlayerInteractEvent.setCancellationResult(InteractionResult),PlayerInteractEvent.RightClickBlock,"1.20.1,1.21.1,1.21.11",,public void (InteractionResult),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,PlayerInteractEvent.setCancellationResult(InteractionResult),PlayerInteractEvent.RightClickItem,"1.20.1,1.21.1,1.21.11",,public void (InteractionResult),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,RegisterClientCommandsEvent.getDispatcher(),,"1.20.1,1.21.1,1.21.11",,public CommandDispatcher<CommandSourceStack> (),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,RegisterClientReloadListenersEvent.registerReloadListener(PreparableReloadListener),,"1.20.1,1.21.1,1.21.11",,public void (PreparableReloadListener),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,RegisterKeyMappingsEvent.register(KeyMapping),,"1.20.1,1.21.1,1.21.11",,public void (KeyMapping),=,=,=,=,no build,=,=,=,=
+forge,loader,a,call,RegistryObject.get(),,"1.20.1,1.21.1,1.21.11",,public T (),=,=,=,=,no build,=,=,=,=
+forge,loader,x,call,"Channel.send(MSG,PacketDistributor.PacketTarget)",SimpleChannel,"1.21.1,1.21.11",,absent,"public void (MSG,PacketDistributor.PacketTarget)",=,=,=,no build,=,=,=,=
+forge,loader,x,call,EntityRenderersEvent.RegisterRenderers.getBus(BusGroup),,1.21.11,,absent,=,=,public static EventBus<EntityRenderersEvent.RegisterRenderers> (BusGroup),=,no build,=,=,=,=
+forge,loader,x,call,"EntityRenderersEvent.RegisterRenderers.registerBlockEntityRenderer(BlockEntityType<? extends T>,BlockEntityRendererProvider<T,S>)",,1.21.11,,"other: public <T extends BlockEntity> void (BlockEntityType<? extends T>,BlockEntityRendererProvider<T>)",=,=,=,"public <T extends BlockEntity,S extends BlockEntityRenderState> void (BlockEntityType<? extends T>,BlockEntityRendererProvider<T,S>)",no build,=,=,=,=
+forge,loader,x,call,"EntityRenderersEvent.RegisterRenderers.registerBlockEntityRenderer(BlockEntityType<? extends T>,BlockEntityRendererProvider<T>)",,"1.20.1,1.21.1",,"public <T extends BlockEntity> void (BlockEntityType<? extends T>,BlockEntityRendererProvider<T>)",=,=,=,"other: public <T extends BlockEntity,S extends BlockEntityRenderState> void (BlockEntityType<? extends T>,BlockEntityRendererProvider<T,S>)",no build,=,=,=,=
+forge,loader,x,call,Event.Result.DENY,,"1.20.1,1.21.1",,public static Event.Result,=,library not gathered,=,absent,no build,=,=,=,=
+forge,loader,x,call,Event.isCanceled(),PlayerInteractEvent.RightClickBlock,"1.20.1,1.21.1",,public boolean (),=,absent,=,=,no build,=,=,=,=
+forge,loader,x,call,Event.setCanceled(boolean),PlayerInteractEvent.RightClickItem,"1.20.1,1.21.1",,public void (boolean),=,absent,=,=,no build,=,=,=,=
+forge,loader,x,call,EventBus.addListener(Consumer<T>),,1.21.11,,absent,=,library not gathered,=,public EventListener (Consumer<T>),no build,=,=,=,=
+forge,loader,x,call,EventPriority.HIGHEST,,"1.20.1,1.21.1",,public static EventPriority,=,library not gathered,=,absent,no build,=,=,=,=
+forge,loader,x,call,EventPriority.LOWEST,,"1.20.1,1.21.1",,public static EventPriority,=,library not gathered,=,absent,no build,=,=,=,=
+forge,loader,x,call,"ForgeHooksClient.handleCameraTransforms(PoseStack,BakedModel,ItemDisplayContext,boolean)",,1.20.1,,"public static BakedModel (PoseStack,BakedModel,ItemDisplayContext,boolean)",absent,=,=,=,no build,=,=,=,=
+forge,loader,x,call,IEventBus.addListener(Consumer<T>),,"1.20.1,1.21.1",,public <T extends Event> void (Consumer<T>),=,library not gathered,=,absent,no build,=,=,=,=
+forge,loader,x,call,"IForgeBakedModel.getRenderPasses(ItemStack,boolean)",BakedModel,1.20.1,,absent,=,=,=,=,no build,=,=,=,=
+forge,loader,x,call,PlayerInteractEvent.RightClickBlock.setCanceled(boolean),,"1.20.1,1.21.1",,public void (boolean),=,=,absent,=,no build,=,=,=,=
+forge,loader,x,call,PlayerInteractEvent.RightClickBlock.setUseBlock(Event.Result),,"1.20.1,1.21.1",,public void (Event.Result),=,other: public void (Result),=,=,no build,=,=,=,=
+forge,loader,x,call,PlayerInteractEvent.RightClickBlock.setUseBlock(Result),,1.21.11,,other: public void (Event.Result),=,public void (Result),=,=,no build,=,=,=,=
+forge,loader,x,call,PlayerInteractEvent.RightClickBlock.setUseItem(Event.Result),,"1.20.1,1.21.1",,public void (Event.Result),=,other: public void (Result),=,=,no build,=,=,=,=
+forge,loader,x,call,PlayerInteractEvent.RightClickBlock.setUseItem(Result),,1.21.11,,other: public void (Event.Result),=,public void (Result),=,=,no build,=,=,=,=
+forge,loader,x,call,Priority.HIGHEST,,1.21.11,,absent,=,library not gathered,=,public static byte,no build,=,=,=,=
+forge,loader,x,call,Priority.LOWEST,,1.21.11,,absent,=,library not gathered,=,public static byte,no build,=,=,=,=
+forge,loader,x,call,RegisterClientReloadListenersEvent.getBus(BusGroup),,1.21.11,,absent,=,=,public static EventBus<RegisterClientReloadListenersEvent> (BusGroup),=,no build,=,=,=,=
+forge,loader,x,call,RegisterKeyMappingsEvent.getBus(BusGroup),,1.21.11,,absent,=,=,public static EventBus<RegisterKeyMappingsEvent> (BusGroup),=,no build,=,=,=,=
+forge,loader,x,call,Result.DENY,,1.21.11,,absent,=,=,public static Result,=,no build,=,=,=,=
+forge,loader,x,call,SimpleChannel.sendToServer(MSG),,1.20.1,,public <MSG> void (MSG),absent,=,=,=,no build,=,=,=,=
+forge,loader,x,call,SubscribeEvent.priority(),,"1.20.1,1.21.1",,public EventPriority (),=,library not gathered,=,absent,no build,=,=,=,=
+forge,loader,x,call,SubscribeEvent.priority(),,1.21.11,,absent,=,library not gathered,=,public byte (),no build,=,=,=,=
+forge,loader,x,call,SubscribeEvent.receiveCanceled(),,"1.20.1,1.21.1",,public boolean (),=,library not gathered,=,absent,no build,=,=,=,=
+neoforge,loader,a,call,DeferredHolder.get(),,"1.21.1,1.21.11,26.3",,no build,public T (),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,EventBusSubscriber.value(),,"1.21.1,1.21.11,26.3",,no build,public Dist[] (),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,EventPriority.HIGHEST,,"1.21.1,1.21.11,26.3",,no build,public static EventPriority,=,=,=,=,=,=,=,=
+neoforge,loader,a,call,EventPriority.LOWEST,,"1.21.1,1.21.11,26.3",,no build,public static EventPriority,=,=,=,=,=,=,=,=
+neoforge,loader,a,call,ICancellableEvent.isCanceled(),PlayerInteractEvent.RightClickBlock,"1.21.1,1.21.11,26.3",,no build,public boolean (),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,ICancellableEvent.setCanceled(boolean),PlayerInteractEvent.RightClickItem,"1.21.1,1.21.11,26.3",,no build,public void (boolean),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,IEventBus.addListener(Consumer<T>),,"1.21.1,1.21.11,26.3",,no build,public <T extends Event> void (Consumer<T>),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,KeyConflictContext.IN_GAME,,"1.21.1,1.21.11,26.3",,no build,public static KeyConflictContext,=,=,=,=,=,=,=,=
+neoforge,loader,a,call,ModConfig.getSpec(),,26.3,,no build,public IConfigSpec (),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,ModConfigEvent.getConfig(),ModConfigEvent.Loading,26.3,,no build,public ModConfig (),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,ModConfigEvent.getConfig(),ModConfigEvent.Reloading,26.3,,no build,public ModConfig (),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,PlayerEvent.getEntity(),PlayerInteractEvent.RightClickBlock,"1.21.1,1.21.11,26.3",,no build,public Player (),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,PlayerEvent.getEntity(),PlayerInteractEvent.RightClickEmpty,"1.21.1,1.21.11,26.3",,no build,public Player (),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,PlayerEvent.getEntity(),PlayerInteractEvent.RightClickItem,"1.21.1,1.21.11,26.3",,no build,public Player (),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,PlayerInteractEvent.RightClickBlock.setCanceled(boolean),,"1.21.1,1.21.11,26.3",,no build,public void (boolean),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,PlayerInteractEvent.RightClickBlock.setCancellationResult(InteractionResult),,"1.21.1,1.21.11,26.3",,no build,public void (InteractionResult),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,PlayerInteractEvent.RightClickBlock.setUseBlock(TriState),,"1.21.1,1.21.11,26.3",,no build,public void (TriState),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,PlayerInteractEvent.RightClickBlock.setUseItem(TriState),,"1.21.1,1.21.11,26.3",,no build,public void (TriState),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,PlayerInteractEvent.getHand(),PlayerInteractEvent.RightClickBlock,"1.21.1,1.21.11,26.3",,no build,public InteractionHand (),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,PlayerInteractEvent.getHand(),PlayerInteractEvent.RightClickEmpty,"1.21.1,1.21.11,26.3",,no build,public InteractionHand (),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,PlayerInteractEvent.getHand(),PlayerInteractEvent.RightClickItem,"1.21.1,1.21.11,26.3",,no build,public InteractionHand (),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,PlayerInteractEvent.getLevel(),PlayerInteractEvent.RightClickBlock,"1.21.1,1.21.11,26.3",,no build,public Level (),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,PlayerInteractEvent.getLevel(),PlayerInteractEvent.RightClickItem,"1.21.1,1.21.11,26.3",,no build,public Level (),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,PlayerInteractEvent.getPos(),PlayerInteractEvent.RightClickBlock,"1.21.1,1.21.11,26.3",,no build,public BlockPos (),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,RegisterClientCommandsEvent.getDispatcher(),,"1.21.1,1.21.11,26.3",,no build,public CommandDispatcher<CommandSourceStack> (),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,RegisterKeyMappingsEvent.register(KeyMapping),,"1.21.1,1.21.11,26.3",,no build,public void (KeyMapping),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,SubscribeEvent.priority(),,"1.21.1,1.21.11,26.3",,no build,public EventPriority (),=,=,=,=,=,=,=,=
+neoforge,loader,a,call,SubscribeEvent.receiveCanceled(),,"1.21.1,1.21.11,26.3",,no build,public boolean (),=,=,=,=,=,=,=,=
+neoforge,loader,x,call,"ClientPacketDistributor.sendToServer(CustomPacketPayload,CustomPacketPayload[]...)",,"1.21.11,26.3",,no build,absent,=,"public static void (CustomPacketPayload,CustomPacketPayload[]...)",=,=,=,=,=,=
+neoforge,loader,x,call,"EntityRenderersEvent.RegisterRenderers.registerBlockEntityRenderer(BlockEntityType<? extends T>,BlockEntityRendererProvider<T,S>)",,"1.21.11,26.3",,no build,"other: public <T extends BlockEntity> void (BlockEntityType<? extends T>,BlockEntityRendererProvider<T>)",=,=,"public <T extends BlockEntity,S extends BlockEntityRenderState> void (BlockEntityType<? extends T>,BlockEntityRendererProvider<T,S>)",=,=,=,=,=
+neoforge,loader,x,call,"EntityRenderersEvent.RegisterRenderers.registerBlockEntityRenderer(BlockEntityType<? extends T>,BlockEntityRendererProvider<T>)",,1.21.1,,no build,"public <T extends BlockEntity> void (BlockEntityType<? extends T>,BlockEntityRendererProvider<T>)",=,=,"other: public <T extends BlockEntity,S extends BlockEntityRenderState> void (BlockEntityType<? extends T>,BlockEntityRendererProvider<T,S>)",=,=,=,=,=
+neoforge,loader,x,call,"PacketDistributor.sendToServer(CustomPacketPayload,CustomPacketPayload[]...)",,1.21.1,,no build,"public static void (CustomPacketPayload,CustomPacketPayload[]...)",=,absent,=,=,=,=,=,=
+neoforge,loader,x,call,RegisterClientReloadListenersEvent.registerReloadListener(PreparableReloadListener),,1.21.1,,no build,public void (PreparableReloadListener),absent,=,=,=,=,=,=,=
+neoforge,loader,x,call,RegisterKeyMappingsEvent.registerCategory(KeyMapping.Category),,"1.21.11,26.3",,no build,absent,=,=,public void (KeyMapping.Category),=,=,=,=,=
+neoforge,loader,x,call,"SortedReloadListenerEvent.addListener(Identifier,PreparableReloadListener)",AddClientReloadListenersEvent,"1.21.11,26.3",,no build,absent,"public void (Identifier,PreparableReloadListener)",=,=,=,=,=,=,=
+neoforge,loader,x,call,TriState.FALSE,,1.21.1,,no build,public static TriState,=,absent,=,=,=,=,=,=

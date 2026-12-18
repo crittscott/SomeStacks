@@ -1,0 +1,25 @@
+# Build output and Gradle's files in each version's build
+build/
+.gradle/
+.kotlin/
+**/version/*/run/
+**/version/*/*/run/
+**/version/*/runs/
+**/version/*/*/runs/
+
+# Python
+__pycache__/
+*.pyc
+
+# IDE files
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.vscode/
+.settings/
+.project
+.classpath
+bin/
+.architectury-transformer/

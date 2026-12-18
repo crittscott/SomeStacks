@@ -1,0 +1,413 @@
+group,use,member,declaration used,receiver,used by mod version,note,1.20.1,1.21.1,1.21.4,1.21.8,1.21.11,26.1,26.1.1,26.1.2,26.2,26.3
+a,call,"AABB.<init>(double,double,double,double,double,double)","AABB.<init>(double,double,double,double,double,double)",AABB,"1.21.1,26.3",,"public <init> (double,double,double,double,double,double)",=,=,=,=,=,=,=,=,=
+a,call,"AABB.clip(Vec3,Vec3)","AABB.clip(Vec3,Vec3)",AABB,"1.21.1,26.3",,"public Optional<Vec3> (Vec3,Vec3)",=,=,=,=,=,=,=,=,=
+a,call,AABB.intersects(AABB),AABB.intersects(AABB),AABB,"1.21.1,26.3",,public boolean (AABB),=,=,=,=,=,=,=,=,=
+a,call,"AABB.move(double,double,double)","AABB.move(double,double,double)",AABB,"1.21.1,26.3",,"public AABB (double,double,double)",=,=,=,=,=,=,=,=,=
+a,call,Block.<init>(BlockBehaviour.Properties),Block.<init>(BlockBehaviour.Properties),Block,"1.21.1,26.3",,public <init> (BlockBehaviour.Properties),=,=,=,=,=,=,=,=,=
+a,call,Block.UPDATE_ALL,Block.UPDATE_ALL,Block,"1.21.1,26.3",,public static int,=,=,=,=,=,=,=,=,=
+a,call,"Block.box(double,double,double,double,double,double)","Block.box(double,double,double,double,double,double)",Block,"1.21.1,26.3",,"public static VoxelShape (double,double,double,double,double,double)",=,=,=,=,=,=,=,=,=
+a,override,"Block.createBlockStateDefinition(StateDefinition.Builder<Block,BlockState>)","Block.createBlockStateDefinition(StateDefinition.Builder<Block,BlockState>)",Block,"1.21.1,26.3",,"protected void (StateDefinition.Builder<Block,BlockState>)",=,=,=,=,=,=,=,=,=
+a,call,Block.defaultBlockState(),Block.defaultBlockState(),Block,"1.21.1,26.3",,public BlockState (),=,=,=,=,=,=,=,=,=
+a,call,Block.getName(),Block.getName(),Block,"1.21.1,26.3",,public MutableComponent (),=,=,=,=,=,=,=,=,=
+a,override,Block.getStateForPlacement(BlockPlaceContext),Block.getStateForPlacement(BlockPlaceContext),Block,"1.21.1,26.3",,public BlockState (BlockPlaceContext),=,=,=,=,=,=,=,=,=
+a,call,Block.registerDefaultState(BlockState),Block.registerDefaultState(BlockState),Block,"1.21.1,26.3",,protected void (BlockState),=,=,=,=,=,=,=,=,=
+a,call,"Block.setPlacedBy(Level,BlockPos,BlockState,LivingEntity,ItemStack)","Block.setPlacedBy(Level,BlockPos,BlockState,LivingEntity,ItemStack)",Block,"1.21.1,26.3",,"public void (Level,BlockPos,BlockState,LivingEntity,ItemStack)",=,=,=,=,=,=,=,=,=
+a,call,BlockBehaviour.BlockStateBase.canBeReplaced(),BlockBehaviour.BlockStateBase.canBeReplaced(),BlockState,"1.21.1,26.3",,public boolean (),=,=,=,=,=,=,=,=,=
+a,call,BlockBehaviour.BlockStateBase.getBlock(),BlockBehaviour.BlockStateBase.getBlock(),BlockState,"1.21.1,26.3",,public Block (),=,=,=,=,=,=,=,=,=
+a,call,"BlockBehaviour.BlockStateBase.getCollisionShape(BlockGetter,BlockPos,CollisionContext)","BlockBehaviour.BlockStateBase.getCollisionShape(BlockGetter,BlockPos,CollisionContext)",BlockState,"1.21.1,26.3",,"public VoxelShape (BlockGetter,BlockPos,CollisionContext)",=,=,=,=,=,=,=,=,=
+a,call,"BlockBehaviour.BlockStateBase.getInteractionShape(BlockGetter,BlockPos)","BlockBehaviour.BlockStateBase.getInteractionShape(BlockGetter,BlockPos)",BlockState,"1.21.1,26.3",,"public VoxelShape (BlockGetter,BlockPos)",=,=,=,=,=,=,=,=,=
+a,call,BlockBehaviour.BlockStateBase.getLightEmission(),BlockBehaviour.BlockStateBase.getLightEmission(),BlockState,"1.21.1,26.3",,public int (),=,=,=,=,=,=,=,=,=
+a,call,BlockBehaviour.BlockStateBase.rotate(Rotation),BlockBehaviour.BlockStateBase.rotate(Rotation),BlockState,"1.21.1,26.3",,public BlockState (Rotation),=,=,=,=,=,=,=,=,=
+a,call,BlockBehaviour.Properties.dynamicShape(),BlockBehaviour.Properties.dynamicShape(),BlockBehaviour.Properties,"1.21.1,26.3",,public BlockBehaviour.Properties (),=,=,=,=,=,=,=,=,=
+a,call,BlockBehaviour.Properties.lightLevel(ToIntFunction<BlockState>),BlockBehaviour.Properties.lightLevel(ToIntFunction<BlockState>),BlockBehaviour.Properties,"1.21.1,26.3",,public BlockBehaviour.Properties (ToIntFunction<BlockState>),=,=,=,=,=,=,=,=,=
+a,call,BlockBehaviour.Properties.mapColor(MapColor),BlockBehaviour.Properties.mapColor(MapColor),BlockBehaviour.Properties,"1.21.1,26.3",,public BlockBehaviour.Properties (MapColor),=,=,=,=,=,=,=,=,=
+a,call,BlockBehaviour.Properties.noLootTable(),BlockBehaviour.Properties.noLootTable(),BlockBehaviour.Properties,"1.21.1,26.3",,public BlockBehaviour.Properties (),=,=,=,=,=,=,=,=,=
+a,call,BlockBehaviour.Properties.noOcclusion(),BlockBehaviour.Properties.noOcclusion(),BlockBehaviour.Properties,"1.21.1,26.3",,public BlockBehaviour.Properties (),=,=,=,=,=,=,=,=,=
+a,call,BlockBehaviour.Properties.of(),BlockBehaviour.Properties.of(),BlockBehaviour.Properties,"1.21.1,26.3",,public static BlockBehaviour.Properties (),=,=,=,=,=,=,=,=,=
+a,call,BlockBehaviour.Properties.pushReaction(PushReaction),BlockBehaviour.Properties.pushReaction(PushReaction),BlockBehaviour.Properties,"1.21.1,26.3",,public BlockBehaviour.Properties (PushReaction),=,=,=,=,=,=,=,=,=
+a,call,"BlockBehaviour.Properties.strength(float,float)","BlockBehaviour.Properties.strength(float,float)",BlockBehaviour.Properties,"1.21.1,26.3",,"public BlockBehaviour.Properties (float,float)",=,=,=,=,=,=,=,=,=
+a,call,"BlockEntity.<init>(BlockEntityType<?>,BlockPos,BlockState)","BlockEntity.<init>(BlockEntityType<?>,BlockPos,BlockState)",BlockEntity,"1.21.1,26.3",,"public <init> (BlockEntityType<?>,BlockPos,BlockState)",=,=,=,=,=,=,=,=,=
+a,call,BlockEntity.getBlockPos(),BlockEntity.getBlockPos(),BlockEntity,"1.21.1,26.3",,public BlockPos (),=,=,=,=,=,=,=,=,=
+a,call,BlockEntity.getBlockState(),BlockEntity.getBlockState(),BlockEntity,"1.21.1,26.3",,public BlockState (),=,=,=,=,=,=,=,=,=
+a,override,BlockEntity.getUpdatePacket(),BlockEntity.getUpdatePacket(),BlockEntity,"1.21.1,26.3",,public Packet<ClientGamePacketListener> (),=,=,=,=,=,=,=,=,=
+a,call,BlockEntity.isRemoved(),BlockEntity.isRemoved(),BlockEntity,1.21.1,,public boolean (),=,=,=,=,=,=,=,=,=
+a,call,BlockEntity.level,BlockEntity.level,BlockEntity,"1.21.1,26.3",,protected Level,=,=,=,=,=,=,=,=,=
+a,call,BlockEntity.setLevel(Level),BlockEntity.setLevel(Level),BlockEntity,"1.21.1,26.3",,public void (Level),=,=,=,=,=,=,=,=,=
+a,override,BlockEntity.setLevel(Level),BlockEntity.setLevel(Level),BlockEntity,"1.21.1,26.3",,public void (Level),=,=,=,=,=,=,=,=,=
+a,call,"BlockEntityType.create(BlockPos,BlockState)","BlockEntityType.create(BlockPos,BlockState)",BlockEntityType,"1.21.1,26.3",,"public T (BlockPos,BlockState)",=,=,=,=,=,=,=,=,=
+a,call,BlockGetter.getBlockEntity(BlockPos),BlockGetter.getBlockEntity(BlockPos),BlockGetter,"1.21.1,26.3",,public BlockEntity (BlockPos),=,=,=,=,=,=,=,=,=
+a,call,BlockGetter.getFluidState(BlockPos),BlockGetter.getFluidState(BlockPos),LevelReader,"1.21.1,26.3",,public FluidState (BlockPos),=,=,=,=,=,=,=,=,=
+a,call,"BlockHitResult.<init>(Vec3,Direction,BlockPos,boolean)","BlockHitResult.<init>(Vec3,Direction,BlockPos,boolean)",BlockHitResult,"1.21.1,26.3",,"public <init> (Vec3,Direction,BlockPos,boolean)",=,=,=,=,=,=,=,=,=
+a,call,BlockHitResult.getBlockPos(),BlockHitResult.getBlockPos(),BlockHitResult,"1.21.1,26.3",,public BlockPos (),=,=,=,=,=,=,=,=,=
+a,call,BlockHitResult.getDirection(),BlockHitResult.getDirection(),BlockHitResult,"1.21.1,26.3",,public Direction (),=,=,=,=,=,=,=,=,=
+a,call,BlockItem.getBlock(),BlockItem.getBlock(),BlockItem,"1.21.1,26.3",,public Block (),=,=,=,=,=,=,=,=,=
+a,call,"BlockPlaceContext.<init>(Player,InteractionHand,ItemStack,BlockHitResult)","BlockPlaceContext.<init>(Player,InteractionHand,ItemStack,BlockHitResult)",BlockPlaceContext,"1.21.1,26.3",,"public <init> (Player,InteractionHand,ItemStack,BlockHitResult)",=,=,=,=,=,=,=,=,=
+a,call,BlockPlaceContext.canPlace(),BlockPlaceContext.canPlace(),BlockPlaceContext,"1.21.1,26.3",,public boolean (),=,=,=,=,=,=,=,=,=
+a,call,BlockPlaceContext.getClickedPos(),BlockPlaceContext.getClickedPos(),BlockPlaceContext,"1.21.1,26.3",,public BlockPos (),=,=,=,=,=,=,=,=,=
+a,call,"BlockPos.<init>(int,int,int)","BlockPos.<init>(int,int,int)",BlockPos,"1.21.1,26.3",,"public <init> (int,int,int)",=,=,=,=,=,=,=,=,=
+a,call,BlockPos.above(),BlockPos.above(),BlockPos,"1.21.1,26.3",,public BlockPos (),=,=,=,=,=,=,=,=,=
+a,call,BlockPos.below(),BlockPos.below(),BlockPos,"1.21.1,26.3",,public BlockPos (),=,=,=,=,=,=,=,=,=
+a,call,BlockPos.east(),BlockPos.east(),BlockPos,"1.21.1,26.3",,public BlockPos (),=,=,=,=,=,=,=,=,=
+a,call,BlockPos.immutable(),BlockPos.immutable(),BlockPos,"1.21.1,26.3",,public BlockPos (),=,=,=,=,=,=,=,=,=
+a,call,BlockPos.north(),BlockPos.north(),BlockPos,"1.21.1,26.3",,public BlockPos (),=,=,=,=,=,=,=,=,=
+a,call,"BlockPos.offset(int,int,int)","BlockPos.offset(int,int,int)",BlockPos,"1.21.1,26.3",,"public BlockPos (int,int,int)",=,=,=,=,=,=,=,=,=
+a,call,BlockPos.relative(Direction),BlockPos.relative(Direction),BlockPos,"1.21.1,26.3",,public BlockPos (Direction),=,=,=,=,=,=,=,=,=
+a,call,BlockStateProperties.WATERLOGGED,BlockStateProperties.WATERLOGGED,BlockStateProperties,"1.21.1,26.3",,public static BooleanProperty,=,=,=,=,=,=,=,=,=
+a,call,BlockableEventLoop.execute(Runnable),BlockableEventLoop.execute(Runnable),MinecraftServer,"1.21.1,26.3",,public void (Runnable),=,=,=,=,=,=,=,=,=
+a,call,Blocks.SMOOTH_SANDSTONE,Blocks.SMOOTH_SANDSTONE,Blocks,"1.21.1,26.3",,public static Block,=,=,=,=,=,=,=,=,=
+a,call,BooleanOp.OR,BooleanOp.OR,BooleanOp,"1.21.1,26.3",,public static BooleanOp,=,=,=,=,=,=,=,=,=
+a,call,BuiltInRegistries.BLOCK,BuiltInRegistries.BLOCK,BuiltInRegistries,"1.21.1,26.3",,public static DefaultedRegistry<Block>,=,=,=,=,=,=,=,=,=
+a,call,BuiltInRegistries.BLOCK_ENTITY_TYPE,BuiltInRegistries.BLOCK_ENTITY_TYPE,BuiltInRegistries,"1.21.1,26.3",,public static Registry<BlockEntityType<?>>,=,=,=,=,=,=,=,=,=
+a,call,BuiltInRegistries.ITEM,BuiltInRegistries.ITEM,BuiltInRegistries,"1.21.1,26.3",,public static DefaultedRegistry<Item>,=,=,=,=,=,=,=,=,=
+a,call,BuiltInRegistries.SOUND_EVENT,BuiltInRegistries.SOUND_EVENT,BuiltInRegistries,"1.21.1,26.3",,public static Registry<SoundEvent>,=,=,=,=,=,=,=,=,=
+a,call,ChatFormatting.BOLD,ChatFormatting.BOLD,ChatFormatting,"1.21.1,26.3",,public static ChatFormatting,=,=,=,=,=,=,=,=,=
+a,call,ChatFormatting.GOLD,ChatFormatting.GOLD,ChatFormatting,"1.21.1,26.3",,public static ChatFormatting,=,=,=,=,=,=,=,=,=
+a,call,ChatFormatting.GRAY,ChatFormatting.GRAY,ChatFormatting,"1.21.1,26.3",,public static ChatFormatting,=,=,=,=,=,=,=,=,=
+a,call,ChatFormatting.YELLOW,ChatFormatting.YELLOW,ChatFormatting,"1.21.1,26.3",,public static ChatFormatting,=,=,=,=,=,=,=,=,=
+a,call,ClientboundBlockEntityDataPacket.create(BlockEntity),ClientboundBlockEntityDataPacket.create(BlockEntity),ClientboundBlockEntityDataPacket,"1.21.1,26.3",,public static ClientboundBlockEntityDataPacket (BlockEntity),=,=,=,=,=,=,=,=,=
+a,call,CollisionContext.empty(),CollisionContext.empty(),CollisionContext,"1.21.1,26.3",,public static CollisionContext (),=,=,=,=,=,=,=,=,=
+a,call,CommandSourceStack.getPlayerOrException(),CommandSourceStack.getPlayerOrException(),CommandSourceStack,"1.21.1,26.3",,public ServerPlayer (),=,=,=,=,=,=,=,=,=
+a,call,CommandSourceStack.getServer(),CommandSourceStack.getServer(),CommandSourceStack,"1.21.1,26.3",,public MinecraftServer (),=,=,=,=,=,=,=,=,=
+a,call,CommandSourceStack.isPlayer(),CommandSourceStack.isPlayer(),CommandSourceStack,"1.21.1,26.3",,public boolean (),=,=,=,=,=,=,=,=,=
+a,call,CommandSourceStack.sendFailure(Component),CommandSourceStack.sendFailure(Component),CommandSourceStack,"1.21.1,26.3",,public void (Component),=,=,=,=,=,=,=,=,=
+a,call,"CommandSourceStack.sendSuccess(Supplier<Component>,boolean)","CommandSourceStack.sendSuccess(Supplier<Component>,boolean)",CommandSourceStack,"1.21.1,26.3",,"public void (Supplier<Component>,boolean)",=,=,=,=,=,=,=,=,=
+a,call,"Commands.argument(String,ArgumentType<T>)","Commands.argument(String,ArgumentType<T>)",Commands,"1.21.1,26.3",,"public static <T> RequiredArgumentBuilder<CommandSourceStack,T> (String,ArgumentType<T>)",=,=,=,=,=,=,=,=,=
+a,call,Commands.literal(String),Commands.literal(String),Commands,"1.21.1,26.3",,public static LiteralArgumentBuilder<CommandSourceStack> (String),=,=,=,=,=,=,=,=,=
+a,call,Commands.sendCommands(ServerPlayer),Commands.sendCommands(ServerPlayer),Commands,"1.21.1,26.3",,public void (ServerPlayer),=,=,=,=,=,=,=,=,=
+a,call,"CommonLevelAccessor.isUnobstructed(Entity,VoxelShape)","CommonLevelAccessor.isUnobstructed(Entity,VoxelShape)",ServerLevel,"1.21.1,26.3",,"public boolean (Entity,VoxelShape)",=,=,=,=,=,=,=,=,=
+a,call,Component.literal(String),Component.literal(String),Component,26.3,,public static MutableComponent (String),=,=,=,=,=,=,=,=,=
+a,call,Component.translatable(String),Component.translatable(String),Component,"1.21.1,26.3",,public static MutableComponent (String),=,=,=,=,=,=,=,=,=
+a,call,"Component.translatable(String,Object[]...)","Component.translatable(String,Object[]...)",Component,"1.21.1,26.3",,"public static MutableComponent (String,Object[]...)",=,=,=,=,=,=,=,=,=
+a,call,"ComponentUtils.formatList(Collection<? extends T>,Component,Function<T,Component>)","ComponentUtils.formatList(Collection<? extends T>,Component,Function<T,Component>)",ComponentUtils,26.3,,"public static <T> MutableComponent (Collection<? extends T>,Component,Function<T,Component>)",=,=,=,=,=,=,=,=,=
+a,call,CompoundTag.<init>(),CompoundTag.<init>(),CompoundTag,"1.21.1,26.3",,public <init> (),=,=,=,=,=,=,=,=,=
+a,call,CompoundTag.CODEC,CompoundTag.CODEC,CompoundTag,26.3,,public static Codec<CompoundTag>,=,=,=,=,=,=,=,=,=
+a,call,CompoundTag.contains(String),CompoundTag.contains(String),CompoundTag,"1.21.1,26.3",,public boolean (String),=,=,=,=,=,=,=,=,=
+a,call,CompoundTag.copy(),CompoundTag.copy(),CompoundTag,"1.21.1,26.3",,public CompoundTag (),=,=,=,=,=,=,=,=,=
+a,call,CompoundTag.get(String),CompoundTag.get(String),CompoundTag,"1.21.1,26.3",,public Tag (String),=,=,=,=,=,=,=,=,=
+a,call,"CompoundTag.put(String,Tag)","CompoundTag.put(String,Tag)",CompoundTag,"1.21.1,26.3",,"public Tag (String,Tag)",=,=,=,=,=,=,=,=,=
+a,call,"CompoundTag.putBoolean(String,boolean)","CompoundTag.putBoolean(String,boolean)",CompoundTag,1.21.1,,"public void (String,boolean)",=,=,=,=,=,=,=,=,=
+a,call,"CompoundTag.putInt(String,int)","CompoundTag.putInt(String,int)",CompoundTag,"1.21.1,26.3",,"public void (String,int)",=,=,=,=,=,=,=,=,=
+a,call,"CompoundTag.putIntArray(String,int[])","CompoundTag.putIntArray(String,int[])",CompoundTag,1.21.1,,"public void (String,int[])",=,=,=,=,=,=,=,=,=
+a,call,"Containers.dropItemStack(Level,double,double,double,ItemStack)","Containers.dropItemStack(Level,double,double,double,ItemStack)",Containers,"1.21.1,26.3",,"public static void (Level,double,double,double,ItemStack)",=,=,=,=,=,=,=,=,=
+a,call,DataFixers.getDataFixer(),DataFixers.getDataFixer(),DataFixers,"1.21.1,26.3",,public static DataFixer (),=,=,=,=,=,=,=,=,=
+a,call,DefaultedRegistry.getKey(T),DefaultedRegistry.getKey(T),DefaultedRegistry,"1.21.1,26.3",,public Identifier (T),=,=,=,=,=,=,=,=,=
+a,call,Direction.DOWN,Direction.DOWN,Direction,"1.21.1,26.3",,public static Direction,=,=,=,=,=,=,=,=,=
+a,call,Direction.EAST,Direction.EAST,Direction,"1.21.1,26.3",,public static Direction,=,=,=,=,=,=,=,=,=
+a,call,Direction.NORTH,Direction.NORTH,Direction,"1.21.1,26.3",,public static Direction,=,=,=,=,=,=,=,=,=
+a,call,Direction.SOUTH,Direction.SOUTH,Direction,"1.21.1,26.3",,public static Direction,=,=,=,=,=,=,=,=,=
+a,call,Direction.UP,Direction.UP,Direction,"1.21.1,26.3",,public static Direction,=,=,=,=,=,=,=,=,=
+a,call,Direction.WEST,Direction.WEST,Direction,"1.21.1,26.3",,public static Direction,=,=,=,=,=,=,=,=,=
+a,call,Direction.getOpposite(),Direction.getOpposite(),Direction,"1.21.1,26.3",,public Direction (),=,=,=,=,=,=,=,=,=
+a,call,Entity.blockPosition(),Entity.blockPosition(),ServerPlayer,"1.21.1,26.3",,public BlockPos (),=,=,=,=,=,=,=,=,=
+a,call,Entity.getEyePosition(float),Entity.getEyePosition(float),Player,"1.21.1,26.3",,public Vec3 (float),=,=,=,=,=,=,=,=,=
+a,call,Entity.getLookAngle(),Entity.getLookAngle(),Player,"1.21.1,26.3",,public Vec3 (),=,=,=,=,=,=,=,=,=
+a,call,Entity.getUUID(),Entity.getUUID(),ServerPlayer,"1.21.1,26.3",,public UUID (),=,=,=,=,=,=,=,=,=
+a,call,Entity.getUUID(),Entity.getUUID(),Player,"1.21.1,26.3",,public UUID (),=,=,=,=,=,=,=,=,=
+a,call,Entity.isShiftKeyDown(),Entity.isShiftKeyDown(),ServerPlayer,"1.21.1,26.3",,public boolean (),=,=,=,=,=,=,=,=,=
+a,override,"EntityBlock.newBlockEntity(BlockPos,BlockState)","EntityBlock.newBlockEntity(BlockPos,BlockState)",EntityBlock,"1.21.1,26.3",,"public BlockEntity (BlockPos,BlockState)",=,=,=,=,=,=,=,=,=
+a,call,FlowingFluid.getSource(boolean),FlowingFluid.getSource(boolean),FlowingFluid,"1.21.1,26.3",,public FluidState (boolean),=,=,=,=,=,=,=,=,=
+a,call,Fluid.getTickDelay(LevelReader),Fluid.getTickDelay(LevelReader),FlowingFluid,"1.21.1,26.3",,public int (LevelReader),=,=,=,=,=,=,=,=,=
+a,call,FluidState.getType(),FluidState.getType(),FluidState,"1.21.1,26.3",,public Fluid (),=,=,=,=,=,=,=,=,=
+a,call,Fluids.WATER,Fluids.WATER,Fluids,"1.21.1,26.3",,public static FlowingFluid,=,=,=,=,=,=,=,=,=
+a,call,"GameEvent.Context.of(Entity,BlockState)","GameEvent.Context.of(Entity,BlockState)",GameEvent.Context,"1.21.1,26.3",,"public static GameEvent.Context (Entity,BlockState)",=,=,=,=,=,=,=,=,=
+a,call,HitResult.getLocation(),HitResult.getLocation(),BlockHitResult,"1.21.1,26.3",,public Vec3 (),=,=,=,=,=,=,=,=,=
+a,call,Holder.Reference.key(),Holder.Reference.key(),Holder.Reference,"1.21.1,26.3",,public ResourceKey<T> (),=,=,=,=,=,=,=,=,=
+a,call,Holder.value(),Holder.value(),Holder,"1.21.1,26.3",,public T (),=,=,=,=,=,=,=,=,=
+a,call,"IntegerProperty.create(String,int,int)","IntegerProperty.create(String,int,int)",IntegerProperty,"1.21.1,26.3",,"public static IntegerProperty (String,int,int)",=,=,=,=,=,=,=,=,=
+a,call,InteractionHand.MAIN_HAND,InteractionHand.MAIN_HAND,InteractionHand,"1.21.1,26.3",,public static InteractionHand,=,=,=,=,=,=,=,=,=
+a,call,ItemStack.<init>(ItemLike),ItemStack.<init>(ItemLike),ItemStack,"1.21.1,26.3",,public <init> (ItemLike),=,=,=,=,=,=,=,=,=
+a,call,"ItemStack.<init>(ItemLike,int)","ItemStack.<init>(ItemLike,int)",ItemStack,"1.21.1,26.3",,"public <init> (ItemLike,int)",=,=,=,=,=,=,=,=,=
+a,call,ItemStack.CODEC,ItemStack.CODEC,ItemStack,"1.21.1,26.3",,public static Codec<ItemStack>,=,=,=,=,=,=,=,=,=
+a,call,ItemStack.EMPTY,ItemStack.EMPTY,ItemStack,"1.21.1,26.3",,public static ItemStack,=,=,=,=,=,=,=,=,=
+a,call,ItemStack.copy(),ItemStack.copy(),ItemStack,"1.21.1,26.3",,public ItemStack (),=,=,=,=,=,=,=,=,=
+a,call,ItemStack.copyWithCount(int),ItemStack.copyWithCount(int),ItemStack,"1.21.1,26.3",,public ItemStack (int),=,=,=,=,=,=,=,=,=
+a,call,ItemStack.getCount(),ItemStack.getCount(),ItemStack,"1.21.1,26.3",,public int (),=,=,=,=,=,=,=,=,=
+a,call,ItemStack.getDamageValue(),ItemStack.getDamageValue(),ItemStack,"1.21.1,26.3",,public int (),=,=,=,=,=,=,=,=,=
+a,call,ItemStack.getItem(),ItemStack.getItem(),ItemStack,"1.21.1,26.3",,public Item (),=,=,=,=,=,=,=,=,=
+a,call,ItemStack.getMaxStackSize(),ItemInstance.getMaxStackSize(),ItemStack,26.3,,public int (),=,=,=,=,=,=,=,=,=
+a,call,ItemStack.getMaxStackSize(),ItemStack.getMaxStackSize(),ItemStack,1.21.1,,public int (),=,=,=,=,=,=,=,=,=
+a,call,ItemStack.grow(int),ItemStack.grow(int),ItemStack,"1.21.1,26.3",,public void (int),=,=,=,=,=,=,=,=,=
+a,call,ItemStack.isEmpty(),ItemStack.isEmpty(),ItemStack,"1.21.1,26.3",,public boolean (),=,=,=,=,=,=,=,=,=
+a,call,ItemStack.isStackable(),ItemStack.isStackable(),ItemStack,"1.21.1,26.3",,public boolean (),=,=,=,=,=,=,=,=,=
+a,call,"ItemStack.matches(ItemStack,ItemStack)","ItemStack.matches(ItemStack,ItemStack)",ItemStack,26.3,,"public static boolean (ItemStack,ItemStack)",=,=,=,=,=,=,=,=,=
+a,call,ItemStack.shrink(int),ItemStack.shrink(int),ItemStack,"1.21.1,26.3",,public void (int),=,=,=,=,=,=,=,=,=
+a,call,Items.REDSTONE_TORCH,Items.REDSTONE_TORCH,Items,"1.21.1,26.3",,public static Item,=,=,=,=,=,=,=,=,=
+a,call,Items.SOUL_TORCH,Items.SOUL_TORCH,Items,"1.21.1,26.3",,public static Item,=,=,=,=,=,=,=,=,=
+a,call,Level.blockEntityChanged(BlockPos),Level.blockEntityChanged(BlockPos),Level,"1.21.1,26.3",,public void (BlockPos),=,=,=,=,=,=,=,=,=
+a,call,Level.dimension(),Level.dimension(),ServerLevel,"1.21.1,26.3",,public ResourceKey<Level> (),=,=,=,=,=,=,=,=,=
+a,call,Level.dimension(),Level.dimension(),Level,"1.21.1,26.3",,public ResourceKey<Level> (),=,=,=,=,=,=,=,=,=
+a,call,Level.getBlockEntity(BlockPos),Level.getBlockEntity(BlockPos),ServerLevel,"1.21.1,26.3",,public BlockEntity (BlockPos),=,=,=,=,=,=,=,=,=
+a,call,Level.getBlockEntity(BlockPos),Level.getBlockEntity(BlockPos),Level,"1.21.1,26.3",,public BlockEntity (BlockPos),=,=,=,=,=,=,=,=,=
+a,call,Level.getBlockState(BlockPos),Level.getBlockState(BlockPos),ServerLevel,"1.21.1,26.3",,public BlockState (BlockPos),=,=,=,=,=,=,=,=,=
+a,call,Level.getBlockState(BlockPos),Level.getBlockState(BlockPos),Level,"1.21.1,26.3",,public BlockState (BlockPos),=,=,=,=,=,=,=,=,=
+a,call,Level.getGameTime(),Level.getGameTime(),ServerLevel,1.21.1,,public long (),=,=,=,=,=,=,=,=,=
+a,call,Level.getGameTime(),LevelAccessor.getGameTime(),ServerLevel,26.3,,public long (),=,=,=,=,=,=,=,=,=
+a,call,Level.getRandom(),Level.getRandom(),ServerLevel,"1.21.1,26.3",,public RandomSource (),=,=,=,=,=,=,=,=,=
+a,call,Level.isClientSide(),Level.isClientSide(),Level,"1.21.1,26.3",,public boolean (),=,=,=,=,=,=,=,=,=
+a,call,"Level.removeBlock(BlockPos,boolean)","Level.removeBlock(BlockPos,boolean)",ServerLevel,"1.21.1,26.3",,"public boolean (BlockPos,boolean)",=,=,=,=,=,=,=,=,=
+a,call,"Level.sendBlockUpdated(BlockPos,BlockState,BlockState,int)","Level.sendBlockUpdated(BlockPos,BlockState,BlockState,int)",Level,"1.21.1,26.3",,"public void (BlockPos,BlockState,BlockState,int)",=,=,=,=,=,=,=,=,=
+a,call,"Level.setBlock(BlockPos,BlockState,int)","Level.setBlock(BlockPos,BlockState,int)",ServerLevel,1.21.1,,"public boolean (BlockPos,BlockState,int)",=,=,=,=,=,=,=,=,=
+a,call,"Level.setBlock(BlockPos,BlockState,int)","Level.setBlock(BlockPos,BlockState,int)",Level,1.21.1,,"public boolean (BlockPos,BlockState,int)",=,=,=,=,=,=,=,=,=
+a,call,"Level.setBlock(BlockPos,BlockState,int)","LevelWriter.setBlock(BlockPos,BlockState,int)",ServerLevel,26.3,,"public boolean (BlockPos,BlockState,int)",=,=,=,=,=,=,=,=,=
+a,call,"Level.setBlock(BlockPos,BlockState,int)","LevelWriter.setBlock(BlockPos,BlockState,int)",Level,26.3,,"public boolean (BlockPos,BlockState,int)",=,=,=,=,=,=,=,=,=
+a,call,"Level.updateNeighbourForOutputSignal(BlockPos,Block)","Level.updateNeighbourForOutputSignal(BlockPos,Block)",ServerLevel,"1.21.1,26.3",,"public void (BlockPos,Block)",=,=,=,=,=,=,=,=,=
+a,call,"LevelAccessor.scheduleTick(BlockPos,Block,int)","LevelAccessor.scheduleTick(BlockPos,Block,int)",ServerLevel,1.21.1,,"public void (BlockPos,Block,int)",=,=,=,=,=,=,=,=,=
+a,call,"LevelAccessor.scheduleTick(BlockPos,Block,int)","ScheduledTickAccess.scheduleTick(BlockPos,Block,int)",ServerLevel,26.3,,"public void (BlockPos,Block,int)",=,=,=,=,=,=,=,=,=
+a,call,"LevelAccessor.scheduleTick(BlockPos,Fluid,int)","LevelAccessor.scheduleTick(BlockPos,Fluid,int)",LevelAccessor,1.21.1,,"public void (BlockPos,Fluid,int)",=,=,=,=,=,=,=,=,=
+a,call,LevelChunk.getBlockEntities(),LevelChunk.getBlockEntities(),LevelChunk,1.21.1,,"public Map<BlockPos,BlockEntity> ()",=,=,=,=,=,=,=,=,=
+a,call,LevelHeightAccessor.isOutsideBuildHeight(BlockPos),LevelHeightAccessor.isOutsideBuildHeight(BlockPos),ServerLevel,"1.21.1,26.3",,public boolean (BlockPos),=,=,=,=,=,=,=,=,=
+a,call,LevelResource.ROOT,LevelResource.ROOT,LevelResource,"1.21.1,26.3",,public static LevelResource,=,=,=,=,=,=,=,=,=
+a,call,"LevelTicks.hasScheduledTick(BlockPos,T)","LevelTicks.hasScheduledTick(BlockPos,T)",LevelTicks,"1.21.1,26.3",,"public boolean (BlockPos,T)",=,=,=,=,=,=,=,=,=
+a,call,LightEngine.MAX_LEVEL,LightEngine.MAX_LEVEL,LightEngine,"1.21.1,26.3",,public static int,=,=,=,=,=,=,=,=,=
+a,call,ListTag.<init>(),ListTag.<init>(),ListTag,"1.21.1,26.3",,public <init> (),=,=,=,=,=,=,=,=,=
+a,call,ListTag.clear(),ListTag.clear(),ListTag,"1.21.1,26.3",,public void (),=,=,=,=,=,=,=,=,=
+a,call,ListTag.copy(),ListTag.copy(),ListTag,"1.21.1,26.3",,public ListTag (),=,=,=,=,=,=,=,=,=
+a,call,ListTag.get(int),ListTag.get(int),ListTag,"1.21.1,26.3",,public Tag (int),=,=,=,=,=,=,=,=,=
+a,call,ListTag.isEmpty(),ListTag.isEmpty(),ListTag,"1.21.1,26.3",,public boolean (),=,=,=,=,=,=,=,=,=
+a,call,"ListTag.set(int,Tag)","ListTag.set(int,Tag)",ListTag,"1.21.1,26.3",,"public Tag (int,Tag)",=,=,=,=,=,=,=,=,=
+a,call,ListTag.size(),ListTag.size(),ListTag,"1.21.1,26.3",,public int (),=,=,=,=,=,=,=,=,=
+a,call,LivingEntity.getItemInHand(InteractionHand),LivingEntity.getItemInHand(InteractionHand),Player,"1.21.1,26.3",,public ItemStack (InteractionHand),=,=,=,=,=,=,=,=,=
+a,call,LivingEntity.getMainHandItem(),LivingEntity.getMainHandItem(),ServerPlayer,"1.21.1,26.3",,public ItemStack (),=,=,=,=,=,=,=,=,=
+a,call,"LivingEntity.setItemInHand(InteractionHand,ItemStack)","LivingEntity.setItemInHand(InteractionHand,ItemStack)",ServerPlayer,"1.21.1,26.3",,"public void (InteractionHand,ItemStack)",=,=,=,=,=,=,=,=,=
+a,call,"LivingEntity.setItemInHand(InteractionHand,ItemStack)","LivingEntity.setItemInHand(InteractionHand,ItemStack)",Player,"1.21.1,26.3",,"public void (InteractionHand,ItemStack)",=,=,=,=,=,=,=,=,=
+a,call,MapColor.METAL,MapColor.METAL,MapColor,"1.21.1,26.3",,public static MapColor,=,=,=,=,=,=,=,=,=
+a,call,MapColor.WOOD,MapColor.WOOD,MapColor,"1.21.1,26.3",,public static MapColor,=,=,=,=,=,=,=,=,=
+a,call,MinecraftServer.getCommands(),MinecraftServer.getCommands(),MinecraftServer,"1.21.1,26.3",,public Commands (),=,=,=,=,=,=,=,=,=
+a,call,MinecraftServer.getPlayerList(),MinecraftServer.getPlayerList(),MinecraftServer,"1.21.1,26.3",,public PlayerList (),=,=,=,=,=,=,=,=,=
+a,call,MinecraftServer.getWorldPath(LevelResource),MinecraftServer.getWorldPath(LevelResource),MinecraftServer,"1.21.1,26.3",,public Path (LevelResource),=,=,=,=,=,=,=,=,=
+a,call,Mirror.getRotation(Direction),Mirror.getRotation(Direction),Mirror,"1.21.1,26.3",,public Rotation (Direction),=,=,=,=,=,=,=,=,=
+a,call,Mth.floor(double),Mth.floor(double),Mth,"1.21.1,26.3",,public static int (double),=,=,=,=,=,=,=,=,=
+a,call,MutableComponent.withStyle(ChatFormatting),MutableComponent.withStyle(ChatFormatting),MutableComponent,"1.21.1,26.3",,public MutableComponent (ChatFormatting),=,=,=,=,=,=,=,=,=
+a,call,MutableComponent.withStyle(ChatFormatting[]...),MutableComponent.withStyle(ChatFormatting[]...),MutableComponent,"1.21.1,26.3",,public MutableComponent (ChatFormatting[]...),=,=,=,=,=,=,=,=,=
+a,call,NbtOps.INSTANCE,NbtOps.INSTANCE,NbtOps,"1.21.1,26.3",,public static NbtOps,=,=,=,=,=,=,=,=,=
+a,call,"NbtOps.convertTo(DynamicOps<U>,Tag)","NbtOps.convertTo(DynamicOps<U>,Tag)",NbtOps,"1.21.1,26.3",,"public <U> U (DynamicOps<U>,Tag)",=,=,=,=,=,=,=,=,=
+a,call,NbtUtils.addCurrentDataVersion(CompoundTag),NbtUtils.addCurrentDataVersion(CompoundTag),NbtUtils,"1.21.1,26.3",,public static CompoundTag (CompoundTag),=,=,=,=,=,=,=,=,=
+a,call,"NbtUtils.getDataVersion(CompoundTag,int)","NbtUtils.getDataVersion(CompoundTag,int)",NbtUtils,"1.21.1,26.3",,"public static int (CompoundTag,int)",=,=,=,=,=,=,=,=,=
+a,call,"Player.blockActionRestricted(Level,BlockPos,GameType)","Player.blockActionRestricted(Level,BlockPos,GameType)",ServerPlayer,"1.21.1,26.3",,"public boolean (Level,BlockPos,GameType)",=,=,=,=,=,=,=,=,=
+a,call,Player.getGameProfile(),Player.getGameProfile(),ServerPlayer,1.21.1,,public GameProfile (),=,=,=,=,=,=,=,=,=
+a,call,Player.getScoreboardName(),Player.getScoreboardName(),ServerPlayer,26.3,,public String (),=,=,=,=,=,=,=,=,=
+a,call,Player.isSpectator(),Player.isSpectator(),ServerPlayer,26.3,,public boolean (),=,=,=,=,=,=,=,=,=
+a,call,Player.mayBuild(),Player.mayBuild(),ServerPlayer,"1.21.1,26.3",,public boolean (),=,=,=,=,=,=,=,=,=
+a,call,"Player.mayUseItemAt(BlockPos,Direction,ItemStack)","Player.mayUseItemAt(BlockPos,Direction,ItemStack)",ServerPlayer,"1.21.1,26.3",,"public boolean (BlockPos,Direction,ItemStack)",=,=,=,=,=,=,=,=,=
+a,call,PlayerList.getPlayerCount(),PlayerList.getPlayerCount(),PlayerList,"1.21.1,26.3",,public int (),=,=,=,=,=,=,=,=,=
+a,call,PlayerList.getPlayers(),PlayerList.getPlayers(),PlayerList,"1.21.1,26.3",,public List<ServerPlayer> (),=,=,=,=,=,=,=,=,=
+a,call,RandomSource.nextFloat(),RandomSource.nextFloat(),RandomSource,"1.21.1,26.3",,public float (),=,=,=,=,=,=,=,=,=
+a,call,Redstone.SIGNAL_MAX,Redstone.SIGNAL_MAX,Redstone,"1.21.1,26.3",,public static int,=,=,=,=,=,=,=,=,=
+a,call,References.ITEM_STACK,References.ITEM_STACK,References,"1.21.1,26.3",,public static TypeReference,=,=,=,=,=,=,=,=,=
+a,call,Registries.ITEM,Registries.ITEM,Registries,"1.21.1,26.3",,public static ResourceKey<Registry<Item>>,=,=,=,=,=,=,=,=,=
+a,call,Registry.containsKey(Identifier),Registry.containsKey(Identifier),DefaultedRegistry,"1.21.1,26.3",,public boolean (Identifier),=,=,=,=,=,=,=,=,=
+a,call,Registry.getTagOrEmpty(TagKey<T>),Registry.getTagOrEmpty(TagKey<T>),DefaultedRegistry,"1.21.1,26.3",,public Iterable<Holder<T>> (TagKey<T>),=,=,=,=,=,=,=,=,=
+a,call,Registry.keySet(),Registry.keySet(),DefaultedRegistry,"1.21.1,26.3",,public Set<Identifier> (),=,=,=,=,=,=,=,=,=
+a,call,"RegistryOps.create(DynamicOps<T>,HolderLookup.Provider)","RegistryOps.create(DynamicOps<T>,HolderLookup.Provider)",RegistryOps,"1.21.1,26.3",,"public static <T> RegistryOps<T> (DynamicOps<T>,HolderLookup.Provider)",=,=,=,=,=,=,=,=,=
+a,call,RenderShape.INVISIBLE,RenderShape.INVISIBLE,RenderShape,"1.21.1,26.3",,public static RenderShape,=,=,=,=,=,=,=,=,=
+a,call,"ResourceArgument.getResource(CommandContext<CommandSourceStack>,String,ResourceKey<Registry<T>>)","ResourceArgument.getResource(CommandContext<CommandSourceStack>,String,ResourceKey<Registry<T>>)",ResourceArgument,"1.21.1,26.3",,"public static <T> Holder.Reference<T> (CommandContext<CommandSourceStack>,String,ResourceKey<Registry<T>>)",=,=,=,=,=,=,=,=,=
+a,call,"ResourceArgument.resource(CommandBuildContext,ResourceKey<? extends Registry<T>>)","ResourceArgument.resource(CommandBuildContext,ResourceKey<? extends Registry<T>>)",ResourceArgument,"1.21.1,26.3",,"public static <T> ResourceArgument<T> (CommandBuildContext,ResourceKey<? extends Registry<T>>)",=,=,=,=,=,=,=,=,=
+a,call,Rotation.COUNTERCLOCKWISE_90,Rotation.COUNTERCLOCKWISE_90,Rotation,"1.21.1,26.3",,public static Rotation,=,=,=,=,=,=,=,=,=
+a,call,Rotation.rotate(Direction),Rotation.rotate(Direction),Rotation,"1.21.1,26.3",,public Direction (Direction),=,=,=,=,=,=,=,=,=
+a,call,SectionPos.blockToSectionCoord(int),SectionPos.blockToSectionCoord(int),SectionPos,1.21.1,,public static int (int),=,=,=,=,=,=,=,=,=
+a,call,"ServerChunkCache.getChunkNow(int,int)","ServerChunkCache.getChunkNow(int,int)",ServerChunkCache,1.21.1,,"public LevelChunk (int,int)",=,=,=,=,=,=,=,=,=
+a,call,ServerLevel.getBlockTicks(),ServerLevel.getBlockTicks(),ServerLevel,"1.21.1,26.3",,public LevelTicks<Block> (),=,=,=,=,=,=,=,=,=
+a,call,ServerLevel.getChunkSource(),ServerLevel.getChunkSource(),ServerLevel,1.21.1,,public ServerChunkCache (),=,=,=,=,=,=,=,=,=
+a,call,ServerPlayer.gameMode,ServerPlayer.gameMode,ServerPlayer,"1.21.1,26.3",,public ServerPlayerGameMode,=,=,=,=,=,=,=,=,=
+a,call,ServerPlayer.hasDisconnected(),ServerPlayer.hasDisconnected(),ServerPlayer,"1.21.1,26.3",,public boolean (),=,=,=,=,=,=,=,=,=
+a,call,ServerPlayer.isSpectator(),ServerPlayer.isSpectator(),ServerPlayer,1.21.1,,public boolean (),=,=,=,=,=,=,=,=,=
+a,call,ServerPlayer.sendSystemMessage(Component),ServerPlayer.sendSystemMessage(Component),ServerPlayer,"1.21.1,26.3",,public void (Component),=,=,=,=,=,=,=,=,=
+a,call,ServerPlayerGameMode.getGameModeForPlayer(),ServerPlayerGameMode.getGameModeForPlayer(),ServerPlayerGameMode,"1.21.1,26.3",,public GameType (),=,=,=,=,=,=,=,=,=
+a,call,Shapes.block(),Shapes.block(),Shapes,"1.21.1,26.3",,public static VoxelShape (),=,=,=,=,=,=,=,=,=
+a,call,Shapes.create(AABB),Shapes.create(AABB),Shapes,"1.21.1,26.3",,public static VoxelShape (AABB),=,=,=,=,=,=,=,=,=
+a,call,Shapes.empty(),Shapes.empty(),Shapes,"1.21.1,26.3",,public static VoxelShape (),=,=,=,=,=,=,=,=,=
+a,call,"Shapes.joinUnoptimized(VoxelShape,VoxelShape,BooleanOp)","Shapes.joinUnoptimized(VoxelShape,VoxelShape,BooleanOp)",Shapes,"1.21.1,26.3",,"public static VoxelShape (VoxelShape,VoxelShape,BooleanOp)",=,=,=,=,=,=,=,=,=
+a,call,SharedConstants.getCurrentVersion(),SharedConstants.getCurrentVersion(),SharedConstants,"1.21.1,26.3",,public static WorldVersion (),=,=,=,=,=,=,=,=,=
+a,call,"SharedSuggestionProvider.suggest(Iterable<String>,SuggestionsBuilder)","SharedSuggestionProvider.suggest(Iterable<String>,SuggestionsBuilder)",SharedSuggestionProvider,"1.21.1,26.3",,"public static CompletableFuture<Suggestions> (Iterable<String>,SuggestionsBuilder)",=,=,=,=,=,=,=,=,=
+a,call,SoundSource.BLOCKS,SoundSource.BLOCKS,SoundSource,"1.21.1,26.3",,public static SoundSource,=,=,=,=,=,=,=,=,=
+a,call,StateDefinition.Builder.add(Property<?>[]...),StateDefinition.Builder.add(Property<?>[]...),StateDefinition.Builder,"1.21.1,26.3",,"public StateDefinition.Builder<O,S> (Property<?>[]...)",=,=,=,=,=,=,=,=,=
+a,call,StateHolder.getValue(Property<T>),StateHolder.getValue(Property<T>),BlockState,"1.21.1,26.3",,public <T extends Comparable<T>> T (Property<T>),=,=,=,=,=,=,=,=,=
+a,call,"StateHolder.setValue(Property<T>,V)","StateHolder.setValue(Property<T>,V)",BlockState,"1.21.1,26.3",,"public <T extends Comparable<T>,V extends T> S (Property<T>,V)",=,=,=,=,=,=,=,=,=
+a,call,Tag.TAG_BYTE,Tag.TAG_BYTE,Tag,1.21.1,,public static byte,=,=,=,=,=,=,=,=,=
+a,call,Tag.TAG_COMPOUND,Tag.TAG_COMPOUND,Tag,1.21.1,,public static byte,=,=,=,=,=,=,=,=,=
+a,call,Tag.TAG_INT,Tag.TAG_INT,Tag,1.21.1,,public static byte,=,=,=,=,=,=,=,=,=
+a,call,Tag.TAG_STRING,Tag.TAG_STRING,Tag,1.21.1,,public static byte,=,=,=,=,=,=,=,=,=
+a,call,Tag.copy(),Tag.copy(),Tag,"1.21.1,26.3",,public Tag (),=,=,=,=,=,=,=,=,=
+a,call,"TagKey.create(ResourceKey<? extends Registry<T>>,Identifier)","TagKey.create(ResourceKey<? extends Registry<T>>,Identifier)",TagKey,"1.21.1,26.3",,"public static <T> TagKey<T> (ResourceKey<? extends Registry<T>>,Identifier)",=,=,=,=,=,=,=,=,=
+a,call,TagKey.location(),TagKey.location(),TagKey,"1.21.1,26.3",,public Identifier (),=,=,=,=,=,=,=,=,=
+a,call,UseOnContext.getLevel(),UseOnContext.getLevel(),BlockPlaceContext,"1.21.1,26.3",,public Level (),=,=,=,=,=,=,=,=,=
+a,call,Vec3.add(Vec3),Vec3.add(Vec3),Vec3,"1.21.1,26.3",,public Vec3 (Vec3),=,=,=,=,=,=,=,=,=
+a,call,Vec3.atCenterOf(Vec3i),Vec3.atCenterOf(Vec3i),Vec3,"1.21.1,26.3",,public static Vec3 (Vec3i),=,=,=,=,=,=,=,=,=
+a,call,Vec3.distanceTo(Vec3),Vec3.distanceTo(Vec3),Vec3,"1.21.1,26.3",,public double (Vec3),=,=,=,=,=,=,=,=,=
+a,call,Vec3.lengthSqr(),Vec3.lengthSqr(),Vec3,"1.21.1,26.3",,public double (),=,=,=,=,=,=,=,=,=
+a,call,Vec3.normalize(),Vec3.normalize(),Vec3,"1.21.1,26.3",,public Vec3 (),=,=,=,=,=,=,=,=,=
+a,call,Vec3.scale(double),Vec3.scale(double),Vec3,"1.21.1,26.3",,public Vec3 (double),=,=,=,=,=,=,=,=,=
+a,call,Vec3.subtract(Vec3),Vec3.subtract(Vec3),Vec3,"1.21.1,26.3",,public Vec3 (Vec3),=,=,=,=,=,=,=,=,=
+a,call,Vec3i.equals(Object),Vec3i.equals(Object),BlockPos,"1.21.1,26.3",,public boolean (Object),=,=,=,=,=,=,=,=,=
+a,call,Vec3i.getX(),Vec3i.getX(),BlockPos,"1.21.1,26.3",,public int (),=,=,=,=,=,=,=,=,=
+a,call,Vec3i.getY(),Vec3i.getY(),BlockPos,"1.21.1,26.3",,public int (),=,=,=,=,=,=,=,=,=
+a,call,Vec3i.getZ(),Vec3i.getZ(),BlockPos,"1.21.1,26.3",,public int (),=,=,=,=,=,=,=,=,=
+a,call,Vec3i.toShortString(),Vec3i.toShortString(),BlockPos,"1.21.1,26.3",,public String (),=,=,=,=,=,=,=,=,=
+a,call,VoxelShape.bounds(),VoxelShape.bounds(),VoxelShape,"1.21.1,26.3",,public AABB (),=,=,=,=,=,=,=,=,=
+a,call,"VoxelShape.clip(Vec3,Vec3,BlockPos)","VoxelShape.clip(Vec3,Vec3,BlockPos)",VoxelShape,"1.21.1,26.3",,"public BlockHitResult (Vec3,Vec3,BlockPos)",=,=,=,=,=,=,=,=,=
+a,call,VoxelShape.isEmpty(),VoxelShape.isEmpty(),VoxelShape,"1.21.1,26.3",,public boolean (),=,=,=,=,=,=,=,=,=
+a,call,"VoxelShape.move(double,double,double)","VoxelShape.move(double,double,double)",VoxelShape,"1.21.1,26.3",,"public VoxelShape (double,double,double)",=,=,=,=,=,=,=,=,=
+a,call,VoxelShape.optimize(),VoxelShape.optimize(),VoxelShape,"1.21.1,26.3",,public VoxelShape (),=,=,=,=,=,=,=,=,=
+a*,override,"BlockBehaviour.getCollisionShape(BlockState,BlockGetter,BlockPos,CollisionContext)","BlockBehaviour.getCollisionShape(BlockState,BlockGetter,BlockPos,CollisionContext)",Block,"1.21.1,26.3","public in 1.20.1, protected from 1.21.1; a public override is valid everywhere","public VoxelShape (BlockState,BlockGetter,BlockPos,CollisionContext)","protected VoxelShape (BlockState,BlockGetter,BlockPos,CollisionContext)",=,=,=,=,=,=,=,=
+a*,call,BlockBehaviour.getFluidState(BlockState),BlockBehaviour.getFluidState(BlockState),Block,"1.21.1,26.3","public in 1.20.1, protected from 1.21.1; a public override is valid everywhere",public FluidState (BlockState),protected FluidState (BlockState),=,=,=,=,=,=,=,=
+a*,override,BlockBehaviour.getFluidState(BlockState),BlockBehaviour.getFluidState(BlockState),Block,"1.21.1,26.3","public in 1.20.1, protected from 1.21.1; a public override is valid everywhere",public FluidState (BlockState),protected FluidState (BlockState),=,=,=,=,=,=,=,=
+a*,override,"BlockBehaviour.getInteractionShape(BlockState,BlockGetter,BlockPos)","BlockBehaviour.getInteractionShape(BlockState,BlockGetter,BlockPos)",Block,"1.21.1,26.3","public in 1.20.1, protected from 1.21.1; a public override is valid everywhere","public VoxelShape (BlockState,BlockGetter,BlockPos)","protected VoxelShape (BlockState,BlockGetter,BlockPos)",=,=,=,=,=,=,=,=
+a*,override,BlockBehaviour.getRenderShape(BlockState),BlockBehaviour.getRenderShape(BlockState),Block,"1.21.1,26.3","public in 1.20.1, protected from 1.21.1; a public override is valid everywhere",public RenderShape (BlockState),protected RenderShape (BlockState),=,=,=,=,=,=,=,=
+a*,override,"BlockBehaviour.getShadeBrightness(BlockState,BlockGetter,BlockPos)","BlockBehaviour.getShadeBrightness(BlockState,BlockGetter,BlockPos)",Block,"1.21.1,26.3","public in 1.20.1, protected from 1.21.1; a public override is valid everywhere","public float (BlockState,BlockGetter,BlockPos)","protected float (BlockState,BlockGetter,BlockPos)",=,=,=,=,=,=,=,=
+a*,override,"BlockBehaviour.getShape(BlockState,BlockGetter,BlockPos,CollisionContext)","BlockBehaviour.getShape(BlockState,BlockGetter,BlockPos,CollisionContext)",Block,"1.21.1,26.3","public in 1.20.1, protected from 1.21.1; a public override is valid everywhere","public VoxelShape (BlockState,BlockGetter,BlockPos,CollisionContext)","protected VoxelShape (BlockState,BlockGetter,BlockPos,CollisionContext)",=,=,=,=,=,=,=,=
+a*,override,"BlockBehaviour.getVisualShape(BlockState,BlockGetter,BlockPos,CollisionContext)","BlockBehaviour.getVisualShape(BlockState,BlockGetter,BlockPos,CollisionContext)",Block,"1.21.1,26.3","public in 1.20.1, protected from 1.21.1; a public override is valid everywhere","public VoxelShape (BlockState,BlockGetter,BlockPos,CollisionContext)","protected VoxelShape (BlockState,BlockGetter,BlockPos,CollisionContext)",=,=,=,=,=,=,=,=
+a*,override,BlockBehaviour.hasAnalogOutputSignal(BlockState),BlockBehaviour.hasAnalogOutputSignal(BlockState),Block,"1.21.1,26.3","public in 1.20.1, protected from 1.21.1; a public override is valid everywhere",public boolean (BlockState),protected boolean (BlockState),=,=,=,=,=,=,=,=
+a*,override,"BlockBehaviour.mirror(BlockState,Mirror)","BlockBehaviour.mirror(BlockState,Mirror)",Block,"1.21.1,26.3","public in 1.20.1, protected from 1.21.1; a public override is valid everywhere","public BlockState (BlockState,Mirror)","protected BlockState (BlockState,Mirror)",=,=,=,=,=,=,=,=
+a*,call,"BlockBehaviour.onPlace(BlockState,Level,BlockPos,BlockState,boolean)","BlockBehaviour.onPlace(BlockState,Level,BlockPos,BlockState,boolean)",Block,"1.21.1,26.3","public in 1.20.1, protected from 1.21.1; a public override is valid everywhere","public void (BlockState,Level,BlockPos,BlockState,boolean)","protected void (BlockState,Level,BlockPos,BlockState,boolean)",=,=,=,=,=,=,=,=
+a*,override,"BlockBehaviour.onPlace(BlockState,Level,BlockPos,BlockState,boolean)","BlockBehaviour.onPlace(BlockState,Level,BlockPos,BlockState,boolean)",Block,"1.21.1,26.3","public in 1.20.1, protected from 1.21.1; a public override is valid everywhere","public void (BlockState,Level,BlockPos,BlockState,boolean)","protected void (BlockState,Level,BlockPos,BlockState,boolean)",=,=,=,=,=,=,=,=
+a*,override,"BlockBehaviour.rotate(BlockState,Rotation)","BlockBehaviour.rotate(BlockState,Rotation)",Block,"1.21.1,26.3","public in 1.20.1, protected from 1.21.1; a public override is valid everywhere","public BlockState (BlockState,Rotation)","protected BlockState (BlockState,Rotation)",=,=,=,=,=,=,=,=
+a*,override,"BlockBehaviour.tick(BlockState,ServerLevel,BlockPos,RandomSource)","BlockBehaviour.tick(BlockState,ServerLevel,BlockPos,RandomSource)",Block,"1.21.1,26.3","public in 1.20.1, protected from 1.21.1; a public override is valid everywhere","public void (BlockState,ServerLevel,BlockPos,RandomSource)","protected void (BlockState,ServerLevel,BlockPos,RandomSource)",=,=,=,=,=,=,=,=
+a*,call,BlockState.is(value),BlockBehaviour.BlockStateBase.is(Block),BlockState,1.21.1,declared in TypedInstance from 26.1,public boolean (Block),=,=,=,=,"other: public boolean (T) ;; public boolean (Holder<T>) ;; public boolean (HolderSet<T>) ;; public boolean (ResourceKey<T>) ;; public boolean (TagKey<T>) ;; public boolean (TagKey<Block>,Predicate<BlockBehaviour.BlockStateBase>)",=,=,=,=
+a*,call,BlockState.is(value),TypedInstance.is(T),BlockState,26.3,declared in TypedInstance from 26.1,"other: public boolean (HolderSet<Block>) ;; public boolean (TagKey<Block>) ;; public boolean (TagKey<Block>,Predicate<BlockBehaviour.BlockStateBase>) ;; public boolean (Block)","other: public boolean (Holder<Block>) ;; public boolean (HolderSet<Block>) ;; public boolean (ResourceKey<Block>) ;; public boolean (TagKey<Block>) ;; public boolean (TagKey<Block>,Predicate<BlockBehaviour.BlockStateBase>) ;; public boolean (Block)",=,=,=,public boolean (T),=,=,=,=
+a*,call,BlockStateProperties.HORIZONTAL_FACING,BlockStateProperties.HORIZONTAL_FACING,BlockStateProperties,"1.21.1,26.3","field type DirectionProperty up to 1.21.1, EnumProperty<Direction> from 1.21.4",public static DirectionProperty,=,public static EnumProperty<Direction>,=,=,=,=,=,=,=
+a*,call,CompoundTag.remove(String),CompoundTag.remove(String),CompoundTag,"1.21.1,26.3",returns the removed Tag instead of void from 1.21.11,public void (String),=,=,=,public Tag (String),=,=,=,=,=
+a*,call,GameEvent.BLOCK_CHANGE,GameEvent.BLOCK_CHANGE,GameEvent,"1.21.1,26.3","field type GameEvent in 1.20.1, Holder.Reference<GameEvent> from 1.21.1",public static GameEvent,public static Holder.Reference<GameEvent>,=,=,=,=,=,=,=,=
+a*,call,GameEvent.BLOCK_DESTROY,GameEvent.BLOCK_DESTROY,GameEvent,"1.21.1,26.3","field type GameEvent in 1.20.1, Holder.Reference<GameEvent> from 1.21.1",public static GameEvent,public static Holder.Reference<GameEvent>,=,=,=,=,=,=,=,=
+a*,call,GameEvent.BLOCK_PLACE,GameEvent.BLOCK_PLACE,GameEvent,"1.21.1,26.3","field type GameEvent in 1.20.1, Holder.Reference<GameEvent> from 1.21.1",public static GameEvent,public static Holder.Reference<GameEvent>,=,=,=,=,=,=,=,=
+a*,call,InteractionResult.CONSUME,InteractionResult.CONSUME,InteractionResult,"1.21.1,26.3","field type InteractionResult up to 1.21.1, a nested subtype from 1.21.4 (enum became sealed interface)",public static InteractionResult,=,public static InteractionResult.Success,=,=,=,=,=,=,=
+a*,call,InteractionResult.PASS,InteractionResult.PASS,InteractionResult,"1.21.1,26.3","field type InteractionResult up to 1.21.1, a nested subtype from 1.21.4 (enum became sealed interface)",public static InteractionResult,=,public static InteractionResult.Pass,=,=,=,=,=,=,=
+a*,call,ItemStack.is(tag),ItemStack.is(TagKey<Item>),ItemStack,1.21.1,declared in TypedInstance from 26.1,public boolean (TagKey<Item>),=,=,=,=,other: public boolean (T) ;; public boolean (Holder<T>) ;; public boolean (HolderSet<T>) ;; public boolean (ResourceKey<T>) ;; public boolean (TagKey<T>) ;; public boolean (Predicate<Holder<Item>>),=,=,=,=
+a*,call,ItemStack.is(tag),TypedInstance.is(TagKey<T>),ItemStack,26.3,declared in TypedInstance from 26.1,other: public boolean (Predicate<Holder<Item>>) ;; public boolean (Holder<Item>) ;; public boolean (TagKey<Item>) ;; public boolean (Item),other: public boolean (Predicate<Holder<Item>>) ;; public boolean (Holder<Item>) ;; public boolean (HolderSet<Item>) ;; public boolean (TagKey<Item>) ;; public boolean (Item),=,=,=,public boolean (TagKey<T>),=,=,=,=
+a*,call,ItemStack.is(value),ItemStack.is(Item),ItemStack,1.21.1,declared in TypedInstance from 26.1,public boolean (Item),=,=,=,=,other: public boolean (T) ;; public boolean (Holder<T>) ;; public boolean (HolderSet<T>) ;; public boolean (ResourceKey<T>) ;; public boolean (TagKey<T>) ;; public boolean (Predicate<Holder<Item>>),=,=,=,=
+a*,call,ItemStack.is(value),TypedInstance.is(T),ItemStack,26.3,declared in TypedInstance from 26.1,other: public boolean (Predicate<Holder<Item>>) ;; public boolean (Holder<Item>) ;; public boolean (TagKey<Item>) ;; public boolean (Item),other: public boolean (Predicate<Holder<Item>>) ;; public boolean (Holder<Item>) ;; public boolean (HolderSet<Item>) ;; public boolean (TagKey<Item>) ;; public boolean (Item),=,=,=,public boolean (T),=,=,=,=
+a*,call,Level.playSound,"Level.playSound(Entity,BlockPos,SoundEvent,SoundSource,float,float)",ServerLevel,26.3,"first parameter Player up to 1.21.4, Entity from 1.21.8","public void (Entity,BlockPos,SoundEvent,SoundSource,float,float)",=,=,=,=,=,=,=,=,=
+a*,call,Level.playSound,"Level.playSound(Entity,BlockPos,SoundEvent,SoundSource,float,float)",Level,26.3,"first parameter Player up to 1.21.4, Entity from 1.21.8","public void (Entity,BlockPos,SoundEvent,SoundSource,float,float)",=,=,=,=,=,=,=,=,=
+a*,call,Level.playSound,"Level.playSound(Player,BlockPos,SoundEvent,SoundSource,float,float)",ServerLevel,1.21.1,"first parameter Player up to 1.21.4, Entity from 1.21.8","public void (Player,BlockPos,SoundEvent,SoundSource,float,float)",=,=,"other: public void (Entity,double,double,double,Holder<SoundEvent>,SoundSource,float,float) ;; public void (Entity,double,double,double,SoundEvent,SoundSource) ;; public void (Entity,double,double,double,SoundEvent,SoundSource,float,float) ;; public void (Entity,BlockPos,SoundEvent,SoundSource,float,float) ;; public void (Entity,Entity,SoundEvent,SoundSource,float,float) ;; public void (Entity,BlockPos,SoundEvent,SoundSource)",=,=,=,=,=,"other: public void (Entity,double,double,double,Holder<SoundEvent>,SoundSource,float,float) ;; public void (Entity,double,double,double,SoundEvent,SoundSource) ;; public void (Entity,double,double,double,SoundEvent,SoundSource,float,float) ;; public void (Entity,BlockPos,SoundEvent,SoundSource,float,float) ;; public void (Entity,Entity,Holder<SoundEvent>,SoundSource,float,float) ;; public void (Entity,Entity,SoundEvent,SoundSource,float,float) ;; public void (Entity,BlockPos,SoundEvent,SoundSource)"
+a*,call,Level.playSound,"Level.playSound(Player,BlockPos,SoundEvent,SoundSource,float,float)",Level,1.21.1,"first parameter Player up to 1.21.4, Entity from 1.21.8","public void (Player,BlockPos,SoundEvent,SoundSource,float,float)",=,=,"other: public void (Entity,double,double,double,Holder<SoundEvent>,SoundSource,float,float) ;; public void (Entity,double,double,double,SoundEvent,SoundSource) ;; public void (Entity,double,double,double,SoundEvent,SoundSource,float,float) ;; public void (Entity,BlockPos,SoundEvent,SoundSource,float,float) ;; public void (Entity,Entity,SoundEvent,SoundSource,float,float) ;; public void (Entity,BlockPos,SoundEvent,SoundSource)",=,=,=,=,=,"other: public void (Entity,double,double,double,Holder<SoundEvent>,SoundSource,float,float) ;; public void (Entity,double,double,double,SoundEvent,SoundSource) ;; public void (Entity,double,double,double,SoundEvent,SoundSource,float,float) ;; public void (Entity,BlockPos,SoundEvent,SoundSource,float,float) ;; public void (Entity,Entity,Holder<SoundEvent>,SoundSource,float,float) ;; public void (Entity,Entity,SoundEvent,SoundSource,float,float) ;; public void (Entity,BlockPos,SoundEvent,SoundSource)"
+a*,call,"LevelAccessor.gameEvent(Holder<GameEvent>,BlockPos,GameEvent.Context)","LevelAccessor.gameEvent(Holder<GameEvent>,BlockPos,GameEvent.Context)",ServerLevel,"1.21.1,26.3","takes GameEvent in 1.20.1, Holder<GameEvent> from 1.21.1","other: public void (GameEvent,Vec3,GameEvent.Context) ;; public void (Entity,GameEvent,BlockPos) ;; public void (Entity,GameEvent,Vec3) ;; public void (GameEvent,BlockPos,GameEvent.Context)","public void (Holder<GameEvent>,BlockPos,GameEvent.Context)",=,=,=,=,=,=,=,=
+a*,call,ServerLevel.mayInteract,"ServerLevel.mayInteract(Entity,BlockPos)",ServerLevel,26.3,"first parameter Player up to 1.21.4, Entity from 1.21.8","other: public boolean (Player,BlockPos)",=,=,"public boolean (Entity,BlockPos)",=,=,=,=,=,=
+a*,call,ServerLevel.mayInteract,"ServerLevel.mayInteract(Player,BlockPos)",ServerLevel,1.21.1,"first parameter Player up to 1.21.4, Entity from 1.21.8","public boolean (Player,BlockPos)",=,=,"other: public boolean (Entity,BlockPos)",=,=,=,=,=,=
+a*,call,ServerPlayer.level(),Entity.level(),ServerPlayer,1.21.1,"on ServerPlayer returns Level up to 1.21.4, ServerLevel from 1.21.8",public Level (),=,=,public ServerLevel (),=,=,=,=,=,=
+a*,call,ServerPlayer.level(),ServerPlayer.level(),ServerPlayer,26.3,"on ServerPlayer returns Level up to 1.21.4, ServerLevel from 1.21.8",public Level (),=,=,public ServerLevel (),=,=,=,=,=,=
+a*,call,StateHolder.hasProperty,StateHolder.hasProperty(Property<?>),BlockState,26.3,"parameter Property<T> up to 1.21.4, Property<?> from 1.21.8",other: public <T extends Comparable<T>> boolean (Property<T>),=,=,public boolean (Property<?>),=,=,=,=,=,=
+a*,call,StateHolder.hasProperty,StateHolder.hasProperty(Property<T>),BlockState,1.21.1,"parameter Property<T> up to 1.21.4, Property<?> from 1.21.8",public <T extends Comparable<T>> boolean (Property<T>),=,=,other: public boolean (Property<?>),=,=,=,=,=,=
+b,call,"Block.playerWillDestroy(Level,BlockPos,BlockState,Player)","Block.playerWillDestroy(Level,BlockPos,BlockState,Player)",Block,"1.21.1,26.3",1.20.1 returns void; later versions return the BlockState,"public void (Level,BlockPos,BlockState,Player)","public BlockState (Level,BlockPos,BlockState,Player)",=,=,=,=,=,=,=,=
+b,override,"Block.playerWillDestroy(Level,BlockPos,BlockState,Player)","Block.playerWillDestroy(Level,BlockPos,BlockState,Player)",Block,"1.21.1,26.3",1.20.1 returns void; later versions return the BlockState,"public void (Level,BlockPos,BlockState,Player)","public BlockState (Level,BlockPos,BlockState,Player)",=,=,=,=,=,=,=,=
+b,override,"BlockBehaviour.isPathfindable(BlockState,PathComputationType)","BlockBehaviour.isPathfindable(BlockState,PathComputationType)",Block,"1.21.1,26.3",1.20.1 also takes BlockGetter and BlockPos,"other: public deprecated boolean (BlockState,BlockGetter,BlockPos,PathComputationType)","protected boolean (BlockState,PathComputationType)",=,=,=,=,=,=,=,=
+b,override,"BlockBehaviour.useWithoutItem(BlockState,Level,BlockPos,Player,BlockHitResult)","BlockBehaviour.useWithoutItem(BlockState,Level,BlockPos,Player,BlockHitResult)",Block,"1.21.1,26.3","1.20.1 has one method, use(BlockState,Level,BlockPos,Player,InteractionHand,BlockHitResult)",absent,"protected InteractionResult (BlockState,Level,BlockPos,Player,BlockHitResult)",=,=,=,=,=,=,=,=
+b,override,BlockEntity.getUpdateTag(HolderLookup.Provider),BlockEntity.getUpdateTag(HolderLookup.Provider),BlockEntity,"1.21.1,26.3",1.20.1 takes no registries,other: public CompoundTag (),public CompoundTag (HolderLookup.Provider),=,=,=,=,=,=,=,=
+b,call,ByteBufCodecs.BOOL,ByteBufCodecs.BOOL,ByteBufCodecs,"1.21.1,26.3",class absent in 1.20.1,absent,"public static StreamCodec<ByteBuf,Boolean>",=,=,=,=,=,=,=,=
+b,call,"ByteBufCodecs.idMapper(IntFunction<T>,ToIntFunction<T>)","ByteBufCodecs.idMapper(IntFunction<T>,ToIntFunction<T>)",ByteBufCodecs,"1.21.1,26.3",class absent in 1.20.1,absent,"public static <T> StreamCodec<ByteBuf,T> (IntFunction<T>,ToIntFunction<T>)",=,=,=,=,=,=,=,=
+b,call,ByteBufCodecs.list(int),ByteBufCodecs.list(int),ByteBufCodecs,"1.21.1,26.3",class absent in 1.20.1,absent,"public static <B extends ByteBuf,V> StreamCodec.CodecOperation<B,V,List<V>> (int)",=,=,=,=,=,=,=,=
+b,call,ByteBufCodecs.stringUtf8(int),ByteBufCodecs.stringUtf8(int),ByteBufCodecs,"1.21.1,26.3",class absent in 1.20.1,absent,"public static StreamCodec<ByteBuf,String> (int)",=,=,=,=,=,=,=,=
+b,call,CustomPacketPayload.Type.<init>(Identifier),CustomPacketPayload.Type.<init>(Identifier),CustomPacketPayload.Type,"1.21.1,26.3",class absent in 1.20.1,absent,public <init> (Identifier),=,=,=,=,=,=,=,=
+b,override,CustomPacketPayload.type(),CustomPacketPayload.type(),CustomPacketPayload,"1.21.1,26.3",class absent in 1.20.1,absent,public CustomPacketPayload.Type<? extends CustomPacketPayload> (),=,=,=,=,=,=,=,=
+b,call,DataComponentHolder.has(DataComponentType<?>),DataComponentHolder.has(DataComponentType<?>),ItemStack,"1.21.1,26.3",class absent in 1.20.1,absent,public boolean (DataComponentType<?>),=,=,=,=,=,=,=,=
+b,call,DataComponentPatch.isEmpty(),DataComponentPatch.isEmpty(),DataComponentPatch,"1.21.1,26.3",class absent in 1.20.1,absent,public boolean (),=,=,=,=,=,=,=,=
+b,call,DataComponentPatch.toString(),DataComponentPatch.toString(),DataComponentPatch,"1.21.1,26.3",class absent in 1.20.1,absent,public String (),=,=,=,=,=,=,=,=
+b,call,DataComponents.CONTAINER,DataComponents.CONTAINER,DataComponents,"1.21.1,26.3",class absent in 1.20.1,absent,public static DataComponentType<ItemContainerContents>,=,=,=,=,=,=,=,=
+b,call,DataComponents.WRITABLE_BOOK_CONTENT,DataComponents.WRITABLE_BOOK_CONTENT,DataComponents,"1.21.1,26.3",class absent in 1.20.1,absent,public static DataComponentType<WritableBookContent>,=,=,=,=,=,=,=,=
+b,call,DataComponents.WRITTEN_BOOK_CONTENT,DataComponents.WRITTEN_BOOK_CONTENT,DataComponents,"1.21.1,26.3",class absent in 1.20.1,absent,public static DataComponentType<WrittenBookContent>,=,=,=,=,=,=,=,=
+b,call,ItemStack.getComponentsPatch(),ItemStack.getComponentsPatch(),ItemStack,"1.21.1,26.3",method absent in 1.20.1,absent,public DataComponentPatch (),=,=,=,=,=,=,=,=
+b,call,"ItemStack.isSameItemSameComponents(ItemStack,ItemStack)","ItemStack.isSameItemSameComponents(ItemStack,ItemStack)",ItemStack,"1.21.1,26.3",1.20.1 has isSameItemSameTags,absent,"public static boolean (ItemStack,ItemStack)",=,=,=,=,=,=,=,=
+b,call,ItemStack.remove(DataComponentType<? extends T>),ItemStack.remove(DataComponentType<? extends T>),ItemStack,"1.21.1,26.3",method absent in 1.20.1,absent,public <T> T (DataComponentType<? extends T>),=,=,=,=,=,=,=,=
+b,call,Player.blockInteractionRange(),Player.blockInteractionRange(),Player,"1.21.1,26.3",method absent in 1.20.1,absent,public double (),=,=,=,=,=,=,=,=
+b,call,Player.hasInfiniteMaterials(),Player.hasInfiniteMaterials(),ServerPlayer,"1.21.1,26.3",method absent in 1.20.1,absent,public boolean (),=,=,=,=,=,=,=,=
+b,call,"StreamCodec.apply(StreamCodec.CodecOperation<B,V,O>)","StreamCodec.apply(StreamCodec.CodecOperation<B,V,O>)",StreamCodec,"1.21.1,26.3",class absent in 1.20.1,absent,"public <O> StreamCodec<B,O> (StreamCodec.CodecOperation<B,V,O>)",=,=,=,=,=,=,=,=
+b,call,"StreamCodec.composite(StreamCodec<? super B,T1>,Function<C,T1>,StreamCodec<? super B,T2>,Function<C,T2>,StreamCodec<? super B,T3>,Function<C,T3>,Function3<T1,T2,T3,C>)","StreamCodec.composite(StreamCodec<? super B,T1>,Function<C,T1>,StreamCodec<? super B,T2>,Function<C,T2>,StreamCodec<? super B,T3>,Function<C,T3>,Function3<T1,T2,T3,C>)",StreamCodec,"1.21.1,26.3",class absent in 1.20.1,absent,"public static <B,C,T1,T2,T3> StreamCodec<B,C> (StreamCodec<? super B,T1>,Function<C,T1>,StreamCodec<? super B,T2>,Function<C,T2>,StreamCodec<? super B,T3>,Function<C,T3>,Function3<T1,T2,T3,C>)",=,=,=,=,=,=,=,=
+b,call,"StreamCodec.composite(StreamCodec<? super B,T1>,Function<C,T1>,StreamCodec<? super B,T2>,Function<C,T2>,StreamCodec<? super B,T3>,Function<C,T3>,StreamCodec<? super B,T4>,Function<C,T4>,StreamCodec<? super B,T5>,Function<C,T5>,Function5<T1,T2,T3,T4,T5,C>)","StreamCodec.composite(StreamCodec<? super B,T1>,Function<C,T1>,StreamCodec<? super B,T2>,Function<C,T2>,StreamCodec<? super B,T3>,Function<C,T3>,StreamCodec<? super B,T4>,Function<C,T4>,StreamCodec<? super B,T5>,Function<C,T5>,Function5<T1,T2,T3,T4,T5,C>)",StreamCodec,"1.21.1,26.3",class absent in 1.20.1,absent,"public static <B,C,T1,T2,T3,T4,T5> StreamCodec<B,C> (StreamCodec<? super B,T1>,Function<C,T1>,StreamCodec<? super B,T2>,Function<C,T2>,StreamCodec<? super B,T3>,Function<C,T3>,StreamCodec<? super B,T4>,Function<C,T4>,StreamCodec<? super B,T5>,Function<C,T5>,Function5<T1,T2,T3,T4,T5,C>)",=,=,=,=,=,=,=,=
+b,call,"StreamCodec.map(Function<? super V,? extends O>,Function<? super O,? extends V>)","StreamCodec.map(Function<? super V,? extends O>,Function<? super O,? extends V>)",StreamCodec,"1.21.1,26.3",class absent in 1.20.1,absent,"public <O> StreamCodec<B,O> (Function<? super V,? extends O>,Function<? super O,? extends V>)",=,=,=,=,=,=,=,=
+c,call,CriteriaTriggers.PLACED_BLOCK,CriteriaTriggers.PLACED_BLOCK,CriteriaTriggers,1.21.1,26.2: class moved to advancements.triggers,public static ItemUsedOnLocationTrigger,=,=,=,=,=,=,=,absent,=
+c,call,CriteriaTriggers.PLACED_BLOCK,CriteriaTriggers.PLACED_BLOCK,CriteriaTriggers,26.3,26.2: class moved to advancements.triggers,absent,=,=,=,=,=,=,=,public static ItemUsedOnLocationTrigger,=
+c,call,DataVersion.version,DataVersion.getVersion(),DataVersion,1.21.1,1.21.8: getVersion() renamed version(),public int (),=,=,absent,=,=,=,=,=,=
+c,call,DataVersion.version,DataVersion.version(),DataVersion,26.3,1.21.8: getVersion() renamed version(),other: FIELD private int,=,=,public int (),=,=,=,=,=,=
+c,call,DefaultedRegistry.getValue,DefaultedRegistry.get(Identifier),DefaultedRegistry,1.21.1,1.21.4: get(id) renamed getValue(id); get(id) now returns Optional<Holder.Reference<T>>,public T (Identifier),=,public Optional<Holder.Reference<T>> (Identifier),=,=,=,=,=,=,=
+c,call,DefaultedRegistry.getValue,DefaultedRegistry.getValue(Identifier),DefaultedRegistry,26.3,1.21.4: get(id) renamed getValue(id); get(id) now returns Optional<Holder.Reference<T>>,absent,=,public T (Identifier),=,=,=,=,=,=,=
+c,call,Identifier.compareTo,Identifier.compareTo(Identifier),Identifier,26.3,1.21.11: class ResourceLocation renamed Identifier,absent,=,=,=,public int (Identifier),=,=,=,=,=
+c,call,Identifier.compareTo,ResourceLocation.compareTo(Identifier),ResourceLocation,1.21.1,1.21.11: class ResourceLocation renamed Identifier,public int (Identifier),=,=,=,absent,=,=,=,=,=
+c,call,Identifier.fromNamespaceAndPath,"Identifier.fromNamespaceAndPath(String,String)",Identifier,26.3,1.21.11: class ResourceLocation renamed Identifier; absent in vanilla 1.20.1 (constructor there),absent,=,=,=,"public static Identifier (String,String)",=,=,=,=,=
+c,call,Identifier.fromNamespaceAndPath,"ResourceLocation.fromNamespaceAndPath(String,String)",ResourceLocation,1.21.1,1.21.11: class ResourceLocation renamed Identifier; absent in vanilla 1.20.1 (constructor there),absent,"public static Identifier (String,String)",=,=,absent,=,=,=,=,=
+c,call,Identifier.getNamespace,Identifier.getNamespace(),Identifier,26.3,1.21.11: class ResourceLocation renamed Identifier,absent,=,=,=,public String (),=,=,=,=,=
+c,call,Identifier.getNamespace,ResourceLocation.getNamespace(),ResourceLocation,1.21.1,1.21.11: class ResourceLocation renamed Identifier,public String (),=,=,=,absent,=,=,=,=,=
+c,call,Identifier.getPath,Identifier.getPath(),Identifier,26.3,1.21.11: class ResourceLocation renamed Identifier,absent,=,=,=,public String (),=,=,=,=,=
+c,call,Identifier.getPath,ResourceLocation.getPath(),ResourceLocation,1.21.1,1.21.11: class ResourceLocation renamed Identifier,public String (),=,=,=,absent,=,=,=,=,=
+c,call,Identifier.toString,Identifier.toString(),Identifier,26.3,1.21.11: class ResourceLocation renamed Identifier,absent,=,=,=,public String (),=,=,=,=,=
+c,call,Identifier.toString,ResourceLocation.toString(),ResourceLocation,1.21.1,1.21.11: class ResourceLocation renamed Identifier,public String (),=,=,=,absent,=,=,=,=,=
+c,call,Identifier.tryParse,Identifier.tryParse(String),Identifier,26.3,1.21.11: class ResourceLocation renamed Identifier,absent,=,=,=,public static Identifier (String),=,=,=,=,=
+c,call,Identifier.tryParse,ResourceLocation.tryParse(String),ResourceLocation,1.21.1,1.21.11: class ResourceLocation renamed Identifier,public static Identifier (String),=,=,=,absent,=,=,=,=,=
+c,call,IdentifierArgument.getId,"IdentifierArgument.getId(CommandContext<CommandSourceStack>,String)",IdentifierArgument,26.3,1.21.11: class ResourceLocationArgument renamed IdentifierArgument,absent,=,=,=,"public static Identifier (CommandContext<CommandSourceStack>,String)",=,=,=,=,=
+c,call,IdentifierArgument.getId,"ResourceLocationArgument.getId(CommandContext<CommandSourceStack>,String)",ResourceLocationArgument,1.21.1,1.21.11: class ResourceLocationArgument renamed IdentifierArgument,"public static Identifier (CommandContext<CommandSourceStack>,String)",=,=,=,absent,=,=,=,=,=
+c,call,IdentifierArgument.id,IdentifierArgument.id(),IdentifierArgument,26.3,1.21.11: class ResourceLocationArgument renamed IdentifierArgument,absent,=,=,=,public static IdentifierArgument (),=,=,=,=,=
+c,call,IdentifierArgument.id,ResourceLocationArgument.id(),ResourceLocationArgument,1.21.1,1.21.11: class ResourceLocationArgument renamed IdentifierArgument,public static ResourceLocationArgument (),=,=,=,absent,=,=,=,=,=
+c,call,IntTag.intValue,IntTag.intValue(),IntTag,26.3,1.21.8: getAsInt() renamed intValue(),absent,=,=,public int (),=,=,=,=,=,=
+c,call,ItemUsedOnLocationTrigger.trigger,"ItemUsedOnLocationTrigger.trigger(ServerPlayer,BlockPos,ItemInstance)",ItemUsedOnLocationTrigger,26.3,"class moved: advancements.critereon, .criterion from 1.21.11, .triggers from 26.2; last parameter ItemStack widened to ItemInstance in 26.1",absent,=,=,=,=,=,=,=,"public void (ServerPlayer,BlockPos,ItemInstance)",=
+c,call,ItemUsedOnLocationTrigger.trigger,"ItemUsedOnLocationTrigger.trigger(ServerPlayer,BlockPos,ItemStack)",ItemUsedOnLocationTrigger,1.21.1,"class moved: advancements.critereon, .criterion from 1.21.11, .triggers from 26.2; last parameter ItemStack widened to ItemInstance in 26.1","public void (ServerPlayer,BlockPos,ItemStack)",=,=,=,absent,=,=,=,=,=
+c,call,PushReaction.IMMOVEABLE,PushReaction.BLOCK,PushReaction,1.21.1,26.3: BLOCK renamed IMMOVEABLE,public static PushReaction,=,=,=,=,=,=,=,=,absent
+c,call,PushReaction.IMMOVEABLE,PushReaction.IMMOVEABLE,PushReaction,26.3,26.3: BLOCK renamed IMMOVEABLE,absent,=,=,=,=,=,=,=,=,public static PushReaction
+c,call,Registry.getValue,Registry.get(Identifier),Registry,1.21.1,1.21.4: get(id) renamed getValue(id); get(id) now returns Optional<Holder.Reference<T>>,public T (Identifier),=,public Optional<Holder.Reference<T>> (Identifier),=,=,=,=,=,=,=
+c,call,Registry.getValue,Registry.getValue(Identifier),Registry,26.3,1.21.4: get(id) renamed getValue(id); get(id) now returns Optional<Holder.Reference<T>>,absent,=,public T (Identifier),=,=,=,=,=,=,=
+c,call,ResourceKey.identifier,ResourceKey.identifier(),ResourceKey,26.3,1.21.11: location() renamed identifier(),absent,=,=,=,public Identifier (),=,=,=,=,=
+c,call,ResourceKey.identifier,ResourceKey.location(),ResourceKey,1.21.1,1.21.11: location() renamed identifier(),public Identifier (),=,=,=,absent,=,=,=,=,=
+c,call,ServerPlayer.serverLevel,ServerPlayer.serverLevel(),ServerPlayer,1.21.1,1.21.8: serverLevel() gone; level() returns ServerLevel,public ServerLevel (),=,=,absent,=,=,=,=,=,=
+c,call,WorldVersion.dataVersion,WorldVersion.dataVersion(),WorldVersion,26.3,1.21.8: getDataVersion() renamed dataVersion(),absent,=,=,public DataVersion (),=,=,=,=,=,=
+c,call,WorldVersion.dataVersion,WorldVersion.getDataVersion(),WorldVersion,1.21.1,1.21.8: getDataVersion() renamed dataVersion(),public DataVersion (),=,=,absent,=,=,=,=,=,=
+d,override,BlockBehaviour.getAnalogOutputSignal,"BlockBehaviour.getAnalogOutputSignal(BlockState,Level,BlockPos)",Block,1.21.1,1.21.11: Direction parameter added,"public int (BlockState,Level,BlockPos)","protected int (BlockState,Level,BlockPos)",=,=,"other: protected int (BlockState,Level,BlockPos,Direction)",=,=,=,=,=
+d,override,BlockBehaviour.getAnalogOutputSignal,"BlockBehaviour.getAnalogOutputSignal(BlockState,Level,BlockPos,Direction)",Block,26.3,1.21.11: Direction parameter added,"other: public deprecated int (BlockState,Level,BlockPos)","other: protected int (BlockState,Level,BlockPos)",=,=,"protected int (BlockState,Level,BlockPos,Direction)",=,=,=,=,=
+d,override,BlockBehaviour.getLightBlock,"BlockBehaviour.getLightBlock(BlockState,BlockGetter,BlockPos)",Block,1.21.1,1.21.4: level and position dropped; 26.1: renamed getLightDampening,"public int (BlockState,BlockGetter,BlockPos)","protected int (BlockState,BlockGetter,BlockPos)",other: protected int (BlockState),=,=,absent,=,=,=,=
+d,override,BlockBehaviour.getLightBlock,BlockBehaviour.getLightDampening(BlockState),Block,26.3,1.21.4: level and position dropped; 26.1: renamed getLightDampening,absent,=,=,=,=,protected int (BlockState),=,=,=,=
+d,call,BlockBehaviour.onRemove,"BlockBehaviour.affectNeighborsAfterRemoval(BlockState,ServerLevel,BlockPos,boolean)",Block,26.3,1.21.8: removed; BlockBehaviour.affectNeighborsAfterRemoval and BlockEntity.preRemoveSideEffects instead,absent,=,=,"protected void (BlockState,ServerLevel,BlockPos,boolean)",=,=,=,=,=,=
+d,call,BlockBehaviour.onRemove,"BlockBehaviour.onRemove(BlockState,Level,BlockPos,BlockState,boolean)",Block,1.21.1,1.21.8: removed; BlockBehaviour.affectNeighborsAfterRemoval and BlockEntity.preRemoveSideEffects instead,"public void (BlockState,Level,BlockPos,BlockState,boolean)","protected void (BlockState,Level,BlockPos,BlockState,boolean)",=,absent,=,=,=,=,=,=
+d,call,BlockBehaviour.onRemove,"BlockEntity.preRemoveSideEffects(BlockPos,BlockState)",BlockEntity,26.3,1.21.8: removed; BlockBehaviour.affectNeighborsAfterRemoval and BlockEntity.preRemoveSideEffects instead,absent,=,=,"public void (BlockPos,BlockState)",=,=,=,=,=,=
+d,override,BlockBehaviour.onRemove,"BlockBehaviour.affectNeighborsAfterRemoval(BlockState,ServerLevel,BlockPos,boolean)",Block,26.3,1.21.8: removed; BlockBehaviour.affectNeighborsAfterRemoval and BlockEntity.preRemoveSideEffects instead,absent,=,=,"protected void (BlockState,ServerLevel,BlockPos,boolean)",=,=,=,=,=,=
+d,override,BlockBehaviour.onRemove,"BlockBehaviour.onRemove(BlockState,Level,BlockPos,BlockState,boolean)",Block,1.21.1,1.21.8: removed; BlockBehaviour.affectNeighborsAfterRemoval and BlockEntity.preRemoveSideEffects instead,"public void (BlockState,Level,BlockPos,BlockState,boolean)","protected void (BlockState,Level,BlockPos,BlockState,boolean)",=,absent,=,=,=,=,=,=
+d,override,BlockBehaviour.onRemove,"BlockEntity.preRemoveSideEffects(BlockPos,BlockState)",BlockEntity,26.3,1.21.8: removed; BlockBehaviour.affectNeighborsAfterRemoval and BlockEntity.preRemoveSideEffects instead,absent,=,=,"public void (BlockPos,BlockState)",=,=,=,=,=,=
+d,override,BlockBehaviour.propagatesSkylightDown,BlockBehaviour.propagatesSkylightDown(BlockState),Block,26.3,1.21.4: level and position dropped,"other: public boolean (BlockState,BlockGetter,BlockPos)","other: protected boolean (BlockState,BlockGetter,BlockPos)",protected boolean (BlockState),=,=,=,=,=,=,=
+d,override,BlockBehaviour.propagatesSkylightDown,"BlockBehaviour.propagatesSkylightDown(BlockState,BlockGetter,BlockPos)",Block,1.21.1,1.21.4: level and position dropped,"public boolean (BlockState,BlockGetter,BlockPos)","protected boolean (BlockState,BlockGetter,BlockPos)",other: protected boolean (BlockState),=,=,=,=,=,=,=
+d,call,BlockBehaviour.updateShape,"BlockBehaviour.updateShape(BlockState,Direction,BlockState,LevelAccessor,BlockPos,BlockPos)",Block,1.21.1,1.21.4: new parameter list,"public BlockState (BlockState,Direction,BlockState,LevelAccessor,BlockPos,BlockPos)","protected BlockState (BlockState,Direction,BlockState,LevelAccessor,BlockPos,BlockPos)","other: protected BlockState (BlockState,LevelReader,ScheduledTickAccess,BlockPos,Direction,BlockPos,BlockState,RandomSource)",=,=,=,=,=,=,=
+d,call,BlockBehaviour.updateShape,"BlockBehaviour.updateShape(BlockState,LevelReader,ScheduledTickAccess,BlockPos,Direction,BlockPos,BlockState,RandomSource)",Block,26.3,1.21.4: new parameter list,"other: public deprecated BlockState (BlockState,Direction,BlockState,LevelAccessor,BlockPos,BlockPos)","other: protected BlockState (BlockState,Direction,BlockState,LevelAccessor,BlockPos,BlockPos)","protected BlockState (BlockState,LevelReader,ScheduledTickAccess,BlockPos,Direction,BlockPos,BlockState,RandomSource)",=,=,=,=,=,=,=
+d,call,BlockBehaviour.updateShape,"ScheduledTickAccess.scheduleTick(BlockPos,Fluid,int)",ScheduledTickAccess,26.3,1.21.4: new parameter list,absent,=,"public void (BlockPos,Fluid,int)",=,=,=,=,=,=,=
+d,override,BlockBehaviour.updateShape,"BlockBehaviour.updateShape(BlockState,Direction,BlockState,LevelAccessor,BlockPos,BlockPos)",Block,1.21.1,1.21.4: new parameter list,"public BlockState (BlockState,Direction,BlockState,LevelAccessor,BlockPos,BlockPos)","protected BlockState (BlockState,Direction,BlockState,LevelAccessor,BlockPos,BlockPos)","other: protected BlockState (BlockState,LevelReader,ScheduledTickAccess,BlockPos,Direction,BlockPos,BlockState,RandomSource)",=,=,=,=,=,=,=
+d,override,BlockBehaviour.updateShape,"BlockBehaviour.updateShape(BlockState,LevelReader,ScheduledTickAccess,BlockPos,Direction,BlockPos,BlockState,RandomSource)",Block,26.3,1.21.4: new parameter list,"other: public deprecated BlockState (BlockState,Direction,BlockState,LevelAccessor,BlockPos,BlockPos)","other: protected BlockState (BlockState,Direction,BlockState,LevelAccessor,BlockPos,BlockPos)","protected BlockState (BlockState,LevelReader,ScheduledTickAccess,BlockPos,Direction,BlockPos,BlockState,RandomSource)",=,=,=,=,=,=,=
+d,override,BlockBehaviour.useItemOn,"BlockBehaviour.useItemOn(ItemStack,BlockState,Level,BlockPos,Player,InteractionHand,BlockHitResult)",Block,"1.21.1,26.3","1.21.1: split from use; 1.21.4: returns InteractionResult, not ItemInteractionResult",absent,"protected ItemInteractionResult (ItemStack,BlockState,Level,BlockPos,Player,InteractionHand,BlockHitResult)","protected InteractionResult (ItemStack,BlockState,Level,BlockPos,Player,InteractionHand,BlockHitResult)",=,=,=,=,=,=,=
+d,call,BlockEntity.loadAdditional,"BlockEntity.loadAdditional(CompoundTag,HolderLookup.Provider)",BlockEntity,1.21.1,1.20.1 load(CompoundTag); 1.21.1 loadAdditional with HolderLookup.Provider; 1.21.8 takes ValueInput,absent,"protected void (CompoundTag,HolderLookup.Provider)",=,other: protected void (ValueInput),=,=,=,=,=,=
+d,call,BlockEntity.loadAdditional,BlockEntity.loadAdditional(ValueInput),BlockEntity,26.3,1.20.1 load(CompoundTag); 1.21.1 loadAdditional with HolderLookup.Provider; 1.21.8 takes ValueInput,absent,"other: protected void (CompoundTag,HolderLookup.Provider)",=,protected void (ValueInput),=,=,=,=,=,=
+d,call,BlockEntity.loadAdditional,ProblemReporter.DISCARDING,ProblemReporter,26.3,1.20.1 load(CompoundTag); 1.21.1 loadAdditional with HolderLookup.Provider; 1.21.8 takes ValueInput,absent,=,=,public static ProblemReporter,=,=,=,=,=,=
+d,call,BlockEntity.loadAdditional,"TagValueInput.create(ProblemReporter,HolderLookup.Provider,CompoundTag)",TagValueInput,26.3,1.20.1 load(CompoundTag); 1.21.1 loadAdditional with HolderLookup.Provider; 1.21.8 takes ValueInput,absent,=,=,"public static ValueInput (ProblemReporter,HolderLookup.Provider,CompoundTag)",=,=,=,=,=,=
+d,call,BlockEntity.loadAdditional,"ValueInput.getBooleanOr(String,boolean)",ValueInput,26.3,1.20.1 load(CompoundTag); 1.21.1 loadAdditional with HolderLookup.Provider; 1.21.8 takes ValueInput,absent,=,=,"public boolean (String,boolean)",=,=,=,=,=,=
+d,call,BlockEntity.loadAdditional,ValueInput.getIntArray(String),ValueInput,26.3,1.20.1 load(CompoundTag); 1.21.1 loadAdditional with HolderLookup.Provider; 1.21.8 takes ValueInput,absent,=,=,public Optional<int[]> (String),=,=,=,=,=,=
+d,call,BlockEntity.loadAdditional,ValueInput.lookup(),ValueInput,26.3,1.20.1 load(CompoundTag); 1.21.1 loadAdditional with HolderLookup.Provider; 1.21.8 takes ValueInput,absent,=,=,public HolderLookup.Provider (),=,=,=,=,=,=
+d,call,BlockEntity.loadAdditional,"ValueInput.read(String,Codec<T>)",ValueInput,26.3,1.20.1 load(CompoundTag); 1.21.1 loadAdditional with HolderLookup.Provider; 1.21.8 takes ValueInput,absent,=,=,"public <T> Optional<T> (String,Codec<T>)",=,=,=,=,=,=
+d,override,BlockEntity.loadAdditional,"BlockEntity.loadAdditional(CompoundTag,HolderLookup.Provider)",BlockEntity,1.21.1,1.20.1 load(CompoundTag); 1.21.1 loadAdditional with HolderLookup.Provider; 1.21.8 takes ValueInput,absent,"protected void (CompoundTag,HolderLookup.Provider)",=,other: protected void (ValueInput),=,=,=,=,=,=
+d,override,BlockEntity.loadAdditional,BlockEntity.loadAdditional(ValueInput),BlockEntity,26.3,1.20.1 load(CompoundTag); 1.21.1 loadAdditional with HolderLookup.Provider; 1.21.8 takes ValueInput,absent,"other: protected void (CompoundTag,HolderLookup.Provider)",=,protected void (ValueInput),=,=,=,=,=,=
+d,call,BlockEntity.saveAdditional,"BlockEntity.saveAdditional(CompoundTag,HolderLookup.Provider)",BlockEntity,1.21.1,1.21.1: HolderLookup.Provider added; 1.21.8: takes ValueOutput,other: protected void (CompoundTag),"protected void (CompoundTag,HolderLookup.Provider)",=,other: protected void (ValueOutput),=,=,=,=,=,=
+d,call,BlockEntity.saveAdditional,BlockEntity.saveAdditional(ValueOutput),BlockEntity,26.3,1.21.1: HolderLookup.Provider added; 1.21.8: takes ValueOutput,other: protected void (CompoundTag),"other: protected void (CompoundTag,HolderLookup.Provider)",=,protected void (ValueOutput),=,=,=,=,=,=
+d,call,BlockEntity.saveAdditional,TagValueOutput.buildResult(),TagValueOutput,26.3,1.21.1: HolderLookup.Provider added; 1.21.8: takes ValueOutput,absent,=,=,public CompoundTag (),=,=,=,=,=,=
+d,call,BlockEntity.saveAdditional,"TagValueOutput.createWithContext(ProblemReporter,HolderLookup.Provider)",TagValueOutput,26.3,1.21.1: HolderLookup.Provider added; 1.21.8: takes ValueOutput,absent,=,=,"public static TagValueOutput (ProblemReporter,HolderLookup.Provider)",=,=,=,=,=,=
+d,call,BlockEntity.saveAdditional,"ValueOutput.putBoolean(String,boolean)",ValueOutput,26.3,1.21.1: HolderLookup.Provider added; 1.21.8: takes ValueOutput,absent,=,=,"public void (String,boolean)",=,=,=,=,=,=
+d,call,BlockEntity.saveAdditional,"ValueOutput.putInt(String,int)",ValueOutput,26.3,1.21.1: HolderLookup.Provider added; 1.21.8: takes ValueOutput,absent,=,=,"public void (String,int)",=,=,=,=,=,=
+d,call,BlockEntity.saveAdditional,"ValueOutput.putIntArray(String,int[])",ValueOutput,26.3,1.21.1: HolderLookup.Provider added; 1.21.8: takes ValueOutput,absent,=,=,"public void (String,int[])",=,=,=,=,=,=
+d,call,BlockEntity.saveAdditional,"ValueOutput.store(String,Codec<T>,T)",ValueOutput,26.3,1.21.1: HolderLookup.Provider added; 1.21.8: takes ValueOutput,absent,=,=,"public <T> void (String,Codec<T>,T)",=,=,=,=,=,=
+d,override,BlockEntity.saveAdditional,"BlockEntity.saveAdditional(CompoundTag,HolderLookup.Provider)",BlockEntity,1.21.1,1.21.1: HolderLookup.Provider added; 1.21.8: takes ValueOutput,other: protected void (CompoundTag),"protected void (CompoundTag,HolderLookup.Provider)",=,other: protected void (ValueOutput),=,=,=,=,=,=
+d,override,BlockEntity.saveAdditional,BlockEntity.saveAdditional(ValueOutput),BlockEntity,26.3,1.21.1: HolderLookup.Provider added; 1.21.8: takes ValueOutput,other: protected void (CompoundTag),"other: protected void (CompoundTag,HolderLookup.Provider)",=,protected void (ValueOutput),=,=,=,=,=,=
+d,call,CommandSourceStack.hasPermission,CommandSourceStack.hasPermission(int),CommandSourceStack,1.21.1,1.21.11: removed; permissions() with PermissionCheck.check(PermissionSet),public boolean (int),=,=,=,absent,=,=,=,=,=
+d,call,CommandSourceStack.hasPermission,CommandSourceStack.permissions(),CommandSourceStack,26.3,1.21.11: removed; permissions() with PermissionCheck.check(PermissionSet),absent,=,=,=,public PermissionSet (),=,=,=,=,=
+d,call,CommandSourceStack.hasPermission,PermissionCheck.check(PermissionSet),PermissionCheck,26.3,1.21.11: removed; permissions() with PermissionCheck.check(PermissionSet),absent,=,=,=,public boolean (PermissionSet),=,=,=,=,=
+d,call,Commands.LEVEL_ADMINS,Commands.LEVEL_ADMINS,Commands,"1.21.1,26.3",1.21.11: int became PermissionCheck,public static int,=,=,=,public static PermissionCheck,=,=,=,=,=
+d,call,Commands.LEVEL_ALL,Commands.LEVEL_ALL,Commands,"1.21.1,26.3",1.21.11: int became PermissionCheck,public static int,=,=,=,public static PermissionCheck,=,=,=,=,=
+d,call,Commands.LEVEL_GAMEMASTERS,Commands.LEVEL_GAMEMASTERS,Commands,"1.21.1,26.3",1.21.11: int became PermissionCheck,public static int,=,=,=,public static PermissionCheck,=,=,=,=,=
+d,call,Commands.LEVEL_MODERATORS,Commands.LEVEL_MODERATORS,Commands,26.3,1.21.11: int became PermissionCheck,public static int,=,=,=,public static PermissionCheck,=,=,=,=,=
+d,call,Commands.LEVEL_OWNERS,Commands.LEVEL_OWNERS,Commands,"1.21.1,26.3",1.21.11: int became PermissionCheck,public static int,=,=,=,public static PermissionCheck,=,=,=,=,=
+d,call,"CompoundTag.contains(String,int)","CompoundTag.contains(String,int)",CompoundTag,1.21.1,1.21.8: type parameter gone; contains(String) is in all versions,"public boolean (String,int)",=,=,other: public boolean (String),=,=,=,=,=,=
+d,call,CompoundTag.getBoolean,CompoundTag.getBoolean(String),CompoundTag,1.21.1,1.21.8: returns Optional,public boolean (String),=,=,public Optional<Boolean> (String),=,=,=,=,=,=
+d,call,CompoundTag.getCompound,CompoundTag.getCompound(String),CompoundTag,"1.21.1,26.3",1.21.8: returns Optional,public CompoundTag (String),=,=,public Optional<CompoundTag> (String),=,=,=,=,=,=
+d,call,CompoundTag.getInt,CompoundTag.getInt(String),CompoundTag,"1.21.1,26.3",1.21.8: returns Optional,public int (String),=,=,public Optional<Integer> (String),=,=,=,=,=,=
+d,call,CompoundTag.getIntArray,CompoundTag.getIntArray(String),CompoundTag,"1.21.1,26.3",1.21.8: returns Optional,public int[] (String),=,=,public Optional<int[]> (String),=,=,=,=,=,=
+d,call,CompoundTag.getList,"CompoundTag.getList(String,int)",CompoundTag,1.21.1,"1.21.8: type parameter dropped, returns Optional; getListOrEmpty added","public ListTag (String,int)",=,=,other: public Optional<ListTag> (String),=,=,=,=,=,=
+d,call,CompoundTag.getList,CompoundTag.getListOrEmpty(String),CompoundTag,26.3,"1.21.8: type parameter dropped, returns Optional; getListOrEmpty added",absent,=,=,public ListTag (String),=,=,=,=,=,=
+d,call,CompoundTag.getString,CompoundTag.getString(String),CompoundTag,"1.21.1,26.3",1.21.8: returns Optional,public String (String),=,=,public Optional<String> (String),=,=,=,=,=,=
+d,call,ItemInteractionResult.CONSUME,ItemInteractionResult.CONSUME,ItemInteractionResult,1.21.1,only in 1.21.1; from 1.21.4 InteractionResult.CONSUME,absent,public static ItemInteractionResult,absent,=,=,=,=,=,=,=
+d,call,ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION,ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION,ItemInteractionResult,1.21.1,only in 1.21.1; from 1.21.4 an InteractionResult constant,absent,public static ItemInteractionResult,absent,=,=,=,=,=,=,=
+d,call,Level.isClientSide (field),Level.isClientSide,Level,1.21.1,1.21.11: field private; the method isClientSide() is in all versions,public boolean,=,=,=,private boolean,=,=,=,=,=
+d,call,ListTag.getCompound,ListTag.getCompound(int),ListTag,1.21.1,1.21.8: returns Optional,public CompoundTag (int),=,=,public Optional<CompoundTag> (int),=,=,=,=,=,=
+d,call,Player.displayClientMessage,"Player.displayClientMessage(Component,boolean)",Player,1.21.1,"26.1: displayClientMessage(message, true) became sendOverlayMessage(message)","public void (Component,boolean)",=,=,=,=,absent,=,=,=,=
+d,call,Player.displayClientMessage,Player.sendOverlayMessage(Component),Player,26.3,"26.1: displayClientMessage(message, true) became sendOverlayMessage(message)",absent,=,=,=,=,public void (Component),=,=,=,=
+d,call,Player.displayClientMessage,"ServerPlayer.displayClientMessage(Component,boolean)",ServerPlayer,1.21.1,"26.1: displayClientMessage(message, true) became sendOverlayMessage(message)","public void (Component,boolean)",=,=,=,=,absent,=,=,=,=
+d,call,Player.displayClientMessage,ServerPlayer.sendOverlayMessage(Component),ServerPlayer,26.3,"26.1: displayClientMessage(message, true) became sendOverlayMessage(message)",absent,=,=,=,=,public void (Component),=,=,=,=
+d,call,Player.drop,"LivingEntity.drop(ItemStack,boolean,Prediction)",Player,26.3,26.3: Prediction parameter added,"other: public ItemEntity (ItemStack,boolean) ;; public ItemEntity (ItemStack,boolean,boolean)",=,=,"other: public ItemEntity (ItemStack,boolean,boolean) ;; public ItemEntity (ItemStack,boolean)",=,=,=,=,=,"public ItemEntity (ItemStack,boolean,Prediction)"
+d,call,Player.drop,"Player.drop(ItemStack,boolean)",Player,1.21.1,26.3: Prediction parameter added,"public ItemEntity (ItemStack,boolean)",=,=,=,=,=,=,=,=,"other: public ItemEntity (ItemStack,boolean,Prediction)"
+d,call,Player.drop,Prediction.SERVER_ONLY,Prediction,26.3,26.3: Prediction parameter added,absent,=,=,=,=,=,=,=,=,public static Prediction

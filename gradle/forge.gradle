@@ -1,0 +1,6 @@
+architectury { platformSetupLoomIde(); forge() }
+apply from: "$rootDir/../../gradle/loader.gradle"
+
+dependencies {
+    forge "net.minecraftforge:forge:$rootProject.minecraft_version-$rootProject.forge_version"
+}

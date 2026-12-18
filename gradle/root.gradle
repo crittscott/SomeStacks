@@ -1,0 +1,74 @@
+// The build logic of every version's build. version/<version>/gradle.properties supplies that
+// version's numbers; gradle/shared.properties supplies the numbers that are the same everywhere.
+
+def shared = new Properties()
+new File(rootDir, '../../gradle/shared.properties').withReader('UTF-8') { shared.load(it) }
+shared.each { key, value ->
+    if (project.hasProperty(key)) throw new GradleException("${key} is set both in gradle/shared.properties and in version/${rootDir.name}")
+    ext[key] = value
+}
+
+apply from: "$rootDir/../../gradle/variants.gradle"
+
+architectury { minecraft = minecraft_version }
+
+// Up to 1.21.11 the build turns Mojang names into the names the game runs with; from 26.1 the game uses Mojang names.
+ext.remapped = compareVersions(minecraft_version, '26.1') < 0
+
+// The values filled into the metadata templates (ADR-1 section 8).
+ext.metadataProperties = [
+        mod_id: mod_id, mod_name: mod_name, mod_version: mod_version, mod_license: mod_license,
+        mod_authors: mod_authors, mod_description: mod_description, mod_homepage: mod_homepage,
+        minecraft_version: minecraft_version, java_version: java_version, mixin_java_version: mixin_java_version,
+        pack_format: pack_format, pack_format_minor: pack_format_minor,
+        pack_format_min: pack_format_min, pack_format_min_minor: pack_format_min_minor,
+        fabric_loader_version: fabric_loader_version, fabric_api_version: fabric_api_version,
+        forge_version: findProperty('forge_version') ?: '', neoforge_version: findProperty('neoforge_version') ?: '',
+]
+def metadataFiles = ['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml', 'pack.mcmeta', '*.mixins.json']
+
+allprojects {
+    group = rootProject.mod_group
+    version = rootProject.mod_version
+}
+
+subprojects {
+    apply plugin: rootProject.remapped ? 'dev.architectury.loom' : 'dev.architectury.loom-no-remap'
+    apply plugin: 'architectury-plugin'
+
+    base { archivesName = "${rootProject.mod_id}-${project.name}-${rootProject.minecraft_version}" }
+
+    repositories {
+        mavenCentral()
+        maven { url = 'https://maven.parchmentmc.org' }
+        maven { url = 'https://maven.neoforged.net/releases/' }
+    }
+
+    if (rootProject.remapped) {
+        loom { silentMojangMappingsLicense() }
+        dependencies {
+            minecraft "net.minecraft:minecraft:$rootProject.minecraft_version"
+            if (rootProject.hasProperty('parchment_version')) {
+                mappings loom.layered {
+                    officialMojangMappings()
+                    parchment("org.parchmentmc.data:parchment-${rootProject.minecraft_version}:${rootProject.parchment_version}@zip")
+                }
+            } else {
+                mappings loom.officialMojangMappings()
+            }
+        }
+    } else {
+        dependencies { minecraft "com.mojang:minecraft:$rootProject.minecraft_version" }
+    }
+
+    java { toolchain { languageVersion = JavaLanguageVersion.of(rootProject.java_version as int) } }
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = rootProject.java_version as int
+    }
+    tasks.withType(ProcessResources).configureEach {
+        duplicatesStrategy = DuplicatesStrategy.FAIL
+        inputs.properties rootProject.metadataProperties
+        filesMatching(metadataFiles) { expand rootProject.metadataProperties }
+    }
+}

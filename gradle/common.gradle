@@ -1,0 +1,11 @@
+// The common module: the core and the core's shims, compiled against vanilla Minecraft only,
+// so that the core can't use what a loader adds to Minecraft's classes (ADR-1 section 8).
+rootProject.useUnits(sourceSets.main, rootProject.commonUnits())
+
+architectury { common rootProject.loaders.split(',').collect { it.trim() } }
+
+dependencies {
+    // Fabric's @Environment annotations, which the common Minecraft jar refers to.
+    add(rootProject.remapped ? 'modCompileOnly' : 'compileOnly',
+            "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version")
+}

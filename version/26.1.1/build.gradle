@@ -1,0 +1,7 @@
+plugins {
+    id 'dev.architectury.loom' apply false
+    id 'dev.architectury.loom-no-remap' apply false
+    id 'architectury-plugin'
+    id 'com.gradleup.shadow' apply false
+}
+apply from: '../../gradle/root.gradle'
